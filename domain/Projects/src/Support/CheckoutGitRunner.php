@@ -30,6 +30,11 @@ final readonly class CheckoutGitRunner
 
     private const string DOCKERFILE = 'domain/Projects/resources/checkout/Dockerfile';
 
+    /**
+     * What the name of a folder starts with that holds what is fetched now, among those of the transfers.
+     */
+    public const string FETCH_PREFIX = 'fetch-';
+
     private const string COPY_FOLDER = '/copy';
 
     /**
@@ -53,6 +58,11 @@ final readonly class CheckoutGitRunner
     private const string JOURNAL_HOST = 'journal';
 
     private const int SECONDS_LIMIT = 900;
+
+    /**
+     * How long the commit and branch of a folder may take to read; more means that something in it holds Git up.
+     */
+    private const int READ_SECONDS_LIMIT = 120;
 
     /**
      * Longer than the script waits for the remote, so it always answers with what the repository has.
@@ -88,7 +98,8 @@ final readonly class CheckoutGitRunner
      */
     public function read(GitFolder $folder): CheckoutStart
     {
-        $result = $this->run($folder->readMode, $folder, [], new EnvironmentVariableBag());
+        $environment = new EnvironmentVariableBag();
+        $result = $this->run($folder->readMode, $folder, [], $environment, self::READ_SECONDS_LIMIT);
 
         return self::reportOf($result);
     }
@@ -138,7 +149,7 @@ final readonly class CheckoutGitRunner
         Option $remote = new None(),
     ): CheckoutStart {
         $start = $this->read($repository);
-        $folder = "{$this->transfersFolder}/fetch-".Str::ulid();
+        $folder = "{$this->transfersFolder}/".self::FETCH_PREFIX.Str::ulid();
 
         $this->files->ensureDirectoryExists($folder);
 
@@ -332,6 +343,7 @@ final readonly class CheckoutGitRunner
      * @param  GitFolder  $folder
      * @param  list<Mount>  $mounts
      * @param  EnvironmentVariableBag  $environment
+     * @param  int  $secondsLimit
      * @return ContainerResult
      */
     private function run(
@@ -339,6 +351,7 @@ final readonly class CheckoutGitRunner
         GitFolder $folder,
         array $mounts,
         EnvironmentVariableBag $environment,
+        int $secondsLimit = self::SECONDS_LIMIT,
     ): ContainerResult {
         $wholeEnvironment = $folder->environment()->merge($environment)->with('MODE', $mode);
 
@@ -350,7 +363,7 @@ final readonly class CheckoutGitRunner
         return $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $wholeEnvironment, [
             ...$folder->mounts,
             ...$mounts,
-        ], self::SECONDS_LIMIT);
+        ], $secondsLimit);
     }
 
     /**

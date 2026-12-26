@@ -23,7 +23,7 @@ function entryOf(id: string, type: string, agentId = "wren", isByAssignee = fals
             agentId,
             name: agentId,
             parent: author("Juniper"),
-            badge: { label: "Local", hint: "On your computer" },
+            badge: { label: "Local", hint: "On your machine" },
             type,
             isByAssignee,
             title: `Work of ${agentId}`,

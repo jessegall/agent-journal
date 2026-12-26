@@ -56,7 +56,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
     private const int SECONDS_LIMIT = 30;
 
     /**
-     * How long, in seconds, all tries may take together; the job that asks has 80.
+     * How long, in seconds, all tries may take together, within the 80 of the job that starts them.
      */
     private const int ALL_SECONDS_LIMIT = 70;
 
@@ -100,6 +100,22 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
             return new None();
         }
 
+        return $this->firstReply($key, $prompt, $reply);
+    }
+
+    /**
+     * The reply of the first account that gives one within the time of all tries; none when no account does, or when
+     * Docker fails.
+     *
+     * @template TReply of Reply
+     *
+     * @param  string  $key
+     * @param  string  $prompt
+     * @param  class-string<TReply>  $reply
+     * @return Option<TReply>
+     */
+    private function firstReply(string $key, string $prompt, string $reply): Option
+    {
         $lastStart = CarbonImmutable::now()->addSeconds(self::ALL_SECONDS_LIMIT - self::SECONDS_LIMIT);
         $triedIds = $this->attempts->triedAccountIds($key);
 
@@ -164,7 +180,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
             $this->writeSettings($folder, $driver, $account->provider);
 
             $start = $this->startOf($account, $name, $folder, $driver, $schema);
-            $result = $this->containers->answerOfStart($start, self::SECONDS_LIMIT);
+            $result = $this->containers->resultOfStart($start, self::SECONDS_LIMIT);
         } catch (HttpClientException $failure) {
             // Docker may have started it all the same, so what it cost and answered stays unknown.
             report($failure);

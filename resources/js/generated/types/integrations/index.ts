@@ -1,4 +1,4 @@
-import { PageActionData, ReaderChoiceData, PageComponentData, StepProgressData, DialogChoiceData, Icon, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, SignInFieldData } from '../core';
+import { PageActionData, ReaderChoiceData, PageComponentData, StepProgressData, DialogChoiceData, Icon, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, DialogReferenceData, SignInFieldData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountChatLineData = {
 readonly key: string,
@@ -1430,6 +1430,13 @@ export type SentFile = {
 readonly content: undefined,
 readonly type: string,
 readonly size: number,
+};
+export type ServiceChoice = {
+readonly key: string,
+readonly name: string,
+readonly icon: Icon,
+readonly line: string,
+readonly dialog: DialogReferenceData,
 };
 export type ServiceDifference = {
 readonly actions: ActionDifference[],

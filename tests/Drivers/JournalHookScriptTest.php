@@ -54,6 +54,18 @@ final class JournalHookScriptTest extends EngineTestCase
         PHP;
 
     /**
+     * A curl whose first connection breaks with the error the environment names.
+     */
+    private const string BROKEN_CURL = <<<'SH'
+        #!/bin/sh
+        PATH=${PATH#*:}
+        [ -e "$BROKEN" ] && exec curl "$@"
+        cat > /dev/null
+        : > "$BROKEN"
+        exit "$CODE"
+        SH;
+
+    /**
      * The reason a refusal gives.
      */
     private const string REASON = 'Not allowed here.';
@@ -212,7 +224,7 @@ final class JournalHookScriptTest extends EngineTestCase
             ...($isKept ? ['staysIfReplyIsCut' => true] : []),
         ], JSON_THROW_ON_ERROR)."\n";
 
-        $told = function (string $hookType, array $more = []) use ($folder, $transcript): array {
+        $sentWords = function (string $hookType, array $more = []) use ($folder, $transcript): array {
             File::delete("{$folder}/received.json.texts");
 
             $payload = ['hook_event_name' => $hookType, 'transcript_path' => $transcript, ...$more];
@@ -234,12 +246,12 @@ final class JournalHookScriptTest extends EngineTestCase
         };
 
         File::put($transcript, $entry('earlier', true));
-        $this->assertSame([], $told('SessionStart'));
+        $this->assertSame([], $sentWords('SessionStart'));
 
         File::append($transcript, $entry('thought', false).$entry('first', true).$entry('second', true));
-        $this->assertSame([], $told('PostToolUse', ['agent_id' => 'a63b']));
-        $this->assertSame(['Words of first', 'Words of second'], $told('PostToolUse'));
-        $this->assertSame([], $told('PostToolUse'));
+        $this->assertSame([], $sentWords('PostToolUse', ['agent_id' => 'a63b']));
+        $this->assertSame(['Words of first', 'Words of second'], $sentWords('PostToolUse'));
+        $this->assertSame([], $sentWords('PostToolUse'));
 
         File::deleteDirectory($folder);
     }
@@ -323,6 +335,43 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame([0, 'Go on.'], [$result->exitCode(), $result->output()]);
     }
 
+    #[TestWith([1])]
+    #[TestWith([56])]
+    public function test_a_hook_is_sent_again_after_a_connection_that_broke(int $code): void
+    {
+        $folder = "{$this->checkout}/bin";
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/curl", self::BROKEN_CURL);
+        File::chmod("{$folder}/curl", 0755);
+
+        $result = $this->relay(['stdout' => 'Go on.', 'exitCode' => 0], 'PreToolUse', self::shellCall('ls'), environment: [
+            'PATH' => "{$folder}:".getenv('PATH'),
+            'BROKEN' => "{$folder}/broken",
+            'CODE' => (string) $code,
+        ]);
+
+        $this->assertSame([0, 'Go on.'], [$result->exitCode(), $result->output()]);
+        $this->assertFileExists("{$folder}/broken");
+    }
+
+    public function test_a_journal_at_localhost_is_called_at_the_address_it_listens_on(): void
+    {
+        File::ensureDirectoryExists($this->checkout);
+        File::put("{$this->checkout}/router.php", self::ROUTER);
+
+        $reply = json_encode(['stdout' => 'Go on.', 'exitCode' => 0], JSON_THROW_ON_ERROR);
+        $journal = MockServer::start("{$this->checkout}/router.php", ['REPLY' => $reply]);
+        $other = stream_socket_server("tcp://[::1]:{$journal->port}");
+
+        $result = $this->callAt("http://localhost:{$journal->port}", self::shellCall('ls'), ['JOURNAL_HOOK_SECONDS' => '1']);
+
+        $journal->stop();
+
+        $this->assertIsResource($other);
+        $this->assertSame([0, 'Go on.'], [$result->exitCode(), $result->output()]);
+    }
+
     public function test_a_journal_that_stays_away_holds_a_shell_line_but_none_of_its_own_tools(): void
     {
         $shell = $this->callWithoutJournal(self::shellCall('ls'));
@@ -345,12 +394,12 @@ final class JournalHookScriptTest extends EngineTestCase
         $settings = File::get(base_path('app/Drivers/Claude/resources/managed-settings.json'))
             .File::get(base_path('app/Drivers/Codex/resources/hooks.json'));
 
-        preg_match('/JOURNAL_HOOK_SECONDS:-(\d+)/', $script, $ours);
-        preg_match_all('/journal-hook \w+ PreToolUse",\s*"timeout": (\d+)/', $settings, $theirs);
+        preg_match('/JOURNAL_HOOK_SECONDS:-(\d+)/', $script, $scriptLimit);
+        preg_match_all('/journal-hook \w+ PreToolUse",\s*"timeout": (\d+)/', $settings, $driverLimits);
 
-        $this->assertCount(3, $theirs[1]);
+        $this->assertCount(3, $driverLimits[1]);
 
-        $this->assertLessThanOrEqual(min(array_map(intval(...), $theirs[1])) - 60, (int) $ours[1]);
+        $this->assertLessThanOrEqual(min(array_map(intval(...), $driverLimits[1])) - 60, (int) $scriptLimit[1]);
     }
 
     public function test_no_panic_starts_outside_the_journals_checkout(): void
@@ -921,9 +970,21 @@ final class JournalHookScriptTest extends EngineTestCase
      */
     private function callWithoutJournal(string $payload, array $environment = ['JOURNAL_START_SECONDS' => '0']): ProcessResult
     {
+        return $this->callAt('http://127.0.0.1:9', $payload, $environment);
+    }
+
+    /**
+     * Runs the hook before a tool with a journal at the address.
+     *
+     * @param  string  $address
+     * @param  string  $payload
+     * @param  array<string, string>  $environment  how long it may try
+     */
+    private function callAt(string $address, string $payload, array $environment): ProcessResult
+    {
         $origin = tempnam(sys_get_temp_dir(), 'origin');
 
-        File::put($origin, "http://127.0.0.1:9\n");
+        File::put($origin, "{$address}\n");
 
         $result = Process::env([
             'JOURNAL_ORIGIN_FILE' => $origin,

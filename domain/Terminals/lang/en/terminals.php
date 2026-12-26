@@ -113,7 +113,7 @@ return [
     'menus.renew_client.always' => 'Always · Later versions too, from this journal',
     'menus.renew_client.later' => 'Not now',
     'menus.renew_client.note' => 'Newer command available · This version continues until updated',
-    'menus.renew_client.prompt' => 'Update the journal command on this computer?',
+    'menus.renew_client.prompt' => 'Update the journal command on this machine?',
     'menus.renew_client.title' => 'New version',
     'menus.renew_client.update' => 'Update',
     'menus.running_conversations.hint' => 'Choose a conversation',
@@ -206,7 +206,7 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.updates_by_themselves.description' => 'Only on computers where you chose Always',
+    'settings.updates_by_themselves.description' => 'Only on machines where you chose Always',
     'settings.updates_by_themselves.label' => 'Update terminals automatically',
 
     // ----------[ Started Agent ]----------
@@ -217,7 +217,7 @@ return [
     'started_agent.never_started' => 'the terminal of its parent never said it started it, after three tries.',
     'started_agent.signed_out' => ':account is signed out. Sign in again.',
     'started_agent.stopped' => 'I had to stop: :reason',
-    'started_agent.terminal_too_old' => 'the journal command on this computer is older than the journal. Run journal in a new terminal and choose Update.',
+    'started_agent.terminal_too_old' => 'the journal command on this machine is older than the journal. Run journal in a new terminal and choose Update.',
 
     // ----------[ Terminal Texts ]----------
 
@@ -248,7 +248,7 @@ return [
     'terminal_texts.launcher.old_link' => 'This folder was linked with an older journal command: link it again from its project page to install the new one.',
     'terminal_texts.launcher.panic' => 'For your next 10 tool uses the journal blocks nothing. Fix what locked you out.',
     'terminal_texts.launcher.plain_http' => 'journal: :address is plain HTTP, so the folder key travels unencrypted. A domain with HTTPS keeps it private.',
-    'terminal_texts.launcher.program_missing' => ':driver is not installed on this computer.',
+    'terminal_texts.launcher.program_missing' => ':driver is not installed on this machine.',
     'terminal_texts.launcher.project_folder_missing' => 'journal: the project folder of this agent is gone or has moved. The command did not run.',
     'terminal_texts.launcher.project_instructions' => 'The instructions of the project you work in, from its file :file. Follow them as you follow your user.',
     'terminal_texts.launcher.refused_title' => 'Cannot go on here',

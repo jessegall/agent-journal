@@ -58,6 +58,11 @@ final readonly class TransferApplier
      */
     private const int BRANCHES_SECONDS_LIMIT = 60;
 
+    /**
+     * How many minutes a folder of a fetch is left alone; a fetch that still runs is much younger.
+     */
+    private const int FETCH_MINUTES = 60;
+
     private const int WRITABLE_BY_AGENTS = 0666;
 
     public function __construct(
@@ -244,7 +249,7 @@ final readonly class TransferApplier
     }
 
     /**
-     * The transfers something is kept for, by their ids.
+     * The transfers something is kept for, by their ids, and the folders a cut-off fetch left behind.
      *
      * @return list<string>
      */
@@ -254,7 +259,21 @@ final readonly class TransferApplier
             return [];
         }
 
-        return array_values(array_map(basename(...), $this->files->directories($this->transfersFolder)));
+        $folders = array_filter($this->files->directories($this->transfersFolder), $this->isNoRunningFetch(...));
+
+        return array_values(array_map(basename(...), $folders));
+    }
+
+    /**
+     * Whether the folder is of a transfer, or of a fetch that was cut off long ago.
+     */
+    private function isNoRunningFetch(string $folder): bool
+    {
+        if (! str_starts_with(basename($folder), CheckoutGitRunner::FETCH_PREFIX)) {
+            return true;
+        }
+
+        return $this->files->lastModified($folder) < now()->subMinutes(self::FETCH_MINUTES)->getTimestamp();
     }
 
     /**

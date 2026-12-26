@@ -11,7 +11,7 @@ a newer journal.
 | what is there at all | `disables:` in the domain class | a restart |
 | what a page does | a page of your own at the same address | a restart |
 
-On your own computer the development server builds by itself when it starts again:
+On your own machine the development server builds by itself when it starts again:
 [the loop](first-extension.md#the-loop).
 
 ## Words

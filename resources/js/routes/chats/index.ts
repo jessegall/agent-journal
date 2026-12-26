@@ -2,6 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 import cards from './cards'
 import uploads from './uploads'
 import messages from './messages'
+import lostMessages from './lost-messages'
 import agent from './agent'
 import agentMessages from './agent-messages'
 import terminal136e25 from './terminal'
@@ -1689,6 +1690,7 @@ const chats = {
     settings: Object.assign(settings, settings),
     delete: Object.assign(deleteMethod, deleteMethod),
     messages: Object.assign(messages, messages),
+    lostMessages: Object.assign(lostMessages, lostMessages),
     agent: Object.assign(agent, agent),
     archive: Object.assign(archive, archive),
     unarchive: Object.assign(unarchive, unarchive),

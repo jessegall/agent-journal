@@ -17,6 +17,7 @@ use Domain\Projects\Jobs\EndedTransferCleanup;
 use Domain\Projects\Jobs\PackProjectTransfer;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Support\CheckoutGitRunner;
 use Domain\Projects\Support\TransferApplier;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Facades\Bus;
@@ -107,6 +108,22 @@ final class EndedTransferCleanupTest extends EngineTestCase
         $this->dispatch(new DeleteProjectCommand($this->project->id, DeleteProjectData::new()));
 
         $this->assertFalse($this->areFilesKeptOf($transfer));
+    }
+
+    public function test_a_fetch_keeps_its_folder_while_it_can_still_run(): void
+    {
+        $folder = "{$this->transfersFolder}/".CheckoutGitRunner::FETCH_PREFIX.Str::ulid();
+
+        File::ensureDirectoryExists($folder);
+
+        $this->app->call(new EndedTransferCleanup()->handle(...));
+
+        $this->assertDirectoryExists($folder);
+
+        $this->travel(2)->hours();
+        $this->app->call(new EndedTransferCleanup()->handle(...));
+
+        $this->assertDirectoryDoesNotExist($folder);
     }
 
     /**

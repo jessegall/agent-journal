@@ -15,7 +15,7 @@ Open the [settings](page:settings) and type a word in the search. It looks throu
 
 Each part, such as the automations, has a section of its own with a switch. Switched off, it is gone from the menu and from the tools of agents. What it holds stays, and is back when you switch it on.
 
-## How much the computer does
+## How much the machine does
 
 How many agents work at once, how many processes run and how much memory they get stands under [Resources](page:settings.resources).
 

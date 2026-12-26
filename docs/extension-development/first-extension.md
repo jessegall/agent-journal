@@ -9,7 +9,7 @@ none of them.
 ## Step 1. Start a journal to develop in
 
 Fork `jessegall/agent-journal` on GitHub with all its branches: the code you build on stands on the branch `version-6`.
-Then take your fork to your computer:
+Then take your fork to your machine:
 
 ```sh
 git clone --branch version-6 https://github.com/acme/agent-journal.git journal
@@ -28,7 +28,7 @@ EOF
 ```
 
 <details>
-<summary>Do you already run a journal on this computer? Give the new one its own ports.</summary>
+<summary>Do you already run a journal on this machine? Give the new one its own ports.</summary>
 
 ```sh
 cat >> .env <<EOF
@@ -686,7 +686,7 @@ still the same. `composer reinstall` does.
 
 ## Keep it
 
-So far your extension lives on your computer only. Give it a repository of its own. Make an empty one on GitHub, such as
+So far your extension lives on your machine only. Give it a repository of its own. Make an empty one on GitHub, such as
 `acme/box-labels`, and push your folder to it:
 
 ```sh

@@ -3,7 +3,7 @@
 A setting is a value that users change in the journal, under **Settings**, in the part of your domain. You say what it is
 and what it starts with. The journal makes the field, keeps the value and gives it to your code.
 
-For a value that belongs to one computer or server, such as an address, use a
+For a value that belongs to one machine or server, such as an address, use a
 [config file](#a-value-of-the-installation).
 
 ## Say what it is

@@ -46,6 +46,21 @@ final class FrontDoorTest extends EngineTestCase
 
     #[TestWith([self::CUSTOM_SERVER])]
     #[TestWith([self::CLUSTER])]
+    public function test_the_app_waits_for_the_largest_files_as_long_as_the_door_lets_them_come_in(string $file): void
+    {
+        $settings = File::get(base_path($file));
+        $limits = parse_ini_string(File::get(base_path('.docker/app/php/requests.ini')));
+
+        $start = Str::match('/read_timeout (\d+)s/', $settings);
+        $bytesPerSecond = Str::match('/read_timeout \d+s (\d+)/', $settings);
+        $megabytes = Str::match('/request_body @files \{\s+max_size (\d+)MiB/', $settings);
+        $longest = (int) $start + (int) $megabytes * 1024 * 1024 / (int) $bytesPerSecond;
+
+        $this->assertGreaterThanOrEqual($longest, (int) $limits['max_input_time']);
+    }
+
+    #[TestWith([self::CUSTOM_SERVER])]
+    #[TestWith([self::CLUSTER])]
     public function test_the_app_gets_a_form_once_its_first_part_came_in(string $file): void
     {
         $this->assertMatchesRegularExpression('/^\s*request_buffers 1MiB$/m', File::get(base_path($file)));

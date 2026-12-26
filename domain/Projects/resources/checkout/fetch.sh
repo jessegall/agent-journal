@@ -4,6 +4,9 @@
 # the objects are read, so only commits after KNOWN are sent. Prints "unread-remote" when the remote could not be read.
 set -eu
 
+# Git asks the repository of borrowed objects which commits it has, by starting Git in it; true starts nothing there.
+NO_BORROWED_REFS=core.alternateRefsCommand=true
+
 main() {
     local clean
     clean=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
@@ -23,7 +26,7 @@ make_clean_repository() {
 
 fetch_branch() {
     timeout "${FETCH_SECONDS:-60}" git --git-dir="$1" -c core.commitGraph=false -c core.multiPackIndex=false \
-        -c credential.helper= -c core.hooksPath=/dev/null -c gc.auto=0 \
+        -c credential.helper= -c core.hooksPath=/dev/null -c gc.auto=0 -c "$NO_BORROWED_REFS" \
         fetch --quiet --no-tags -- "$REMOTE" "+refs/heads/$BRANCH:refs/heads/$BRANCH"
 }
 
@@ -37,7 +40,7 @@ run_clean_git() {
     local repository=$1
     shift
     env -i PATH="$PATH" HOME=/nonexistent git --git-dir="$repository" \
-        -c core.commitGraph=false -c core.multiPackIndex=false "$@"
+        -c core.commitGraph=false -c core.multiPackIndex=false -c "$NO_BORROWED_REFS" "$@"
 }
 
 export GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=https:http

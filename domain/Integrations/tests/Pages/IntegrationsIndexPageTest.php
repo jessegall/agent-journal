@@ -15,6 +15,7 @@ use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -53,21 +54,21 @@ final class IntegrationsIndexPageTest extends EngineTestCase
     {
         $other = $this->newActor();
         $owner = $this->actor();
-        $theirs = $this->waitingAccount($other);
-        $mine = $this->waitingAccount($owner);
+        $foreignAccount = $this->waitingAccount($other);
+        $viewerAccount = $this->waitingAccount($owner);
 
         User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
 
         $line = __('integrations.account_list_item.line', [
             'recipient' => $this->app->make(ActorNameReader::class)->nameOf($other->actorId()),
-            'state' => IntegrationAccount::query()->findOrFail($theirs->id)->readiness()->label(),
+            'state' => IntegrationAccount::query()->findOrFail($foreignAccount->id)->readiness()->label(),
         ]);
 
         $this->get('/integrations')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.total', 2)
             ->where('results.sections.1.label', 'Added')
-            ->where('results.items.2.key', $mine->id)
-            ->where('results.items.3.key', $theirs->id)
+            ->where('results.items.2.key', $viewerAccount->id)
+            ->where('results.items.3.key', $foreignAccount->id)
             ->where('results.items.3.line', $line));
     }
 
@@ -75,7 +76,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
     {
         $other = $this->newActor();
         $viewer = $this->actor();
-        $mine = $this->waitingAccount($viewer);
+        $viewerAccount = $this->waitingAccount($viewer);
 
         $this->waitingAccount($other);
 
@@ -86,7 +87,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
 
         $this->get('/integrations')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
-            ->where('results.items.0.key', $mine->id)
+            ->where('results.items.0.key', $viewerAccount->id)
             ->where('landing.line', $landingLine));
     }
 
@@ -114,15 +115,39 @@ final class IntegrationsIndexPageTest extends EngineTestCase
             ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(GithubProjectDialog::class)->key));
     }
 
+    public function test_the_landing_page_offers_the_same_as_the_add_integration_dialog(): void
+    {
+        $this->actor();
+
+        $cards = $this->get(route('integrations.index'))->inertiaProps('landing.ways');
+        $offered = array_map(
+            static fn (array $card): array => [$card['title'], $card['line'], $card['icon'], $card['action']['dialog']],
+            $cards,
+        );
+
+        $isTheSame = static fn (Collection $options): bool => $options->map(static fn (array $option): array => [
+            $option['title'],
+            $option['line'],
+            $option['icon'],
+            $option['dialog'],
+        ])->all() == $offered;
+
+        $this->assertCount(4, $offered);
+        $this->assertDialog(route('integrations.index'), DialogReferenceData::to(
+            AddIntegrationDialog::class,
+        ), static fn (AssertableInertia $page) => $page->where('dialog.choice.layout.options', $isTheSame));
+    }
+
     public function test_the_landing_page_offers_each_service_once_as_a_card(): void
     {
         $this->actor();
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('integrations.actions.label'))
-            ->has('landing.ways', 3)
-            ->where('landing.ways.1.title', IntegrationSource::OpenApi->label())
-            ->where('landing.ways.2.title', IntegrationSource::Mcp->label())
+            ->has('landing.ways', 4)
+            ->where('landing.ways.1.title', __('integrations.git_server.name'))
+            ->where('landing.ways.2.title', IntegrationSource::OpenApi->label())
+            ->where('landing.ways.3.title', IntegrationSource::Mcp->label())
             ->where('landing.sections', []));
     }
 }

@@ -25,11 +25,10 @@ use App\Http\Dto\ListedIntegration;
 use App\Http\Enums\IconStatus;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Support\ListedServiceReader;
-use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\ManifestDiagnostic;
+use Domain\Integrations\Dto\ServiceChoice;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationSection;
-use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
 use Domain\Integrations\Http\Dialogs\ChangeReviewDialog;
@@ -42,6 +41,7 @@ use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
 use Domain\Integrations\Http\Dialogs\ServiceTokenDialog;
+use Domain\Integrations\Http\Support\ServiceChoiceReader;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
@@ -72,6 +72,9 @@ abstract class IntegrationsPageLayout extends ListPageLayout
 {
     #[Hidden, FromContainer(IntegrationRegistry::class)]
     public IntegrationRegistry $services;
+
+    #[Hidden, FromContainer(ServiceChoiceReader::class)]
+    public ServiceChoiceReader $choices;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
@@ -206,10 +209,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function ways(): array
     {
-        return [
-            ...array_map(self::wayOf(...), $this->services->all()),
-            ...array_map(self::sourceWayOf(...), IntegrationSource::cases()),
-        ];
+        return array_map(self::wayOf(...), $this->choices->all());
     }
 
     /**
@@ -271,29 +271,11 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     }
 
     /**
-     * Connecting an account of the service.
+     * What can be connected as a card on the start and landing pages.
      */
-    private static function connectActionOf(IntegrationManifestData $service): PageActionData
+    private static function wayOf(ServiceChoice $choice): WayData
     {
-        return PageActionData::dialog($service->name, $service->connectDialog());
-    }
-
-    /**
-     * The service as a card on the start and landing pages.
-     */
-    private static function wayOf(IntegrationManifestData $service): WayData
-    {
-        return WayData::of($service->icon(), self::connectActionOf($service), $service->line());
-    }
-
-    /**
-     * Describing a service of one's own as a card on the start and landing pages.
-     */
-    private static function sourceWayOf(IntegrationSource $source): WayData
-    {
-        $dialog = DialogReferenceData::forRecord(ServiceSourceDialog::class, $source->value);
-
-        return WayData::of(Icon::Connections, PageActionData::dialog($source->label(), $dialog), $source->line());
+        return WayData::dialog($choice->icon, $choice->dialog, $choice->name, $choice->line);
     }
 
     /**

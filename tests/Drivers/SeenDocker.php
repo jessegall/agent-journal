@@ -168,6 +168,13 @@ final class SeenDocker implements DockerService
     public array $startedContainers = [];
 
     /**
+     * How many seconds each container was waited for at most, in the order in which they started.
+     *
+     * @var list<int>
+     */
+    public array $waitLimits = [];
+
+    /**
      * @var list<string>
      */
     public array $removedContainers = [];
@@ -433,12 +440,12 @@ final class SeenDocker implements DockerService
     public function volumesOfOthers(string $installationId): array
     {
         // Docker gives only the volumes that carry the label, whatever it says.
-        $isOfOther = static fn (VolumeInspection $volume): bool => array_key_exists(
+        $isForeign = static fn (VolumeInspection $volume): bool => array_key_exists(
             VolumeLabel::Installation->value,
             $volume->labels,
         ) && ! $volume->isOfInstallation($installationId);
 
-        return array_values(array_filter($this->volumes, $isOfOther));
+        return array_values(array_filter($this->volumes, $isForeign));
     }
 
     /**
@@ -556,7 +563,7 @@ final class SeenDocker implements DockerService
      * {@inheritDoc}
      */
     #[Override]
-    public function answerOf(string $containerId): string
+    public function standardOutputOf(string $containerId): string
     {
         return $this->outputOf($containerId);
     }
@@ -584,6 +591,8 @@ final class SeenDocker implements DockerService
     #[Override]
     public function waitForExit(string $containerId, int $seconds): int
     {
+        $this->waitLimits[] = $seconds;
+
         if ($this->isStillRunning) {
             throw new ConnectionException('cURL error 28: Operation timed out');
         }

@@ -10,7 +10,7 @@ Talk with your agents, share files with them and follow their work as it happens
 
 A new chat starts a new agent. It knows only what you write in your first message, and what its project and profile tell it.
 
-You choose where it works: in a container of the journal, or in a terminal on your own computer. In a terminal you run one command in the folder of your project, and the chat opens by itself.
+You choose where it works: in a container of the journal, or in a terminal on your own machine. In a terminal you run one command in the folder of your project, and the chat opens by itself.
 
 ## While an agent works
 

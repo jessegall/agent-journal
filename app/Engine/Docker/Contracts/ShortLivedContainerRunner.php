@@ -57,7 +57,7 @@ interface ShortLivedContainerRunner
      * How a container of an image Docker already holds ended within the seconds, with only its answer as the output: an
      * error it prints is never read as one.
      */
-    public function answerOfStart(ContainerStart $start, int $secondsLimit): ContainerResult;
+    public function resultOfStart(ContainerStart $start, int $secondsLimit): ContainerResult;
 
     /**
      * How a container ended within the seconds, with its answer, the errors it printed apart and whether it ran out of

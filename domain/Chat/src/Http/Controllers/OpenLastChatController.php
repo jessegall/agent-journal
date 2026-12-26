@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Http\Middleware\LoadChildPage;
+use Domain\Chat\Http\Requests\ChatLastRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 
 /**
@@ -27,11 +26,9 @@ final readonly class OpenLastChatController
     /**
      * Goes to the chat, or to the list.
      */
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(ChatLastRequest $request): RedirectResponse
     {
-        $shownPath = (string) parse_url((string) $request->header(LoadChildPage::SHOWN_PAGE_HEADER), PHP_URL_PATH);
-
-        if (! str_starts_with($shownPath, '/chats/')) {
+        if (! $request->comesFromChat()) {
             foreach ($this->inboxes->findMany(InboxFilters::shownTo($this->current->actor())->limit(1)) as $chat) {
                 return $this->redirect->route('chats.show', $chat->id);
             }

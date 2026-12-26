@@ -19,9 +19,11 @@ print_key_line() {
 }
 
 # The key reaches curl on its standard input, so no list of programs shows it. -q skips every .curlrc, and no redirect is
-# followed, which would take the key elsewhere.
+# followed, which would take the key elsewhere. A journal at localhost listens on 127.0.0.1 alone. Trying the other
+# address of localhost first goes wrong now and then: a connection may get the journal's port as its own, and then reaches
+# itself.
 ask_curl() {
-    curl -q --config - --silent --max-redirs 0 "$@"
+    curl -q --config - --silent --max-redirs 0 --connect-to localhost::127.0.0.1: "$@"
 }
 
 # The journal's address comes from a file the image or launcher writes, never from the agent's environment.

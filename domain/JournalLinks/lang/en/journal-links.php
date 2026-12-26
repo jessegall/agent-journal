@@ -54,9 +54,9 @@ return [
     'frontend.service.used_by' => 'Used by',
     'frontend.service.username' => 'User name',
     'frontend.machine.answer' => 'Answer',
-    'frontend.machine.found' => 'Found on your computer',
-    'frontend.machine.run' => 'Run this in a terminal on your computer',
-    'frontend.machine.waiting' => 'Waiting for your computer · :count min',
+    'frontend.machine.found' => 'Found on your machine',
+    'frontend.machine.run' => 'Run this in a terminal on your machine',
+    'frontend.machine.waiting' => 'Waiting for your machine · :count min',
     'frontend.tunnels.back' => 'Back to chat',
     'frontend.tunnels.back.ready' => 'The address is ready',
     'frontend.tunnels.back.title' => 'Invite someone',
@@ -161,9 +161,9 @@ return [
     // ----------[ Machine ]----------
 
     'machine.cancel' => 'Cancel',
-    'machine.from' => 'From your computer',
+    'machine.from' => 'From your machine',
     'machine.key' => ':service key',
-    'machine.shared' => 'Shared with your computer',
+    'machine.shared' => 'Shared with your machine',
     'machine.use' => 'Use it',
 
     // ----------[ Ngrok ]----------
@@ -203,7 +203,7 @@ return [
     'tunler.nothing_found' => 'No Tunler sign-in here. Run tunler login first.',
     'tunler.notes.master_password' => 'From whoever runs the server',
     'tunler.notes.password' => 'Your own choice · At least 8 characters',
-    'tunler.notes.secret' => 'From tunler login on your computer',
+    'tunler.notes.secret' => 'From tunler login on your machine',
     'tunler.notes.server' => 'From whoever runs it',
     'tunler.notes.username' => 'Your own choice',
     'tunler.refused.characters' => 'Letters, digits and . _ @ + -',

@@ -3,11 +3,11 @@ position: 1000
 ---
 # How a project works
 
-A project gives agents a folder or a repository to work in, on this computer or in the journal.
+A project gives agents a folder or a repository to work in, on this machine or in the journal.
 
 ## Make one
 
-- **A folder on your computer.** Run one command in it. It links the folder and starts a chat there.
+- **A folder on your machine.** Run one command in it. It links the folder and starts a chat there.
 - **A repository.** The journal clones it, and agents work on it in their containers.
 
 ## Copies

@@ -12,7 +12,7 @@ The page of an automation has its history: every run, what started it, and how i
 | Skipped | it was not meant to run, for the reason beside it |
 | Did not run | it was cancelled before it started |
 
-## The computer was off
+## The machine was off
 
 A time that passed while the journal was off is not lost. For one that repeats you choose what happens after: run only the last time that was missed, or all of them, with a pause in between.
 

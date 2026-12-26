@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 
@@ -362,6 +363,42 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$this->root}/new.bundle");
     }
 
+    public function test_a_branch_of_the_folder_at_an_unknown_commit_does_not_stop_a_fetch(): void
+    {
+        $this->remoteWithNewerCommit(self::REMOTE);
+
+        File::put("{$this->root}/project/.git/refs/heads/broken", str_repeat('1', 40)."\n");
+
+        $this->assertStringNotContainsString('unread-remote', $this->fetch()->output());
+        $this->assertFileExists("{$this->root}/new.bundle");
+    }
+
+    #[TestWith(['git "$@"', false])]
+    #[TestWith([':', true])]
+    public function test_a_remote_counts_as_unread_only_when_its_commit_is_not_there(
+        string $before,
+        bool $isUnread,
+    ): void {
+        $this->remoteWithNewerCommit(self::REMOTE);
+        $this->fetch();
+
+        $path = getenv('PATH');
+        $executable = <<<SH
+            #!/bin/sh
+            PATH='{$path}'
+            case " $* " in *' fetch '*) {$before}; exit 1 ;; esac
+            exec git "$@"
+            SH;
+
+        File::ensureDirectoryExists("{$this->root}/bin");
+        File::put("{$this->root}/bin/git", $executable);
+        File::chmod("{$this->root}/bin/git", 0755);
+
+        $result = $this->runWithBundle('newest', "{$this->root}/bin:{$path}");
+
+        $this->assertSame($isUnread, str_contains($result->output(), 'unread-remote'));
+    }
+
     public function test_commits_that_stand_only_here_go_before_those_of_the_remote(): void
     {
         $this->remoteWithNewerCommit(self::REMOTE);
@@ -470,9 +507,10 @@ final class CheckoutScriptTest extends EngineTestCase
     /**
      * Runs the script in the mode with what was fetched, as the journal does: without a remote and without a key.
      */
-    private function runWithBundle(string $mode): ProcessResult
+    private function runWithBundle(string $mode, string|null $path = null): ProcessResult
     {
         return Process::env([
+            'PATH' => $path ?? getenv('PATH'),
             'MODE' => $mode,
             'SOURCE' => "{$this->root}/project",
             'BUNDLE' => "{$this->root}/new.bundle",

@@ -19,6 +19,8 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Segments\ShellSegmentCache;
+use Illuminate\Cache\CacheManager;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
@@ -70,6 +72,23 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
         $this->app->make(SetStaleActorsOffline::class)();
 
         $this->assertSame([], $removedWhileRunning);
+        $this->assertSame(['container-1'], $docker->removedContainers);
+    }
+
+    public function test_a_command_an_earlier_version_kept_in_another_form_keeps_no_agent_online(): void
+    {
+        $docker = $this->seenDocker();
+        $actorId = $this->agentWithContainer();
+        $key = 'shell-call-segment:'.self::SEGMENT;
+        $cache = $this->app->make(CacheManager::class);
+
+        $this->startCommandOf($actorId);
+
+        $cache->put($key, Arr::except($cache->get($key), ['isOfNative']));
+
+        $this->travel(16)->minutes();
+        $this->app->make(SetStaleActorsOffline::class)();
+
         $this->assertSame(['container-1'], $docker->removedContainers);
     }
 

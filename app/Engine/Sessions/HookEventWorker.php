@@ -7,6 +7,7 @@ namespace App\Engine\Sessions;
 use App\Engine\Shell\Exceptions\HookProgramAway;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\Facade;
 
 /**
  * Handles the hooks that wait, those of one actor in one go. Several workers run side by side, and an actor belongs to
@@ -63,11 +64,14 @@ final readonly class HookEventWorker
     }
 
     /**
-     * Handles the hooks of the actor in a scope of its own.
+     * Handles the hooks of the actor in a scope of its own. The facades go too: a job that is queued takes who acts from
+     * one, which would hold on to the scope of the first actor.
      */
     private function handle(string $actorId): int
     {
         $this->app->forgetScopedInstances();
+
+        Facade::clearResolvedInstances();
 
         try {
             return $this->app->make(HookEventRunner::class)->run($actorId);

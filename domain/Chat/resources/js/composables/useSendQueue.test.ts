@@ -5,16 +5,28 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 type Submission = {
     values: unknown;
-    options: { onSuccess: () => void; onFinish: () => void };
+    options: { onSuccess: () => void; onFinish: () => void; onHttpException: (response: { status: number }) => void };
 };
 
 const submissions: Submission[] = [];
+const reports: Record<string, unknown>[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
+    useHttp: (data: Record<string, unknown>) =>
+        reactive({
+            ...data,
+            post(url: string) {
+                const { files, bytes, seconds, status } = this as Record<string, unknown>;
+                reports.push({ url, files, bytes, seconds, status });
+
+                return Promise.resolve();
+            },
+        }),
     useForm: (data: Record<string, unknown>) =>
         reactive({
             ...data,
             processing: false,
+            progress: null,
             transform(values: () => unknown) {
                 return {
                     submit(_route: unknown, options: Submission["options"]) {
@@ -33,6 +45,7 @@ enableAutoUnmount(afterEach);
 
 beforeEach(() => {
     submissions.length = 0;
+    reports.length = 0;
     openChat.value = chat;
     window.localStorage.clear();
 });
@@ -108,6 +121,58 @@ it("retries an unanswered send with the same values and refuses it only after th
 
     expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Hello" }, reason: null }]);
     expect(window.localStorage.getItem(storageKey)).toBeNull();
+});
+
+it("does not send files again that took long, and keeps them with the message for Try again", () => {
+    vi.useFakeTimers();
+    const queue = openQueue();
+    const file = new File(["12345"], "film.mov");
+    queue.body.value = "Look";
+    queue.files.value = [file];
+    queue.send(null, (send) => send());
+
+    vi.advanceTimersByTime(40_000);
+    submissions[0].options.onHttpException({ status: 500 });
+    submissions[0].options.onFinish();
+    vi.advanceTimersByTime(60_000);
+
+    expect(submissions).toHaveLength(1);
+    expect(queue.pendingHere.value).toBeNull();
+    expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Look" }, reason: "Upload failed" }]);
+
+    queue.sendAgain(queue.refusedHere.value[0].sent.key);
+
+    expect(queue.refusedHere.value).toHaveLength(0);
+    expect(submissions).toHaveLength(2);
+    expect((submissions[1].values as { files: File[] }).files).toEqual([file]);
+});
+
+it("sends files again by itself when the journal refused them at once", () => {
+    vi.useFakeTimers();
+    const queue = openQueue();
+    queue.files.value = [new File(["12345"], "film.mov")];
+    queue.send(null, (send) => send());
+
+    submissions[0].options.onHttpException({ status: 503 });
+    submissions[0].options.onFinish();
+    vi.advanceTimersByTime(1000);
+
+    expect(submissions).toHaveLength(2);
+    expect(queue.refusedHere.value).toHaveLength(0);
+});
+
+it("tells the journal once of a message that did not arrive, without its words", () => {
+    vi.useFakeTimers();
+    const queue = openQueue();
+    queue.body.value = "Secret words";
+    queue.files.value = [new File(["12345"], "film.mov")];
+    queue.send(null, (send) => send());
+
+    vi.advanceTimersByTime(40_000);
+    submissions[0].options.onHttpException({ status: 500 });
+    submissions[0].options.onFinish();
+
+    expect(reports).toEqual([{ url: `/chats/${chat}/lost-messages`, files: 1, bytes: 5, seconds: 40, status: 500 }]);
 });
 
 it("recovers a kept message only once per queue and clears it after success", () => {

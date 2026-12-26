@@ -165,9 +165,9 @@ interface DockerService
     public function outputOf(string $containerId): string;
 
     /**
-     * What the container printed so far as its output, without its errors, for a program that answers in it.
+     * What the container printed so far as its output, without its errors, for a program that prints its result there.
      */
-    public function answerOf(string $containerId): string;
+    public function standardOutputOf(string $containerId): string;
 
     /**
      * What the container printed so far as its errors, without its output.

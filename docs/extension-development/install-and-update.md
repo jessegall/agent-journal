@@ -3,7 +3,7 @@
 Nobody installs an extension by itself. They install **a copy of the journal** that has it: your fork, with your package
 in its `composer.lock`. [Keep it](first-extension.md#keep-it) shows how your package gets in there.
 
-> Tried so far: a package from a Git repository in a copy of the journal, on one computer. **Not tried with a real one**:
+> Tried so far: a package from a Git repository in a copy of the journal, on one machine. **Not tried with a real one**:
 > a private repository, and a journal in a Kubernetes cluster. Both are built as this page describes.
 
 ## Before others install it
@@ -64,7 +64,7 @@ public repository, as above. It fetches your copy with the key.
 A package is first fetched without a key, and once more with it when that fails. The key goes to GitHub only. It is not
 written in an image or in a log.
 
-On your own computer, while you develop, Composer needs a key too:
+On your own machine, while you develop, Composer needs a key too:
 [its manual](https://getcomposer.org/doc/articles/authentication-for-private-packages.md) says how you give it one.
 
 ## A cluster

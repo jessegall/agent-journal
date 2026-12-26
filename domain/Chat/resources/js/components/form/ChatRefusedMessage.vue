@@ -14,6 +14,7 @@ import ChatMessageBody from "../list/ChatMessageBody.vue";
 
 defineProps<{
     text: string;
+    files: File[];
     reason: string | null;
 }>();
 
@@ -32,9 +33,11 @@ const DISCARD_LABEL = translate("chat.frontend.form.refused_message.discard");
 <template>
     <article class="flex max-w-[78%] flex-col items-end gap-1 self-end" data-chat-refused-message>
         <ChatBubble is-own faded>
-            <ChatMessageBody :text="text">
+            <ChatMessageBody :text="text" :files="files" removes-file-margin>
                 <template #text>
-                    <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />
+                    <template v-if="text">
+                        <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />
+                    </template>
                 </template>
             </ChatMessageBody>
         </ChatBubble>

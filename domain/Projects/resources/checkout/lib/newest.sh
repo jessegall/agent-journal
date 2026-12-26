@@ -30,9 +30,16 @@ move_to_newest() {
 }
 
 # Takes the commits that were fetched for the branch, which stand in the file BUNDLE without a remote or a key. The folder
-# may be written by an agent, so no login ever comes near Git here.
+# may be written by an agent, so no login ever comes near Git here. Another start may write the same commit at this moment,
+# and then only one of the two succeeds.
 pull_fetched_commits() {
     [ -s "${BUNDLE:-}" ] || return 0
     git -C "$SOURCE" -c gc.auto=0 fetch --quiet --no-tags "$BUNDLE" "+refs/heads/$1:refs/remotes/origin/$1" ||
-        echo 'unread-remote'
+        is_at_fetched_commit "$1" || echo 'unread-remote'
+}
+
+is_at_fetched_commit() {
+    local commit
+    commit=$(git -C "$SOURCE" rev-parse --verify --quiet "refs/remotes/origin/$1") &&
+        [ "$(git bundle list-heads "$BUNDLE" "refs/heads/$1")" = "$commit refs/heads/$1" ]
 }

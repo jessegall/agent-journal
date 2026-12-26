@@ -20,6 +20,7 @@ use Domain\Chat\Http\Controllers\PlaceChatCardController;
 use Domain\Chat\Http\Controllers\ReadChatMessagesController;
 use Domain\Chat\Http\Controllers\RemoveChatFavoriteController;
 use Domain\Chat\Http\Controllers\RenameChatController;
+use Domain\Chat\Http\Controllers\ReportLostMessageController;
 use Domain\Chat\Http\Controllers\ShareChatUploadController;
 use Domain\Chat\Http\Controllers\ShowFileContentController;
 use Domain\Chat\Http\Controllers\UnarchiveChatController;
@@ -55,6 +56,7 @@ Route::middleware(GuardChat::class.':'.GuardChat::UPDATE)->group(static function
 
 Route::middleware(GuardChat::class.':'.GuardChat::WRITE)->group(static function (): void {
     Route::post('/chats/{inbox}/messages', WriteChatMessageController::class)->name('chats.messages.store');
+    Route::post('/chats/{inbox}/lost-messages', ReportLostMessageController::class)->name('chats.lost-messages.store');
     Route::patch(
         '/chats/{inbox}/messages/{message}',
         [OwnMessageController::class, 'update'],

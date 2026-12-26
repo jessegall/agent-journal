@@ -11,7 +11,7 @@ Choose **Turn on Docker** in the menu of the project. An agent gets it from its 
 
 ## Apart from everything else
 
-Each project has a Docker of its own. Its agents do not see the containers of another project, nor those on your computer.
+Each project has a Docker of its own. Its agents do not see the containers of another project, nor those on your machine.
 
 | Where an agent works | Its databases |
 |---|---|

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Sessions;
 
 use App\Engine\Bus\LeftMessageSender;
+use App\Engine\Bus\MessagesSent;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Dto\HookEvent;
@@ -14,7 +15,10 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Exceptions\HookProgramAway;
 use App\Engine\States\Models\ActorFrame;
+use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
@@ -39,6 +43,33 @@ final class HookEventWorkerTest extends EngineTestCase
         $this->assertSame([3, 2, 0], [$worker->handleNext(), $worker->handleNext(), $worker->handleNext()]);
         $this->assertSame(3, $this->recordedOf($first));
         $this->assertSame(2, $this->recordedOf($second));
+    }
+
+    public function test_a_job_that_is_queued_while_a_hook_is_handled_acts_as_the_agent_of_that_hook(): void
+    {
+        [$first, $second] = $this->openRuns();
+
+        $this->addHooks($first, 1);
+        $this->addHooks($second, 1);
+
+        // An earlier job left its context in the facade the queue reads.
+        Context::add('earlier', true);
+
+        $actorIds = [];
+
+        Event::listen(MessagesSent::class, self::queueJob(...));
+        Event::listen(JobProcessing::class, static function (JobProcessing $event) use (&$actorIds): void {
+            $context = $event->job->payload()['illuminate:log:context'] ?? [];
+
+            $actorIds[] = unserialize($context['hidden']['acting_actor_id'] ?? 'N;');
+        });
+
+        $worker = $this->app->make(HookEventWorker::class);
+
+        $worker->handleNext();
+        $worker->handleNext();
+
+        $this->assertSame([$first->actor_id, $second->actor_id], array_values(array_unique($actorIds)));
     }
 
     public function test_an_actor_another_worker_has_is_passed_over(): void
@@ -166,6 +197,11 @@ final class HookEventWorkerTest extends EngineTestCase
         $this->app->call($this->app->make(LeftMessageSender::class)(...));
 
         $this->assertSame(3, $this->recordedOf($run));
+    }
+
+    private static function queueJob(): void
+    {
+        dispatch(static fn (): bool => true);
     }
 
     /**

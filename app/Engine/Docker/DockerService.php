@@ -27,6 +27,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -55,14 +56,14 @@ final readonly class DockerService implements Contracts\DockerService
     public function buildImage(DockerImage $image): void
     {
         $deadline = CarbonImmutable::now()->addSeconds(self::BUILD_SECONDS_LIMIT);
-        $earlier = $this->client->inspectImage($image->name());
+        $replacedImage = $this->client->inspectImage($image->name());
 
         ExecutionLimit::during(
             self::BUILD_SECONDS_LIMIT,
             fn () => $this->buildWithOutput($image, $deadline, self::discard(...)),
         );
 
-        foreach ($earlier as $replaced) {
+        foreach ($replacedImage as $replaced) {
             $this->client->removeNamelessImage($replaced->id);
         }
     }
@@ -258,7 +259,7 @@ final readonly class DockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
-    public function answerOf(string $containerId): string
+    public function standardOutputOf(string $containerId): string
     {
         return $this->client->containerOutput($containerId);
     }
@@ -296,9 +297,10 @@ final readonly class DockerService implements Contracts\DockerService
     #[Override]
     public function volumesOfOthers(string $installationId): array
     {
-        $isOfOther = static fn (VolumeInspection $volume): bool => ! $volume->isOfInstallation($installationId);
-
-        return array_values(array_filter($this->client->listLabelledVolumes(), $isOfOther));
+        return Collection::make($this->client->listLabelledVolumes())
+            ->reject(static fn (VolumeInspection $volume): bool => $volume->isOfInstallation($installationId))
+            ->values()
+            ->all();
     }
 
     /**
@@ -307,9 +309,12 @@ final readonly class DockerService implements Contracts\DockerService
     #[Override]
     public function volumesNamed(string $prefix): array
     {
-        $isNamed = static fn (VolumeInspection $volume): bool => str_starts_with($volume->name, $prefix);
+        $named = array_filter(
+            $this->client->listVolumesWithName($prefix),
+            static fn (VolumeInspection $volume): bool => str_starts_with($volume->name, $prefix),
+        );
 
-        return array_values(array_filter($this->client->listVolumesWithName($prefix), $isNamed));
+        return array_values($named);
     }
 
     /**

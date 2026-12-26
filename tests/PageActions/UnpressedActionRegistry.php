@@ -31,8 +31,9 @@ final class UnpressedActionRegistry
             'plugins.checks.files', 'projects.transfers.store', 'projects.transfers.files', 'projects.transfers.done',
         ],
         'The browser sends it by itself or names what comes back, tested beside its component.' => [
-            'chats.open', 'chats.move', 'chats.cards.place', 'chats.agent.update', 'drafts.store',
-            'profiles.update', 'scripts.test-runs.store', 'settings.update', 'settings.reset', 'texts.files.add',
+            'chats.open', 'chats.move', 'chats.cards.place', 'chats.agent.update', 'chats.lost-messages.store',
+            'drafts.store', 'profiles.update', 'scripts.test-runs.store', 'settings.update', 'settings.reset',
+            'texts.files.add',
             'UpdateScriptCommand', 'UpdateProfileCommand', 'MoveTaskCommand', 'MoveUserInstructionCommand',
             'MoveAutomationDraftCommand', 'ChangeAutomationDraftCommand', 'UpdateDockItemCommand', 'OpenChatPinCommand',
             'SaveCustomToolCommand', 'TestCustomToolCommand',

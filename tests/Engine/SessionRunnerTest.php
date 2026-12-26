@@ -116,10 +116,8 @@ final class SessionRunnerTest extends EngineTestCase
         $counted = new CountedDelivery();
         $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $counted->delivery());
 
-        $texts = explode("\n\n", $reply->get()->text);
-
         $this->assertSame(['begin', 'taken'], $counted->moments);
-        $this->assertSame(['apple', self::REFUSED_STOP_TEXT], $texts);
+        $this->assertSame(['apple', self::REFUSED_STOP_TEXT], $reply->get()->texts);
         $this->assertSame('inbox:chat', $reply->get()->origin->subject);
     }
 

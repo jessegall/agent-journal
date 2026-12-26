@@ -456,8 +456,9 @@ relay_hook() {
         --data-binary "@$3/payload" --output "$3/reply" --write-out '%{http_code}' "$1/hooks/$2"
 }
 
-# A journal that starts refuses the connection, or the server before it answers 502, 503 or 504: the hook asks again
-# every second until it is there, or until the time of the hook is over by the clock. The last try gets what is left of it:
+# A journal that starts refuses the connection, breaks it off or answers with something else than HTTP, or the server
+# before it answers 502, 503 or 504: the hook asks again every second until it is there, or until the time of the hook is
+# over by the clock. The last try gets what is left of it:
 #   relay_until_answered <origin> <protocol> <folder> <the most seconds of one try>
 relay_until_answered() {
     local end left limit=$4 status='' code=28 attempt=0
@@ -467,7 +468,7 @@ relay_until_answered() {
         code=0
         status=$(relay_hook "$1" "$2" "$3" "$limit") || code=$?
         case "$code:$status" in
-            7:* | 52:* | 0:502 | 0:503 | 0:504) ;;
+            1:* | 7:* | 52:* | 56:* | 0:502 | 0:503 | 0:504) ;;
             *) break ;;
         esac
         attempt=$((attempt + 1))

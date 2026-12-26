@@ -24,9 +24,9 @@ Claude and Codex both limit how much a plan may use in a few hours and in a week
 > [!TIP]
 > Near the limit? Choose a smaller [model](help:agents/models) for plain work, or another account in the chat.
 
-## On your own computer
+## On your own machine
 
-An agent in a terminal uses the sign-in Claude Code or Codex has on that computer. You don't have to add it.
+An agent in a terminal uses the sign-in Claude Code or Codex has on that machine. You don't have to add it.
 
 ## Delete one
 

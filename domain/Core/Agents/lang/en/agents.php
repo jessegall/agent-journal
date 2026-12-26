@@ -10,7 +10,7 @@ return [
     'account.audience.you' => 'You',
     'account.consequence_of' => 'Agents continue using :label',
     'account.consequence_of.get_or_else' => 'Agents wait for another :label account',
-    'account.local' => 'Your computer',
+    'account.local' => 'Your machine',
     'account.removal_of.with_confirm' => 'Delete :label? :consequence',
     'account.removed' => 'Account deleted',
     'account.signed_in' => 'Signed in',
@@ -109,8 +109,8 @@ return [
 
     'facts.container' => 'Server',
     'facts.container_hint' => 'Runs on the server',
-    'facts.local' => 'Your computer',
-    'facts.local_hint' => 'Runs on your computer',
+    'facts.local' => 'Your machine',
+    'facts.local_hint' => 'Runs on your machine',
     'facts.native' => 'Inside its main agent',
     'facts.terminal' => 'Terminal',
 
@@ -118,7 +118,7 @@ return [
 
     'filters.list.label.all' => 'All',
     'filters.list.label.journal' => 'Server',
-    'filters.list.label.terminal' => 'Your computer',
+    'filters.list.label.terminal' => 'Your machine',
 
     // ----------[ From Agent ]----------
 

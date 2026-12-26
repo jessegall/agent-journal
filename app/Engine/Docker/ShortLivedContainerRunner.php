@@ -76,13 +76,13 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
      * {@inheritDoc}
      */
     #[Override]
-    public function answerOfStart(ContainerStart $start, int $secondsLimit): ContainerResult
+    public function resultOfStart(ContainerStart $start, int $secondsLimit): ContainerResult
     {
         return $this->docker->withTemporaryContainer(
             $start,
             fn (Container $container): ContainerResult => new ContainerResult(
                 $this->exitCodeWithin($container->id, $secondsLimit),
-                $this->docker->answerOf($container->id),
+                $this->docker->standardOutputOf($container->id),
             ),
         );
     }
@@ -191,7 +191,7 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
     private function detailedResultOf(Container $container, int $secondsLimit): ContainerResult
     {
         $exitCode = $this->exitCodeWithin($container->id, $secondsLimit);
-        $output = $this->docker->answerOf($container->id);
+        $output = $this->docker->standardOutputOf($container->id);
         $errors = $this->docker->errorsOf($container->id);
 
         $isOutOfMemory = $this->docker->inspectNamed($container->name)

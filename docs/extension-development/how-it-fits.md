@@ -56,7 +56,7 @@ its tests and its code rules at hand.
 
 ```text The way to a journal
  your extension                 your copy of the journal             a running journal
- github.com/acme/box-labels ──▶ github.com/acme/agent-journal ──▶    on a computer or a server
+ github.com/acme/box-labels ──▶ github.com/acme/agent-journal ──▶    on a machine or a server
  the package                    requires the package,                is installed and updated
                                 names it in config/journal.php       from your copy
 ```

@@ -50,7 +50,7 @@ Is the repository of your journal private? Then an update needs a GitHub account
 
 - **Public repositories.** Anyone can read them, so agents can too, without your account.
 - **Files that are already here.** Every agent can open every project in the journal.
-- **An agent in a terminal on your own computer.** It works with the sign-in of that computer.
+- **An agent in a terminal on your own machine.** It works with the sign-in of that machine.
 
 The card names the rest under **More**.
 

@@ -120,6 +120,7 @@ const {
     refusedHere: refused,
     waitingHere,
     isProcessing,
+    sentPercentage,
     send,
     sendAgain,
     sendUnsent,
@@ -483,6 +484,7 @@ defineExpose({
                         <ChatPendingMessage
                             :text="pending.body"
                             :files="pending.files"
+                            :percentage="sentPercentage"
                             :reply-to="pending.replyTo"
                             :time-line="pendingTimeLine"
                             :is-first="shownEntries.length === 0"
@@ -506,6 +508,7 @@ defineExpose({
                         <ChatPendingMessage
                             :text="pending.body"
                             :files="pending.files"
+                            :percentage="sentPercentage"
                             :reply-to="pending.replyTo"
                             :time-line="pendingTimeLine"
                             :is-first="false"
@@ -515,6 +518,7 @@ defineExpose({
                         <ChatPendingMessage
                             :text="message.body"
                             :files="message.files"
+                            :percentage="null"
                             :reply-to="message.replyTo"
                             :time-line="null"
                             :is-first="false"
@@ -531,6 +535,7 @@ defineExpose({
                         <div class="mb-6 flex flex-col" data-turn-refused>
                             <ChatRefusedMessage
                                 :text="message.sent.body"
+                                :files="message.sent.files"
                                 :reason="message.reason"
                                 @send-again="sendAgain(message.sent.key)"
                                 @put-back="putBackRefused(message.sent.key)"

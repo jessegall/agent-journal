@@ -223,7 +223,7 @@ return [
     'frontend.check.passing' => 'Passed',
     'frontend.check.failing' => 'Failed',
     'frontend.check.could_not_run' => 'Could not run',
-    'frontend.check.waiting' => 'Waiting for your computer',
+    'frontend.check.waiting' => 'Waiting for your machine',
 
     // ----------[ Instructions ]----------
 
@@ -415,7 +415,7 @@ return [
     'check.status.passing' => 'Passed',
     'check.status.failing' => 'Failed',
     'check.status.could_not_run' => 'Could not run',
-    'check.status.waiting' => 'Waiting for your computer',
+    'check.status.waiting' => 'Waiting for your machine',
     'check.reason.folder_missing' => 'Folder not found',
     'check.reason.cannot_start' => 'Command could not start',
     'check.reason.not_executable' => 'Command not executable',

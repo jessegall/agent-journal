@@ -243,6 +243,9 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->assertSame(['read'], self::modesOf($docker->startedContainers));
         $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit->get());
+
+        // An agent starts only after this read, so nothing in the folder may hold it up for long.
+        $this->assertLessThanOrEqual(120, max($docker->waitLimits));
     }
 
     public function test_a_folder_without_git_gives_no_separate_copy_and_says_why(): void

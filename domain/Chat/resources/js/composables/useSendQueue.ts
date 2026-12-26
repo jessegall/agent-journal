@@ -7,6 +7,7 @@ import { isMessage, isViewerMessage, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
 import { forgetUnsent, keepUnsent, newMessageKey, unsentMessages } from "../outbox";
 import { keepPictures } from "../sentImages";
+import { useLostMessageReport } from "./useLostMessageReport";
 
 type SentMessage = {
     key: string;
@@ -49,6 +50,10 @@ type SendQueueOptions = {
 const SERVER_FAULT = 500;
 const RETRY_DELAYS = [1000, 3000, 8000];
 const TOO_LARGE = 413;
+
+/** How long files may take to send, in milliseconds, before they are no longer sent again without a word. */
+const LONG_SEND = 5000;
+const FILES_LOST_REASON = translate("chat.frontend.exports.conversation.files_lost");
 const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large");
 
 /** Sends one message at a time and keeps the key and revision across retries and reloads. */
@@ -62,6 +67,7 @@ export function useSendQueue({
     onSend,
 }: SendQueueOptions) {
     const { isWindow, nameOf } = useConversationHost();
+    const { reportLost } = useLostMessageReport();
     const form = useForm({
         body: "",
         repliesToMessageId: null as string | null,
@@ -76,6 +82,7 @@ export function useSendQueue({
     const refusedHere = computed(() => refused.value.filter(({ sent }) => sent.chat === chatKey()));
     const waitingHere = computed(() => waiting.value.filter((message) => message.chat === chatKey()));
     const isProcessing = computed(() => form.processing);
+    const sentPercentage = computed(() => form.progress?.percentage ?? null);
     const newestViewerMessageId = computed(() => entries().findLast((entry) => entry.isByViewer)?.id);
     let sending: SentMessage | null = null;
     let givenBody = "";
@@ -224,6 +231,8 @@ export function useSendQueue({
     function submit(sent: SentMessage, attempt: number): void {
         let isSettled = false;
         let hasArrived = false;
+        let status: number | null = null;
+        const startedAt = Date.now();
 
         form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
             only: isWindow ? [nameOf("newestEntries")] : [],
@@ -238,6 +247,8 @@ export function useSendQueue({
                 refuse(lastWordsOf(sent), Object.values(errors)[0] ?? null);
             },
             onHttpException: (response: { status: number }) => {
+                status = response.status;
+
                 if (response.status < SERVER_FAULT) {
                     isSettled = true;
                     refuse(lastWordsOf(sent), response.status === TOO_LARGE ? TOO_LARGE_REASON : null);
@@ -246,7 +257,10 @@ export function useSendQueue({
                 return false;
             },
             onFinish: () => {
-                if (!isSettled && attempt < RETRY_DELAYS.length) return sendLater(sent, attempt);
+                const duration = Date.now() - startedAt;
+                const hasLongFiles = sent.files.length > 0 && duration >= LONG_SEND;
+
+                if (!isSettled && !hasLongFiles && attempt < RETRY_DELAYS.length) return sendLater(sent, attempt);
 
                 const last = lastWordsOf(sent);
 
@@ -255,7 +269,10 @@ export function useSendQueue({
                 if (hasArrived && last.body !== sent.body) return sendChanged(last);
                 if (hasArrived) forgetUnsent(sent);
                 if (hasArrived && sent.chat !== chatKey()) pending.value = null;
-                if (!isSettled) refuse(last, null);
+                if (!isSettled) {
+                    refuse(last, hasLongFiles ? FILES_LOST_REASON : null);
+                    reportLost(sent.chat, sent.files, duration, status);
+                }
 
                 sendNext();
             },
@@ -337,6 +354,7 @@ export function useSendQueue({
         refusedHere,
         waitingHere,
         isProcessing,
+        sentPercentage,
         send,
         sendAgain,
         sendUnsent,

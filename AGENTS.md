@@ -395,7 +395,7 @@ Use the ordinary word in code, also when a domain is called the same. Section 2 
 |---|---|
 | Tunnel; Public address for the address itself | other journals, reached at |
 | Built-in | shipped, included, comes with the journal |
-| Your computer | your machine, local, native |
+| Your machine | your computer, local, native |
 | Server | container, runs in the journal |
 | Separate copy | worktree, checkout, workspace |
 | Subagent, Main agent | child, parent, family, delegation |

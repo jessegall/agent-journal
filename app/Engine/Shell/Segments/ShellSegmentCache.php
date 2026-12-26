@@ -14,6 +14,7 @@ use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Support\Arr;
 use Override;
 use SensitiveParameter;
 
@@ -27,6 +28,12 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      * How long a tool call's segments are kept, in seconds.
      */
     private const int KEPT_SECONDS_LIMIT = 86400;
+
+    /**
+     * What stands in the record of every segment. One that an earlier version of the journal kept without one of these
+     * counts as no longer kept.
+     */
+    private const array RECORD_KEYS = ['actorId', 'callId', 'text', 'isOfNative'];
 
     /**
      * The most segments kept per actor for telling whether one of them still runs.
@@ -214,9 +221,9 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     #[Override]
     public function segment(string $segmentId): Option
     {
-        $record = $this->cache->get($this->segmentKey($segmentId));
+        $record = $this->cache->get($this->segmentKey($segmentId), []);
 
-        if ($record === null) {
+        if (! Arr::has($record, self::RECORD_KEYS)) {
             return new None();
         }
 

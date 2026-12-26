@@ -9,7 +9,7 @@ return [
 
     // ----------[ Machine Project ]----------
 
-    'machine_project' => 'You work in the project :name, in a folder on the user\'s computer. Use only folder_read, folder_write, folder_run, folder_result and folder_stop for it. Your own folder is another one, and holds nothing of the project.',
+    'machine_project' => 'You work in the project :name, in a folder on the user\'s machine. Use only folder_read, folder_write, folder_run, folder_result and folder_stop for it. Your own folder is another one, and holds nothing of the project.',
 
     // ----------[ No Project ]----------
 
