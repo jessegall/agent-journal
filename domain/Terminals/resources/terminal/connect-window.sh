@@ -177,8 +177,8 @@ read_window_files() {
     has_menu_terminal || return 1
     keep_work_folder
     [ -f "$state/window-stops" ] || : > "$state/window-stops"
-    if [ ! -f "$state/dashboard.json" ]; then
-        jq --arg label "$(window_text offline_label)" '{name, label: $label, active: 0, limit: 1, agents: []}' \
+    if [ ! -s "$state/dashboard.json" ]; then
+        jq --arg words "$(window_text offline_label)" '{name, label: $words, active: 0, limit: 1, agents: []}' \
             "$file" > "$state/dashboard.json"
     fi
     cp "$JOURNAL_BUNDLE/window.json" "$state/dashboard.json.more"

@@ -108,6 +108,7 @@ use Domain\Projects\Http\ProjectCheckoutCard;
 use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\Setups\NewProjectSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
+use Domain\Projects\Installers\ProjectFolderInstaller;
 use Domain\Projects\Instructions\ProjectFolderPlaceholder;
 use Domain\Projects\Instructions\ProjectInstructionSource;
 use Domain\Projects\Instructions\ProjectNamePlaceholder;
@@ -280,6 +281,7 @@ use Override;
         ProjectNamePlaceholder::class,
         ProjectFolderPlaceholder::class,
         ProjectFolderSource::class,
+        ProjectFolderInstaller::class,
         ProjectAudience::class,
         ProjectCheckRunner::class,
         ProjectChatMenuExtension::class,

@@ -37,7 +37,7 @@ final class LocalProjectDialogTest extends EngineTestCase
             ->where('dialog.step.path', 'components/setups/LocalProjectStep')
             ->where('dialog.layout.title', LinkCommandData::title())
             ->where('dialog.layout.back.dialog.key', DialogReferenceData::to(FolderProjectDialog::class)->key)
-            ->where('dialog.linkCommand.command', str_contains(?, '/link/'))
+            ->where('dialog.linkCommand.command', str_contains(?, '/install/'))
             ->where('dialog.linkCommand.isLinked', false)
             ->where('dialog.nextStep.dialog.key', DialogReferenceData::to(ProjectAddedDialog::class)->key));
     }

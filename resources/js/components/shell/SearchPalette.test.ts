@@ -60,10 +60,11 @@ describe("SearchPalette", () => {
         document.body.innerHTML = "";
     });
 
-    it("tells how to start while the words are short, and says so when nothing matches", async () => {
+    it("is only its search box while the words are short, and says so when nothing matches", async () => {
         open();
         await nextTick();
-        expect(document.body.textContent).toContain(shell.searchHint);
+        expect(document.body.querySelector("[data-search-palette]")?.textContent?.trim()).toBe("");
+        expect(document.body.querySelector('[role="listbox"]')).toBeNull();
 
         words.value = "zzz";
         await nextTick();
@@ -150,6 +151,7 @@ describe("SearchPalette", () => {
 
     it("gives each hit dots named after it, and reads its record's menu once when they are pressed", async () => {
         open();
+        words.value = "sock";
         results.value = [hit("note:1", "#1 Fix the socket")];
         await nextTick();
 

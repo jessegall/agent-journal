@@ -10,7 +10,6 @@ import CreateNewProjectController from './CreateNewProjectController'
 import CreateProjectLinkController from './CreateProjectLinkController'
 import AddAgentProjectController from './AddAgentProjectController'
 import SwitchProjectCheckoutController from './SwitchProjectCheckoutController'
-import ShowProjectLinkScriptController from './ShowProjectLinkScriptController'
 import LinkProjectFolderController from './LinkProjectFolderController'
 import CreateProjectTransferController from './CreateProjectTransferController'
 import ShowProjectTransferController from './ShowProjectTransferController'
@@ -36,7 +35,6 @@ const Controllers = {
     CreateProjectLinkController: Object.assign(CreateProjectLinkController, CreateProjectLinkController),
     AddAgentProjectController: Object.assign(AddAgentProjectController, AddAgentProjectController),
     SwitchProjectCheckoutController: Object.assign(SwitchProjectCheckoutController, SwitchProjectCheckoutController),
-    ShowProjectLinkScriptController: Object.assign(ShowProjectLinkScriptController, ShowProjectLinkScriptController),
     LinkProjectFolderController: Object.assign(LinkProjectFolderController, LinkProjectFolderController),
     CreateProjectTransferController: Object.assign(CreateProjectTransferController, CreateProjectTransferController),
     ShowProjectTransferController: Object.assign(ShowProjectTransferController, ShowProjectTransferController),

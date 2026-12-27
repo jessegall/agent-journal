@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Tests\Routes;
+namespace Domain\Projects\Tests\Installers;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -10,7 +10,7 @@ use App\Engine\Options\Some;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
+use Domain\Projects\Installers\ProjectFolderInstaller;
 use Domain\Projects\Models\Project;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Contracts\View\Factory;
@@ -22,8 +22,8 @@ use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 
-#[TestSubject(ShowProjectLinkScriptController::class)]
-final class ShowProjectLinkScriptControllerTest extends EngineTestCase
+#[TestSubject(ProjectFolderInstaller::class)]
+final class ProjectFolderInstallerTest extends EngineTestCase
 {
     private const string COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
@@ -33,23 +33,15 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
     {
         $code = $this->waitingCode();
 
-        $this->get("/link/{$code}")->assertOk()->assertSee($code, false);
+        $this->get("/install/{$code}")->assertOk()->assertSee($code, false);
     }
 
     public function test_only_an_address_that_says_so_gives_a_script_that_opens_the_journal(): void
     {
         $code = $this->waitingCode();
 
-        $this->get("/link/{$code}")->assertSee("OPENS=''", false);
-        $this->get("/link/{$code}?opens=1")->assertSee("OPENS='yes'", false);
-    }
-
-    public function test_an_unknown_code_is_not_found(): void
-    {
-        $this->actor();
-        $this->withExceptionHandling();
-
-        $this->get('/link/'.str_repeat('0', 12))->assertNotFound();
+        $this->get("/install/{$code}")->assertSee("OPENS=''", false);
+        $this->get("/install/{$code}?opens=1")->assertSee("OPENS='yes'", false);
     }
 
     public function test_the_script_links_a_git_folder_copies_nothing_and_installs_the_journal_commands(): void

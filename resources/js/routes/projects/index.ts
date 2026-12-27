@@ -55,64 +55,6 @@ link.post = (args: { project: string | number } | [project: string | number ] | 
 })
 
 /**
-* @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @route '/link/{code}'
-*/
-export const linkScript = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: linkScript.url(args, options),
-    method: 'get',
-})
-
-linkScript.definition = {
-    methods: ["get","head"],
-    url: '/link/{code}',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @route '/link/{code}'
-*/
-linkScript.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { code: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            code: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        code: args.code,
-    }
-
-    return linkScript.definition.url
-            .replace('{code}', parsedArgs.code.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @route '/link/{code}'
-*/
-linkScript.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: linkScript.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @route '/link/{code}'
-*/
-linkScript.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: linkScript.url(args, options),
-    method: 'head',
-})
-
-/**
 * @see \Domain\Projects\Http\Controllers\LinkProjectFolderController::__invoke
 * @route '/projects/link'
 */
@@ -327,7 +269,6 @@ const projects = {
     link: Object.assign(link, link),
     agents: Object.assign(agents, agents),
     checkouts: Object.assign(checkouts, checkouts),
-    linkScript: Object.assign(linkScript, linkScript),
     linkFolder: Object.assign(linkFolder, linkFolder),
     transfers: Object.assign(transfers, transfers),
     linkAgents: Object.assign(linkAgents, linkAgents),

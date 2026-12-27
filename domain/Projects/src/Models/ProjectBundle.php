@@ -19,7 +19,9 @@ use Domain\Projects\Enums\BundleStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectBundleRelationApi;
 use Domain\Projects\Resources\ProjectBundleResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -45,6 +47,8 @@ use Override;
  * @property ClearableOption<string> $extras_bundle_id
  * @property-read Project $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> keptInStore()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -111,7 +115,9 @@ final class ProjectBundle extends ChildModel
 
             $bundle->requested_commit->clear();
         } else {
-            $bundle->known_commit = $project->lastBundledCommit($data->sourceRunId)->getOrElse(Option::NONE);
+            foreach ($project->lastBundledCommit($data->sourceRunId) as $commit) {
+                $bundle->known_commit = $commit;
+            }
 
             if (! $data->source->isReturn()) {
                 $bundle->prepare_command = $project->prepare_command;
@@ -227,8 +233,7 @@ final class ProjectBundle extends ChildModel
             return false;
         }
 
-        $hasSource = $reuse->map(fn (string $commit): bool => $this->known_commit->getOrElse(Option::NONE) === $commit)
-            ->getOrElse($this->manifest->isDefined());
+        $hasSource = $reuse->isDefined() ? $this->known_commit->isSameAs($reuse) : $this->manifest->isDefined();
 
         if (! $hasSource || $this->status->isNot(BundleStatus::Waiting)) {
             return false;
@@ -371,5 +376,34 @@ final class ProjectBundle extends ChildModel
     public function asResource(): ProjectBundleResource
     {
         return ProjectBundleResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the bundles whose commit stays in the project's Git store.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function keptInStore(Builder $query): void
+    {
+        $query->whereNotNull('commit')
+            ->where('source', '!=', BundleSource::Snapshot)
+            ->whereIn('status', [BundleStatus::Ready, BundleStatus::Published]);
+    }
+
+    /**
+     * Keeps the bundles the run sent or received.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     */
+    #[Scope]
+    protected function forRun(Builder $query, string $runId): void
+    {
+        $query->where(static fn (Builder $either): Builder => $either
+            ->where('source_run_id', $runId)
+            ->orWhere('reader_run_id', $runId));
     }
 }

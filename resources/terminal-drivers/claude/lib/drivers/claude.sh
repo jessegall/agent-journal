@@ -73,7 +73,7 @@ set_claude_folders() {
 }
 
 # Claude keeps a login of its own for each folder it runs in, and renewing one ends the others. Its login folder is left
-# empty at each start, so every chat uses the login the user has on this computer and Claude renews that one for all.
+# empty at each start, so every chat uses the login the user has on this machine and Claude renews that one for all.
 run_provider() {
     local config=$1 model=$2 effort=$3
     shift 3
@@ -89,7 +89,7 @@ run_provider() {
     fi
     # The journal's segment wrapper, which the rewritten shell lines run, is found on the driver's path.
     # Only the chat folder's settings load; the project's skills and instructions stand in it. The added prompt
-    # says who writes in the chat, as Claude takes what only a hook tells for the word of a stranger.
+    # says who writes in the chat, as Claude takes what only a hook says for the word of a stranger.
     run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= \
         claude --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
         --effort "$effort" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \
@@ -123,7 +123,7 @@ run_turn() {
 }
 
 # Runs Claude with the setup token of the journal's account: run_with_login <chat folder> <command...>
-# Claude reads it from a pipe that is gone before it starts, so no file, argument or environment shows it. Claude keeps
+# Claude reads it from a file that is gone before it starts, so no folder, argument or environment shows it. Claude keeps
 # to the login folder of the chat, which has none, so a refused token never ends on the user's own login.
 run_with_login() {
     local config=$1
@@ -131,14 +131,26 @@ run_with_login() {
     unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_USE_BEDROCK \
         CLAUDE_CODE_USE_FOUNDRY CLAUDE_CODE_USE_VERTEX CLAUDE_SECURESTORAGE_CONFIG_DIR
     forget_user_account "$config" || return 1
-    rm -f -- "$config/login"
-    mkfifo -m 600 "$config/login" || return 1
-    print_login_value token | tr -d '\n' > "$config/login" &
-    exec 3< "$config/login"
-    rm -f -- "$config/login"
+    open_login "$config" || return 1
     SUBAGENT_LOGIN=
     run_in_new_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" \
         CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR=3 "$@"
+}
+
+# Opens the token as file 3 and removes its name. A Mac gives Claude a pipe. On Linux Claude opens the file by its number
+# once more, which waits for ever on a pipe without a writer: there it is a file in memory. open_login <chat folder>
+open_login() {
+    local file=$1/login
+    rm -f -- "$file"
+    if [ "$(uname -s)" = Darwin ]; then
+        mkfifo -m 600 "$file" || return 1
+        print_login_value token | tr -d '\n' > "$file" &
+    else
+        [ ! -w /dev/shm ] || file=/dev/shm/journal-login.$$
+        (umask 077 && set -C && print_login_value token | tr -d '\n' > "$file") || return 1
+    fi
+    exec 3< "$file"
+    rm -f -- "$file"
 }
 
 # The state of the chat names the account the user is signed in with, which is not the one of this login.

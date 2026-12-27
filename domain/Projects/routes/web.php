@@ -20,7 +20,6 @@ use Domain\Projects\Http\Controllers\KeepFolderWorkOutputController;
 use Domain\Projects\Http\Controllers\LinkProjectFolderController;
 use Domain\Projects\Http\Controllers\PublishProjectBundleController;
 use Domain\Projects\Http\Controllers\ReadBundlePartController;
-use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferFilesController;
 use Domain\Projects\Http\Controllers\StartLocalProjectSetupController;
@@ -60,13 +59,6 @@ Route::post(
 )->name('projects.checkouts.switch');
 
 // The link script runs in a folder of the user's machine with no session: the one-time code is its only way in.
-Route::get('/link/{code}', ShowProjectLinkScriptController::class)
-    ->where('code', '[0-9a-f]{12}')
-    ->withoutMiddleware(['auth'])
-    ->middleware('throttle:30,1,projects-link-script')
-    ->defaults(SensitiveRoute::DEFAULT, true)
-    ->name('projects.link-script');
-
 Route::post('/projects/link', LinkProjectFolderController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:20,1,projects-link-folder')

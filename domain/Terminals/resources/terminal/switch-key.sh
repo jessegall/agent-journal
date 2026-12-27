@@ -22,9 +22,9 @@ main() {
 
 # The screen's values: the current key chosen and named Current, every other one an option.
 write_choices() {
-    jq -n --arg current "$1" --arg label "$2" \
+    jq -n --arg current "$1" --arg words "$2" \
         '[("F" + (range(1; 13) | tostring)), "off"] | map({("mark_" + .): (if . == $current then "chosen" else "option" end),
-            ("current_" + .): (if . == $current then $label else "" end)}) | add'
+            ("current_" + .): (if . == $current then $words else "" end)}) | add'
 }
 
 # The key chosen on the screen is kept for this user, and shown once the screen is gone.

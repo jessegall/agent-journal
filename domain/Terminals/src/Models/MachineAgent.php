@@ -110,8 +110,11 @@ final class MachineAgent extends RootModel
         $agent->source_run_id = $work->sourceRunId;
         $agent->outbound_bundle_id = $work->outboundBundleId;
         $agent->return_bundle_id = $work->returnBundleId;
-        $agent->start_commit = $work->commit->getOrElse(Option::NONE);
         $agent->start = $work->start->toArray();
+
+        foreach ($work->commit as $commit) {
+            $agent->start_commit = $commit;
+        }
 
         $agent->save();
 

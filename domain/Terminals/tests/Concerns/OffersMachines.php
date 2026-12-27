@@ -27,9 +27,9 @@ trait OffersMachines
      */
     protected function offerMachine(): Machine
     {
-        $receipt = $this->dispatch(new OfferMachineCommand());
+        $this->dispatch(new OfferMachineCommand());
 
-        return Machine::query()->withOpenCode($receipt->code)->firstOrFail();
+        return Machine::query()->waitingOnLine()->latest('id')->firstOrFail();
     }
 
     /**

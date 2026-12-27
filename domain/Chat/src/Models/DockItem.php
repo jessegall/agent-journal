@@ -56,6 +56,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> forCardedTypes(list<string> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> forCommands()
  * @method static \App\Engine\Domains\ModelQuery<static> forRecordIn(string $inboxId, \App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRecordsOf(class-string<\App\Engine\Domains\RootModel> $recordClass)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inShownOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -397,7 +398,19 @@ final class DockItem extends RootModel implements Prunable
     #[Scope]
     protected function forCommands(Builder $query): void
     {
-        $query->whereLike('record', RecordReference::to(Process::class, '%')->toText());
+        $query->forRecordsOf(Process::class);
+    }
+
+    /**
+     * Limits the cards to those of records of one class.
+     *
+     * @param  Builder<self>  $query
+     * @param  class-string<RootModel>  $recordClass
+     */
+    #[Scope]
+    protected function forRecordsOf(Builder $query, string $recordClass): void
+    {
+        $query->whereLike('record', RecordReference::to($recordClass, '%')->toText());
     }
 
     /**

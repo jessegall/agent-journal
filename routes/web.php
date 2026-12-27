@@ -34,6 +34,7 @@ use App\Http\Controllers\Setup\RecordSetupProgressController;
 use App\Http\Controllers\Setup\SaveSetupCodeController;
 use App\Http\Controllers\Setup\SaveSetupEmailController;
 use App\Http\Controllers\Setup\SaveSetupNameController;
+use App\Http\Controllers\ShowInstallerController;
 use App\Http\Controllers\ShowProcessProgressController;
 use App\Http\Controllers\ShowSenderController;
 use App\Http\Controllers\SignIn\ConfirmSignInCodeController;
@@ -184,6 +185,14 @@ Route::get('/', HomeController::class)->middleware('auth')->name('home');
 
 // The front door asks this before it takes a large form or file, with the headers of its sender alone.
 Route::get('/sender', ShowSenderController::class)->name('sender.show');
+
+// The one line a user runs on a machine fetches its script here, with no session: its one-time code is its only way in.
+Route::get('/install/{code}', ShowInstallerController::class)
+    ->where('code', '[a-f0-9]{12}')
+    ->withoutMiddleware([PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
+    ->middleware(['throttle:30,1,installer', 'cache.headers:no_store'])
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('installer.show');
 
 Route::get('/tab', ReadTabController::class)->middleware('auth')->name('tab.read');
 Route::fallback(NotFoundResponder::class)->middleware('auth');

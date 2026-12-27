@@ -11,7 +11,6 @@ use Domain\Terminals\Dto\MachineSite;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
@@ -118,8 +117,8 @@ final readonly class MachineAddress
     /**
      * The network address is offered only after the host has opened the port.
      */
-    private function starting(): ValidationException
+    private function starting(): ServiceUnavailableHttpException
     {
-        return ValidationException::withMessages(['machine' => __('terminals.machines.network_starting')]);
+        return new ServiceUnavailableHttpException(0, __('terminals.machines.network_starting'));
     }
 }

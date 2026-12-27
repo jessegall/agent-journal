@@ -14,6 +14,7 @@ use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Domains\TransactionLock;
+use App\Engine\Installers\Dto\InstallerCode;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -775,21 +776,21 @@ final class Project extends RootModel implements
     }
 
     /**
-     * The last commit the project's Git store kept for this source run.
+     * The newest commit the project's Git store kept: the last one this run sent or received, else that of any run. A run
+     * that has this commit only sends what came after it.
      *
-     * @param  string  $sourceRunId
+     * @param  string  $runId
      * @return Option<string>
      */
-    public function lastBundledCommit(string $sourceRunId): Option
+    public function lastBundledCommit(string $runId): Option
     {
         $projects = self::query()->whereKey($this->id);
+        $kept = ProjectBundle::queryUnder($projects)->keptInStore()->latest('id');
 
-        $bundle = ProjectBundle::queryUnder($projects)->where('source_run_id', $sourceRunId)
-            ->whereNotNull('commit')->where('source', '!=', BundleSource::Snapshot)
-            ->whereIn('status', [BundleStatus::Ready, BundleStatus::Published])
-            ->latest('id')->option();
-
-        return $bundle->flatMap(static fn (ProjectBundle $bundle): Option => $bundle->commit);
+        return (clone $kept)->forRun($runId)
+            ->option()
+            ->orElse($kept->option())
+            ->flatMap(static fn (ProjectBundle $bundle): Option => $bundle->commit);
     }
 
     /**
@@ -2169,7 +2170,7 @@ final class Project extends RootModel implements
      */
     private static function linkCommandFor(string $code): string
     {
-        return ProjectLink::scriptCommand(route('projects.link-script', $code));
+        return ProjectLink::scriptCommand(route('installer.show', $code));
     }
 
     /**
@@ -2177,9 +2178,9 @@ final class Project extends RootModel implements
      */
     private static function linkAndOpenCommandFor(string $code): string
     {
-        $address = route('projects.link-script', [
+        $address = route('installer.show', [
             'code' => $code,
-            ProjectLink::OPENS_JOURNAL => 1,
+            InstallerCode::OPENS_JOURNAL => 1,
         ]);
 
         return ProjectLink::scriptCommand($address);

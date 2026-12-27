@@ -66,6 +66,7 @@ use Domain\Terminals\Http\Extensions\TypedChoice;
 use Domain\Terminals\Http\Menus\MoveMachineChatMenuExtension;
 use Domain\Terminals\Http\Pages\MachinesPage;
 use Domain\Terminals\Http\Settings\MachinesSection;
+use Domain\Terminals\Installers\MachineInstaller;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Jobs\ResumeMachineMoves;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
@@ -172,6 +173,7 @@ use Override;
         MachineConfirmationMenu::class,
         MachineHomeMenu::class,
         MachineUpdatesMenu::class,
+        MachineInstaller::class,
         MachineWindowMenu::class,
         RenewClientMenu::class,
         DriverSessionsMenu::class,

@@ -75,7 +75,7 @@ show_details() {
     local label
     stop_details_feeder "$1"
     label=$(print_text menu.hide_details)
-    write_findings "$1.more" "$(jq -n -c --arg label "$label" '{details_label: $label, details: []}')"
+    write_findings "$1.more" "$(jq -n -c --arg words "$label" '{details_label: $words, details: []}')"
     refresh_details "$1" "$DETAILS_FOLDER" &
     printf '%s\n' "$!" > "$1.feeder"
 }
@@ -91,7 +91,7 @@ stop_details_feeder() {
 hide_details() {
     local label
     label=$(print_text menu.show_details)
-    write_findings "$1.more" "$(jq -n -c --arg label "$label" '{details_label: $label, details: null}')"
+    write_findings "$1.more" "$(jq -n -c --arg words "$label" '{details_label: $words, details: null}')"
 }
 
 # Keeps the last lines the steps printed beside the screen's values every second, while the details are open.
@@ -102,7 +102,7 @@ refresh_details() {
         # The settings appear only once a step writes them, so the project's name is read again each time.
         project=$(read_setting COMPOSE_PROJECT_NAME "$2")
         lines=$(print_detail_lines "${DETAILS_LOG:-$1.log}" "$project")
-        write_findings "$1.more" "$(jq -n -c --argjson lines "${lines:-[]}" --arg label "$label" '{details_label: $label, details: $lines}')"
+        write_findings "$1.more" "$(jq -n -c --argjson lines "${lines:-[]}" --arg words "$label" '{details_label: $words, details: $lines}')"
         sleep 1
     done
 }
@@ -227,13 +227,13 @@ run_marked_steps() {
 # with the running step marked as the one that stopped.
 mark_install_step() {
     local found
-    found=$(jq -c --arg step "$2" --arg label "${3:-}" --argjson now "$(date +%s)" '
+    found=$(jq -c --arg step "$2" --arg words "${3:-}" --argjson now "$(date +%s)" '
         (to_entries | map(select(.value == "Running") | .key)) as $running
         | if $step == "stopped" then reduce $running[] as $key (.; .[$key] = "Stopped") + {finished: "yes"}
           else reduce $running[] as $key (.; .[$key] = "Done")
             | if $step == "finished" then . + {finished: "yes"}
               else .["step_" + $step] = "Running"
-                | . + {current_step: $label, current_done: 0, current_total: null, current_started: $now}
+                | . + {current_step: $words, current_done: 0, current_total: null, current_started: $now}
               end
           end' "$1")
     write_findings "$1" "$found"

@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
@@ -161,15 +162,13 @@ final class PanelRecordItemsDataResolver implements PageResolver
     private function recordsIn(string $inboxId, string $recordClass): array
     {
         $sources = $this->chatSourcesOf($recordClass);
+        $cards = DockItem::query()->forRecordsOf($recordClass);
 
         if ($sources === []) {
-            $shown = DockItem::query()->openIn($inboxId)->inShownOrder();
-
-            return self::dockedRecordsOf($recordClass, $shown->pluck('record')->values()->all());
+            return self::recordsOn($cards->openIn($inboxId)->inShownOrder());
         }
 
-        $everDocked = DockItem::query()->inInbox($inboxId)->pluck('record');
-        $docked = self::dockedRecordsOf($recordClass, $everDocked->values()->all());
+        $docked = self::recordsOn($cards->inInbox($inboxId));
 
         $used = array_map(
             static fn (ChatRecordSource $source): array => $source->recordIdsIn($inboxId),
@@ -199,17 +198,13 @@ final class PanelRecordItemsDataResolver implements PageResolver
     }
 
     /**
-     * The docked records that are of the class.
+     * The records the cards show.
      *
-     * @param  class-string<RootModel>  $recordClass
-     * @param  list<string>  $docked
+     * @param  ModelQuery<DockItem>  $cards
      * @return list<RecordReference>
      */
-    private static function dockedRecordsOf(string $recordClass, array $docked): array
+    private static function recordsOn(ModelQuery $cards): array
     {
-        $records = array_map(RecordReference::fromText(...), $docked);
-        $ofClass = array_filter($records, static fn (RecordReference $record): bool => $record->isOf($recordClass));
-
-        return array_values($ofClass);
+        return array_map(RecordReference::fromText(...), $cards->pluck('record')->values()->all());
     }
 }

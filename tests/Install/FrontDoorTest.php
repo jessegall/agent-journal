@@ -62,7 +62,7 @@ final class FrontDoorTest extends EngineTestCase
     {
         $settings = File::get(base_path($file));
 
-        $this->assertStringContainsString('@connect_line path /connect/* /settings/machines/line /machines/connect', $settings);
+        $this->assertStringContainsString('@connect_line path /install/* /settings/machines/line /machines/connect', $settings);
         $this->assertStringContainsString('log_skip @connect_line', $settings);
     }
 

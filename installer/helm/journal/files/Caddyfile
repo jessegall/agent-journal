@@ -82,7 +82,7 @@
 :54708 {
 	import visitors
 
-	@connect_line path /connect/* /settings/machines/line /machines/connect
+	@connect_line path /install/* /settings/machines/line /machines/connect
 	log_skip @connect_line
 
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
@@ -207,7 +207,7 @@
 	}
 	@machine_read {
 		method GET
-		path /connect/* /hooks/journal/client-files /projects/bundles/work /projects/bundles/*/parts/*
+		path /install/* /hooks/journal/client-files /projects/bundles/work /projects/bundles/*/parts/*
 	}
 	@machine_write {
 		method POST

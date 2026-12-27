@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
 import network from './network'
 /**
 * @see \Domain\Terminals\Http\Controllers\OfferMachineController::__invoke
@@ -29,64 +29,6 @@ offer.url = (options?: RouteQueryOptions) => {
 offer.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: offer.url(options),
     method: 'post',
-})
-
-/**
-* @see \Domain\Terminals\Http\Controllers\ShowMachineLineController::__invoke
-* @route '/connect/{code}'
-*/
-export const line = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: line.url(args, options),
-    method: 'get',
-})
-
-line.definition = {
-    methods: ["get","head"],
-    url: '/connect/{code}',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \Domain\Terminals\Http\Controllers\ShowMachineLineController::__invoke
-* @route '/connect/{code}'
-*/
-line.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { code: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            code: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        code: args.code,
-    }
-
-    return line.definition.url
-            .replace('{code}', parsedArgs.code.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Terminals\Http\Controllers\ShowMachineLineController::__invoke
-* @route '/connect/{code}'
-*/
-line.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: line.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \Domain\Terminals\Http\Controllers\ShowMachineLineController::__invoke
-* @route '/connect/{code}'
-*/
-line.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: line.url(args, options),
-    method: 'head',
 })
 
 /**
@@ -184,7 +126,6 @@ snapshots.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 const machines = {
     offer: Object.assign(offer, offer),
-    line: Object.assign(line, line),
     connect: Object.assign(connect, connect),
     next: Object.assign(next, next),
     network: Object.assign(network, network),

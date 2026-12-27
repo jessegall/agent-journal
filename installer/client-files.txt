@@ -24,6 +24,7 @@ connect.sh	domain/Terminals/resources/terminal/connect.sh
 continue/waiting-for-owner.json	domain/Terminals/resources/terminal/continue/waiting-for-owner.json
 curl-values.jq	domain/Terminals/resources/terminal/curl-values.jq
 end-commands.sh	resources/terminal/end-commands.sh
+expired-line.sh	resources/terminal/expired-line.sh
 folder-work/Dockerfile	domain/Projects/resources/terminal/folder-work/Dockerfile
 folder-work/journal-agents.plist.in	domain/Projects/resources/terminal/folder-work/journal-agents.plist.in
 folder-work/journal-agents.service.in	domain/Projects/resources/terminal/folder-work/journal-agents.service.in

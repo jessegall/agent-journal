@@ -81,7 +81,7 @@ release_worker() {
 publish_machine_status() {
     local file=$1
     jq -ce --arg checked "$(date +%s)" --arg current "$worker_digest" --arg update @NEW_VERSION@ --arg empty @NO_AGENTS@ '{
-        name, label, status, agents: (.agents // []),
+        name, label: .label, status, agents: (.agents // []),
         active: (.room.agents // 0), limit: (.room.agentsAtOnce // 1),
         memory: (.room.freeMemoryMegabytes // 0), waiting: (.room.waitingProcesses // 0),
         projects: ([.agents[]?.project | select(. != null)] | unique | length),

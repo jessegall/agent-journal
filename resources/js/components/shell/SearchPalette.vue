@@ -13,8 +13,8 @@ import { useShellOverlays } from "@/composables/useShellOverlays";
 import type { SearchResultData, ShellData } from "@/generated/types/all";
 
 /**
- * The search palette, a dialog opened from the topbar or with Control or Command and K: words typed in its box list the
- * records every domain found, its ListBox moves the active one with Up and Down, and Enter or a click opens its page.
+ * The search palette, a dialog opened from the topbar or with Control or Command and K. It is only a box to type in, until
+ * its words list the records every domain found: Up and Down move the active one, Enter or a click opens its page.
  */
 
 // ----------[ Setup ]----------
@@ -100,7 +100,7 @@ function closeAfterChoice(target: MenuTarget | null): void {
         @close="close"
     >
         <div class="flex flex-col" data-search-palette @keydown="press">
-            <div class="border-b border-line px-4">
+            <div class="px-4" :class="{ 'border-b border-line': !isTooShort }">
                 <Input
                     v-model="words"
                     bare
@@ -109,37 +109,36 @@ function closeAfterChoice(target: MenuTarget | null): void {
                     type="search"
                     autocomplete="off"
                     :aria-label="shell.searchLabel"
-                    :aria-controls="LIST_ID"
+                    :aria-controls="isTooShort ? undefined : LIST_ID"
                     :aria-activedescendant="activeId ?? undefined"
                     :placeholder="shell.searchLabel"
                     class="h-13 w-full text-title"
                 />
             </div>
-            <ListBox
-                :id="LIST_ID"
-                ref="list"
-                v-model:active-id="activeId"
-                size="bare"
-                :label="shell.searchResultsLabel"
-                :aria-busy="isLoading"
-                class="max-h-[60dvh] overflow-y-auto"
-            >
-                <template v-if="isTooShort">
-                    <EmptyState density="compact" :title="shell.searchHint" />
-                </template>
-                <template v-else-if="results.length === 0 && !isLoading">
-                    <EmptyState density="compact" :title="shell.noResultsLabel" />
-                </template>
-                <template v-for="(result, index) in results" :key="result.key">
-                    <SearchResultItem
-                        :id="resultId(index)"
-                        :result="result"
-                        :selected="resultId(index) === activeId"
-                        @open="open(result)"
-                        @hover="activeId = resultId(index)"
-                    />
-                </template>
-            </ListBox>
+            <template v-if="!isTooShort">
+                <ListBox
+                    :id="LIST_ID"
+                    ref="list"
+                    v-model:active-id="activeId"
+                    size="bare"
+                    :label="shell.searchResultsLabel"
+                    :aria-busy="isLoading"
+                    class="max-h-[60dvh] overflow-y-auto"
+                >
+                    <template v-if="results.length === 0 && !isLoading">
+                        <EmptyState density="compact" :title="shell.noResultsLabel" />
+                    </template>
+                    <template v-for="(result, index) in results" :key="result.key">
+                        <SearchResultItem
+                            :id="resultId(index)"
+                            :result="result"
+                            :selected="resultId(index) === activeId"
+                            @open="open(result)"
+                            @hover="activeId = resultId(index)"
+                        />
+                    </template>
+                </ListBox>
+            </template>
         </div>
     </Dialog>
 </template>

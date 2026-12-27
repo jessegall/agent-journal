@@ -21,7 +21,7 @@ https://:54719 {
 	@bootstrap {
 		remote_ip private_ranges
 		method GET
-		path /connect/*
+		path /install/*
 	}
 	@worker {
 		remote_ip private_ranges

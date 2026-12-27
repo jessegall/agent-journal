@@ -18,6 +18,10 @@ export type ComposeProject = {
 readonly branch: string,
 readonly name: string,
 };
+export type ConnectLineData = {
+readonly command: string | null,
+readonly notice: string | null,
+};
 export type ConnectMachineData = {
 readonly name: string,
 readonly keyDigest: string,
@@ -100,10 +104,6 @@ readonly source: BundleSource,
 readonly returnToProject: boolean,
 readonly parent: undefined | null,
 readonly commit: string | null,
-};
-export type MachineLine = {
-readonly code: string,
-readonly expiresAt: string,
 };
 export type MachineListFilter = 'all' | 'online';
 export type MachineMoveData = {
@@ -203,6 +203,7 @@ readonly script: string | null,
 };
 export type MachinesPage = {
 machines: MachineRowData[],
+line: ConnectLineData | null,
 connectMachine: PageActionData,
 title: string,
 section: SettingGroupData,

@@ -7,6 +7,7 @@ namespace Domain\Terminals\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use SensitiveParameter;
 
 /**
  * One installation address, with the number and public-key fingerprint of a local network port when available.
@@ -25,47 +26,31 @@ final class MachineSite extends JournalDto
     ) {}
 
     /**
-     * Downloads the complete script before running it with the address that worked.
+     * Every address of the journal a machine may try, the one it had best keep first.
+     *
+     * @return list<string>
      */
-    public function command(string $path, string $code): string
+    public function addresses(): array
     {
-        $download = $this->download($this->origin, $path);
-
-        foreach ($this->fallback as $address) {
-            $fallback = $this->download($address, $path);
-            $download = "{ {$download} || {$fallback}; }";
-        }
-
-        $line = escapeshellarg($code);
-        $arguments = [$line];
-
-        foreach ($this->pin as $pin) {
-            $arguments[] = escapeshellarg($pin);
-        }
-
-        $arguments = implode(' ', $arguments);
-
-        return '(file=$(mktemp "${TMPDIR:-/tmp}/journal-connect.XXXXXX") && trap \'rm -f "$file"\' 0 && '
-            .$download.' && sh "$file" "$site" '.$arguments.')';
+        return [$this->origin, ...$this->fallback];
     }
 
     /**
-     * Downloads with the one identity required by either address.
+     * The line that fetches the script of the code and runs it. On the home network it takes the address by number, which
+     * every machine there finds, and only from the journal with this certificate.
      */
-    private function download(string $origin, string $path): string
+    public function command(#[SensitiveParameter] string $code): string
     {
-        $address = escapeshellarg($origin);
-        $url = escapeshellarg($origin.$path);
-        $flags = ['-q', '-fsS', '--connect-timeout', '4', '--max-time', '30'];
+        $origin = $this->fallback->getOrElse($this->origin);
+        $path = route('installer.show', $code, absolute: false);
+        $address = escapeshellarg($origin.$path);
 
         foreach ($this->pin as $pin) {
-            $flags = [...$flags, '--noproxy', "'*'", '--proto', "'=https'", '--insecure', '--pinnedpubkey'];
+            $certificate = escapeshellarg($pin);
 
-            $flags[] = escapeshellarg($pin);
+            return "curl -fsSk --pinnedpubkey {$certificate} {$address} | sh";
         }
 
-        $options = implode(' ', $flags);
-
-        return '{ site='.$address.'; curl '.$options.' --output "$file" '.$url.'; }';
+        return "curl -fsSL {$address} | sh";
     }
 }

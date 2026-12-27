@@ -47,14 +47,39 @@ install_machine_command() {
     command -v journal > /dev/null 2>&1 || printf '%s\n' @COMMAND_PATH@
 }
 
+# Prints the first of the addresses that reaches the journal from this machine.
+reachable_address() {
+    local line=$1 pin=$2 address
+    shift 2
+    for address in "$@"; do
+        if fetch_quietly "$address/install/$line" "$pin"; then
+            printf '%s' "$address"
+            return 0
+        fi
+    done
+    return 1
+}
+
+fetch_quietly() {
+    local url=$1 pin=$2
+    set -- --connect-timeout 4 --max-time 30 --output /dev/null "$url"
+    [ -z "$pin" ] || set -- --noproxy '*' --proto '=https' --insecure --pinnedpubkey "$pin" "$@"
+    curl -q -fsS "$@" 2> /dev/null
+}
+
 main() {
-    local address=$1 line=$2 pin=${3:-}
+    local line=@CODE@ pin=@PIN@
     local folder="${XDG_CONFIG_HOME:-$HOME/.config}/journal/connect"
-    local key reply id machine_name
+    local address key reply id machine_name
     umask 077
 
     if ! command -v jq >/dev/null || ! command -v openssl >/dev/null; then
         printf '%s\n' @REQUIRED@ >&2
+        return 1
+    fi
+
+    if ! address=$(reachable_address "$line" "$pin" @ADDRESSES@); then
+        printf '%s\n' @UNREACHABLE@ >&2
         return 1
     fi
 
@@ -88,7 +113,8 @@ main() {
     install_machine_command || :
     printf '\n%s\n' @CONNECTED@
 
-    sh "$folder/connect-window.sh" "$folder/machine.json"
+    # The line gives this script to the shell on its input, so the window reads the keys from the terminal itself.
+    sh "$folder/connect-window.sh" "$folder/machine.json" < /dev/tty
 }
 
 main "$@"

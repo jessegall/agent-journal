@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { usePage, usePoll } from "@inertiajs/vue3";
-import { computed } from "vue";
+import { usePoll } from "@inertiajs/vue3";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import TerminalCommand from "@components/display/TerminalCommand.vue";
 import Menu from "@components/menu/Menu.vue";
@@ -11,34 +10,27 @@ import MachineLimit from "./MachineLimit.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<MachinesPage, "machines" | "connectMachine">>();
+defineProps<Pick<MachinesPage, "machines" | "line" | "connectMachine">>();
 
 const PRESENCE_INTERVAL = 10_000;
 
-// ----------[ Composables ]----------
-
-const page = usePage();
-
-// ----------[ Computed ]----------
-
-const line = computed(() => {
-    const flashed = page.flash.machineLine;
-
-    return typeof flashed === "string" ? flashed : null;
-});
-
 // ----------[ Lifecycle ]----------
 
-usePoll(PRESENCE_INTERVAL, { only: ["machines"], preserveErrors: true }, { background: "pause" });
+usePoll(PRESENCE_INTERVAL, { only: ["machines", "line"], preserveErrors: true }, { background: "pause" });
 </script>
 
 <template>
     <div class="px-settings pt-5.5 pb-8" data-machines>
         <PageActionButton :action="connectMachine" is-primary />
-        <div v-if="line" class="mt-3 flex flex-col gap-2">
-            <p class="text-text-3">{{ translate("terminals.frontend.machines.paste") }}</p>
-            <TerminalCommand :command="line" />
-        </div>
+        <template v-if="line">
+            <div class="mt-3 mb-2 flex flex-col gap-2" data-machine-line>
+                <template v-if="line.command">
+                    <p class="text-text-3">{{ translate("terminals.frontend.machines.paste") }}</p>
+                    <TerminalCommand :command="line.command" />
+                </template>
+                <p v-else class="text-text-3">{{ line.notice }}</p>
+            </div>
+        </template>
         <p v-if="machines.length === 0" class="text-text-3">{{ translate("terminals.frontend.machines.empty") }}</p>
         <ul v-else class="m-0 list-none p-0">
             <li v-for="machine in machines" :key="machine.id" class="grid gap-2 border-b border-line py-3">

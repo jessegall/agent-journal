@@ -11,7 +11,6 @@ use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Terminals\Commands\OfferMachine\OfferMachineCommand;
 use Domain\Terminals\Http\Requests\OfferMachineRequest;
 use Domain\Terminals\Models\Machine;
-use Domain\Terminals\Support\MachineAddress;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -20,24 +19,15 @@ use Illuminate\Http\RedirectResponse;
 #[Policy(Machine::class, Authorize::Create)]
 final readonly class OfferMachineController
 {
-    public const string FLASH = 'machineLine';
-
-    public function __construct(
-        private CommandBus $commands,
-        private PageActionResponder $responses,
-        private MachineAddress $address,
-    ) {}
+    public function __construct(private CommandBus $commands, private PageActionResponder $responses) {}
 
     /**
-     * Delivers the new line once, in the action response.
+     * Makes a new line and goes back to the page, which shows it until it is used or expires.
      */
     public function __invoke(OfferMachineRequest $request): RedirectResponse
     {
-        $site = $this->address->site();
-        $line = $this->commands->dispatch(new OfferMachineCommand());
-        $path = route('machines.line', ['code' => $line->code], absolute: false);
-        $command = $site->command($path, $line->code);
+        $this->commands->dispatch(new OfferMachineCommand());
 
-        return $this->responses->backWithValue(self::FLASH, $command);
+        return $this->responses->back();
     }
 }

@@ -17,7 +17,6 @@ final class ShellData extends JournalData
     /**
      * @param  string  $searchLabel
      * @param  string  $searchResultsLabel
-     * @param  string  $searchHint
      * @param  string  $noResultsLabel
      * @param  string  $expandSidebar
      * @param  string  $collapseSidebar
@@ -34,7 +33,6 @@ final class ShellData extends JournalData
     public function __construct(
         public readonly string $searchLabel,
         public readonly string $searchResultsLabel,
-        public readonly string $searchHint,
         public readonly string $noResultsLabel,
         public readonly string $expandSidebar,
         public readonly string $collapseSidebar,
@@ -62,7 +60,6 @@ final class ShellData extends JournalData
         return new self(
             searchLabel: __('core.app_context.shell.search_label'),
             searchResultsLabel: __('core.app_context.shell.search_results_label'),
-            searchHint: __('core.app_context.shell.search_hint'),
             noResultsLabel: __('core.app_context.shell.no_results_label'),
             expandSidebar: __('core.app_context.shell.expand_sidebar'),
             collapseSidebar: __('core.app_context.shell.collapse_sidebar'),

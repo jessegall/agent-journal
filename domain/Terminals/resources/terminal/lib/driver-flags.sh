@@ -32,12 +32,12 @@ print_kept_flags() {
         def is_flag: startswith("-") and . != "-";
         def is_in($names): . as $word | $names | split(" ") | index($word) != null;
         $ARGS.positional as $words
-        | ($words | index("--") // length) as $end
+        | ($words | index("--") // length) as $until
         | {at: 0, kept: []}
-        | until(.at >= $end;
+        | until(.at >= $until;
             .at as $at
             | $words[$at] as $word
-            | ([range($at + 1; $end) | select($words[.] | is_flag)][0] // $end) as $next
+            | ([range($at + 1; $until) | select($words[.] | is_flag)][0] // $until) as $next
             | if ($word | is_flag | not) or ($word | sub("=.*"; ""; "m") | is_in($once)) then .at = $next
               elif $word | is_in($list) then .kept += $words[$at:$next] | .at = $next
               elif $word | is_in($value) then

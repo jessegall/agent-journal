@@ -64,6 +64,7 @@ use SensitiveParameter;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> quietForAWhile()
  * @method static \App\Engine\Domains\ModelQuery<static> takingWork()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLine()
  * @method static \App\Engine\Domains\ModelQuery<static> withOpenCode(string $code)
  *
  * @mixin \Eloquent
@@ -455,6 +456,17 @@ final class Machine extends RootModel
     protected function connected(Builder $query): void
     {
         $query->whereNotNull('key_digest');
+    }
+
+    /**
+     * Limits results to machines whose line was not used yet and still can be.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waitingOnLine(Builder $query): void
+    {
+        $query->whereNotNull('code_digest')->where('code_expires_at', '>', now());
     }
 
     /**

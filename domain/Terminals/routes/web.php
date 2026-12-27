@@ -21,7 +21,6 @@ use Domain\Terminals\Http\Controllers\ShowClientCommitController;
 use Domain\Terminals\Http\Controllers\ShowClientFilesController;
 use Domain\Terminals\Http\Controllers\ShowConnectionMenuController;
 use Domain\Terminals\Http\Controllers\ShowContextWindowController;
-use Domain\Terminals\Http\Controllers\ShowMachineLineController;
 use Domain\Terminals\Http\Controllers\ShowProfileMenuController;
 use Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController;
 use Domain\Terminals\Http\Controllers\ShowSettingsMenuController;
@@ -49,13 +48,6 @@ Route::post('/settings/machines/line', OfferMachineController::class)
     ->middleware(['auth', 'throttle:10,1'])
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('machines.offer');
-
-Route::get('/connect/{code}', ShowMachineLineController::class)
-    ->where('code', '[a-f0-9]{12}')
-    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
-    ->middleware(['throttle:10,1', 'cache.headers:no_store'])
-    ->defaults(SensitiveRoute::DEFAULT, true)
-    ->name('machines.line');
 
 Route::post('/machines/connect', ConnectMachineController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])

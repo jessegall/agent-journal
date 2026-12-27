@@ -1453,6 +1453,10 @@ readonly host: string,
 readonly isHosted: boolean,
 readonly isDevelopment: boolean,
 };
+export type InstallerCode = {
+readonly code: string,
+readonly opensJournal: boolean,
+};
 export type Instruction = {
 readonly key: string,
 readonly section: InstructionSection,
@@ -3332,7 +3336,6 @@ readonly segments: ShellSegmentTime[],
 export type ShellData = {
 readonly searchLabel: string,
 readonly searchResultsLabel: string,
-readonly searchHint: string,
 readonly noResultsLabel: string,
 readonly expandSidebar: string,
 readonly collapseSidebar: string,

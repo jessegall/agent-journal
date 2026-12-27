@@ -39,7 +39,6 @@ function pageAction(label: string, href: string, method: "get" | "post"): object
 export const shell: ShellData = {
     searchLabel: "Search",
     searchResultsLabel: "Search results",
-    searchHint: "Type at least two characters to search.",
     noResultsLabel: "No records match.",
     expandSidebar: "Expand sidebar",
     collapseSidebar: "Collapse sidebar",

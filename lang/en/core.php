@@ -46,7 +46,6 @@ return [
     'app_context.shell.owner_label' => 'Owner',
     'app_context.shell.pages_label' => 'Pages',
     'app_context.shell.reconnecting' => 'Reconnecting…',
-    'app_context.shell.search_hint' => 'Type at least two characters to search.',
     'app_context.shell.search_label' => 'Search',
     'app_context.shell.search_results_label' => 'Search results',
     'app_context.shell_menu.empty' => 'No actions here',
@@ -887,6 +886,10 @@ return [
     'http.menus.text_menu.paste' => 'Paste',
     'http.menus.text_menu.select_all' => 'Select all',
     'http.public_address_refused' => 'The journal only opens HTTPS links to public addresses, so it will not open :address.',
+
+    // ----------[ Installer ]----------
+
+    'installer.expired' => 'This line has expired. Get a new one in the journal.',
 
     // ----------[ Instructions ]----------
 

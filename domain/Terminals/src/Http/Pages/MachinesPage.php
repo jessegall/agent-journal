@@ -18,9 +18,11 @@ use App\Http\Layouts\Settings\SettingsPageLayout;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
+use Domain\Terminals\Data\ConnectLineData;
 use Domain\Terminals\Data\MachineRowData;
 use Domain\Terminals\Events\MachineChanged;
 use Domain\Terminals\Http\Requests\MachinesRequest;
+use Domain\Terminals\Http\Resolvers\MachineLineResolver;
 use Domain\Terminals\Http\Resolvers\MachinesResolver;
 use Domain\Terminals\Http\Settings\MachinesSection;
 use Domain\Terminals\Models\Machine;
@@ -57,6 +59,14 @@ final class MachinesPage extends SettingsPageLayout
     #[DataCollectionOf(MachineRowData::class)]
     #[DataResolver(MachinesResolver::class, reloadSignals: [MachineChanged::class])]
     public LiveProp|array $machines;
+
+    /**
+     * The line that connects a machine, until it is used or expires.
+     *
+     * @var LiveProp|Option<ConnectLineData>
+     */
+    #[DataResolver(MachineLineResolver::class, reloadSignals: [MachineChanged::class])]
+    public LiveProp|Option $line;
 
     /**
      * The request for a new connection line.
