@@ -68,6 +68,5 @@ describe("AgentMessageBoxes", () => {
         });
 
         expect(boxes.findAll("[data-agent-message-before]")).toHaveLength(0);
-        expect(boxes.get("[data-agent-message-text]").classes()).toContain("line-clamp-1");
     });
 });

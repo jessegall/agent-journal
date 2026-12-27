@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Commands;
 
-use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Events\MemoryDeleted;
-use Domain\Memory\Resources\MemoryResource;
+use Domain\Memory\Tests\Support\SeedsMemories;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteMemoryCommand::class)]
 final class DeleteMemoryTest extends EngineTestCase
 {
+    use SeedsMemories;
+
     public function test_the_memory_goes(): void
     {
         $memory = $this->memory();
@@ -25,14 +25,5 @@ final class DeleteMemoryTest extends EngineTestCase
 
         $this->assertDatabaseCount('memories', 0);
         $this->assertRaised(MemoryDeleted::class);
-    }
-
-    private function memory(): MemoryResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateMemoryCommand(CreateMemoryData::new(text: 'Run only the domain tests.', weight: 9)),
-        );
     }
 }

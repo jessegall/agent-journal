@@ -20,7 +20,7 @@ final class InstallChosenFolderTest extends EngineTestCase
     /**
      * The name the fixture's user types on the location screen after a refused one.
      */
-    private const string SAMPLE_JOURNAL_NAME = 'Lab journal';
+    private const string JOURNAL_NAME = 'Lab journal';
 
     private const string DOWN = 'compose down --volumes --remove-orphans';
 
@@ -165,7 +165,7 @@ final class InstallChosenFolderTest extends EngineTestCase
 
         $this->assertNotSame('', $this->valuesOfScreen($docker, 3)['name']);
         $this->assertNotSame('', $this->valuesOfScreen($docker, 4)['name_error']);
-        $this->assertStringContainsString('name='.json_encode(self::SAMPLE_JOURNAL_NAME), $run->output);
+        $this->assertStringContainsString('name='.json_encode(self::JOURNAL_NAME), $run->output);
     }
 
     public function test_starting_over_deletes_the_unfinished_install_with_its_images_and_build_cache_after_one_question(): void

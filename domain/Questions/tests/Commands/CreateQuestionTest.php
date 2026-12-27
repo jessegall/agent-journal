@@ -14,7 +14,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(CreateQuestionCommand::class)]
 final class CreateQuestionTest extends EngineTestCase
 {
-    private const string SAMPLE_WHICH_DATABASE = 'Which database?';
+    private const string TITLE = 'Which database?';
 
     public function test_a_question_gets_the_sequence_number(): void
     {
@@ -23,14 +23,14 @@ final class CreateQuestionTest extends EngineTestCase
         $authenticatedActorId = $this->actor()->actorId();
 
         $first = $this->dispatch(
-            new CreateQuestionCommand(CreateQuestionData::new(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')),
+            new CreateQuestionCommand(CreateQuestionData::new(self::TITLE, 'Postgres or SQLite.')),
         );
 
         $second = $this->dispatch(
-            new CreateQuestionCommand(CreateQuestionData::new(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')),
+            new CreateQuestionCommand(CreateQuestionData::new(self::TITLE, 'Postgres or SQLite.')),
         );
 
-        $this->assertSame(self::SAMPLE_WHICH_DATABASE, $first->title);
+        $this->assertSame(self::TITLE, $first->title);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(QuestionCreated::class, fn (QuestionCreated $event) => $event->number === $second->number);
     }

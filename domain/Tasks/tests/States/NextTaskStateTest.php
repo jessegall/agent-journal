@@ -18,9 +18,10 @@ use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -257,10 +258,7 @@ final class NextTaskStateTest extends EngineTestCase
 
         $this->finishStartedTaskOf($agent);
 
-        Task::query()->whereKey($open->id)->update([
-            'holder_actor_id' => null,
-            'holding' => TaskHolding::Anyone,
-        ]);
+        $this->dispatch(new AssignTaskCommand($open->id, AssignTaskData::new('anyone')));
 
         $this->assertSame('', $this->linesAfter($agent, ToolType::Journal));
         $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($open->id)->status);

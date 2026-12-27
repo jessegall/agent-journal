@@ -5,7 +5,6 @@ import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import type { AccountCardData } from "@generated/types/agents";
 
 vi.mock("@shared/useContextMenu", () => ({
-    splitMark: () => ({}),
     useMenuTarget: () => ({ value: { mark: "" } }),
 }));
 

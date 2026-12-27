@@ -20,6 +20,7 @@ use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskHolding;
+use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
@@ -62,7 +63,7 @@ final class AssignTaskTest extends EngineTestCase
         $this->assertSame($giver->actorId, $task->fresh()->giver_actor_id->get());
         $this->assertSame($revision + 1, $task->fresh()->holder_revision);
         $this->assertSame(TaskStatus::Open, $task->fresh()->status);
-        $this->assertStringContainsString("{$giver->name} gave you task {$task->number}", $this->heardBy($receiver));
+        $this->assertStringContainsString(TaskNews::Given->lineFor($giver->name, $task), $this->heardBy($receiver));
 
         $this->moveTo($receiver, $task, TaskStatus::Started);
         $this->give($user, $task, $receiver->id);
@@ -133,7 +134,7 @@ final class AssignTaskTest extends EngineTestCase
         $this->moveTo($user, $blocked, TaskStatus::Blocked);
         $this->give($user, $finished, $agent->id);
 
-        $this->assertRefused($user, $blocked, 'anyone', 'is blocked');
+        $this->assertRefused($user, $blocked, 'anyone', TaskRefused::blocked($blocked->number));
 
         $this->give($user, $blocked, $agent->id);
 
@@ -151,9 +152,9 @@ final class AssignTaskTest extends EngineTestCase
         $native = $this->startedChildOf($stranger, $this->runOf($stranger->actorId, 'claude'));
         $task = $this->taskOf($stranger);
 
-        $this->assertRefused($stranger, $task, $native->id, 'is over');
-        $this->assertRefused($stranger, $task, $child->id, "is a subagent of {$parent->name}");
-        $this->assertRefused($stranger, $task, 'nobody-there', 'There is no such agent or user');
+        $this->assertRefused($stranger, $task, $native->id, TaskRefused::receiverDone($native->name));
+        $this->assertRefused($stranger, $task, $child->id, TaskRefused::strangeChild($child->name, $parent->name));
+        $this->assertRefused($stranger, $task, 'nobody-there', TaskRefused::receiverGone());
 
         $this->give($user, $task, $child->id);
 
@@ -162,11 +163,11 @@ final class AssignTaskTest extends EngineTestCase
         $fromAbove = $this->taskOf($parent);
         $this->give($parent, $fromAbove, $child->id);
 
-        $this->assertRefused($child, $fromAbove, $parent->id, 'was given to you');
+        $this->assertRefused($child, $fromAbove, $parent->id, TaskRefused::givenFromAbove($fromAbove->number));
 
         $this->dispatch(new ArchiveInboxCommand($inboxId));
 
-        $this->assertRefused($user, $task, $child->id, 'is over');
+        $this->assertRefused($user, $task, $child->id, TaskRefused::receiverDone($child->name));
     }
 
     public function test_unfinished_tasks_go_back_to_the_parent_once_the_work_of_the_child_is_closed(): void
@@ -211,7 +212,9 @@ final class AssignTaskTest extends EngineTestCase
         $free = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Read it', holder: 'anyone')));
 
         $this->assertSame($agent->actorId, $given->holderActorId->get());
-        $this->assertStringContainsString("Tester gave you task {$given->number}", $this->heardBy($agent));
+        $line = TaskNews::Given->lineFor('Tester', Task::query()->findOrFail($given->id));
+
+        $this->assertStringContainsString($line, $this->heardBy($agent));
         $this->assertTrue($free->holderActorId->isEmpty());
         $this->assertSame(TaskHolding::Anyone, $free->holding);
     }
@@ -260,10 +263,14 @@ final class AssignTaskTest extends EngineTestCase
     }
 
     /**
-     * @return void
+     * Asserts the task does not go to the holder, for the reason of the refusal.
      */
-    private function assertRefused(Actor $giver, Task $task, string $holder, string $text): void
+    private function assertRefused(Actor $giver, Task $task, string $holder, TaskRefused $refusal): void
     {
-        $this->assertThrows(fn () => $this->give($giver, $task, $holder), TaskRefused::class, $text);
+        $this->assertThrows(
+            fn () => $this->give($giver, $task, $holder),
+            TaskRefused::class,
+            $refusal->getMessage(),
+        );
     }
 }

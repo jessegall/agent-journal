@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[StateTest(WaitingState::class)]
@@ -127,6 +128,7 @@ final class WaitingStateTest extends EngineTestCase
         Queue::assertNotPushed(DeliverNotice::class);
     }
 
+    #[WritesRecords('an end nobody was told of, as when a worker was lost')]
     public function test_the_wait_ends_when_the_news_of_the_end_never_came(): void
     {
         $agent = $this->agentActor();
@@ -134,7 +136,7 @@ final class WaitingStateTest extends EngineTestCase
 
         $this->waitFor($agent, $processId);
 
-        // Written past the model, as no event tells the state of it.
+        // Written past the model, so no event reaches the state.
         DB::table('processes')->where('id', $processId)->update(['stop_failed_at' => now()]);
 
         $this->hookOf($agent, 'PostToolUse');

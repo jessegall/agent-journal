@@ -30,6 +30,7 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[StateTest(ReplyToMessageState::class)]
@@ -366,6 +367,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->assertSame(1, $this->owedCountOf($this->agent));
     }
 
+    #[WritesRecords('a reading that was never noted, as when the worker was lost')]
     public function test_an_answer_to_a_later_message_covers_one_whose_reading_was_never_noted(): void
     {
         $first = $this->write();
@@ -384,6 +386,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->assertSame(0, $this->owedCountOf($this->agent));
     }
 
+    #[WritesRecords('a debt that is not noted yet, as when the reading comes first')]
     public function test_a_message_read_before_its_debt_was_noted_counts_as_taken(): void
     {
         $messageId = $this->write();

@@ -79,15 +79,14 @@ describe("PathPickerDialog", () => {
         await flushPromises();
 
         expect(folderButtons()[0]!.getAttribute("aria-selected")).toBe("true");
-        expect(folderButtons()[0]!.classList.contains("bg-sel")).toBe(true);
-        expect(folderButtons()[1]!.classList.contains("bg-sel")).toBe(false);
+        expect(folderButtons()[1]!.getAttribute("aria-selected")).not.toBe("true");
 
         folderButtons()[1]!.click();
         await flushPromises();
 
         const notes = folderButtons().find((button) => button.textContent?.trim() === "notes");
-        expect(notes?.classList.contains("bg-sel")).toBe(true);
-        expect(folderButtons()[0]!.classList.contains("bg-sel")).toBe(false);
+        expect(notes?.getAttribute("aria-selected")).toBe("true");
+        expect(folderButtons()[0]!.getAttribute("aria-selected")).not.toBe("true");
     });
 
     it("clears the chosen folder when it is reopened and when the search starts over", async () => {

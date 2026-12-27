@@ -18,8 +18,8 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
 use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
 use Domain\Tasks\Http\Pages\ProjectTasksPage;
@@ -58,12 +58,10 @@ final class TaskPlacePagesTest extends EngineTestCase
         $own = $this->task('Of the user', $user->actorId(), 'none');
         $given = $this->task('Of the agent', $agent->actorId, $project->id);
         $free = $this->task('Of nobody', 'anyone', $project->id);
-        $lost = $this->task('Of somebody gone', $agent->actorId, 'none');
+        $leaver = $this->newActor();
+        $lost = $this->task('Of somebody gone', $leaver->actorId(), 'none');
 
-        Task::query()->whereKey($lost->id)->update([
-            'holder_actor_id' => null,
-            'holding' => TaskHolding::Lost,
-        ]);
+        $this->dispatch(new ReleaseTasksCommand($leaver->actorId()));
 
         $this->assertListed('holder='.$user->actorId(), $own);
         $this->assertListed("holder={$agent->actorId}", $given);

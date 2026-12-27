@@ -197,8 +197,6 @@ final class ShowWorkMessageTest extends EngineTestCase
     {
         $user = $this->current()->actor();
 
-        Agent::query()->whereKey($this->child->id)->update(['owner_actor_id' => $user->actorId()]);
-
         $byLabel = array_column(data_get($this->menuItems(), '*.action.page'), null, 'label');
 
         $cleanUp = $byLabel[__('agents.started_agent_menu.clean_up')];

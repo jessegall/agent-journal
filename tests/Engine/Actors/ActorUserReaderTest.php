@@ -66,6 +66,7 @@ use Domain\Tasks\Mcp\Tools\AssignTaskTool;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -369,6 +370,7 @@ final class ActorUserReaderTest extends EngineTestCase
         }
     }
 
+    #[WritesRecords('an agent of an older version, from before each had a user')]
     public function test_an_agent_without_a_user_is_changed_by_an_owner_of_the_journal_alone(): void
     {
         $agent = $this->agent;

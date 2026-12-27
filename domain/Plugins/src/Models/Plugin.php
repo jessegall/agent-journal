@@ -50,7 +50,6 @@ use Override;
  * @property string $actor_id
  * @property string $key
  * @property string $source
- * @property string $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<PluginUpdateCheck> $update_check
@@ -106,11 +105,11 @@ final class Plugin extends RootModel
     private const int STALE_CHECKS_LIMIT = 100;
 
     /**
-     * When it last looked for an update is read as a fact of its own; nothing reads the status.
+     * When it last looked for an update is read as a fact of its own.
      *
      * @var list<string>
      */
-    protected $hidden = ['update_check', 'status'];
+    protected $hidden = ['update_check'];
 
     /**
      * @return array<string, string>

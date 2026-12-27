@@ -4,11 +4,9 @@ import { describe, expect, it } from "vitest";
 import Toggle from "@components/form/Toggle.vue";
 
 describe("the toggle", () => {
-    it("keeps the same gap around its circle on and off, and switches on a click", async () => {
+    it("switches on a click", async () => {
         const view = mount(Toggle, { props: { modelValue: false, label: "Remote projects" } });
-        const circle = view.get("[data-switch-mark] span");
 
-        expect(circle.classes()).toEqual(expect.arrayContaining(["top-0.5", "left-0.5"]));
         await view.get("button").trigger("click");
 
         expect(view.emitted("update:modelValue")?.[0]).toEqual([true]);

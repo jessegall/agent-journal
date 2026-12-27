@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Models\User;
 use Domain\Integrations\Commands\RequestUpdateUse\RequestUpdateUseCommand;
 use Domain\Integrations\Commands\SetUpdateUse\SetUpdateUseCommand;
 use Domain\Integrations\Data\SetUpdateUseData;
@@ -44,16 +43,6 @@ trait PlaysPrivateJournal
 
         $this->fakeGithub();
         $this->fakeSecrets();
-    }
-
-    /**
-     * Makes the user an owner of the journal.
-     */
-    private function makeOwner(Actor $user): Actor
-    {
-        User::query()->whereKey($user->actorId())->update(['is_owner' => true]);
-
-        return $user;
     }
 
     /**

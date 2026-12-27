@@ -44,6 +44,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(LocalAgentStarter::class)]
@@ -141,6 +142,7 @@ final class LocalAgentStarterTest extends EngineTestCase
         $this->assertSame([RelayDriver::class, DriverRunType::Terminal], [$run->driver, $run->type]);
     }
 
+    #[WritesRecords('an agent of an older version, on the driver it had then')]
     public function test_a_child_from_before_its_own_driver_moves_to_it_with_its_runs_and_its_parent_stays(): void
     {
         $parent = $this->startedParent();
@@ -159,6 +161,7 @@ final class LocalAgentStarterTest extends EngineTestCase
         $this->assertSame($parentDriver, Agent::query()->forActorId($parent->agent_actor_id)->sole()->driver);
     }
 
+    #[WritesRecords('an agent of an older version, on the driver it had then')]
     public function test_a_child_from_the_first_days_leaves_the_terminal_driver_and_its_old_runs_stay_on_it(): void
     {
         $parent = $this->startedParent();
@@ -527,6 +530,7 @@ final class LocalAgentStarterTest extends EngineTestCase
 
     #[TestWith(['/Users/ada/.local/share/journal/worktrees/ada-builder/project', '/domain/Plugins'])]
     #[TestWith(['/Users/ada/project', '/src'])]
+    #[WritesRecords('the folder of a run, which only a program on a machine reports')]
     public function test_a_child_that_went_into_a_folder_of_its_own_can_go_back_and_no_further(
         string $folder,
         string $inside,

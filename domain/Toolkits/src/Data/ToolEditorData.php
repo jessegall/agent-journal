@@ -46,6 +46,6 @@ final class ToolEditorData extends JournalData
      */
     public static function saveAddress(): string
     {
-        return ReaderActionAddress::withoutRecord(CreateToolkitEntryCommand::class);
+        return ReaderActionAddress::withoutRecord(CreateToolkitEntryCommand::class, ReaderActionAddress::STAYING);
     }
 }

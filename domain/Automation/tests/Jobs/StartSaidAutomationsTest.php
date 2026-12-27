@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Engine\Fixtures\OutsidersDomain;
 use Tests\Fixtures\DockCards\BookmarksDomain;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(SaidTriggerData::class)]
@@ -91,6 +92,7 @@ final class StartSaidAutomationsTest extends EngineTestCase
         $this->assertSame($forSam->id, AutomationRun::query()->sole()->automation_id);
     }
 
+    #[WritesRecords('an automation in the chat of a test source, which takes no commands')]
     public function test_the_words_of_someone_of_another_journal_set_off_only_what_names_them(): void
     {
         $outsider = $this->outsider();

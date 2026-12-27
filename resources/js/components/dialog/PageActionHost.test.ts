@@ -176,7 +176,6 @@ describe("PageActionHost", () => {
         firstDialog?.querySelector("footer")?.querySelector("button")?.click();
         await nextTick();
 
-        expect(document.querySelector("[data-dialog-overlay]")?.className).toContain("transition-opacity");
         expect(firstDialog?.isConnected).toBe(true);
 
         await button.trigger("click");

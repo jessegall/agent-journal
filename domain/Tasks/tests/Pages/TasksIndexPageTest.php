@@ -22,6 +22,7 @@ use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskReceivers;
+use Domain\Tasks\Tests\Support\SeedsTasks;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Spatie\LaravelData\Optional;
@@ -37,6 +38,7 @@ final class TasksIndexPageTest extends EngineTestCase
     use FillsListPages;
     use SeedsAccounts;
     use SeedsInbox;
+    use SeedsTasks;
 
     public function test_the_tasks_show_newest_number_first(): void
     {
@@ -127,13 +129,6 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('frame.forms.0.title', __('tasks.creation_forms.title'))
             ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateTaskCommand::class))
             ->where('frame.forms.0.fields.0.name', 'title'));
-    }
-
-    private function task(): TaskResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 
     public function test_a_search_lists_the_tasks_that_hold_its_words(): void

@@ -22,18 +22,18 @@ final class GitCredentialScriptTest extends EngineTestCase
 {
     private const string SCRIPT = 'app/Drivers/resources/journal-git-credential.sh';
 
-    private const string SAMPLE_TOKEN = 'a-run-token-for-the-test';
+    private const string TOKEN = 'a-run-token-for-the-test';
 
     public function test_git_gets_the_token_of_the_run(): void
     {
-        $this->assertSame("username=journal\npassword=".self::SAMPLE_TOKEN."\n", $this->outputFor('get', self::SAMPLE_TOKEN));
+        $this->assertSame("username=journal\npassword=".self::TOKEN."\n", $this->outputFor('get', self::TOKEN));
     }
 
     public function test_git_in_a_background_process_also_names_the_process(): void
     {
-        $expected = "username=process-7\npassword=".self::SAMPLE_TOKEN."\n";
+        $expected = "username=process-7\npassword=".self::TOKEN."\n";
 
-        $this->assertSame($expected, $this->outputFor('get', self::SAMPLE_TOKEN, ['JOURNAL_PROCESS' => 'process-7']));
+        $this->assertSame($expected, $this->outputFor('get', self::TOKEN, ['JOURNAL_PROCESS' => 'process-7']));
     }
 
     public function test_without_a_run_git_gets_nothing(): void
@@ -43,8 +43,8 @@ final class GitCredentialScriptTest extends EngineTestCase
 
     public function test_git_telling_it_to_store_or_erase_a_login_does_nothing(): void
     {
-        $this->assertSame('', $this->outputFor('store', self::SAMPLE_TOKEN));
-        $this->assertSame('', $this->outputFor('erase', self::SAMPLE_TOKEN));
+        $this->assertSame('', $this->outputFor('store', self::TOKEN));
+        $this->assertSame('', $this->outputFor('erase', self::TOKEN));
     }
 
     public function test_the_image_sends_git_for_github_through_the_journal_and_holds_no_token(): void

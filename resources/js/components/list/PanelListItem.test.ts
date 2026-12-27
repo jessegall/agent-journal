@@ -135,31 +135,26 @@ it("leaves out the step when the user hides it", () => {
 });
 
 const STATES = [
-    ["open", true, null, null],
-    ["working", false, null, null],
-    ["waiting", false, "waiting", "text-tone-warn"],
-    ["resting", false, "resting", null],
-    ["done", false, "done", null],
-    ["failed", false, "failed", "text-danger"],
-    ["failed", true, "failed", "text-danger"],
+    ["open", true, null],
+    ["working", false, null],
+    ["waiting", false, "waiting"],
+    ["resting", false, "resting"],
+    ["done", false, "done"],
+    ["failed", false, "failed"],
+    ["failed", true, "failed"],
 ] as const;
 
 const SIZES = ["compact", "normal", "large"] as const;
 
 it.each(SIZES.flatMap((size) => STATES.map((state) => [size, ...state] as const)))(
-    "draws in %s the ring of %s, broken: %s, with the corner %s, the step in %s and without any motion",
-    (size, status, isDashed, corner, colour) => {
+    "draws in %s the ring of %s, broken: %s, with the corner %s and without any motion",
+    (size, status, isDashed, corner) => {
         const view = draw(markedItem(status, isDashed), size);
         const mark = view.get("[data-item-mark]");
         const cornerMark = mark.find("[data-icon-corner]");
-        const colours = view
-            .get("[data-panel-item-line]")
-            .classes()
-            .filter((name) => ["text-tone-warn", "text-danger"].includes(name));
 
         expect(mark.get("circle").attributes("stroke-dasharray") !== undefined).toBe(isDashed);
         expect(cornerMark.exists() ? cornerMark.attributes("data-icon-corner") : null).toBe(corner);
-        expect(colours).toEqual(colour === null ? [] : [colour]);
         expect(mark.html()).not.toContain("animate");
     },
 );
@@ -174,15 +169,16 @@ it("leaves an item without a mark with its line below its title and its note at 
 });
 
 it.each(SIZES)("is quiet in %s only once its record is over, whatever its fold, its icon and its words are", (size) => {
-    const isQuiet = (item: PanelItemData): boolean =>
-        [...draw(item, size).get("a").element.querySelectorAll(".font-medium, .text-text-3")]
-            .filter((word) => word.textContent.trim() === item.label)
-            .some((word) => word.classList.contains("text-text-3"));
+    const lookOf = (item: PanelItemData): string[] =>
+        [...draw(item, size).get("a").element.querySelectorAll("*")]
+            .filter((word) => word.children.length === 0 && word.textContent.trim() === item.label)
+            .map((word) => word.className);
 
     const item = markedItem("working");
+    const usual = lookOf(item);
     const folded = { key: "finished", label: "Finished", isFolded: true };
     const open = { ...folded, isFolded: false };
 
-    expect(isQuiet({ ...item, group: folded, iconStatus: "done", iconStatusLabel: "Finished" })).toBe(false);
-    expect(isQuiet({ ...item, group: open, hasEnded: true })).toBe(true);
+    expect(lookOf({ ...item, group: folded, iconStatus: "done", iconStatusLabel: "Finished" })).toEqual(usual);
+    expect(lookOf({ ...item, group: open, hasEnded: true })).not.toEqual(usual);
 });

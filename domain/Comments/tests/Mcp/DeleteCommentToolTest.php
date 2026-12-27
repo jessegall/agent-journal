@@ -9,7 +9,7 @@ use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
-use Domain\Comments\Resources\CommentResource;
+use Domain\Comments\Tests\Support\SeedsComments;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
@@ -20,6 +20,7 @@ use Tests\Support\SeedsBookmarks;
 final class DeleteCommentToolTest extends EngineTestCase
 {
     use SeedsBookmarks;
+    use SeedsComments;
     use SeedsInbox;
 
     public function test_the_comment_goes(): void
@@ -43,16 +44,5 @@ final class DeleteCommentToolTest extends EngineTestCase
         JournalServer::tool(DeleteCommentTool::class, ['comment' => $comment->id])->assertHasErrors();
 
         $this->assertDatabaseHas('comments', ['id' => $comment->id, 'text' => 'Only for us']);
-    }
-
-    private function comment(): CommentResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateCommentCommand(
-                CreateCommentData::new(text: 'This needs a test.', record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
-            ),
-        );
     }
 }

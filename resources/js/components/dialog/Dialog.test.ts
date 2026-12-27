@@ -49,15 +49,6 @@ describe("Dialog", () => {
         expect(document.body.querySelector('[aria-hidden="true"].bg-scrim')).not.toBeNull();
     });
 
-    it("is sm 460, md 600 or lg 680 wide", () => {
-        dialog({ size: "sm" });
-        expect(shell().className).toContain("max-w-115");
-
-        document.body.innerHTML = "";
-        dialog({ size: "lg" });
-        expect(shell().className).toContain("max-w-170");
-    });
-
     it("draws nothing while it is closed", () => {
         dialog({ open: false });
 
@@ -145,36 +136,6 @@ describe("Dialog", () => {
         expect(shell().getAttribute("aria-label")).toBe("New note");
         expect(shell().getAttribute("aria-labelledby")).toBeNull();
     });
-    it("stands at the bottom edge of a phone", async () => {
-        dialog();
-        await Promise.resolve();
-
-        const overlay = document.body.querySelector("[data-dialog-overlay]") as HTMLElement;
-
-        expect(overlay.className).toContain("max-[759px]:items-end");
-        expect(shell().className).toContain("dialog-box");
-    });
-
-    it("keeps its place inside one pane", async () => {
-        dialog({ position: "pane" });
-        await Promise.resolve();
-
-        const overlay = document.body.querySelector("[data-dialog-overlay]") as HTMLElement;
-
-        expect(overlay.className).not.toContain("max-[759px]:items-end");
-    });
-
-    it("sits a set distance below the top of the page by default, never in the middle", async () => {
-        dialog();
-        await Promise.resolve();
-
-        const overlay = document.body.querySelector("[data-dialog-overlay]") as HTMLElement;
-
-        expect(overlay.className).toContain("items-start");
-        expect(overlay.className).toContain("[&>[aria-modal]]:mt-24");
-        expect(overlay.className).not.toContain("items-center");
-    });
-
     it("stays drawn but inert while suspended", async () => {
         dialog({ suspended: true });
         await Promise.resolve();

@@ -8,15 +8,13 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\PageMenu;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Dialogs\AddProjectDialog;
 use Domain\Projects\Http\Dialogs\FolderProjectDialog;
 use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
-use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\SeedsLinks;
+use Domain\Projects\Tests\Support\SeedsProjects;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
@@ -27,6 +25,7 @@ use Tests\Support\EngineTestCase;
 final class ProjectsIndexPageTest extends EngineTestCase
 {
     use SeedsLinks;
+    use SeedsProjects;
 
     public function test_the_projects_show_newest_number_first(): void
     {
@@ -161,20 +160,6 @@ final class ProjectsIndexPageTest extends EngineTestCase
                         static fn (array $item): bool => $item['action']['type'] === OpenSearchMenuActionData::TYPENAME,
                     ),
                 )));
-    }
-
-    /**
-     * @return ProjectResource
-     */
-    private function project(): ProjectResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateProjectCommand(
-                CreateProjectData::new(name: 'Agent journal', folder: '/Users/someone/projects/agent-journal'),
-            ),
-        );
     }
 
     /**

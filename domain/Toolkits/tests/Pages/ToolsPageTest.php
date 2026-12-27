@@ -140,9 +140,9 @@ final class ToolsPageTest extends EngineTestCase
         $this->assertTrue($ready['isReady']);
     }
 
-    public function test_a_new_tool_made_from_its_form_shows_in_the_list(): void
+    public function test_a_new_tool_stays_on_the_page_of_its_form_names_itself_there_and_shows_in_the_list(): void
     {
-        $this->post(ToolEditorData::saveAddress(), [
+        $this->from(route('toolkits.index'))->post(ToolEditorData::saveAddress(), [
             'name' => 'Python 3',
             'contents' => [],
             'tool' => [
@@ -150,7 +150,10 @@ final class ToolsPageTest extends EngineTestCase
                 'commands' => ['py3' => 'python3'],
                 'arguments' => ['--version'],
             ],
-        ])->assertInertiaFlash('notice', __('toolkits.resource.created_notice', ['name' => 'Python 3']));
+        ])
+            ->assertRedirect(route('toolkits.index'))
+            ->assertInertiaFlash('created', 'python-3@1')
+            ->assertInertiaFlash('notice', __('toolkits.resource.created_notice', ['name' => 'Python 3']));
 
         $line = __('toolkits.list.tool_line', [
             'step' => 'Python runtime',

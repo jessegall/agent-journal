@@ -18,12 +18,14 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
+use Domain\Core\Agents\Commands\DismissAgent\DismissAgentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 /**
@@ -74,6 +76,20 @@ trait SeedsAssignments
         $this->asActor($parent, fn () => $this->dispatch($command));
 
         return $child;
+    }
+
+    /**
+     * Has the child report in the chats it is in, which ends its work, and dismisses it.
+     */
+    private function dismissAfterReport(AgentResource $child): void
+    {
+        $inboxes = $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($child));
+
+        foreach ($inboxes as $inbox) {
+            $this->asActor($child, fn (): string => $this->write($inbox->id, 'The work is done.'));
+        }
+
+        $this->dispatch(new DismissAgentCommand($child->id));
     }
 
     /**

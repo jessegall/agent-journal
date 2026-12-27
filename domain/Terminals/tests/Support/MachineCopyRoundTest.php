@@ -15,6 +15,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\MachineCopyRound;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(MachineCopyRound::class)]
@@ -148,7 +149,7 @@ final class MachineCopyRoundTest extends EngineTestCase
         $this->travel(6)->minutes();
         $this->sendState($branch, ['work.txt']);
 
-        Agent::query()->forActorId($child->agent_actor_id)->update(['is_dismissed' => true]);
+        $this->dismissAgentOf($child);
         $this->assertSame([], $this->round($branch)['copyRemovals']);
 
         $this->sendState($branch);
@@ -180,6 +181,7 @@ final class MachineCopyRoundTest extends EngineTestCase
         $this->assertCount(1, $this->round($branch)['copyRemovals']);
     }
 
+    #[WritesRecords('a terminal of another user on the same machine')]
     public function test_the_terminal_of_another_user_neither_reads_nor_changes_a_copy(): void
     {
         $child = $this->stoppedWriter();

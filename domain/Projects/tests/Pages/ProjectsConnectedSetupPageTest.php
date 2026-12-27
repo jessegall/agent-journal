@@ -12,7 +12,7 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ProjectsConnectedSetupPage::class)]
 final class ProjectsConnectedSetupPageTest extends EngineTestCase
 {
-    public function test_the_step_shows_as_designed(): void
+    public function test_the_step_names_the_connected_projects_and_goes_on_to_the_accounts(): void
     {
         $this->actor();
 

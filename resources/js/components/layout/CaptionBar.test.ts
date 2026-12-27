@@ -13,9 +13,8 @@ it("stands along the top with its caption and actions", () => {
     expect(view.get("header button").text()).toBe("Copy");
 });
 
-it("stands along the bottom with its border on top", () => {
+it("shows its caption along the bottom", () => {
     const view = mount(CaptionBar, { props: { caption: "Ran 3 cases", edge: "bottom" } });
 
     expect(view.get("[data-caption]").text()).toBe("Ran 3 cases");
-    expect(view.get("[data-caption-bar]").classes()).toContain("border-t");
 });

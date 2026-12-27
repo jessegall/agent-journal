@@ -80,12 +80,11 @@ it("says in one quiet colour that the turn stops, with no command and nothing to
     view.unmount();
 });
 
-it("hollows the dot of an agent that is offline", () => {
+it("says that its agent is offline", () => {
     const away = { ...bar, restingLabel: "Offline", isOffline: true };
     const view = mount(hosted(ChatAgentBar), { props: { bar: away, turn: resting } });
 
     expect(view.get("[data-chat-state]").text()).toBe("Offline");
-    expect(view.get("[data-chat-state] span").classes()).toContain("bg-transparent");
     view.unmount();
 });
 

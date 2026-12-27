@@ -13,7 +13,6 @@ use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
-use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
@@ -101,9 +100,7 @@ final class PluginCheckToolsTest extends EngineTestCase
      */
     private function switchedOnPlugin(): string
     {
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+        $owner = $this->actingOwner();
 
         $projects = $this->createStub(ProjectsApi::class);
 

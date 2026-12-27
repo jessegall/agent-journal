@@ -14,7 +14,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(CreateDocumentCommand::class)]
 final class CreateDocumentTest extends EngineTestCase
 {
-    private const string SAMPLE_DOMAIN_BLUEPRINT = 'Domain blueprint';
+    private const string TITLE = 'Domain blueprint';
 
     public function test_a_document_gets_the_sequence_number(): void
     {
@@ -25,7 +25,7 @@ final class CreateDocumentTest extends EngineTestCase
         $first = $this->dispatch(
             new CreateDocumentCommand(
                 CreateDocumentData::new(
-                    self::SAMPLE_DOMAIN_BLUEPRINT,
+                    self::TITLE,
                     'How every domain is built.',
                     '# Domain blueprint',
                 ),
@@ -35,14 +35,14 @@ final class CreateDocumentTest extends EngineTestCase
         $second = $this->dispatch(
             new CreateDocumentCommand(
                 CreateDocumentData::new(
-                    self::SAMPLE_DOMAIN_BLUEPRINT,
+                    self::TITLE,
                     'How every domain is built.',
                     '# Domain blueprint',
                 ),
             ),
         );
 
-        $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT, $first->title);
+        $this->assertSame(self::TITLE, $first->title);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(DocumentCreated::class, fn (DocumentCreated $event) => $event->number === $second->number);
     }

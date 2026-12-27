@@ -11,15 +11,13 @@ use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Instructions\InstructionComposer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
-use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Tests\Support\SeedsOwnProfiles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\CommandTest;
@@ -30,6 +28,7 @@ use Tests\Support\EngineTestCase;
 final class UpdateProfileTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsOwnProfiles;
 
     private const string BRIEF = 'Write the code the task asks for.';
 
@@ -158,25 +157,6 @@ final class UpdateProfileTest extends EngineTestCase
     private function textFor(Actor $actor): string
     {
         return $this->app->make(InstructionComposer::class)->textFor($actor);
-    }
-
-    /**
-     * @return ProfileResource
-     */
-    private function profile(): ProfileResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateProfileCommand(
-                CreateProfileData::new(
-                    name: 'Worker',
-                    driver: new ClaudeAccountProvider(),
-                    model: 'sonnet',
-                    brief: self::BRIEF,
-                ),
-            ),
-        );
     }
 
     /**

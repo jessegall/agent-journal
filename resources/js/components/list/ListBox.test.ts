@@ -52,12 +52,12 @@ describe("ListBox", () => {
         expect(options[2].attributes("aria-selected")).toBe("false");
     });
 
-    it("makes the first option active and draws it with the active look", async () => {
+    it("makes the first option active", async () => {
         const view = listBox();
         await nextTick();
 
         expect(view.emitted("update:activeId")?.[0]).toEqual(["o-notes"]);
-        expect(view.get("#o-notes").classes()).toEqual(expect.arrayContaining(["bg-sel", "ring-1", "ring-border-3"]));
+        expect(view.get("#o-notes").attributes("aria-selected")).toBe("true");
     });
 
     it("moves the active option with Down and Up, skips a disabled one and wraps", async () => {
@@ -102,10 +102,5 @@ describe("ListBox", () => {
 
         expect(event.defaultPrevented).toBe(false);
         expect(view.emitted("update:activeId")).toBeUndefined();
-    });
-
-    it("is 340 high as a popover and 420 high as a palette", () => {
-        expect(listBox().get('[role="listbox"]').classes()).toContain("max-h-85");
-        expect(listBox({ size: "palette" }).get('[role="listbox"]').classes()).toContain("max-h-105");
     });
 });

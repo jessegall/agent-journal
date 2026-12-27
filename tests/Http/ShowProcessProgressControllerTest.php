@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Http\Controllers\ShowProcessProgressController;
-use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Tests\Support\Attributes\Tests;
@@ -49,9 +48,7 @@ final class ShowProcessProgressControllerTest extends EngineTestCase
      */
     private function ownedAgent(): Actor
     {
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+        $owner = $this->actingOwner();
 
         return $this->agentActor();
     }

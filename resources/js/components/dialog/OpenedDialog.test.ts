@@ -47,7 +47,7 @@ afterEach(() => {
     reads.length = 0;
 });
 
-it("has its full height before it is read, and keeps it once the content is there", async () => {
+it("keeps its height once the content is there", async () => {
     const view = openNote();
     await nextTick();
     const heightBefore = shown("[data-dialog-body]")?.className;
@@ -59,7 +59,6 @@ it("has its full height before it is read, and keeps it once the content is ther
 
     expect(shown("[data-note]")).not.toBeNull();
     expect(shown("[data-dialog-body]")?.className).toBe(heightBefore);
-    expect(heightBefore).toContain("h-80");
     view.unmount();
 });
 

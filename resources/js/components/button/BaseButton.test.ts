@@ -48,7 +48,7 @@ it("takes no second press while it is pending, and shows its spinner", () => {
     const button = mount(PrimaryButton, { props: { pending: true }, slots: { default: "Save" } });
 
     expect(button.attributes()).toMatchObject({ type: "button", disabled: "", "aria-busy": "true" });
-    expect(button.find("span").classes()).toContain("invisible");
+    expect(button.find(".spinner").exists()).toBe(true);
 });
 
 it("saves the file at an address of the journal as a plain link", () => {

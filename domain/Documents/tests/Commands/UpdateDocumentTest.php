@@ -21,7 +21,7 @@ final class UpdateDocumentTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    private const string SAMPLE_DOMAIN_BLUEPRINT_REVISED = '# Domain blueprint, revised';
+    private const string NEW_BODY = '# Domain blueprint, revised';
 
     public function test_the_segments_given_change(): void
     {
@@ -34,11 +34,11 @@ final class UpdateDocumentTest extends EngineTestCase
         $updated = $this->dispatch(
             new UpdateDocumentCommand(
                 $document->id,
-                UpdateDocumentData::new(body: self::SAMPLE_DOMAIN_BLUEPRINT_REVISED),
+                UpdateDocumentData::new(body: self::NEW_BODY),
             ),
         );
 
-        $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT_REVISED, $updated->body->get());
+        $this->assertSame(self::NEW_BODY, $updated->body->get());
         $this->assertRaised(DocumentUpdated::class);
     }
 
@@ -46,7 +46,7 @@ final class UpdateDocumentTest extends EngineTestCase
     {
         $document = $this->document();
         $authenticatedActorId = $this->actor()->actorId();
-        $revisedData = UpdateDocumentData::new(body: self::SAMPLE_DOMAIN_BLUEPRINT_REVISED);
+        $revisedData = UpdateDocumentData::new(body: self::NEW_BODY);
         $settledData = UpdateDocumentData::fromDocumentStatus(DocumentStatus::Settled);
 
         $this->dispatch(new UpdateDocumentCommand($document->id, $revisedData));
@@ -57,7 +57,7 @@ final class UpdateDocumentTest extends EngineTestCase
         $this->assertDatabaseHas('document_revisions', [
             'document_id' => $document->id,
             'number' => 2,
-            'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED,
+            'body' => self::NEW_BODY,
         ]);
     }
 

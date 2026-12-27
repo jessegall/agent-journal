@@ -35,7 +35,7 @@ final class ScriptStopStateTest extends EngineTestCase
     use ResolvesNotifications;
     use SeedsAccounts;
 
-    private const string SAMPLE_SEEN = 'Seen.';
+    private const string SEEN = 'Seen.';
 
     private const string RUN_FOLDER = '/workspace/shop';
 
@@ -47,7 +47,7 @@ final class ScriptStopStateTest extends EngineTestCase
 
         $first = $this->agentActor();
         $second = $this->agentActor();
-        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nACTOR STORE stops = 0\n\nON StopRequested AS hook\n  SET stops = stops + 1\n  IF stops IS 3\n    SEND \"".self::SAMPLE_SEEN."\"\n  END\nEND\n";
+        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nACTOR STORE stops = 0\n\nON StopRequested AS hook\n  SET stops = stops + 1\n  IF stops IS 3\n    SEND \"".self::SEEN."\"\n  END\nEND\n";
 
         $this->dispatch(
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Third stop', source: $source)),

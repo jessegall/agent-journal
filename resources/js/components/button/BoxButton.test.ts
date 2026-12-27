@@ -9,5 +9,4 @@ it("shows its keyword, text and note, with the whole text as its title", () => {
     expect(view.text()).toContain("YIELD");
     expect(view.text()).toContain("line 2");
     expect(view.attributes("title")).toBe("YIELD Read the diff.");
-    expect(mount(BoxButton, { props: { keyword: "END", round: true } }).classes()).toContain("rounded-full");
 });

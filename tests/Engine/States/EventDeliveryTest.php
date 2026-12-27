@@ -12,10 +12,12 @@ use App\Engine\States\Models\ActorFrame;
 use Tests\Engine\Fixtures\BoxSigned;
 use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 
 #[Tests(EventDelivery::class)]
 final class EventDeliveryTest extends TestDomainTestCase
 {
+    #[WritesRecords('an actor of an older version, from before it had a stack')]
     public function test_an_actor_without_root_states_gets_them_and_hears_the_event(): void
     {
         $actor = $this->newActor();

@@ -41,6 +41,7 @@ use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ProjectPageReader::class)]
@@ -178,6 +179,7 @@ final class ProjectPageReaderTest extends EngineTestCase
             ->where('sections.files.places.1.actions', []));
     }
 
+    #[WritesRecords('a transfer that ended, which only the machine of the user reports')]
     public function test_a_linked_project_with_files_here_says_how_many_files_were_sent_and_when(): void
     {
         $this->actor();
@@ -216,6 +218,7 @@ final class ProjectPageReaderTest extends EngineTestCase
             )));
     }
 
+    #[WritesRecords('a folder that is gone, which only the machine of the user reports')]
     public function test_a_missing_folder_says_so_at_the_top_and_at_its_place_and_can_be_connected_again(): void
     {
         $this->actor();

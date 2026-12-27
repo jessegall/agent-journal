@@ -15,7 +15,6 @@ use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestComman
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Models\User;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Data\ChosenActionData;
@@ -154,9 +153,7 @@ trait MakesPageRecords
         // Bound and not given as one object, as each visit forgets what the visit before it made.
         $this->app->bind(DockerService::class, SeenDocker::class);
 
-        $user = $this->actor();
-
-        User::query()->whereKey($user->actorId())->update(['is_owner' => true]);
+        $user = $this->actingOwner();
     }
 
     /**

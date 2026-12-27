@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Domain\Memory\Tests\Mcp;
 
 use App\Mcp\JournalServer;
-use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
-use Domain\Memory\Resources\MemoryResource;
+use Domain\Memory\Tests\Support\SeedsMemories;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(UpdateMemoryTool::class)]
 final class UpdateMemoryToolTest extends EngineTestCase
 {
-    private const string SAMPLE_RUN_ONLY_THE = 'Run only the tests of the domain.';
+    use SeedsMemories;
+
+    private const string NEW_TEXT = 'Run only the tests of the domain.';
 
     public function test_the_memory_changes(): void
     {
@@ -23,21 +23,12 @@ final class UpdateMemoryToolTest extends EngineTestCase
 
         JournalServer::tool(UpdateMemoryTool::class, [
             'memory' => $memory->id,
-            'text' => self::SAMPLE_RUN_ONLY_THE,
+            'text' => self::NEW_TEXT,
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('memories', [
             'id' => $memory->id,
-            'text' => self::SAMPLE_RUN_ONLY_THE,
+            'text' => self::NEW_TEXT,
         ]);
-    }
-
-    private function memory(): MemoryResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateMemoryCommand(CreateMemoryData::new(text: 'Run only the domain tests.', weight: 9)),
-        );
     }
 }

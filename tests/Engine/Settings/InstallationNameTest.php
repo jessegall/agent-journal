@@ -9,6 +9,7 @@ use App\Engine\Settings\InstallationName;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(InstallationName::class)]
@@ -42,6 +43,7 @@ final class InstallationNameTest extends EngineTestCase
 
     #[TestWith(['"Webshop"', 'Webshop'])]
     #[TestWith(['""', 'Our journal'])]
+    #[WritesRecords('a setting of an older version')]
     public function test_a_name_given_for_shared_chats_becomes_the_name_of_the_journal(
         string $stored,
         string $expected,

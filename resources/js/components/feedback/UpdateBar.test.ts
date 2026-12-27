@@ -43,11 +43,9 @@ describe("update bar", () => {
 
         expect(view.get("[data-update-elapsed]").text()).toBe("1 min 55 s");
 
-        const classes = view.findAll("[data-step-bar]").map((step) => step.classes());
+        const looks = view.findAll("[data-step-bar]").map((step) => step.classes().join(" "));
 
-        expect(classes[0]).toContain("bg-current");
-        expect(classes[1]).toContain("opacity-50");
-        expect(classes[2]).toContain("bg-border-2");
+        expect(new Set(looks.slice(0, 3)).size).toBe(3);
         expect(view.find("[aria-label='Hide this notice']").exists()).toBe(false);
     });
 

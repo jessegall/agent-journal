@@ -6,21 +6,13 @@ namespace Domain\Memory\Tests\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
-use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\HookResponse;
-use App\Engine\Options\None;
-use App\Engine\Options\Some;
-use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
-use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryWorkState;
+use Domain\Memory\Tests\Support\SeedsMemories;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -28,6 +20,7 @@ use Tests\Support\EngineTestCase;
 final class MemoryWorkStateTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsMemories;
 
     public function test_a_stop_after_enough_work_is_refused_once_and_the_next_passes(): void
     {
@@ -109,30 +102,6 @@ final class MemoryWorkStateTest extends EngineTestCase
     }
 
     /**
-     * @return Actor
-     */
-    private function agent(): Actor
-    {
-        $this->actor();
-
-        return $this->agentActor();
-    }
-
-    /**
-     * @param  Actor  $agent
-     * @param  string  $text
-     * @param  int  $weight
-     * @return MemoryResource
-     */
-    private function remember(Actor $agent, string $text, int $weight): MemoryResource
-    {
-        return $this->asActor(
-            $agent,
-            fn () => $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: $text, weight: $weight))),
-        );
-    }
-
-    /**
      * @param  Actor  $agent
      * @param  int  $count
      * @return void
@@ -142,25 +111,5 @@ final class MemoryWorkStateTest extends EngineTestCase
         for ($use = 0; $use < $count; $use++) {
             $this->hook($agent, 'PostToolUse');
         }
-    }
-
-    /**
-     * @param  Actor  $agent
-     * @param  string  $event
-     * @param  array<string, mixed>  $payload
-     * @return HookResponse
-     */
-    private function hook(Actor $agent, string $event, array $payload = []): HookResponse
-    {
-        $call = new HookCall(
-            $event,
-            $payload,
-            ToolType::Shell,
-            toolName: new Some('Bash'),
-            shellCall: None::create(),
-            toolSummary: None::create(),
-        );
-
-        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
     }
 }

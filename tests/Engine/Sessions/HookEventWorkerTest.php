@@ -26,6 +26,7 @@ use RuntimeException;
 use Tests\Hooks\AgentCrowd;
 use Tests\Hooks\PlayedAgent;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[EngineTest(HookEventWorker::class)]
@@ -94,6 +95,7 @@ final class HookEventWorkerTest extends EngineTestCase
         $this->assertSame(3, $worker->handleNext());
     }
 
+    #[WritesRecords('a hook that failed many times before')]
     public function test_a_hook_that_keeps_failing_is_set_aside_and_the_ones_after_it_go_on(): void
     {
         Exceptions::fake();

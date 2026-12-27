@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ReplacesTestTranslations;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -104,6 +105,7 @@ final class WorkReportsStateTest extends EngineTestCase
         $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
+    #[WritesRecords('a read the state is not told of, as when it came first')]
     public function test_a_reply_read_before_it_was_noted_is_not_quoted(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
@@ -137,6 +139,7 @@ final class WorkReportsStateTest extends EngineTestCase
     }
 
     #[TimeLimit(seconds: 10, reason: 'A subagent writes 26 messages, one more than the parent is quoted at once.')]
+    #[WritesRecords('messages that went without a word to the state')]
     public function test_a_page_of_deleted_answers_is_let_go_whole_so_the_next_one_is_reached(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Dialogs;
 
+use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -13,6 +14,7 @@ use App\Http\Dialogs\Data\OpenedAsData;
 use App\Http\Requests\DialogRequest;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Database\Eloquent\Model;
 use Inertia\OptionalProp;
 use Inertia\Support\Header;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -73,10 +75,25 @@ final readonly class OpenDialogReader
     private function authorize(string $dialog): void
     {
         foreach ($this->reflectors->make($dialog)->attributes(Policy::class) as $policy) {
-            $record = $policy->recordWith($this->request->recordId())->getOrThrow(new NotFoundHttpException());
+            $subject = $this->subjectOf($policy);
 
-            abort_unless($this->gate->allows($policy->ability, $record), 404);
+            abort_unless($this->gate->allows($policy->ability, $subject), 404);
         }
+    }
+
+    /**
+     * What the policy decides about: the class for making a record, or else the record the dialog is opened for.
+     *
+     * @param  Policy  $policy
+     * @return Model|class-string<Model>
+     */
+    private function subjectOf(Policy $policy): Model|string
+    {
+        if ($policy->ability->is(Authorize::Create)) {
+            return $policy->model;
+        }
+
+        return $policy->recordWith($this->request->recordId())->getOrThrow(new NotFoundHttpException());
     }
 
     /**

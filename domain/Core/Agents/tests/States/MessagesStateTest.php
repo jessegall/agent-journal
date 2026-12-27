@@ -58,6 +58,7 @@ use Illuminate\Support\Str;
 use Override;
 use RuntimeException;
 use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 use Tests\Support\WorkingLauncher;
@@ -698,6 +699,7 @@ final class MessagesStateTest extends EngineTestCase
     /**
      * Gives that many made-up agents that stopped long ago the state that takes in messages.
      */
+    #[WritesRecords('more agents than a test has time to make one by one')]
     private function seedIdleAgents(int $count): void
     {
         $frames = array_map(static fn (int $number): array => [

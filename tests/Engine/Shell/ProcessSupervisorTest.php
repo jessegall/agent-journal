@@ -54,6 +54,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\MovesCommandsToBackground;
 
 #[Tests(ProcessSupervisor::class)]
@@ -643,6 +644,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->assertSame([$process->id], $this->requestedInRound());
     }
 
+    #[WritesRecords('native work and an end after which nothing else starts, so only the count of the round changes')]
     public function test_a_round_asks_the_database_as_often_for_four_processes_as_for_one(): void
     {
         $this->workingAgent();

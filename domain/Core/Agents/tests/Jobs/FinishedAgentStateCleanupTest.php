@@ -27,7 +27,7 @@ final class FinishedAgentStateCleanupTest extends EngineTestCase
         $this->cleanUp();
         $this->assertTrue($this->holdsStates($child->actorId));
 
-        Agent::query()->whereKey($child->id)->update(['is_dismissed' => true]);
+        $this->dismissAfterReport($child);
         $this->cleanUp();
         $this->assertTrue($this->holdsStates($child->actorId));
 
@@ -43,7 +43,7 @@ final class FinishedAgentStateCleanupTest extends EngineTestCase
 
         [$parent, $child, $inboxId] = $this->assignedFamily();
 
-        Agent::query()->whereKey($child->id)->update(['is_dismissed' => true]);
+        $this->dismissAfterReport($child);
         $this->travel(61)->minutes();
         $this->cleanUp();
         $this->assertFalse($this->holdsStates($child->actorId));

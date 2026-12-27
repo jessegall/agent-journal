@@ -13,6 +13,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateIntegrationAccountCommand::class)]
@@ -74,6 +75,7 @@ final class CreateIntegrationAccountTest extends EngineTestCase
         $this->assertSame('Build checker', $titles[$second->id]);
     }
 
+    #[WritesRecords('a journal without accounts, on which the same migration runs')]
     public function test_an_account_from_before_managers_is_owned_by_its_receiver(): void
     {
         $account = $this->waitingAccount($this->actor());

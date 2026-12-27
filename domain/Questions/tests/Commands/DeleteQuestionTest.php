@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
-use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
-use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Events\QuestionDeleted;
-use Domain\Questions\Resources\QuestionResource;
+use Domain\Questions\Tests\Support\SeedsQuestions;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteQuestionCommand::class)]
 final class DeleteQuestionTest extends EngineTestCase
 {
+    use SeedsQuestions;
+
     public function test_the_question_goes(): void
     {
         $question = $this->question();
@@ -25,16 +25,5 @@ final class DeleteQuestionTest extends EngineTestCase
 
         $this->assertDatabaseCount('questions', 0);
         $this->assertRaised(QuestionDeleted::class);
-    }
-
-    private function question(): QuestionResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateQuestionCommand(
-                CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.'),
-            ),
-        );
     }
 }

@@ -14,7 +14,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(CreateMemoryCommand::class)]
 final class CreateMemoryTest extends EngineTestCase
 {
-    private const string SAMPLE_RUN_ONLY_THE = 'Run only the domain tests.';
+    private const string TEXT = 'Run only the domain tests.';
 
     public function test_a_memory_gets_the_sequence_number(): void
     {
@@ -22,11 +22,11 @@ final class CreateMemoryTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->actorId();
 
-        $first = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(self::SAMPLE_RUN_ONLY_THE, 9)));
+        $first = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(self::TEXT, 9)));
 
-        $second = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(self::SAMPLE_RUN_ONLY_THE, 9)));
+        $second = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(self::TEXT, 9)));
 
-        $this->assertSame(self::SAMPLE_RUN_ONLY_THE, $first->text);
+        $this->assertSame(self::TEXT, $first->text);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(MemoryCreated::class, fn (MemoryCreated $event) => $event->number === $second->number);
     }

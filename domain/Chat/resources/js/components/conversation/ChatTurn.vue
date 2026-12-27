@@ -23,7 +23,7 @@ import type {
 import type { ChatEntry } from "../../chatEntries";
 import AgentMessageBoxes from "../list/AgentMessageBoxes.vue";
 import StartedAgentBoxes from "@domain/chat/components/started/StartedAgentBoxes.vue";
-import type { CardPlaces } from "../../composables/useCardPlaces";
+import type { CardPlaces } from "../../cardPlaces";
 
 /**
  * What one turn of a conversation shows: a card, cards that stand in the chat as bars, records drawn by their own

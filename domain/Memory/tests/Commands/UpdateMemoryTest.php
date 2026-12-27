@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Commands;
 
-use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Events\MemoryUpdated;
-use Domain\Memory\Resources\MemoryResource;
+use Domain\Memory\Tests\Support\SeedsMemories;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateMemoryCommand::class)]
 final class UpdateMemoryTest extends EngineTestCase
 {
-    private const string SAMPLE_RUN_ONLY_THE = 'Run only the tests of the domain.';
+    use SeedsMemories;
+
+    private const string NEW_TEXT = 'Run only the tests of the domain.';
 
     public function test_the_segments_given_change(): void
     {
@@ -25,19 +25,10 @@ final class UpdateMemoryTest extends EngineTestCase
         $this->recordEvents();
 
         $updated = $this->dispatch(
-            new UpdateMemoryCommand($memory->id, UpdateMemoryData::new(self::SAMPLE_RUN_ONLY_THE)),
+            new UpdateMemoryCommand($memory->id, UpdateMemoryData::new(self::NEW_TEXT)),
         );
 
-        $this->assertSame(self::SAMPLE_RUN_ONLY_THE, $updated->text);
+        $this->assertSame(self::NEW_TEXT, $updated->text);
         $this->assertRaised(MemoryUpdated::class);
-    }
-
-    private function memory(): MemoryResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateMemoryCommand(CreateMemoryData::new(text: 'Run only the domain tests.', weight: 9)),
-        );
     }
 }

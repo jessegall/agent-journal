@@ -23,11 +23,11 @@ final class ClientFilesFileTest extends EngineTestCase
     use BundlesWaiter;
     use CopiesClient;
 
-    private const string SAMPLE_UNANSWERED_ORIGIN = 'http://127.0.0.1:9';
+    private const string UNANSWERED_ORIGIN = 'http://127.0.0.1:9';
 
-    private const string SAMPLE_COMMIT = '0123456789abcdef0123456789abcdef01234567';
+    private const string COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
-    private const string SAMPLE_BEARER = 'Bearer ';
+    private const string BEARER = 'Bearer ';
 
     private const string WAKE_LINE = 'A message waits for you.';
 
@@ -62,7 +62,7 @@ final class ClientFilesFileTest extends EngineTestCase
 
         $report = File::json("{$home}/report.json");
 
-        $this->assertSame(self::SAMPLE_BEARER.str_repeat('b', 64), $report['authorization']);
+        $this->assertSame(self::BEARER.str_repeat('b', 64), $report['authorization']);
 
         $this->assertSame(['claude', 'sonnet', 'medium', 'off'], [
             $report['fields']['command'],
@@ -154,12 +154,12 @@ final class ClientFilesFileTest extends EngineTestCase
 
         File::ensureDirectoryExists($server);
 
-        File::put("{$server}/origin", self::SAMPLE_UNANSWERED_ORIGIN."\n");
+        File::put("{$server}/origin", self::UNANSWERED_ORIGIN."\n");
         File::ensureDirectoryExists("{$home}/data/journal");
 
         File::put(
             "{$home}/data/journal/linked-folders",
-            realpath($project)."\tstand-in\t".self::SAMPLE_UNANSWERED_ORIGIN."\n",
+            realpath($project)."\tstand-in\t".self::UNANSWERED_ORIGIN."\n",
         );
 
         File::put("{$server}/key", str_repeat('b', 64)."\n");
@@ -189,7 +189,7 @@ final class ClientFilesFileTest extends EngineTestCase
                 $installer,
                 'install-client',
                 base_path(),
-                self::SAMPLE_COMMIT,
+                self::COMMIT,
                 'file:///nowhere',
                 'version-6',
             ])
@@ -198,7 +198,7 @@ final class ClientFilesFileTest extends EngineTestCase
         $result = Process::path($project)->env($environment)->run(['sh', '.journal/journal']);
 
         $this->assertSame(1, $result->exitCode());
-        $this->assertStringContainsString(self::SAMPLE_UNANSWERED_ORIGIN, $result->errorOutput());
+        $this->assertStringContainsString(self::UNANSWERED_ORIGIN, $result->errorOutput());
         $this->assertFileDoesNotExist("{$home}/claude-ran");
     }
 
@@ -514,7 +514,7 @@ final class ClientFilesFileTest extends EngineTestCase
                 $installer,
                 'install-client',
                 base_path(),
-                self::SAMPLE_COMMIT,
+                self::COMMIT,
                 'file:///nowhere',
                 'version-6',
             ])

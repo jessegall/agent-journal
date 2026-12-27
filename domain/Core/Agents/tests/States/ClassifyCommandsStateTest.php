@@ -30,7 +30,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    private const string SAMPLE_UNKNOWN_COMMAND = '`zork --fast build/out`';
+    private const string UNKNOWN_COMMAND = '`zork --fast build/out`';
 
     private const string REUSED_DRIVER_ID = 'toolu_7';
 
@@ -48,7 +48,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
 
         $again = $this->shellFinishOf($actorId, 'toolu_5', 'zork --fast other/out');
 
-        $this->assertStringContainsString(self::SAMPLE_UNKNOWN_COMMAND, $first->context->getOrElse(''));
+        $this->assertStringContainsString(self::UNKNOWN_COMMAND, $first->context->getOrElse(''));
         $this->assertStringContainsString(LearnShellClassificationTool::NAME, $first->context->getOrElse(''));
         $this->assertTrue($again->context->isEmpty());
     }
@@ -83,7 +83,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
 
         $this->assertSame(HookDecision::Neutral, $replies[$limit - 1]->decision);
         $this->assertSame(HookDecision::Deny, $replies[$limit]->decision);
-        $this->assertStringContainsString(self::SAMPLE_UNKNOWN_COMMAND, $replies[$limit]->reason->get());
+        $this->assertStringContainsString(self::UNKNOWN_COMMAND, $replies[$limit]->reason->get());
     }
 
     public function test_tools_pass_again_once_the_command_is_classified(): void

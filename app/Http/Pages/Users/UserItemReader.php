@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Users;
+
+use App\Engine\Actors\CurrentActor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
+use App\Http\Data\UserItemData;
+use App\Http\Support\JoinLink;
+use App\Models\User;
+
+/**
+ * A user as an owner sees them, with what that owner can do with each.
+ */
+final readonly class UserItemReader
+{
+    public function __construct(private CurrentActor $current, private JoinLink $links) {}
+
+    /**
+     * The user as the list shows them, with the actions on anyone but the viewer.
+     *
+     * @param  User  $user
+     * @param  Option<string>  $belongings
+     * @return UserItemData
+     */
+    public function itemOf(User $user, Option $belongings = new None()): UserItemData
+    {
+        $isOther = ! $this->isViewer($user);
+        $firstName = $user->first_name ?: $user->name;
+        $joinedOn = Option::fromValue($user->joined_at?->isoFormat(__('core.pages.users.joined_format')));
+
+        return UserItemData::builder()
+            ->id($user->id)
+            ->name($user->name)
+            ->email($user->email)
+            ->firstName($firstName)
+            ->role(self::roleOf($user))
+            ->isYou(! $isOther)
+            ->joinedOn($joinedOn)
+            ->belongings($belongings)
+            ->joinHref($this->joinHrefOf($user))
+            ->changeRole(Option::when($isOther, fn () => $this->changeRole($user)))
+            ->delete(Option::when($isOther, fn () => $this->delete($user, $belongings)))
+            ->build();
+    }
+
+    /**
+     * What the user is.
+     */
+    private static function roleOf(User $user): string
+    {
+        if ($user->is_owner) {
+            return __('core.pages.users.role.owner');
+        }
+
+        return __('core.pages.users.role.member');
+    }
+
+    /**
+     * The address at which the user joins; none once they did.
+     *
+     * @param  User  $user
+     * @return Option<string>
+     */
+    private function joinHrefOf(User $user): Option
+    {
+        return Option::when(! $user->hasJoined(), fn () => $this->links->to($user));
+    }
+
+    /**
+     * The action that makes a member an owner, or an owner a member.
+     *
+     * @param  User  $user
+     * @return PageActionData
+     */
+    private function changeRole(User $user): PageActionData
+    {
+        $href = route('users.role', [
+            'user' => $user->id,
+            'owner' => $user->is_owner ? 0 : 1,
+        ]);
+
+        $label = $user->is_owner
+            ? __('core.pages.users.actions.make_member')
+            : __('core.pages.users.actions.make_owner');
+
+        return PageActionData::post($label, $href);
+    }
+
+    /**
+     * The action that deletes the user, which names what goes to the owner.
+     *
+     * @param  User  $user
+     * @param  Option<string>  $belongings
+     * @return PageActionData
+     */
+    private function delete(User $user, Option $belongings = new None()): PageActionData
+    {
+        $line = $belongings
+            ->map(static fn (string $has): string => __('core.pages.users.delete.line_with', ['has' => $has]))
+            ->getOrElse(__('core.pages.users.delete.line'));
+
+        return PageActionData::post(__('core.frontend.words.delete'), route('users.delete', $user->id))
+            ->withConfirm(__('core.pages.users.delete.confirm', ['name' => $user->name]))
+            ->withConfirmLine($line)
+            ->asDangerous()
+            ->removing((string) $user->id);
+    }
+
+    /**
+     * Whether the user is the one looking at the page.
+     *
+     * @param  User  $user
+     * @return bool
+     */
+    private function isViewer(User $user): bool
+    {
+        return $this->current->actor()->actorId() === $user->actorId();
+    }
+}

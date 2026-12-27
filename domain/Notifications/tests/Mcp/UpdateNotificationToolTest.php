@@ -16,7 +16,7 @@ final class UpdateNotificationToolTest extends EngineTestCase
 {
     use SeedsNotifications;
 
-    private const string SAMPLE_TASK_12_IS = 'Task 12 is done and merged';
+    private const string NEW_TITLE = 'Task 12 is done and merged';
 
     public function test_the_notification_changes(): void
     {
@@ -24,12 +24,12 @@ final class UpdateNotificationToolTest extends EngineTestCase
 
         JournalServer::tool(UpdateNotificationTool::class, [
             'notifications' => [$notification->id],
-            'title' => self::SAMPLE_TASK_12_IS,
+            'title' => self::NEW_TITLE,
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('notifications', [
             'id' => $notification->id,
-            'title' => self::SAMPLE_TASK_12_IS,
+            'title' => self::NEW_TITLE,
         ]);
     }
 
@@ -40,7 +40,7 @@ final class UpdateNotificationToolTest extends EngineTestCase
 
         JournalServer::tool(UpdateNotificationTool::class, [
             'notifications' => [$viewed->id, $hidden->id],
-            'title' => self::SAMPLE_TASK_12_IS,
+            'title' => self::NEW_TITLE,
         ])->assertHasErrors([__('core.policy.unavailable')]);
 
         foreach ([$viewed, $hidden] as $notification) {
@@ -57,7 +57,7 @@ final class UpdateNotificationToolTest extends EngineTestCase
 
         JournalServer::tool(UpdateNotificationTool::class, [
             'notifications' => ['01JZZZZZZZZZZZZZZZZZZZZZZZ'],
-            'title' => self::SAMPLE_TASK_12_IS,
+            'title' => self::NEW_TITLE,
         ])->assertHasErrors([__('core.policy.unavailable')]);
     }
 
@@ -68,11 +68,11 @@ final class UpdateNotificationToolTest extends EngineTestCase
         foreach ([[(string) $notification->number], []] as $chosen) {
             JournalServer::tool(UpdateNotificationTool::class, [
                 'notifications' => $chosen,
-                'title' => self::SAMPLE_TASK_12_IS,
+                'title' => self::NEW_TITLE,
             ])->assertHasErrors();
         }
 
-        $this->assertDatabaseMissing('notifications', ['title' => self::SAMPLE_TASK_12_IS]);
+        $this->assertDatabaseMissing('notifications', ['title' => self::NEW_TITLE]);
     }
 
     public function test_a_notification_named_twice_changes_once(): void
@@ -83,7 +83,7 @@ final class UpdateNotificationToolTest extends EngineTestCase
 
         JournalServer::tool(UpdateNotificationTool::class, [
             'notifications' => [$notification->id, $notification->id],
-            'title' => self::SAMPLE_TASK_12_IS,
+            'title' => self::NEW_TITLE,
         ])->assertHasNoErrors();
 
         $this->assertRaisedTimes(NotificationUpdated::class, 1);

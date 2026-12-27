@@ -1,10 +1,6 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { shell } from "@shared/testing/shellTesting";
-
-vi.mock("@inertiajs/vue3", () => ({ router: { reload: vi.fn() }, usePage: () => ({ props: { shell } }) }));
-
-const { focusedTargetOf, pageMarkOf, pointerTargetOf, splitMark } = await import("./useContextMenu");
+import { afterEach, describe, expect, it } from "vitest";
+import { focusedTargetOf, pageMarkOf, pointerTargetOf, splitMark } from "./menuTarget";
 
 /** A right click on the element the selector finds inside the markup. */
 function rightClickOn(markup: string, selector: string): MouseEvent {

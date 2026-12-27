@@ -8,12 +8,12 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use App\Http\Pages\Settings\ProcessOutputPage;
-use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[PageTest(ProcessOutputPage::class)]
@@ -22,11 +22,10 @@ final class ProcessOutputPageTest extends EngineTestCase
     use SeedsAccounts;
     use StartsBackgroundProcesses;
 
+    #[WritesRecords('a process that ended, after which Docker would have to start its agent')]
     public function test_a_process_opens_what_it_printed_beside_the_list_for_an_owner_alone(): void
     {
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+        $owner = $this->actingOwner();
 
         $processId = $this->backgroundProcessOf($this->agentActor(), 'chat', 'tests', 'make test');
 
@@ -54,6 +53,7 @@ final class ProcessOutputPageTest extends EngineTestCase
         $this->get($address)->assertRedirect(route('settings.processes'));
     }
 
+    #[WritesRecords('a run for something that is no chat')]
     public function test_a_process_that_no_chat_holds_has_this_page_as_its_address(): void
     {
         $processId = $this->backgroundProcessOf($this->agentActor(), 'chat', 'tests', 'make test');

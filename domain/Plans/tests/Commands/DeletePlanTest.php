@@ -5,24 +5,20 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Commands;
 
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
-use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
-use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
-use Domain\Plans\Data\CreatePhaseData;
-use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Events\PlanDeleted;
-use Domain\Plans\Resources\PhaseResource;
-use Domain\Plans\Resources\PlanResource;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Tasks\Contracts\TasksApi;
-use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Tests\Support\SeedsTasks;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeletePlanCommand::class)]
 final class DeletePlanTest extends EngineTestCase
 {
+    use SeedsPlans;
+    use SeedsTasks;
+
     public function test_the_plan_goes_with_its_phases_and_their_tasks(): void
     {
         $plan = $this->plan();
@@ -40,26 +36,5 @@ final class DeletePlanTest extends EngineTestCase
         $this->assertDatabaseCount('plan_phase_tasks', 0);
         $this->assertSame($task->id, $this->domain(TasksApi::class)->findOrFailById($task->id)->id);
         $this->assertRaised(PlanDeleted::class);
-    }
-
-    private function plan(): PlanResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
-    }
-
-    private function phaseOf(PlanResource $plan): PhaseResource
-    {
-        return $this->dispatch(
-            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
-        );
-    }
-
-    private function task(): TaskResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 }

@@ -17,6 +17,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
+use App\Http\Pages\Contracts\CreatedReference;
 use App\Http\Requests\ActionRunRequest;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
@@ -85,7 +86,7 @@ final readonly class RunReaderActionController
         Option $notice = new None(),
     ): RedirectResponse {
         if ($request->string('then')->is(ReaderActionAddress::STAYING['then'])) {
-            return $this->responder->backWithNotice($notice);
+            return $this->stay($result, $notice);
         }
 
         if ($outcome->isOneOf(PageOutcome::NewRecord, PageOutcome::Record) && $result instanceof CreatedAddress) {
@@ -96,6 +97,22 @@ final readonly class RunReaderActionController
 
         if ($outcome === PageOutcome::List && is_string($target)) {
             return $this->responder->afterDelete($target, $notice);
+        }
+
+        return $this->responder->backWithNotice($notice);
+    }
+
+    /**
+     * Back to the page with the notice, and with the record the action made when a form there goes on with it.
+     *
+     * @param  mixed  $result
+     * @param  Option<string>  $notice
+     * @return RedirectResponse
+     */
+    private function stay(mixed $result, Option $notice = new None()): RedirectResponse
+    {
+        if ($result instanceof CreatedReference) {
+            return $this->responder->backWithCreated($result->createdReference(), $notice);
         }
 
         return $this->responder->backWithNotice($notice);

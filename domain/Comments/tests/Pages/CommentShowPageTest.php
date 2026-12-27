@@ -10,7 +10,7 @@ use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\CommentReplyForm;
 use Domain\Comments\Http\Pages\CommentShowPage;
-use Domain\Comments\Resources\CommentResource;
+use Domain\Comments\Tests\Support\SeedsComments;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
@@ -23,6 +23,7 @@ use Tests\Support\SeedsBookmarks;
 final class CommentShowPageTest extends EngineTestCase
 {
     use SeedsBookmarks;
+    use SeedsComments;
     use SeedsInbox;
 
     private const string REPLY = 'Done.';
@@ -111,16 +112,5 @@ final class CommentShowPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get('/comments/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
-    }
-
-    private function comment(): CommentResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateCommentCommand(
-                CreateCommentData::new(text: 'This needs a test.', record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
-            ),
-        );
     }
 }

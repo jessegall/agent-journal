@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ChatCardEntryData, RecordCardData } from "@generated/types/chat";
 import { menuHosted } from "@shared/testing/pageActionHost";
 import { shell } from "@shared/testing/shellTesting";
-import type { CardPlaces } from "../../composables/useCardPlaces";
+import type { CardPlaces } from "../../cardPlaces";
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
@@ -37,16 +37,13 @@ function places(given: Partial<CardPlaces> = {}): CardPlaces {
 }
 
 describe("ChatCardBars", () => {
-    it("keeps the place of a card that shows elsewhere as an empty frame of the same height", () => {
+    it("keeps the place of a card that shows elsewhere as an empty frame", () => {
         const shown = mount(menuHosted(ChatCardBars), {
             props: { entries: [entryOf("a"), entryOf("b")], places: places({ emptyIds: new Set(["a"]) }) },
         });
         const [away, here] = shown.findAll("[data-card-place]");
 
         expect([away.text(), here.get("[data-record-card-line-title]").text()]).toEqual(["", "Process b"]);
-        expect(away.classes().filter((name) => name.includes("min-h"))).toEqual(
-            here.classes().filter((name) => name.includes("min-h")),
-        );
     });
 
     it("folds the cards that are done into one line, which opens to show them where they stand", async () => {

@@ -7,10 +7,13 @@ namespace Domain\Tasks\Tests\Support;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Mcp\Tools\CreateManyMessagesTool;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\OpenTaskSource;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Mcp\Server\Testing\TestResponse;
@@ -28,15 +31,14 @@ final class OpenTaskSourceTest extends EngineTestCase
         $idleId = $this->newActor()->actorId();
         $this->actor();
 
-        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Read the routes')));
-
-        Task::query()->whereKey($task->id)->update(['holder_actor_id' => $holderId]);
+        $data = CreateTaskData::new(title: 'Read the routes', holder: $holderId);
+        $task = $this->dispatch(new CreateTaskCommand($data));
 
         $source = new OpenTaskSource();
 
         $this->assertSame([$holderId], $source->actorIdsWithOpenWork([$holderId, $idleId]));
 
-        Task::query()->whereKey($task->id)->update(['status' => TaskStatus::Completed]);
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Completed)));
         $this->assertSame([], $source->actorIdsWithOpenWork([$holderId, $idleId]));
     }
 
@@ -59,10 +61,8 @@ final class OpenTaskSourceTest extends EngineTestCase
 
         $send()->assertHasNoErrors()->assertSee('"sent":[]');
 
-        Task::query()->whereKey($task->id)->update([
-            'holder_actor_id' => $child->actorId(),
-            'status' => TaskStatus::Blocked,
-        ]);
+        $this->dispatch(new AssignTaskCommand($task->id, AssignTaskData::new($child->actorId())));
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Blocked)));
 
         $send()->assertHasNoErrors()->assertSee(["\"name\":\"{$child->name}\"", '"leftOut":[]']);
     }

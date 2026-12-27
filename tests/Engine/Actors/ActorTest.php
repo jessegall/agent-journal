@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[EngineTest(Actor::class)]
@@ -46,6 +47,7 @@ final class ActorTest extends EngineTestCase
         $actors->actorOf('nobody');
     }
 
+    #[WritesRecords('a user of an older version, from before users had an actor')]
     public function test_a_user_of_an_installed_journal_gets_an_actor(): void
     {
         $user = $this->newActor();

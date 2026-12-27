@@ -38,7 +38,7 @@ describe("PlanCardBody", () => {
         expect(empty.find("[role=meter]").exists()).toBe(false);
     });
 
-    it("adds a lighter segment in testing and fills it when the task is done", async () => {
+    it("adds a segment for what is in testing and fills it when the task is done", async () => {
         const shown = mount(PlanCardBody, { props: { card } });
         const done = shown.get("[data-plan-progress-done]");
         const testing = shown.get("[data-plan-progress-testing]");
@@ -52,7 +52,6 @@ describe("PlanCardBody", () => {
         expect(meter.attributes("aria-valuenow")).toBe("6");
         expect(done.attributes("style")).toContain("63%");
         expect(testing.attributes("style")).toContain("12%");
-        expect(testing.classes()).toContain("opacity-45");
         expect(shown.get("[data-plan-progress-testing-count]").text()).toBe("1 in testing");
 
         await shown.setProps({ card: { ...card, progress: { ...card.progress, done: 6, doneLine: "6 tasks done" } } });

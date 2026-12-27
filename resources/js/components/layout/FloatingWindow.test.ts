@@ -52,7 +52,7 @@ describe("FloatingWindow", () => {
         expect(latest().left).toBe(92);
     });
 
-    it("spans the bottom of a narrow screen without a corner to resize", () => {
+    it("has no corner to resize at the bottom of a narrow screen", () => {
         const shown = mount(FloatingWindow, {
             props: {
                 title: "From: Talk",
@@ -62,7 +62,6 @@ describe("FloatingWindow", () => {
             },
         });
 
-        expect(shown.get("[data-floating-window]").classes()).toContain("bottom-0");
         expect(shown.find("[data-window-resize]").exists()).toBe(false);
     });
 

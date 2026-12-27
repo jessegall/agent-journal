@@ -18,7 +18,7 @@ final class UpdateNotificationTest extends EngineTestCase
 {
     use SeedsNotifications;
 
-    private const string SAMPLE_TASK_12_IS = 'Task 12 is done and merged';
+    private const string NEW_TITLE = 'Task 12 is done and merged';
 
     public function test_the_segments_given_change(): void
     {
@@ -29,11 +29,11 @@ final class UpdateNotificationTest extends EngineTestCase
         $updated = $this->dispatch(
             new UpdateNotificationCommand(
                 [$notification->id],
-                UpdateNotificationData::new(self::SAMPLE_TASK_12_IS),
+                UpdateNotificationData::new(self::NEW_TITLE),
             ),
         );
 
-        $this->assertSame(self::SAMPLE_TASK_12_IS, $updated[0]->title);
+        $this->assertSame(self::NEW_TITLE, $updated[0]->title);
         $this->assertRaised(NotificationUpdated::class);
     }
 

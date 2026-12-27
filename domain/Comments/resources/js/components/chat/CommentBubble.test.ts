@@ -57,7 +57,7 @@ it("shows the record once, with each comment and its answer", () => {
     ]);
 });
 
-it("shows a folded user comment on the right, opens it beside the chat, and fills in the answer when it arrives", async () => {
+it("shows a folded user comment, opens it beside the chat, and fills in the answer when it arrives", async () => {
     const text = "Please remind everyone.\nInclude the time.\nSay where to meet.\nUse the new address.";
     const answered = answer("1", text, "The reminder is ready.");
     const reply = { ...answered.moment, isUserComment: true };
@@ -72,7 +72,6 @@ it("shows a folded user comment on the right, opens it beside the chat, and fill
     try {
         await nextTick();
 
-        expect(wrapper.get("[data-comment-bubble]").classes()).toContain("self-end");
         expect(wrapper.get("[data-comment-no-answer]").text()).toBe("No reply yet");
         await wrapper.setProps({ entries: [{ ...own, moment: { ...own.moment, isResolved: true } }] });
         expect(wrapper.get("[data-comment-no-answer]").text()).toBe("Resolved");

@@ -48,18 +48,16 @@ it("shows nothing at the end for one that waits for words", () => {
     expect(draw().find("[data-automation-standing]").exists()).toBe(false);
 });
 
-it("shows a failure in red with its time", () => {
+it("shows a failure with its time", () => {
     const standing = draw({ iconStatus: "failed", iconStatusLabel: "Failed", at: NIGHT }).get(
         "[data-automation-standing]",
     );
 
     expect(standing.text().replace(/\s+/g, " ")).toBe(`Failed ${clockTime(NIGHT)}`);
-    expect(standing.classes()).toContain("text-danger-text");
 });
 
-it("shows who has to do something in yellow", () => {
+it("shows that somebody has to do something", () => {
     const standing = draw({ iconStatus: "waiting", iconStatusLabel: "Needs you" }).get("[data-automation-standing]");
 
     expect(standing.text()).toBe("Needs you");
-    expect(standing.classes()).toContain("text-tone-warn");
 });

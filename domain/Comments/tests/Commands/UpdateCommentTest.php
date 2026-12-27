@@ -14,6 +14,7 @@ use Domain\Comments\Events\CommentUpdated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resources\CommentResource;
+use Domain\Comments\Tests\Support\SeedsComments;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
@@ -24,11 +25,12 @@ use Tests\Support\SeedsBookmarks;
 final class UpdateCommentTest extends EngineTestCase
 {
     use SeedsBookmarks;
+    use SeedsComments;
     use SeedsInbox;
 
     private const string SECOND_RECORD = 'bookmark:01JBBBBBBBBBBBBBBBBBBBBBBB';
 
-    private const string SAMPLE_CURRENT_NEEDS_TWO = 'This needs two tests.';
+    private const string NEW_TEXT = 'This needs two tests.';
 
     public function test_the_segments_given_change(): void
     {
@@ -37,10 +39,10 @@ final class UpdateCommentTest extends EngineTestCase
         $this->recordEvents();
 
         $updated = $this->dispatch(
-            new UpdateCommentCommand($comment->id, UpdateCommentData::new(self::SAMPLE_CURRENT_NEEDS_TWO)),
+            new UpdateCommentCommand($comment->id, UpdateCommentData::new(self::NEW_TEXT)),
         );
 
-        $this->assertSame(self::SAMPLE_CURRENT_NEEDS_TWO, $updated->text);
+        $this->assertSame(self::NEW_TEXT, $updated->text);
         $this->assertRaised(CommentUpdated::class);
     }
 
@@ -90,16 +92,5 @@ final class UpdateCommentTest extends EngineTestCase
         $data = CreateCommentData::new('Agreed.', 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA');
 
         return $this->dispatch(new CreateCommentCommand($data, new Some($parentId)));
-    }
-
-    private function comment(): CommentResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateCommentCommand(
-                CreateCommentData::new(text: 'This needs a test.', record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
-            ),
-        );
     }
 }

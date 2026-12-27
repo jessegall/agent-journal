@@ -14,7 +14,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(CreateNotificationCommand::class)]
 final class CreateNotificationTest extends EngineTestCase
 {
-    private const string SAMPLE_TASK_12_IS = 'Task 12 is done';
+    private const string TITLE = 'Task 12 is done';
 
     public function test_a_notification_gets_the_sequence_number(): void
     {
@@ -25,7 +25,7 @@ final class CreateNotificationTest extends EngineTestCase
         $first = $this->dispatch(
             new CreateNotificationCommand(
                 CreateNotificationData::new(
-                    self::SAMPLE_TASK_12_IS,
+                    self::TITLE,
                     'The worker finished it.',
                     '01JAAAAAAAAAAAAAAAAAAAAAAA',
                 ),
@@ -35,14 +35,14 @@ final class CreateNotificationTest extends EngineTestCase
         $second = $this->dispatch(
             new CreateNotificationCommand(
                 CreateNotificationData::new(
-                    self::SAMPLE_TASK_12_IS,
+                    self::TITLE,
                     'The worker finished it.',
                     '01JAAAAAAAAAAAAAAAAAAAAAAA',
                 ),
             ),
         );
 
-        $this->assertSame(self::SAMPLE_TASK_12_IS, $first->title);
+        $this->assertSame(self::TITLE, $first->title);
         $this->assertSame($first->number + 1, $second->number);
 
         $this->assertRaised(

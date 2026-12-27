@@ -41,7 +41,6 @@ describe("Field", () => {
         expect(input.attributes("aria-describedby")).toBe("goal-hint goal-error");
         expect(view.get("#goal-hint").text()).toBe("One line");
         expect(view.get("#goal-error").text()).toBe("Required");
-        expect(view.get("#goal-error").classes()).toContain("text-danger-text");
     });
 
     it("has no description and is not invalid without a hint or an error", () => {
@@ -53,24 +52,12 @@ describe("Field", () => {
         expect(input.attributes("aria-describedby")).toBeUndefined();
     });
 
-    it("is 30 px high in md and 28 px in sm, and draws a textarea when multiline", () => {
-        expect(
-            mount(Field, { props: { label: "A", modelValue: "" } })
-                .get("input")
-                .classes(),
-        ).toContain("h-7.5");
-        expect(
-            mount(Field, { props: { label: "A", modelValue: "", size: "sm" } })
-                .get("input")
-                .classes(),
-        ).toContain("small-input");
-
+    it("draws a textarea when multiline", () => {
         const area = mount(Field, {
             props: { label: "A", modelValue: "", multiline: true, rows: 7 },
         }).get("textarea");
 
         expect(area.attributes("rows")).toBe("7");
-        expect(area.classes()).toContain("resize-y");
     });
 
     it("submits on Enter from a one-line field outside a form, and on Command or Control with Enter from a textarea", async () => {

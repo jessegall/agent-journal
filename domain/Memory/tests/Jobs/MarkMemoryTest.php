@@ -33,9 +33,9 @@ final class MarkMemoryTest extends EngineTestCase
     use SeedsInbox;
     use SeedsToolCalls;
 
-    private const string SAMPLE_TEXT = 'Run only the domain tests.';
+    private const string TEXT = 'Run only the domain tests.';
 
-    private const string SAMPLE_EDIT = 'Run the domain tests first.';
+    private const string EDIT = 'Run the domain tests first.';
 
     private Actor $user;
 
@@ -63,38 +63,38 @@ final class MarkMemoryTest extends EngineTestCase
     {
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
-        $memory = $this->saveMemory(self::SAMPLE_TEXT);
+        $memory = $this->saveMemory(self::TEXT);
         $mark = $this->marksOf(MarkMemory::SAVED)[0];
 
         $this->assertCount(1, $this->marksOf(MarkMemory::SAVED));
         $this->assertSame(__('memory.mark.number', ['number' => $memory->number]), $mark->preview->get());
-        $this->assertSame(self::SAMPLE_TEXT, $this->factsOf($mark)[1]);
+        $this->assertSame(self::TEXT, $this->factsOf($mark)[1]);
     }
 
     public function test_the_text_of_a_memory_never_stands_in_the_mark_s_line_or_its_details(): void
     {
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
-        $this->saveMemory(self::SAMPLE_TEXT);
+        $this->saveMemory(self::TEXT);
 
         $mark = $this->marksOf(MarkMemory::SAVED)[0];
 
-        $this->assertStringNotContainsString(self::SAMPLE_TEXT, $mark->subject->get());
-        $this->assertStringNotContainsString(self::SAMPLE_TEXT, $mark->preview->get());
-        $this->assertStringNotContainsString(self::SAMPLE_TEXT, (string) json_encode($mark->toArray()));
+        $this->assertStringNotContainsString(self::TEXT, $mark->subject->get());
+        $this->assertStringNotContainsString(self::TEXT, $mark->preview->get());
+        $this->assertStringNotContainsString(self::TEXT, (string) json_encode($mark->toArray()));
     }
 
     public function test_an_edit_is_marked_as_a_line_of_its_type_and_the_first_text_still_opens(): void
     {
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
-        $memory = $this->saveMemory(self::SAMPLE_TEXT);
-        $data = UpdateMemoryData::new(self::SAMPLE_EDIT);
+        $memory = $this->saveMemory(self::TEXT);
+        $data = UpdateMemoryData::new(self::EDIT);
 
         $this->asActor($this->agent, fn () => $this->dispatch(new UpdateMemoryCommand($memory->id, $data)));
 
-        $this->assertSame(self::SAMPLE_EDIT, $this->factsOf($this->marksOf(MarkMemory::EDITED)[0])[1]);
-        $this->assertSame(self::SAMPLE_TEXT, $this->factsOf($this->marksOf(MarkMemory::SAVED)[0])[1]);
+        $this->assertSame(self::EDIT, $this->factsOf($this->marksOf(MarkMemory::EDITED)[0])[1]);
+        $this->assertSame(self::TEXT, $this->factsOf($this->marksOf(MarkMemory::SAVED)[0])[1]);
     }
 
     public function test_weighing_three_memories_one_of_them_unchanged_is_marked_once_with_a_count_of_three(): void
@@ -127,7 +127,7 @@ final class MarkMemoryTest extends EngineTestCase
     {
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
-        $memory = $this->saveMemory(self::SAMPLE_TEXT);
+        $memory = $this->saveMemory(self::TEXT);
 
         $this->asActor($this->agent, fn () => $this->dispatch(new DeleteMemoryCommand($memory->id)));
 
@@ -190,7 +190,7 @@ final class MarkMemoryTest extends EngineTestCase
 
     public function test_a_memory_saved_outside_a_run_is_saved_without_a_mark(): void
     {
-        $memory = $this->saveMemory(self::SAMPLE_TEXT);
+        $memory = $this->saveMemory(self::TEXT);
 
         $this->assertDatabaseHas('memories', ['id' => $memory->id]);
 

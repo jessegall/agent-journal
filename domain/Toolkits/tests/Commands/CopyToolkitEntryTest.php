@@ -20,6 +20,7 @@ use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(CopyToolkitEntryCommand::class)]
@@ -58,6 +59,7 @@ final class CopyToolkitEntryTest extends EngineTestCase
         $this->assertSame(2, $search->refresh()->version);
     }
 
+    #[WritesRecords('an entry the journal ships, which no command makes')]
     public function test_a_shipped_entry_can_be_copied(): void
     {
         $search = $this->seedSearch();

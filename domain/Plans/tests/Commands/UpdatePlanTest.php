@@ -13,17 +13,15 @@ use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
-use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
-use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Exceptions\PlanRefused;
-use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
+use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Plans\Tests\Support\StartsPlans;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -32,6 +30,7 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Tests\Support\SeedsTasks;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -41,9 +40,11 @@ final class UpdatePlanTest extends EngineTestCase
 {
     use SeedsAssignments;
     use SeedsInbox;
+    use SeedsPlans;
+    use SeedsTasks;
     use StartsPlans;
 
-    private const string SAMPLE_SHIP_IT = 'Ship it';
+    private const string TITLE = 'Ship it';
 
     public function test_an_ended_plan_stays_ended(): void
     {
@@ -58,7 +59,7 @@ final class UpdatePlanTest extends EngineTestCase
 
         $restart = new UpdatePlanCommand($plan->id, UpdatePlanData::fromPlanStatus(PlanStatus::Started));
 
-        $this->assertSame([self::SAMPLE_SHIP_IT, PlanStatus::Completed], [$done->title, $done->status]);
+        $this->assertSame([self::TITLE, PlanStatus::Completed], [$done->title, $done->status]);
         $this->assertRaised(PlanCompleted::class);
         $this->assertThrows(fn () => $this->dispatch($restart), PlanRefused::class);
     }
@@ -169,7 +170,7 @@ final class UpdatePlanTest extends EngineTestCase
      */
     private function planOf(Actor $actor): PlanResource
     {
-        $command = new CreatePlanCommand(CreatePlanData::new(title: self::SAMPLE_SHIP_IT, brief: 'Release 6.'));
+        $command = new CreatePlanCommand(CreatePlanData::new(title: self::TITLE, brief: 'Release 6.'));
 
         return $this->asActor($actor, fn (): PlanResource => $this->dispatch($command));
     }
@@ -180,25 +181,5 @@ final class UpdatePlanTest extends EngineTestCase
     private function plan(): PlanResource
     {
         return $this->planOf($this->actor());
-    }
-
-    /**
-     * @return PhaseResource
-     */
-    private function phaseOf(PlanResource $plan): PhaseResource
-    {
-        return $this->dispatch(
-            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
-        );
-    }
-
-    /**
-     * @return TaskResource
-     */
-    private function task(): TaskResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 }

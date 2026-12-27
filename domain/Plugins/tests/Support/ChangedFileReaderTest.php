@@ -13,6 +13,7 @@ use Domain\Plugins\Support\ChangedFileReader;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Override;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ChangedFileReader::class)]
@@ -47,6 +48,7 @@ final class ChangedFileReaderTest extends EngineTestCase
         $this->app->instance(WorkingProjectReader::class, $working);
     }
 
+    #[WritesRecords('a check at work, which only its container reports')]
     public function test_the_files_changed_since_a_check_are_those_of_the_agents_in_its_folder(): void
     {
         $run = $this->runIn(new Some(self::CHECKOUT));
@@ -69,6 +71,7 @@ final class ChangedFileReaderTest extends EngineTestCase
      *
      * @param  Option<string>  $checkoutId
      */
+    #[WritesRecords('a check at work, which only its container reports')]
     private function runIn(Option $checkoutId): PluginCheckRun
     {
         return new PluginCheckRun()->forceFill([

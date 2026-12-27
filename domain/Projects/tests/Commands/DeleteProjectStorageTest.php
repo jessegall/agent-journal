@@ -18,6 +18,7 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteProjectStorageCommand::class)]
@@ -87,6 +88,7 @@ final class DeleteProjectStorageTest extends EngineTestCase
         );
     }
 
+    #[WritesRecords('files a newer version of the journal made')]
     public function test_a_copy_a_newer_version_made_is_never_deleted_and_says_to_update(): void
     {
         $this->actor();

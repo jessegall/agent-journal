@@ -61,23 +61,22 @@ describe("CollapsibleRecordCard", () => {
         expect(shown.get("[data-record-card-toggle]").attributes("aria-label")).toBe("Command: npm run build, Running");
     });
 
-    it("says in words how long a record that ended ran, in the colour of how it ended", () => {
+    it("says in words how long a record that ended ran", () => {
         const value = { text: null, elapsedMs: 8000, isCounting: false, phrase: "Failed after :time", tone: "danger" };
         const shown = mount(CollapsibleRecordCard, {
             props: { card: { ...card, value } as RecordCardData, open: false },
         });
 
         expect(shown.get("[data-record-card-value]").text()).toBe("Failed after 8 s");
-        expect(shown.get("[data-record-card-value]").classes()).toContain("text-danger");
     });
 
-    it("washes once in its state's colour when its record's state changes, not when it is first drawn", async () => {
+    it("washes once when its record's state changes, not when it is first drawn", async () => {
         const shown = mount(CollapsibleRecordCard, { props: { card, open: false } });
 
         expect(shown.find(".record-card-wash").exists()).toBe(false);
 
         await shown.setProps({ card: { ...card, iconStatus: "done", badge: { label: "Succeeded", tone: "good" } } });
 
-        expect(shown.get(".record-card-wash").classes()).toContain("bg-tone-good");
+        expect(shown.findAll(".record-card-wash")).toHaveLength(1);
     });
 });

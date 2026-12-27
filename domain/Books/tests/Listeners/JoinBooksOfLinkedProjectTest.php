@@ -14,11 +14,13 @@ use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectResource;
 use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[ListenerTest(JoinBooksOfLinkedProject::class)]
 final class JoinBooksOfLinkedProjectTest extends EngineTestCase
 {
+    #[WritesRecords('a joined project, which would bring its own event before the test does')]
     public function test_the_books_of_a_project_follow_it_into_the_one_that_holds_its_folder(): void
     {
         $this->actor();

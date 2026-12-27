@@ -21,13 +21,13 @@ use Tests\Support\RecordedDelegation;
 #[Tests(HookProtocol::class)]
 final class HookProtocolTest extends EngineTestCase
 {
-    private const string SAMPLE_NO_SHELL_HERE = 'No shell here';
+    private const string SHELL_REFUSAL = 'No shell here';
 
-    private const string SAMPLE_READ_THE_NOTE = 'Read the note';
+    private const string CONTEXT_LINE = 'Read the note';
 
-    private const string SAMPLE_WRAPPED_LS = 'journal-command-executor 1 ls';
+    private const string WRAPPED_COMMAND = 'journal-command-executor 1 ls';
 
-    private const string SAMPLE_LIST_FILES = 'List files';
+    private const string DESCRIPTION = 'List files';
 
     public function test_what_claude_asks_its_user_comes_from_its_own_tools_alone(): void
     {
@@ -153,10 +153,10 @@ final class HookProtocolTest extends EngineTestCase
             'tool_name' => 'Bash',
         ], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Deny, Some::create(self::SAMPLE_NO_SHELL_HERE)));
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Deny, Some::create(self::SHELL_REFUSAL)));
 
         $this->assertSame([
-            'stderr' => self::SAMPLE_NO_SHELL_HERE,
+            'stderr' => self::SHELL_REFUSAL,
             'exitCode' => 2,
         ], $reply);
     }
@@ -177,13 +177,13 @@ final class HookProtocolTest extends EngineTestCase
     {
         $stop = [
             'continue' => false,
-            'stopReason' => self::SAMPLE_NO_SHELL_HERE,
+            'stopReason' => self::SHELL_REFUSAL,
         ];
 
         $refusal = [
             'hookEventName' => 'PreToolUse',
             'permissionDecision' => 'deny',
-            'permissionDecisionReason' => self::SAMPLE_NO_SHELL_HERE,
+            'permissionDecisionReason' => self::SHELL_REFUSAL,
         ];
 
         $this->assertSame([...$stop, 'hookSpecificOutput' => $refusal], $this->stoppedAt('PreToolUse'));
@@ -199,7 +199,7 @@ final class HookProtocolTest extends EngineTestCase
     private function stoppedAt(string $event): array
     {
         $hooks = new HookProtocol();
-        $response = new HookResponse(HookDecision::Stop, Some::create(self::SAMPLE_NO_SHELL_HERE));
+        $response = new HookResponse(HookDecision::Stop, Some::create(self::SHELL_REFUSAL));
 
         $call = $hooks->callOf([
             'hook_event_name' => $event,
@@ -223,15 +223,15 @@ final class HookProtocolTest extends EngineTestCase
             'tool_use_id' => 'toolu_1',
             'tool_input' => [
                 'command' => 'ls',
-                'description' => self::SAMPLE_LIST_FILES,
+                'description' => self::DESCRIPTION,
             ],
         ], None::create());
 
         $reply = $hooks->replyOf($call, new HookResponse(
             HookDecision::Neutral,
             None::create(),
-            Some::create(self::SAMPLE_WRAPPED_LS),
-            Some::create(self::SAMPLE_READ_THE_NOTE),
+            Some::create(self::WRAPPED_COMMAND),
+            Some::create(self::CONTEXT_LINE),
         ));
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
@@ -239,12 +239,12 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertSame('allow', $output['permissionDecision']);
 
         $this->assertSame([
-            'command' => self::SAMPLE_WRAPPED_LS,
-            'description' => self::SAMPLE_LIST_FILES,
+            'command' => self::WRAPPED_COMMAND,
+            'description' => self::DESCRIPTION,
             'timeout' => 30_000,
         ], $output['updatedInput']);
 
-        $this->assertSame(self::SAMPLE_READ_THE_NOTE, $output['additionalContext']);
+        $this->assertSame(self::CONTEXT_LINE, $output['additionalContext']);
         $this->assertSame(0, $reply['exitCode']);
     }
 
@@ -266,11 +266,11 @@ final class HookProtocolTest extends EngineTestCase
         $reply = $hooks->replyOf($call, new HookResponse(
             HookDecision::Neutral,
             None::create(),
-            Some::create(self::SAMPLE_WRAPPED_LS),
+            Some::create(self::WRAPPED_COMMAND),
         ));
 
         $this->assertSame([
-            'command' => self::SAMPLE_WRAPPED_LS,
+            'command' => self::WRAPPED_COMMAND,
             'timeout' => 600_000,
         ], json_decode($reply['stdout'] ?? '', true)['hookSpecificOutput']['updatedInput']);
     }
@@ -293,11 +293,11 @@ final class HookProtocolTest extends EngineTestCase
         $reply = $hooks->replyOf($call, new HookResponse(
             HookDecision::Neutral,
             None::create(),
-            Some::create(self::SAMPLE_WRAPPED_LS),
+            Some::create(self::WRAPPED_COMMAND),
         ));
 
         $this->assertSame([
-            'command' => self::SAMPLE_WRAPPED_LS,
+            'command' => self::WRAPPED_COMMAND,
             'timeout' => 900_000,
             'run_in_background' => true,
         ], json_decode($reply['stdout'] ?? '', true)['hookSpecificOutput']['updatedInput']);
@@ -314,12 +314,12 @@ final class HookProtocolTest extends EngineTestCase
 
         $reply = $hooks->replyOf(
             $call,
-            new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)),
+            new HookResponse(HookDecision::Neutral, context: new Some(self::CONTEXT_LINE)),
         );
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
-        $this->assertSame(self::SAMPLE_READ_THE_NOTE, $output['additionalContext']);
+        $this->assertSame(self::CONTEXT_LINE, $output['additionalContext']);
         $this->assertArrayNotHasKey('permissionDecision', $output);
     }
 
@@ -334,14 +334,14 @@ final class HookProtocolTest extends EngineTestCase
 
         $reply = $hooks->replyOf(
             $call,
-            new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)),
+            new HookResponse(HookDecision::Neutral, context: new Some(self::CONTEXT_LINE)),
         );
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
         $this->assertSame([
             'hookEventName' => 'PostToolUse',
-            'additionalContext' => self::SAMPLE_READ_THE_NOTE,
+            'additionalContext' => self::CONTEXT_LINE,
         ], $output);
     }
 
@@ -363,12 +363,12 @@ final class HookProtocolTest extends EngineTestCase
 
         $reply = $hooks->replyOf(
             $call,
-            new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)),
+            new HookResponse(HookDecision::Neutral, context: new Some(self::CONTEXT_LINE)),
         );
 
         $this->assertSame([
             'hookEventName' => 'PostToolUseFailure',
-            'additionalContext' => self::SAMPLE_READ_THE_NOTE,
+            'additionalContext' => self::CONTEXT_LINE,
         ], json_decode($reply['stdout'], true)['hookSpecificOutput']);
     }
 
@@ -379,19 +379,19 @@ final class HookProtocolTest extends EngineTestCase
 
         $reply = $hooks->replyOf(
             $call,
-            new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)),
+            new HookResponse(HookDecision::Neutral, context: new Some(self::CONTEXT_LINE)),
         );
 
         $this->assertSame([
             'exitCode' => 0,
-            'stdout' => self::SAMPLE_READ_THE_NOTE,
+            'stdout' => self::CONTEXT_LINE,
         ], $reply);
     }
 
     public function test_shown_context_lines_stand_in_the_message_to_the_user_too(): void
     {
         $hooks = new HookProtocol();
-        $response = new HookResponse(HookDecision::Neutral, context: Some::create(self::SAMPLE_READ_THE_NOTE));
+        $response = new HookResponse(HookDecision::Neutral, context: Some::create(self::CONTEXT_LINE));
 
         foreach (['PreToolUse', 'PostToolUse', 'UserPromptSubmit', 'SessionStart'] as $event) {
             $call = $hooks->callOf([
@@ -404,9 +404,9 @@ final class HookProtocolTest extends EngineTestCase
             $this->assertSame([
                 'hookSpecificOutput' => [
                     'hookEventName' => $event,
-                    'additionalContext' => self::SAMPLE_READ_THE_NOTE,
+                    'additionalContext' => self::CONTEXT_LINE,
                 ],
-                'systemMessage' => self::SAMPLE_READ_THE_NOTE,
+                'systemMessage' => self::CONTEXT_LINE,
             ], json_decode($reply['stdout'], true));
         }
     }

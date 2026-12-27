@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Agents\Commands\CleanUpFreeAgents\CleanUpFreeAgentsCommand;
+use Domain\Core\Agents\Commands\RecordCopySize\RecordCopySizeCommand;
 use Domain\Core\Agents\Http\Menus\StartedAgentMenu;
 use Domain\Core\Agents\Http\Pages\AgentCopiesPage;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -29,8 +30,8 @@ final class AgentCopiesPageTest extends EngineTestCase
 
         $this->agentOn($accountId);
 
-        Agent::query()->whereKey($small->id)->update(['copy_bytes' => 1024 ** 3]);
-        Agent::query()->whereKey($large->id)->update(['copy_bytes' => 2 * 1024 ** 3]);
+        $this->dispatch(new RecordCopySizeCommand($small->id, new Some(1024 ** 3)));
+        $this->dispatch(new RecordCopySizeCommand($large->id, new Some(2 * 1024 ** 3)));
 
         $address = ReaderActionAddress::withoutRecord(CleanUpFreeAgentsCommand::class, [
             'notice' => __('agents.pages.copies.cleaning_up'),

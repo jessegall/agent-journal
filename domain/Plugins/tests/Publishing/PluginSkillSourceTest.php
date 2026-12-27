@@ -176,9 +176,7 @@ final class PluginSkillSourceTest extends EngineTestCase
      */
     private function switchedOnPlugin(StagePluginReleaseData $source): array
     {
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+        $owner = $this->actingOwner();
 
         $this->workingProject = None::create();
         $this->workingCheckout = None::create();

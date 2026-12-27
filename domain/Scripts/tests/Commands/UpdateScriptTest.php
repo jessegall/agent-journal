@@ -22,7 +22,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase
 {
-    private const string SAMPLE_CAREFUL_REVIEW = 'Careful review';
+    private const string NEW_NAME = 'Careful review';
 
     private const string CHANGED_SOURCE = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff twice.\"\nEND\n";
 
@@ -32,11 +32,11 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $data = UpdateScriptData::new(self::SAMPLE_CAREFUL_REVIEW);
+        $data = UpdateScriptData::new(self::NEW_NAME);
 
         $updated = $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $data));
 
-        $this->assertSame(self::SAMPLE_CAREFUL_REVIEW, $updated->name);
+        $this->assertSame(self::NEW_NAME, $updated->name);
         $this->assertSame($script->source, $updated->source);
         $this->assertRaised(ScriptUpdated::class);
     }
@@ -153,7 +153,7 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_rename_reads_no_competing_script(): void
     {
         $script = $this->script();
-        $data = UpdateScriptData::new(self::SAMPLE_CAREFUL_REVIEW);
+        $data = UpdateScriptData::new(self::NEW_NAME);
 
         $this->recordEvents();
 

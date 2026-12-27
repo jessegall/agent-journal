@@ -15,7 +15,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Tests\Support\SeedsTasks;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -23,7 +23,9 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(UpdateTaskCommand::class)]
 final class UpdateTaskTest extends EngineTestCase
 {
-    private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';
+    use SeedsTasks;
+
+    private const string TITLE = 'Fix the socket';
 
     public function test_the_segments_given_change_and_the_rest_stays(): void
     {
@@ -35,7 +37,7 @@ final class UpdateTaskTest extends EngineTestCase
             new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)),
         );
 
-        $this->assertSame([self::SAMPLE_FIX_THE_SOCKET, TaskStatus::Started], [$updated->title, $updated->status]);
+        $this->assertSame([self::TITLE, TaskStatus::Started], [$updated->title, $updated->status]);
         $this->assertRaised(TaskUpdated::class, fn (TaskUpdated $event) => $event->status->is(TaskStatus::Started));
     }
 
@@ -94,18 +96,6 @@ final class UpdateTaskTest extends EngineTestCase
         $this->assertSame('It waits for the release.', $blocked->outcome->get());
         $this->assertSame('It waits for the release.', $renamed->outcome->get());
         $this->assertTrue($started->outcome->isEmpty());
-    }
-
-    /**
-     * @return TaskResource
-     */
-    private function task(): TaskResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateTaskCommand(CreateTaskData::new(title: self::SAMPLE_FIX_THE_SOCKET, brief: 'It drops.')),
-        );
     }
 
     public function test_a_record_the_brief_or_the_outcome_names_is_linked_to_the_task(): void

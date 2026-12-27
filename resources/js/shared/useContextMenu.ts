@@ -1,17 +1,16 @@
-import { router, usePage } from "@inertiajs/vue3";
+import { usePage } from "@inertiajs/vue3";
 import {
     computed,
     inject,
     onScopeDispose,
     provide,
-    ref,
     shallowRef,
     useId,
     watch,
     type ComputedRef,
     type InjectionKey,
 } from "vue";
-import type { MenuData, MenuGroupData, MenuItemData, MenuReplyData } from "@/generated/types/core";
+import type { MenuActionData, MenuData, MenuItemData } from "@/generated/types/core";
 import {
     executorsFor,
     MenuBinding,
@@ -19,38 +18,11 @@ import {
     type MenuBindingInput,
     type MenuPageActions,
 } from "@shared/menuActions";
+import { createMenuReading, type MenuPoint, type OpenMenu } from "@shared/menuReading";
+import { hasPageMenuBelow, splitMark, type MenuTarget } from "@shared/menuTarget";
 import { showToast } from "@shared/toasts";
 
-export type ContextMenuStatus = "loading" | "ready" | "unavailable" | "failed";
-
-/**
- * The element a menu opens on, its mark, the element focus goes back to when it closes, the text selected when it
- * opened on a selection, and the name of its record when it opened from the record's dots.
- */
-export type MenuTarget = {
-    mark: string;
-    element: HTMLElement;
-    opener: HTMLElement;
-    selectedText?: string;
-    title?: string;
-};
-
-/** Where on the screen a menu opens. */
-export type MenuPoint = { left: number; top: number };
-
-/**
- * The menu open now: its target and where it opens, what the target's component binds, and the address of the page
- * whose menu stands below it, empty for none.
- */
-type OpenMenu = { opening: string; target: MenuTarget; point: MenuPoint; binding: MenuBinding; pageAddress: string };
-
 const INSTANCE = "instance/";
-const PAGE = "page";
-const DELETE_GROUP = "delete";
-const TEXT = "text";
-const MARKED = "[data-context-menu]";
-const EDITABLE = 'input, textarea, select, [contenteditable="true"], [contenteditable=""], [data-native-menu]';
-const INTERACTIVE = 'button, a, input, select, textarea, [role="button"], [role="link"], [tabindex]';
 
 /** A component asked for the menu host where no shell provides one. */
 export class MenuHostMissing extends Error {
@@ -59,133 +31,15 @@ export class MenuHostMissing extends Error {
     }
 }
 
-/** The key and subject a mark names: split at its first slash, the subject decoded once. */
-export function splitMark(mark: string): { key: string; subject: string } {
-    const slash = mark.indexOf("/");
-
-    if (slash === -1) return { key: mark, subject: "" };
-
-    return { key: mark.slice(0, slash), subject: decodeURIComponent(mark.slice(slash + 1)) };
-}
-
-/** Whether a selection of text holds the element. */
-function isInSelection(element: Element): boolean {
-    const selection = window.getSelection();
-
-    return selection !== null && !selection.isCollapsed && selection.containsNode(element, true);
-}
-
-/** The mark of the menu of the page at the address. */
-export function pageMarkOf(address: string): string {
-    return `${PAGE}/${encodeURIComponent(address)}`;
-}
-
-/** Whether a menu of the key gets the page's menu below it: every menu but the page's own and a text's. */
-export function hasPageMenuBelow(key: string): boolean {
-    return key !== PAGE && key !== TEXT;
-}
-
-/** The target of the open page's menu, which gives focus back to the opener when it closes. */
-function pageTargetOf(opener: HTMLElement): MenuTarget {
-    return { mark: pageMarkOf(window.location.pathname), element: document.body, opener };
-}
-
-/** The nearest marked element from the start up; none past an unmarked control, such as a link in a text. */
-export function markedElementOf(start: Element): HTMLElement | null {
-    let element: Element | null = start;
-
-    while (element !== null && !element.matches(MARKED)) {
-        if (element.matches(INTERACTIVE)) return null;
-
-        element = element.parentElement;
-    }
-
-    return element as HTMLElement | null;
-}
-
 /**
- * The target a menu opens on from an element: a field's text menu, a selection's text menu, the nearest marked element's
- * menu, or else the open page's menu.
- */
-export function menuTargetOf(start: Element): MenuTarget {
-    const field = start.closest<HTMLElement>(EDITABLE);
-    const opener = start instanceof HTMLElement ? start : document.body;
-
-    if (field !== null) return { mark: `${TEXT}/field`, element: field, opener: field };
-
-    if (isInSelection(start)) {
-        const selectedText = window.getSelection()?.toString() ?? "";
-
-        return { mark: `${TEXT}/selection`, element: opener, opener, selectedText };
-    }
-
-    const element = markedElementOf(start);
-    const mark = element?.dataset.contextMenu;
-
-    return element && mark ? { mark, element, opener: element } : pageTargetOf(opener);
-}
-
-/** The target a right click opens: the one of the element under the pointer, or the open page's. */
-export function pointerTargetOf(event: MouseEvent): MenuTarget {
-    const start = event.target instanceof Element ? event.target : document.body;
-
-    return menuTargetOf(start);
-}
-
-/** The target the Menu key or Shift+F10 opens: the one of the focused element, or the open page's. */
-export function focusedTargetOf(focused: Element | null): MenuTarget {
-    return menuTargetOf(focused ?? document.body);
-}
-
-/** Whether a target's element no longer stands for its menu: it left the page, or its mark changed. */
-export function isTargetGone(target: MenuTarget): boolean {
-    if (!target.element.isConnected) return true;
-
-    return hasPageMenuBelow(splitMark(target.mark).key) && target.element.dataset.contextMenu !== target.mark;
-}
-
-/** Whether the group is a menu's delete, which stays last. */
-function isDeleteGroup(group: MenuGroupData): boolean {
-    return group.key === DELETE_GROUP;
-}
-
-/** Whether the group is any other than a menu's delete. */
-function isNotDeleteGroup(group: MenuGroupData): boolean {
-    return group.key !== DELETE_GROUP;
-}
-
-/** Every item of the page's menu behind one item with the label, as a group of the menu it stands below. */
-function pageSubmenuOf(menu: MenuData, label: string): MenuGroupData {
-    const item: MenuItemData = {
-        key: PAGE,
-        label,
-        icon: null,
-        action: null,
-        items: menu.groups.flatMap((group) => group.items),
-        disabledReason: null,
-        dangerous: false,
-        shortcut: null,
-        display: null,
-    };
-
-    return { key: PAGE, items: [item] };
-}
-
-/** The values of a menu's read, with the address of the page whose menu goes below it when there is one. */
-function withPageAddress(values: Record<string, string>, pageAddress: string): Record<string, string> {
-    return pageAddress === "" ? values : { ...values, menuPage: pageAddress };
-}
-
-/**
- * The shell's one context menu: the bindings of mounted components, the menu open now and the one read of its reply.
- * A reply to an earlier opening, or of another subject, is never taken.
+ * The shell's one context menu: the bindings of mounted components, the menu open now, and running the item that is
+ * chosen in it.
  */
 export function createMenuHost() {
     const page = usePage();
     const bindings = new Map<string, ComputedRef<MenuBindingInput>>();
     const opened = shallowRef<OpenMenu | null>(null);
-    const status = ref<ContextMenuStatus>("loading");
-    const menu = shallowRef<MenuData | null>(null);
+    const { status, menu, hold, drop, read, readPageMenuBelow } = createMenuReading(opened);
     const chosenTarget = shallowRef<MenuTarget | null>(null);
     const executors = computed(() => executorsFor(page.props.shell.menuOwners));
     let openings = 0;
@@ -203,7 +57,7 @@ export function createMenuHost() {
         if (opened.value?.target.mark === mark) close();
     }
 
-    /** What the mark binds: the binding of its component, or the key and subject the mark names itself. Also read by a part that runs its own items. */
+    /** What the mark binds: the binding of its component, or the key and subject the mark names itself. */
     function bindingOf(mark: string): MenuBinding {
         const bound = bindings.get(mark)?.value;
 
@@ -234,90 +88,14 @@ export function createMenuHost() {
 
         if (held === null) return read();
 
-        menu.value = held;
-        status.value = "ready";
+        hold(held);
 
         if (pageAddress !== "") readPageMenuBelow(current, held);
     }
 
-    function read(): void {
-        const current = opened.value;
-
-        if (current === null) return;
-
-        status.value = "loading";
-        menu.value = null;
-
-        const menuTarget = `${current.binding.key}/${encodeURIComponent(current.binding.subject)}`;
-        const data = withPageAddress({ menuTarget, menuOpening: current.opening }, current.pageAddress);
-
-        router.reload({
-            only: ["menuReply"],
-            data,
-            preserveUrl: true,
-            preserveErrors: true,
-            onFinish: () => takeReply(current),
-        });
-    }
-
-    /** Reads the open page's menu and puts its groups below the held menu, while the same opening is still open. */
-    function readPageMenuBelow(sent: OpenMenu, held: MenuData): void {
-        router.reload({
-            only: ["menuReply"],
-            data: { menuTarget: pageMarkOf(sent.pageAddress), menuOpening: sent.opening },
-            preserveUrl: true,
-            preserveErrors: true,
-            onFinish: () => takePageMenu(sent, held),
-        });
-    }
-
-    /** Whether the reply is the page's menu for the opening still open. */
-    function isPageReplyTo(sent: OpenMenu, reply: MenuReplyData | undefined): reply is MenuReplyData {
-        return opened.value === sent && reply?.opening === sent.opening && reply.key === PAGE;
-    }
-
-    /**
-     * Puts the page's menu behind one item below the held menu and above its delete, which stays last, when the reply
-     * answers the opening still open.
-     */
-    function takePageMenu(sent: OpenMenu, held: MenuData): void {
-        const reply = page.props.menuReply;
-
-        if (!isPageReplyTo(sent, reply) || !reply.menu) return;
-
-        menu.value = {
-            ...held,
-            groups: [
-                ...held.groups.filter(isNotDeleteGroup),
-                pageSubmenuOf(reply.menu, page.props.shell.menu.openPage),
-                ...held.groups.filter(isDeleteGroup),
-            ],
-            forms: [...held.forms, ...reply.menu.forms],
-        };
-    }
-
-    /** Takes the page's reply when it answers the opening still open; a missing reply is a failed read. */
-    function takeReply(sent: OpenMenu): void {
-        const reply = page.props.menuReply;
-
-        if (opened.value !== sent) return;
-
-        const isReplyToOpening =
-            reply?.opening === sent.opening && reply.key === sent.binding.key && reply.subject === sent.binding.subject;
-
-        if (!isReplyToOpening) {
-            status.value = "failed";
-
-            return;
-        }
-
-        menu.value = reply.menu;
-        status.value = reply.status === "ready" ? "ready" : "unavailable";
-    }
-
     function close(): void {
         opened.value = null;
-        menu.value = null;
+        drop();
     }
 
     /** Runs the item with what it was opened on, after the menu closed; a refused run shows as an error. */
@@ -337,9 +115,7 @@ export function createMenuHost() {
 
         chosenTarget.value = current.target;
         close();
-        void Promise.resolve()
-            .then(() => executors.value.execute(action, context))
-            .catch(showActionError);
+        execute(action, context);
     }
 
     /** Runs the item of a menu the page holds in a place of its own, such as the account menu, for the binding. */
@@ -356,6 +132,10 @@ export function createMenuHost() {
             pageActions,
         };
 
+        execute(action, context);
+    }
+
+    function execute(action: MenuActionData, context: Execution): void {
         void Promise.resolve()
             .then(() => executors.value.execute(action, context))
             .catch(showActionError);

@@ -8,13 +8,13 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Dto\OverviewText;
 use App\Engine\Overview\ShortList;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Models\Task;
 use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Resources\TaskResource;
 use Tests\Support\Attributes\EngineTest;
@@ -40,22 +40,23 @@ final class TaskOverviewSectionTest extends EngineTestCase
 
         $this->dispatch(new UpdateTaskCommand($started->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
 
-        Task::query()->whereKey($free->id)->update([
-            'holder_actor_id' => null,
-            'holding' => TaskHolding::Anyone,
-        ]);
+        $this->dispatch(new AssignTaskCommand($free->id, AssignTaskData::new('anyone')));
 
         $ofParent = $this->linesFor($parent);
         $ofChild = $this->linesFor($child);
 
         $this->assertStringNotContainsString('Fix the socket', $ofParent);
-        $this->assertStringContainsString('Your subagents still have one task', $ofParent);
-        $this->assertStringContainsString('Nobody has one open task', $ofParent);
+        $this->assertStringContainsString(trans_choice('tasks.overview.of_started_agents', 1), $ofParent);
+        $this->assertStringContainsString(trans_choice('tasks.overview.of_nobody', 1), $ofParent);
         $this->assertStringNotContainsString('Read the routes', $ofParent);
         $this->assertStringNotContainsString('Buy a domain', $ofParent);
         $this->assertStringNotContainsString('Read the routes', $ofChild);
-        $this->assertStringContainsString("The agent that started you works on task {$started->number}", $ofChild);
-        $this->assertStringNotContainsString('Your subagents', $ofChild);
+        $this->assertStringContainsString(
+            __('tasks.overview.of_parent', ['number' => $started->number, 'title' => 'Fix the socket']),
+            $ofChild,
+        );
+
+        $this->assertStringNotContainsString(trans_choice('tasks.overview.of_started_agents', 1), $ofChild);
     }
 
     public function test_the_first_tasks_of_the_agent_and_of_its_parent_are_named_and_the_others_counted(): void

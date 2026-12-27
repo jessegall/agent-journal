@@ -12,6 +12,7 @@ use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(CompareAgentPublication::class)]
@@ -19,6 +20,7 @@ final class CompareAgentPublicationTest extends EngineTestCase
 {
     use SeedsAccounts;
 
+    #[WritesRecords('an agent whose files were never compared')]
     public function test_a_change_of_one_agent_gathers_the_files_of_that_agent_alone(): void
     {
         $changed = $this->runningAgent();

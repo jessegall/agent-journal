@@ -6,11 +6,14 @@ namespace Domain\Terminals\Tests\Concerns;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Commands\DismissAgent\DismissAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Dto\AgentStartOptions;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\CreateProfileData;
@@ -36,6 +39,34 @@ trait DispatchesLocalAgents
         $run = $this->startedClaudeChat();
 
         return TerminalChat::query()->forAgent($run->actorId)->sole();
+    }
+
+    /**
+     * Has the agent of the chat report and its program end, after which its work is over, and dismisses it.
+     *
+     * @param  TerminalChat  $chat
+     */
+    private function dismissAgentOf(TerminalChat $chat): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->asActor($chat->agent_actor_id, static fn () => $inboxes->send($chat->inbox_id, 'The work is done.'));
+        $this->dispatch(new EndDriverRunCommand($chat->driver_run_id));
+        $this->dispatch(new DismissAgentCommand($this->agentIdOf($chat)));
+    }
+
+    /**
+     * The id of the agent of the chat.
+     *
+     * @param  TerminalChat  $chat
+     * @return string
+     */
+    private function agentIdOf(TerminalChat $chat): string
+    {
+        return $this->domain(AgentsApi::class)
+            ->findMany(AgentFilters::forActors($chat->agent_actor_id))
+            ->sole()
+            ->id;
     }
 
     /**

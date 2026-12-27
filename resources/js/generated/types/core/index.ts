@@ -62,6 +62,14 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly name: string | null,
 };
+export type AddUserDialog = {
+addHref: string,
+linkStep: NextStepData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
 export type AddedItemData = {
 readonly list: string,
 readonly text: string,
@@ -3357,6 +3365,12 @@ readonly secondsLimit: number,
 readonly dockerfile: string | null,
 readonly goesOn: unknown | null,
 };
+export type ShortStepDialog = {
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
 export type SignActorPresenceData = {
 readonly at: string,
 };
@@ -3750,6 +3764,13 @@ export type UsedMemoryData = {
 readonly bytes: number,
 readonly isIncomplete: boolean,
 };
+export type UserAddedDialog = {
+user: UserItemData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
 export type UserItemData = {
 readonly id: string,
 readonly name: string,
@@ -3765,7 +3786,7 @@ readonly delete: PageActionData | null,
 };
 export type UsersData = {
 readonly users: UserItemData[],
-readonly addHref: string,
+readonly addDialog: DialogReferenceData,
 };
 export type UsersPage = {
 users: UsersData,

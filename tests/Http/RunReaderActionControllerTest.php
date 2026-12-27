@@ -71,8 +71,6 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $agent = $this->agentActor();
         $setting = 'disposable-agents.model';
 
-        Agent::query()->where('actor_id', $agent->actorId())->update(['owner_actor_id' => $owner->actorId()]);
-
         $agentId = Agent::query()->where('actor_id', $agent->actorId())->sole()->id;
         $chat = $this->openInbox('Talk', [$owner, $agent]);
         $run = $this->workInRun($agent, $chat->id);

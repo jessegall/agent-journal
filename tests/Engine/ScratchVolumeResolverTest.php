@@ -13,6 +13,7 @@ use App\Engine\Projects\StorageFormat;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[EngineTest(ScratchVolumeResolver::class)]
@@ -68,6 +69,7 @@ final class ScratchVolumeResolverTest extends EngineTestCase
         $this->assertSame($this->actorId, $docker->volumes[1]->storageId()->get());
     }
 
+    #[WritesRecords('files a newer version of the journal made')]
     public function test_a_scratch_volume_a_newer_version_made_is_neither_used_nor_made_again(): void
     {
         $docker = new SeenDocker();

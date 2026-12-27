@@ -14,6 +14,7 @@ use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\ServiceSwitchReader;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -59,6 +60,7 @@ final class OwnerGithubKeyReaderTest extends EngineTestCase
         $this->artisan('journal:github-key')->expectsOutput(self::SECOND_TOKEN)->assertSuccessful();
     }
 
+    #[WritesRecords('a journal without an owner, which no command leaves')]
     public function test_the_key_of_a_user_who_owns_no_journal_any_more_is_never_given(): void
     {
         $this->allowedOwner();

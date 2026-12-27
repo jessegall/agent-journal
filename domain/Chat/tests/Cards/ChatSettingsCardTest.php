@@ -20,6 +20,7 @@ use Domain\Core\Agents\Support\OutsideReach;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatSettingsCard::class)]
@@ -61,6 +62,7 @@ final class ChatSettingsCardTest extends EngineTestCase
         }
     }
 
+    #[WritesRecords('an agent on a machine, which only a terminal there starts')]
     public function test_a_local_child_reads_outside_but_writes_only_in_its_folder(): void
     {
         $user = $this->actor();

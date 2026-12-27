@@ -18,7 +18,7 @@ final class UpdateDocumentToolTest extends EngineTestCase
 {
     use AssertsRecordOwners;
 
-    private const string SAMPLE_DOMAIN_BLUEPRINT_REVISED = '# Domain blueprint, revised';
+    private const string NEW_BODY = '# Domain blueprint, revised';
 
     public function test_the_document_changes(): void
     {
@@ -26,12 +26,12 @@ final class UpdateDocumentToolTest extends EngineTestCase
 
         JournalServer::tool(UpdateDocumentTool::class, [
             'document' => $document->id,
-            'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED,
+            'body' => self::NEW_BODY,
         ])->assertHasNoErrors()->assertSee('"revision":');
 
         $this->assertDatabaseHas('documents', [
             'id' => $document->id,
-            'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED,
+            'body' => self::NEW_BODY,
         ]);
     }
 
@@ -39,7 +39,7 @@ final class UpdateDocumentToolTest extends EngineTestCase
     {
         $this->assertOnlyForOwners(UpdateDocumentTool::class, fn (): array => [
             'document' => $this->newDocument()->id,
-            'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED,
+            'body' => self::NEW_BODY,
         ]);
     }
 

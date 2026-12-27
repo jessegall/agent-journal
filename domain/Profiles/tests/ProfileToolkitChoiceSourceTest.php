@@ -44,6 +44,7 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ProfileToolkitChoiceSource::class)]
@@ -367,6 +368,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
     /**
      * Saves the profile's selection with one applied Save of two toolkits, which its owner put in the other order.
      */
+    #[WritesRecords('a choice in the tables of an older version')]
     private function saveAppliedSelection(string $digest): void
     {
         $selectionId = (string) Str::ulid();

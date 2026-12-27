@@ -19,6 +19,7 @@ use Domain\Tasks\Http\Pages\ActorTasksPage;
 use Domain\Tasks\Resources\TaskResource;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
@@ -107,6 +108,7 @@ final class ActorTasksPageTest extends EngineTestCase
     /**
      * Gives the agent as many child agents its driver started.
      */
+    #[WritesRecords('native agents, which only a driver starts')]
     private function childrenOf(AgentResource $parent, string $accountId, int $count): void
     {
         foreach (range(1, $count) as $_) {

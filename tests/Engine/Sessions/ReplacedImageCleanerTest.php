@@ -15,6 +15,7 @@ use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\DriverImageResolver;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Enums\DriverImageStatus;
@@ -30,6 +31,7 @@ use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[EngineTest(ReplacedImageCleaner::class)]
@@ -95,6 +97,7 @@ final class ReplacedImageCleanerTest extends EngineTestCase
         $this->assertStays($first);
     }
 
+    #[WritesRecords('a build of an older version, from before builds had a name')]
     public function test_a_build_without_a_name_goes_once_nothing_uses_it(): void
     {
         $builds = array_map(fn (int $number): DriverImage => $this->buildOf("web-{$number}", $number), range(1, 3));
@@ -143,7 +146,7 @@ final class ReplacedImageCleanerTest extends EngineTestCase
 
         $this->docker->removeContainer($container->id);
 
-        DriverRun::query()->update(['is_ended' => true]);
+        $this->endRuns();
 
         $this->clean();
 
@@ -320,7 +323,17 @@ final class ReplacedImageCleanerTest extends EngineTestCase
 
         $this->recordSession($actor, StreamJsonDriver::class, 'conversation', new Some($receipt));
 
-        DriverRun::query()->notEnded()->update(['is_ended' => true]);
+        $this->endRuns();
+    }
+
+    /**
+     * Ends every run that is still open.
+     */
+    private function endRuns(): void
+    {
+        foreach (DriverRun::query()->notEnded()->pluck('id') as $runId) {
+            $this->dispatch(new EndDriverRunCommand($runId));
+        }
     }
 
     /**

@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(MessageCreatedSource::class)]
@@ -173,6 +174,7 @@ final class SaidInChatTest extends EngineTestCase
      * @param  int  $first
      * @param  int  $last
      */
+    #[WritesRecords('more automations than a test has time to make one by one')]
     private static function storeUnrelatedRules(array $template, int $first, int $last): void
     {
         foreach (array_chunk(range($first, $last), 250) as $numbers) {

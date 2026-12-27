@@ -160,8 +160,7 @@ final class AccountSharingTest extends EngineTestCase
 
     public function test_a_deleted_user_is_taken_off_the_accounts_shared_with_them(): void
     {
-        $this->ada->is_owner = true;
-        $this->ada->save();
+        $this->makeOwner($this->ada);
 
         $this->share(isAllowed: true, user: new Some($this->grace));
 

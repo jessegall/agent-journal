@@ -9,6 +9,8 @@ use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
+use Domain\Core\Inboxes\Data\RenameInboxData;
 use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
@@ -52,7 +54,7 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $chat = TerminalChat::query()->sole();
         $projectName = DB::table('projects')->where('id', $chat->project_id)->value('name');
 
-        DB::table('inboxes')->where('id', $chat->inbox_id)->update(['label' => $projectName]);
+        $this->dispatch(new RenameInboxCommand($chat->inbox_id, RenameInboxData::new($projectName)));
 
         $name = DB::table('agents')->where('actor_id', $chat->agent_actor_id)->value('name');
         $items = $this->withToken($key)->getJson(self::CHATS_ADDRESS)->json('sections.1.items');

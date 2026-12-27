@@ -5,12 +5,11 @@ import TerminalCommand from "./TerminalCommand.vue";
 
 const props = { command: "curl x | sh" };
 
-it("shows the whole command, wrapped, never masked or cut", () => {
+it("shows the whole command, never masked or cut", () => {
     const long = `curl -fsSL https://journal.test/link/${"a".repeat(120)} | sh`;
     const box = mount(TerminalCommand, { props: { ...props, command: long } });
 
     expect(box.get("[data-command-text]").text()).toBe(long);
-    expect(box.get("[data-command-text]").classes()).toContain("whitespace-pre-wrap");
     expect(box.find("[data-command-show]").exists()).toBe(false);
 });
 

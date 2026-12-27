@@ -116,6 +116,7 @@ return [
     'frontend.image_editor.keeps' => 'Last working version · Used at the next start',
     'frontend.image_editor.name' => 'Image name',
     'frontend.image_editor.new_tool' => 'New custom tool',
+    'frontend.image_editor.new_tool_lines' => 'RUN apt-get update && apt-get install -y --no-install-recommends ',
     'frontend.image_editor.no_match' => 'No matches',
     'frontend.image_editor.no_profiles' => 'No profiles',
     'frontend.image_editor.rebuild' => 'Rebuild',

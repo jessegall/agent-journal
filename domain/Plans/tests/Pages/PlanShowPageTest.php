@@ -13,17 +13,14 @@ use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlanShowPage;
-use Domain\Plans\Resources\PhaseResource;
-use Domain\Plans\Resources\PlanResource;
+use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Plans\Tests\Support\StartsPlans;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
-use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Tests\Support\SeedsTasks;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -31,6 +28,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(PlanShowPage::class)]
 final class PlanShowPageTest extends EngineTestCase
 {
+    use SeedsPlans;
+    use SeedsTasks;
     use StartsPlans;
 
     public function test_the_plan_shows_with_its_phases_and_their_tasks(): void
@@ -181,26 +180,5 @@ final class PlanShowPageTest extends EngineTestCase
         $show = array_find($items, static fn (array $item): bool => $item['label'] === $label);
 
         $this->assertSame(route('plans.tasks', $plan->id), $show['action']['page']['href']);
-    }
-
-    private function plan(): PlanResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
-    }
-
-    private function phaseOf(PlanResource $plan): PhaseResource
-    {
-        return $this->dispatch(
-            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
-        );
-    }
-
-    private function task(): TaskResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 }

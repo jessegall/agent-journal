@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Support;
 
-use Domain\Core\Agents\Models\Agent;
+use App\Engine\Options\Some;
+use Domain\Core\Agents\Commands\RecordCopySize\RecordCopySizeCommand;
 use Domain\Core\Agents\Support\CopySizeGauge;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -19,9 +20,7 @@ final class CopySizeGaugeTest extends EngineTestCase
         $accountId = $this->codexAccount('Agents');
 
         foreach ([10, 25, 7, 1] as $gigabytes) {
-            Agent::query()
-                ->whereKey($this->agentOn($accountId)->id)
-                ->update(['copy_bytes' => $gigabytes * 1024 ** 3]);
+            $this->dispatch(new RecordCopySizeCommand($this->agentOn($accountId)->id, new Some($gigabytes * 1024 ** 3)));
         }
 
         $this->agentOn($accountId);

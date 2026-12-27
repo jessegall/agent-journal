@@ -15,6 +15,7 @@ use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\WritesRecords;
 
 #[CommandTest(MeasureProcessLineCommand::class)]
 final class MeasureProcessLineTest extends AgentContainerTestCase
@@ -67,6 +68,7 @@ final class MeasureProcessLineTest extends AgentContainerTestCase
     /**
      * Puts a process in line as one a native child of the agent started.
      */
+    #[WritesRecords('a process of a native agent, which only its driver starts')]
     private function queueForNativeChild(): void
     {
         $process = $this->startProcess();

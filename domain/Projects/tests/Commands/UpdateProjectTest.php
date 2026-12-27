@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Data\UpdateProjectData;
@@ -15,7 +13,7 @@ use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Tests\Support\SeedsProjects;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -23,9 +21,10 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(UpdateProjectCommand::class)]
 final class UpdateProjectTest extends EngineTestCase
 {
+    use SeedsProjects;
     use SeedsStorage;
 
-    private const string SAMPLE_AGENT_JOURNAL_6 = 'Agent journal 6';
+    private const string NEW_NAME = 'Agent journal 6';
 
     private const string NEW_FOLDER = '/Users/someone/projects/agent-journal-new';
 
@@ -36,10 +35,10 @@ final class UpdateProjectTest extends EngineTestCase
         $this->recordEvents();
 
         $updated = $this->dispatch(
-            new UpdateProjectCommand($project->id, UpdateProjectData::new(self::SAMPLE_AGENT_JOURNAL_6)),
+            new UpdateProjectCommand($project->id, UpdateProjectData::new(self::NEW_NAME)),
         );
 
-        $this->assertSame(self::SAMPLE_AGENT_JOURNAL_6, $updated->name);
+        $this->assertSame(self::NEW_NAME, $updated->name);
         $this->assertRaised(ProjectUpdated::class);
     }
 
@@ -67,7 +66,7 @@ final class UpdateProjectTest extends EngineTestCase
         $project = $this->project();
         $before = Project::query()->findOrFail($project->id)->getFolderStorage();
 
-        $data = UpdateProjectData::new(self::SAMPLE_AGENT_JOURNAL_6, self::NEW_FOLDER);
+        $data = UpdateProjectData::new(self::NEW_NAME, self::NEW_FOLDER);
 
         config(['projects.host_folders' => false]);
 
@@ -89,10 +88,10 @@ final class UpdateProjectTest extends EngineTestCase
         config(['projects.host_folders' => false]);
 
         $updated = $this->dispatch(
-            new UpdateProjectCommand($project->id, UpdateProjectData::new(self::SAMPLE_AGENT_JOURNAL_6)),
+            new UpdateProjectCommand($project->id, UpdateProjectData::new(self::NEW_NAME)),
         );
 
-        $this->assertSame(self::SAMPLE_AGENT_JOURNAL_6, $updated->name);
+        $this->assertSame(self::NEW_NAME, $updated->name);
     }
 
     public function test_an_inspection_of_the_folder_before_it_moved_counts_for_nothing(): void
@@ -119,16 +118,5 @@ final class UpdateProjectTest extends EngineTestCase
         $after = Project::query()->findOrFail($project->id)->getFolderStorage();
 
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $after->status);
-    }
-
-    private function project(): ProjectResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateProjectCommand(
-                CreateProjectData::new(name: 'Agent journal', folder: '/Users/someone/projects/agent-journal'),
-            ),
-        );
     }
 }

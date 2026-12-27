@@ -42,6 +42,7 @@ final class ProjectFolderSourceTest extends EngineTestCase
     use SeedsInbox;
     use SeedsNativeHosts;
 
+    #[WritesRecords('an address a machine reported for the folder')]
     public function test_an_agent_works_on_the_repository_of_its_project_however_the_address_is_written(): void
     {
         [$host, $checkout] = $this->hostWithCheckout();

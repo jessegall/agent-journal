@@ -6,8 +6,10 @@ import type { ToolEditorData, ToolkitEditorData, ToolkitEditorReviewData } from 
 
 type ReloadOptions = { only: string[]; data: Record<string, unknown>; onSuccess?: () => void };
 
+type PostOptions = { onSuccess?: (page: { flash: Record<string, unknown> }) => void };
+
 const reload = vi.fn<(options: ReloadOptions) => void>();
-const post = vi.fn<(href: string, values: Record<string, unknown>) => void>();
+const post = vi.fn<(href: string, values: Record<string, unknown>, options: PostOptions) => void>();
 
 vi.mock("@inertiajs/vue3", () => ({
     router: {
@@ -18,7 +20,7 @@ vi.mock("@inertiajs/vue3", () => ({
         replaceProp: () => undefined,
     },
     useForm: (values: Record<string, unknown>) => ({
-        post: (href: string) => post(href, values),
+        post: (href: string, options: PostOptions) => post(href, values, options),
     }),
     usePage: () => ({ props: { errors: {} }, url: "/" }),
 }));
@@ -104,12 +106,15 @@ describe("ToolkitDialog", () => {
 
         save().click();
 
-        expect(post).toHaveBeenCalledWith("/actions/create", {
-            name: "Copy of Python",
-            version: 0,
-            contents: ["python@1", "search@1"],
-            preview: "fingerprint",
-        });
+        expect(post.mock.calls[0].slice(0, 2)).toEqual([
+            "/actions/create",
+            {
+                name: "Copy of Python",
+                version: 0,
+                contents: ["python@1", "search@1"],
+                preview: "fingerprint",
+            },
+        ]);
     });
 
     it("says why a toolkit cannot be saved", async () => {
@@ -163,6 +168,30 @@ describe("ToolkitDialog", () => {
         await bring({ tool: toolEditor, toolReview: { ...ready, requested } });
         expect(find("[data-tool-add]")?.hasAttribute("disabled")).toBe(false);
         expect(find("[data-toolkit-summary]")?.textContent).toContain("Gives ffmpeg");
+    });
+
+    it("puts a new tool in the toolkit by the name the server gives it, beside one of the same name", async () => {
+        const jq = { name: "jq", type: "Tool", source: "Media tools", commands: ["jq2"], isTool: true };
+
+        await bring({ tool: toolEditor });
+
+        find("[data-new-tool]")?.click();
+        await dialog.vm.$nextTick();
+        await vi.advanceTimersByTimeAsync(300);
+
+        const requested = String(reload.mock.calls.at(-1)?.[0].data.draft);
+        const ready = { nameProblem: null, commands: [], line: "", hasErrors: false, isReady: true, requested };
+
+        await bring({ tool: toolEditor, toolReview: ready });
+
+        find("[data-tool-add]")?.click();
+        post.mock.calls.at(-1)?.[2].onSuccess?.({ flash: { created: "jq-2@1" } });
+
+        await bring({ tool: toolEditor, editor: { ...editor, picks: [...editor.picks, { ...jq, pin: "jq-2@1" }] } });
+
+        expect(find("[data-tool-form]")).toBeNull();
+        expect(find('[data-held-pick="jq-2@1"]')).not.toBeNull();
+        expect(find('[data-held-pick="jq@1"]')).toBeNull();
     });
 
     it("makes a new tool in the dialog's place and goes back to the toolkit", async () => {

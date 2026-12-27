@@ -19,6 +19,7 @@ use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\Fixtures\StockTwoBoxesCommand;
 use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\WritesRecords;
 
 #[EngineTest(BusOutbox::class)]
 final class BusOutboxTest extends TestDomainTestCase
@@ -178,6 +179,7 @@ final class BusOutboxTest extends TestDomainTestCase
         $log->shouldHaveReceived('warning')->once()->withArgs($namesMessage);
     }
 
+    #[WritesRecords('a message of a class that no longer exists')]
     public function test_a_stored_form_that_can_never_be_a_message_again_is_let_go_of(): void
     {
         $this->actor();

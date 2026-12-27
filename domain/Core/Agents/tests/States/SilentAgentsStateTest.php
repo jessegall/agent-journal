@@ -26,6 +26,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
@@ -79,6 +80,7 @@ final class SilentAgentsStateTest extends EngineTestCase
         $this->assertCount(1, $this->noticesOf($parent->actorId()));
     }
 
+    #[WritesRecords('a notice that was taken from the stack while the cache forgot it')]
     public function test_losing_the_cache_entry_does_not_repeat_a_notice(): void
     {
         Queue::fake();
@@ -185,13 +187,14 @@ final class SilentAgentsStateTest extends EngineTestCase
         [$parent, $child] = $this->assignedFamily();
         $this->sessionStartOf($parent);
 
-        Agent::query()->whereKey($child->id)->update(['is_dismissed' => true]);
+        $this->dismissAfterReport($child);
         $this->travel(11)->minutes();
         $this->app->call([new NotifyWorkProgress(), 'handle']);
 
         $this->assertSame([], $this->noticesOf($parent->actorId()));
     }
 
+    #[WritesRecords('an assignment without its agent, which a delete by command takes along')]
     public function test_an_assignment_whose_child_is_gone_is_skipped(): void
     {
         Queue::fake();

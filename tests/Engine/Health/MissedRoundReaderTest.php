@@ -86,7 +86,7 @@ final class MissedRoundReaderTest extends EngineTestCase
 
         $cause = $this->states()[0]->cause()->get();
 
-        $this->assertSame('The service background does not run', $cause->name);
+        $this->assertSame(__('core.engine.health.cause.service_off', ['service' => 'background']), $cause->name);
         $this->assertSame(['docker compose up -d', '/srv/code/journal'], array_column($cause->facts, 'value'));
     }
 
@@ -97,7 +97,7 @@ final class MissedRoundReaderTest extends EngineTestCase
 
         $cause = $this->states()[0]->cause()->get();
 
-        $this->assertSame('The service background does not run', $cause->name);
+        $this->assertSame(__('core.engine.health.cause.service_off', ['service' => 'background']), $cause->name);
         $this->assertSame(['Update now'], array_column($cause->facts, 'value'));
         $this->assertSame(route('settings'), $cause->href->get());
     }
@@ -107,7 +107,9 @@ final class MissedRoundReaderTest extends EngineTestCase
         $this->writeJournalStart(minutesAgo: 6);
         $this->writeServices(['background' => ['2.00%', '512MiB']]);
 
-        $this->assertSame('The service background is stuck', $this->states()[0]->cause()->get()->name);
+        $name = __('core.engine.health.cause.service_stuck', ['service' => 'background']);
+
+        $this->assertSame($name, $this->states()[0]->cause()->get()->name);
     }
 
     public function test_a_journal_that_measures_reads_the_points_once(): void

@@ -4,13 +4,11 @@ import { describe, expect, it } from "vitest";
 import SwitchMark from "./SwitchMark.vue";
 
 describe("SwitchMark", () => {
-    it("draws the track in the brand colour with the knob moved over when on, and plain when off", () => {
+    it("looks different on and off, and is left out for a screen reader", () => {
         const on = mount(SwitchMark, { props: { checked: true } });
         const off = mount(SwitchMark, { props: { checked: false } });
 
-        expect(on.classes()).toContain("bg-brand");
-        expect(on.get("span span").classes()).toContain("translate-x-2.5");
-        expect(off.classes()).toContain("bg-border-3");
+        expect(on.classes()).not.toEqual(off.classes());
         expect(off.attributes("aria-hidden")).toBe("true");
     });
 });

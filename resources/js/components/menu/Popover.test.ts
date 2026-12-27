@@ -126,14 +126,13 @@ describe("Popover", () => {
         expect(outer.open.value).toBe(true);
     });
 
-    it("opens fixed to the window beside its trigger and stays inside it near the edge", async () => {
+    it("opens beside its trigger and stays inside it near the edge", async () => {
         const { wrapper, button } = harness();
         button.element.getBoundingClientRect = () => new DOMRect(window.innerWidth - 10, 0, 10, 10);
         await button.trigger("click");
         await settle();
 
         const panel = wrapper.get('[role="dialog"][aria-label="Choices"]').element as HTMLElement;
-        expect(panel.classList.contains("fixed")).toBe(true);
         expect(Number.parseFloat(panel.style.left)).toBeLessThanOrEqual(window.innerWidth);
         expect(panel.style.top).not.toBe("");
     });

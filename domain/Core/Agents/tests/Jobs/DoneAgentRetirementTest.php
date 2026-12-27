@@ -6,6 +6,8 @@ namespace Domain\Core\Agents\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Jobs\DoneAgentRetirement;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -60,18 +62,16 @@ final class DoneAgentRetirementTest extends EngineTestCase
         $this->read($parent, $inboxId, $reportId);
         $this->travel(61)->minutes();
 
-        $agent = Agent::query()->whereKey($child->id);
-
-        $agent->clone()->update(['is_kept' => true]);
+        $this->dispatch(new UpdateAgentCommand($child->id, UpdateAgentData::new(isKept: true)));
         $this->assertStays($child);
 
-        $agent->clone()->update(['is_kept' => false]);
+        $this->dispatch(new UpdateAgentCommand($child->id, UpdateAgentData::new(isKept: false)));
 
         $grandchild = $this->childOf($child);
 
         $this->assertStays($child);
 
-        Agent::query()->whereKey($grandchild->id)->update(['is_dismissed' => true]);
+        $this->dismissAfterReport($grandchild);
         $this->assertGoes($child);
     }
 

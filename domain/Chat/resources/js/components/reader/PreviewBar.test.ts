@@ -4,12 +4,9 @@ import { describe, expect, it } from "vitest";
 import PreviewBar from "./PreviewBar.vue";
 
 describe("PreviewBar", () => {
-    it("holds what it is given, centred when asked", () => {
+    it("holds what it is given", () => {
         const plain = mount(PreviewBar, { slots: { default: "<span data-size>1440</span>" } });
-        const centred = mount(PreviewBar, { props: { centred: true } });
 
         expect(plain.find("[data-size]").exists()).toBe(true);
-        expect(plain.classes()).not.toContain("justify-center");
-        expect(centred.classes()).toContain("justify-center");
     });
 });

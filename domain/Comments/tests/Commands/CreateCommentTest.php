@@ -25,7 +25,7 @@ final class CreateCommentTest extends EngineTestCase
     use SeedsBookmarks;
     use SeedsInbox;
 
-    private const string SAMPLE_CURRENT_NEEDS_A = 'This needs a test.';
+    private const string TEXT = 'This needs a test.';
 
     public function test_a_comment_gets_the_sequence_number(): void
     {
@@ -35,17 +35,17 @@ final class CreateCommentTest extends EngineTestCase
 
         $first = $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(self::TEXT, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
 
         $second = $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(self::TEXT, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
 
-        $this->assertSame(self::SAMPLE_CURRENT_NEEDS_A, $first->text);
+        $this->assertSame(self::TEXT, $first->text);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(CommentCreated::class, fn (CommentCreated $event) => $event->number === $second->number);
     }
@@ -56,7 +56,7 @@ final class CreateCommentTest extends EngineTestCase
 
         $this->actor();
 
-        $comment = new CreateCommentCommand(CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, $chat->toText()));
+        $comment = new CreateCommentCommand(CreateCommentData::new(self::TEXT, $chat->toText()));
 
         $this->assertThrows(fn () => $this->dispatch($comment), CommentRefused::class);
         $this->assertDatabaseMissing('comments', ['record' => $chat->toText()]);
@@ -67,7 +67,7 @@ final class CreateCommentTest extends EngineTestCase
         $this->actor();
 
         $this->assertThrows(fn () => $this->dispatch(new CreateCommentCommand(
-            CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'comment:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+            CreateCommentData::new(self::TEXT, 'comment:01JAAAAAAAAAAAAAAAAAAAAAAA'),
         )), ValidationException::class);
     }
 
@@ -77,12 +77,12 @@ final class CreateCommentTest extends EngineTestCase
 
         $parent = $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(self::TEXT, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
 
         $stale = new CreateCommentCommand(
-            CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'bookmark:01JBBBBBBBBBBBBBBBBBBBBBBB'),
+            CreateCommentData::new(self::TEXT, 'bookmark:01JBBBBBBBBBBBBBBBBBBBBBBB'),
             new Some($parent->id),
         );
 

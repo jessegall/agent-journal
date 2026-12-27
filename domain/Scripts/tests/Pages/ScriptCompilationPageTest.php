@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
-use App\Engine\Options\None;
-use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
-use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
+use Domain\Scripts\Tests\Support\SeedsOwnScripts;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -19,6 +16,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ScriptCompilationPage::class)]
 final class ScriptCompilationPageTest extends EngineTestCase
 {
+    use SeedsOwnScripts;
+
     public function test_the_script_shows_beside_the_list(): void
     {
         $script = $this->script();
@@ -96,24 +95,6 @@ final class ScriptCompilationPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get('/scripts/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
-    }
-
-    /**
-     * @return ScriptResource
-     */
-    private function script(): ScriptResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateScriptCommand(
-                None::create(),
-                CreateScriptData::new(
-                    name: 'Review',
-                    source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
-                ),
-            ),
-        );
     }
 
     /**

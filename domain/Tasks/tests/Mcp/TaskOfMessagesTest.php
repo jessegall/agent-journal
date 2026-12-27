@@ -21,7 +21,7 @@ final class TaskOfMessagesTest extends EngineTestCase
 {
     use SeedsInbox;
 
-    private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';
+    private const string TITLE = 'Fix the socket';
 
     public function test_a_task_made_of_messages_and_its_messages_show_each_other(): void
     {
@@ -30,7 +30,7 @@ final class TaskOfMessagesTest extends EngineTestCase
         $message = $inboxes->send($chat->id, 'The socket drops');
 
         JournalServer::tool(CreateTaskTool::class, [
-            'title' => self::SAMPLE_FIX_THE_SOCKET,
+            'title' => self::TITLE,
             'brief' => 'It drops.',
             'messages' => [$message->id, $chat->id],
         ])->assertHasNoErrors();

@@ -11,19 +11,21 @@ use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Events\PlanTaskRemoved;
-use Domain\Plans\Resources\PhaseResource;
-use Domain\Plans\Resources\PlanResource;
+use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Tests\Support\SeedsTasks;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(RemovePlanTaskCommand::class)]
 final class RemovePlanTaskTest extends EngineTestCase
 {
+    use SeedsPlans;
+    use SeedsTasks;
+
     public function test_a_task_leaves_the_plan(): void
     {
         $plan = $this->plan();
@@ -50,27 +52,6 @@ final class RemovePlanTaskTest extends EngineTestCase
         $this->dispatch(new DeleteTaskCommand($task->id));
 
         $this->assertDatabaseCount('plan_phase_tasks', 0);
-    }
-
-    private function plan(): PlanResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
-    }
-
-    private function phaseOf(PlanResource $plan): PhaseResource
-    {
-        return $this->dispatch(
-            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
-        );
-    }
-
-    private function task(): TaskResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 
     public function test_another_task_stays_in_its_plan(): void

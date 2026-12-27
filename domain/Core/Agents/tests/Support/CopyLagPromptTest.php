@@ -40,8 +40,14 @@ final class CopyLagPromptTest extends EngineTestCase
         $notices = $this->noticesOf($parent->actorId());
 
         $this->assertCount(1, $notices);
-        $this->assertStringContainsString("The copy of {$child->name} misses 2 commits of main", $notices[0]);
-        $this->assertStringContainsString('lamp.php', $notices[0]);
+
+        $line = trans_choice('agents.prompts.started_agent_copy_behind', 2, [
+            'name' => $child->name,
+            'base' => 'main',
+            'files' => 'lamp.php',
+        ]);
+
+        $this->assertStringContainsString($line, $notices[0]);
     }
 
     /**

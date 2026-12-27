@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
-use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
-use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionUpdated;
 use Domain\Questions\Exceptions\QuestionRefused;
-use Domain\Questions\Resources\QuestionResource;
+use Domain\Questions\Tests\Support\SeedsQuestions;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateQuestionCommand::class)]
 final class UpdateQuestionTest extends EngineTestCase
 {
+    use SeedsQuestions;
+
     public function test_the_segments_given_change(): void
     {
         $question = $this->question();
@@ -58,17 +58,6 @@ final class UpdateQuestionTest extends EngineTestCase
         $this->assertThrows(
             fn () => $this->dispatch($answered),
             fn (QuestionRefused $refused) => $refused->refusal === 'question.without_answer',
-        );
-    }
-
-    private function question(): QuestionResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateQuestionCommand(
-                CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.'),
-            ),
         );
     }
 }

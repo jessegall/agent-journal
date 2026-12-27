@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(AcceptJournalInviteController::class)]
@@ -248,10 +249,8 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
     public function test_an_invite_of_an_agent_opens_a_chat_for_the_user_it_works_for(): void
     {
         $code = LinkSecret::make();
-        $agent = $this->agentActor();
         $user = $this->actor();
-
-        Agent::query()->where('actor_id', $agent->actorId())->update(['owner_actor_id' => $user->actorId()]);
+        $agent = $this->agentActor();
 
         $this->invite($agent, $code);
 
@@ -270,6 +269,7 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
         $this->assertSame($user->actorId(), $inbox->ownerActorId->get());
     }
 
+    #[WritesRecords('an agent of an older version, from before each had a user')]
     public function test_an_invite_of_who_is_gone_opens_nothing(): void
     {
         $code = LinkSecret::make();
@@ -287,6 +287,7 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
         $this->accept($question)->assertGone()->assertExactJson(['reason' => 'withdrawn']);
     }
 
+    #[WritesRecords('more shared chats than a test has time to make one by one')]
     public function test_a_journal_that_shares_as_many_chats_as_it_may_is_busy(): void
     {
         $code = LinkSecret::make();

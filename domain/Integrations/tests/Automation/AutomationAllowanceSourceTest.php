@@ -28,6 +28,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Illuminate\Support\Collection;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(AutomationAllowanceSource::class)]
@@ -101,6 +102,7 @@ final class AutomationAllowanceSourceTest extends EngineTestCase
         $this->assertTrue($stored->services()->allowsChanges());
     }
 
+    #[WritesRecords('a sign-in its service refused, which only the service says')]
     public function test_a_run_whose_service_has_no_sign_in_does_not_start_and_says_why(): void
     {
         $automation = $this->automationThatAllows();

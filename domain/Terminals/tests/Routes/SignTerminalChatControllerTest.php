@@ -19,6 +19,7 @@ use Domain\Terminals\Tests\Concerns\AsksInTerminals;
 use Domain\Terminals\Tests\Concerns\SignsTerminals;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(SignTerminalChatController::class)]
@@ -90,6 +91,7 @@ final class SignTerminalChatControllerTest extends EngineTestCase
             ->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
     }
 
+    #[WritesRecords('a turn in a terminal, which only its program reports')]
     public function test_a_terminal_does_not_start_again_while_its_agent_works(): void
     {
         $chat = $this->chatOf($this->startedChat(self::TOKEN));

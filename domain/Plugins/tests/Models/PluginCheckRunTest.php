@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Models;
 
 use App\Engine\Options\Some;
-use App\Models\User;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
@@ -29,6 +28,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
 
@@ -198,6 +198,7 @@ final class PluginCheckRunTest extends EngineTestCase
         $this->assertNull($second->findings()->sole()->is_new);
     }
 
+    #[WritesRecords('findings as an older version kept them')]
     public function test_the_findings_a_run_held_as_one_text_become_rows_on_upgrade(): void
     {
         $run = $this->queuedRun();
@@ -304,6 +305,7 @@ final class PluginCheckRunTest extends EngineTestCase
     /**
      * Stores the state and the reason of a run as the version before it did.
      */
+    #[WritesRecords('a reason as an older version kept it')]
     private function storeReason(PluginCheckRun $run, string $state, string $reason): void
     {
         DB::table('plugin_check_runs')->where('id', $run->id)->update(['state' => $state, 'reason' => $reason]);
@@ -326,9 +328,7 @@ final class PluginCheckRunTest extends EngineTestCase
      */
     private function queuedRun(): PluginCheckRun
     {
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+        $owner = $this->actingOwner();
 
         $projects = $this->createStub(ProjectsApi::class);
 

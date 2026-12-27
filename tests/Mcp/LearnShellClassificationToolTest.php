@@ -13,7 +13,7 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(LearnShellClassificationTool::class)]
 final class LearnShellClassificationToolTest extends EngineTestCase
 {
-    private const string SAMPLE_SHAPE = 'zork --fast <path>';
+    private const string SHAPE = 'zork --fast <path>';
 
     public function test_a_command_the_journal_could_not_classify_is_classified_by_its_shape(): void
     {
@@ -28,7 +28,7 @@ final class LearnShellClassificationToolTest extends EngineTestCase
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('shell_dynamic_learned_classifications', [
-            'shape' => self::SAMPLE_SHAPE,
+            'shape' => self::SHAPE,
             'program' => 'zork',
             'actions' => 'read,build',
         ]);

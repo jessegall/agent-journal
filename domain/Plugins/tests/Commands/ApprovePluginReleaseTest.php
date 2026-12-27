@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Commands;
 
-use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -12,6 +11,7 @@ use Domain\Plugins\Models\Plugin;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(ApprovePluginReleaseCommand::class)]
@@ -23,9 +23,7 @@ final class ApprovePluginReleaseTest extends EngineTestCase
 
     public function test_an_owner_approves_the_exact_copy_they_reviewed_once(): void
     {
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+        $owner = $this->actingOwner();
 
         [$pluginId, $releaseId] = $this->stagedRelease($owner->actorId());
 
@@ -73,6 +71,7 @@ final class ApprovePluginReleaseTest extends EngineTestCase
      *
      * @return array{string, string}
      */
+    #[WritesRecords('a release that was staged before, which takes a repository to fetch')]
     private function stagedRelease(string $ownerId): array
     {
         $pluginId = (string) Str::ulid();
@@ -81,7 +80,7 @@ final class ApprovePluginReleaseTest extends EngineTestCase
 
         DB::table('plugins')->insert([
             'id' => $pluginId, 'actor_id' => $ownerId, 'key' => 'code-commandments',
-            'source' => 'built-in', 'status' => 'installed', 'created_at' => $now, 'updated_at' => $now,
+            'source' => 'built-in', 'created_at' => $now, 'updated_at' => $now,
         ]);
         DB::table('plugin_releases')->insert([
             'id' => $releaseId, 'plugin_id' => $pluginId, 'version' => '1.0.0', 'manifest_version' => 1,

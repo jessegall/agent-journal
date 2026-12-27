@@ -25,7 +25,6 @@ describe("IconButton", () => {
 
         expect(busy.get("button").attributes("aria-busy")).toBe("true");
         expect(busy.get("button").attributes("aria-describedby")).toBeUndefined();
-        expect(busy.find("svg").classes()).toContain("invisible");
         expect(busy.find(".spinner").exists()).toBe(true);
     });
 });

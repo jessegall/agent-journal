@@ -106,6 +106,21 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$this->folder}/storage/framework/handed-over");
     }
 
+    public function test_the_log_gives_the_time_of_each_step_requests_wait_for(): void
+    {
+        File::put("{$this->folder}/storage/installation/updates/request", "yes\n");
+
+        $this->assertTrue($this->round()->successful());
+
+        $log = File::get("{$this->folder}/storage/installation/updates/last.log");
+
+        preg_match_all('/^\d\d:\d\d:\d\d (.+)$/m', $log, $steps);
+
+        $expected = ['requests wait', 'list of classes', 'migrations', 'new server', 'requests go on'];
+
+        $this->assertSame($expected, $steps[1]);
+    }
+
     public function test_requests_go_on_after_an_update_that_failed(): void
     {
         File::put("{$this->folder}/storage/installation/updates/request", "yes\n");

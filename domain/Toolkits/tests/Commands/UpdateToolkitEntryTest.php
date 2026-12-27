@@ -15,6 +15,7 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateToolkitEntryCommand::class)]
@@ -99,6 +100,7 @@ final class UpdateToolkitEntryTest extends EngineTestCase
         $this->assertRefused(ToolkitRefused::notToolkit(), $rg, $data);
     }
 
+    #[WritesRecords('an entry the journal ships, which no command makes')]
     public function test_a_shipped_entry_refuses_an_edit_and_keeps_its_version(): void
     {
         $search = $this->seedSearch();

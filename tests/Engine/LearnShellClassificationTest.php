@@ -17,7 +17,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(LearnShellClassificationCommand::class)]
 final class LearnShellClassificationTest extends EngineTestCase
 {
-    private const string SAMPLE_SHAPE = 'zork --fast <path>';
+    private const string SHAPE = 'zork --fast <path>';
 
     /**
      * {@inheritDoc}
@@ -51,7 +51,7 @@ final class LearnShellClassificationTest extends EngineTestCase
         $this->assertDatabaseCount('shell_dynamic_learned_classifications', 1);
 
         $this->assertDatabaseHas('shell_dynamic_learned_classifications', [
-            'shape' => self::SAMPLE_SHAPE,
+            'shape' => self::SHAPE,
             'actions' => 'write',
         ]);
     }

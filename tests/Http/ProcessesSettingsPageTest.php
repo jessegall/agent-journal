@@ -24,7 +24,6 @@ use App\Http\Enums\StateTone;
 use App\Http\Pages\Settings\ProcessesSettingsPage;
 use App\Http\Requests\PanelListRequest;
 use App\Http\Support\ProcessListReader;
-use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Collection;
@@ -53,9 +52,7 @@ final class ProcessesSettingsPageTest extends EngineTestCase
     {
         parent::setUp();
 
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+        $owner = $this->actingOwner();
 
         $this->agent = $this->agentActor();
 
@@ -122,6 +119,7 @@ final class ProcessesSettingsPageTest extends EngineTestCase
             ->etc());
     }
 
+    #[WritesRecords('a process at work, whose program only a machine starts')]
     public function test_a_process_that_prints_how_far_it_is_shows_that_and_another_shows_nothing(): void
     {
         DB::table('processes')->where('id', $this->start('running'))->update(['started_at' => now()]);
@@ -154,6 +152,7 @@ final class ProcessesSettingsPageTest extends EngineTestCase
             ->etc());
     }
 
+    #[WritesRecords('a stopped process, whose program only a machine ends')]
     public function test_a_stopped_process_names_who_stopped_it(): void
     {
         $user = $this->current()->actor();
@@ -269,6 +268,7 @@ final class ProcessesSettingsPageTest extends EngineTestCase
     /**
      * Marks the process as ended with the code, this many minutes ago.
      */
+    #[WritesRecords('a process that ended some time ago, whose output Docker would have to give')]
     private function end(string $processId, int $exitCode, int $minutesAgo): void
     {
         DB::table('processes')->where('id', $processId)->update([

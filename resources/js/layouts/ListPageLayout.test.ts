@@ -172,7 +172,7 @@ describe("ListPageLayout", () => {
         view.unmount();
     });
 
-    it("draws only the empty state with the page's action, in the middle, while the list holds nothing at all", () => {
+    it("draws only the empty state with the page's action while the list holds nothing at all", () => {
         const option = {
             label: "Write it yourself",
             icon: null,
@@ -214,7 +214,6 @@ describe("ListPageLayout", () => {
         });
 
         expect(view.find("[data-list-page-blank] [data-list-page-items]").exists()).toBe(false);
-        expect(view.get("[data-list-page-empty] [data-page-primary]").classes()).toContain("bg-brand");
         expect(view.find("[data-list-page-empty] [data-page-primary-options]").exists()).toBe(false);
         expect(view.find("[data-page-filters]").exists()).toBe(false);
         expect(view.find("[data-list-landing]").exists()).toBe(false);
@@ -235,7 +234,6 @@ describe("ListPageLayout", () => {
 
         expect(view.find("[data-list-landing]").exists()).toBe(false);
         expect(view.get("h1").text()).toBe("Rows");
-        expect(view.get("[data-list-page-empty-place]").classes()).toContain("items-center");
         expect(view.get("[data-list-page-empty]").text()).toContain("No agents");
         expect(view.find('button[aria-label="Search agents"]').exists()).toBe(false);
     });

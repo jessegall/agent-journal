@@ -9,25 +9,21 @@ use App\Http\Data\DialogReferenceData;
 use Domain\Autofill\AutofillDomain;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
-use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
-use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
-use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Tests\Support\SeedsTasks;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -37,6 +33,8 @@ use Tests\Support\EngineTestCase;
 final class PlansIndexPageTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsPlans;
+    use SeedsTasks;
 
     public function test_the_plans_show_newest_number_first(): void
     {
@@ -180,27 +178,6 @@ final class PlansIndexPageTest extends EngineTestCase
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.facts.0', "Draft · {$line}")
             ->etc());
-    }
-
-    private function plan(): PlanResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
-    }
-
-    private function phaseOf(PlanResource $plan): PhaseResource
-    {
-        return $this->dispatch(
-            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
-        );
-    }
-
-    private function task(): TaskResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 
     public function test_the_plans_stand_in_the_sections_of_the_panel_beside_a_chat(): void

@@ -12,12 +12,14 @@ use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(Plugin::class)]
 #[Tests(PluginRelease::class)]
 final class PluginTest extends EngineTestCase
 {
+    #[WritesRecords('a release that was staged before, which takes a repository to fetch')]
     public function test_a_release_and_a_project_choice_are_read_through_their_plugin_and_start_off(): void
     {
         $owner = $this->actor();
@@ -27,7 +29,7 @@ final class PluginTest extends EngineTestCase
 
         DB::table('plugins')->insert([
             'id' => $pluginId, 'actor_id' => $owner->actorId(), 'key' => 'code-commandments',
-            'source' => 'https://example.com/code-commandments.git', 'status' => 'installed',
+            'source' => 'https://example.com/code-commandments.git',
             'created_at' => $now, 'updated_at' => $now,
         ]);
 

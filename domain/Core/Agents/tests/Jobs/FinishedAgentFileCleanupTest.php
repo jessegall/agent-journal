@@ -9,9 +9,10 @@ use App\Engine\Drivers\CleanUp\Contracts\AgentFileStore;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\CleanUp\FinishedAgentReader;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\FinishedAgentFileCleanup;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Illuminate\Support\Facades\Queue;
@@ -36,10 +37,10 @@ final class FinishedAgentFileCleanupTest extends EngineTestCase
 
         $this->assertSame([self::DELETED_ID], $this->finishedAmong($actorIds));
 
-        Agent::query()->whereKey($child->id)->update(['is_dismissed' => true]);
+        $this->dismissAfterReport($child);
         $this->assertEqualsCanonicalizing([$child->actorId, self::DELETED_ID], $this->finishedAmong($actorIds));
 
-        Agent::query()->whereKey($child->id)->update(['is_kept' => true]);
+        $this->dispatch(new UpdateAgentCommand($child->id, UpdateAgentData::new(isKept: true)));
         $this->assertSame([self::DELETED_ID], $this->finishedAmong($actorIds));
     }
 

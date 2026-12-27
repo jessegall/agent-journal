@@ -61,6 +61,7 @@ use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
 use LogicException;
 use Override;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\TimeLimits\TestAlarm;
 use Throwable;
 
@@ -301,6 +302,7 @@ abstract class EngineTestCase extends TestCase
     /**
      * The id of a new shared account, which belongs to no actor, for an agent a test runs in the journal's container.
      */
+    #[WritesRecords('an account no user signed in, as an install gives')]
     protected function sharedAccountId(): string
     {
         $accountId = $this->accountId();
@@ -329,11 +331,27 @@ abstract class EngineTestCase extends TestCase
      */
     protected function actingOwner(): Actor
     {
-        $owner = $this->actor();
+        return $this->makeOwner($this->actor());
+    }
 
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+    /**
+     * Makes the user an owner of the journal.
+     *
+     * @template TUser of Actor
+     *
+     * @param  TUser  $user
+     * @return TUser
+     */
+    #[WritesRecords('the first owner, whom only the setup of a journal makes')]
+    protected function makeOwner(Actor $user): Actor
+    {
+        User::query()->whereKey($user->actorId())->update(['is_owner' => true]);
 
-        return $owner;
+        if ($user instanceof User) {
+            $user->refresh();
+        }
+
+        return $user;
     }
 
     /**

@@ -23,8 +23,6 @@ final class AgentCommandsWithoutChatTest extends EngineTestCase
         $owner = $this->actor();
         $agent = Agent::query()->where('actor_id', $this->agentActor()->actorId())->sole();
 
-        Agent::query()->whereKey($agent->id)->update(['owner_actor_id' => $owner->actorId()]);
-
         config(['journal.domains' => array_values(array_diff(config('journal.domains'), [ChatDomain::class]))]);
 
         $this->restartDomains();

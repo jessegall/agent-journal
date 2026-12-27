@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Integrations;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Models\User;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
@@ -21,11 +20,9 @@ final class IntegrationsOfOwnerTest extends EngineTestCase
     public function test_the_owner_of_the_journal_sees_every_user_s_accounts_with_whose_they_are(): void
     {
         $other = $this->newActor();
-        $owner = $this->actor();
+        $owner = $this->actingOwner();
         $foreignAccount = $this->waitingAccount($other);
         $viewerAccount = $this->waitingAccount($owner);
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
 
         $line = __('integrations.account_list_item.line', [
             'recipient' => $this->app->make(ActorNameReader::class)->nameOf($other->actorId()),

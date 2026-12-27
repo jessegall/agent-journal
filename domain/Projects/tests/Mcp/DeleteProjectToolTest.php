@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Mcp;
 
 use App\Mcp\JournalServer;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
-use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Tests\Support\SeedsProjects;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
@@ -17,6 +15,7 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(DeleteProjectTool::class)]
 final class DeleteProjectToolTest extends EngineTestCase
 {
+    use SeedsProjects;
     use SeedsStorage;
 
     public function test_the_project_goes(): void
@@ -52,16 +51,5 @@ final class DeleteProjectToolTest extends EngineTestCase
         });
 
         $this->assertDatabaseHas('projects', ['id' => $project->id]);
-    }
-
-    private function project(): ProjectResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateProjectCommand(
-                CreateProjectData::new(name: 'Agent journal', folder: '/Users/someone/projects/agent-journal'),
-            ),
-        );
     }
 }

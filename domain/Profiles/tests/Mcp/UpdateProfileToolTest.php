@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
-use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Mcp\JournalServer;
-use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\PicksImages;
+use Domain\Profiles\Tests\Support\SeedsOwnProfiles;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
@@ -21,6 +18,7 @@ use Tests\Support\EngineTestCase;
 final class UpdateProfileToolTest extends EngineTestCase
 {
     use PicksImages;
+    use SeedsOwnProfiles;
 
     public function test_the_profile_changes(): void
     {
@@ -115,21 +113,5 @@ final class UpdateProfileToolTest extends EngineTestCase
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('profiles', ['id' => $profile->id, 'toolkit_image_id' => null]);
-    }
-
-    private function profile(): ProfileResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateProfileCommand(
-                CreateProfileData::new(
-                    name: 'Worker',
-                    driver: new ClaudeAccountProvider(),
-                    model: 'sonnet',
-                    brief: 'Write the code the task asks for.',
-                ),
-            ),
-        );
     }
 }

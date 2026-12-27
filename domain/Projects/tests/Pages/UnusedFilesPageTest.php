@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[PageTest(UnusedFilesPage::class)]
@@ -170,6 +171,7 @@ final class UnusedFilesPageTest extends EngineTestCase
         $this->assertCount(1, $reads);
     }
 
+    #[WritesRecords('files that Docker no longer holds')]
     public function test_the_files_of_a_deleted_agent_show_what_is_in_them_before_their_delete_and_go_with_it(): void
     {
         $docker = new SeenDocker();

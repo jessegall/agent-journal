@@ -33,7 +33,7 @@ final class ForgetClosingTextTest extends EngineTestCase
     /**
      * The sample closing words.
      */
-    private const string SAMPLE_WORDS = 'I replied in the journal.';
+    private const string WORDS = 'I replied in the journal.';
 
     /**
      * @param  list<ToolType>  $toolsAfterReply
@@ -41,8 +41,8 @@ final class ForgetClosingTextTest extends EngineTestCase
      * @param  list<string>  $left
      */
     #[TestWith([[ToolType::Journal, ToolType::Read], HookDecision::Deny, ['I look once more.']])]
-    #[TestWith([[ToolType::Journal, ToolType::Shell], HookDecision::Deny, ['I look once more.', self::SAMPLE_WORDS]])]
-    #[TestWith([[], HookDecision::Neutral, ['I look once more.', self::SAMPLE_WORDS]])]
+    #[TestWith([[ToolType::Journal, ToolType::Shell], HookDecision::Deny, ['I look once more.', self::WORDS]])]
+    #[TestWith([[], HookDecision::Neutral, ['I look once more.', self::WORDS]])]
     public function test_only_the_words_of_a_refused_stop_right_after_an_answer_are_let_go(
         array $toolsAfterReply,
         HookDecision $decision,
@@ -59,9 +59,9 @@ final class ForgetClosingTextTest extends EngineTestCase
         }
 
         $texts->add($run->origin(), RunTextPieceData::new('look', 0, 'I look once more.'));
-        $texts->add($run->origin(), RunTextPieceData::new('close', 0, self::SAMPLE_WORDS));
+        $texts->add($run->origin(), RunTextPieceData::new('close', 0, self::WORDS));
 
-        $stop = ['last_assistant_message' => self::SAMPLE_WORDS];
+        $stop = ['last_assistant_message' => self::WORDS];
         $this->record($run, 'Stop', $stop, ToolType::Other, decision: $decision);
 
         $this->assertSame($left, $texts->textsOf($run->origin()));

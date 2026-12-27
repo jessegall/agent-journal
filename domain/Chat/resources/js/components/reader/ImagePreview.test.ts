@@ -9,11 +9,12 @@ describe("ImagePreview", () => {
         const image = view.get("[data-image]");
 
         expect(image.attributes("alt")).toBe("screen.png");
-        expect(image.classes()).toContain("object-contain");
+
+        const fitted = image.classes();
 
         await view.findAll('[role="radio"]')[1].trigger("click");
 
-        expect(view.get("[data-image]").classes()).toContain("max-w-none");
+        expect(view.get("[data-image]").classes()).not.toEqual(fitted);
     });
 
     it("shows the image's size in pixels once it has loaded", async () => {

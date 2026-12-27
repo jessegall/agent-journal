@@ -7,6 +7,7 @@ import type { QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
 import { quoteValuesOf } from "../../commentQuotes";
 import type { CommentTalk } from "../../commentTalks";
+import { NEW_TALK } from "../../openComment";
 import CommentField from "../comment/CommentField.vue";
 import CommentWords from "../comment/CommentWords.vue";
 import ResolvedLine from "../comment/ResolvedLine.vue";
@@ -45,7 +46,7 @@ const HEADER =
 // ----------[ Computed ]----------
 
 const shownCase = computed(() => {
-    if (props.talk === null) return "new";
+    if (props.talk === null) return NEW_TALK;
 
     return props.isResolved ? "resolved" : "talk";
 });

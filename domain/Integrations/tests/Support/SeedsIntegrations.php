@@ -30,6 +30,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
 
@@ -273,6 +274,7 @@ trait SeedsIntegrations
     /**
      * A connected account of the actor whose reads wait for approval, as after its service declared other reads.
      */
+    #[WritesRecords('reads an earlier version of the service declared')]
     protected function accountAwaitingApproval(Actor $actor): IntegrationAccountResource
     {
         $connected = $this->connectedAccount($actor);

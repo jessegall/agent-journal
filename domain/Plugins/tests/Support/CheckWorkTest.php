@@ -38,6 +38,7 @@ use Illuminate\Support\Str;
 use Override;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 
 /**
  * Tests that a check of a plugin waits in the line of processes beside those of agents, and ends together with its
@@ -209,6 +210,7 @@ final class CheckWorkTest extends AgentContainerTestCase
         Bus::assertDispatched(RunPluginCheck::class, static fn (RunPluginCheck $job): bool => $job->runId === $run->id);
     }
 
+    #[WritesRecords('a run whose worker was lost before it joined the line')]
     public function test_a_run_without_a_process_joins_the_line_in_the_next_round(): void
     {
         Bus::fake([RunPluginCheck::class]);
@@ -223,6 +225,7 @@ final class CheckWorkTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Running, $this->processOf($run)->status);
     }
 
+    #[WritesRecords('a run that went while it worked, as the oldest do')]
     public function test_the_process_of_a_run_that_is_no_longer_kept_ends(): void
     {
         Bus::fake([RunPluginCheck::class]);

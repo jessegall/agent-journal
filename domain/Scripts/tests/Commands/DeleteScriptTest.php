@@ -12,13 +12,15 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Events\ScriptDeleted;
-use Domain\Scripts\Resources\ScriptResource;
+use Domain\Scripts\Tests\Support\SeedsOwnScripts;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteScriptCommand::class)]
 final class DeleteScriptTest extends EngineTestCase
 {
+    use SeedsOwnScripts;
+
     public function test_the_script_goes(): void
     {
         $script = $this->script();
@@ -29,21 +31,6 @@ final class DeleteScriptTest extends EngineTestCase
 
         $this->assertDatabaseCount('scripts', 0);
         $this->assertRaised(ScriptDeleted::class);
-    }
-
-    private function script(): ScriptResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateScriptCommand(
-                None::create(),
-                CreateScriptData::new(
-                    name: 'Review',
-                    source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
-                ),
-            ),
-        );
     }
 
     public function test_a_shared_store_value_stays_when_one_of_its_two_scripts_goes(): void

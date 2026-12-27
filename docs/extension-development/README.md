@@ -36,6 +36,7 @@ to know Laravel, and Vue only when you want to draw something yourself. You do n
 | show numbers and tables on the page of a project | [Dashboard of a plugin](plugin-dashboards.md) |
 | check a project with a program of your own | [Checker of a plugin](plugin-checkers.md) |
 | use what other domains have | [Work with other domains](other-domains.md) |
+| bring a tunnel or a Git server | [Bring an outside service](outside-services.md) |
 | change words, colours or a page of the journal | [Change what is there](change-the-journal.md) |
 | let others install it | [Install, update and take out](install-and-update.md) |
 | find out why it does not work | [When something goes wrong](mistakes.md) |

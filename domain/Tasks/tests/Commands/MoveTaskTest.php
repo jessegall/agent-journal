@@ -21,10 +21,12 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\MoveTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Tests\Support\SeedsOldTasks;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -36,6 +38,7 @@ final class MoveTaskTest extends EngineTestCase
 {
     use SeedsLinks;
     use SeedsNativeHosts;
+    use SeedsOldTasks;
 
     /**
      * {@inheritDoc}
@@ -79,7 +82,10 @@ final class MoveTaskTest extends EngineTestCase
 
         $this->assertSame(TaskStatus::Completed, $finished->fresh()?->status);
         $this->assertSame(TaskStatus::Open, $started->fresh()->status);
-        $this->assertStringContainsString("Tester moved task {$started->number}", $this->toolRequestOfHost($host));
+
+        $line = TaskNews::Moved->lineFor('Tester', $started->refresh());
+
+        $this->assertStringContainsString($line, $this->toolRequestOfHost($host));
         $this->assertSame('', $this->afterTool($host));
         $this->assertSame(TaskStatus::Open, $started->fresh()->status);
     }
@@ -90,16 +96,14 @@ final class MoveTaskTest extends EngineTestCase
         $elsewhere = $this->readyProject('/projects/borealis');
         $first = $this->taskOf($host);
         $other = $this->taskOf($host, $elsewhere->id);
-        $unknown = $this->taskOf($host);
-
-        Task::query()->whereKey($unknown->id)->update(['project_id' => null, 'place' => TaskPlace::Unknown]);
+        $unknown = $this->oldTask($host, 'Read the routes');
 
         $this->moveOn($host, $first, TaskStatus::Completed);
 
         $heard = $this->afterTool($host);
 
-        $this->assertStringContainsString('One open task is in another project', $heard);
-        $this->assertStringContainsString('One open task has no project chosen yet', $heard);
+        $this->assertStringContainsString(trans_choice('tasks.prompts.other_projects', 1), $heard);
+        $this->assertStringContainsString(trans_choice('tasks.prompts.unknown_project', 1), $heard);
         $this->assertSame(TaskStatus::Open, $other->fresh()?->status);
         $this->assertSame(TaskStatus::Open, $unknown->fresh()?->status);
 

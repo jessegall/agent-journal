@@ -56,6 +56,7 @@ use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 use Tests\Support\RecordedDelegation;
@@ -112,6 +113,7 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertSame($type === DriverRunType::Turn, str_contains($context, $wait));
     }
 
+    #[WritesRecords('a stack saved before the split of its root state')]
     public function test_a_stack_saved_before_the_split_answers_its_next_hooks_as_before(): void
     {
         $actorId = $this->agentActor()->actorId();

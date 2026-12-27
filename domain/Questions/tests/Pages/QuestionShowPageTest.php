@@ -6,11 +6,9 @@ namespace Domain\Questions\Tests\Pages;
 
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
-use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
-use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Http\Pages\QuestionShowPage;
 use Domain\Questions\Models\Question;
-use Domain\Questions\Resources\QuestionResource;
+use Domain\Questions\Tests\Support\SeedsQuestions;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -18,6 +16,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(QuestionShowPage::class)]
 final class QuestionShowPageTest extends EngineTestCase
 {
+    use SeedsQuestions;
+
     public function test_the_question_shows_beside_the_list(): void
     {
         $question = $this->question();
@@ -54,16 +54,5 @@ final class QuestionShowPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get('/questions/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
-    }
-
-    private function question(): QuestionResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateQuestionCommand(
-                CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.'),
-            ),
-        );
     }
 }

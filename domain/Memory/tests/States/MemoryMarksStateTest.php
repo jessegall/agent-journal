@@ -6,21 +6,13 @@ namespace Domain\Memory\Tests\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
-use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\HookResponse;
-use App\Engine\Options\None;
-use App\Engine\Options\Some;
 use App\Engine\Settings\Settings;
-use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
-use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryMarksState;
 use Domain\Memory\States\MemoryRootState;
+use Domain\Memory\Tests\Support\SeedsMemories;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
@@ -29,8 +21,9 @@ use Tests\Support\EngineTestCase;
 final class MemoryMarksStateTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsMemories;
 
-    private const string SAMPLE_55_FULL = '55% full';
+    private const string HALF_FULL_LINE = '55% full';
 
     public function test_a_context_mark_requests_once_to_weigh_and_holds_the_stop_until_every_memory_is_weighed(): void
     {
@@ -57,7 +50,7 @@ final class MemoryMarksStateTest extends EngineTestCase
 
         $afterWeighing = $this->hook($agent, 'Stop')->decision;
 
-        $this->assertStringContainsString(self::SAMPLE_55_FULL, $requested);
+        $this->assertStringContainsString(self::HALF_FULL_LINE, $requested);
         $this->assertSame('', $requestedAgain);
         $this->assertSame(HookDecision::Deny, $held);
         $this->assertNotSame(HookDecision::Deny, $passedOnce);
@@ -165,7 +158,7 @@ final class MemoryMarksStateTest extends EngineTestCase
             ['journal_context_percent' => 55],
         )->context->getOrElse('');
 
-        $this->assertSame($asksAgain, str_contains($secondResponse, self::SAMPLE_55_FULL));
+        $this->assertSame($asksAgain, str_contains($secondResponse, self::HALF_FULL_LINE));
     }
 
     public function test_a_due_weighing_holds_the_stop_before_the_work_count_does(): void
@@ -184,50 +177,6 @@ final class MemoryMarksStateTest extends EngineTestCase
 
         $this->assertSame(HookDecision::Deny, $held->decision);
         $this->assertStringStartsWith(__('memory.prompts.weigh_before_stop'), $held->reason->get());
-    }
-
-    /**
-     * @return Actor
-     */
-    private function agent(): Actor
-    {
-        $this->actor();
-
-        return $this->agentActor();
-    }
-
-    /**
-     * @param  Actor  $agent
-     * @param  string  $text
-     * @param  int  $weight
-     * @return MemoryResource
-     */
-    private function remember(Actor $agent, string $text, int $weight): MemoryResource
-    {
-        return $this->asActor(
-            $agent,
-            fn () => $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: $text, weight: $weight))),
-        );
-    }
-
-    /**
-     * @param  Actor  $agent
-     * @param  string  $event
-     * @param  array<string, mixed>  $payload
-     * @return HookResponse
-     */
-    private function hook(Actor $agent, string $event, array $payload = []): HookResponse
-    {
-        $call = new HookCall(
-            $event,
-            $payload,
-            ToolType::Shell,
-            toolName: new Some('Bash'),
-            shellCall: None::create(),
-            toolSummary: None::create(),
-        );
-
-        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
     }
 
     /**

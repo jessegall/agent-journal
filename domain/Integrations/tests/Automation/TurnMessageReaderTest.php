@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Automation\TurnMessageReader;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(TurnMessageReader::class)]
@@ -53,6 +54,7 @@ final class TurnMessageReaderTest extends EngineTestCase
         $this->assertSame([$handed->id, $meanwhile->id], $this->idsOfTurn());
     }
 
+    #[WritesRecords('a run in a terminal, which only a program on a machine starts')]
     public function test_an_agent_without_a_turn_and_one_in_a_terminal_have_none(): void
     {
         $this->startChat();

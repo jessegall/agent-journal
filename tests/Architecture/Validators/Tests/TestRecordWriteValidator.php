@@ -19,14 +19,22 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A test seeds through the domains' APIs and commands, never by writing rows. The fault is a row written directly in a
- * test or its support (a table's insert, update or delete, forceFill, forceCreate) in a method not marked #[WritesRecords]
- * with the reason no command can make that state. Each finding is "line<TAB>method writes rows".
+ * test or its support (an insert, update or delete on a table or the query of a model, forceFill, forceCreate) in a method
+ * not marked #[WritesRecords] with the reason no command can make that state. Each finding is "line<TAB>method writes rows".
  *
  * @extends CodeValidator<string>
  */
 final readonly class TestRecordWriteValidator extends CodeValidator
 {
-    private const array TABLE_WRITES = ['insert', 'insertOrIgnore', 'insertGetId', 'update', 'upsert', 'delete'];
+    private const array QUERY_WRITES = [
+        'insert',
+        'insertOrIgnore',
+        'insertGetId',
+        'update',
+        'upsert',
+        'delete',
+        'forceDelete',
+    ];
 
     private const array MODEL_WRITES = ['forceFill', 'forceCreate'];
 
@@ -42,7 +50,7 @@ final readonly class TestRecordWriteValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'test-record-writes:2';
+        return 'test-record-writes:3';
     }
 
     /**
@@ -108,7 +116,7 @@ final readonly class TestRecordWriteValidator extends CodeValidator
     }
 
     /**
-     * Whether the node writes rows directly: a write on DB::table(...), forceFill or forceCreate.
+     * Whether the node writes rows directly: a write on a table or the query of a model, forceFill or forceCreate.
      */
     private static function writesRecords(Node $node): bool
     {
@@ -123,19 +131,25 @@ final readonly class TestRecordWriteValidator extends CodeValidator
         $name = $node->name->toString();
 
         return in_array($name, self::MODEL_WRITES, true)
-            || (in_array($name, self::TABLE_WRITES, true) && self::isOnTable($node->var));
+            || (in_array($name, self::QUERY_WRITES, true) && self::startsQuery($node->var));
     }
 
     /**
-     * Whether the expression is a DB::table(...) call.
+     * Whether the chain of calls starts at DB::table(...) or at the query of a model.
      */
-    private static function isOnTable(Node $target): bool
+    private static function startsQuery(Node $target): bool
     {
-        return $target instanceof StaticCall
-            && $target->class instanceof Name
-            && $target->class->getLast() === 'DB'
-            && $target->name instanceof Identifier
-            && $target->name->toString() === 'table';
+        while ($target instanceof MethodCall) {
+            $target = $target->var;
+        }
+
+        if (! $target instanceof StaticCall || ! $target->class instanceof Name || ! $target->name instanceof Identifier) {
+            return false;
+        }
+
+        $start = $target->name->toString();
+
+        return $start === 'query' || ($start === 'table' && $target->class->getLast() === 'DB');
     }
 
     // ----------[ Tests ]----------
@@ -157,6 +171,9 @@ final readonly class TestRecordWriteValidator extends CodeValidator
                 return [
                     new FixtureCase('a row written by hand is found, one in a marked helper is not', ['tests/Fixtures/TestRowWrites'], [
                         "14\ttest_it_lists writes rows",
+                        "20\ttest_it_renames writes rows",
+                        "22\ttest_it_renames writes rows",
+                        "26\ttest_it_renames writes rows",
                     ]),
                 ];
             }

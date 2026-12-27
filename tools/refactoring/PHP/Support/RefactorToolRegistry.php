@@ -175,6 +175,7 @@ use Tools\Refactoring\PHP\Tools\Names\TestNameRenamer;
 use Tools\Refactoring\PHP\Tools\Names\TextKeyWriter;
 use Tools\Refactoring\PHP\Tools\Tests\DomainTestSuiteWriter;
 use Tools\Refactoring\PHP\Tools\Tests\RuleTestSectionWriter;
+use Tools\Refactoring\PHP\Tools\Tests\SharedTestHelperWriter;
 use Tools\Refactoring\PHP\Tools\Tests\TestValidatorMover;
 use Tools\Refactoring\PHP\Tools\Tests\ToolFixtureRecorder;
 use Tools\Refactoring\PHP\Tools\Tests\ToolTestSectionWriter;
@@ -241,6 +242,7 @@ final class RefactorToolRegistry
         'name-words' => NameWordPrinter::class,
         'rename-data-keys' => DataKeyRenamer::class,
         'shared-prefix-names' => SharedPrefixRenamer::class,
+        'shared-test-helpers' => SharedTestHelperWriter::class,
         'test-names-after-subjects' => TestNameRenamer::class,
         'rename' => NameRenamer::class,
         'accept-screen-texts' => ScreenTextAccepter::class,

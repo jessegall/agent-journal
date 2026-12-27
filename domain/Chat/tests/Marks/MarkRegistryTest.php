@@ -25,6 +25,7 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ToolMarkReader::class)]
@@ -81,6 +82,7 @@ final class MarkRegistryTest extends EngineTestCase
         );
     }
 
+    #[WritesRecords('content that was damaged')]
     public function test_damaged_content_opens_as_the_summary_alone_and_never_as_empty(): void
     {
         $mark = $this->writeStart('A reply');

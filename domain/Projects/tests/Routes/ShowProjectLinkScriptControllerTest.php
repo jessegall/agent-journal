@@ -25,9 +25,9 @@ use Tests\Support\MockServer;
 #[Tests(ShowProjectLinkScriptController::class)]
 final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 {
-    private const string SAMPLE_COMMIT = '0123456789abcdef0123456789abcdef01234567';
+    private const string COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
-    private const string SAMPLE_BEARER = 'Bearer ';
+    private const string BEARER = 'Bearer ';
 
     public function test_a_waiting_code_gets_its_link_script(): void
     {
@@ -129,7 +129,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $report = File::json("{$home}/report.json");
 
-        $this->assertSame(self::SAMPLE_BEARER.str_repeat('a', 64), $report['authorization']);
+        $this->assertSame(self::BEARER.str_repeat('a', 64), $report['authorization']);
         $this->assertSame(realpath($folder), $report['fields']['folder']);
         $this->assertNotSame('', $report['fields']['machine']);
         $this->assertSame('git@example.com:someone/project.git', $report['fields']['remote']);
@@ -201,10 +201,10 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $another = "#!/bin/sh\necho another\n";
 
         File::put("{$home}/bin/journal", $another);
-        File::ensureDirectoryExists("{$home}/.local/share/journal/".self::SAMPLE_COMMIT);
+        File::ensureDirectoryExists("{$home}/.local/share/journal/".self::COMMIT);
 
-        File::put("{$home}/.local/share/journal/".self::SAMPLE_COMMIT.'/launcher.sh', "#!/bin/sh\n");
-        File::put("{$home}/.local/share/journal/current", self::SAMPLE_COMMIT."\n");
+        File::put("{$home}/.local/share/journal/".self::COMMIT.'/launcher.sh', "#!/bin/sh\n");
+        File::put("{$home}/.local/share/journal/current", self::COMMIT."\n");
 
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
@@ -442,10 +442,10 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $home = sys_get_temp_dir().'/link-'.Str::random(8);
         $client = "{$home}/.local/share/journal";
 
-        File::ensureDirectoryExists("{$client}/".self::SAMPLE_COMMIT);
+        File::ensureDirectoryExists("{$client}/".self::COMMIT);
 
-        File::put("{$client}/".self::SAMPLE_COMMIT.'/launcher.sh', "#!/bin/sh\n");
-        File::put("{$client}/current", self::SAMPLE_COMMIT."\n");
+        File::put("{$client}/".self::COMMIT.'/launcher.sh', "#!/bin/sh\n");
+        File::put("{$client}/current", self::COMMIT."\n");
 
         return $home;
     }

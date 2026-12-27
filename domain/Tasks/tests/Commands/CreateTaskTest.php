@@ -20,7 +20,7 @@ final class CreateTaskTest extends EngineTestCase
 {
     use SeedsInbox;
 
-    private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';
+    private const string TITLE = 'Fix the socket';
 
     public function test_a_task_opens_with_the_sequence_number(): void
     {
@@ -32,7 +32,7 @@ final class CreateTaskTest extends EngineTestCase
 
         $second = $this->dispatch(new CreateTaskCommand(CreateTaskData::new('Write the docs', '')));
 
-        $this->assertSame([self::SAMPLE_FIX_THE_SOCKET, TaskStatus::Open], [$first->title, $first->status]);
+        $this->assertSame([self::TITLE, TaskStatus::Open], [$first->title, $first->status]);
         $this->assertTrue($first->outcome->isEmpty());
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(TaskCreated::class, fn (TaskCreated $event) => $event->number === $second->number);

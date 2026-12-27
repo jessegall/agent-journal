@@ -13,18 +13,18 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(CreateQuestionTool::class)]
 final class CreateQuestionToolTest extends EngineTestCase
 {
-    private const string SAMPLE_WHICH_DATABASE = 'Which database?';
+    private const string TITLE = 'Which database?';
 
     public function test_a_question_is_created(): void
     {
         $this->actor();
 
         JournalServer::tool(CreateQuestionTool::class, [
-            'title' => self::SAMPLE_WHICH_DATABASE,
+            'title' => self::TITLE,
             'context' => 'Postgres or SQLite.',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('questions', ['title' => self::SAMPLE_WHICH_DATABASE]);
+        $this->assertDatabaseHas('questions', ['title' => self::TITLE]);
     }
 
     public function test_a_question_offers_its_choices(): void
@@ -32,7 +32,7 @@ final class CreateQuestionToolTest extends EngineTestCase
         $this->actor();
 
         JournalServer::tool(CreateQuestionTool::class, [
-            'title' => self::SAMPLE_WHICH_DATABASE,
+            'title' => self::TITLE,
             'context' => 'It has to run anywhere.',
             'choices' => [['label' => 'Postgres', 'note' => 'One more service.'], ['label' => 'SQLite']],
             'takesSeveral' => true,

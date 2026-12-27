@@ -6,7 +6,7 @@ import type { PluginListItemData } from "@generated/types/plugins";
 import { listPageLayout } from "@shared/testing/listPage";
 import { hosted } from "@shared/testing/pageActionHost";
 import { shell } from "@shared/testing/shellTesting";
-import { menuTargetOf } from "@shared/useContextMenu";
+import { menuTargetOf } from "@shared/menuTarget";
 
 vi.mock("@inertiajs/vue3", () => ({
     useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post: () => undefined }),

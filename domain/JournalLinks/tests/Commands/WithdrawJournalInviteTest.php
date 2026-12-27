@@ -6,7 +6,6 @@ namespace Domain\JournalLinks\Tests\Commands;
 
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
-use App\Models\User;
 use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
 use Domain\JournalLinks\Enums\InviteRefusal;
 use Domain\JournalLinks\Events\JournalInviteWithdrawn;
@@ -70,7 +69,7 @@ final class WithdrawJournalInviteTest extends EngineTestCase
 
         $this->assertTrue($invite->refresh()->refusal()->isEmpty());
 
-        User::query()->whereKey($user->actorId())->update(['is_owner' => true]);
+        $this->makeOwner($user);
 
         $this->post($withdraw)->assertRedirect();
 

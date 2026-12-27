@@ -23,6 +23,7 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(StartChatTool::class)]
@@ -149,6 +150,7 @@ final class StartChatToolTest extends EngineTestCase
     /**
      * Makes the account of the chat's agent the sign-in on its user's own machine.
      */
+    #[WritesRecords('the sign-in on a machine, which only a terminal there reports')]
     private function signInOnOwnMachine(StartedConversationData $conversation): void
     {
         $agent = Agent::query()->where('actor_id', $conversation->agentActorId)->sole();

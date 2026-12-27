@@ -62,11 +62,7 @@ final class ReplyTriggerResolverTest extends EngineTestCase
         $triggers = $this->app->make(ReplyTriggerResolver::class);
         $agent = $this->agentOn($this->codexAccount('Agent'));
         $user = $this->newActor();
-        $owner = $this->newActor();
-
-        $owner->is_owner = true;
-
-        $owner->save();
+        $owner = $this->makeOwner($this->newActor());
 
         $this->assertFalse($triggers->isUser($agent->actorId()));
 

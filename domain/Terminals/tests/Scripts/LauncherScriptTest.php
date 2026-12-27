@@ -33,7 +33,7 @@ final class LauncherScriptTest extends EngineTestCase
     /**
      * The name the fixture's start screen gives the chat.
      */
-    private const string SAMPLE_CHAT_NAME = 'My chat';
+    private const string CHAT_NAME = 'My chat';
 
     /**
      * The machine's own git, which a separate copy needs and the world leaves off its PATH.
@@ -350,7 +350,7 @@ final class LauncherScriptTest extends EngineTestCase
     {
         $home = $this->runNameAndCopy();
 
-        $this->assertSame(self::SAMPLE_CHAT_NAME, trim((string) file_get_contents("{$home}/named")));
+        $this->assertSame(self::CHAT_NAME, trim((string) file_get_contents("{$home}/named")));
         $this->assertSame('project', trim((string) file_get_contents("{$home}/unnamed")));
     }
 

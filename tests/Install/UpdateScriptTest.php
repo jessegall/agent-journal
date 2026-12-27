@@ -25,50 +25,50 @@ final class UpdateScriptTest extends EngineTestCase
      */
     private const int READABLE_BY_OTHERS = 0004;
 
-    private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
+    private const string DOCKER_VERSION_LOOK = 'info --format {{.ServerVersion}}';
 
     /**
      * The call that removes every image of the installation no name points at.
      */
-    private const string SAMPLE_IMAGE_PRUNE = 'image prune -f --filter label=com.docker.compose.project=journal-fake';
+    private const string IMAGE_PRUNE = 'image prune -f --filter label=com.docker.compose.project=journal-fake';
 
-    private const string SAMPLE_COMPOSE_BUILD = 'compose build';
+    private const string COMPOSE_BUILD = 'compose build';
 
     /**
      * The log of a new app that failed.
      */
-    private const string SAMPLE_APP_LOGS = 'compose logs --no-color --tail 100 app';
+    private const string APP_LOGS = 'compose logs --no-color --tail 100 app';
 
-    private const string SAMPLE_RUNNING_STORAGE_WORK = 'Storage work (backup) in project 5';
+    private const string RUNNING_WORK = 'Storage work (backup) in project 5';
 
-    private const string SAMPLE_COMPOSE_EXEC_RUNNING_WORK = 'compose exec -T app php artisan journal:running-work';
+    private const string RUNNING_WORK_LOOK = 'compose exec -T app php artisan journal:running-work';
 
-    private const string SAMPLE_POSTGRESQL_DATABASE_DUMP = 'PostgreSQL database dump';
+    private const string DATABASE_DUMP = 'PostgreSQL database dump';
 
-    private const string SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE = 'compose exec -T app php artisan agent-images:build';
+    private const string AGENT_IMAGE_BUILD = 'compose exec -T app php artisan agent-images:build';
 
-    private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --remove-orphans';
+    private const string COMPOSE_UP = 'compose up -d --remove-orphans';
 
-    private const string SAMPLE_COMPOSE_RUN_RM = 'compose run --rm app php artisan migrate --force';
+    private const string NEW_RELEASE_MIGRATE = 'compose run --rm app php artisan migrate --force';
 
     /**
      * The sample compose check release.
      */
-    private const string SAMPLE_COMPOSE_RELEASE_VALIDATION = 'compose run --rm app php artisan journal:check-release';
+    private const string RELEASE_CHECK = 'compose run --rm app php artisan journal:check-release';
 
-    private const string SAMPLE_ANOTHER_UPDATE_IS = 'Another update is running';
+    private const string RUNNING_UPDATE = 'Another update is running';
 
-    private const string SAMPLE_AN_PREVIOUS_UPDATE = 'An earlier update stopped at: migrate abc';
+    private const string STOPPED_UPDATE = 'An earlier update stopped at: migrate abc';
 
-    private const string SAMPLE_DOES_NOT_RESPONSE = 'does not answer';
+    private const string NO_ANSWER = 'does not answer';
 
-    private const string SAMPLE_TAG_JOURNAL_FAKE = 'tag journal-fake-web:previous journal-fake-web';
+    private const string IMAGE_RESTORE = 'tag journal-fake-web:previous journal-fake-web';
 
-    private const string SAMPLE_APP_NOT_RUNNING = 'service "app" is not running';
+    private const string APP_STOPPED = 'service "app" is not running';
 
-    private const string SAMPLE_COMPOSE_EXEC_DOWN = 'compose exec -T app php artisan down';
+    private const string MAINTENANCE_ON = 'compose exec -T app php artisan down';
 
-    private const string SAMPLE_COMPOSE_EXEC_UP = 'compose exec -T app php artisan up';
+    private const string MAINTENANCE_OFF = 'compose exec -T app php artisan up';
 
     private const string ROLL_APP = 'compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app';
 
@@ -114,7 +114,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString($this->installedCommit, $run->output);
 
-        $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
+        $this->assertSame([self::DOCKER_VERSION_LOOK], array_slice($this->docker()->calls(), $calls));
 
         $this->assertSame($this->installedCommit, $this->commitFile());
     }
@@ -138,7 +138,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $calls = array_slice($this->docker()->calls(), $before);
 
-        $this->assertContains(self::SAMPLE_COMPOSE_BUILD, $calls);
+        $this->assertContains(self::COMPOSE_BUILD, $calls);
         $this->assertSame($tip, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/new.txt');
         $this->assertFileDoesNotExist($this->folder().'/services/web/old.txt');
@@ -155,7 +155,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertContains('image rm journal-fake-app:previous', $calls);
         $this->assertContains('image rm journal-fake-web:previous', $calls);
-        $this->assertContains(self::SAMPLE_IMAGE_PRUNE, $calls);
+        $this->assertContains(self::IMAGE_PRUNE, $calls);
         $this->assertContains('builder prune -af --filter until=1h', $calls);
     }
 
@@ -188,8 +188,8 @@ final class UpdateScriptTest extends EngineTestCase
         $calls = array_slice($this->docker()->calls(), $before);
 
         $this->assertFalse($run->hasSucceeded());
-        $this->assertContains(self::SAMPLE_IMAGE_PRUNE, $calls);
-        $this->assertNotContains(self::SAMPLE_COMPOSE_BUILD, $calls);
+        $this->assertContains(self::IMAGE_PRUNE, $calls);
+        $this->assertNotContains(self::COMPOSE_BUILD, $calls);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
     }
@@ -243,21 +243,21 @@ final class UpdateScriptTest extends EngineTestCase
         $calls = array_slice($this->docker()->calls(), $before);
 
         $dump = array_search('compose exec -T postgres pg_dump -U journal -d journal', $calls, true);
-        $migrate = array_search(self::SAMPLE_COMPOSE_RUN_RM, $calls, true);
-        $restart = array_search(self::SAMPLE_COMPOSE_UP_D, $calls, true);
+        $migrate = array_search(self::NEW_RELEASE_MIGRATE, $calls, true);
+        $restart = array_search(self::COMPOSE_UP, $calls, true);
 
         $this->assertIsInt($dump);
         $this->assertGreaterThan($dump, $migrate);
         $this->assertGreaterThan($migrate, $restart);
-        $this->assertGreaterThan($restart, array_search(self::SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE, $calls, true));
-        $this->assertSame(1, count(array_keys($calls, self::SAMPLE_COMPOSE_RUN_RM, true)));
+        $this->assertGreaterThan($restart, array_search(self::AGENT_IMAGE_BUILD, $calls, true));
+        $this->assertSame(1, count(array_keys($calls, self::NEW_RELEASE_MIGRATE, true)));
         $this->assertSame($tip, $this->commitFile());
 
         $backups = glob($this->folder().'/backups/*.sql.gz');
         $text = (string) gzdecode((string) file_get_contents($backups[0] ?? ''));
 
         $this->assertCount(1, $backups);
-        $this->assertStringContainsString(self::SAMPLE_POSTGRESQL_DATABASE_DUMP, $text);
+        $this->assertStringContainsString(self::DATABASE_DUMP, $text);
     }
 
     public function test_an_update_that_holds_keeps_the_newest_five_dumps_and_what_else_lies_beside_them(): void
@@ -296,10 +296,10 @@ final class UpdateScriptTest extends EngineTestCase
         $run = $this->update(['JOURNAL_UPDATE_WORK_WAIT' => '0']);
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertStringContainsString(self::SAMPLE_RUNNING_STORAGE_WORK, $run->errorOutput);
+        $this->assertStringContainsString(self::RUNNING_WORK, $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
-        $this->assertNotContains(self::SAMPLE_COMPOSE_UP_D, array_slice($this->docker()->calls(), $before));
+        $this->assertNotContains(self::COMPOSE_UP, array_slice($this->docker()->calls(), $before));
     }
 
     public function test_every_file_of_the_new_release_is_readable_after_an_update(): void
@@ -391,7 +391,7 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $this->installation();
 
-        $this->docker()->respondOnceFrom($this->recording('build-failed'), self::SAMPLE_COMPOSE_BUILD);
+        $this->docker()->respondOnceFrom($this->recording('build-failed'), self::COMPOSE_BUILD);
 
         mkdir($this->folder().'/projects/atlas', 0777, true);
 
@@ -413,7 +413,7 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $this->installation();
 
-        $this->docker()->respondOnceFrom($this->recording('build-failed'), self::SAMPLE_COMPOSE_BUILD);
+        $this->docker()->respondOnceFrom($this->recording('build-failed'), self::COMPOSE_BUILD);
 
         $before = count($this->docker()->calls());
 
@@ -429,8 +429,8 @@ final class UpdateScriptTest extends EngineTestCase
 
         $calls = array_slice($this->docker()->calls(), $before);
 
-        $this->assertNotContains(self::SAMPLE_COMPOSE_UP_D, $calls);
-        $this->assertNotContains(self::SAMPLE_COMPOSE_RUN_RM, $calls);
+        $this->assertNotContains(self::COMPOSE_UP, $calls);
+        $this->assertNotContains(self::NEW_RELEASE_MIGRATE, $calls);
     }
 
     public function test_a_release_whose_own_check_finds_a_fault_is_refused_while_the_old_one_serves(): void
@@ -450,9 +450,9 @@ final class UpdateScriptTest extends EngineTestCase
 
         $calls = array_slice($this->docker()->calls(), $before);
 
-        $this->assertContains(self::SAMPLE_COMPOSE_RELEASE_VALIDATION, $calls);
-        $this->assertNotContains(self::SAMPLE_COMPOSE_EXEC_DOWN, $calls);
-        $this->assertNotContains(self::SAMPLE_COMPOSE_RUN_RM, $calls);
+        $this->assertContains(self::RELEASE_CHECK, $calls);
+        $this->assertNotContains(self::MAINTENANCE_ON, $calls);
+        $this->assertNotContains(self::NEW_RELEASE_MIGRATE, $calls);
     }
 
     public function test_a_failed_migration_keeps_the_commit_and_says_where_the_backup_is(): void
@@ -469,7 +469,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileDoesNotExist($this->folder().'/database/migrations/2026_12_11_000000_create_widgets_table.php');
         $this->assertCount(1, glob($this->folder().'/backups/*.sql.gz'));
-        $this->assertNotContains(self::SAMPLE_COMPOSE_UP_D, array_slice($this->docker()->calls(), 3));
+        $this->assertNotContains(self::COMPOSE_UP, array_slice($this->docker()->calls(), 3));
     }
 
     public function test_a_failed_migration_gives_the_old_release_the_database_it_left(): void
@@ -481,7 +481,7 @@ final class UpdateScriptTest extends EngineTestCase
         $run = $this->update();
         $calls = $this->docker()->calls();
 
-        $migrated = array_search(self::SAMPLE_COMPOSE_RUN_RM, $calls, true);
+        $migrated = array_search(self::NEW_RELEASE_MIGRATE, $calls, true);
         $kept = array_search(self::ASK_POSTGRES.'ALTER DATABASE "journal" RENAME TO "journal_failed"', $calls, true);
         $restored = array_search(self::ASK_POSTGRES.'ALTER DATABASE "journal_restored" RENAME TO "journal"', $calls, true);
 
@@ -489,7 +489,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::DATABASE_BACK, $run->errorOutput);
         $this->assertGreaterThan($migrated, $kept);
         $this->assertGreaterThan($kept, $restored);
-        $this->assertGreaterThan($restored, array_search(self::SAMPLE_COMPOSE_EXEC_UP, $calls, true));
+        $this->assertGreaterThan($restored, array_search(self::MAINTENANCE_OFF, $calls, true));
 
         $made = array_find_key($calls, static fn (string $call): bool => str_contains($call, 'CREATE ROLE "journal_hooks"'));
 
@@ -521,7 +521,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->publishWebChange();
 
-        $this->docker()->cutAt(self::SAMPLE_COMPOSE_RUN_RM);
+        $this->docker()->cutAt(self::NEW_RELEASE_MIGRATE);
 
         $this->update();
 
@@ -546,9 +546,9 @@ final class UpdateScriptTest extends EngineTestCase
         $run = $this->update();
 
         $this->assertSame(3, $run->exitCode);
-        $this->assertStringContainsString(self::SAMPLE_ANOTHER_UPDATE_IS, $run->errorOutput);
+        $this->assertStringContainsString(self::RUNNING_UPDATE, $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
-        $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
+        $this->assertSame([self::DOCKER_VERSION_LOOK], array_slice($this->docker()->calls(), $calls));
         $this->assertFileExists($this->folder().'/.update/lock/pid');
     }
 
@@ -566,7 +566,7 @@ final class UpdateScriptTest extends EngineTestCase
         $run = $this->update();
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
-        $this->assertStringContainsString(self::SAMPLE_AN_PREVIOUS_UPDATE, $run->output);
+        $this->assertStringContainsString(self::STOPPED_UPDATE, $run->output);
         $this->assertNotSame($this->installedCommit, $this->commitFile());
     }
 
@@ -584,7 +584,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertStringContainsString('Try again', $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
 
-        $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
+        $this->assertSame([self::DOCKER_VERSION_LOOK], array_slice($this->docker()->calls(), $calls));
 
         $this->assertFileExists($this->folder().'/services/web/old.txt');
     }
@@ -633,10 +633,10 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertSame(1, $run->exitCode);
         $this->assertStringNotContainsString(self::DATABASE_BACK, $run->errorOutput, 'Work it took since would be lost.');
-        $this->assertStringContainsString(self::SAMPLE_DOES_NOT_RESPONSE, $run->errorOutput);
+        $this->assertStringContainsString(self::NO_ANSWER, $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
-        $this->assertContains(self::SAMPLE_TAG_JOURNAL_FAKE, $this->docker()->calls());
+        $this->assertContains(self::IMAGE_RESTORE, $this->docker()->calls());
     }
 
     public function test_the_new_app_responds_beside_the_old_one_before_the_old_one_stops(): void
@@ -655,7 +655,7 @@ final class UpdateScriptTest extends EngineTestCase
         $rolled = array_search(self::ROLL_APP, $calls, true);
         $handedOver = array_search('exec '.self::OLD_APP.' php artisan journal:hand-over', $calls, true);
         $stopped = array_search('stop '.self::OLD_APP, $calls, true);
-        $started = array_search(self::SAMPLE_COMPOSE_UP_D, $calls, true);
+        $started = array_search(self::COMPOSE_UP, $calls, true);
 
         $this->assertIsInt($rolled);
         $this->assertGreaterThan($rolled, $handedOver);
@@ -693,7 +693,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertCount(2, array_keys($this->docker()->calls(), self::ROLL_APP, true));
-        $this->assertContains(self::SAMPLE_APP_LOGS, $this->docker()->calls());
+        $this->assertContains(self::APP_LOGS, $this->docker()->calls());
     }
 
     public function test_a_journal_that_cannot_say_whether_work_runs_stops_the_update_with_its_reason(): void
@@ -705,7 +705,7 @@ final class UpdateScriptTest extends EngineTestCase
         $run = $this->update();
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertStringContainsString(self::SAMPLE_APP_NOT_RUNNING, $run->errorOutput);
+        $this->assertStringContainsString(self::APP_STOPPED, $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
     }
@@ -719,10 +719,10 @@ final class UpdateScriptTest extends EngineTestCase
         $run = $this->update(['JOURNAL_UPDATE_WORK_WAIT' => '0']);
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertStringContainsString(self::SAMPLE_RUNNING_STORAGE_WORK, $run->errorOutput);
+        $this->assertStringContainsString(self::RUNNING_WORK, $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
-        $this->assertNotContains(self::SAMPLE_COMPOSE_EXEC_DOWN, $this->docker()->calls());
+        $this->assertNotContains(self::MAINTENANCE_ON, $this->docker()->calls());
     }
 
     /**
@@ -731,10 +731,10 @@ final class UpdateScriptTest extends EngineTestCase
     public static function cuts(): array
     {
         return [
-            'while the new files hold and an image builds' => [self::SAMPLE_COMPOSE_BUILD],
-            'while the database migrates' => [self::SAMPLE_COMPOSE_RUN_RM],
-            'while the services restart' => [self::SAMPLE_COMPOSE_UP_D],
-            'after the restart and before the new commit is written' => [self::SAMPLE_COMPOSE_EXEC_UP],
+            'while the new files hold and an image builds' => [self::COMPOSE_BUILD],
+            'while the database migrates' => [self::NEW_RELEASE_MIGRATE],
+            'while the services restart' => [self::COMPOSE_UP],
+            'after the restart and before the new commit is written' => [self::MAINTENANCE_OFF],
         ];
     }
 

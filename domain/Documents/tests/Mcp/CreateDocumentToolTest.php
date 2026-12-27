@@ -12,18 +12,18 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(CreateDocumentTool::class)]
 final class CreateDocumentToolTest extends EngineTestCase
 {
-    private const string SAMPLE_DOMAIN_BLUEPRINT = 'Domain blueprint';
+    private const string TITLE = 'Domain blueprint';
 
     public function test_a_document_is_created(): void
     {
         $this->actor();
 
         JournalServer::tool(CreateDocumentTool::class, [
-            'title' => self::SAMPLE_DOMAIN_BLUEPRINT,
+            'title' => self::TITLE,
             'abstract' => 'How every domain is built.',
             'body' => '# Domain blueprint',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('documents', ['title' => self::SAMPLE_DOMAIN_BLUEPRINT]);
+        $this->assertDatabaseHas('documents', ['title' => self::TITLE]);
     }
 }

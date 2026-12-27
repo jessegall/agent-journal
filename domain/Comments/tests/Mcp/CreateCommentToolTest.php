@@ -17,18 +17,18 @@ final class CreateCommentToolTest extends EngineTestCase
 {
     use SeedsBookmarks;
 
-    private const string SAMPLE_CURRENT_NEEDS_A = 'This needs a test.';
+    private const string TEXT = 'This needs a test.';
 
     public function test_a_comment_is_created(): void
     {
         $this->actor();
 
         JournalServer::tool(CreateCommentTool::class, [
-            'text' => self::SAMPLE_CURRENT_NEEDS_A,
+            'text' => self::TEXT,
             'record' => 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('comments', ['text' => self::SAMPLE_CURRENT_NEEDS_A]);
+        $this->assertDatabaseHas('comments', ['text' => self::TEXT]);
     }
 
     public function test_an_agent_answers_a_comment_on_the_record_that_comment_is_on(): void
@@ -39,7 +39,7 @@ final class CreateCommentToolTest extends EngineTestCase
         $start = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Which one?', $record)));
 
         JournalServer::tool(CreateCommentTool::class, [
-            'text' => self::SAMPLE_CURRENT_NEEDS_A,
+            'text' => self::TEXT,
             'parentComment' => "comment:{$start->id}",
         ])->assertHasNoErrors();
 

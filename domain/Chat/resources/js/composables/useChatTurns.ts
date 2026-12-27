@@ -1,0 +1,175 @@
+import { computed, nextTick, provide, shallowRef, watch } from "vue";
+import type { ChatShowPage } from "@generated/types/chat";
+import { isMessage, standsInChat, type ChatEntry } from "../chatEntries";
+import { timeLineOf } from "../components/conversation/chatTimes";
+import { turnsOf, type ChatTurnGroup } from "../components/conversation/chatTurns";
+import { newReplies } from "../newReplies";
+import type { useAgentText } from "./useAgentText";
+import type { useChatEntries } from "./useChatEntries";
+import { useChatMarks } from "./useChatMarks";
+import { useChatScroll } from "./useChatScroll";
+import type { ChatWritingState } from "./useChatWriting";
+import { useMissedReplies } from "./useMissedReplies";
+import { useShownStarts } from "./useShownStarts";
+
+type ChatTurnsOptions = {
+    props: Pick<
+        ChatShowPage,
+        "conversation" | "entries" | "newestEntries" | "dock" | "agentBar" | "agentStarts" | "missedReplies"
+    >;
+    list: ReturnType<typeof useChatEntries>;
+    text: ReturnType<typeof useAgentText>;
+    writing: ChatWritingState;
+};
+
+export type ChatTurnsState = ReturnType<typeof useChatTurns>;
+
+/**
+ * The turns of a chat as they are shown: grouped, with the cards and marks in them, the place the reader stands at, and
+ * the replies they missed. The list that draws them fills in the three elements.
+ */
+export function useChatTurns({ props, list, text, writing }: ChatTurnsOptions) {
+    const { shownEntries, generation, arrivedIds, isAtEnd } = list;
+    const { thought, reply, writtenIds } = text;
+    const { pendingHere, refusedHere } = writing;
+    const messageLog = shallowRef<HTMLElement | null>(null);
+    const entriesBox = shallowRef<HTMLElement | null>(null);
+    const startsBlock = shallowRef<HTMLElement | null>(null);
+    const isAnswering = computed(() => thought.value !== "" || reply.value.length > 0);
+    const chatKey = () => props.conversation.key;
+    const entries = () => shownEntries.value;
+
+    const starts = useShownStarts(
+        () => props.agentStarts,
+        () => isAnswering.value,
+        chatKey,
+        entriesBox,
+        startsBlock,
+    );
+    const marks = useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox });
+
+    const scroll = useChatScroll({
+        chatKey,
+        entryWindow: () => props.entries,
+        entries,
+        isAtEnd,
+        messageLog,
+        shownText,
+        joinedIds: marks.joinedIds,
+    });
+
+    const { missed, hasArrived, newIds, readAll } = useMissedReplies({
+        chatKey,
+        entries,
+        missedReplies: () => props.missedReplies,
+        list: messageLog,
+    });
+
+    const turns = computed(() => turnsOf(shownEntries.value, new Date()));
+
+    const firstUntakenId = computed(() => {
+        if (props.agentBar.change === null) return undefined;
+
+        const agentId = props.agentBar.agent?.actorId;
+
+        return turns.value.find(({ entry }) => isMessage(entry) && entry.actorId !== agentId && !entry.delivery.isRead)
+            ?.entry.id;
+    });
+
+    const changePlace = computed(() => {
+        if (props.agentBar.change === null || firstUntakenId.value !== undefined) return null;
+
+        return pendingHere.value !== null && !pendingHere.value.isUnderReply ? "pending" : "end";
+    });
+
+    const cardGroups = computed(() =>
+        turns.value.map((turn) => turn.marks.filter(standsInChat)).filter((group) => group.length > 0),
+    );
+
+    const newestChildIds = computed(() => {
+        if (!isAtEnd.value) return new Set<string>();
+
+        const newest = shownEntries.value.flatMap((entry): [string, string][] =>
+            entry.type === "work-message" ? [[entry.message.agentId, entry.id]] : [],
+        );
+
+        return new Set(new Map(newest).values());
+    });
+
+    const pendingTimeLine = computed(() => {
+        if (pendingHere.value === null) return null;
+
+        const sentAt = new Date().toISOString();
+
+        return timeLineOf(sentAt, shownEntries.value.at(-1)?.at, new Date());
+    });
+
+    const isBlank = computed(
+        () => shownEntries.value.length === 0 && pendingHere.value === null && refusedHere.value.length === 0,
+    );
+
+    watch(generation, openAtNewest);
+    watch(cardGroups, marks.joinDone, { immediate: true });
+    provide(newReplies, newIds);
+
+    function shownText(): string {
+        return [
+            shownEntries.value.at(-1)?.id,
+            pendingHere.value?.body,
+            starts.shown.value?.starts.length,
+            thought.value,
+            reply.value.map(({ html, code }) => html ?? code?.code),
+        ].join();
+    }
+
+    async function openAtNewest(): Promise<void> {
+        marks.stopLooking();
+        await nextTick();
+        scroll.standAtNewest();
+        marks.startLooking();
+    }
+
+    function authorIdOf(messageId: string): string {
+        return shownEntries.value.filter(isMessage).find(({ id }) => id === messageId)?.actorId ?? "";
+    }
+
+    function landsAnew(entry: ChatEntry): boolean {
+        const isStart = entry.type === "work-message" && entry.message.type === "job";
+
+        return arrivedIds.value.has(entry.id) && !writtenIds.value.has(entry.id) && !isStart;
+    }
+
+    function isLit(turn: ChatTurnGroup): boolean {
+        return turn.marks.some(({ id }) => id === scroll.litId.value);
+    }
+
+    return {
+        ...marks,
+        ...scroll,
+        shownEntries,
+        generation,
+        arrivedIds,
+        thought,
+        reply,
+        messageLog,
+        entriesBox,
+        startsBlock,
+        isAnswering,
+        shownStarts: starts.shown,
+        keptHeight: starts.keptHeight,
+        areStartsInSight: starts.isInSight,
+        missed,
+        hasMissedArrived: hasArrived,
+        readAll,
+        turns,
+        firstUntakenId,
+        changePlace,
+        newestChildIds,
+        pendingTimeLine,
+        isBlank,
+        openAtNewest,
+        authorIdOf,
+        landsAnew,
+        isLit,
+    };
+}

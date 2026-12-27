@@ -32,6 +32,16 @@ interface PageActionResponder
     public function backWithNotice(Option|string $notice): RedirectResponse;
 
     /**
+     * Goes back to the page and shows the notice, with the reference of the record the action created for the form to go
+     * on with.
+     *
+     * @param  string  $reference
+     * @param  Option<string>|string  $notice
+     * @return RedirectResponse
+     */
+    public function backWithCreated(string $reference, Option|string $notice): RedirectResponse;
+
+    /**
      * Goes back and shows the notice, for an action that deleted the record; from the record's own page, which is gone, it
      * goes to the list above it.
      *

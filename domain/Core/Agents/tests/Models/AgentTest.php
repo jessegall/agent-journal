@@ -10,6 +10,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(Agent::class)]
@@ -32,6 +33,7 @@ final class AgentTest extends EngineTestCase
         $this->assertSame($ofOne, $this->queriesForAgents(5));
     }
 
+    #[WritesRecords('an agent of an older version, from before each had a user')]
     public function test_a_child_without_a_user_gets_the_user_of_the_agent_above_it(): void
     {
         $host = $this->host();

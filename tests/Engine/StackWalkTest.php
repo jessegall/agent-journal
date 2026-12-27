@@ -22,6 +22,7 @@ use Tests\Engine\Fixtures\BoxTagState;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\Fixtures\StockBoxCommand;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\WritesRecords;
 
 #[EngineTest(StackWalk::class)]
 final class StackWalkTest extends TestDomainTestCase
@@ -98,6 +99,7 @@ final class StackWalkTest extends TestDomainTestCase
         $this->assertDatabaseHas('engine_boxes', ['label' => BoxValidationState::CHECKED_LABEL]);
     }
 
+    #[WritesRecords('a stack of before the root state existed')]
     public function test_a_root_that_is_missing_goes_under_the_work_that_runs(): void
     {
         $this->pushCollectionValidate();
@@ -118,6 +120,7 @@ final class StackWalkTest extends TestDomainTestCase
         $this->assertSame(['boxes.check', 'boxes.note', 'boxes.packing', 'boxes.root'], $this->stackTypes());
     }
 
+    #[WritesRecords('a state no domain that is on knows')]
     public function test_a_state_of_a_domain_that_is_off_is_passed_over_with_its_children_until_it_is_back(): void
     {
         $this->listen('SessionStart');

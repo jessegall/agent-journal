@@ -23,7 +23,7 @@ final class CreateProjectTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    private const string SAMPLE_AGENT_JOURNAL = 'Agent journal';
+    private const string NAME = 'Agent journal';
 
     public function test_a_project_gets_the_sequence_number(): void
     {
@@ -33,17 +33,17 @@ final class CreateProjectTest extends EngineTestCase
 
         $first = $this->dispatch(
             new CreateProjectCommand(
-                CreateProjectData::new(self::SAMPLE_AGENT_JOURNAL, folder: '/Users/someone/projects/agent-journal'),
+                CreateProjectData::new(self::NAME, folder: '/Users/someone/projects/agent-journal'),
             ),
         );
 
         $second = $this->dispatch(
             new CreateProjectCommand(
-                CreateProjectData::new(self::SAMPLE_AGENT_JOURNAL, folder: '/Users/someone/projects/agent-journal'),
+                CreateProjectData::new(self::NAME, folder: '/Users/someone/projects/agent-journal'),
             ),
         );
 
-        $this->assertSame(self::SAMPLE_AGENT_JOURNAL, $first->name);
+        $this->assertSame(self::NAME, $first->name);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(ProjectCreated::class, fn (ProjectCreated $event) => $event->number === $second->number);
     }
@@ -55,7 +55,7 @@ final class CreateProjectTest extends EngineTestCase
         $exports = $this->exportsFolder();
 
         $created = $this->dispatch(
-            new CreateProjectCommand(CreateProjectData::new(self::SAMPLE_AGENT_JOURNAL, folder: '/srv/work/atlas')),
+            new CreateProjectCommand(CreateProjectData::new(self::NAME, folder: '/srv/work/atlas')),
         );
 
         $project = Project::query()->findOrFail($created->id);
@@ -78,7 +78,7 @@ final class CreateProjectTest extends EngineTestCase
         config(['projects.host_folders' => false]);
 
         $command = new CreateProjectCommand(
-            CreateProjectData::new(self::SAMPLE_AGENT_JOURNAL, folder: '/srv/work/atlas'),
+            CreateProjectData::new(self::NAME, folder: '/srv/work/atlas'),
         );
 
         $this->assertThrows(fn () => $this->dispatch($command), ProjectRefused::class);
@@ -92,9 +92,9 @@ final class CreateProjectTest extends EngineTestCase
 
         config(['projects.host_folders' => false]);
 
-        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(self::SAMPLE_AGENT_JOURNAL)));
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(self::NAME)));
 
-        $this->assertSame(self::SAMPLE_AGENT_JOURNAL, $created->name);
+        $this->assertSame(self::NAME, $created->name);
     }
 
     public function test_a_new_project_gets_a_volume_whose_repository_work_is_queued(): void
@@ -105,7 +105,7 @@ final class CreateProjectTest extends EngineTestCase
 
         Queue::fake([PrepareProjectRepository::class]);
 
-        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(self::SAMPLE_AGENT_JOURNAL, true)));
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(self::NAME, true)));
 
         $project = Project::query()->findOrFail($created->id);
 

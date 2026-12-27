@@ -9,6 +9,7 @@ use App\Engine\Bus\Command;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -56,11 +57,11 @@ final class TaskAccessTest extends EngineTestCase
         }
 
         foreach ($this->changesOf($taskId) as $change) {
-            $this->assertRefused($stranger, $change, "is assigned to {$child->name}");
+            $this->assertRefused($stranger, $change, $this->heldBy($child, $taskId));
         }
 
         foreach ($this->changesOf($parentTaskId = $this->taskOf($parent)) as $change) {
-            $this->assertRefused($child, $change, "is assigned to {$parent->name}");
+            $this->assertRefused($child, $change, $this->heldBy($parent, $parentTaskId));
         }
 
         $this->asActor($child, fn () => $this->dispatch(new DeleteTaskCommand($taskId)));
@@ -78,7 +79,9 @@ final class TaskAccessTest extends EngineTestCase
 
         $this->dispatch(new AssignTaskCommand($taskId, AssignTaskData::new($child->id)));
 
-        $this->assertRefused($child, new DeleteTaskCommand($taskId), 'was given to you');
+        $refusal = TaskRefused::givenFromAbove(Task::query()->findOrFail($taskId)->number);
+
+        $this->assertRefused($child, new DeleteTaskCommand($taskId), $refusal);
 
         $this->asActor($child, fn () => $this->dispatch($this->moveTo($taskId, TaskStatus::Completed)));
         $this->asActor($parent, fn () => $this->dispatch(new DeleteTaskCommand($taskId)));
@@ -94,13 +97,13 @@ final class TaskAccessTest extends EngineTestCase
         $second = $this->agentOn($first->accountId);
         $taskId = $this->taskOfNobody();
 
-        $this->assertRefused($first, $this->logOn($taskId), 'Start it first');
-        $this->assertRefused($first, $this->moveTo($taskId, TaskStatus::Completed), 'Start it first');
-        $this->assertRefused($first, new DeleteTaskCommand($taskId), 'Start it first');
+        $this->assertRefused($first, $this->logOn($taskId), $this->untaken($taskId));
+        $this->assertRefused($first, $this->moveTo($taskId, TaskStatus::Completed), $this->untaken($taskId));
+        $this->assertRefused($first, new DeleteTaskCommand($taskId), $this->untaken($taskId));
 
         $this->asActor($first, fn () => $this->dispatch($this->moveTo($taskId, TaskStatus::Started)));
 
-        $this->assertRefused($second, $this->moveTo($taskId, TaskStatus::Started), "is assigned to {$first->name}");
+        $this->assertRefused($second, $this->moveTo($taskId, TaskStatus::Started), $this->heldBy($first, $taskId));
         $this->assertTrue(Task::query()->findOrFail($taskId)->isHeldBy($first));
     }
 
@@ -116,7 +119,7 @@ final class TaskAccessTest extends EngineTestCase
         $this->asActor($giver, fn () => $this->dispatch($assign));
 
         $this->assertTrue(Task::query()->findOrFail($taskId)->isHeldBy($receiver));
-        $this->assertRefused($giver, $assign, "is assigned to {$receiver->name}");
+        $this->assertRefused($giver, $assign, $this->heldBy($receiver, $taskId));
     }
 
     public function test_the_maker_of_a_task_nobody_has_and_the_agents_above_it_change_it(): void
@@ -131,7 +134,7 @@ final class TaskAccessTest extends EngineTestCase
             $this->asActor($allowed, fn () => $this->dispatch($this->logOn($taskId)));
         }
 
-        $this->assertRefused($stranger, $this->logOn($taskId), 'Start it first');
+        $this->assertRefused($stranger, $this->logOn($taskId), $this->untaken($taskId));
 
         $this->asActor($child, fn () => $this->dispatch(new DeleteTaskCommand($taskId)));
 
@@ -149,7 +152,7 @@ final class TaskAccessTest extends EngineTestCase
         $this->dispatch(new AssignTaskCommand($taskId, AssignTaskData::new($winner->id)));
 
         foreach ($this->changesOf($taskId) as $change) {
-            $this->assertRefused($loser, $change, "is assigned to {$winner->name}");
+            $this->assertRefused($loser, $change, $this->heldBy($winner, $taskId));
         }
     }
 
@@ -163,8 +166,8 @@ final class TaskAccessTest extends EngineTestCase
         $this->dispatch(new DeleteAgentCommand($gone->id, DeleteAgentData::new()));
 
         $this->assertSame(TaskHolding::Lost, Task::query()->findOrFail($taskId)->holding);
-        $this->assertRefused($gone, $this->logOn($taskId), 'Only a user or an agent');
-        $this->assertRefused($other, $this->moveTo($taskId, TaskStatus::Started), 'Only the user can assign it');
+        $this->assertRefused($gone, $this->logOn($taskId), TaskRefused::strangeActor());
+        $this->assertRefused($other, $this->moveTo($taskId, TaskStatus::Started), $this->untaken($taskId));
         $this->assertSame([], $this->app->make(TaskOverviewSection::class)->linesFor($other));
 
         $this->dispatch($this->moveTo($taskId, TaskStatus::Started));
@@ -244,13 +247,29 @@ final class TaskAccessTest extends EngineTestCase
      * @param  Command<*>  $command
      * @param  string  $text
      */
-    private function assertRefused(Actor $actor, Command $command, string $text): void
+    private function assertRefused(Actor $actor, Command $command, TaskRefused $refusal): void
     {
         $this->assertThrows(
             fn () => $this->asActor($actor, fn () => $this->dispatch($command)),
             TaskRefused::class,
-            $text,
+            $refusal->getMessage(),
         );
+    }
+
+    /**
+     * The refusal of a task the actor has.
+     */
+    private function heldBy(AgentResource $holder, string $taskId): TaskRefused
+    {
+        return TaskRefused::heldByAnother(Task::query()->findOrFail($taskId)->label(), $holder->name);
+    }
+
+    /**
+     * The refusal of a task nobody has.
+     */
+    private function untaken(string $taskId): TaskRefused
+    {
+        return TaskRefused::untaken(Task::query()->findOrFail($taskId));
     }
 
     /**

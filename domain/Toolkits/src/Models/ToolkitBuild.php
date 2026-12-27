@@ -55,7 +55,6 @@ use Override;
  * @property ClearableOption<int> $published_attempt
  * @property int $recoveries
  * @property ClearableOption<string> $queued_at
- * @property string $availability
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ToolkitManifestData $manifest
@@ -110,13 +109,6 @@ final class ToolkitBuild extends RootModel
         'recoveries' => 0,
         'status' => BuildStatus::Queued,
     ];
-
-    /**
-     * Nothing reads the availability: whether a build can be used follows from its published attempt.
-     *
-     * @var list<string>
-     */
-    protected $hidden = ['availability'];
 
     /**
      * @column manifest \Domain\Toolkits\Data\ToolkitManifestData

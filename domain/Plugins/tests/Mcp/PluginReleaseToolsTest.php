@@ -9,7 +9,6 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
-use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\IndexPluginSourcesTool;
@@ -169,9 +168,7 @@ final class PluginReleaseToolsTest extends EngineTestCase
      */
     private function owner(): void
     {
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+        $owner = $this->actingOwner();
     }
 
     /**

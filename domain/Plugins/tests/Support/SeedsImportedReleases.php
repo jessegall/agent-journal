@@ -91,11 +91,7 @@ trait SeedsImportedReleases
      */
     protected function journalOwner(): User
     {
-        $owner = $this->newActor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
-
-        return $owner;
+        return $this->makeOwner($this->newActor());
     }
 
     /**

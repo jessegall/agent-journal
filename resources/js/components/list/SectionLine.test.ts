@@ -20,14 +20,14 @@ describe("SectionLine", () => {
         expect(line.find("a").exists()).toBe(false);
     });
 
-    it("is a link to its address, with a button at its end that stays on top of the link", () => {
+    it("is a link to its address, with a button at its end that is no part of the link", () => {
         const line = mount(SectionLine, {
             props: { name: "House rules", href: "/plugins/1" },
             slots: { default: "<button>Review</button>" },
         });
 
         expect(line.get("a").attributes("href")).toBe("/plugins/1");
-        expect(line.get("a").classes()).toContain("after:absolute");
-        expect(line.get("button").element.parentElement?.className).toContain("z-1");
+        expect(line.get("button").text()).toBe("Review");
+        expect(line.find("a button").exists()).toBe(false);
     });
 });

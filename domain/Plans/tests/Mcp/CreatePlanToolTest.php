@@ -12,19 +12,19 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(CreatePlanTool::class)]
 final class CreatePlanToolTest extends EngineTestCase
 {
-    private const string SAMPLE_SHIP_IT = 'Ship it';
+    private const string TITLE = 'Ship it';
 
     public function test_a_plan_is_created(): void
     {
         $this->actor();
 
         JournalServer::tool(CreatePlanTool::class, [
-            'title' => self::SAMPLE_SHIP_IT,
+            'title' => self::TITLE,
             'brief' => 'Release 6.',
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('plans', [
-            'title' => self::SAMPLE_SHIP_IT,
+            'title' => self::TITLE,
             'status' => 'draft',
         ]);
     }

@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Mcp\Tools\CreateManyMessagesTool;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Support\BulkMessageSender;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -63,7 +62,7 @@ final class CreateManyMessagesToolTest extends EngineTestCase
                 __('agents.bulk_message.over'),
             ]);
 
-        Agent::query()->whereKey($working->id)->update(['is_dismissed' => true]);
+        $this->dismissAfterReport($working);
 
         $this->travel(2)->days();
 
@@ -76,7 +75,7 @@ final class CreateManyMessagesToolTest extends EngineTestCase
         [$parent, $child] = $this->assignedFamily();
         $dismissed = $this->childOf($parent);
 
-        Agent::query()->whereKey($dismissed->id)->update(['is_dismissed' => true]);
+        $this->dismissAfterReport($dismissed);
 
         $call = ['to' => [$dismissed->id, $parent->id, $child->id, $child->id], 'requestKey' => 'merge-main'];
 

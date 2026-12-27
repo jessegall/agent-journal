@@ -7,7 +7,6 @@ namespace Domain\Plugins\Tests\Commands;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Models\User;
 use Closure;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
@@ -24,6 +23,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(SwitchPluginOnCommand::class)]
@@ -97,6 +97,7 @@ final class SwitchPluginTest extends EngineTestCase
         );
     }
 
+    #[WritesRecords('a release that lost its approval, which no command takes back')]
     public function test_a_checkout_of_another_project_or_a_release_not_approved_is_refused(): void
     {
         [$pluginId, $releaseId] = $this->approvedRelease();
@@ -173,11 +174,10 @@ final class SwitchPluginTest extends EngineTestCase
      *
      * @return array{string, string}
      */
+    #[WritesRecords('a release that was staged before, which takes a repository to fetch')]
     private function approvedRelease(): array
     {
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+        $owner = $this->actingOwner();
 
         $projects = $this->createStub(ProjectsApi::class);
 
@@ -195,7 +195,6 @@ final class SwitchPluginTest extends EngineTestCase
             'actor_id' => $owner->actorId(),
             'key' => 'code-commandments',
             'source' => 'built-in',
-            'status' => 'installed',
             'created_at' => $now,
             'updated_at' => $now,
         ]);

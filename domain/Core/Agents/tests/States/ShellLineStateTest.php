@@ -31,16 +31,16 @@ final class ShellLineStateTest extends EngineTestCase
     use FindsShellSegments;
     use SeedsAccounts;
 
-    private const string SAMPLE_WRAPPED_PIPELINE = '/^cd src && JOURNAL_LINE=(\w+)\.\$\$ journal-command-executor (\w+) npm start '
+    private const string WRAPPED_PIPELINE = '/^cd src && JOURNAL_LINE=(\w+)\.\$\$ journal-command-executor (\w+) npm start '
         .'\| JOURNAL_LINE=\1\.\$\$ journal-command-executor (\w+) tee log\.txt$/';
 
-    private const string SAMPLE_NPM_CI = 'npm ci';
+    private const string NPM_CI = 'npm ci';
 
-    private const string SAMPLE_NPM_START = 'npm start';
+    private const string NPM_START = 'npm start';
 
-    private const string SAMPLE_CAT_NOTES = 'cat notes.md';
+    private const string CAT_NOTES = 'cat notes.md';
 
-    private const string SAMPLE_LOOP = 'for name in a b; do cat $name; done';
+    private const string LOOP = 'for name in a b; do cat $name; done';
 
     private const string REUSED_DRIVER_ID = 'toolu_7';
 
@@ -51,7 +51,7 @@ final class ShellLineStateTest extends EngineTestCase
         $reply = $this->shellRequestOf($actorId, 'toolu_1', 'cd src && npm start | tee log.txt');
 
         $this->assertMatchesRegularExpression(
-            self::SAMPLE_WRAPPED_PIPELINE,
+            self::WRAPPED_PIPELINE,
             $reply->shellCommand->get(),
         );
     }
@@ -269,8 +269,8 @@ final class ShellLineStateTest extends EngineTestCase
 
         $this->startSegmentsOf($reply);
 
-        $install = $this->runningSegmentOf($actorId, self::SAMPLE_NPM_CI)->get();
-        $test = $this->runningSegmentOf($actorId, self::SAMPLE_NPM_START)->get();
+        $install = $this->runningSegmentOf($actorId, self::NPM_CI)->get();
+        $test = $this->runningSegmentOf($actorId, self::NPM_START)->get();
         $wrapped = $reply->shellCommand->get();
 
         $this->assertLessThan(strpos($wrapped, $test->id), strpos($wrapped, $install->id));
@@ -287,23 +287,23 @@ final class ShellLineStateTest extends EngineTestCase
     {
         $actorId = $this->claudeAgentId();
 
-        $line = $this->shellRequestOf($actorId, 'toolu_4', self::SAMPLE_LOOP, $payload)->shellCommand->get();
+        $line = $this->shellRequestOf($actorId, 'toolu_4', self::LOOP, $payload)->shellCommand->get();
 
-        $this->assertStringEndsWith('; '.self::SAMPLE_LOOP, $line);
+        $this->assertStringEndsWith('; '.self::LOOP, $line);
         $this->assertMatchesRegularExpression('/^export JOURNAL_SEGMENT=\w{26};/', $line);
 
         $id = substr($line, strlen('export JOURNAL_SEGMENT='), 26);
         $cache = $this->app->make(ShellSegmentCache::class);
 
         $this->assertSame($actorId, $cache->actorOf($id)->get());
-        $this->assertSame(self::SAMPLE_LOOP, $cache->segment($id)->get()->text);
+        $this->assertSame(self::LOOP, $cache->segment($id)->get()->text);
     }
 
     public function test_a_loop_the_user_may_refuse_is_left_as_requested(): void
     {
         $payload = ['permission_mode' => 'default'];
 
-        $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_5', self::SAMPLE_LOOP, $payload);
+        $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_5', self::LOOP, $payload);
 
         $this->assertTrue($reply->shellCommand->isEmpty());
     }
@@ -353,9 +353,9 @@ final class ShellLineStateTest extends EngineTestCase
 
         $this->startSegmentsOf($reply);
 
-        $segment = $this->runningSegmentOf($actorId, self::SAMPLE_CAT_NOTES);
+        $segment = $this->runningSegmentOf($actorId, self::CAT_NOTES);
 
-        $this->assertSame(self::SAMPLE_CAT_NOTES, $segment->get()->text);
+        $this->assertSame(self::CAT_NOTES, $segment->get()->text);
     }
 
     public function test_two_requests_with_one_driver_id_keep_their_segments_apart_under_the_journals_ids(): void
@@ -365,18 +365,18 @@ final class ShellLineStateTest extends EngineTestCase
         $first = (string) Str::ulid();
         $second = (string) Str::ulid();
 
-        $this->startSegmentsOf($this->identifiedRequestOf($actorId, $first, self::SAMPLE_NPM_CI));
-        $this->startSegmentsOf($this->identifiedRequestOf($actorId, $second, self::SAMPLE_NPM_START));
+        $this->startSegmentsOf($this->identifiedRequestOf($actorId, $first, self::NPM_CI));
+        $this->startSegmentsOf($this->identifiedRequestOf($actorId, $second, self::NPM_START));
 
-        $this->assertSame($first, $this->runningSegmentOf($actorId, self::SAMPLE_NPM_CI)->get()->callId);
-        $this->assertSame($second, $this->runningSegmentOf($actorId, self::SAMPLE_NPM_START)->get()->callId);
+        $this->assertSame($first, $this->runningSegmentOf($actorId, self::NPM_CI)->get()->callId);
+        $this->assertSame($second, $this->runningSegmentOf($actorId, self::NPM_START)->get()->callId);
     }
 
     public function test_a_shell_line_of_a_driver_that_cannot_run_a_rewritten_line_is_left_as_requested(): void
     {
         $actorId = $this->agentActor()->actorId();
 
-        $reply = $this->shellRequestOf($actorId, 'toolu_1', self::SAMPLE_NPM_START);
+        $reply = $this->shellRequestOf($actorId, 'toolu_1', self::NPM_START);
 
         $this->assertTrue($reply->shellCommand->isEmpty());
     }

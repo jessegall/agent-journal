@@ -9,10 +9,12 @@ use App\Engine\Presence\Models\ActorPresence;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\WritesRecords;
 
 #[EngineTest(TemporaryVolumeCleaner::class)]
 final class TemporaryVolumeCleanerTest extends AgentContainerTestCase
 {
+    #[WritesRecords('an agent whose program gave no sign at all, which no command can say')]
     public function test_the_temporary_files_of_an_agent_go_a_day_after_its_last_run(): void
     {
         $actorId = $this->workingAgent();
@@ -34,6 +36,7 @@ final class TemporaryVolumeCleanerTest extends AgentContainerTestCase
         $this->assertCount(1, $this->docker->removedVolumes);
     }
 
+    #[WritesRecords('an agent whose program gave no sign at all, which no command can say')]
     public function test_a_volume_a_container_still_has_stays(): void
     {
         $actorId = $this->workingAgent();

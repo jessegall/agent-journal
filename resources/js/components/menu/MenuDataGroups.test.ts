@@ -104,12 +104,11 @@ describe("MenuDataGroups", () => {
         expect(items.every((found) => found.find("span.size-3\\.5").exists())).toBe(true);
     });
 
-    it("ends the label of an action that asks first with an ellipsis, in the danger colour, and shows a shortcut", () => {
+    it("ends the label of an action that asks first with an ellipsis, and shows a shortcut", () => {
         const view = draw();
         const deleted = view.findAll('[role="menuitem"]').at(-1);
 
         expect(deleted?.text()).toBe("Delete");
-        expect(deleted?.classes()).toContain("text-danger");
         expect(view.text()).toContain("E");
     });
 

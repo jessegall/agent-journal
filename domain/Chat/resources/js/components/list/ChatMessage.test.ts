@@ -15,6 +15,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { default: ChatMessage } = await import("./ChatMessage.vue");
+const { default: ChatBubble } = await import("../display/ChatBubble.vue");
 const { messageTime } = await import("@shared/format");
 const { hosted } = await import("@shared/testing/pageActionHost");
 const { provideMenuHost } = await import("@shared/useContextMenu");
@@ -110,22 +111,20 @@ describe("ChatMessage", () => {
         const yours = draw({ message: { ...agentMessage, isByViewer: true }, showsName: false });
 
         expect(theirs.find("strong").text()).toBe("Done");
-        expect(theirs.get("[data-chat-bubble]").classes()).not.toContain("bg-(--bubble)");
+        expect(theirs.getComponent(ChatBubble).props()).toMatchObject({ isOwn: false, isPerson: false });
         expect(yours.text()).toContain("**Done**");
-        expect(yours.get("[data-chat-bubble]").classes()).toContain("bg-(--bubble)");
+        expect(yours.getComponent(ChatBubble).props("isOwn")).toBe(true);
     });
 
-    it("puts a person's words in a bubble, another's on the left, and leaves an agent's on the page", () => {
+    it("puts a person's words in a bubble, and leaves an agent's on the page", () => {
         const person = { name: "Redmar Bakker", initials: "RB", mark: null, isPerson: true };
         const agent = draw({ message: agentMessage, showsName: true });
         const other = draw({ message: { ...agentMessage, author: person }, showsName: true });
         const own = draw({ message: { ...agentMessage, author: person, isByViewer: true }, showsName: false });
 
-        expect(agent.get("[data-chat-bubble]").classes()).not.toContain("bg-(--bubble)");
-        expect(other.get("[data-chat-bubble]").classes()).toEqual(
-            expect.arrayContaining(["bg-(--bubble)", "self-start"]),
-        );
-        expect(own.get("[data-chat-bubble]").classes()).toEqual(expect.arrayContaining(["bg-(--bubble)", "self-end"]));
+        expect(agent.getComponent(ChatBubble).props()).toMatchObject({ isOwn: false, isPerson: false });
+        expect(other.getComponent(ChatBubble).props()).toMatchObject({ isOwn: false, isPerson: true });
+        expect(own.getComponent(ChatBubble).props("isOwn")).toBe(true);
         expect(other.get("[data-chat-author]").text()).toContain("Redmar Bakker");
     });
 
@@ -147,12 +146,11 @@ describe("ChatMessage", () => {
         expect(message.get("[data-chat-author]").text()).not.toContain(time);
     });
 
-    it("keeps the room of its controls while they are hidden, and always shows those of the newest message", () => {
+    it("hides its controls until it is pointed at, and always shows those of the newest message", () => {
         const older = draw({ message: agentMessage, showsName: false }).get("[data-chat-message-actions]");
         const newest = draw({ message: agentMessage, showsName: false, isNewest: true });
 
         expect(older.classes()).toContain("opacity-0");
-        expect(older.classes()).toContain("h-6");
         expect(newest.get("[data-chat-message-actions]").classes()).toContain("opacity-100");
     });
 

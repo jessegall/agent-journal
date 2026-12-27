@@ -25,6 +25,7 @@ use Illuminate\Support\Str;
 use Tests\Hooks\AgentCrowd;
 use Tests\Hooks\PlayedAgent;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[EngineTest(HookEventRunner::class)]
@@ -119,6 +120,7 @@ final class HookEventRunnerTest extends EngineTestCase
     /**
      * The run of an agent whose program signs in with the word token.
      */
+    #[WritesRecords('the token of a run, which the journal gives to its program alone')]
     private function openRun(): DriverRun
     {
         $this->app->make(AgentCrowd::class)->gather(1, seed: 1);

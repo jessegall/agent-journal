@@ -55,21 +55,21 @@ final class ShownTextWriterTest extends EngineTestCase
     use SeedsAssignments;
     use SeedsOutsiders;
 
-    private const string SAMPLE_LINE = 'I look at the folder.';
+    private const string LINE = 'I look at the folder.';
 
     public function test_a_line_of_a_turn_the_journal_runs_stands_above_the_next_tool_once(): void
     {
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->actor());
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
 
         $this->toolRequestOf($agent);
         $this->toolRequestOf($agent);
 
         $this->show($origin, 2, 'It is there.');
 
-        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
+        $this->assertSame([self::LINE], $this->bodies());
         $this->assertSame(['It is there.'], $this->app->make(RunTextLog::class)->textsOf($origin));
         $this->assertSame(['text-1' => 21], $this->app->make(RunTextLog::class)->lengthsInMessagesOf($origin));
     }
@@ -79,7 +79,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->actor());
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
 
         $failing = function () use ($agent): void {
             $this->toolRequestOf($agent);
@@ -93,7 +93,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->toolRequestOf($agent);
         $this->toolRequestOf($agent);
 
-        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
+        $this->assertSame([self::LINE], $this->bodies());
     }
 
     public function test_a_line_before_a_tool_that_a_state_above_refuses_stands_in_the_chat_at_once(): void
@@ -109,10 +109,10 @@ final class ShownTextWriterTest extends EngineTestCase
             $this->shellRequestOf($agent, 'zork --fast build/out');
         }
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
 
         $this->assertSame(HookDecision::Deny, $this->shellRequestOf($agent, 'ls')->decision);
-        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
+        $this->assertSame([self::LINE], $this->bodies());
     }
 
     public function test_a_line_the_driver_tells_of_later_stands_where_it_was_written(): void
@@ -123,12 +123,12 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->freezeSecond();
         $this->toolRequestOf(
             $agent,
-            ['journal_texts' => [['id' => 'a', 'text' => self::SAMPLE_LINE, 'secondsAgo' => 6]]],
+            ['journal_texts' => [['id' => 'a', 'text' => self::LINE, 'secondsAgo' => 6]]],
         );
 
         $message = DB::table('messages')->sole();
 
-        $this->assertSame(self::SAMPLE_LINE, $message->body);
+        $this->assertSame(self::LINE, $message->body);
         $this->assertTrue(now()->subSeconds(6)->equalTo($message->created_at));
     }
 
@@ -144,7 +144,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->freezeSecond();
         $writtenAt = now()->subSeconds(6);
 
-        foreach ([self::SAMPLE_LINE, 'It is there.'] as $number => $line) {
+        foreach ([self::LINE, 'It is there.'] as $number => $line) {
             $text = ['id' => "text-{$number}", 'text' => $line, 'secondsAgo' => 6];
 
             $this->handleRead($origin, [$text]);
@@ -152,7 +152,7 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $messages = DB::table('messages')->orderBy('id')->get();
 
-        $this->assertSame([self::SAMPLE_LINE, 'It is there.'], $messages->pluck('body')->all());
+        $this->assertSame([self::LINE, 'It is there.'], $messages->pluck('body')->all());
         $this->assertTrue($writtenAt->equalTo($messages[0]->created_at));
     }
 
@@ -170,9 +170,9 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $this->travel(2)->seconds();
         $texts->noteReply($origin, [], new Some($repliedAt));
-        $texts->add($origin, RunTextPieceData::new('after', 0, self::SAMPLE_LINE, $writtenAt));
+        $texts->add($origin, RunTextPieceData::new('after', 0, self::LINE, $writtenAt));
 
-        $this->assertSame([self::SAMPLE_LINE], $texts->textsOf($origin));
+        $this->assertSame([self::LINE], $texts->textsOf($origin));
     }
 
     public function test_what_a_turn_wrote_until_it_was_stopped_stays_as_its_message(): void
@@ -188,7 +188,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->freezeSecond();
         $stoppedAt = now();
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
         $this->dispatch(new StopDriverRunCommand($origin->runId));
         $this->show($origin, 2, 'What came until its driver was gone.');
 
@@ -197,7 +197,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->travel(3)->seconds();
         $this->dispatch(new EndDriverRunCommand($origin->runId));
 
-        $this->assertSame([self::SAMPLE_LINE."\n\nWhat came until its driver was gone."], $this->bodies());
+        $this->assertSame([self::LINE."\n\nWhat came until its driver was gone."], $this->bodies());
         $this->assertTrue($stoppedAt->isAfter(DB::table('messages')->sole()->created_at));
         $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
     }
@@ -210,7 +210,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $user = $this->actor();
         $origin = $this->runIn($agent, $user);
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
         $this->travel(2)->seconds();
         $this->dispatch(new StopDriverRunCommand($origin->runId));
 
@@ -224,7 +224,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $order = DB::table('messages')->orderBy('created_at')->orderBy('id')->pluck('body')->all();
 
         // The journal adds that the run ended, as nothing runs behind it here.
-        $this->assertSame([self::SAMPLE_LINE, 'Go on with this.'], array_slice($order, 0, 2));
+        $this->assertSame([self::LINE, 'Go on with this.'], array_slice($order, 0, 2));
     }
 
     public function test_a_text_that_comes_in_only_after_the_stop_stands_above_it_too(): void
@@ -238,12 +238,12 @@ final class ShownTextWriterTest extends EngineTestCase
         $stoppedAt = now();
 
         $this->dispatch(new StopDriverRunCommand($origin->runId));
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
 
         $this->travel(3)->seconds();
         $this->dispatch(new EndDriverRunCommand($origin->runId));
 
-        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
+        $this->assertSame([self::LINE], $this->bodies());
         $this->assertTrue($stoppedAt->isAfter(DB::table('messages')->sole()->created_at));
     }
 
@@ -253,11 +253,11 @@ final class ShownTextWriterTest extends EngineTestCase
         $origin = $this->runIn($agent, $this->actor());
         $texts = $this->app->make(RunTextLog::class);
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
 
         [$waiting] = $this->app->make(ShownTextWriter::class)->batchesOfStopped($origin);
 
-        $texts->writeUnwritten($origin, static fn (string $taken): bool => $taken === self::SAMPLE_LINE);
+        $texts->writeUnwritten($origin, static fn (string $taken): bool => $taken === self::LINE);
 
         $this->assertSame([], iterator_to_array($waiting->steps));
 
@@ -275,7 +275,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->actor());
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
 
         $this->app->make(RunTextLog::class)->writeUnwritten($origin, function () use ($agent): bool {
             $this->toolRequestOf($agent);
@@ -287,7 +287,7 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $this->toolRequestOf($agent);
 
-        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
+        $this->assertSame([self::LINE], $this->bodies());
     }
 
     public function test_a_line_waits_for_the_end_of_the_turn_where_another_agent_would_read_it(): void
@@ -295,7 +295,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->agentActor());
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
 
         $this->toolRequestOf($agent);
 
@@ -307,7 +307,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->agentActor());
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
         $this->toolRequestOf($agent);
         $this->show($origin, 2, 'The tests pass.');
         $this->replyIn($agent, $origin);
@@ -324,7 +324,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->outsider());
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
         $this->toolRequestOf($agent);
 
         $this->assertSame([], $this->bodies());
@@ -336,7 +336,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->actor());
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
         $this->useJournalTool($agent, 'tasks_update');
         $this->replyIn($agent, $origin);
         $this->toolRequestOf($agent);
@@ -360,7 +360,7 @@ final class ShownTextWriterTest extends EngineTestCase
      * @param  list<string>  $written
      */
     #[TestWith(['ToolSearch', []])]
-    #[TestWith(['Read', [self::SAMPLE_LINE]])]
+    #[TestWith(['Read', [self::LINE]])]
     public function test_a_line_before_a_reply_is_not_written_also_when_the_agent_first_loads_the_tool_it_replies_with(
         string $tool,
         array $written,
@@ -369,7 +369,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $origin = $this->runIn($agent, $this->actor());
         $call = new HookProtocol()->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => $tool], None::create());
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
         $this->useJournalTool($agent, 'tasks_update');
         $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($agent->actorId(), $call)));
         $this->replyIn($agent, $origin);
@@ -386,7 +386,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->freezeSecond();
         $writtenAt = now();
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
         $this->useJournalTool($agent, 'tasks_update');
 
         $this->assertSame([], $this->bodies());
@@ -397,7 +397,7 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $message = DB::table('messages')->sole();
 
-        $this->assertSame(self::SAMPLE_LINE, $message->body);
+        $this->assertSame(self::LINE, $message->body);
         $this->assertTrue($writtenAt->equalTo($message->created_at));
     }
 
@@ -406,12 +406,12 @@ final class ShownTextWriterTest extends EngineTestCase
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->actor());
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
         $this->useJournalTool($agent, 'documents_create');
         $this->show($origin, 2, 'It is there.');
         $this->replyIn($agent, $origin);
 
-        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
+        $this->assertSame([self::LINE], $this->bodies());
         $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
     }
 
@@ -428,12 +428,12 @@ final class ShownTextWriterTest extends EngineTestCase
         $recipient = $isElsewhere ? 'agent:7' : (string) InboxSubject::inboxIdOf($origin->subject)->get();
         $payload = ['tool_input' => ['to' => $recipient]];
 
-        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->show($origin, 1, self::LINE);
         $this->journalHookOf($agent, 'PreToolUse', 'messages_create', $payload);
         $this->journalHookOf($agent, $event, 'messages_create', $payload, $isFailed);
         $this->toolRequestOf($agent);
 
-        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
+        $this->assertSame([self::LINE], $this->bodies());
     }
 
     public function test_a_line_that_comes_in_after_the_tool_it_stood_before_finds_its_place(): void
@@ -459,13 +459,13 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $this->assertSame([], $texts->textsOf($origin));
 
-        $texts->add($origin, RunTextPieceData::new('worked', 0, self::SAMPLE_LINE, new Some($beforeWork)));
+        $texts->add($origin, RunTextPieceData::new('worked', 0, self::LINE, new Some($beforeWork)));
         $texts->add($origin, RunTextPieceData::new('after', 0, 'It is there.', new Some($afterReply)));
         $this->replyIn($agent, $origin);
 
         $message = DB::table('messages')->sole();
 
-        $this->assertSame(self::SAMPLE_LINE, $message->body);
+        $this->assertSame(self::LINE, $message->body);
         $this->assertTrue(CarbonImmutable::parse($beforeWork)->equalTo($message->created_at));
         $this->assertSame([], $texts->textsOf($origin));
     }

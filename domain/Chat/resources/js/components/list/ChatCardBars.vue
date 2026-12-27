@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import type { ChatCardEntryData } from "@generated/types/chat";
 import DoneCardsToggle from "../display/DoneCardsToggle.vue";
-import { cardOf, type CardPlaces } from "../../composables/useCardPlaces";
+import { cardOf, type CardPlaces } from "../../cardPlaces";
 import ChatCardBar from "./ChatCardBar.vue";
 
 /**

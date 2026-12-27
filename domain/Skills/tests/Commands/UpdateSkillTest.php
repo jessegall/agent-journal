@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Commands;
 
-use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
-use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Models\Skill;
-use Domain\Skills\Resources\SkillResource;
+use Domain\Skills\Tests\Support\SeedsOwnSkills;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateSkillCommand::class)]
 final class UpdateSkillTest extends EngineTestCase
 {
+    use SeedsOwnSkills;
+
     private const string BODY = '# Messages';
 
     private const string REVISED_BODY = '# Messages, revised';
@@ -61,20 +61,5 @@ final class UpdateSkillTest extends EngineTestCase
         );
 
         $this->assertSame($writer, Skill::query()->findOrFail($skill->id)->text_actor_id->get());
-    }
-
-    private function skill(): SkillResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateSkillCommand(
-                CreateSkillData::new(
-                    name: 'Messages',
-                    description: 'Read before answering messages.',
-                    body: self::BODY,
-                ),
-            ),
-        );
     }
 }

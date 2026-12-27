@@ -19,7 +19,7 @@ final class CreateProjectToolTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    private const string SAMPLE_AGENT_JOURNAL = 'Agent journal';
+    private const string NAME = 'Agent journal';
 
     private const string REMOTE = 'https://github.com/octo-test/atlas.git';
 
@@ -28,11 +28,11 @@ final class CreateProjectToolTest extends EngineTestCase
         $this->actor();
 
         JournalServer::tool(CreateProjectTool::class, [
-            'name' => self::SAMPLE_AGENT_JOURNAL,
+            'name' => self::NAME,
             'folder' => '/Users/someone/projects/agent-journal',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('projects', ['name' => self::SAMPLE_AGENT_JOURNAL]);
+        $this->assertDatabaseHas('projects', ['name' => self::NAME]);
     }
 
     public function test_a_project_cloned_from_a_remote_keeps_its_branch_and_gets_a_volume(): void
@@ -44,12 +44,12 @@ final class CreateProjectToolTest extends EngineTestCase
         Queue::fake([PrepareProjectRepository::class]);
 
         JournalServer::tool(CreateProjectTool::class, [
-            'name' => self::SAMPLE_AGENT_JOURNAL,
+            'name' => self::NAME,
             'remote' => self::REMOTE,
             'branch' => 'version-6',
         ])->assertHasNoErrors();
 
-        $project = Project::query()->where('name', self::SAMPLE_AGENT_JOURNAL)->sole();
+        $project = Project::query()->where('name', self::NAME)->sole();
 
         $this->assertSame(self::REMOTE, $project->remote->get());
         $this->assertSame('version-6', $project->branch->get());

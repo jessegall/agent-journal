@@ -9,18 +9,18 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Users page: every user, and where a new one is sent.
+ * The Users page: every user, and the dialog that adds one.
  */
 #[TypeScript]
 final class UsersData extends JournalData
 {
     /**
      * @param  list<UserItemData>  $users
-     * @param  string  $addHref
+     * @param  DialogReferenceData  $addDialog
      */
     public function __construct(
         #[DataCollectionOf(UserItemData::class)]
         public readonly array $users,
-        public readonly string $addHref,
+        public readonly DialogReferenceData $addDialog,
     ) {}
 }

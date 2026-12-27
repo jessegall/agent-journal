@@ -12,7 +12,6 @@ use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Broadcasts\StartedAgentStepShown;
 use Domain\Chat\Listeners\ShowStartedAgentStep;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
@@ -29,11 +28,9 @@ final class ShowStartedAgentStepTest extends EngineTestCase
 
     public function test_each_step_of_a_child_sends_its_words_to_its_owner_without_what_the_tool_was_given(): void
     {
-        [, $child, $inboxId] = $this->assignedFamily();
         $owner = $this->actor();
+        [, $child, $inboxId] = $this->assignedFamily();
         $runId = $this->startChatRun($child, $inboxId);
-
-        Agent::query()->whereKey($child->id)->update(['owner_actor_id' => $owner->actorId()]);
 
         Event::fake([StartedAgentStepShown::class]);
 

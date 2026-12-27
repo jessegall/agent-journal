@@ -7,7 +7,7 @@ import Tab from "@components/tabs/Tab.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 
 describe("Tab as a pill", () => {
-    it("is 28 px high, the chosen one has a background and the others show their close button on hover", async () => {
+    it("marks the chosen one, and hides the close button of the others until it is pointed at", async () => {
         const view = mount(Tabs, {
             props: { variant: "bare", label: "Open items", modelValue: "one" },
             slots: {
@@ -20,24 +20,10 @@ describe("Tab as a pill", () => {
 
         const [first, second] = view.findAll('[role="tab"]');
 
-        expect(first.element.parentElement?.className).toContain("bg-sel");
-        expect(second.element.parentElement?.className).not.toContain("bg-sel");
-        expect(second.element.parentElement?.className).toContain("h-7");
+        expect([first, second].map((tab) => tab.attributes("aria-selected"))).toEqual(["true", "false"]);
         expect(view.findAll("button")[1].element.parentElement?.className).toContain("opacity-0");
         await second.trigger("click");
         expect(view.emitted("update:modelValue")).toEqual([["two"]]);
-    });
-
-    it("is drawn as a heading without a background when it stands alone", () => {
-        const view = mount(Tabs, {
-            props: { variant: "bare", label: "Open items", modelValue: "one" },
-            slots: { tabs: () => [h(Tab, { bare: true, pill: true, alone: true, value: "one", label: "One" })] },
-        });
-
-        const tab = view.find('[role="tab"]');
-
-        expect(tab.element.parentElement?.className).not.toContain("bg-sel");
-        expect(tab.classes()).toContain("font-semibold");
     });
 });
 

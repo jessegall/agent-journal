@@ -33,6 +33,7 @@ use Mockery;
 use Override;
 use Psr\Log\LoggerInterface;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 
@@ -272,6 +273,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         );
     }
 
+    #[WritesRecords('a terminal that is open again, which only its program on a machine says')]
     public function test_an_agent_whose_child_or_process_runs_needs_its_containers(): void
     {
         [$parent, $child] = $this->parentAndChild();

@@ -9,7 +9,7 @@ use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\UpdateCommentTool;
-use Domain\Comments\Resources\CommentResource;
+use Domain\Comments\Tests\Support\SeedsComments;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
@@ -20,9 +20,10 @@ use Tests\Support\SeedsBookmarks;
 final class UpdateCommentToolTest extends EngineTestCase
 {
     use SeedsBookmarks;
+    use SeedsComments;
     use SeedsInbox;
 
-    private const string SAMPLE_CURRENT_NEEDS_TWO = 'This needs two tests.';
+    private const string NEW_TEXT = 'This needs two tests.';
 
     public function test_the_comment_changes(): void
     {
@@ -30,12 +31,12 @@ final class UpdateCommentToolTest extends EngineTestCase
 
         JournalServer::tool(UpdateCommentTool::class, [
             'comment' => $comment->id,
-            'text' => self::SAMPLE_CURRENT_NEEDS_TWO,
+            'text' => self::NEW_TEXT,
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('comments', [
             'id' => $comment->id,
-            'text' => self::SAMPLE_CURRENT_NEEDS_TWO,
+            'text' => self::NEW_TEXT,
         ]);
     }
 
@@ -56,16 +57,5 @@ final class UpdateCommentToolTest extends EngineTestCase
         JournalServer::tool(UpdateCommentTool::class, $change)->assertHasErrors();
 
         $this->assertDatabaseHas('comments', ['id' => $comment->id, 'text' => 'Only for us']);
-    }
-
-    private function comment(): CommentResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateCommentCommand(
-                CreateCommentData::new(text: 'This needs a test.', record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
-            ),
-        );
     }
 }

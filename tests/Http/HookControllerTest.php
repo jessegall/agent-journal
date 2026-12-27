@@ -50,7 +50,7 @@ final class HookControllerTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsInbox;
 
-    private const string SAMPLE_ECHO_HELLO = 'echo hello';
+    private const string COMMAND = 'echo hello';
 
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
 
@@ -273,12 +273,12 @@ final class HookControllerTest extends EngineTestCase
         $this->assertDatabaseCount('processes', 2);
 
         $this->assertDatabaseHas('processes', [
-            'command' => self::SAMPLE_ECHO_HELLO,
+            'command' => self::COMMAND,
             'output' => 'hello',
             'status' => 'finished',
         ]);
 
-        $this->assertDatabaseHas('processes', ['command' => self::SAMPLE_ECHO_HELLO, 'output' => 'hello
+        $this->assertDatabaseHas('processes', ['command' => self::COMMAND, 'output' => 'hello
 ', 'status' => 'finished']);
     }
 

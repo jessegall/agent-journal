@@ -10,7 +10,8 @@ import { timeAgo } from "@shared/format";
 import { useNow } from "@shared/useNow";
 import { useShownPaths } from "@shared/shownPath";
 import { translate } from "@shared/translate";
-import { splitMark, useMenuTarget } from "@shared/useContextMenu";
+import { splitMark } from "@shared/menuTarget";
+import { useMenuTarget } from "@shared/useContextMenu";
 import type { ChatEditedFileData, ChatFileEditDetailsData } from "@generated/types/chat";
 import ChatFileEdit from "./ChatFileEdit.vue";
 

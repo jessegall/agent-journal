@@ -36,6 +36,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(RelayGitController::class)]
@@ -346,6 +347,7 @@ final class RelayGitControllerTest extends EngineTestCase
         $this->assertNotContains(self::FAKE_TOKEN, $this->tokensGithubGot());
     }
 
+    #[WritesRecords('a connection an earlier version of the service declared')]
     public function test_a_project_s_connection_that_waits_for_approval_is_not_replaced_by_another(): void
     {
         $agent = $this->agentOfConnectedOwner();

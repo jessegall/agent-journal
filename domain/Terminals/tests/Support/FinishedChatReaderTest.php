@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Support;
 
-use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\FinishedChatReader;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(FinishedChatReader::class)]
@@ -18,6 +20,7 @@ final class FinishedChatReaderTest extends EngineTestCase
 {
     use DispatchesLocalAgents;
 
+    #[WritesRecords('a terminal that is open again, which only its program on a machine says')]
     public function test_the_chat_of_a_child_is_done_once_it_was_cleaned_up_with_its_copy(): void
     {
         $parent = $this->startedParent();
@@ -33,14 +36,14 @@ final class FinishedChatReaderTest extends EngineTestCase
         $this->travel(6)->minutes();
         $this->assertSame([], $reader->doneAmong($runIds, []));
 
-        Agent::query()->forActorId($chat->agent_actor_id)->update(['is_dismissed' => true]);
+        $this->dismissAgentOf($chat);
         $this->assertSame([], $reader->doneAmong($runIds, [$branch]));
         $this->assertSame([$chat->driver_run_id], $reader->doneAmong($runIds, []));
 
-        Agent::query()->forActorId($chat->agent_actor_id)->update(['is_kept' => true]);
+        $this->dispatch(new UpdateAgentCommand($this->agentIdOf($chat), UpdateAgentData::new(isKept: true)));
         $this->assertSame([], $reader->doneAmong($runIds, []));
 
-        Agent::query()->forActorId($chat->agent_actor_id)->update(['is_kept' => false]);
+        $this->dispatch(new UpdateAgentCommand($this->agentIdOf($chat), UpdateAgentData::new(isKept: false)));
         TerminalChat::query()->whereKey($chat->id)->update(['is_connected' => true]);
         $this->assertSame([], $reader->doneAmong($runIds, []));
     }

@@ -32,20 +32,20 @@ final class InstallScriptTest extends EngineTestCase
      */
     private const int RUNNABLE_BY_OWNER = 0100;
 
-    private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --no-build';
+    private const string COMPOSE_UP = 'compose up -d --no-build';
 
     /**
      * A journal name with a space and an apostrophe, both of which the settings must keep.
      */
-    private const string SAMPLE_JOURNAL_NAME = "Lee's lab";
+    private const string JOURNAL_NAME = "Lee's lab";
 
-    private const string SAMPLE_COMPOSE_MIGRATE = 'compose exec -T app php artisan migrate --force';
+    private const string MIGRATE = 'compose exec -T app php artisan migrate --force';
 
-    private const string SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE = 'compose exec -T app php artisan agent-images:build';
+    private const string AGENT_IMAGE_BUILD = 'compose exec -T app php artisan agent-images:build';
 
-    private const string SAMPLE_COMPOSE_DOWN_VOLUMES = 'compose down --volumes --remove-orphans';
+    private const string COMPOSE_DOWN = 'compose down --volumes --remove-orphans';
 
-    private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
+    private const string DOCKER_VERSION_LOOK = 'info --format {{.ServerVersion}}';
 
     private RecordedDocker|null $docker = null;
 
@@ -83,13 +83,13 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertFileExists($this->folder($docker).'/compose.yaml');
 
-        $start = array_search(self::SAMPLE_COMPOSE_UP_D, $docker->calls(), true);
-        $migration = array_search(self::SAMPLE_COMPOSE_MIGRATE, $docker->calls(), true);
+        $start = array_search(self::COMPOSE_UP, $docker->calls(), true);
+        $migration = array_search(self::MIGRATE, $docker->calls(), true);
 
         $this->assertIsInt($start);
         $this->assertGreaterThan($start, $migration);
 
-        $actual = array_search(self::SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE, $docker->calls(), true);
+        $actual = array_search(self::AGENT_IMAGE_BUILD, $docker->calls(), true);
 
         $this->assertGreaterThan(
             $migration,
@@ -286,7 +286,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertSame(1, $run->exitCode);
         $this->assertStringContainsString('JOURNAL_REPLACE=yes', $run->errorOutput);
         $this->assertSame('mine', file_get_contents($this->folder($docker).'/keep.txt'));
-        $this->assertNotContains(self::SAMPLE_COMPOSE_UP_D, $docker->calls());
+        $this->assertNotContains(self::COMPOSE_UP, $docker->calls());
     }
 
     public function test_an_existing_folder_is_replaced_with_its_containers_and_volumes_when_replacing_is_named(): void
@@ -301,9 +301,9 @@ final class InstallScriptTest extends EngineTestCase
         ]);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
-        $this->assertContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
+        $this->assertContains(self::COMPOSE_DOWN, $docker->calls());
         $this->assertFileDoesNotExist($this->folder($docker).'/old.txt');
-        $this->assertContains(self::SAMPLE_COMPOSE_UP_D, $docker->calls());
+        $this->assertContains(self::COMPOSE_UP, $docker->calls());
     }
 
     public function test_the_new_journal_gets_a_compose_name_apart_from_the_one_it_replaces(): void
@@ -322,8 +322,8 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist($this->folder($docker).'.replaced');
 
         $calls = $docker->calls();
-        $migrated = array_search(self::SAMPLE_COMPOSE_MIGRATE, $calls, true);
-        $deleted = array_search(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $calls, true);
+        $migrated = array_search(self::MIGRATE, $calls, true);
+        $deleted = array_search(self::COMPOSE_DOWN, $calls, true);
 
         $this->assertGreaterThan($migrated, $deleted);
     }
@@ -363,7 +363,7 @@ final class InstallScriptTest extends EngineTestCase
                 'compose pull --ignore-buildable',
             ],
             'the database' => [
-                self::SAMPLE_COMPOSE_MIGRATE,
+                self::MIGRATE,
                 'migration-failed',
                 'compose run --rm app php artisan migrate --force',
             ],
@@ -490,7 +490,7 @@ final class InstallScriptTest extends EngineTestCase
         $run = $this->install($docker, ['APP_PORT' => $port]);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
-        $this->assertNotContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
+        $this->assertNotContains(self::COMPOSE_DOWN, $docker->calls());
         $this->assertStringContainsString('KEPT=yes', (string) file_get_contents("{$folder}/.env"));
         $this->assertFileEquals(dirname(__DIR__, 2).'/compose.yaml', "{$folder}/compose.yaml");
 
@@ -617,7 +617,7 @@ final class InstallScriptTest extends EngineTestCase
 
         $this->assertSame(1, $run->exitCode);
         $this->assertFileExists("{$folder}/.env");
-        $this->assertNotContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
+        $this->assertNotContains(self::COMPOSE_DOWN, $docker->calls());
     }
 
     public function test_replacing_stops_before_it_deletes_what_agents_made_without_a_second_yes(): void
@@ -637,7 +637,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertFalse($run->hasSucceeded());
         $this->assertStringContainsString('journal-journal_agent-docker-data', $run->errorOutput);
         $this->assertStringContainsString('JOURNAL_REPLACE_STORAGE=yes', $run->errorOutput);
-        $this->assertNotContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
+        $this->assertNotContains(self::COMPOSE_DOWN, $docker->calls());
         $this->assertFileExists($this->folder($docker).'/old.txt');
     }
 
@@ -660,7 +660,7 @@ final class InstallScriptTest extends EngineTestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString($this->folder($docker).'/projects', $run->errorOutput);
-        $this->assertContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
+        $this->assertContains(self::COMPOSE_DOWN, $docker->calls());
         $this->assertFileDoesNotExist($this->folder($docker).'/old.txt');
     }
 
@@ -749,12 +749,12 @@ final class InstallScriptTest extends EngineTestCase
 
         $run = $this->install($docker, [
             'APP_PORT' => (string) $this->freePort(),
-            'JOURNAL_NAME' => self::SAMPLE_JOURNAL_NAME,
+            'JOURNAL_NAME' => self::JOURNAL_NAME,
         ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
 
-        $quotedName = '"'.self::SAMPLE_JOURNAL_NAME.'"';
+        $quotedName = '"'.self::JOURNAL_NAME.'"';
 
         $this->assertSame($quotedName, $this->settings($docker)['APP_NAME']);
     }
@@ -828,7 +828,7 @@ final class InstallScriptTest extends EngineTestCase
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], $docker->calls());
+        $this->assertSame([self::DOCKER_VERSION_LOOK], $docker->calls());
         $this->assertDirectoryDoesNotExist($this->folder($docker));
     }
 
@@ -924,7 +924,7 @@ final class InstallScriptTest extends EngineTestCase
     {
         $docker = $this->installedDocker();
 
-        $docker->cutAt(self::SAMPLE_COMPOSE_UP_D);
+        $docker->cutAt(self::COMPOSE_UP);
 
         $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
 
@@ -1112,7 +1112,7 @@ final class InstallScriptTest extends EngineTestCase
 
         $composeCalls = array_filter($docker->calls(), str_starts_with(?, 'compose '));
 
-        $this->assertSame(self::SAMPLE_COMPOSE_UP_D, array_last($composeCalls));
+        $this->assertSame(self::COMPOSE_UP, array_last($composeCalls));
     }
 
     /**

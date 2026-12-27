@@ -12,7 +12,6 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskBriefSource;
 use Tests\Support\Attributes\Tests;
@@ -31,7 +30,7 @@ final class TaskBriefSourceTest extends EngineTestCase
 
         $this->assertSame([self::BRIEF], $this->briefsFor($holder));
 
-        Task::query()->whereKey($task->id)->update(['status' => TaskStatus::Completed]);
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Completed)));
 
         $this->assertSame([], $this->briefsFor($holder));
     }
@@ -61,11 +60,9 @@ final class TaskBriefSourceTest extends EngineTestCase
      */
     private function taskOf(Actor $holder): TaskResource
     {
-        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Build it', brief: self::BRIEF)));
+        $data = CreateTaskData::new(title: 'Build it', brief: self::BRIEF, holder: $holder->actorId());
 
-        Task::query()->whereKey($task->id)->update(['holder_actor_id' => $holder->actorId()]);
-
-        return $task;
+        return $this->dispatch(new CreateTaskCommand($data));
     }
 
     /**

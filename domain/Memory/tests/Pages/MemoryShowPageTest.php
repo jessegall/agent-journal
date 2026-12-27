@@ -12,6 +12,7 @@ use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Http\Pages\MemoryShowPage;
 use Domain\Memory\Resources\MemoryResource;
+use Domain\Memory\Tests\Support\SeedsMemories;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -20,6 +21,7 @@ use Tests\Support\EngineTestCase;
 final class MemoryShowPageTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsMemories;
 
     public function test_the_memory_shows_beside_the_list(): void
     {
@@ -65,14 +67,5 @@ final class MemoryShowPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get('/memories/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
-    }
-
-    private function memory(): MemoryResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateMemoryCommand(CreateMemoryData::new(text: 'Run only the domain tests.', weight: 9)),
-        );
     }
 }

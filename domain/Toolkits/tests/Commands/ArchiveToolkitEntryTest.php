@@ -15,6 +15,7 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(ArchiveToolkitEntryCommand::class)]
@@ -85,6 +86,7 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
         $this->assertTrue($archived->archived_at->isDefined());
     }
 
+    #[WritesRecords('an entry the journal ships, which no command makes')]
     public function test_archiving_twice_removes_once_and_a_shipped_entry_is_never_archived(): void
     {
         $search = $this->seedSearch();

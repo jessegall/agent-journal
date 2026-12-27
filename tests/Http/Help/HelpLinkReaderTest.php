@@ -19,7 +19,6 @@ use App\Http\Data\Reading\ReadingCodeData;
 use App\Http\Help\HelpArticleBuilder;
 use App\Http\Help\HelpLinkReader;
 use App\Http\Support\SafeMarkdown;
-use App\Models\User;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
@@ -121,9 +120,7 @@ final class HelpLinkReaderTest extends EngineTestCase
      */
     private function readAsOwner(): void
     {
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+        $owner = $this->actingOwner();
     }
 
     /**

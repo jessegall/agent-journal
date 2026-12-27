@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
+import { config, enableAutoUnmount, shallowMount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
@@ -164,6 +164,9 @@ const global = {
     renderStubDefaultSlot: true,
     stubs: { InfiniteScroll: false, ChatTurn: false, SwitchCase: false, TypeCase: false, ChatComposer: COMPOSER },
 };
+
+// The chat only puts its parts together, so they are drawn for real.
+config.global.stubs = { ChatTurnList: false, ChatTurnEntries: false, ChatWriting: false, ChatMarksAbove: false };
 
 it("empties the composer as the message leaves", async () => {
     const page = shallowMount(ChatConversation, {

@@ -32,6 +32,7 @@ use Domain\Scripts\States\ScriptsRootState;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[StateTest(ScriptsRootState::class)]
@@ -42,11 +43,11 @@ final class ScriptsRootStateTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsInbox;
 
-    private const string SAMPLE_READ_THE_DIFF = 'Read the diff.';
+    private const string SENT_LINE = 'Read the diff.';
 
-    private const string SAMPLE_TASK = 'Answer it';
+    private const string TASK_TITLE = 'Answer it';
 
-    private const string SAMPLE_SEEN = 'Seen.';
+    private const string SEEN = 'Seen.';
 
     private const string UNFINISHED = 'There is still a TODO in your message.';
 
@@ -68,11 +69,11 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->asActor(
             $writer,
-            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
+            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE),
         );
 
-        $this->assertSame([self::SAMPLE_SEEN], $this->bodiesWrittenBy($inbox->id, $reader->actorId()));
-        $this->assertNotContains(self::SAMPLE_SEEN, $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
+        $this->assertSame([self::SEEN], $this->bodiesWrittenBy($inbox->id, $reader->actorId()));
+        $this->assertNotContains(self::SEEN, $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
     }
 
     public function test_a_script_can_mark_a_message_read_for_its_actor(): void
@@ -98,7 +99,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->openInbox('Handover', [$writer, $reader]);
-        $message = $inboxes->send($inbox->id, self::SAMPLE_TASK);
+        $message = $inboxes->send($inbox->id, self::TASK_TITLE);
         $filters = MessageFilters::inInbox($inbox->id)->only($message->id)->seenBy($reader);
 
         $this->assertSame([$message->id], $inboxes->findMessages($filters, new MessageHeaders())->keys()->all());
@@ -110,7 +111,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $user = $this->actor();
         $reader = $this->agentActor();
-        $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated AS event\n  REQUIRE event.authorId IS NOT actor.id\n  SEND \"".self::SAMPLE_SEEN."\"\nEND\n";
+        $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated AS event\n  REQUIRE event.authorId IS NOT actor.id\n  SEND \"".self::SEEN."\"\nEND\n";
 
         $this->dispatch(
             new CreateScriptCommand(
@@ -121,7 +122,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $inbox = $this->openInbox('Handover', [$user, $reader]);
 
-        $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
+        $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE);
 
         $call = new HookCall(
             'PreToolUse',
@@ -135,8 +136,8 @@ final class ScriptsRootStateTest extends EngineTestCase
         $firstContext = $this->dispatch(new ListenHookCommand($reader->actorId(), $call))->context->getOrElse('');
         $nextContext = $this->dispatch(new ListenHookCommand($reader->actorId(), $call))->context->getOrElse('');
 
-        $this->assertSame(1, substr_count($firstContext, self::SAMPLE_SEEN));
-        $this->assertStringNotContainsString(self::SAMPLE_SEEN, $nextContext);
+        $this->assertSame(1, substr_count($firstContext, self::SEEN));
+        $this->assertStringNotContainsString(self::SEEN, $nextContext);
     }
 
     public function test_the_first_message_of_a_new_chat_is_followed_by_its_line_from_the_journal(): void
@@ -151,7 +152,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $inbox = $this->openInbox('New', [$starter, $member]);
 
-        $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
+        $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE);
 
         $this->assertSame([self::HOW_IT_WORKS], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
         $this->assertNotContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $starter->actorId()));
@@ -169,7 +170,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'In your name', source: $source)),
         ));
 
-        $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
+        $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE);
 
         $this->assertSame([], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
 
@@ -178,7 +179,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->asActor($agent, fn () => $this->assertThrows(fn () => $this->dispatch($approval), ScriptRefused::class));
 
         $this->dispatch($approval);
-        $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
+        $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE);
 
         $this->assertSame([self::HOW_IT_WORKS], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
 
@@ -188,7 +189,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             new UpdateScriptCommand($script->id, None::create(), $changed),
         ));
 
-        $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
+        $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE);
 
         $this->assertSame([self::HOW_IT_WORKS], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
     }
@@ -209,7 +210,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->asActor(
             $colleague,
-            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
+            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE),
         );
 
         $this->assertSame([], $this->notificationsCreated());
@@ -228,7 +229,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $inbox = $this->openInbox('Team', [$writer, $colleague]);
 
         $unfinished = self::TODO_BODY;
-        $finished = self::SAMPLE_TASK;
+        $finished = self::TASK_TITLE;
 
         $refusal = null;
 
@@ -243,7 +244,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->assertSame(self::UNFINISHED, $refusal?->getMessage());
         $this->assertNotContains(self::TODO_BODY, $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
-        $this->assertContains(self::SAMPLE_TASK, $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
+        $this->assertContains(self::TASK_TITLE, $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
         $this->assertContains(self::TODO_BODY, $this->bodiesWrittenBy($inbox->id, $colleague->actorId()));
     }
 
@@ -484,7 +485,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->asActor(
             $writer,
-            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
+            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE),
         );
 
         $haystack = array_map(
@@ -493,7 +494,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         );
 
         $this->assertNotContains(
-            self::SAMPLE_SEEN,
+            self::SEEN,
             $haystack,
         );
     }
@@ -519,7 +520,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
-        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
+        $this->assertSame(self::SENT_LINE, $response->context->getOrElse(''));
     }
 
     public function test_a_script_without_a_scope_runs_for_nobody(): void
@@ -543,7 +544,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
-        $this->assertNotSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
+        $this->assertNotSame(self::SENT_LINE, $response->context->getOrElse(''));
     }
 
     public function test_a_local_scope_lets_one_handler_run_where_the_script_names_none(): void
@@ -565,7 +566,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
-        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
+        $this->assertSame(self::SENT_LINE, $response->context->getOrElse(''));
     }
 
     public function test_a_handler_reads_the_actor_it_runs_for(): void
@@ -587,9 +588,10 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
-        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
+        $this->assertSame(self::SENT_LINE, $response->context->getOrElse(''));
     }
 
+    #[WritesRecords('a script of an older version, from before it was compiled')]
     public function test_a_saved_script_without_its_compiled_version_does_not_run_and_others_still_do(): void
     {
         $this->actor();
@@ -615,9 +617,10 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
-        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
+        $this->assertSame(self::SENT_LINE, $response->context->getOrElse(''));
     }
 
+    #[WritesRecords('a stack saved before the split of its root state')]
     public function test_a_stack_saved_before_the_split_gets_its_hook_and_stop_states(): void
     {
         $actorId = $this->actor()->actorId();
@@ -643,7 +646,7 @@ final class ScriptsRootStateTest extends EngineTestCase
      */
     private function createReplyScript(): void
     {
-        $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated AS event\n  REQUIRE event.authorId IS NOT actor.id\n  REQUIRE event.body IS NOT \"".self::SAMPLE_SEEN."\"\n  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId, body: \"".self::SAMPLE_SEEN."\")\nEND\n";
+        $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated AS event\n  REQUIRE event.authorId IS NOT actor.id\n  REQUIRE event.body IS NOT \"".self::SEEN."\"\n  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId, body: \"".self::SEEN."\")\nEND\n";
 
         $this->dispatch(
             new CreateScriptCommand(

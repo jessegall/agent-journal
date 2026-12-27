@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Publishing\Dto\AgentFile;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Updates\Events\UpdateChanged;
-use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\WriteShippedSkill\WriteShippedSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
@@ -125,7 +124,7 @@ final class ShippedSkillsOfDomainsTest extends EngineTestCase
      */
     private function owner(): void
     {
-        User::query()->whereKey($this->actor()->actorId())->update(['is_owner' => true]);
+        $this->actingOwner();
     }
 
     /**

@@ -11,7 +11,6 @@ use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Models\User;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
@@ -86,9 +85,7 @@ trait RunsPluginChecks
      */
     private function prepareProject(string $printed): void
     {
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+        $owner = $this->actingOwner();
 
         $projects = $this->createStub(ProjectsApi::class);
 

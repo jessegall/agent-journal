@@ -7,13 +7,16 @@ namespace Domain\Profiles\Tests\Listeners;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Events\UserCreated;
+use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Contracts\ProfilesApi;
+use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Jobs\WriteShippedProfiles;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfileFilters;
 use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[ListenerTest(ShippedProfileCreator::class)]
@@ -58,6 +61,7 @@ final class ShippedProfileCreatorTest extends EngineTestCase
         $this->assertSame([Profile::DEFAULT_NAME], $starters);
     }
 
+    #[WritesRecords('a profile as an earlier version shipped it')]
     public function test_an_install_brings_a_changed_shipped_profile_back_to_how_it_ships(): void
     {
         $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
@@ -70,6 +74,7 @@ final class ShippedProfileCreatorTest extends EngineTestCase
         $this->assertSame(__('profiles.listeners.shipped_creator.shipped.brief.review_the_change'), $brief);
     }
 
+    #[WritesRecords('a profile an earlier version shipped')]
     public function test_an_install_takes_away_a_profile_no_longer_shipped_and_leaves_a_users_own(): void
     {
         $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
@@ -87,10 +92,16 @@ final class ShippedProfileCreatorTest extends EngineTestCase
 
     public function test_a_shipped_profile_cannot_be_changed_or_deleted(): void
     {
-        $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+        $ada = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $reviewer = Profile::query()->where('shipped_key', 'reviewer')->sole();
 
+        $this->current()->actAs($ada);
+
+        $rename = new UpdateProfileCommand($reviewer->id, UpdateProfileData::new(name: 'My reviewer'));
+
+        $this->assertThrows(fn () => $this->dispatch($rename), ProfileRefused::class);
         $this->assertThrows(fn () => $reviewer->delete(), ProfileRefused::class);
+        $this->assertSame('Reviewer', $reviewer->fresh()?->name);
     }
 
     /**

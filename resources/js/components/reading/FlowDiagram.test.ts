@@ -28,12 +28,11 @@ it("shows words of a script as words", () => {
     view.unmount();
 });
 
-it("draws a very large one whole, in a place that scrolls and on the whole screen", async () => {
+it("draws a very large one whole, in its place and on the whole screen", async () => {
     const lines = Array.from({ length: 400 }, (_, at) => `Step ${at} -> Step ${at + 1}`);
     const view = drawn(lines.join("\n"));
 
     expect(view.findAll("[data-diagram-step]")).toHaveLength(401);
-    expect(view.find("[data-diagram-drawing]").element.parentElement?.className).toContain("overflow-auto");
 
     await view.find("[data-diagram-large] button").trigger("click");
 

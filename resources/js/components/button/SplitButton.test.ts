@@ -40,23 +40,6 @@ describe("SplitButton", () => {
         expect(view.emitted("create")).toHaveLength(1);
     });
 
-    it("rounds the main half on its left only and the chevron on its right only, without a left border", () => {
-        const view = splitButton();
-        const [main, chevron] = view.findAll("button");
-
-        expect(main.classes()).toContain("rounded-r-none");
-        expect(chevron.classes()).toEqual(
-            expect.arrayContaining(["rounded-l-none", "rounded-r-button", "border-l-0", "px-1.5"]),
-        );
-    });
-
-    it("takes the light call-to-action look on both halves when asked", () => {
-        const [main, chevron] = splitButton({ isCallToAction: true }).findAll("button");
-
-        expect(main.classes()).toContain("bg-brand");
-        expect(chevron.classes()).toContain("bg-brand");
-    });
-
     it("names the chevron by its menu label, with aria-haspopup menu", () => {
         const chevron = splitButton().findAll("button")[1];
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Instructions\Tests\Commands;
 
 use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
+use Domain\Instructions\Events\UserInstructionDeleted;
 use Domain\Instructions\Exceptions\InstructionRefused;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Domain\Instructions\Tests\Support\SeedsProposals;
@@ -21,9 +22,18 @@ final class DeleteUserInstructionTest extends EngineTestCase
     {
         $instruction = $this->instruction();
 
+        $this->assertStringContainsString(self::BODY, $this->composedText());
+
+        $this->recordEvents();
+
         $this->dispatch(new DeleteUserInstructionCommand($instruction->id));
 
         $this->assertStringNotContainsString(self::BODY, $this->composedText());
+
+        $this->assertRaised(
+            UserInstructionDeleted::class,
+            static fn (UserInstructionDeleted $event): bool => $event->userInstructionId === $instruction->id,
+        );
     }
 
     public function test_an_agent_takes_back_its_proposal_but_never_deletes_what_holds(): void

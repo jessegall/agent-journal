@@ -7,7 +7,6 @@ namespace Domain\Terminals\Tests\Support;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
 use Domain\Terminals\Models\TerminalChat;
@@ -78,10 +77,9 @@ final class EndedAgentReaderTest extends EngineTestCase
         $this->travel(1)->days();
         $this->assertSame([], $reader->unusedCopiesAmong([...$branches, 'journal/unknown-abc123']));
 
-        Agent::query()->forActorId($dismissed->agent_actor_id)->update(['is_dismissed' => true]);
+        $this->dismissAgentOf($dismissed);
 
-        $agent = Agent::query()->forActorId($deleted->agent_actor_id)->sole();
-        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
+        $this->dispatch(new DeleteAgentCommand($this->agentIdOf($deleted), DeleteAgentData::new()));
 
         $this->assertEqualsCanonicalizing(
             [$branches[0], $branches[1]],

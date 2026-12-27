@@ -9,6 +9,7 @@ use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\ProjectCheckout;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 final class WorkingProjectReaderTest extends EngineTestCase
@@ -41,6 +42,7 @@ final class WorkingProjectReaderTest extends EngineTestCase
         $this->assertSame($second->id, $this->projectOf($agent));
     }
 
+    #[WritesRecords('a folder Docker could not make ready')]
     public function test_a_folder_that_failed_does_not_count(): void
     {
         [$host] = $this->hostWithCheckout();

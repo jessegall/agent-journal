@@ -148,9 +148,7 @@ final class MessageTextWriterTest extends EngineTestCase
 
     public function test_whoever_is_unknown_or_was_deleted_never_reads_as_the_agents_user(): void
     {
-        $owner = $this->newActor();
-        $owner->is_owner = true;
-        $owner->save();
+        $owner = $this->makeOwner($this->newActor());
         $gone = $this->newActor();
         $unknown = $this->unknownActor('Ada');
         $reader = $this->newActor();

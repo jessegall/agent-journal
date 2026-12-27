@@ -1309,6 +1309,7 @@ export const texts = {
     "toolkits.frontend.image_editor.keeps": "Last working version · Used at the next start",
     "toolkits.frontend.image_editor.name": "Image name",
     "toolkits.frontend.image_editor.new_tool": "New custom tool",
+    "toolkits.frontend.image_editor.new_tool_lines": "RUN apt-get update && apt-get install -y --no-install-recommends ",
     "toolkits.frontend.image_editor.no_match": "No matches",
     "toolkits.frontend.image_editor.no_profiles": "No profiles",
     "toolkits.frontend.image_editor.rebuild": "Rebuild",

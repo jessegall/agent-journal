@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Http\Dialogs;
 
 use App\Authorization\Policy;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\AgentFilesDialog;
 use App\Http\Dialogs\Contracts\PageDialog;
@@ -18,7 +20,10 @@ use App\Http\Dialogs\HandOverRecordDialog;
 use App\Http\Dialogs\HandOverRecordsOfDialog;
 use App\Http\Dialogs\OpenDialogReader;
 use App\Http\Dialogs\ShareRecordDialog;
+use App\Http\Dialogs\Users\AddUserDialog;
+use App\Http\Middleware\OwnerGuard;
 use App\Http\Requests\DialogRequest;
+use App\Http\Screens\Attributes\Route;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
@@ -138,6 +143,14 @@ final class OpenDialogReaderTest extends EngineTestCase
         $this->assertSame([], array_values(array_diff(self::openDialogs(), $this->unguardedDialogs())));
     }
 
+    public function test_every_dialog_of_a_page_for_owners_alone_names_who_may_open_it(): void
+    {
+        $dialogs = $this->dialogsForOwners();
+
+        $this->assertContains(AddUserDialog::class, $dialogs);
+        $this->assertSame([], array_values(array_filter($dialogs, self::isUnguarded(...))));
+    }
+
     public function test_the_dialogs_of_an_agent_and_its_work_are_not_found_for_a_second_user(): void
     {
         $this->fakeSecrets();
@@ -184,6 +197,44 @@ final class OpenDialogReaderTest extends EngineTestCase
     }
 
     /**
+     * The dialogs a page names that only an owner may see: they open over any other page too.
+     *
+     * @return list<class-string<PageDialog>>
+     */
+    private function dialogsForOwners(): array
+    {
+        $pages = array_filter($this->app->make(Journal::class)->pages()->names(), self::isForOwners(...));
+        $named = array_map(static fn (string $page): array => Reflector::of($page)->inheritedAttributes(Dialog::class), $pages);
+
+        return array_merge(...array_column(array_merge(...array_values($named)), 'dialogs'));
+    }
+
+    /**
+     * Whether the address of the page is kept for owners.
+     *
+     * @param  class-string  $page
+     * @return bool
+     */
+    private static function isForOwners(string $page): bool
+    {
+        return Reflector::of($page)
+            ->findAttribute(Route::class)
+            ->filter(static fn (Route $route): bool => in_array(OwnerGuard::class, $route->middleware, true))
+            ->isDefined();
+    }
+
+    /**
+     * Whether the dialog names no policy.
+     *
+     * @param  class-string<PageDialog>  $dialog
+     * @return bool
+     */
+    private static function isUnguarded(string $dialog): bool
+    {
+        return ! Reflector::of($dialog)->hasAttribute(Policy::class);
+    }
+
+    /**
      * Every dialog in OPEN.
      *
      * @return list<class-string<PageDialog>>
@@ -202,8 +253,7 @@ final class OpenDialogReaderTest extends EngineTestCase
     {
         return array_values(array_filter(
             $this->app->make(DialogRegistry::class)->all(),
-            static fn (string $dialog): bool => self::takesRecord($dialog)
-                && ! Reflector::of($dialog)->hasAttribute(Policy::class),
+            static fn (string $dialog): bool => self::takesRecord($dialog) && self::isUnguarded($dialog),
         ));
     }
 

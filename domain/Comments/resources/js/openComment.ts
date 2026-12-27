@@ -5,3 +5,6 @@ export const openedKey = ref<string | null>(null);
 
 /** The comments whose words stand in a text on the page now, in the order of each text. */
 export const placedKeys = ref<string[]>([]);
+
+/** The key of a talk that is being started, which the server does not know yet. */
+export const NEW_TALK = "new";

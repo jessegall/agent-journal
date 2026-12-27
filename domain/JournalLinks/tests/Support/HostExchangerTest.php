@@ -20,6 +20,7 @@ use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Data\JoinJournalData;
 use Domain\JournalLinks\Enums\JournalLinkRole;
@@ -133,7 +134,7 @@ final class HostExchangerTest extends EngineTestCase
 
         $this->assertTrue($this->host->refresh()->state->is(JournalLinkStatus::Away));
 
-        JournalLink::query()->whereKey($this->host->id)->update(['state' => JournalLinkStatus::Ended]);
+        $this->dispatch(new EndJournalLinkCommand($this->host->id));
 
         $this->exchange();
 

@@ -117,6 +117,7 @@ final class DescribedServiceTest extends EngineTestCase
         $this->assertSame($before->service_name, $moved->service_name);
     }
 
+    #[WritesRecords('a version whose account is gone, as an older version left it')]
     public function test_the_migration_changes_nothing_when_a_version_is_of_an_account_without_a_service(): void
     {
         $this->setUpSeedsIntegrations();

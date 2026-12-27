@@ -16,7 +16,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
     /**
      * The name typed into the start screen's Name field.
      */
-    private const string SAMPLE_CHAT_NAME = 'My chat';
+    private const string CHAT_NAME = 'My chat';
 
     use LinksFolders;
     use SeedsAccounts;
@@ -185,7 +185,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
 
         $values = [
             ...$start->json('values'),
-            'name' => self::SAMPLE_CHAT_NAME,
+            'name' => self::CHAT_NAME,
         ];
 
         $action = $this->withToken($key)->postJson(self::START, [
@@ -195,7 +195,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
             'values' => $values,
         ])->assertSuccessful();
 
-        $this->assertSame(self::SAMPLE_CHAT_NAME, $action->json('values.name'));
+        $this->assertSame(self::CHAT_NAME, $action->json('values.name'));
     }
 
     public function test_the_permissions_row_opens_its_list_and_never_starts_the_chat(): void

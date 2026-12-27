@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
-import { splitMark, useMenuTarget } from "@shared/useContextMenu";
+import { splitMark } from "@shared/menuTarget";
+import { useMenuTarget } from "@shared/useContextMenu";
 import type { RecordCardData } from "@generated/types/chat";
 import CollapsibleRecordCard from "../display/CollapsibleRecordCard.vue";
-import { isDone } from "../../composables/useCardPlaces";
+import { isDone } from "../../cardPlaces";
 import QuoteCardButton from "../conversation/QuoteCardButton.vue";
 
 /**

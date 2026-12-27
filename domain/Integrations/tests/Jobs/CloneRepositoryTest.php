@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FakeSecretStorage;
 
@@ -295,6 +296,7 @@ final class CloneRepositoryTest extends EngineTestCase
         ]);
     }
 
+    #[WritesRecords('a first attempt whose worker was lost')]
     public function test_an_attempt_whose_container_is_gone_is_followed_by_a_second_attempt(): void
     {
         $import = $this->waitingImport(exitCode: 0);
@@ -353,6 +355,7 @@ final class CloneRepositoryTest extends EngineTestCase
      * A waiting import of a connected account whose volume is ready, with a Docker whose clone ends with the exit code; with
      * a left attempt, the import's first attempt started before a crash and its container is still there.
      */
+    #[WritesRecords('a first attempt whose worker was lost')]
     private function waitingImport(
         int $exitCode,
         bool $hasLeftAttempt = false,

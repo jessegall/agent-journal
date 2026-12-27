@@ -8,13 +8,12 @@ use Domain\Automation\Tests\Support\AutomatesChats;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
-use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
-use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Resources\QuestionResource;
+use Domain\Questions\Tests\Support\SeedsQuestions;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -25,6 +24,7 @@ final class AnswerQuestionTest extends EngineTestCase
     use AutomatesChats;
     use RecordsNativeChildren;
     use SeedsInbox;
+    use SeedsQuestions;
 
     public function test_the_answer_ends_the_question(): void
     {
@@ -61,16 +61,5 @@ final class AnswerQuestionTest extends EngineTestCase
     private function answer(QuestionResource $question, string $text): AnswerQuestionCommand
     {
         return new AnswerQuestionCommand($question->id, AnswerQuestionData::new($text));
-    }
-
-    private function question(): QuestionResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateQuestionCommand(
-                CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.'),
-            ),
-        );
     }
 }

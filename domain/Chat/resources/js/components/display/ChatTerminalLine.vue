@@ -7,7 +7,8 @@ import type { ChatTerminalLineData } from "@generated/types/chat";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { expandable, provideMenuCapability } from "@shared/menuActions";
 import { translate } from "@shared/translate";
-import { splitMark, useMenuTarget } from "@shared/useContextMenu";
+import { splitMark } from "@shared/menuTarget";
+import { useMenuTarget } from "@shared/useContextMenu";
 import { useShownPaths } from "@shared/shownPath";
 
 /**

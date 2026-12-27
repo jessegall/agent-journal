@@ -6,8 +6,10 @@ namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
+use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Http\StartedAgentTaskSource;
@@ -40,7 +42,8 @@ final class StartedAgentTaskSourceTest extends EngineTestCase
         $this->asActor($agent, fn () => $this->dispatch($log($own->id, 'Halfway.')));
         $this->asActor($agent, fn () => $this->dispatch($log($passedOn->id, 'Wrote the first part.')));
 
-        Task::query()->whereKey($passedOn->id)->update(['holder_actor_id' => $other->actorId()]);
+        $giving = new AssignTaskCommand($passedOn->id, AssignTaskData::new($other->actorId()));
+        $this->asActor($agent, fn () => $this->dispatch($giving));
 
         $this->asActor($other, fn () => $this->dispatch($log($passedOn->id, 'Wrote the rest.')));
         $this->asActor($other, fn () => $this->dispatch($create('Rename the shop')));

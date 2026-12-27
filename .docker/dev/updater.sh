@@ -106,6 +106,7 @@ move_checkout() {
     before=$(git rev-parse HEAD) || return 1
     fetch_commit "$1" || return 1
     git diff --quiet "$before" "$1" -- composer.lock || key=$(php artisan journal:github-key 2> /dev/null) || :
+    note_step 'files of the commit'
     git checkout --quiet --force --detach "$1" || return 1
     git diff --quiet "$before" "$1" -- composer.lock ||
         printf '%s' "$key" | sh .docker/app/install-packages.sh /dev/stdin --no-interaction --quiet
@@ -128,9 +129,12 @@ run_update() {
     fi
     write_status "$updates" "$installed" "$newest" yes running install "$started" "$newest"
     notify_update
+    ! follows_project || fetch_commit "$newest" >> "$updates/last.log" 2>&1 || :
+    note_step 'requests wait' >> "$updates/last.log"
     hold_requests
     if move_checkout "$newest" >> "$updates/last.log" 2>&1 && migrate_database >> "$updates/last.log" 2>&1 &&
         serve_page_files >> "$updates/last.log" 2>&1; then
+        note_step 'new server' >> "$updates/last.log"
         restart_on "$newest"
         print_image_change "$installed" "$newest" >> "$updates/last.log" 2>&1
         installed=$newest
@@ -140,6 +144,7 @@ run_update() {
         ! follows_project || [ -z "$before" ] || move_checkout "$before" >> "$updates/last.log" 2>&1 || :
     fi
     release_requests
+    note_step 'requests go on' >> "$updates/last.log"
     [ "$result" = failed ] || build_agent_images
     write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$newest" "$(date +%s)"
     notify_update
@@ -151,6 +156,11 @@ print_image_change() {
     git cat-file -e "$1^{commit}" 2> /dev/null || return 0
     git diff --quiet "$1" "$2" -- .docker/app ||
         printf 'The image of the app changed. Run in the project folder: %s\n' 'docker compose build app && docker compose up -d'
+}
+
+# Prints the time and the step that starts, so the log of an update tells how long requests waited for each.
+note_step() {
+    printf '%s %s\n' "$(date +%T)" "$1"
 }
 
 # Has every request wait, from before the files change until the services run the new code.
@@ -184,7 +194,9 @@ read_server() {
 
 # A new domain brings a namespace of its own: the class map learns it before the journal boots to migrate.
 migrate_database() {
+    note_step 'list of classes'
     ! command -v composer > /dev/null 2>&1 || composer dump-autoload --quiet > /dev/null 2>&1 || :
+    note_step 'migrations'
     php artisan migrate --force
 }
 

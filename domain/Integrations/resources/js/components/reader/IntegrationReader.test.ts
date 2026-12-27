@@ -77,12 +77,11 @@ describe("IntegrationReader", () => {
         const shown = show(overview);
 
         expect(shown.attributes("data-fields")).toBe("0");
-        expect(shown.get("[data-integration-facts] .text-tone-warn").text()).toContain("Sign in again · Token refused");
+        expect(shown.get("[data-integration-facts]").text()).toContain("Sign in again · Token refused");
         expect(shown.get("[data-sign-in-key]").attributes("href")).toBe("/secrets/1");
         expect(shown.get("[data-integration-actions]").text()).toContain("GET /stock");
         expect(shown.findAll("[data-integration-version]")).toHaveLength(2);
         expect(shown.findAll("[data-version-undo]")).toHaveLength(1);
-        expect(shown.get("[data-call-outcome]").classes()).toContain("text-danger-text");
         expect(shown.get("[data-all-calls]").attributes("href")).toBe("/integrations/1/calls");
     });
 

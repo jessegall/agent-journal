@@ -1,19 +1,10 @@
-import { computed, onBeforeUnmount, ref, shallowRef, watch, type ComputedRef, type Ref } from "vue";
+import { computed, onBeforeUnmount, shallowRef, watch, type ComputedRef, type Ref } from "vue";
 import { useFloatingDockItems } from "./useFloatingDockItems";
 import type { ChatCardEntryData, ChatDockData, DockItemData, RecordCardData } from "@generated/types/chat";
+import type { CardPlaces } from "../cardPlaces";
 import { isCard, type ChatEntry } from "../chatEntries";
-
-/** What the cards that stand in the chat itself show at their places, each by the id of its entry. */
-export type CardPlaces = {
-    /** The places that are empty, as their card is in the dock or in a window. */
-    emptyIds: ReadonlySet<string>;
-    /** The cards that are done and share one line with the others beside them. */
-    joinedIds: ReadonlySet<string>;
-    /** The cards that are open in the chat. */
-    openIds: ReadonlySet<string>;
-    /** The cards as the dock read them last, which is newer than their entry while the record is busy. */
-    cards: ReadonlyMap<string, RecordCardData>;
-};
+import { useJoinedCards } from "./useJoinedCards";
+import { seenHeight, useListSight } from "./useListSight";
 
 /** How long a whole card is off the screen before it docks, in milliseconds. */
 const GONE_MS = 120;
@@ -27,8 +18,7 @@ type PlacedItem = DockItemData & { place: DockItemPlace };
 
 /**
  * Where each card that stands in the chat shows: at its place, or in the dock while that place is off the screen, never
- * at both. One that ended docks no more, unless nobody saw yet that it failed: seen says so. Cards that are done join
- * into one line off the screen, so nothing moves in front of the reader.
+ * at both. One that ended docks no more, unless nobody saw yet that it failed: seen says so.
  */
 export function useCardPlaces(options: {
     list: Ref<HTMLElement | null>;
@@ -49,16 +39,10 @@ export function useCardPlaces(options: {
 } {
     const { isFloating } = useFloatingDockItems();
     const awayIds = shallowRef<ReadonlySet<string>>(new Set());
-    const joinedIds = shallowRef<ReadonlySet<string>>(new Set());
-    const openIds = shallowRef<ReadonlySet<string>>(new Set());
     const cards = shallowRef<ReadonlyMap<string, RecordCardData>>(new Map());
-    const isLooking = ref(false);
     const leaving = new Map<string, number>();
     const showing = new Map<string, number>();
     const lookedAtIds = new Set<string>();
-    const groupedIds = new Set<string>();
-    let groups: readonly ChatCardEntryData[][] = [];
-    const sizes = new ResizeObserver(look);
 
     const placedItems = computed(() => options.dock().items.filter(isPlaced));
 
@@ -77,6 +61,17 @@ export function useCardPlaces(options: {
             ),
     );
 
+    const { joinedIds, openIds, joinDone, joinOffScreen, toggleCard } = useJoinedCards({
+        cards: () => cards.value,
+        isEmpty: (entryId) => emptyIds.value.has(entryId),
+    });
+
+    const { look, startLooking, stopLooking } = useListSight({
+        list: options.list,
+        content: options.content,
+        onLook: lookAtCards,
+    });
+
     const places = computed(() => ({
         emptyIds: emptyIds.value,
         joinedIds: joinedIds.value,
@@ -88,20 +83,7 @@ export function useCardPlaces(options: {
         return awayIds.value.has(place.entryId);
     }
 
-    function startLooking(): void {
-        isLooking.value = true;
-        look();
-    }
-
-    function stopLooking(): void {
-        isLooking.value = false;
-    }
-
-    function look(): void {
-        const view = options.list.value;
-
-        if (!isLooking.value || view === null || view.clientHeight === 0) return;
-
+    function lookAtCards(view: HTMLElement): void {
         const away = new Set(placedItems.value.filter(isAway).map(({ place }) => place.entryId));
 
         for (const item of placedItems.value) lookAt(item, view, away);
@@ -169,44 +151,6 @@ export function useCardPlaces(options: {
         return position < first.position || (position > last.position && !options.isAtEnd.value);
     }
 
-    /** Joins the cards of a group that are done when the group is new to the page, as nobody saw it otherwise. */
-    function joinDone(given: readonly ChatCardEntryData[][]): void {
-        const added = given.filter((group) => !group.some(({ id }) => groupedIds.has(id)));
-
-        groups = given;
-        given.flat().forEach(({ id }) => groupedIds.add(id));
-        joinGroups(added);
-    }
-
-    function joinOffScreen(view: HTMLElement): void {
-        joinGroups(
-            groups.filter(([first]) => {
-                const group = view.querySelector<HTMLElement>(`[data-card-places="${first.id}"]`);
-
-                return group !== null && seenHeight(group, view) <= 0;
-            }),
-        );
-    }
-
-    function joinGroups(joining: readonly ChatCardEntryData[][]): void {
-        const ids = joining.map((group) => group.filter(canJoin).map(({ id }) => id));
-        const joined = new Set([...joinedIds.value, ...ids.filter((done) => done.length > 1).flat()]);
-
-        if (joined.size > joinedIds.value.size) joinedIds.value = joined;
-    }
-
-    function canJoin(entry: ChatCardEntryData): boolean {
-        const card = cardOf(entry, cards.value);
-
-        return isDone(card) && !emptyIds.value.has(entry.id) && !openIds.value.has(entry.id);
-    }
-
-    function toggleCard(entryId: string): void {
-        const others = [...openIds.value].filter((id) => id !== entryId);
-
-        openIds.value = new Set(openIds.value.has(entryId) ? others : [...others, entryId]);
-    }
-
     /** Keeps each card as the dock has it; one that went without saying how it ended is read again. */
     function keepCards(items: readonly PlacedItem[], before: readonly PlacedItem[] = []): void {
         const kept = new Map(cards.value);
@@ -230,50 +174,14 @@ export function useCardPlaces(options: {
         cards.value = kept;
     }
 
-    function observe(element: HTMLElement | null, before?: HTMLElement | null): void {
-        before?.removeEventListener("scroll", look);
-        element?.addEventListener("scroll", look, { passive: true });
-        observeSizes();
-    }
-
-    function observeSizes(): void {
-        const content = options.content.value?.parentElement;
-
-        sizes.disconnect();
-
-        if (options.list.value) sizes.observe(options.list.value);
-        if (content) sizes.observe(content);
-    }
-
-    watch(options.list, observe, { immediate: true });
-    watch(options.content, observeSizes);
     watch(placedItems, keepCards, { immediate: true });
     watch([placedItems, options.entries], look, { flush: "post" });
-    document.addEventListener("visibilitychange", look);
 
     onBeforeUnmount(() => {
-        document.removeEventListener("visibilitychange", look);
-        options.list.value?.removeEventListener("scroll", look);
-        sizes.disconnect();
         [...leaving.values(), ...showing.values()].forEach((timer) => window.clearTimeout(timer));
     });
 
     return { dock, places, joinedIds, startLooking, stopLooking, toggleCard, joinDone };
-}
-
-/** The card of the entry as it is now: once it ended its entry has it, and until then the dock does. */
-export function cardOf(entry: ChatCardEntryData, cards: ReadonlyMap<string, RecordCardData>): RecordCardData {
-    const given = entry.card;
-    const newest = cards.get(entry.id);
-
-    if (newest === undefined || given.status === "ended") return given;
-
-    return { ...newest, contextMenu: given.contextMenu };
-}
-
-/** Whether the record ended without failing. */
-export function isDone(card: RecordCardData): boolean {
-    return card.status === "ended" && card.iconStatus !== "failed";
 }
 
 function isPlaced(item: DockItemData): item is PlacedItem {
@@ -286,14 +194,6 @@ function mayDock(item: DockItemData): boolean {
 
 function placeIn(view: HTMLElement, entryId: string): HTMLElement | null {
     return view.querySelector<HTMLElement>(`[data-card-place="${entryId}"]`);
-}
-
-/** How much of the element can be seen in the list, in pixels; nothing or less when it is off the screen. */
-function seenHeight(element: HTMLElement, view: HTMLElement): number {
-    const box = element.getBoundingClientRect();
-    const shown = view.getBoundingClientRect();
-
-    return Math.min(box.bottom, shown.bottom) - Math.max(box.top, shown.top);
 }
 
 /** The height of a folded card at the place, without the frame around it. */

@@ -19,6 +19,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
 
@@ -76,6 +77,7 @@ final class ChatMarkTest extends EngineTestCase
     #[TestWith(['agent-messages'])]
     #[TestWith(['work-message'])]
     #[TestWith(['agent-change'])]
+    #[WritesRecords('a row the database itself has to refuse')]
     public function test_the_database_refuses_a_mark_without_what_its_type_shows(string $type): void
     {
         $mark = $this->mark($this->chat(), ChatMarkType::Working, 'working');

@@ -6,14 +6,14 @@ namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Options\Option;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Menus\Actions\RenameAccountMenuActionData;
-use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -71,13 +71,12 @@ final class AccountMenuTest extends EngineTestCase
         $actor = $this->actor();
         $other = $this->newActor();
 
-        $this->codexAccount('Home');
-
+        $homeId = $this->codexAccount('Home');
         $accountId = $this->codexAccount('Work');
-        $agent = $this->agentOn($accountId);
 
-        Agent::query()->whereKey($agent->id)->update(['owner_actor_id' => $other->actorId()]);
-        Account::query()->update(['is_for_everyone' => false]);
+        $this->asActor($other, fn (): AgentResource => $this->agentOn($accountId));
+        $this->dispatch(new ShareAccountCommand($homeId, false));
+        $this->dispatch(new ShareAccountCommand($accountId, false));
 
         $label = new CodexAccountProvider()->label();
         $groups = $this->open($accountId, $actor)->get()->toArray()['groups'];

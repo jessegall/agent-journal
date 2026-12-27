@@ -23,6 +23,7 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Overview\SkillOverviewSection;
 use Domain\Skills\States\SkillsRootState;
 use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[StateTest(SkillsRootState::class)]
@@ -132,6 +133,7 @@ final class SkillsRootStateTest extends EngineTestCase
         $this->assertTrue($afterCompaction->isDefined());
     }
 
+    #[WritesRecords('a stack saved before the split of its root state')]
     public function test_a_stack_saved_before_the_split_holds_the_tools_for_an_unread_skill_as_before(): void
     {
         $agent = $this->agent();

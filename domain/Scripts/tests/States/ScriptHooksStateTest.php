@@ -26,7 +26,7 @@ final class ScriptHooksStateTest extends EngineTestCase
     use ResolvesNotifications;
     use SeedsAccounts;
 
-    private const string SAMPLE_READ_THE_DIFF = 'Read the diff.';
+    private const string SENT_LINE = 'Read the diff.';
 
     /**
      * The words of a script for the hooks that have another name in the code.
@@ -53,7 +53,7 @@ final class ScriptHooksStateTest extends EngineTestCase
 
         $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
-        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
+        $this->assertSame(self::SENT_LINE, $response->context->getOrElse(''));
     }
 
     public function test_every_hook_of_an_agent_runs_the_handlers_that_wait_for_it(): void

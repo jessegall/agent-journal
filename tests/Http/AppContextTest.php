@@ -120,7 +120,7 @@ final class AppContextTest extends TestDomainTestCase
             ->where('health', null)
             ->etc());
 
-        User::query()->whereKey($user->id)->update(['is_owner' => true]);
+        $this->makeOwner($user);
 
         $this->showAlert(HealthMeasure::Queue);
 

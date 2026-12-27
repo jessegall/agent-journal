@@ -39,33 +39,33 @@ final class TerminalChatStateTest extends EngineTestCase
 {
     use StartsTerminalChats;
 
-    private const string SAMPLE_TYPED = 'Please rename the folder.';
+    private const string TYPED = 'Please rename the folder.';
 
     /**
      * The sample prompt with a reminder Claude put in.
      */
-    private const string SAMPLE_REMINDER = 'Go on <system-reminder>Remember.</system-reminder>';
+    private const string REMINDER = 'Go on <system-reminder>Remember.</system-reminder>';
 
     /**
      * The sample prompt that reports one of Claude's background tasks.
      */
-    private const string SAMPLE_TASK_NOTIFICATION = '<task-notification>done</task-notification>';
+    private const string TASK_NOTIFICATION = '<task-notification>done</task-notification>';
 
     /**
      * The line the journal's channel passed on, as Claude Code 2.1.352 gave it to its hook.
      */
-    private const string SAMPLE_CHANNEL_LINE = "<channel source=\"journal-channel\">\n[journal] A message is waiting for you in the journal.\n</channel>";
+    private const string CHANNEL_LINE = "<channel source=\"journal-channel\">\n[journal] A message is waiting for you in the journal.\n</channel>";
 
     public function test_a_typed_prompt_becomes_the_users_message_and_the_agent_has_read_it(): void
     {
         $chat = $this->chat();
 
-        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_TYPED]);
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::TYPED]);
 
         $messages = $this->messagesOf($chat);
 
         $this->assertCount(1, $messages);
-        $this->assertSame(self::SAMPLE_TYPED, $messages[0]->body);
+        $this->assertSame(self::TYPED, $messages[0]->body);
         $this->assertSame($chat->owner_id, $messages[0]->actorId);
 
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
@@ -100,12 +100,12 @@ final class TerminalChatStateTest extends EngineTestCase
             'journal_scheduled_prompts' => ['scheduled-prompt'],
         ]);
         $this->hook($chat, 'UserPromptSubmit', [
-            'prompt' => self::SAMPLE_TYPED,
+            'prompt' => self::TYPED,
             'prompt_id' => 'typed-prompt',
             'journal_scheduled_prompts' => ['scheduled-prompt'],
         ]);
 
-        $this->assertSame([self::SAMPLE_TYPED], array_column($this->messagesOf($chat), 'body'));
+        $this->assertSame([self::TYPED], array_column($this->messagesOf($chat), 'body'));
     }
 
     public function test_the_prompt_of_a_cron_job_the_agent_made_or_listed_is_not_written(): void
@@ -118,11 +118,11 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->usedTool($chat, 'CronCreate', ['tool_input' => $made]);
         $this->usedTool($chat, 'CronList', ['tool_response' => $listed]);
 
-        foreach (['Wake up and go on.', self::SAMPLE_TYPED, 'Look at the build.'] as $prompt) {
+        foreach (['Wake up and go on.', self::TYPED, 'Look at the build.'] as $prompt) {
             $this->hook($chat, 'UserPromptSubmit', ['prompt' => $prompt]);
         }
 
-        $this->assertSame([self::SAMPLE_TYPED], array_column($this->messagesOf($chat), 'body'));
+        $this->assertSame([self::TYPED], array_column($this->messagesOf($chat), 'body'));
     }
 
     public function test_a_terminal_that_started_again_has_the_agent_told_once_what_it_scheduled(): void
@@ -161,7 +161,7 @@ final class TerminalChatStateTest extends EngineTestCase
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '[journal] A message is waiting.']);
-        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_TASK_NOTIFICATION]);
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::TASK_NOTIFICATION]);
         $this->hook(
             $chat,
             'UserPromptSubmit',
@@ -172,8 +172,8 @@ final class TerminalChatStateTest extends EngineTestCase
             'UserPromptSubmit',
             ['prompt' => '<cross-session-message from="x">Hi.</cross-session-message>'],
         );
-        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_REMINDER]);
-        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_CHANNEL_LINE]);
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::REMINDER]);
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::CHANNEL_LINE]);
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '  ']);
 
         $this->assertCount(0, $this->messagesOf($chat));
@@ -183,12 +183,12 @@ final class TerminalChatStateTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_REMINDER]);
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::REMINDER]);
 
         $messages = $this->messagesOf($chat);
 
         $this->assertCount(1, $messages);
-        $this->assertSame(self::SAMPLE_REMINDER, $messages[0]->body);
+        $this->assertSame(self::REMINDER, $messages[0]->body);
     }
 
     public function test_a_typed_prompt_is_no_reply_of_a_turn(): void
@@ -198,7 +198,7 @@ final class TerminalChatStateTest extends EngineTestCase
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
-        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_TYPED]);
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => self::TYPED]);
 
         Event::assertNotDispatched(TurnReplyWritten::class);
     }

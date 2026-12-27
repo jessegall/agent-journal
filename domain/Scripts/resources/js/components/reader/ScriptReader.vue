@@ -7,18 +7,19 @@ import Select from "@components/form/Select.vue";
 import CaptionBar from "@components/layout/CaptionBar.vue";
 import RecordActions from "@components/reader/RecordActions.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
-import { compile, format } from "@generated/routes/scripts";
-import type { ScriptCompilationData, ScriptCompilationPage } from "@generated/types/scripts";
+import { format } from "@generated/routes/scripts";
+import type { ScriptCompilationPage } from "@generated/types/scripts";
 import { pageComponent } from "@layouts/pageComponents";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import { COLOR_SCHEME_CHOICE, colorSchemes } from "@shared/colorSchemes";
 import { translate } from "@shared/translate";
 import { useStoredChoice } from "@shared/useStoredChoice";
-import { useDelayedWork } from "@shared/useDelayedWork";
+import { useScriptCheck } from "../../composables/useScriptCheck";
 import { useScriptEditor } from "../../composables/useScriptEditor";
 import { useUnsavedScript } from "../../composables/useUnsavedScript";
 import { useStartingCopy } from "../../composables/useStartingCopy";
-import ScriptNotice from "../feedback/ScriptNotice.vue";
+import ScriptNotices from "../feedback/ScriptNotices.vue";
+import ScriptStatus from "../feedback/ScriptStatus.vue";
 import EmptyScript from "./EmptyScript.vue";
 
 /**
@@ -33,8 +34,6 @@ const props = defineProps<Pick<ScriptCompilationPage, "reader" | "vocabulary" | 
 defineOptions({
     inheritAttrs: false,
 });
-
-const COMPILE_AFTER_MS = 600;
 
 const EXAMPLE = `USE Journal.Agents.Hooks
 
@@ -52,11 +51,18 @@ const SCHEME_CHOICES = colorSchemes.map((choice) => ({ value: choice.key, label:
 // ----------[ State ]----------
 
 const isFormatting = ref(false);
-const checked = ref<ScriptCompilationData | null>(null);
 
 // ----------[ Composables ]----------
 
-const compiling = useDelayedWork(() => compileText(), COMPILE_AFTER_MS);
+const {
+    compilation: shownCompilation,
+    problems,
+    ...checking
+} = useScriptCheck({
+    given: () => props.compilation,
+    text: () => editor.text.value,
+    onCheck: () => copy.keep(),
+});
 
 const schemeKey = useStoredChoice(
     COLOR_SCHEME_CHOICE,
@@ -69,82 +75,30 @@ const start = useStartingCopy(props.script);
 const editor = useScriptEditor({
     startText: start.text,
     vocabulary: props.vocabulary,
-    problems: shownProblems,
+    problems: () => problems.value,
     onSave: save,
     onChange: checkTyped,
 });
 
 const copy = useUnsavedScript(() => props.script, start, editor);
 const { host, cursor, isEmpty } = editor;
-const { isSaving, isChanged, offeredText, taken, takeOver } = copy;
+const { isSaving, isChanged, isKeptHere, offeredText, taken, takeOver } = copy;
 
 // ----------[ Computed ]----------
 
-const shownCompilation = computed(() => checked.value ?? props.compilation);
-const problems = computed(shownProblems);
 const problemCount = computed(() => problems.value.length);
-
-const status = computed(() => {
-    if (problemCount.value > 0) return { text: problemCountText(), look: "text-danger" };
-
-    if (!copy.isKeptHere.value) {
-        return { text: translate("scripts.frontend.reader.not_kept_here"), look: "text-danger" };
-    }
-
-    if (isChanged.value) return { text: translate("scripts.frontend.reader.not_saved_yet"), look: "text-text-3" };
-
-    return { text: translate("scripts.frontend.reader.saved"), look: "text-tone-good" };
-});
-
 const scheme = computed(() => colorSchemes.find((candidate) => candidate.key === schemeKey.value));
 const isFlowLarge = computed(() => props.panel.openKey === "flow" && flowPosition.value === "large");
 
-const takenLines = computed(() => {
-    if (taken.value === null) return "";
-
-    const { from, to } = taken.value;
-
-    return from === to
-        ? translate("scripts.frontend.reader.line_changed", { from })
-        : translate("scripts.frontend.reader.lines_changed", { from, to });
-});
-
 // ----------[ Methods ]----------
 
-function shownProblems(): ScriptCompilationData["problems"] {
-    return (checked.value ?? props.compilation).problems;
-}
-
 function checkTyped(): void {
-    if (!copy.keepTyped()) return;
-
-    compiling.askFor();
-}
-
-function compileText(onSuccess: () => void = () => {}): void {
-    compiling.drop();
-    copy.keep();
-
-    useForm({ text: editor.text.value }).post(compile.url(), {
-        preserveScroll: true,
-        preserveState: true,
-        only: [],
-        onSuccess: (page) => {
-            checked.value = page.flash.scriptCompilation as ScriptCompilationData;
-            onSuccess();
-        },
-    });
+    if (copy.keepTyped()) checking.checkSoon();
 }
 
 function undoTaken(): void {
     copy.undoTaken();
-    compileText();
-}
-
-function problemCountText(): string {
-    if (problemCount.value === 1) return translate("scripts.frontend.reader.one_problem");
-
-    return translate("scripts.frontend.reader.problems.count", { count: problemCount.value });
+    checking.check();
 }
 
 function save(): boolean {
@@ -156,8 +110,8 @@ function save(): boolean {
         return true;
     }
 
-    if (compiling.isWaiting()) {
-        compileText(store);
+    if (checking.isWaiting()) {
+        checking.check(store);
 
         return true;
     }
@@ -170,7 +124,7 @@ function save(): boolean {
 function store(): void {
     if (problemCount.value > 0 || !isChanged.value || isEmpty.value) return;
 
-    copy.save(() => (checked.value = null));
+    copy.save(checking.forget);
 }
 
 function formatText(): void {
@@ -203,15 +157,7 @@ async function goToLine(line: number): Promise<void> {
 <template>
     <RecordReader :reader="reader" fills>
         <template #headerActions>
-            <span
-                class="inline-flex items-center gap-1.5 text-small"
-                :class="status.look"
-                role="status"
-                data-script-status
-            >
-                <span class="size-1.75 rounded-full bg-current" aria-hidden="true" />
-                {{ status.text }}
-            </span>
+            <ScriptStatus :problem-count="problemCount" :is-kept-here="isKeptHere" :is-changed="isChanged" />
             <PrimaryButton
                 :pending="isSaving"
                 :disabled="problemCount === 0 && (!isChanged || isEmpty)"
@@ -226,23 +172,13 @@ async function goToLine(line: number): Promise<void> {
                 class="flex min-h-0 min-w-0 flex-1 flex-col"
                 :aria-label="translate('scripts.frontend.reader.script')"
             >
-                <template v-if="offeredText">
-                    <ScriptNotice :text="translate('scripts.frontend.reader.changed_elsewhere')" data-script-offered>
-                        <SecondaryButton size="small" data-script-take-over @click="takeOver(offeredText)">
-                            {{ translate("scripts.frontend.reader.take_that_version") }}
-                        </SecondaryButton>
-                    </ScriptNotice>
-                </template>
-                <template v-if="compilation.scopeNotice">
-                    <ScriptNotice :text="compilation.scopeNotice" data-script-scope-notice />
-                </template>
-                <template v-if="taken">
-                    <ScriptNotice :text="takenLines" data-script-taken>
-                        <SecondaryButton size="small" data-script-undo @click="undoTaken">
-                            {{ translate("scripts.frontend.reader.undo") }}
-                        </SecondaryButton>
-                    </ScriptNotice>
-                </template>
+                <ScriptNotices
+                    :offered-text="offeredText"
+                    :scope-notice="compilation.scopeNotice"
+                    :taken="taken"
+                    @take-over="takeOver"
+                    @undo="undoTaken"
+                />
                 <CaptionBar :caption="translate('scripts.frontend.reader.editor')" edge="top" data-script-editor-bar>
                     <Select
                         v-model="schemeKey"

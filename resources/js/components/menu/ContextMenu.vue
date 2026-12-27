@@ -10,7 +10,8 @@ import { useHostedPageActions } from "@shared/usePageActions";
 import type { MenuItemData } from "@/generated/types/core";
 import { listenForLongPress, type LongPress } from "@shared/longPress";
 import { useShortcuts } from "@shared/shortcuts";
-import { focusedTargetOf, isTargetGone, menuTargetOf, pointerTargetOf, useMenuHost } from "@shared/useContextMenu";
+import { focusedTargetOf, isTargetGone, menuTargetOf, pointerTargetOf } from "@shared/menuTarget";
+import { useMenuHost } from "@shared/useContextMenu";
 import { translate } from "@shared/translate";
 import { PHONE_WIDTH } from "@shared/useMediaMatch";
 

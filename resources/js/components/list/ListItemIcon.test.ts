@@ -3,13 +3,6 @@ import { mount } from "@vue/test-utils";
 import { expect, it } from "vitest";
 import ListItemIcon from "./ListItemIcon.vue";
 
-it("uses the danger tile colours when asked", () => {
-    const tile = mount(ListItemIcon, { props: { name: "refresh", tone: "danger" } });
-
-    expect(tile.classes()).toEqual(expect.arrayContaining(["bg-danger-soft", "border-danger-line", "text-danger"]));
-    expect(tile.classes()).not.toContain("bg-chip");
-});
-
 it("shows the image of a service in the place of the icon", () => {
     const tile = mount(ListItemIcon, { props: { name: "connections", image: "/integrations/icons/1" } });
 

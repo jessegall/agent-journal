@@ -1287,6 +1287,7 @@ return [
     'pages.users.delete.confirm' => 'Delete :name?',
     'pages.users.delete.line' => 'They can no longer sign in. What they wrote stays under their name.',
     'pages.users.delete.line_with' => 'They can no longer sign in. Their own records move to you: :has. What they wrote stays under their name.',
+    'pages.users.joined_format' => 'D MMMM YYYY',
     'pages.users.role.member' => 'Member',
     'pages.users.role.owner' => 'Owner',
     'pages.users.title' => 'Users',

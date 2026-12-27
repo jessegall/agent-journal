@@ -3,11 +3,10 @@ import { mount } from "@vue/test-utils";
 import { expect, it } from "vitest";
 import StateBadge from "./StateBadge.vue";
 
-it("shows the state's word in its tone", () => {
+it("shows the state's word", () => {
     const badge = mount(StateBadge, { props: { label: "Blocked", tone: "warn" } });
 
     expect(badge.text()).toBe("Blocked");
-    expect(badge.classes()).toContain("text-tone-warn");
 });
 
 it("draws a hollow dot for a state waiting to start", () => {

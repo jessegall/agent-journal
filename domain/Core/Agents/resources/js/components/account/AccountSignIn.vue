@@ -1,20 +1,18 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { computed, ref, useId, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
-import AccountChoice from "./AccountChoice.vue";
-import { openSignInTab } from "./signInTab";
-import AccountLogin from "./AccountLogin.vue";
-import SwitchCase from "@components/tabs/SwitchCase.vue";
-import AccountConnected from "./AccountConnected.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
-import { useStepFooter } from "@shared/stepFooter";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { reloadProps } from "@shared/partialReloads";
+import { useStepFooter } from "@shared/stepFooter";
 import { translate } from "@shared/translate";
-import { sign_in as signInPageRoute } from "@generated/routes/accounts";
-import { cancel as cancelLoginRoute } from "@generated/routes/accounts/logins";
 import type { AddAccountDialog, AddAccountDialogData } from "@generated/types/agents";
+import { useAccountSignIn } from "./useAccountSignIn";
+import AccountChoice from "./AccountChoice.vue";
+import AccountConnected from "./AccountConnected.vue";
+import AccountLogin from "./AccountLogin.vue";
 
 /**
  * Signs in to a new account in three steps: choose the provider and how to sign in, sign in, and see it connected. It
@@ -35,25 +33,11 @@ const emit = defineEmits<{
 }>();
 
 const STEPS = ["choose", "login", "connected"] as const;
-const RUNNING = props.logins.find((candidate) => candidate.status === "starting" || candidate.status === "waiting");
 const FORM_ID = `add-account-${useId()}`;
 
 // ----------[ State ]----------
 
-const step = ref<(typeof STEPS)[number]>(firstStep());
-const provider = ref<string | null>(RUNNING?.provider ?? props.dialog.providers[0]?.value ?? null);
 const isSendingCode = ref(false);
-const isCodeSent = ref(false);
-const followedLoginId = ref<string | null>(RUNNING?.id ?? null);
-const isStarting = ref(false);
-const didNotStart = ref(false);
-let signInTab: Window | null = null;
-
-const loginForm = useForm({
-    provider: provider.value,
-});
-
-const cancelForm = useForm({});
 
 const nameForm = useForm({
     label: "",
@@ -63,33 +47,37 @@ const nameForm = useForm({
 
 const { isInDialog } = useStepFooter();
 
+const {
+    step,
+    provider,
+    chosen,
+    login,
+    isCodeSent,
+    isConnected,
+    isUnstarted,
+    isOver,
+    startWithChoice,
+    tryAgain,
+    chooseAgain,
+} = useAccountSignIn(props);
+
 // ----------[ Computed ]----------
 
-const chosen = computed(() => props.dialog.providers.find((choice) => choice.value === provider.value));
-const login = computed(() => props.logins.find((candidate) => candidate.id === followedLoginId.value));
-const isConnected = computed(() => login.value?.status === "connected" || step.value === "connected");
 const shownStep = computed(() => (isConnected.value ? "connected" : step.value));
 const connectedAccount = computed(() => props.connectedAccounts[0] ?? null);
-const isUnstarted = computed(() => didNotStart.value && !isStarting.value);
 const isConnecting = computed(() => isCodeSent.value && login.value?.status === "waiting");
 
 const nextStep = computed(() => {
     if (shownStep.value === "connected") return "finish";
     if (shownStep.value === "choose") return "continue";
-    if (isUnstarted.value || login.value?.status === "failed" || login.value?.status === "cancelled") return "tryAgain";
+    if (isOver.value) return "tryAgain";
 
     return login.value?.status === "waiting" && login.value.challengeCode === null ? "sendCode" : "none";
 });
 
 // ----------[ Watchers ]----------
 
-watch(
-    [step, isConnected],
-    () => emit("step", isConnected.value ? STEPS.length : STEPS.indexOf(step.value) + 1, STEPS.length),
-    { immediate: true },
-);
-
-watch(() => props.logins[0]?.id, followLogin);
+watch(shownStep, (shown) => emit("step", STEPS.indexOf(shown) + 1, STEPS.length), { immediate: true });
 watch(() => connectedAccount.value?.label, fillName, { immediate: true });
 
 watch(isConnected, (connected) => {
@@ -100,54 +88,7 @@ watch(isConnected, (connected) => {
     if (props.dialog.isRenewal) emit("done");
 });
 
-// ----------[ Lifecycle ]----------
-
-onMounted(() => {
-    if (props.dialog.isRenewal && RUNNING === undefined) startLogin();
-});
-
-onBeforeUnmount(cancelRunningLogin);
-
 // ----------[ Methods ]----------
-
-function firstStep(): (typeof STEPS)[number] {
-    return props.dialog.isRenewal || RUNNING !== undefined ? "login" : "choose";
-}
-
-function continueWithChoice(): void {
-    if (!provider.value) return;
-
-    loginForm.provider = provider.value;
-    step.value = "login";
-    startLogin();
-}
-
-function startLogin(): void {
-    const tab = chosen.value?.opensSignInPage ? openSignInTab(props.dialog.openingText) : null;
-
-    isStarting.value = true;
-    didNotStart.value = true;
-    loginForm.post(props.dialog.loginUrl, {
-        preserveScroll: true,
-        onStart: () => followNextLogin(tab),
-        onSuccess: () => (didNotStart.value = false),
-        onNetworkError: () => (didNotStart.value = true),
-        onFinish: () => (isStarting.value = false),
-    });
-}
-
-function followNextLogin(tab: Window | null): void {
-    signInTab = tab;
-    followedLoginId.value = null;
-}
-
-function followLogin(id: string | undefined): void {
-    if (!id || followedLoginId.value === id || step.value !== "login") return;
-
-    followedLoginId.value = id;
-    signInTab?.location.replace(signInPageRoute({ query: { login: id } }).url);
-    signInTab = null;
-}
 
 function fillName(label: string | undefined): void {
     if (label && !nameForm.label) nameForm.label = label;
@@ -163,29 +104,6 @@ function finish(): void {
     }
 
     nameForm.post(account.renameUrl, { preserveScroll: true, onSuccess: () => emit("done") });
-}
-
-function tryAgain(): void {
-    if (isUnstarted.value) startLogin();
-    else chooseAgain();
-}
-
-function chooseAgain(): void {
-    cancelRunningLogin();
-    didNotStart.value = false;
-    isCodeSent.value = false;
-    followedLoginId.value = null;
-    step.value = props.dialog.isRenewal ? "login" : "choose";
-
-    if (props.dialog.isRenewal) startLogin();
-}
-
-function cancelRunningLogin(): void {
-    const running = login.value;
-
-    if (running === undefined || (running.status !== "starting" && running.status !== "waiting")) return;
-
-    cancelForm.post(cancelLoginRoute(running.id).url, { preserveState: true, preserveScroll: true });
 }
 </script>
 
@@ -204,7 +122,7 @@ function cancelRunningLogin(): void {
                     />
                 </template>
                 <template #choose>
-                    <AccountChoice v-model:provider="provider" :dialog="dialog" @confirm="continueWithChoice" />
+                    <AccountChoice v-model:provider="provider" :dialog="dialog" @confirm="startWithChoice" />
                 </template>
                 <template #login>
                     <AccountLogin
@@ -233,7 +151,7 @@ function cancelRunningLogin(): void {
                     <PrimaryButton :pending="nameForm.processing" @click="finish">{{ dialog.doneLabel }}</PrimaryButton>
                 </template>
                 <template #continue>
-                    <PrimaryButton :disabled="!provider" @click="continueWithChoice">
+                    <PrimaryButton :disabled="!provider" @click="startWithChoice">
                         {{ dialog.continueLabel }}
                     </PrimaryButton>
                 </template>

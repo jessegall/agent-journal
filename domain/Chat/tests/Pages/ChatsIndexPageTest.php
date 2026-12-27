@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Http\Actions\ReaderActionAddress;
-use App\Models\User;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
@@ -202,12 +201,10 @@ final class ChatsIndexPageTest extends EngineTestCase
     public function test_the_owner_of_the_journal_sees_every_chat_and_finds_it_marked_as_not_theirs(): void
     {
         $colleague = $this->newActor();
-        $owner = $this->actor();
+        $owner = $this->actingOwner();
         $inboxes = $this->domain(InboxesApi::class);
         $chatOfOwner = $this->openInbox('Release mine', [$owner]);
         $chatOfColleague = $this->openInbox('Release theirs', [$colleague]);
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
         $this->asActor($colleague, fn () => $inboxes->send($chatOfColleague->id, 'Hello'));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
@@ -224,12 +221,10 @@ final class ChatsIndexPageTest extends EngineTestCase
 
     public function test_what_agents_say_among_themselves_is_no_chat_in_the_list(): void
     {
-        $owner = $this->actor();
+        $owner = $this->actingOwner();
         $mine = $this->openInbox('Release mine', [$owner, $this->agentActor()]);
 
         $this->openInbox('Release work', [$this->agentActor(), $this->agentActor()]);
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
 
         $this->get('/chats?search=release')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)

@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Support;
 
 use App\Engine\States\CurrentWalk;
-use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\CountsDatabaseQueries;
@@ -21,7 +22,8 @@ final class WalkedAgentReaderTest extends EngineTestCase
     {
         $this->actor();
 
-        $actorId = $this->agentActor()->actorId();
+        $agent = $this->agentActor();
+        $actorId = $agent->actorId();
         $reader = $this->app->make(WalkedAgentReader::class);
 
         $queries = $this->queriesOn('agents', function () use ($reader, $actorId): void {
@@ -58,7 +60,8 @@ final class WalkedAgentReaderTest extends EngineTestCase
     {
         $this->actor();
 
-        $actorId = $this->agentActor()->actorId();
+        $agent = $this->agentActor();
+        $actorId = $agent->actorId();
         $reader = $this->app->make(WalkedAgentReader::class);
         $walk = $this->app->make(CurrentWalk::class);
         $names = [];
@@ -69,11 +72,11 @@ final class WalkedAgentReaderTest extends EngineTestCase
 
         $walk->during($read);
 
-        Agent::query()->forActorId($actorId)->update(['name' => 'Ada']);
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(name: 'Ada')));
 
         $read();
 
-        Agent::query()->forActorId($actorId)->update(['name' => 'Grace']);
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(name: 'Grace')));
 
         $walk->during($read);
 
@@ -84,15 +87,16 @@ final class WalkedAgentReaderTest extends EngineTestCase
     {
         $this->actor();
 
-        $actorId = $this->agentActor()->actorId();
+        $agent = $this->agentActor();
+        $actorId = $agent->actorId();
         $reader = $this->app->make(WalkedAgentReader::class);
         $walk = $this->app->make(CurrentWalk::class);
         $names = [];
 
-        $walk->during(static function () use ($reader, $walk, $actorId, &$names): void {
+        $walk->during(function () use ($reader, $walk, $agent, $actorId, &$names): void {
             $reader->agentOf($actorId);
 
-            Agent::query()->forActorId($actorId)->update(['name' => 'Ada']);
+            $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(name: 'Ada')));
 
             $walk->during(static function () use ($reader, $actorId, &$names): void {
                 $names[] = $reader->agentOf($actorId)->get()->name;
@@ -108,7 +112,8 @@ final class WalkedAgentReaderTest extends EngineTestCase
     {
         $this->actor();
 
-        $actorId = $this->agentActor()->actorId();
+        $agent = $this->agentActor();
+        $actorId = $agent->actorId();
         $reader = $this->app->make(WalkedAgentReader::class);
         $walk = $this->app->make(CurrentWalk::class);
         $name = static fn (): string => $reader->agentOf($actorId)->get()->name;
@@ -119,7 +124,7 @@ final class WalkedAgentReaderTest extends EngineTestCase
 
         $before = $walk->goOn($name);
 
-        Agent::query()->forActorId($actorId)->update(['name' => 'Ada']);
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(name: 'Ada')));
 
         $this->assertSame($before, $walk->goOn($name));
 

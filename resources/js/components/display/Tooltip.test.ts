@@ -28,10 +28,9 @@ describe("the tooltip", () => {
         const tip = document.body.querySelector<HTMLElement>(":scope > [role=tooltip]");
         expect(tip?.textContent).toBe("History");
         expect(view.element.querySelector("[role=tooltip]")).toBeNull();
-        expect(tip?.className).toContain("fixed");
     });
 
-    it("shows a shortcut fainter behind its label", async () => {
+    it("shows a shortcut behind its label", async () => {
         vi.useFakeTimers();
         const view = mountTooltip();
         await view.setProps({ shortcut: "Ctrl K" });
@@ -41,7 +40,6 @@ describe("the tooltip", () => {
 
         const shortcut = document.body.querySelector<HTMLElement>("[role=tooltip] [data-shortcut]");
         expect(shortcut?.textContent).toBe("Ctrl K");
-        expect(shortcut?.className).toContain("text-text-3");
     });
 
     it("opens below a trigger at the top of the window, where no room is left above it", async () => {

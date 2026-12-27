@@ -17,6 +17,7 @@ use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use Mockery;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 
 #[Tests(AgentFileStore::class)]
 final class AgentFileStoreTest extends AgentContainerTestCase
@@ -82,6 +83,7 @@ final class AgentFileStoreTest extends AgentContainerTestCase
     /**
      * Ends the turns of the agent, which goes offline.
      */
+    #[WritesRecords('an agent whose program gave no sign at all, which no command can say')]
     private function leave(string $actorId): void
     {
         foreach (DriverRun::query()->openOfActor($actorId)->get() as $run) {

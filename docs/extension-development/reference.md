@@ -77,6 +77,16 @@ domain works only while that domain runs, so name the domain in `dependencies()`
 | another way to share a secret with an agent | [`SecretShare`](../../domain/Secrets/src/Contracts/SecretShare.php) | [`ProfileSecretGrant`](../../domain/Secrets/src/Support/ProfileSecretGrant.php) |
 | which image an agent starts on | [`ToolkitChoiceSource`](../../domain/Toolkits/src/Contracts/ToolkitChoiceSource.php) | [`ProfileToolkitChoiceSource`](../../domain/Profiles/src/Support/ProfileToolkitChoiceSource.php) |
 
+### Outside services
+
+[Bring an outside service](outside-services.md) shows one from start to end.
+
+| You want | Contract | An example |
+|---|---|---|
+| a service that gives this journal an address on the internet | [`Tunnel`](../../domain/JournalLinks/src/Contracts/Tunnel.php) | [`Ngrok`](../../domain/JournalLinks/src/Tunnels/Ngrok.php) |
+| a server that keeps Git repositories | [`VersionControl`](../../domain/Integrations/src/Contracts/VersionControl.php) | [`GitServerVersionControl`](../../domain/Integrations/src/Services/GitServerVersionControl.php) |
+| take over a sign-in a program keeps on the machine | [`SignInLine`](../../app/Engine/SignIns/Contracts/SignInLine.php) | [`Ngrok`](../../domain/JournalLinks/src/Tunnels/Ngrok.php) |
+
 ### Running and updating
 
 | You want | Contract | An example |

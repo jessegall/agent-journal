@@ -4,24 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Http\Data\DialogReferenceData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\MoveTask\MoveTaskCommand;
 use Domain\Tasks\Commands\UndoTaskProjects\UndoTaskProjectsCommand;
 use Domain\Tasks\Data\ChooseTaskProjectsData;
-use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\MoveTaskData;
 use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
-use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskProjectChoice;
+use Domain\Tasks\Tests\Support\SeedsOldTasks;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\CommandTest;
@@ -31,6 +28,7 @@ use Tests\Support\EngineTestCase;
 final class ChooseTaskProjectsTest extends EngineTestCase
 {
     use SeedsNativeHosts;
+    use SeedsOldTasks;
     use StartsTerminalChats;
 
     public function test_the_dialog_proposes_only_the_project_the_maker_certainly_worked_in(): void
@@ -70,19 +68,19 @@ final class ChooseTaskProjectsTest extends EngineTestCase
         $moved = $this->oldTask($user, 'Moves away and back');
         $left = $this->oldTask($user, 'Left for later');
 
-        $this->assertLine(0, '3 tasks can get a project');
+        $this->assertLine(0, trans_choice('tasks.old_tasks.waiting', 3));
 
         $data = ChooseTaskProjectsData::new(project: $project->id, others: [$kept->id, $moved->id]);
 
         $this->dispatch(new ChooseTaskProjectsCommand($data));
 
         $this->assertSame($project->id, $kept->refresh()->project_id->getOrElse(null));
-        $this->assertLine(0, '1 task can get a project');
-        $this->assertLine(1, '2 tasks got their project');
+        $this->assertLine(0, trans_choice('tasks.old_tasks.waiting', 1));
+        $this->assertLine(1, trans_choice('tasks.old_tasks.chosen', 2));
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.actions.menu.actions.0.label', 'Choose projects')
-            ->where('frame.actions.menu.actions.1.label', 'Undo the projects of 2 tasks'));
+            ->where('frame.actions.menu.actions.0.label', __('tasks.old_tasks.choose'))
+            ->where('frame.actions.menu.actions.1.label', trans_choice('tasks.old_tasks.undo_tasks', 2)));
 
         $this->dispatch(new MoveTaskCommand($moved->id, MoveTaskData::new('none')));
         $this->dispatch(new MoveTaskCommand($moved->id, MoveTaskData::new($project->id)));
@@ -137,28 +135,12 @@ final class ChooseTaskProjectsTest extends EngineTestCase
     }
 
     /**
-     * A task from before tasks had a project.
-     */
-    private function oldTask(Actor $maker, string $title): Task
-    {
-        $data = CreateTaskData::new(title: $title);
-        $made = $this->asActor($maker, fn (): mixed => $this->dispatch(new CreateTaskCommand($data)));
-
-        Task::query()->whereKey($made->id)->update([
-            'project_id' => null,
-            'place' => TaskPlace::Unknown,
-        ]);
-
-        return Task::query()->findOrFail($made->id);
-    }
-
-    /**
      * @return void
      */
     private function assertLine(int $position, string $text): void
     {
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('landing.sections.0.title', 'Projects of older tasks')
+            ->where('landing.sections.0.title', __('tasks.old_tasks.section'))
             ->where("landing.sections.0.lines.{$position}.text", $text));
     }
 }

@@ -39,7 +39,7 @@ final class ScriptsOnOtherDomainsTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsInbox;
 
-    private const string SAMPLE_TASK = 'Answer it';
+    private const string TASK_TITLE = 'Answer it';
 
     private const string TIDY_UP = 'Tidy up your worktree.';
 
@@ -71,7 +71,7 @@ final class ScriptsOnOtherDomainsTest extends EngineTestCase
 
         $this->asActor(
             $colleague,
-            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
+            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE),
         );
 
         $address = route('chats.show', $inbox->id);
@@ -102,7 +102,7 @@ final class ScriptsOnOtherDomainsTest extends EngineTestCase
 
         $this->asActor(
             $colleague,
-            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
+            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE),
         );
 
         Event::assertNotDispatched(ScriptPageOpened::class);

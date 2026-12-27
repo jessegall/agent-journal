@@ -28,6 +28,11 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
      */
     private const string NOTICE_ID = 'noticeId';
 
+    /**
+     * The flash key of the reference of the record a form goes on with.
+     */
+    private const string CREATED = 'created';
+
     public function __construct(
         private Redirector $redirect,
         private ResponseFactory $inertia,
@@ -62,6 +67,17 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
         $this->flash($notice);
 
         return $this->redirect->back();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function backWithCreated(string $reference, Option|string $notice): RedirectResponse
+    {
+        $this->inertia->flash(self::CREATED, $reference);
+
+        return $this->backWithNotice($notice);
     }
 
     /**

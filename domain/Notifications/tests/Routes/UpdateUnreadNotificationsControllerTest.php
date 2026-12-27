@@ -12,6 +12,7 @@ use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(UpdateUnreadNotificationsController::class)]
@@ -72,6 +73,7 @@ final class UpdateUnreadNotificationsControllerTest extends EngineTestCase
         $this->assertSame(1, Notification::query()->unreadFor($mailbox)->count());
     }
 
+    #[WritesRecords('a change right between two steps of one request')]
     public function test_nothing_is_marked_when_one_moved_to_another_receiver_after_the_choice(): void
     {
         $mailbox = $this->actor()->actorId();

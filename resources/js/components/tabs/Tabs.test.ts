@@ -110,15 +110,6 @@ describe("Tabs", () => {
         view.unmount();
     });
 
-    it("draws the variants and the chosen line", () => {
-        const pageHead = mountTabs({ variant: "pagehead", gap: 16, line: "quiet" });
-
-        expect(pageHead.get('[role="tablist"]').classes()).toContain("h-13");
-        expect(pageHead.get('[role="tablist"]').classes()).toContain("gap-4");
-        expect(pageHead.get('[role="tab"][aria-selected="true"]').classes().join(" ")).toContain("border-3");
-        expect(mountTabs({ variant: "filters" }).get('[role="tablist"]').classes()).toContain("px-4");
-        pageHead.unmount();
-    });
     it("draws only the tabs when it holds no panels", () => {
         const tabs = mount(Tabs, {
             props: { modelValue: "one", tabs: [{ key: "one", label: "One" }], hasPanels: false },

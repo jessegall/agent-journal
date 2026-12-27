@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
-use App\Models\User;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsChanges;
@@ -61,7 +60,7 @@ final class IntegrationPageSwitchTest extends PageSwitchTestCase
         $this->fakeGithub();
 
         // Only an owner sees the services that come with the journal.
-        User::query()->whereKey($this->owner->actorId())->update(['is_owner' => true]);
+        $this->makeOwner($this->owner);
     }
 
     /**

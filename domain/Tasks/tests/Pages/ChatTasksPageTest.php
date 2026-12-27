@@ -41,6 +41,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ReadsPanelLists;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -386,6 +387,7 @@ final class ChatTasksPageTest extends EngineTestCase
      * Adds this many open tasks of the actor to the chat, and as many that are done, straight to the store as there are
      * so many.
      */
+    #[WritesRecords('more tasks than a test has time to make one by one')]
     private function addTasks(Actor $actor, string $chatId, int $count): void
     {
         $from = (int) Task::query()->max('number');

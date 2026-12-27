@@ -23,7 +23,7 @@ use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\TaskStatusAction;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Tests\Support\SeedsTasks;
 use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -33,6 +33,7 @@ use Tests\Support\EngineTestCase;
 final class TaskShowPageTest extends EngineTestCase
 {
     use SeedsInbox;
+    use SeedsTasks;
 
     private const string OUTCOME = 'Fixed.';
 
@@ -214,12 +215,5 @@ final class TaskShowPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get('/tasks/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
-    }
-
-    private function task(): TaskResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 }

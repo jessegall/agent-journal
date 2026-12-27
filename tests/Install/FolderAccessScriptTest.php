@@ -18,11 +18,11 @@ use Tests\Support\ShellRun;
 #[ScriptTest('scripts/folder-access.sh')]
 final class FolderAccessScriptTest extends EngineTestCase
 {
-    private const string SAMPLE_NO_HOST_PATH = 'create_host_path: false';
+    private const string KEEPS_HOST_PATH = 'create_host_path: false';
 
-    private const string SAMPLE_NO_VOLUMES = 'volumes: []';
+    private const string EMPTY_VOLUMES = 'volumes: []';
 
-    private const string SAMPLE_FILE_SHARING = 'File sharing';
+    private const string FILE_SHARING = 'File sharing';
 
     private const string GRANT = '01jgr4ntaaaaaaaaaaaaaaaaaa';
 
@@ -62,7 +62,7 @@ final class FolderAccessScriptTest extends EngineTestCase
         $this->assertStringContainsString("\"{$project}\"", $this->file('project-exports/compose.folders.yaml'));
 
         $this->assertStringContainsString(
-            self::SAMPLE_NO_HOST_PATH,
+            self::KEEPS_HOST_PATH,
             $this->file('project-exports/compose.folders.yaml'),
         );
 
@@ -86,7 +86,7 @@ final class FolderAccessScriptTest extends EngineTestCase
         $run = $this->request('take '.self::GRANT);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
-        $this->assertStringContainsString(self::SAMPLE_NO_VOLUMES, $this->file('project-exports/compose.folders.yaml'));
+        $this->assertStringContainsString(self::EMPTY_VOLUMES, $this->file('project-exports/compose.folders.yaml'));
         $this->assertSame('', $this->file('project-exports/bound.list'));
     }
 
@@ -148,8 +148,8 @@ final class FolderAccessScriptTest extends EngineTestCase
         $run = $this->request('give '.self::GRANT.' '.$project);
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertStringContainsString(self::SAMPLE_FILE_SHARING, $this->file('project-exports/refusal.txt'));
-        $this->assertStringContainsString(self::SAMPLE_NO_VOLUMES, $this->file('project-exports/compose.folders.yaml'));
+        $this->assertStringContainsString(self::FILE_SHARING, $this->file('project-exports/refusal.txt'));
+        $this->assertStringContainsString(self::EMPTY_VOLUMES, $this->file('project-exports/compose.folders.yaml'));
     }
 
     public function test_the_home_folder_and_the_installation_are_never_given(): void

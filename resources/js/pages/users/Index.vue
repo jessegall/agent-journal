@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import { translate } from "@shared/translate";
+import { useDialog, type OpenedDialog } from "@shared/useDialog";
 import type { UsersPage } from "@/generated/types/core";
-import AddUserDialog from "./partials/AddUserDialog.vue";
-import InviteUsers from "./partials/InviteUsers.vue";
+import JoinedUsers from "./partials/JoinedUsers.vue";
 import UsersOpening from "./partials/UsersOpening.vue";
-import UserCard from "./partials/UserCard.vue";
 import WaitingUser from "./partials/WaitingUser.vue";
 
 /**
@@ -22,8 +21,11 @@ const MARK_MILLISECONDS = 1500;
 
 // ----------[ State ]----------
 
-const isAdding = ref(false);
 const markedId = ref<string>();
+
+// ----------[ Composables ]----------
+
+const { opened, open } = useDialog();
 
 // ----------[ Computed ]----------
 
@@ -31,11 +33,20 @@ const waiting = computed(() => props.users.users.filter((user) => !user.joinedOn
 const joined = computed(() => props.users.users.filter((user) => user.joinedOn));
 const isAlone = computed(() => props.users.users.length === 1);
 
+// ----------[ Watchers ]----------
+
+watch(opened, markAdded);
+
 // ----------[ Methods ]----------
 
-function close(addedId: string | undefined): void {
-    isAdding.value = false;
-    markedId.value = addedId;
+function addUser(): void {
+    open(props.users.addDialog, { title: translate("core.frontend.users.add") });
+}
+
+function markAdded(now: OpenedDialog | null, before: OpenedDialog | null): void {
+    if (now !== null || !before?.reference.recordId) return;
+
+    markedId.value = before.reference.recordId;
     window.setTimeout(() => (markedId.value = undefined), MARK_MILLISECONDS);
 }
 </script>
@@ -46,7 +57,7 @@ function close(addedId: string | undefined): void {
         <div class="min-h-0 flex-1 overflow-y-auto" scroll-region>
             <div class="flex max-w-270 flex-col gap-6 px-3 py-4 sm:gap-7 sm:p-6">
                 <template v-if="!isAlone">
-                    <UsersOpening :users="users.users" @add="isAdding = true" />
+                    <UsersOpening :users="users.users" @add="addUser" />
                 </template>
                 <template v-if="waiting.length > 0">
                     <section class="flex flex-col gap-3">
@@ -65,25 +76,8 @@ function close(addedId: string | undefined): void {
                         </ul>
                     </section>
                 </template>
-                <section class="flex flex-col gap-3">
-                    <template v-if="!isAlone">
-                        <h2 class="m-0 text-body font-semibold text-text">
-                            {{ translate("core.frontend.users.can_sign_in") }}
-                        </h2>
-                    </template>
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
-                        <template v-for="(user, index) in joined" :key="user.id">
-                            <UserCard class="rise-in" :style="{ '--rise-step': Math.min(index, 6) }" :user="user" />
-                        </template>
-                        <template v-if="isAlone">
-                            <InviteUsers class="rise-in" :style="{ '--rise-step': 1 }" @add="isAdding = true" />
-                        </template>
-                    </div>
-                </section>
+                <JoinedUsers :users="joined" :is-alone="isAlone" @add="addUser" />
             </div>
         </div>
-        <template v-if="isAdding">
-            <AddUserDialog :users="users" @close="close" />
-        </template>
     </div>
 </template>

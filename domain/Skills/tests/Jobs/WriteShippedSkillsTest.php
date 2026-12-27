@@ -9,7 +9,6 @@ use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVer
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
-use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
@@ -152,7 +151,7 @@ final class WriteShippedSkillsTest extends EngineTestCase
      */
     private function owner(): void
     {
-        User::query()->whereKey($this->actor()->actorId())->update(['is_owner' => true]);
+        $this->actingOwner();
     }
 
     /**

@@ -58,6 +58,7 @@ final class AddRunSubjectTest extends EngineTestCase
     /**
      * A process of the run, as the turn left it.
      */
+    #[WritesRecords('processes of another turn and in each status, which take a machine to make')]
     private function processIn(DriverRun $run, string $turnId, ProcessStatus $status): Process
     {
         return $this->seedAsCommand(function () use ($run, $turnId, $status): Process {

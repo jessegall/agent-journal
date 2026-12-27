@@ -12,18 +12,18 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(CreateMemoryTool::class)]
 final class CreateMemoryToolTest extends EngineTestCase
 {
-    private const string SAMPLE_RUN_ONLY_THE = 'Run only the domain tests.';
+    private const string TEXT = 'Run only the domain tests.';
 
     public function test_a_memory_is_created(): void
     {
         $this->actor();
 
         JournalServer::tool(CreateMemoryTool::class, [
-            'text' => self::SAMPLE_RUN_ONLY_THE,
+            'text' => self::TEXT,
             'weight' => 9,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('memories', ['text' => self::SAMPLE_RUN_ONLY_THE, 'status' => 'active']);
+        $this->assertDatabaseHas('memories', ['text' => self::TEXT, 'status' => 'active']);
     }
 
     public function test_a_memory_can_be_permanent_from_the_start(): void
@@ -31,11 +31,11 @@ final class CreateMemoryToolTest extends EngineTestCase
         $this->actor();
 
         JournalServer::tool(CreateMemoryTool::class, [
-            'text' => self::SAMPLE_RUN_ONLY_THE,
+            'text' => self::TEXT,
             'weight' => 9,
             'permanent' => true,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('memories', ['text' => self::SAMPLE_RUN_ONLY_THE, 'status' => 'permanent']);
+        $this->assertDatabaseHas('memories', ['text' => self::TEXT, 'status' => 'permanent']);
     }
 }

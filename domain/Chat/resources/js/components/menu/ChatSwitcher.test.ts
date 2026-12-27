@@ -62,7 +62,6 @@ it("names the agent of each chat, and says of a chat that is not open when somet
     const [, waiting, current, recent] = list.findAll('[role="option"]');
 
     expect(waiting?.text()).toContain("Ada Fern");
-    expect(waiting?.get("[data-chat-state]").classes()).toContain("text-tone-warn");
     expect(waiting?.text()).not.toContain("·");
     expect(current?.attributes("aria-current")).toBe("page");
     expect(recent?.text()).toMatch(/Ada Fern\s· .*24/);

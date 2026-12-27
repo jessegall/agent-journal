@@ -12,18 +12,18 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(CreateNotificationTool::class)]
 final class CreateNotificationToolTest extends EngineTestCase
 {
-    private const string SAMPLE_TASK_12_IS = 'Task 12 is done';
+    private const string TITLE = 'Task 12 is done';
 
     public function test_a_notification_is_created(): void
     {
         $this->actor();
 
         JournalServer::tool(CreateNotificationTool::class, [
-            'title' => self::SAMPLE_TASK_12_IS,
+            'title' => self::TITLE,
             'text' => 'The worker finished it.',
             'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('notifications', ['title' => self::SAMPLE_TASK_12_IS]);
+        $this->assertDatabaseHas('notifications', ['title' => self::TITLE]);
     }
 }

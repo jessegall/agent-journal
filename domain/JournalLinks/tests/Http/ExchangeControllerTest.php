@@ -7,9 +7,8 @@ namespace Domain\JournalLinks\Tests\Http;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\JournalLinks\Enums\JournalLinkStatus;
+use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
 use Domain\JournalLinks\Http\Controllers\ExchangeController;
-use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\ContractVersion;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
@@ -95,7 +94,7 @@ final class ExchangeControllerTest extends EngineTestCase
         $ended = $this->hostLink($user, $key);
         $deleted = $this->hostLink($user, $key);
 
-        JournalLink::query()->whereKey($ended->id)->update(['state' => JournalLinkStatus::Ended]);
+        $this->dispatch(new EndJournalLinkCommand($ended->id));
 
         $this->dispatch(new DeleteInboxCommand($deleted->inbox_id->get()));
 

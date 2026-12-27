@@ -11,7 +11,6 @@ use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
@@ -42,9 +41,7 @@ final class ChatPolicyTest extends EngineTestCase
     public function test_nobody_may_view_or_write_a_missing_chat(): void
     {
         $guest = $this->actor();
-        $owner = $this->newActor();
-        $owner->is_owner = true;
-        $owner->save();
+        $owner = $this->makeOwner($this->newActor());
 
         $policy = $this->app->make(ChatPolicy::class);
         $missing = (string) Str::ulid();
@@ -222,7 +219,6 @@ final class ChatPolicyTest extends EngineTestCase
         $agentActor = $this->agentActor();
         $chat = $this->openInbox('Shared', [$owner, $member, $agentActor]);
         $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->actorId()))->sole();
-        Agent::query()->whereKey($agent->id)->update(['owner_actor_id' => $owner->actorId()]);
         $renaming = ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']);
         $changing = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 200_000]);
 

@@ -17,7 +17,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(HookProtocol::class)]
 final class HookProtocolTest extends EngineTestCase
 {
-    private const string SAMPLE_CLASSIFY_IT = 'Classify the command';
+    private const string CLASSIFY_REQUEST = 'Classify the command';
 
     public function test_claude_notices_and_answers_are_not_background_work_in_codex(): void
     {
@@ -130,12 +130,12 @@ final class HookProtocolTest extends EngineTestCase
 
         $reply = $hooks->replyOf(
             $call,
-            new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_CLASSIFY_IT)),
+            new HookResponse(HookDecision::Neutral, context: new Some(self::CLASSIFY_REQUEST)),
         );
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
-        $this->assertSame(self::SAMPLE_CLASSIFY_IT, $output['additionalContext']);
+        $this->assertSame(self::CLASSIFY_REQUEST, $output['additionalContext']);
     }
 
     public function test_each_tool_says_what_it_does_as_recorded_from_codex(): void

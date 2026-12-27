@@ -5,23 +5,19 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Commands;
 
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
-use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
-use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
-use Domain\Plans\Data\CreatePhaseData;
-use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Events\PhaseTaskAdded;
 use Domain\Plans\Exceptions\PlanRefused;
-use Domain\Plans\Resources\PhaseResource;
-use Domain\Plans\Resources\PlanResource;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Resources\TaskResource;
+use Domain\Plans\Tests\Support\SeedsPlans;
+use Domain\Tasks\Tests\Support\SeedsTasks;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(AddPhaseTaskCommand::class)]
 final class AddPhaseTaskTest extends EngineTestCase
 {
+    use SeedsPlans;
+    use SeedsTasks;
+
     public function test_tasks_line_up_in_their_phase_once_per_plan(): void
     {
         $plan = $this->plan();
@@ -39,26 +35,5 @@ final class AddPhaseTaskTest extends EngineTestCase
         $this->assertSame([1, 2], [$one->position, $two->position]);
         $this->assertRaised(PhaseTaskAdded::class);
         $this->assertThrows(fn () => $this->dispatch($again), PlanRefused::class);
-    }
-
-    private function plan(): PlanResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
-    }
-
-    private function phaseOf(PlanResource $plan): PhaseResource
-    {
-        return $this->dispatch(
-            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
-        );
-    }
-
-    private function task(): TaskResource
-    {
-        $this->actor();
-
-        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
     }
 }

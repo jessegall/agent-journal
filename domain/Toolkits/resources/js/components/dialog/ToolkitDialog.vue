@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { useForm, usePage } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
@@ -8,29 +7,18 @@ import DialogTitle from "@components/dialog/DialogTitle.vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import Field from "@components/form/Field.vue";
 import { translate } from "@shared/translate";
-import { useDialog } from "@shared/useDialog";
-import { useDelayedWork } from "@shared/useDelayedWork";
 import ToolkitPickList from "../list/ToolkitPickList.vue";
 import ToolForm from "../tool/ToolForm.vue";
-import { emptyTool, toolValues, type ToolDraft } from "../../composables/toolDraft";
-import { useToolReview } from "../../composables/toolReview";
+import { useNewTool } from "../../composables/useNewTool";
+import { useToolkitDraft } from "../../composables/useToolkitDraft";
 import { createToolkitEntryLimits } from "@generated/types/toolkits";
-import type { CreateToolkitDialog, ToolkitEditorData } from "@generated/types/toolkits";
+import type { CreateToolkitDialog } from "@generated/types/toolkits";
 
 /**
  * A new toolkit, a copy of one or a change to one made here: its name and what goes in it, and New tool, which makes a
  * tool in the dialog's place and puts it in the toolkit. The server says with every change which commands the toolkit
  * gives and whether it can be saved.
  */
-
-// ----------[ Types ]----------
-
-type Step = "toolkit" | "tool";
-
-type MadeTool = {
-    name: string;
-    knownPins: string[];
-};
 
 // ----------[ Setup ]----------
 
@@ -46,8 +34,6 @@ const emit = defineEmits<{
     close: [];
 }>();
 
-const REVIEW_DELAY = 250;
-
 const TITLES = {
     create: translate("toolkits.frontend.editor.create_title"),
     copy: translate("toolkits.frontend.editor.copy_title"),
@@ -60,163 +46,67 @@ const SAVE_LABELS = {
     edit: translate("core.frontend.words.save"),
 };
 
-// ----------[ State ]----------
-
-const name = ref("");
-const chosen = ref<string[]>([]);
-const step = ref<Step>("toolkit");
-const tool = ref<ToolDraft | null>(null);
-const madePins = ref<string[]>([]);
-const madeTool = ref<MadeTool | null>(null);
-const isSaving = ref(false);
-
 // ----------[ Composables ]----------
 
-const reviewing = useDelayedWork(requestReview, REVIEW_DELAY);
-const page = usePage();
-const { reload } = useDialog();
-const { review: toolReview, isReady: isToolReady } = useToolReview(tool, () => props.content?.toolReview, "toolReview");
+const {
+    name,
+    chosen,
+    madePins,
+    editor,
+    review,
+    problem,
+    line: toolkitLine,
+    isSaving,
+    holdMade,
+    save,
+} = useToolkitDraft({ content: () => props.content, onSaved: () => emit("close") });
+
+const {
+    tool,
+    editor: toolEditor,
+    review: toolReview,
+    isReady: isToolReady,
+    isOpen: isToolOpen,
+    isAdding,
+    line: toolLine,
+    isRefused: isToolRefused,
+    open: openTool,
+    close: closeTool,
+    add: addTool,
+} = useNewTool({ content: () => props.content, onMade: holdMade });
 
 // ----------[ Computed ]----------
 
 const mode = computed(() => props.content?.mode);
-const editor = computed(() => props.content?.editor);
-const toolEditor = computed(() => props.content?.tool);
-const requested = computed(() => [name.value.trim(), ...chosen.value].join(" "));
-const review = computed(() => (props.content?.review?.requested === requested.value ? props.content.review : null));
-const refusal = computed(() => Object.values(page.props.errors)[0] ?? "");
-const problem = computed(() => review.value?.problem || refusal.value);
-const isToolStep = computed(() => step.value === "tool");
-const title = computed(titleOfStep);
+const line = computed(() => (isToolOpen.value ? toolLine.value : toolkitLine.value));
+const isLineBad = computed(() => (isToolOpen.value ? isToolRefused.value : problem.value !== ""));
+
+const title = computed(() => {
+    if (isToolOpen.value) return translate("toolkits.frontend.tool.title");
+
+    return mode.value ? TITLES[mode.value] : undefined;
+});
 
 const toolkitName = computed(() =>
     name.value.trim()
         ? translate("toolkits.frontend.tool.for", { name: name.value.trim() })
         : translate("toolkits.frontend.tool.for_new"),
 );
-
-const summary = computed(() => {
-    if (chosen.value.length === 0) return translate("toolkits.frontend.editor.choose");
-
-    const commands = (review.value?.commands ?? []).join(", ");
-
-    return commands && translate("toolkits.frontend.editor.gives", { commands });
-});
-
-const line = computed(() => {
-    if (isToolStep.value) return refusal.value || toolReview.value?.line || "";
-
-    return problem.value || summary.value;
-});
-
-const isLineBad = computed(() => {
-    if (isToolStep.value) return refusal.value !== "" || toolReview.value?.hasErrors === true;
-
-    return problem.value !== "";
-});
-
-// ----------[ Watchers ]----------
-
-watch(editor, fill, { once: true });
-watch(editor, takeMadeTool);
-watch(requested, () => reviewing.askFor());
-
-// ----------[ Methods ]----------
-
-function titleOfStep(): string | undefined {
-    if (isToolStep.value) return translate("toolkits.frontend.tool.title");
-
-    return mode.value ? TITLES[mode.value] : undefined;
-}
-
-function fill(editor: ToolkitEditorData | undefined): void {
-    name.value = editor?.name ?? "";
-    chosen.value = [...(editor?.held ?? [])];
-}
-
-function requestReview(): void {
-    reload({ only: ["review"], data: { named: name.value.trim(), picks: chosen.value } });
-}
-
-function openTool(): void {
-    if (toolEditor.value) tool.value = emptyTool(toolEditor.value);
-
-    step.value = "tool";
-}
-
-function backToToolkit(): void {
-    step.value = "toolkit";
-}
-
-function addTool(): void {
-    if (!toolEditor.value || !editor.value || !tool.value || !isToolReady.value) return;
-
-    const made = { name: tool.value.name.trim(), knownPins: editor.value.picks.map((pick) => pick.pin) };
-
-    useForm(toolValues(tool.value)).post(toolEditor.value.saveHref, {
-        only: ["errors"],
-        preserveScroll: true,
-        preserveState: true,
-        onStart: () => (isSaving.value = true),
-        onSuccess: () => readMadeTool(made),
-        onFinish: () => (isSaving.value = false),
-    });
-}
-
-function readMadeTool(made: MadeTool): void {
-    madeTool.value = made;
-    step.value = "toolkit";
-    reload({ only: ["editor"] });
-}
-
-function takeMadeTool(editor: ToolkitEditorData | undefined): void {
-    const made = madeTool.value;
-    const pick = editor?.picks.find((found) => found.isTool && found.name === made?.name && isNewPin(found.pin));
-
-    if (!pick) return;
-
-    chosen.value = [...chosen.value, pick.pin];
-    madePins.value = [...madePins.value, pick.pin];
-    madeTool.value = null;
-}
-
-function isNewPin(pin: string): boolean {
-    return madeTool.value !== null && !madeTool.value.knownPins.includes(pin);
-}
-
-function save(): void {
-    if (!editor.value || !review.value?.preview) return;
-
-    const values = {
-        name: name.value.trim(),
-        version: editor.value.version,
-        contents: chosen.value,
-        preview: review.value.preview,
-    };
-
-    useForm(values).post(editor.value.saveHref, {
-        preserveScroll: true,
-        preserveState: true,
-        onStart: () => (isSaving.value = true),
-        onSuccess: () => emit("close"),
-        onFinish: () => (isSaving.value = false),
-    });
-}
 </script>
 
 <template>
     <OpenedDialog
         body-height="tall"
         :title="title"
-        :close-label="isToolStep ? undefined : translate('core.frontend.words.cancel')"
+        :close-label="isToolOpen ? undefined : translate('core.frontend.words.cancel')"
     >
-        <template v-if="isToolStep" #header>
+        <template v-if="isToolOpen" #header>
             <div class="flex min-w-0 items-center gap-1.5">
                 <IconButton
                     icon="back"
                     :label="translate('toolkits.frontend.tool.back_label')"
                     data-tool-back
-                    @click="backToToolkit"
+                    @click="closeTool"
                 />
                 <div class="min-w-0 flex-1 leading-tight">
                     <DialogTitle>{{ title }}</DialogTitle>
@@ -224,7 +114,7 @@ function save(): void {
                 </div>
             </div>
         </template>
-        <template v-if="isToolStep && toolEditor && tool">
+        <template v-if="isToolOpen && toolEditor && tool">
             <ToolForm v-model="tool" :editor="toolEditor" :review="toolReview" />
         </template>
         <template v-else-if="editor">
@@ -253,11 +143,11 @@ function save(): void {
             </p>
         </template>
         <template #actions>
-            <template v-if="isToolStep">
-                <GhostButton data-tool-back-button @click="backToToolkit">
+            <template v-if="isToolOpen">
+                <GhostButton data-tool-back-button @click="closeTool">
                     {{ translate("core.frontend.words.back") }}
                 </GhostButton>
-                <PrimaryButton :disabled="!isToolReady" :pending="isSaving" data-tool-add @click="addTool">
+                <PrimaryButton :disabled="!isToolReady" :pending="isAdding" data-tool-add @click="addTool">
                     {{ translate("toolkits.frontend.tool.add") }}
                 </PrimaryButton>
             </template>

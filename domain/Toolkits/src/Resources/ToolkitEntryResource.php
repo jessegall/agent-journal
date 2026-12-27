@@ -10,7 +10,9 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
+use App\Http\Pages\Contracts\CreatedReference;
 use Domain\Toolkits\Data\EntryDefinitionData;
+use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Models\ToolkitRevision;
@@ -26,7 +28,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class ToolkitEntryResource extends JournalResource implements CreatedAddress, CreatedNotice
+final class ToolkitEntryResource extends JournalResource implements CreatedAddress, CreatedNotice, CreatedReference
 {
     /**
      * @param  string  $id
@@ -72,5 +74,14 @@ final class ToolkitEntryResource extends JournalResource implements CreatedAddre
     public function createdAddress(): string
     {
         return route('toolkits.show', $this->id);
+    }
+
+    /**
+     * The version of the entry a toolkit holds.
+     */
+    #[Override]
+    public function createdReference(): string
+    {
+        return new EntryReferenceData($this->key, $this->version)->pin();
     }
 }
