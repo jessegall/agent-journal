@@ -88,6 +88,24 @@ final class SettingsLineWriterTest extends EngineTestCase
         $this->assertSame(['/model sonnet'], $this->linesFor($run));
     }
 
+    public function test_a_choice_before_the_first_report_of_the_driver_is_typed_too(): void
+    {
+        $run = $this->startedClaudeChat();
+
+        $this->assertSame([], $this->linesFor($run));
+
+        $this->choose($run, UpdateAgentData::new(effort: 'high'));
+
+        $this->assertSame(['/effort high'], $this->linesFor($run));
+        $this->assertSame([], $this->linesFor($run));
+
+        $this->choose($run, UpdateAgentData::new(model: 'opus'));
+
+        $this->assertSame(['/model opus'], $this->linesFor($run));
+        $this->assertSame(['/effort high'], $this->linesFor($run));
+        $this->assertSame([], $this->linesFor($run));
+    }
+
     public function test_a_chosen_window_is_typed_once_and_also_after_another_model_brought_its_own(): void
     {
         $run = $this->startedClaudeChat();
@@ -97,7 +115,10 @@ final class SettingsLineWriterTest extends EngineTestCase
 
         // Before its first message the driver has not reported at which size it compacts.
         $this->assertSame(['/autocompact 600000'], $this->linesFor($run));
-        $this->assertSame([], $this->linesFor($run));
+
+        foreach (range(1, 3) as $ignored) {
+            $this->assertSame([], $this->linesFor($run));
+        }
 
         $this->reportWindow($run, 600_000, isChosen: true);
 

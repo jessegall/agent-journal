@@ -36,6 +36,9 @@ abstract class PageTestCase extends EngineTestCase
 
         Storage::fake('uploads');
 
+        // Several walks run beside each other, and an update one of them asks for must not show on the pages of another.
+        config(['journal.updates.folder' => sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4))]);
+
         // What is made here is only shown: no program, container or service is reached.
         Queue::fake();
 

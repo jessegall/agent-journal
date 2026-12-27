@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Machine\MachineShares;
-use App\Engine\Settings\Models\SettingValue;
-use App\Engine\Settings\StoredSettingValues;
+use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Settings\SettingDeclarationRegistry;
 use App\Engine\Shell\FreeMemoryReader;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Carbon\CarbonImmutable;
@@ -67,8 +67,8 @@ final class TurnDispatcher
     public function __construct(
         private readonly Process\Factory $processes,
         private readonly Queue\Factory $queues,
-        private readonly StoredSettingValues $chosen,
-        private readonly MachineShares $shares,
+        private readonly SettingDeclarationRegistry $declarations,
+        private readonly Settings $settings,
         private readonly UpdateFolder $updates,
         private readonly WaitingTurnLine $waiting,
         private readonly TurnLock $lock,
@@ -156,11 +156,9 @@ final class TurnDispatcher
      */
     private function mostAtOnce(): int
     {
-        $this->chosen->forget();
+        $this->declarations->forget();
 
-        return $this->chosen->find(MachineShares::AGENTS_AT_ONCE)
-            ->map(static fn (SettingValue $chosen): int => (int) $chosen->value)
-            ->getOrCall($this->shares->agentsAtOnce(...));
+        return $this->settings->numberOf(MachineShares::AGENTS_AT_ONCE);
     }
 
     /**

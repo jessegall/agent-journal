@@ -14,8 +14,10 @@ use App\Engine\Shell\ProcessQueue;
 use App\Http\Controllers\Settings\ApplyResourcesController;
 use App\Http\Pages\Settings\ResourcesSettingsPage;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Arr;
 use Inertia\Testing\AssertableInertia;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -94,6 +96,31 @@ final class ResourcesSettingsPageTest extends EngineTestCase
                 ->where('resources.counts.0.agents', 1)
                 ->etc(),
         );
+    }
+
+    #[TestWith([14, 24, 8])]
+    #[TestWith([60, 64, 16])]
+    public function test_the_page_calculates_the_numbers_the_journal_works_with(int $docker, int $all, int $cores): void
+    {
+        $this->writeMachine($docker, $docker, $cores);
+
+        $reports = $this->app->make(ReportedMemoryCache::class);
+        $reports->record('actor', new ReportedMemory($all * MachineShares::GIGABYTE, isShort: false));
+
+        $settings = $this->app->make(Settings::class);
+        $memory = $settings->numberOf(MachineShares::AGENT_MEMORY);
+
+        $numbers = [
+            'agents' => $settings->numberOf(MachineShares::AGENTS_AT_ONCE),
+            'commands' => $settings->numberOf(ProcessQueue::LIMIT),
+        ];
+
+        $this->actingOwner();
+
+        $counts = $this->get(self::PAGE)->inertiaProps('resources.counts');
+        $shown = array_find(array_reverse($counts), static fn (array $count): bool => $count['memory'] <= $memory);
+
+        $this->assertSame($numbers, Arr::only($shown, array_keys($numbers)));
     }
 
     public function test_memory_in_use_shows_only_while_the_updater_reports(): void

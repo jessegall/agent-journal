@@ -6,11 +6,14 @@ CHATS_SCREEN=/terminal/menus/v1/chats
 # The earlier conversations of this folder; a chosen one goes on here once its owner allows it on the project page.
 # Prints its values with the new run's session and token as JSON, or nothing when none was chosen.
 continue_chat() {
-    local origin=$1 key=$2 folder status=0 CHATS_FOLDER
+    local origin=$1 key=$2 folder CHATS_FOLDER
     folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     CHATS_FOLDER=$folder
-    fetch_screen "$origin" "$key" "$CHATS_SCREEN" "$folder/screen.json" 20 || status=$?
-    [ "$status" -ne 0 ] || run_screen "$folder/screen.json" || :
+    if fetch_screen "$origin" "$key" "$CHATS_SCREEN" "$folder/screen.json" 20; then
+        run_screen "$folder/screen.json" || :
+    else
+        show_failure "$(print_text launcher.chats_title)" "$(print_text launcher.chats_failed)"
+    fi
     [ ! -f "$folder/continued" ] || cat "$folder/continued"
     rm -rf -- "$folder"
 }

@@ -1377,6 +1377,12 @@ readonly progress: ProcessProgressData | null,
 readonly processId: string | null,
 readonly isWaitingForViewer: boolean,
 };
+export type RecordLine = {
+readonly record: undefined,
+readonly title: string,
+readonly tool: string,
+readonly key: string,
+};
 export type RecordMomentData = {
 readonly component: PageComponentData,
 readonly about: string,

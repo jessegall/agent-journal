@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Bus\Attributes\Concerns;
 
 use App\Engine\Bus\Command;
+use App\Engine\Bus\CommandBuilder;
 use App\Engine\Reflection\ReflectedProperty;
-use Illuminate\Support\Str;
 
 /**
  * A command attribute handed the property it is written on: it reads that property's value from a command and names
@@ -44,13 +44,7 @@ trait AccessesCommandProperty
      */
     public function parameterName(): string
     {
-        $name = $this->property->name();
-
-        if (str_ends_with($name, 'Ids')) {
-            return Str::plural(Str::chopEnd($name, 'Ids'));
-        }
-
-        return Str::chopEnd($name, 'Id');
+        return CommandBuilder::argumentOf($this->propertyName());
     }
 
     /**

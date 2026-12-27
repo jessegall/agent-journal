@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Events;
 
+use Domain\Core\Inboxes\Contracts\MessageContentEvent;
+
 /**
  * A message was changed.
  */
-use Domain\Core\Inboxes\Contracts\MessageContentEvent;
-
-final readonly class MessageUpdated implements MessageContentEvent, MessageEvent
+readonly class MessageUpdated implements MessageContentEvent, MessageEvent
 {
     /**
      * @param  string  $inboxId

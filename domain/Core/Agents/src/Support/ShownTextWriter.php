@@ -279,7 +279,14 @@ final readonly class ShownTextWriter
         foreach ($grown as $stopped) {
             $writtenAt = $stopped->writtenAt->map(CarbonImmutable::parse(...));
 
-            yield new WriteShownTextCommand($origin->actorId, $inboxId, $stopped->body(), $writtenAt, $stopped->key);
+            yield new WriteShownTextCommand(
+                $origin->actorId,
+                $inboxId,
+                $stopped->body(),
+                $writtenAt,
+                $stopped->key,
+                isOfStoppedTurn: true,
+            );
         }
 
         $this->texts->settleStoppedText($origin, $grown->isDefined());

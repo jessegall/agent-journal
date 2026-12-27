@@ -14,6 +14,7 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Plugins\PluginsDomain;
@@ -171,6 +172,7 @@ final readonly class TerminalsDomain implements Domain
         return [
             DriverRunEnded::class => [DisconnectChatOfEndedRun::class],
             AgentUpdated::class => [SignalSettingsChange::class],
+            AgentSwitched::class => [SignalSettingsChange::class],
             HookCalled::class => [FollowTerminalQuestion::class],
         ];
     }

@@ -6,20 +6,16 @@ namespace Domain\Documents\Commands\DeleteDocument;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Documents\Jobs\UndockDocument;
 use Domain\Documents\Models\Document;
-use Generator;
 
 #[Handles(DeleteDocumentCommand::class)]
 final readonly class DeleteDocumentHandler extends CommandHandler
 {
     /**
-     * Deletes the document and takes it out of every dock.
+     * Deletes the document.
      */
-    public function handle(DeleteDocumentCommand $command, Document $document): Generator
+    public function handle(DeleteDocumentCommand $command, Document $document): void
     {
         $document->delete();
-
-        yield new UndockDocument($command->documentId);
     }
 }

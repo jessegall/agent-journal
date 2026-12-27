@@ -9,6 +9,7 @@ use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\EndedAgentReader;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
@@ -53,7 +54,7 @@ final class EndedAgentReaderTest extends EngineTestCase
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
         $this->travel(6)->minutes();
 
-        $chat->refresh()->recordTypedSettings(new Some('opus'));
+        $this->dispatch(new RecordTypedSettingsCommand($chat->id, new Some('opus')));
 
         $ended = $this->app->make(EndedAgentReader::class)->endedAmong([$chat->driver_run_id]);
 

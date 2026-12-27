@@ -34,9 +34,17 @@ final readonly class SettingsLineWriter
     {
         foreach (TerminalChat::query()->forRun($runId)->option() as $chat) {
             foreach ($this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id)) as $agent) {
-                if (is_a($agent->driver, TerminalDriver::class, true)) {
-                    return $this->takeLine($chat, $agent, $agent->driver);
+                if (! is_a($agent->driver, TerminalDriver::class, true)) {
+                    continue;
                 }
+
+                if (! $chat->knowsModelOf($agent)) {
+                    $this->recordStart($chat, $agent);
+
+                    return $this->takeFor($runId);
+                }
+
+                return $this->takeLine($chat, $agent, $agent->driver);
             }
         }
 
@@ -57,37 +65,49 @@ final readonly class SettingsLineWriter
         $model = $agent->model->key();
         $effort = $agent->effort->key();
 
-        foreach ($agent->usedChoice as $used) {
-            if (! $chat->runsOnModelOf($agent, $used)) {
-                $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id, new Some($model)));
+        if (! $chat->runsOnModelOf($agent)) {
+            $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id, new Some($model)));
 
-                return new Some($driver::modelLine($model));
-            }
+            return new Some($driver::modelLine($model));
+        }
 
-            if (! $chat->runsOnEffortOf($agent, $used)) {
-                $typed = new RecordTypedSettingsCommand($chat->id, $chat->typed_model, new Some($effort));
+        if (! $chat->runsOnEffortOf($agent)) {
+            $typed = new RecordTypedSettingsCommand($chat->id, $chat->typed_model, new Some($effort));
 
-                $this->commands->dispatch($typed);
+            $this->commands->dispatch($typed);
 
-                return new Some($driver::effortLine($effort));
-            }
+            return new Some($driver::effortLine($effort));
         }
 
         $window = self::newWindowOf($chat, $agent, $driver);
 
         if ($window->isEmpty() && self::reportsChoice($agent)) {
-            $this->forgetTyped($chat);
+            $this->forgetReported($chat, $agent);
         }
 
         return $window->flatMap($this->takeWindowLine($chat, ?, $driver));
     }
 
     /**
-     * Whether the driver reports the model and the effort chosen for the agent, or reported none yet.
+     * Records the model and the effort a driver was started with, those chosen for the agent, as one that starts reports
+     * them only later, such as Codex at its first turn.
+     */
+    private function recordStart(TerminalChat $chat, AgentContract $agent): void
+    {
+        $model = new Some($agent->model->key());
+        $effort = new Some($agent->effort->key());
+
+        $started = new RecordTypedSettingsCommand($chat->id, $model, $effort, $chat->typed_compact_window);
+
+        $this->commands->dispatch($started);
+    }
+
+    /**
+     * Whether the driver reports the model and the effort chosen for the agent.
      */
     private static function reportsChoice(AgentContract $agent): bool
     {
-        return $agent->usedChoice->filterNot(self::isChosenFor(?, $agent))->isEmpty();
+        return $agent->usedChoice->filter(self::isChosenFor(?, $agent))->isDefined();
     }
 
     /**
@@ -142,14 +162,24 @@ final readonly class SettingsLineWriter
     }
 
     /**
-     * Forgets what was typed, so the same choice is typed again when it is made once more.
+     * Forgets what was typed, so the same choice is typed again when it is made once more. A window stays until the driver
+     * reported it, which it does only at its next turn.
      */
-    private function forgetTyped(TerminalChat $chat): void
+    private function forgetReported(TerminalChat $chat, AgentContract $agent): void
     {
-        $typed = [$chat->typed_model, $chat->typed_effort, $chat->typed_compact_window];
+        $compactWindow = $chat->typed_compact_window->filterNot(self::isWindowOf(?, $agent));
+        $isWindowKept = $compactWindow->isSameAs($chat->typed_compact_window);
 
-        if (array_any($typed, static fn (Option $one): bool => $one->isDefined())) {
-            $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id));
+        if ($chat->typed_model->isDefined() || $chat->typed_effort->isDefined() || ! $isWindowKept) {
+            $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id, compactWindow: $compactWindow));
         }
+    }
+
+    /**
+     * Whether the driver reported that it compacts at the window.
+     */
+    private static function isWindowOf(int $window, AgentContract $agent): bool
+    {
+        return $agent->usedCompactWindow->isSameAs(new Some($window));
     }
 }

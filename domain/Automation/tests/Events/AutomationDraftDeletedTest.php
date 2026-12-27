@@ -2,20 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Domain\Automation\Tests\Listeners;
+namespace Domain\Automation\Tests\Events;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Commands\DeleteAutomationDraft\DeleteAutomationDraftCommand;
-use Domain\Automation\Listeners\CloseCardOfDraft;
+use Domain\Automation\Events\AutomationDraftDeleted;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Models\Inbox;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(CloseCardOfDraft::class)]
-final class CloseCardOfDraftTest extends EngineTestCase
+#[Tests(AutomationDraftDeleted::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
+final class AutomationDraftDeletedTest extends EngineTestCase
 {
     use MakesDrafts;
     use UsesAutomationTools;

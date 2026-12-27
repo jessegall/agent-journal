@@ -8,13 +8,13 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Projects\Contracts\ProjectFolderList;
-use App\Enums\Icon;
+use App\Http\AppContext\JournalPages;
 use App\Http\AppContext\ShellData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\JournalMenu;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Support\OwnerCheck;
 use Illuminate\Routing\UrlGenerator;
 use Override;
 
@@ -29,7 +29,7 @@ final readonly class ShellDataResolver implements PageResolver
         private UrlGenerator $urls,
         private DomainRegistry $domains,
         private Journal $journal,
-        private OwnerCheck $owner,
+        private JournalPages $pages,
     ) {}
 
     /**
@@ -39,7 +39,8 @@ final readonly class ShellDataResolver implements PageResolver
     public function resolve(): ShellData
     {
         $signOut = $this->urls->route('logout', absolute: false);
-        $menu = JournalMenu::of($this->pages(), $signOut);
+        $actions = array_map($this->actionOf(...), $this->pages->all());
+        $menu = JournalMenu::of($actions, $signOut);
 
         $owners = array_map(
             static fn (Domain $domain): string => DomainFolder::of($domain::class),
@@ -56,26 +57,12 @@ final readonly class ShellDataResolver implements PageResolver
     }
 
     /**
-     * The pages the menu of the journal leads to: its settings, and for an owner its users.
-     *
-     * @return list<PageActionData>
+     * The entry of the menu that opens the page.
      */
-    private function pages(): array
+    private function actionOf(NavigationItem $page): PageActionData
     {
-        $settings = PageActionData::visit(
-            __('core.app_context.navigation.navigation_of.label.settings'),
-            $this->urls->route('settings', absolute: false),
-        );
+        $address = $this->urls->route($page->routeName, absolute: false);
 
-        if (! $this->owner->passes()) {
-            return [$settings->withIcon(Icon::Settings)];
-        }
-
-        $users = PageActionData::visit(
-            __('core.app_context.navigation.navigation_of.label.users'),
-            $this->urls->route('users.index', absolute: false),
-        );
-
-        return [$settings->withIcon(Icon::Settings), $users->withIcon(Icon::User)];
+        return PageActionData::visit($page->label, $address)->withIcon($page->icon);
     }
 }

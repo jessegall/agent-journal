@@ -6,7 +6,9 @@ namespace Tests\Mcp;
 
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Mcp\CommandTool;
+use App\Mcp\Events\ToolRefused;
 use App\Mcp\JournalServer;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -22,6 +24,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(CommandTool::class)]
 final class CommandToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_tool_fills_its_command_from_its_arguments(): void
     {
         $this->actor();
@@ -56,6 +60,28 @@ final class CommandToolTest extends EngineTestCase
             'task' => $task->id,
             'title' => ' ',
         ])->assertHasErrors(['title']);
+    }
+
+    public function test_a_value_the_data_refuses_is_raised_as_a_refusal_for_the_run_that_called_the_tool(): void
+    {
+        $agent = $this->actor();
+        $inbox = $this->openInbox('Garden', $agent);
+
+        $this->workInRun($agent, $inbox->id);
+        $this->recordEvents();
+
+        $title = str_repeat('a', 201);
+
+        JournalServer::tool(CreateTaskTool::class, [
+            'title' => $title,
+            'brief' => '',
+        ])->assertHasErrors(['title']);
+
+        $this->assertRaised(
+            ToolRefused::class,
+            static fn (ToolRefused $refused): bool => $refused->toolName === 'tasks_create'
+                && str_contains($refused->reason, 'title'),
+        );
     }
 
     public function test_a_call_without_an_argument_the_command_needs_is_refused(): void

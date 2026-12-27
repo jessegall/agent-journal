@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Options\Some;
+use App\Engine\Records\Events\RecordDeletedEvent;
 use App\Engine\Sessions\Events\AgentSessionLost;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -129,6 +130,7 @@ use Domain\Chat\Listeners\ShowLostSession;
 use Domain\Chat\Listeners\ShowStartedAgentStep;
 use Domain\Chat\Listeners\ShowStartedAgentWork;
 use Domain\Chat\Listeners\ShowWorkMessage;
+use Domain\Chat\Listeners\UndockDeletedRecord;
 use Domain\Chat\Listeners\UndockPrunedProcess;
 use Domain\Chat\Marks\SearchMark;
 use Domain\Chat\Marks\StartedChatMark;
@@ -336,6 +338,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],
             ProcessesPruned::class => [UndockPrunedProcess::class],
+            RecordDeletedEvent::class => [UndockDeletedRecord::class],
             InboxDeleted::class => [ForgetChatMembership::class],
             InboxMemberAdded::class => [ForgetChatMembership::class],
             InboxMemberRemoved::class => [ForgetChatMembership::class],

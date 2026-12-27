@@ -565,14 +565,26 @@ copy_by_folder() {
 # And of many files each top folder goes whole into an empty one, without what is not to be kept. Links go first, so
 # nothing is ever written or removed through one: clone_whole <to> <file with the paths>
 clone_whole() {
-    local entry
-    cut -d / -f 2 "$2" | sort -u | while IFS= read -r entry; do
-        cp -Rf -c "./$entry" "$1/" 2> /dev/null || :
+    local part
+    find_parts "$1/.." "$2" | while IFS= read -r part; do
+        case "$part" in */*) mkdir -p "$1/${part%/*}" ;; esac
+        cp -Rf -c "./$part" "$1/$part" 2> /dev/null || :
     done
     find "${1:?}" ! -type d ! -type f -exec rm -f {} +
     open_copies "$1"
     (cd "$1" && find . -type f) | sort > "$1/../cloned"
     sort "$2" | comm -23 "$1/../cloned" - | tr '\n' '\0' | (cd "$1" && xargs -0 rm -f)
+}
+
+# Prints what to clone: each top folder or file, or its parts where it holds a folder nothing is kept of, such as one
+# with worktrees or libraries: find_parts <state> <file with the paths>
+find_parts() {
+    cut -d / -f 2,3 "$2" | sort -u > "$1/parts"
+    cut -d / -f 1 "$1/parts" | sort -u > "$1/tops"
+    find . -mindepth 2 -maxdepth 2 -type d | sed 's|^\./||' | sort |
+        comm -23 - "$1/parts" | cut -d / -f 1 | sort -u > "$1/split"
+    comm -23 "$1/tops" "$1/split"
+    sed 's|$|/|' "$1/split" | join -t / -1 1 -2 1 -o 2.1,2.2 - "$1/parts"
 }
 
 # Makes this look the last one, and keeps the copies as the texts. A path in the file left stays as it was, so the next

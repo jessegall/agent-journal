@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
 use Domain\Terminals\Models\TerminalChat;
@@ -88,6 +91,23 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $deleted = TerminalChat::query()->withStartCode('a1b2c3')->firstOrFail();
 
         $this->dispatch(new DeleteInboxCommand($deleted->inbox_id));
+
+        $items = $this->withToken($key)->getJson(self::CHATS_ADDRESS)->assertOk()->json('sections.1.items');
+
+        $this->assertSame(['Ada'], array_column($items, 'label'));
+    }
+
+    public function test_a_conversation_whose_agent_was_deleted_leaves_the_others_on_the_list(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->startChat($key, 'first-token', 'Grace', 'a1b2c3');
+        $this->startChat($key, 'second-token', 'Ada', 'd4e5f6');
+
+        $chat = TerminalChat::query()->withStartCode('a1b2c3')->firstOrFail();
+        $agent = Agent::query()->forActorIds([$chat->agent_actor_id])->sole();
+
+        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new(true)));
 
         $items = $this->withToken($key)->getJson(self::CHATS_ADDRESS)->assertOk()->json('sections.1.items');
 

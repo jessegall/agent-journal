@@ -9,14 +9,15 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\ChatApi;
+use Domain\Chat\Concerns\MarksRecord;
+use Domain\Chat\Dto\RecordLine;
 use Domain\Documents\Marks\CreatedDocumentMark;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 use Domain\Documents\Models\Document;
+use Override;
 
 /**
  * Writes in the chat of the run that a document was created, with the title of the document, which opens it.
@@ -25,6 +26,8 @@ use Domain\Documents\Models\Document;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class MarkNewDocument implements Job
 {
+    use MarksRecord;
+
     /**
      * @param  string  $documentId
      * @param  Option<RunOrigin>  $origin  the run behind the request; none outside a run
@@ -32,22 +35,19 @@ final readonly class MarkNewDocument implements Job
     public function __construct(public string $documentId, public Option $origin = new None()) {}
 
     /**
-     * Writes the mark; nothing for a document made outside a run, or one that is gone.
+     * {@inheritDoc}
      */
-    public function handle(ChatApi $chat): void
+    #[Override]
+    protected function line(): Option
     {
-        foreach ($this->origin as $origin) {
-            foreach (Document::findById($this->documentId) as $document) {
-                $chat->mark(
-                    $origin,
-                    self::class,
-                    CreateDocumentTool::class,
-                    $document->id,
-                    CreatedDocumentMark::KEY,
-                    $document->title,
-                    openedRecord: new Some(RecordReference::of($document)),
-                );
-            }
-        }
+        return Document::findById($this->documentId)->map(self::lineOf(...));
+    }
+
+    /**
+     * The line of the document, under its title.
+     */
+    private static function lineOf(Document $document): RecordLine
+    {
+        return self::lineAbout(RecordReference::of($document), $document->title, CreateDocumentTool::class, CreatedDocumentMark::KEY);
     }
 }

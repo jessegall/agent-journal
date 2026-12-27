@@ -257,7 +257,7 @@ final class TerminalChat extends RootModel
         Option $effort = new None(),
         Option $compactWindow = new None(),
     ): void {
-        $this->clearAll($this->typed_model, $this->typed_effort, $this->typed_compact_window);
+        $this->forgetTypedSettings();
 
         $model->forAll(fn (string $model) => $this->typed_model = new Some($model));
         $effort->forAll(fn (string $effort) => $this->typed_effort = new Some($effort));
@@ -410,6 +410,8 @@ final class TerminalChat extends RootModel
 
         $this->is_connected = true;
 
+        $this->forgetTypedSettings();
+
         $this->offline_since->clear();
 
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
@@ -433,6 +435,8 @@ final class TerminalChat extends RootModel
         $this->setDriverRun($run);
 
         $this->is_connected = true;
+
+        $this->forgetTypedSettings();
 
         $this->offline_since->clear();
 
@@ -588,34 +592,44 @@ final class TerminalChat extends RootModel
      */
     public function runsOnChoiceOf(AgentContract $agent): bool
     {
-        return $agent->usedChoice
+        $isOnAccount = $agent->usedChoice
             ->filter(static fn (UsedChoiceData $used): bool => $used->accountId === $agent->accountId)
-            ->filter($this->runsOnModelOf($agent, ?))
-            ->filter($this->runsOnEffortOf($agent, ?))
             ->isDefined();
+
+        return $isOnAccount && $this->runsOnModelOf($agent) && $this->runsOnEffortOf($agent);
+    }
+
+    /**
+     * Whether it is known on which model the driver runs: what was typed last, or else what it reported.
+     */
+    public function knowsModelOf(AgentContract $agent): bool
+    {
+        return $this->typed_model->isDefined() || $agent->usedChoice->isDefined();
     }
 
     /**
      * Whether the driver runs on the model chosen for the agent, by what was typed last or else by what it reported.
      */
-    public function runsOnModelOf(AgentContract $agent, UsedChoiceData $reported): bool
+    public function runsOnModelOf(AgentContract $agent): bool
     {
-        return $this->typed_model->getOrElse($reported->model) === $agent->model->key();
+        $reported = $agent->usedChoice->map(static fn (UsedChoiceData $used): string => $used->model);
+
+        return $this->typed_model->orElse($reported)->isSameAs(new Some($agent->model->key()));
     }
 
     /**
      * Whether the driver runs on the effort chosen for the agent, by what was typed last or else by what it reported.
      * Another model that was typed brought an effort of its own.
      */
-    public function runsOnEffortOf(AgentContract $agent, UsedChoiceData $reported): bool
+    public function runsOnEffortOf(AgentContract $agent): bool
     {
-        $effort = $agent->effort->key();
+        $model = $agent->model->key();
 
-        if ($this->typed_effort->isDefined()) {
-            return $this->typed_effort->isSameAs(new Some($effort));
-        }
+        $reported = $agent->usedChoice
+            ->filter(static fn (UsedChoiceData $used): bool => $used->model === $model)
+            ->map(static fn (UsedChoiceData $used): string => $used->effort);
 
-        return $reported->model === $agent->model->key() && $reported->effort === $effort;
+        return $this->typed_effort->orElse($reported)->isSameAs(new Some($agent->effort->key()));
     }
 
     // ----------[ Getters ]----------
@@ -714,6 +728,14 @@ final class TerminalChat extends RootModel
         );
 
         $this->is_continue_allowed = false;
+    }
+
+    /**
+     * Empties what was typed in the driver, as in one that starts anew.
+     */
+    private function forgetTypedSettings(): void
+    {
+        $this->clearAll($this->typed_model, $this->typed_effort, $this->typed_compact_window);
     }
 
     /**

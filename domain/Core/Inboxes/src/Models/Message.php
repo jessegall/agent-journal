@@ -30,6 +30,7 @@ use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
+use Domain\Core\Inboxes\Events\MessageGrown;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\Events\MessageReactionRemoved;
 use Domain\Core\Inboxes\Events\MessageRead;
@@ -240,6 +241,27 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $memberActorIds = $this->root->memberActorIds();
 
         $this->raise(new MessageUpdated($this->inbox_id, $this->id, $this->actor_id, $memberActorIds));
+    }
+
+    /**
+     * Gives the message the rest of a text that was still being written when its start was kept, which is no change of it.
+     * An older or the same revision changes nothing.
+     */
+    public function growWith(UpdateMessageData $data, int $revision): void
+    {
+        if ($revision <= $this->send_revision) {
+            return;
+        }
+
+        $this->fillFromData($data);
+
+        $this->send_revision = $revision;
+
+        $this->save();
+
+        $memberActorIds = $this->root->memberActorIds();
+
+        $this->raise(new MessageGrown($this->inbox_id, $this->id, $this->actor_id, $memberActorIds));
     }
 
     /**

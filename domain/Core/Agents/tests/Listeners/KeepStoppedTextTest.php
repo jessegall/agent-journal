@@ -81,6 +81,9 @@ final class KeepStoppedTextTest extends EngineTestCase
 
         $this->assertSame(['The train was red. It left at noon. It never came back.'], $this->bodies());
         $this->assertSame(['A river starts small.'], $this->openTexts());
+
+        // Its writer went on writing, so nobody changed the text.
+        $this->assertSame([1], DB::table('messages')->pluck('version')->all());
     }
 
     public function test_a_next_turn_that_uses_a_tool_writes_only_its_own_words(): void

@@ -27,9 +27,11 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Validation\ValidationException;
 use JsonException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
+use Laravel\Mcp\Support\ValidationMessages;
 use Throwable;
 
 /**
@@ -69,6 +71,12 @@ abstract class CommandTool extends JournalTool
             return $this->missingResponseOf($failure, $run, $events);
         } catch (DomainRefusal $refusal) {
             return $this->refusalOf($refusal, $run, $events);
+        } catch (ValidationException $failure) {
+            $reason = ValidationMessages::from($failure);
+
+            $this->raiseRefusal($reason, $run, $events);
+
+            return Response::error($reason);
         }
 
         $receipt = ToolReceipt::ofCall($this, $request);
@@ -148,23 +156,31 @@ abstract class CommandTool extends JournalTool
             throw $failure;
         }
 
-        foreach ($run->origin() as $origin) {
-            $events->dispatch(new ToolRefused($this->name(), $origin, $this->keptReasonOf($failure)));
-        }
+        $this->raiseRefusal($failure->getMessage(), $run, $events);
 
         return Response::error($failure->messageForAgent());
     }
 
     /**
+     * Raises the refusal for the run that called the tool; none outside a run.
+     */
+    private function raiseRefusal(string $reason, CurrentRun $run, Dispatcher $events): void
+    {
+        foreach ($run->origin() as $origin) {
+            $events->dispatch(new ToolRefused($this->name(), $origin, $this->keptReasonOf($reason)));
+        }
+    }
+
+    /**
      * Why the call was refused, as it may be kept; a sensitive tool's own reason only reaches the agent that called it.
      */
-    private function keptReasonOf(DomainRefusal $refusal): string
+    private function keptReasonOf(string $reason): string
     {
         if (SensitiveTool::isOn(static::class)) {
             return __('core.mcp.command_tool.refused');
         }
 
-        return $refusal->getMessage();
+        return $reason;
     }
 
     /**

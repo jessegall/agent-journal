@@ -104,6 +104,13 @@ final readonly class CodexAccountProvider extends AccountProvider
             'collaborationsend_message' => __('core.drivers.codex.account.tool_labels.send_message'),
             'collaborationfollowup_task' => __('core.drivers.codex.account.tool_labels.send_message'),
             'collaborationspawn_agent' => __('core.drivers.codex.account.tool_labels.spawn_agent'),
+            'collaborationwait_agent' => __('core.drivers.codex.account.tool_labels.wait_agent'),
+            'collaborationinterrupt_agent' => __('core.drivers.codex.account.tool_labels.interrupt_agent'),
+            'collaborationlist_agents' => __('core.drivers.codex.account.tool_labels.list_agents'),
+            'clocksleep' => __('core.drivers.codex.account.tool_labels.sleep'),
+            'clockcurr_time' => __('core.drivers.codex.account.tool_labels.current_time'),
+            'view_image' => __('core.drivers.codex.account.tool_labels.view_image'),
+            'request_user_input_async' => __('core.drivers.codex.account.tool_labels.ask_user'),
         ];
     }
 

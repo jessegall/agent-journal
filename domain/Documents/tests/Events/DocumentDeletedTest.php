@@ -2,19 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Domain\Documents\Tests\Jobs;
+namespace Domain\Documents\Tests\Events;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
-use Domain\Documents\Jobs\UndockDocument;
+use Domain\Documents\Events\DocumentDeleted;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UndockDocument::class)]
-final class UndockDocumentTest extends EngineTestCase
+#[Tests(DocumentDeleted::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
+final class DocumentDeletedTest extends EngineTestCase
 {
     use SeedsDockItems;
 

@@ -23,6 +23,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
+use Domain\Terminals\Menus\TerminalChatsMenuReader;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Http\UploadedFile;
@@ -30,6 +31,7 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\Screens\JournalWalk\JournalCommandMachine;
 use Tests\Screens\JournalWalk\JournalCommandWorld;
 use Tests\Screens\JournalWalk\JournalServer;
@@ -166,6 +168,7 @@ final class JournalCommandScreensTest extends EngineTestCase
         match ($world) {
             JournalCommandWorld::SeveralJournals => $machine->link($key, 'second.example'),
             JournalCommandWorld::AllowedChat, JournalCommandWorld::UnansweredChat => $this->startAndEndChat($key),
+            JournalCommandWorld::BrokenChats => $this->breakChats(),
             JournalCommandWorld::LeftoverLogins => $machine->addOldLogin(),
             JournalCommandWorld::NewerClient => $this->runNewerClient($machine),
             JournalCommandWorld::AllowAgents => $machine->addDocker(),
@@ -186,6 +189,16 @@ final class JournalCommandScreensTest extends EngineTestCase
         }
 
         return $machine;
+    }
+
+    /**
+     * Has the journal answer the list of the folder's chats with an error.
+     */
+    private function breakChats(): void
+    {
+        $this->app->bind(TerminalChatsMenuReader::class, static function (): never {
+            throw new RuntimeException('The chats of the folder cannot be read.');
+        });
     }
 
     /**

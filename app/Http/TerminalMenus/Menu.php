@@ -231,22 +231,6 @@ final class Menu
     }
 
     /**
-     * A choice of one of the field's options.
-     */
-    public static function choice(CreationFieldData $field): MenuFieldData
-    {
-        return self::field($field);
-    }
-
-    /**
-     * A choice of more of the field's options.
-     */
-    public static function choices(CreationFieldData $field): MenuFieldData
-    {
-        return self::field($field);
-    }
-
-    /**
      * A field; a type a terminal cannot show, such as several lines, is refused.
      */
     public static function field(CreationFieldData $field): MenuFieldData

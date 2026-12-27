@@ -12,7 +12,6 @@ use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Jobs\RemoveProjectDocker;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
-use Domain\Projects\Jobs\UndockProject;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Support\StorageContentsReader;
@@ -31,7 +30,7 @@ final readonly class DeleteProjectHandler extends CommandHandler
      * @param  Actor  $actor
      * @param  Project  $project
      * @param  DeleteProjectData  $data
-     * @return Generator<int, RemoveProjectDocker|RemoveProjectLeftover|UndockProject, mixed, ProjectLeftover>
+     * @return Generator<int, RemoveProjectDocker|RemoveProjectLeftover, mixed, ProjectLeftover>
      */
     public function handle(
         DeleteProjectCommand $command,
@@ -51,7 +50,6 @@ final readonly class DeleteProjectHandler extends CommandHandler
 
         yield new RemoveProjectLeftover($deleted->id);
         yield new RemoveProjectDocker($folders);
-        yield new UndockProject($command->projectId);
 
         return $deleted;
     }

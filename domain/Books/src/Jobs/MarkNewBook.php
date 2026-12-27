@@ -9,14 +9,15 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Books\Marks\CreatedBookMark;
 use Domain\Books\Mcp\Tools\CreateBookTool;
 use Domain\Books\Models\Book;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\ChatApi;
+use Domain\Chat\Concerns\MarksRecord;
+use Domain\Chat\Dto\RecordLine;
+use Override;
 
 /**
  * Writes in the chat of the run that a book was made, with the title of the book, which opens it.
@@ -25,6 +26,8 @@ use Domain\Chat\Contracts\ChatApi;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class MarkNewBook implements Job
 {
+    use MarksRecord;
+
     /**
      * @param  string  $bookId
      * @param  Option<RunOrigin>  $origin  the run behind the request; none outside a run
@@ -32,22 +35,19 @@ final readonly class MarkNewBook implements Job
     public function __construct(public string $bookId, public Option $origin = new None()) {}
 
     /**
-     * Writes the mark; nothing for a book made outside a run, or one that is gone.
+     * {@inheritDoc}
      */
-    public function handle(ChatApi $chat): void
+    #[Override]
+    protected function line(): Option
     {
-        foreach ($this->origin as $origin) {
-            foreach (Book::findById($this->bookId) as $book) {
-                $chat->mark(
-                    $origin,
-                    self::class,
-                    CreateBookTool::class,
-                    $book->id,
-                    CreatedBookMark::KEY,
-                    $book->title,
-                    openedRecord: new Some(RecordReference::of($book)),
-                );
-            }
-        }
+        return Book::findById($this->bookId)->map(self::lineOf(...));
+    }
+
+    /**
+     * The line of the book, under its title.
+     */
+    private static function lineOf(Book $book): RecordLine
+    {
+        return self::lineAbout(RecordReference::of($book), $book->title, CreateBookTool::class, CreatedBookMark::KEY);
     }
 }

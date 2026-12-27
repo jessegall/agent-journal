@@ -2,20 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Domain\Plans\Tests\Jobs;
+namespace Domain\Plans\Tests\Events;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
-use Domain\Plans\Jobs\UndockPlan;
+use Domain\Plans\Events\PlanDeleted;
 use Domain\Plans\Tests\Support\StartsPlans;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UndockPlan::class)]
-final class UndockPlanTest extends EngineTestCase
+#[Tests(PlanDeleted::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
+final class PlanDeletedTest extends EngineTestCase
 {
     use SeedsDockItems;
     use StartsPlans;

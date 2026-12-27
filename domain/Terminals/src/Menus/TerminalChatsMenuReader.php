@@ -55,8 +55,8 @@ final readonly class TerminalChatsMenuReader
     }
 
     /**
-     * The items of the conversations on the driver requested, without those whose inbox was deleted; their agents and
-     * accounts are read once. One that shares its name with another has the name of its agent beside it.
+     * The items of the conversations on the driver requested, without those whose agent or inbox was deleted; their agents
+     * and accounts are read once. One that shares its name with another has the name of its agent beside it.
      *
      * @param  list<TerminalChat>  $chats
      * @param  ProjectContract  $project
@@ -75,7 +75,9 @@ final readonly class TerminalChatsMenuReader
         $shown = [];
 
         foreach ($chats as $chat) {
-            if (self::isShownFor($driver, $selections[$chat->agent_actor_id])) {
+            $selection = Option::fromArraysValue($selections, $chat->agent_actor_id);
+
+            if ($selection->filter(self::isShownFor($driver, ?))->isDefined()) {
                 $shown[] = $chat;
             }
         }

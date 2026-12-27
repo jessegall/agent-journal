@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Tests\Jobs;
+namespace Domain\Projects\Tests\Events;
 
-use App\Engine\Bus\CommandBus;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -12,12 +12,13 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\DeleteProjectData;
-use Domain\Projects\Jobs\UndockProject;
+use Domain\Projects\Events\ProjectDeleted;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UndockProject::class)]
-final class UndockProjectTest extends EngineTestCase
+#[Tests(ProjectDeleted::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
+final class ProjectDeletedTest extends EngineTestCase
 {
     use SeedsDockItems;
 
@@ -31,19 +32,6 @@ final class UndockProjectTest extends EngineTestCase
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
     }
 
-    public function test_without_chat_a_project_is_deleted_and_its_card_left_alone(): void
-    {
-        $chatId = $this->workingChat();
-        $projectId = $this->createProject();
-
-        $this->switchOff(ChatDomain::class);
-
-        $this->dispatch(new DeleteProjectCommand($projectId, DeleteProjectData::new()));
-
-        $this->assertDatabaseCount('projects', 0);
-        $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
-    }
-
     /**
      * Makes a project with a folder and gives back its id.
      */
@@ -55,21 +43,5 @@ final class UndockProjectTest extends EngineTestCase
             ),
         )
             ->id;
-    }
-
-    /**
-     * Runs the journal from here on without the domain.
-     *
-     * @param  class-string  $domain
-     */
-    private function switchOff(string $domain): void
-    {
-        $domains = array_diff(config('journal.domains'), [$domain]);
-
-        config(['journal.domains' => array_values($domains)]);
-
-        $this->restartDomains();
-
-        $this->app->forgetInstance(CommandBus::class);
     }
 }

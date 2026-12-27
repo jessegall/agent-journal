@@ -40,7 +40,6 @@ use Domain\Automation\Commands\TurnOnAutomationDraft\TurnOnAutomationDraftComman
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Events\AutomationDraftChanged;
 use Domain\Automation\Events\AutomationDraftCreated;
-use Domain\Automation\Events\AutomationDraftDeleted;
 use Domain\Automation\Events\AutomationHistoryPruned;
 use Domain\Automation\Events\AutomationRunEnded;
 use Domain\Automation\Http\AutomationCommandGuard;
@@ -60,7 +59,6 @@ use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Jobs\StartDueChecks;
 use Domain\Automation\Listeners\CheckChangedInbox;
-use Domain\Automation\Listeners\CloseCardOfDraft;
 use Domain\Automation\Listeners\DeleteDraftsOfInbox;
 use Domain\Automation\Listeners\OfferDraftInChat;
 use Domain\Automation\Listeners\RemovePrunedAutomationRuns;
@@ -207,7 +205,6 @@ final readonly class AutomationDomain implements Domain
             AutomationRunEnded::class => [ShowAutomationRun::class],
             AutomationDraftCreated::class => [OfferDraftInChat::class],
             AutomationDraftChanged::class => [OfferDraftInChat::class],
-            AutomationDraftDeleted::class => [CloseCardOfDraft::class],
             AutomationHistoryPruned::class => [RemovePrunedAutomationRuns::class],
         ];
     }

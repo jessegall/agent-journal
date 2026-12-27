@@ -994,16 +994,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function scopes(): array
     {
-        $scopes = [];
-        $page = Some::create(Reflector::of(static::class));
-
-        while ($page->isDefined()) {
-            array_push($scopes, ...$page->get()->attributes(Scoped::class));
-
-            $page = $page->get()->parent();
-        }
-
-        return $scopes;
+        return Reflector::of(static::class)->inheritedAttributes(Scoped::class);
     }
 
     /**
