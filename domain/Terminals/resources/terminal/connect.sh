@@ -12,17 +12,17 @@ open_screens() {
     hold_menu
 }
 
-# Asks for the name of the machine, filled in with the one it has on its network, until there is one, and prints it.
+# Asks for the name of the machine, filled in with the one it has on its network, until there is one. The answer
+# stays in a file: a value printed to a substitution would wait for the spinner of the screen, which goes on after it.
 ask_name() {
-    local values="$TMPDIR/connect.json" name
+    local values=$1 name
     name=$(uname -n | cut -d . -f 1)
     while :; do
         jq -nc --arg name "$name" '{name: $name}' > "$values"
         run_screen_alone "$JOURNAL_BUNDLE/offline/machine-connect.json" "$values" > /dev/null || return 1
         name=$(jq -r '.name // ""' "$values.typed")
-        [ -z "$name" ] || break
+        [ -z "$name" ] || return 0
     done
-    printf '%s\n' "$name"
 }
 
 # Shows a screen with what is going on and one way on; it fails when the user chooses Cancel.
@@ -137,17 +137,17 @@ keep_connection() {
 }
 
 find_journal() {
-    reachable_address "$line" "$pin" @ADDRESSES@
+    reachable_address "$line" "$pin" @ADDRESSES@ > "$connection_lock/address"
 }
 
 register_machine() {
     local reply
     reply=$(connect_machine "$address" "$line" "$machine_name" "$key" "$pin") || return 1
-    printf '%s' "$reply" | jq -er '.id'
+    printf '%s' "$reply" | jq -er '.id' > "$connection_lock/id"
 }
 
 remove_connection_work() {
-    rm -f "$connection_lock/machine.json" "$connection_lock/key"
+    rm -f "$connection_lock/machine.json" "$connection_lock/key" "$connection_lock/address" "$connection_lock/id"
     rmdir "$connection_lock" 2> /dev/null || :
     release_menu
     remove_work_folder
@@ -177,11 +177,14 @@ main() {
     mkdir -p "$connection_lock"
     trap remove_connection_work 0
 
-    machine_name=$(ask_name) || return 0
+    ask_name "$TMPDIR/connect.json" || return 0
+    machine_name=$(jq -r '.name' "$TMPDIR/connect.json.typed")
     agree_to_replace || return 0
-    address=$(keep_trying @UNREACHABLE@ find_journal) || return 0
+    keep_trying @UNREACHABLE@ find_journal || return 0
+    address=$(cat "$connection_lock/address")
     key=$(random_hex 32)
-    id=$(keep_trying @NOT_CONNECTED@ register_machine) || return 0
+    keep_trying @NOT_CONNECTED@ register_machine || return 0
+    id=$(cat "$connection_lock/id")
 
     printf '%s' "$key" | jq -Rs --arg id "$id" --arg address "$address" --arg name "$machine_name" --arg pin "$pin" \
         '{id: $id, address: $address, name: $name, key: ., pin: $pin}' > "$connection_lock/machine.json"
