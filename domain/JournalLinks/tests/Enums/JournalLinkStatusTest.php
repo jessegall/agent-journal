@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Enums;
 
 use Domain\JournalLinks\Enums\JournalLinkStatus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(JournalLinkStatus::class)]
+#[TestSubject(JournalLinkStatus::class)]
 final class JournalLinkStatusTest extends EngineTestCase
 {
     public function test_a_link_takes_only_the_steps_of_its_drawing(): void

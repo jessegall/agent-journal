@@ -11,10 +11,10 @@ use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateProjectTool::class)]
+#[TestSubject(CreateProjectTool::class)]
 final class CreateProjectToolTest extends EngineTestCase
 {
     use SeedsStorage;

@@ -11,10 +11,10 @@ use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\TurnDeliveryFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TurnDeliveryFilters::class)]
+#[TestSubject(TurnDeliveryFilters::class)]
 final class TurnDeliveryFiltersTest extends EngineTestCase
 {
     use SeedsInbox;

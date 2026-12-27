@@ -12,8 +12,10 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ActorIds;
+use App\Engine\Drivers\Accounts\AccountFilters;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\CurrentRun;
@@ -46,6 +48,7 @@ final readonly class StartChatHandler extends CommandHandler
         private CommandBus $commands,
         private CurrentRun $run,
         private AccountProviderRegistry $providers,
+        private AccountsApi $accounts,
     ) {}
 
     /**
@@ -81,14 +84,13 @@ final readonly class StartChatHandler extends CommandHandler
      * The account the new agent runs on: that of the agent that starts the chat, or else the newest the user may use.
      * No container can use an account that is signed in on the user's own machine.
      */
-    private static function accountFor(AccountProvider $provider, Account $account, Actor $user): Account
+    private function accountFor(AccountProvider $provider, AccountContract $account, Actor $user): AccountContract
     {
-        if (! $account->isLocal() && $provider->equals($account->provider)) {
+        if (! $account->isLocal && $provider->equals($account->provider)) {
             return $account;
         }
 
-        return Account::query()->offeredTo($provider, [$user->actorId()])
-            ->option()
+        return $this->accounts->findFirst(AccountFilters::offeredTo($provider, $user->actorId()))
             ->getOrThrow(ChatStartRefused::withoutHeldAccount($provider->label()));
     }
 
@@ -103,7 +105,7 @@ final readonly class StartChatHandler extends CommandHandler
      */
     private function createCommandOf(AgentContract $agent, Actor $user, StartChatData $data): CreateChatCommand
     {
-        $account = Account::query()->findOrFail($agent->accountId);
+        $account = $this->accounts->findOrFailById($agent->accountId);
         $ofAgent = new AgentChoice($account->provider, $agent->model->key(), $agent->effort->key());
 
         $choices = Option::given($data->profile)
@@ -114,7 +116,7 @@ final readonly class StartChatHandler extends CommandHandler
             ->getOrElse($ofAgent)
             ->with($this->providers, model: Option::given($data->model), effort: Option::given($data->effort));
 
-        $accountId = self::accountFor($choice->driver, $account, $user)->id;
+        $accountId = $this->accountFor($choice->driver, $account, $user)->id;
         $chat = CreateChatData::new($data->title, $choice->model, $choice->effort);
         $project = Option::given($data->project)->map($this->projects->requireOffered(...));
 
@@ -135,9 +137,16 @@ final readonly class StartChatHandler extends CommandHandler
         $members = array_map($this->actors->actorOf(...), $memberIds);
 
         $users = array_values(array_filter($members, new UserActorType()->includes(...)));
-        $account = Account::query()->findOrFail($accountId);
-        $allowed = array_filter($users, static fn (Actor $user): bool => $account->isAllowedFor($user->actorId()));
+        $allowed = array_filter($users, $this->mayUse(?, $accountId));
 
         return Option::fromArraysValue([...$allowed, ...$users], 0);
+    }
+
+    /**
+     * Whether the user may run agents on the account.
+     */
+    private function mayUse(Actor $user, string $accountId): bool
+    {
+        return $this->accounts->exists(AccountFilters::allowedFor($user->actorId())->only($accountId));
     }
 }

@@ -8,11 +8,11 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[Tests(RecordCardRegistry::class)]
+#[TestSubject(RecordCardRegistry::class)]
 final class RecordCardRegistryTest extends EngineTestCase
 {
     use SeedsBookmarks;

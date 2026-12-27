@@ -31,10 +31,10 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DeleteProjectVolume::class)]
+#[TestSubject(DeleteProjectVolume::class)]
 final class DeleteProjectVolumeTest extends EngineTestCase
 {
     use SeedsStorage;

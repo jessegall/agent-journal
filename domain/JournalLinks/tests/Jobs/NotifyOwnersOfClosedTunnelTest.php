@@ -14,10 +14,10 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Domain\Notifications\Contracts\NotificationsApi;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(NotifyOwnersOfClosedTunnel::class)]
+#[TestSubject(NotifyOwnersOfClosedTunnel::class)]
 final class NotifyOwnersOfClosedTunnelTest extends EngineTestCase
 {
     use SeedsJournalLinks;

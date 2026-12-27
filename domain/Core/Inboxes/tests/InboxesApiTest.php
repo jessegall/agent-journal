@@ -14,10 +14,10 @@ use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Tests\Support\CountsQueriesOfMessages;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InboxesApi::class)]
+#[TestSubject(InboxesApi::class)]
 final class InboxesApiTest extends EngineTestCase
 {
     use CountsQueriesOfMessages;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Mcp\Tools;
 
-use App\Mcp\Attributes\SensitiveTool;
+use App\Engine\Drivers\Attributes\SensitiveTool;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;

@@ -10,10 +10,10 @@ use App\Drivers\Listeners\ClearFilesOfGoneRecord;
 use App\Engine\Shell\Events\ProcessesPruned;
 use App\Events\ActorRetired;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ClearFilesOfGoneRecord::class)]
+#[TestSubject(ClearFilesOfGoneRecord::class)]
 final class ClearFilesOfGoneRecordTest extends EngineTestCase
 {
     private const string RECORD_ID = '01JRECORDAAAAAAAAAAAAAAAAA';

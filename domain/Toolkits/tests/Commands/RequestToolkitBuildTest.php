@@ -12,10 +12,10 @@ use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RequestToolkitBuildCommand::class)]
+#[TestSubject(RequestToolkitBuildCommand::class)]
 final class RequestToolkitBuildTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;

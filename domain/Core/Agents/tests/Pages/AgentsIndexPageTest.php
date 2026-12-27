@@ -28,11 +28,11 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FillsListPages;
 
-#[PageTest(AgentsIndexPage::class)]
+#[TestSubject(AgentsIndexPage::class)]
 final class AgentsIndexPageTest extends EngineTestCase
 {
     use FillsListPages;

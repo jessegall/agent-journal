@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Support;
 
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\Option;
 use App\Mcp\Attributes\RequiresSkill;
-use App\Mcp\Contracts\ToolIndex;
 use Domain\Skills\Models\Skill;
 
 /**

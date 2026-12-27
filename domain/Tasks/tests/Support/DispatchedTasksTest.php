@@ -15,14 +15,14 @@ use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\DispatchedTasks;
 use Domain\Tasks\TasksDomain;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Proves which tasks a new child can take and what happens while Tasks is off.
  */
 #[RequiresOptionalDomain(DelegationDomain::class)]
-#[Tests(DispatchedTasks::class)]
+#[TestSubject(DispatchedTasks::class)]
 final class DispatchedTasksTest extends EngineTestCase
 {
     use DispatchesAgents;

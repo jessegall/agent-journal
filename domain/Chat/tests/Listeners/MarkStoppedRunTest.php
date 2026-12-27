@@ -16,10 +16,10 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MarkStoppedRun::class)]
+#[TestSubject(MarkStoppedRun::class)]
 final class MarkStoppedRunTest extends EngineTestCase
 {
     use SeedsInbox;

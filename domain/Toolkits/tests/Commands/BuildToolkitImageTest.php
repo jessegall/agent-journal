@@ -15,10 +15,10 @@ use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(BuildToolkitImageCommand::class)]
+#[TestSubject(BuildToolkitImageCommand::class)]
 final class BuildToolkitImageTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;

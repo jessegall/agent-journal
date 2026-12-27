@@ -16,9 +16,9 @@ use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(StopProcessCommand::class)]
+#[TestSubject(StopProcessCommand::class)]
 final class StopProcessTest extends AgentContainerTestCase
 {
     public function test_a_running_process_is_stopped_once_its_end_is_reported_and_keeps_what_it_printed(): void

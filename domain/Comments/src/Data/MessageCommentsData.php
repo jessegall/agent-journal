@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Http\Data\PageComponentData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\MessageExtensionData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

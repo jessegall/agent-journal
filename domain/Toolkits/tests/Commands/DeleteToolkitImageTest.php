@@ -8,10 +8,10 @@ use Domain\Toolkits\Commands\DeleteToolkitImage\DeleteToolkitImageCommand;
 use Domain\Toolkits\Events\ToolkitImageDeleted;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteToolkitImageCommand::class)]
+#[TestSubject(DeleteToolkitImageCommand::class)]
 final class DeleteToolkitImageTest extends EngineTestCase
 {
     use SeedsToolkitImages;

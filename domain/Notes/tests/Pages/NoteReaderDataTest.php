@@ -14,14 +14,14 @@ use Domain\Notes\Data\NoteReaderData;
 use Domain\Notes\Resources\NoteResource;
 use Domain\Notes\Tests\Support\SeedsNotes;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Proves which chat and people appear alongside a note.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[Tests(NoteReaderData::class)]
+#[TestSubject(NoteReaderData::class)]
 final class NoteReaderDataTest extends EngineTestCase
 {
     use SeedsAccounts;

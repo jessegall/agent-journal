@@ -13,7 +13,7 @@ use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -21,7 +21,7 @@ use Tests\Support\EngineTestCase;
  * be sent, or gives the status in the file "refuse" while that is there; one for sleep waits for nothing.
  */
 #[CoversNothing]
-#[ScriptTest('app/Drivers/resources/journal-file-scan.sh')]
+#[TestSubject('app/Drivers/resources/journal-file-scan.sh')]
 final class JournalFileScanScriptTest extends EngineTestCase
 {
     private const string CURL = <<<'SH'

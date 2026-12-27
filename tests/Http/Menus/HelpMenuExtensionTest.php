@@ -8,10 +8,10 @@ use App\Http\Menus\HelpMenuExtension;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(HelpMenuExtension::class)]
+#[TestSubject(HelpMenuExtension::class)]
 final class HelpMenuExtensionTest extends EngineTestCase
 {
     use SeedsAccounts;

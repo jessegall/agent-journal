@@ -8,6 +8,7 @@ use RecursiveCallbackFilterIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
+use Tests\Support\ScanCache\Exceptions\FolderMissing;
 
 /**
  * The PHP files of a set of folders, and every name they use.
@@ -122,9 +123,41 @@ final class DomainFileReader
             array_filter($paths, static fn (string $path): bool => ! str_ends_with($path, self::CORE_FOLDER)),
         );
 
+        if ($kept === [] && self::isInProject($pattern)) {
+            throw FolderMissing::at($pattern);
+        }
+
         sort($kept);
 
         return $kept;
+    }
+
+    /**
+     * The folders among the paths, files left out. A path that does not exist is refused: a rule that names it would judge
+     * nothing.
+     *
+     * @param  list<string>  $paths
+     * @return list<string>
+     */
+    private static function foldersAmong(array $paths): array
+    {
+        foreach ($paths as $path) {
+            if (! file_exists($path)) {
+                throw FolderMissing::at($path);
+            }
+        }
+
+        return array_values(array_filter($paths, is_dir(...)));
+    }
+
+    /**
+     * Whether the pattern reads the project's own files: not a library, a fixture or a project a tool made for its tests.
+     */
+    private static function isInProject(string $pattern): bool
+    {
+        return str_starts_with($pattern, base_path())
+            && ! str_starts_with($pattern, base_path('tests/Fixtures'))
+            && ! str_starts_with($pattern, base_path('vendor'));
     }
 
     /**
@@ -133,7 +166,7 @@ final class DomainFileReader
      */
     public static function in(array $folders): array
     {
-        $files = array_merge(...array_map(self::allIn(...), array_values(array_filter($folders, is_dir(...)))));
+        $files = array_merge(...array_map(self::allIn(...), self::foldersAmong($folders)));
         $files = array_filter($files, self::isHandWrittenPhp(...));
 
         sort($files);
@@ -155,7 +188,7 @@ final class DomainFileReader
             return self::in($folders);
         }
 
-        $files = array_merge(...array_map(self::allIn(...), array_values(array_filter($folders, is_dir(...)))));
+        $files = array_merge(...array_map(self::allIn(...), self::foldersAmong($folders)));
 
         return self::namedLikeAny($files, $patterns);
     }
@@ -202,7 +235,7 @@ final class DomainFileReader
      */
     public static function generatedIn(array $folders): array
     {
-        $files = array_merge(...array_map(self::allIn(...), array_values(array_filter($folders, is_dir(...)))));
+        $files = array_merge(...array_map(self::allIn(...), self::foldersAmong($folders)));
 
         return array_values(array_filter($files, self::isGeneratedPhp(...)));
     }

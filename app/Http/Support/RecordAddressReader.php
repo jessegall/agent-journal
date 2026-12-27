@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
-use App\Http\Pages\Contracts\AddressedRecord;
 use Illuminate\Database\Eloquent\Model;
 
 /**

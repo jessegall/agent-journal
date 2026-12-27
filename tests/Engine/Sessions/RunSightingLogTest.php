@@ -11,10 +11,10 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Sessions\RunSightingLog;
 use RuntimeException;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(RunSightingLog::class)]
+#[TestSubject(RunSightingLog::class)]
 final class RunSightingLogTest extends EngineTestCase
 {
     public function test_a_run_counts_as_seen_from_its_first_call_also_when_that_was_cut_off(): void

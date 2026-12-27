@@ -21,10 +21,10 @@ use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(RunningWorkReader::class)]
+#[TestSubject(RunningWorkReader::class)]
 final class RunningWorkReaderTest extends EngineTestCase
 {
     use SeedsStorage;

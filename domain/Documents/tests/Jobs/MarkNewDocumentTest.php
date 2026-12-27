@@ -12,10 +12,10 @@ use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Jobs\MarkNewDocument;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MarkNewDocument::class)]
+#[TestSubject(MarkNewDocument::class)]
 final class MarkNewDocumentTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -13,10 +13,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CreateChatController::class)]
+#[TestSubject(CreateChatController::class)]
 final class CreateChatControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

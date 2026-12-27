@@ -9,10 +9,10 @@ use Domain\Toolkits\Mcp\Tools\UpdateToolkitImageTool;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Override;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateToolkitImageTool::class)]
+#[TestSubject(UpdateToolkitImageTool::class)]
 final class UpdateToolkitImageToolTest extends EngineTestCase
 {
     use SeedsToolkitImages;

@@ -63,7 +63,6 @@ final class IntegrationAccountResource extends JournalResource
      * @param  Collection<int, RepositoryImportResource>  $imports
      * @param  Collection<int, RepositoryImportResource>  $newestImports
      * @param  Option<ServiceIconResource>  $serviceIcon
-     * @param  Collection<int, RepositoryImportResource>  $waitingImports
      */
     public function __construct(
         public readonly string $id,
@@ -105,9 +104,6 @@ final class IntegrationAccountResource extends JournalResource
         public readonly Collection $newestImports,
         #[RelatedResourceOf(ServiceIcon::class)]
         public readonly Option $serviceIcon,
-        #[RelatedResourceOf(RepositoryImport::class)]
-        #[DataCollectionOf(RepositoryImportResource::class)]
-        public readonly Collection $waitingImports,
     ) {}
 
     /**

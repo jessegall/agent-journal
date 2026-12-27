@@ -16,10 +16,10 @@ use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AssignManyTasksCommand::class)]
+#[TestSubject(AssignManyTasksCommand::class)]
 final class AssignManyTasksTest extends EngineTestCase
 {
     use SeedsAssignments;

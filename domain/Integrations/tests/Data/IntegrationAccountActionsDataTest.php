@@ -11,10 +11,10 @@ use Domain\Integrations\Data\IntegrationAccountActionsData;
 use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(IntegrationAccountActionsData::class)]
+#[TestSubject(IntegrationAccountActionsData::class)]
 final class IntegrationAccountActionsDataTest extends EngineTestCase
 {
     use SeedsIntegrations;

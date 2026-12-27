@@ -11,10 +11,10 @@ use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateProjectBackupCommand::class)]
+#[TestSubject(CreateProjectBackupCommand::class)]
 final class CreateProjectBackupTest extends EngineTestCase
 {
     use SeedsStorage;

@@ -7,7 +7,7 @@ namespace Tests\Install;
 use Illuminate\Filesystem\Filesystem;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ShellRun;
@@ -16,7 +16,7 @@ use Tests\Support\ShellRun;
  * The host updater, run for one round for real in a shell against an installation whose update.sh only notes that it
  * ran and moves the installed commit.
  */
-#[ScriptTest('scripts/updater.sh')]
+#[TestSubject('scripts/updater.sh')]
 final class UpdaterScriptTest extends EngineTestCase
 {
     private const string INSTALLED = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';

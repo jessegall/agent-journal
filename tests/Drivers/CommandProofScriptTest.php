@@ -9,7 +9,7 @@ use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -17,7 +17,7 @@ use Tests\Support\EngineTestCase;
  *
  * @see AgentImageBuilder
  */
-#[ScriptTest('app/Drivers/resources/journal-check-program.sh')]
+#[TestSubject('app/Drivers/resources/journal-check-program.sh')]
 final class CommandProofScriptTest extends EngineTestCase
 {
     private const string SCRIPT = 'app/Drivers/resources/journal-check-program.sh';

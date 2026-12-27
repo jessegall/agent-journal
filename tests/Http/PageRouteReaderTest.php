@@ -9,10 +9,10 @@ use App\Http\Screens\PageRouteReader;
 use Tests\Fixtures\Screens\BoardNotesScreen;
 use Tests\Fixtures\Screens\BoardPage;
 use Tests\Fixtures\Screens\BoardShowPage;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(PageRouteReader::class)]
+#[TestSubject(PageRouteReader::class)]
 final class PageRouteReaderTest extends EngineTestCase
 {
     public function test_a_page_opens_at_the_route_it_declares(): void

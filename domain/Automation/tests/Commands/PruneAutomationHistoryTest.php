@@ -10,10 +10,10 @@ use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Support\HistoryLimit;
 use Domain\Automation\Tests\Support\MakesAutomations;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(PruneAutomationHistoryCommand::class)]
+#[TestSubject(PruneAutomationHistoryCommand::class)]
 final class PruneAutomationHistoryTest extends EngineTestCase
 {
     use MakesAutomations;

@@ -6,6 +6,7 @@ namespace App\Http\Layouts\Settings;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Data\JournalData;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -13,7 +14,6 @@ use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DomainSwitchData;
-use App\Http\Data\PageComponentData;
 use App\Http\Pages\Contracts\DomainSettingsBlock;
 use App\Http\Pages\Settings\DomainSettingsPage;
 use App\Http\Pages\Settings\DomainSwitchDataResolver;

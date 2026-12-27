@@ -16,11 +16,11 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Drivers\EventRecorder;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
-#[Tests(ExecDriver::class)]
+#[TestSubject(ExecDriver::class)]
 final class ExecDriverTest extends EngineTestCase
 {
     use SeedsAccounts;

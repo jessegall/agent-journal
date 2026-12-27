@@ -14,11 +14,11 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDelegation;
 
-#[Tests(HookProtocol::class)]
+#[TestSubject(HookProtocol::class)]
 final class HookProtocolTest extends EngineTestCase
 {
     private const string SHELL_REFUSAL = 'No shell here';

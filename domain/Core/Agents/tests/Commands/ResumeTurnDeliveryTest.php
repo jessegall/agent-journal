@@ -17,10 +17,10 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ResumeTurnDeliveryCommand::class)]
+#[TestSubject(ResumeTurnDeliveryCommand::class)]
 final class ResumeTurnDeliveryTest extends EngineTestCase
 {
     use SeedsInbox;

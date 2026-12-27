@@ -12,9 +12,9 @@ use Domain\Plugins\Tests\Support\SeedsReviews;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(ProjectPluginReviewReader::class)]
+#[TestSubject(ProjectPluginReviewReader::class)]
 final class ProjectPluginReviewReaderTest extends PluginPageTestCase
 {
     use SeedsReviews;
@@ -40,7 +40,7 @@ final class ProjectPluginReviewReaderTest extends PluginPageTestCase
         $account = array_find($review['accounts'], static fn (array $account): bool => $account['label'] === 'Work');
 
         $this->assertSame(
-            $this->account->everydayModel()->label(),
+            $this->account->provider->models()->everyday()->label(),
             array_column($account['models'], 'label', 'value')[$account['model']],
         );
 

@@ -9,10 +9,10 @@ use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Enums\ToolOrigin;
 use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(EnumRuleReplacer::class)]
+#[TestSubject(EnumRuleReplacer::class)]
 final class EnumRuleReplacerTest extends EngineTestCase
 {
     public function test_a_value_of_the_enum_passes_and_another_is_refused_with_the_usual_message(): void

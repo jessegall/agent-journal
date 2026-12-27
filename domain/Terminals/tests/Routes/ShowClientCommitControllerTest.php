@@ -9,10 +9,10 @@ use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Controllers\ShowClientCommitController;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowClientCommitController::class)]
+#[TestSubject(ShowClientCommitController::class)]
 final class ShowClientCommitControllerTest extends EngineTestCase
 {
     use LinksFolders;

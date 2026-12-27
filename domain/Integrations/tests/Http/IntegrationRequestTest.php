@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests\Http;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Routing\Router;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(IntegrationRequest::class)]
+#[TestSubject(IntegrationRequest::class)]
 final class IntegrationRequestTest extends EngineTestCase
 {
     use SeedsIntegrations;

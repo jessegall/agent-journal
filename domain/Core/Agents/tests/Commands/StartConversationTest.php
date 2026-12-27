@@ -19,10 +19,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartConversationCommand::class)]
+#[TestSubject(StartConversationCommand::class)]
 final class StartConversationTest extends EngineTestCase
 {
     use SeedsAccounts;

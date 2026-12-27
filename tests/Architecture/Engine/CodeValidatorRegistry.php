@@ -147,6 +147,7 @@ use Tests\Architecture\Validators\Domains\ApiCommandValidator;
 use Tests\Architecture\Validators\Domains\ApiMethodValidator;
 use Tests\Architecture\Validators\Domains\ApiModelReturnValidator;
 use Tests\Architecture\Validators\Domains\ApiOrFailValidator;
+use Tests\Architecture\Validators\Domains\AppLayerValidator;
 use Tests\Architecture\Validators\Domains\AuthenticatedActorValidator;
 use Tests\Architecture\Validators\Domains\CommandDataIdsValidator;
 use Tests\Architecture\Validators\Domains\CommandHandlerPairValidator;
@@ -163,6 +164,7 @@ use Tests\Architecture\Validators\Domains\DomainCycleValidator;
 use Tests\Architecture\Validators\Domains\DomainEventListenerValidator;
 use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
+use Tests\Architecture\Validators\Domains\EngineQueryValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
 use Tests\Architecture\Validators\Domains\FixedFactMethodValidator;
 use Tests\Architecture\Validators\Domains\ForeignCommandValidator;
@@ -358,7 +360,6 @@ use Tests\Architecture\Validators\Tests\TestedSubjectsValidator;
 use Tests\Architecture\Validators\Tests\TestNameValidator;
 use Tests\Architecture\Validators\Tests\TestOverlapValidator;
 use Tests\Architecture\Validators\Tests\TestRecordWriteValidator;
-use Tests\Architecture\Validators\Tests\TestSubjectValidator;
 use Tests\Architecture\Validators\Tests\WaitingTestValidator;
 use Tests\Architecture\Validators\Tests\WholeCodebaseReadValidator;
 use Tests\Architecture\Validators\Tests\WireTestsValidator;
@@ -466,6 +467,7 @@ final class CodeValidatorRegistry
         EmptyDefaultScan::class,
         EnvironmentVariableValidator::class,
         EventGroupValidator::class,
+        EngineQueryValidator::class,
         RecordTypeNameValidator::class,
         RecordVerbValidator::class,
         ForeignUseValidator::class,
@@ -524,6 +526,7 @@ final class CodeValidatorRegistry
         KeyedDtoValidator::class,
         CommandDataValidator::class,
         ApiMethodValidator::class,
+        AppLayerValidator::class,
         KeyPermitValidator::class,
         ApiOrFailValidator::class,
         JoinedCommandValidator::class,
@@ -560,7 +563,6 @@ final class CodeValidatorRegistry
         OldCodeWordsValidator::class,
         DeprecatedUseValidator::class,
         TestedSubjectsValidator::class,
-        TestSubjectValidator::class,
         MethodDescriptionValidator::class,
         DocumentCommentWordsValidator::class,
         CoreNamesDomainValidator::class,

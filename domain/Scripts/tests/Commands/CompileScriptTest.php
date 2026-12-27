@@ -23,10 +23,10 @@ use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Facades\DB;
 use Override;
 use RuntimeException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CompileScriptCommand::class)]
+#[TestSubject(CompileScriptCommand::class)]
 final class CompileScriptTest extends EngineTestCase
 {
     use ResolvesNotifications;

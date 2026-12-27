@@ -38,10 +38,10 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(PlanTaskGuard::class)]
+#[TestSubject(PlanTaskGuard::class)]
 final class PlanTaskGuardTest extends EngineTestCase
 {
     use SeedsAssignments;

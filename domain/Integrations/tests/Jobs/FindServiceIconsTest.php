@@ -8,10 +8,10 @@ use Domain\Integrations\Jobs\FindServiceIcons;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FindServiceIcons::class)]
+#[TestSubject(FindServiceIcons::class)]
 final class FindServiceIconsTest extends EngineTestCase
 {
     use SeedsServices;

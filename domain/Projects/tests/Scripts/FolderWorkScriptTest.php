@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 use Tests\Support\Terminal\KeepsRecordedRequests;
@@ -17,7 +17,7 @@ use Tests\Support\Terminal\KeepsRecordedRequests;
 /**
  * The work script run for real with a stand-in for Docker: what it asks, what it starts and what it reports.
  */
-#[ScriptTest('domain/Projects/resources/terminal/folder-work/work.sh')]
+#[TestSubject('domain/Projects/resources/terminal/folder-work/work.sh')]
 final class FolderWorkScriptTest extends EngineTestCase
 {
     use KeepsRecordedRequests;

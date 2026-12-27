@@ -9,10 +9,10 @@ use Domain\Projects\Enums\FolderWorkStatus;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Support\FolderWorkQueue;
 use Domain\Projects\Tests\Support\PlaysFolderMachine;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartFolderWorkCommand::class)]
+#[TestSubject(StartFolderWorkCommand::class)]
 final class StartFolderWorkTest extends EngineTestCase
 {
     use PlaysFolderMachine;

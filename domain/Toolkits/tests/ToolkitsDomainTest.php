@@ -7,10 +7,10 @@ namespace Domain\Toolkits\Tests;
 use App\Engine\Domains\DomainRegistry;
 use Domain\Toolkits\ToolkitsDomain;
 use Illuminate\Support\Facades\Schema;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolkitsDomain::class)]
+#[TestSubject(ToolkitsDomain::class)]
 final class ToolkitsDomainTest extends EngineTestCase
 {
     public function test_the_domain_runs_beside_the_profiles_it_requires_with_its_catalogue_tables(): void

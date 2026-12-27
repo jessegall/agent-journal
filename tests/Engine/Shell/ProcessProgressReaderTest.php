@@ -6,10 +6,10 @@ namespace Tests\Engine\Shell;
 
 use App\Engine\Shell\Progress\ProcessProgressReader;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ProcessProgressReader::class)]
+#[TestSubject(ProcessProgressReader::class)]
 final class ProcessProgressReaderTest extends EngineTestCase
 {
     #[TestWith(["reads\n\e]9;4;1;12\x07\e]9;4;1;45\x07", 45])]

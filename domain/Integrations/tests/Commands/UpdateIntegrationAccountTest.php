@@ -13,10 +13,10 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateIntegrationAccountCommand::class)]
+#[TestSubject(UpdateIntegrationAccountCommand::class)]
 final class UpdateIntegrationAccountTest extends EngineTestCase
 {
     use SeedsIntegrations;

@@ -10,21 +10,19 @@ use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Support\TextWordsOfferReader;
 use Domain\Chat\Contracts\WordsOffer;
-use Domain\Comments\Http\CommentsReaderExtension;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Http\Dialogs\NewTaskDialog;
 use Domain\Tasks\Http\Extensions\MessageTaskOffer;
-use Domain\Tasks\Http\Extensions\TextTaskOffer;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\DockCards\Bookmark;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesOutDomains;
 use Tests\Support\SeedsBookmarks;
 
-#[Tests(MessageTaskOffer::class, TextTaskOffer::class, CommentsReaderExtension::class, NewTaskDialog::class, TextWordsOfferReader::class)]
+#[TestSubject(MessageTaskOffer::class)]
 final class MessageTaskOfferTest extends EngineTestCase
 {
     use LeavesOutDomains;

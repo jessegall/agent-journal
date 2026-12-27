@@ -12,11 +12,11 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ProcessOutputPage::class)]
+#[TestSubject(ProcessOutputPage::class)]
 final class ProcessOutputPageTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -7,10 +7,10 @@ namespace Domain\Terminals\Tests\Scripts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ScriptTest('resources/terminal-drivers/codex/run-with-waiter.sh')]
+#[TestSubject('resources/terminal-drivers/codex/run-with-waiter.sh')]
 final class RunWithWaiterScriptTest extends EngineTestCase
 {
     public function test_the_waiter_runs_beside_the_driver_as_its_child_and_knows_the_display(): void

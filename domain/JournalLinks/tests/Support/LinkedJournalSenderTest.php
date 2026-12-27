@@ -7,10 +7,10 @@ namespace Domain\JournalLinks\Tests\Support;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\JournalLinks\Support\LinkedJournalSender;
 use Domain\JournalLinks\Support\LinkSecret;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LinkedJournalSender::class)]
+#[TestSubject(LinkedJournalSender::class)]
 final class LinkedJournalSenderTest extends EngineTestCase
 {
     use SeedsInbox;

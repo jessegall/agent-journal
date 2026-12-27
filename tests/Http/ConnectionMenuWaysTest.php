@@ -6,10 +6,10 @@ namespace Tests\Http;
 
 use Domain\Terminals\Menus\ConnectionMenuReader;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ConnectionMenuReader::class)]
+#[TestSubject(ConnectionMenuReader::class)]
 final class ConnectionMenuWaysTest extends EngineTestCase
 {
     use LinksFolders;

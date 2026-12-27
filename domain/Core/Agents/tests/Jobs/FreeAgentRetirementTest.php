@@ -10,10 +10,10 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FreeAgentRetirement::class)]
+#[TestSubject(FreeAgentRetirement::class)]
 final class FreeAgentRetirementTest extends EngineTestCase
 {
     use SeedsAssignments;

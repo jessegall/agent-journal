@@ -20,11 +20,11 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Drivers\EventRecorder;
 use Tests\Drivers\SecondPromptSender;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
-#[Tests(TerminalDriver::class)]
+#[TestSubject(TerminalDriver::class)]
 final class TerminalDriverTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -9,9 +9,9 @@ use Domain\Plugins\Enums\PluginProposalStatus;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\ProposesPlugins;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(RefusePluginProposalCommand::class)]
+#[TestSubject(RefusePluginProposalCommand::class)]
 final class RefusePluginProposalTest extends PluginPageTestCase
 {
     use ProposesPlugins;

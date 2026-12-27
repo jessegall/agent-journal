@@ -6,7 +6,9 @@ namespace Domain\Plugins\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Journal;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Drivers\Accounts\Providers\ProviderModels;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -36,6 +38,7 @@ final readonly class ReviewStarter
         private Journal $journal,
         private ReviewAccountReader $accounts,
         private ProjectsApi $projects,
+        private AccountsApi $accountRecords,
     ) {}
 
     /**
@@ -108,7 +111,7 @@ final readonly class ReviewStarter
             'actorId' => $actorId,
             'agentActorId' => $conversation->agentActorId,
             'inboxId' => $conversation->inbox->id,
-            'model' => self::modelOf($consent),
+            'model' => $this->modelOf($consent),
             'minutes' => $consent->time,
         ]);
     }
@@ -166,10 +169,11 @@ final readonly class ReviewStarter
     /**
      * What the approved model is called.
      */
-    private static function modelOf(ReviewConsentData $consent): string
+    private function modelOf(ReviewConsentData $consent): string
     {
-        return Account::findById($consent->accountId)
-            ->flatMap(static fn (Account $account): Option => $account->provider->findModel($consent->model))
+        return $this->accountRecords->findById($consent->accountId)
+            ->map(static fn (AccountContract $account): ProviderModels => $account->provider->models())
+            ->flatMap(static fn (ProviderModels $models): Option => $models->find($consent->model))
             ->map(static fn (DriverModel $model): string => $model->label())
             ->getOrElse($consent->model);
     }

@@ -11,10 +11,10 @@ use Domain\Projects\Events\ProjectLeftoverCleaned;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CleanProjectLeftoverCommand::class)]
+#[TestSubject(CleanProjectLeftoverCommand::class)]
 final class CleanProjectLeftoverTest extends EngineTestCase
 {
     use SeedsStorage;

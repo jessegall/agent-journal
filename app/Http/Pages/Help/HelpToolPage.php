@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Help;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\Help\HelpToolData;
 use App\Http\Data\Help\MissingToolData;
-use App\Http\Data\PageComponentData;
 use App\Http\Help\HelpContentsBuilder;
 use App\Http\Help\HelpToolBuilder;
 use App\Http\Layouts\HelpPageLayout;

@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Integrations\Mcp\Tools\DeleteIntegrationAccountTool;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteIntegrationAccountTool::class)]
+#[TestSubject(DeleteIntegrationAccountTool::class)]
 final class DeleteIntegrationAccountToolTest extends EngineTestCase
 {
     use SeedsIntegrations;

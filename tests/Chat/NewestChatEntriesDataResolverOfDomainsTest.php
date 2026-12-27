@@ -21,10 +21,10 @@ use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Models\Question;
 use Inertia\Support\Header;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(NewestChatEntriesDataResolver::class)]
+#[TestSubject(NewestChatEntriesDataResolver::class)]
 final class NewestChatEntriesDataResolverOfDomainsTest extends EngineTestCase
 {
     use SeedsInbox;

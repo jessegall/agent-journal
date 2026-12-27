@@ -59,11 +59,11 @@ use Tests\Drivers\AgentContainerTestCase;
 use Tests\Drivers\ContainerRecordedLauncher;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\RecordedDriver;
 use Tests\Support\WorkingLauncher;
 
-#[EngineTest(SessionRunner::class)]
+#[TestSubject(SessionRunner::class)]
 final class SessionRunnerTest extends AgentContainerTestCase
 {
     use SeedsAccounts;

@@ -38,10 +38,10 @@ use Domain\Tasks\Models\Task;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RunReaderActionController::class)]
+#[TestSubject(RunReaderActionController::class)]
 final class RunReaderActionControllerTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -7,10 +7,10 @@ namespace Domain\Tasks\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteTaskTool::class)]
+#[TestSubject(DeleteTaskTool::class)]
 final class DeleteTaskToolTest extends EngineTestCase
 {
     use SeedsTasks;

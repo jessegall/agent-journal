@@ -20,10 +20,10 @@ use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Support\ProjectLineReader;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ProjectsRootState::class)]
+#[TestSubject(ProjectsRootState::class)]
 final class ProjectsRootStateTest extends EngineTestCase
 {
     use AllowsFolderAgents;

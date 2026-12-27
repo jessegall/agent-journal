@@ -14,10 +14,10 @@ use Domain\Integrations\Exceptions\SpecificationRefused;
 use Domain\Integrations\OpenApi\OpenApiReader;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Symfony\Component\Yaml\Yaml;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(OpenApiReader::class)]
+#[TestSubject(OpenApiReader::class)]
 final class OpenApiReaderTest extends EngineTestCase
 {
     use SeedsServices;

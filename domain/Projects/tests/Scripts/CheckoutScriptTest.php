@@ -11,14 +11,14 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The checkout script for real on a repository in a temporary folder: a writer's worktree shares the project's
  * repository, and a worktree that is not the one asked for fails closed.
  */
-#[ScriptTest('domain/Projects/resources/checkout/prepare.sh')]
+#[TestSubject('domain/Projects/resources/checkout/prepare.sh')]
 final class CheckoutScriptTest extends EngineTestCase
 {
     private const string SCRIPT = 'domain/Projects/resources/checkout/prepare.sh';
@@ -297,7 +297,7 @@ final class CheckoutScriptTest extends EngineTestCase
         $guides = [];
 
         foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
-            $guides[] = File::get($provider->projectGuidesFile());
+            $guides[] = File::get($provider->files()->projectGuidesFile());
         }
 
         return Process::env([

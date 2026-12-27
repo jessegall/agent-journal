@@ -6,10 +6,10 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\JournalOfflineMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(JournalOfflineMenu::class)]
+#[TestSubject(JournalOfflineMenu::class)]
 final class JournalOfflineMenuTest extends EngineTestCase
 {
     public function test_the_screen_is_known_by_its_key(): void

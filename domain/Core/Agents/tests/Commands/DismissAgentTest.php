@@ -12,10 +12,10 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\WorkProgresses;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DismissAgentCommand::class)]
+#[TestSubject(DismissAgentCommand::class)]
 final class DismissAgentTest extends EngineTestCase
 {
     use SeedsAssignments;

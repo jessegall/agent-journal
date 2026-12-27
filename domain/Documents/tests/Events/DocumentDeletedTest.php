@@ -12,10 +12,10 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Events\DocumentDeleted;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DocumentDeleted::class)]
+#[TestSubject(DocumentDeleted::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class DocumentDeletedTest extends EngineTestCase
 {

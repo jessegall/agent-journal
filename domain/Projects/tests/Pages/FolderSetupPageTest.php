@@ -7,10 +7,10 @@ namespace Domain\Projects\Tests\Pages;
 use Domain\Projects\Enums\FolderLinkWay;
 use Domain\Projects\Http\Pages\Setups\FolderSetupPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(FolderSetupPage::class)]
+#[TestSubject(FolderSetupPage::class)]
 final class FolderSetupPageTest extends EngineTestCase
 {
     private const string HOME = '/Users/octo';

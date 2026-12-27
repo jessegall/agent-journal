@@ -9,10 +9,10 @@ use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DockRecordCommand::class)]
+#[TestSubject(DockRecordCommand::class)]
 final class DockRecordTest extends EngineTestCase
 {
     use SeedsDockItems;

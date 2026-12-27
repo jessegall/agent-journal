@@ -62,7 +62,7 @@ final readonly class AccountProviderRegistry extends KeyedClassRegistry implemen
         $names = [];
 
         foreach ($this->all() as $provider) {
-            $names = [...$names, ...$provider->instructionFiles()->privateFiles];
+            $names = [...$names, ...$provider->files()->instructionFiles()->privateFiles];
         }
 
         return $names;
@@ -75,7 +75,7 @@ final readonly class AccountProviderRegistry extends KeyedClassRegistry implemen
     public function homeCacheFolders(): array
     {
         $folders = array_map(
-            static fn (AccountProvider $provider): array => $provider->homeCacheFolders(),
+            static fn (AccountProvider $provider): array => $provider->files()->homeCacheFolders(),
             $this->all(),
         );
 
@@ -89,7 +89,7 @@ final readonly class AccountProviderRegistry extends KeyedClassRegistry implemen
     public function openRunFolders(): array
     {
         $folders = array_map(
-            static fn (AccountProvider $provider): array => $provider->openRunFolders(),
+            static fn (AccountProvider $provider): array => $provider->files()->openRunFolders(),
             $this->all(),
         );
 

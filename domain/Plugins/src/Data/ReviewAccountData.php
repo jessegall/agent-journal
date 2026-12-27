@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -37,17 +37,17 @@ final class ReviewAccountData extends JournalData
     /**
      * The choice of the account, as its provider offers it.
      */
-    public static function fromAccount(Account $account): self
+    public static function fromAccount(AccountContract $account): self
     {
         $provider = $account->provider;
 
         return self::from([
             'value' => $account->id,
             'label' => $account->label,
-            'models' => $provider->models(),
-            'efforts' => $provider->efforts(),
-            'model' => $account->everydayModel()->key(),
-            'effort' => $provider->defaultEffort()->key(),
+            'models' => $provider->models()->all(),
+            'efforts' => $provider->models()->efforts(),
+            'model' => $provider->models()->everyday()->key(),
+            'effort' => $provider->models()->defaultEffort()->key(),
         ]);
     }
 }

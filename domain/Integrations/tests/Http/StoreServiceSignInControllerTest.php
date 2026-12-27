@@ -9,10 +9,10 @@ use Domain\Integrations\Http\Controllers\StoreServiceSignInController;
 use Domain\Integrations\Support\ServiceReader;
 use Domain\Integrations\Tests\Support\PlaysRemoteServer;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StoreServiceSignInController::class)]
+#[TestSubject(StoreServiceSignInController::class)]
 final class StoreServiceSignInControllerTest extends EngineTestCase
 {
     use PlaysRemoteServer;

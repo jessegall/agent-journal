@@ -16,10 +16,10 @@ use Domain\Automation\Tests\Support\AutomatesChats;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(RemovePrunedAutomationRuns::class)]
+#[TestSubject(RemovePrunedAutomationRuns::class)]
 final class RemovePrunedAutomationRunsTest extends EngineTestCase
 {
     use AutomatesChats;

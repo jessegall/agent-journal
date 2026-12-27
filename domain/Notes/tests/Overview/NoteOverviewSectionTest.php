@@ -8,10 +8,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Notes\Overview\NoteOverviewSection;
 use Domain\Notes\Tests\Support\SeedsNotes;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(NoteOverviewSection::class)]
+#[TestSubject(NoteOverviewSection::class)]
 final class NoteOverviewSectionTest extends EngineTestCase
 {
     use SeedsNotes;

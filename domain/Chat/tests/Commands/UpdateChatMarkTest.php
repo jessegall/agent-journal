@@ -12,10 +12,10 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkUpdated;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateChatMarkCommand::class)]
+#[TestSubject(UpdateChatMarkCommand::class)]
 final class UpdateChatMarkTest extends EngineTestCase
 {
     use SeedsInbox;

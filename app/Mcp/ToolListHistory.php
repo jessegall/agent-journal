@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Mcp\Data\ToolDescriptionData;
@@ -29,7 +30,7 @@ final class ToolListHistory
 
     public function __construct(
         private readonly Repository $cache,
-        private readonly Contracts\ToolIndex $index,
+        private readonly ToolIndex $index,
         private readonly ToolInputReader $inputs,
         private readonly ToolSnapshotRegistry $snapshots,
     ) {}

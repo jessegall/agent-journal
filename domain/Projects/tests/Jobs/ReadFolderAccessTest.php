@@ -12,10 +12,10 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Bus;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ReadFolderAccess::class)]
+#[TestSubject(ReadFolderAccess::class)]
 final class ReadFolderAccessTest extends EngineTestCase
 {
     private const string REFUSAL = 'it is a link to another place';

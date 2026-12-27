@@ -17,10 +17,10 @@ use Domain\JournalLinks\Support\JournalJoiner;
 use Domain\JournalLinks\Support\LinkSecret;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(JournalJoiner::class)]
+#[TestSubject(JournalJoiner::class)]
 final class JournalJoinerTest extends EngineTestCase
 {
     use JournalPair;

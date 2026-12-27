@@ -18,10 +18,10 @@ use Tests\Fixtures\Screens\BoardPage;
 use Tests\Fixtures\Screens\BoardVisitorsCard;
 use Tests\Fixtures\Screens\CardBoardsDomain;
 use Tests\Fixtures\Screens\TwinCardBoardsDomain;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChildCardRegistry::class)]
+#[TestSubject(ChildCardRegistry::class)]
 final class ChildCardRegistryTest extends EngineTestCase
 {
     public function test_the_cards_of_a_page_come_out_in_their_order_and_are_no_tabs(): void

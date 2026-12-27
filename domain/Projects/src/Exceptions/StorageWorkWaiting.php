@@ -28,6 +28,14 @@ final class StorageWorkWaiting extends RuntimeException
     }
 
     /**
+     * The wait of files for the volume they come in.
+     */
+    public static function forVolume(): self
+    {
+        return new self(__('projects.storage_work_waiting.for_volume'));
+    }
+
+    /**
      * The wait of a backup while an agent writes in the folder; it goes on once the agent is done.
      */
     public static function forWriter(string $holderName): self

@@ -6,10 +6,10 @@ namespace Domain\Projects\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Projects\Menus\FolderNotConnectedMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(FolderNotConnectedMenu::class)]
+#[TestSubject(FolderNotConnectedMenu::class)]
 final class FolderNotConnectedMenuTest extends EngineTestCase
 {
     public function test_it_is_the_screen_of_its_key_and_title(): void

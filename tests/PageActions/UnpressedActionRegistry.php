@@ -74,7 +74,7 @@ final class UnpressedActionRegistry
             'DeleteIntegrationAccountCommand', 'RenameIntegrationAccountCommand', 'AllowIntegrationChangeCommand',
             'RefuseIntegrationChangeCommand', 'RefuseIntegrationProposalCommand', 'RestoreIntegrationDefinitionCommand',
             'ChooseProjectGithubAccountCommand', 'CreateRepositoryImportCommand',
-            'CreateRepositoryPublicationCommand', 'StartRepositoryReimportCommand', 'CloneProjectRepositoryCommand',
+            'CreateRepositoryPublicationCommand', 'RetryProjectImportCommand', 'CloneProjectRepositoryCommand',
         ],
         'It needs a plugin.' => [
             'plugins.releases.store', 'plugins.releases.approve', 'plugins.findings.give', 'plugins.checks.retry',

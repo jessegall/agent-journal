@@ -9,27 +9,43 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordOwnerAccess;
 use Domain\Core\Agents\Commands\ForceAgentCleanUp\ForceAgentCleanUpCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RecordOwnerAccess::class)]
+#[TestSubject(RecordOwnerAccess::class)]
 final class RecordOwnerAccessTest extends EngineTestCase
 {
     use SeedsAssignments;
 
-    public function test_a_record_is_changed_by_its_owner_the_agents_above_it_and_those_of_its_user(): void
+    public function test_its_owner_the_agents_above_it_and_those_of_its_user_change_and_decide_about_a_record(): void
     {
         $user = $this->actor();
         [$parent, $child] = $this->assignedFamily();
 
-        $this->assertTrue($this->allows($parent, $parent));
-        $this->assertTrue($this->allows($parent, $child));
-        $this->assertTrue($this->allows($parent, $user));
-        $this->assertTrue($this->allows($child, $user));
+        foreach ([[$parent, $parent], [$parent, $child], [$parent, $user], [$child, $user]] as [$actor, $owner]) {
+            $this->assertTrue($this->allows($actor, $owner));
+            $this->assertTrue($this->decides($actor, $owner));
+        }
 
-        $this->assertFalse($this->allows($child, $parent));
-        $this->assertFalse($this->allows($this->agentActor(), $parent));
-        $this->assertFalse($this->allows($parent, $this->newActor()));
+        foreach ([[$this->agentActor(), $parent], [$parent, $this->newActor()]] as [$actor, $owner]) {
+            $this->assertFalse($this->allows($actor, $owner));
+            $this->assertFalse($this->decides($actor, $owner));
+        }
+    }
+
+    public function test_an_agent_changes_a_record_of_the_agents_above_it_and_does_not_decide_about_it(): void
+    {
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+        $grandchild = $this->childOf($child);
+
+        foreach ([[$child, $parent], [$grandchild, $child], [$grandchild, $parent]] as [$actor, $owner]) {
+            $this->assertTrue($this->allows($actor, $owner));
+            $this->assertFalse($this->decides($actor, $owner));
+        }
+
+        $this->assertFalse($this->allows($this->childOf($parent), $child));
     }
 
     public function test_what_a_cleaned_up_child_left_is_still_for_the_agent_above_it(): void
@@ -57,6 +73,11 @@ final class RecordOwnerAccessTest extends EngineTestCase
     private function allows(Actor $actor, Actor $owner): bool
     {
         return $this->access()->allowsChange($actor, new Some($owner->actorId()));
+    }
+
+    private function decides(Actor $actor, Actor $owner): bool
+    {
+        return $this->access()->decidesAbout($actor, new Some($owner->actorId()));
     }
 
     private function access(): RecordOwnerAccess

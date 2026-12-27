@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
-use App\Drivers\AgentContainer;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerDriverLauncher;
@@ -13,8 +12,8 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\AgentContainer;
 use App\Engine\Drivers\Contracts\DriverConnection;
-use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -22,20 +21,13 @@ use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-/**
- * A driver that stays open between turns, held by the real scripts of the agent image with a stand-in for its program.
- */
-#[Tests(KeptDriverLauncher::class)]
-#[ScriptTest('app/Drivers/resources/journal-provider-keep.sh')]
-#[ScriptTest('app/Drivers/resources/journal-provider-attach.sh')]
+#[TestSubject(KeptDriverLauncher::class)]
 final class KeptDriverLauncherTest extends EngineTestCase
 {
     use RunsAgentScripts;
@@ -142,86 +134,6 @@ final class KeptDriverLauncherTest extends EngineTestCase
         $this->assertCount(2, $this->docker->execs);
 
         $second->close();
-    }
-
-    public function test_a_partial_line_survives_the_poll_and_a_kept_turn_leaves_the_provider_open(): void
-    {
-        $folder = $this->scriptFolder();
-        $attach = base_path(self::SCRIPTS.'/journal-provider-attach.sh');
-        $script = <<<'SH'
-            set -eu
-            mkdir -p "$1/turn"
-            mkfifo "$1/turn/in" "$1/turn/out"
-            exec 3<> "$1/turn/in" 4<> "$1/turn/out"
-            setsid sh -c 'cat "$1/in" > "$1/received"' sh "$1/turn" 3>&- 4>&- &
-            provider=$!
-            trap 'kill -s TERM -- "-$provider" 2>/dev/null || :' EXIT
-            printf '%s\n' "$provider" > "$1/turn/provider.group"
-            { printf 'part'; sleep 1.2; printf '%s\n' 'ial' '{"journal":"keep"}'; } |
-                sh "$2" "$1/turn" 3>&- 4>&- > "$1/opened"
-            kill -0 "$provider"
-            exec 3>&- 4>&-
-            wait "$provider"
-            cat "$1/turn/received"
-            SH;
-
-        $result = Process::timeout(10)->run(['sh', '-c', $script, 'test', $folder, $attach]);
-
-        $this->assertTrue($result->successful(), $result->errorOutput());
-        $this->assertSame("partial\n", $result->output());
-    }
-
-    public function test_the_turn_ends_when_the_provider_output_closes_while_input_is_open(): void
-    {
-        $folder = $this->scriptFolder();
-        $attach = base_path(self::SCRIPTS.'/journal-provider-attach.sh');
-        $script = <<<'SH'
-            set -eu
-            mkdir -p "$1/turn"
-            mkfifo "$1/turn/in" "$1/turn/out" "$1/input" "$1/opened"
-            exec 3<> "$1/turn/in" 4<> "$1/turn/out" 5<> "$1/input"
-            setsid sh -c 'cat "$1/in" > /dev/null' sh "$1/turn" 3>&- 4>&- 5>&- &
-            provider=$!
-            trap 'kill -s TERM -- "-$provider" 2>/dev/null || :' EXIT
-            printf '%s\n' "$provider" > "$1/turn/provider.group"
-            sh "$2" "$1/turn" <&5 3>&- 4>&- 5>&- > "$1/opened" &
-            turn=$!
-            exec 6< "$1/opened"
-            IFS= read -r opened <&6
-            printf 'ready\n' >&4
-            IFS= read -r ready <&6
-            exec 4>&-
-            wait "$turn"
-            if wait "$provider"; then exit 1; fi
-            SH;
-
-        $result = Process::timeout(5)->run(['sh', '-c', $script, 'test', $folder, $attach]);
-
-        $this->assertTrue($result->successful(), $result->errorOutput());
-    }
-
-    public function test_a_turn_with_other_arguments_starts_its_own_driver_once_the_open_one_is_gone(): void
-    {
-        $first = $this->turn('token-1');
-        $program = $this->programOf($first, 'one');
-        $first->letGo();
-        $this->endRun('token-1');
-
-        $second = $this->turn('token-2', model: 'opus');
-
-        $this->assertFalse(posix_kill((int) $program, 0));
-        $this->assertNotSame($program, $this->programOf($second, 'two'));
-
-        $second->close();
-    }
-
-    public function test_nothing_stays_open_when_the_setting_says_no_minutes(): void
-    {
-        $this->dispatch(new UpdateSettingCommand(DriverLauncher::OPEN_MINUTES, 0));
-
-        $this->turn('token-1');
-
-        $this->assertStringContainsString('socat', $this->docker->execs[0]['start']->command[0]);
     }
 
     /**

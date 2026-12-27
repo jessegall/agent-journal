@@ -33,10 +33,10 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatNewPage::class)]
+#[TestSubject(ChatNewPage::class)]
 final class ChatNewPageOfDomainsTest extends EngineTestCase
 {
     use SeedsAccounts;

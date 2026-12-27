@@ -7,10 +7,10 @@ namespace Tests\JournalLinks;
 use Domain\JournalLinks\Http\Pages\TunnelsPage;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(TunnelsPage::class)]
+#[TestSubject(TunnelsPage::class)]
 final class TunnelKeyPickerTest extends EngineTestCase
 {
     use SeedsJournalTunnels;

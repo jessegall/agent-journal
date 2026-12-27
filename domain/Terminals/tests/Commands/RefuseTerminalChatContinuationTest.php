@@ -14,10 +14,10 @@ use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\WaitsForOwner;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RefuseTerminalChatContinuationCommand::class)]
+#[TestSubject(RefuseTerminalChatContinuationCommand::class)]
 final class RefuseTerminalChatContinuationTest extends EngineTestCase
 {
     use WaitsForOwner;

@@ -16,10 +16,10 @@ use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateMessageCommand::class)]
+#[TestSubject(CreateMessageCommand::class)]
 final class CreateMessageTest extends EngineTestCase
 {
     use SeedsAccounts;

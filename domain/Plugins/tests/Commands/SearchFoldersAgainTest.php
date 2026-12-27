@@ -18,10 +18,10 @@ use Domain\Plugins\Tests\Support\RunsPluginChecks;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(SearchFoldersAgainCommand::class)]
+#[TestSubject(SearchFoldersAgainCommand::class)]
 final class SearchFoldersAgainTest extends EngineTestCase
 {
     use RunsPluginChecks;

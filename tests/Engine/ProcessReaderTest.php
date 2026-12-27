@@ -19,9 +19,9 @@ use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\ProcessReader;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[EngineTest(ProcessReader::class)]
+#[TestSubject(ProcessReader::class)]
 final class ProcessReaderTest extends TestDomainTestCase
 {
     use StartsBackgroundProcesses;

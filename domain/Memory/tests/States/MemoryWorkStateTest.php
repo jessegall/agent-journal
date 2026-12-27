@@ -13,10 +13,10 @@ use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\States\MemoryWorkState;
 use Domain\Memory\Tests\Support\SeedsMemories;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(MemoryWorkState::class)]
+#[TestSubject(MemoryWorkState::class)]
 final class MemoryWorkStateTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -18,13 +18,13 @@ use Illuminate\Support\Str;
 use Override;
 use Redis;
 use Symfony\Component\Yaml\Yaml;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The listener against a real Redis, with the users the signals Redis is started with.
  */
-#[EngineTest(SignalListener::class)]
+#[TestSubject(SignalListener::class)]
 final class SignalListenerTest extends EngineTestCase
 {
     private Redis $redis;

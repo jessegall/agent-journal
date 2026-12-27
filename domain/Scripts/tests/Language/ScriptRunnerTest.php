@@ -16,10 +16,10 @@ use Domain\Scripts\Language\ScriptRunner;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Nodes\ForEachNode;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ScriptRunner::class)]
+#[TestSubject(ScriptRunner::class)]
 final class ScriptRunnerTest extends EngineTestCase
 {
     private const string SOURCE = <<<'SCRIPT'

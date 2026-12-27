@@ -21,12 +21,12 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Support\ReviewerProfile;
 use Domain\Profiles\Contracts\ProfilesApi;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Dto\RecordedLine;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
-#[Tests(ReviewerProfile::class)]
+#[TestSubject(ReviewerProfile::class)]
 final class ReviewerProfileTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -89,7 +89,7 @@ final class ReviewerProfileTest extends EngineTestCase
     private function reviewer(): Actor
     {
         $agent = $this->agentActor();
-        $model = new CodexAccountProvider()->everydayModel()->key();
+        $model = new CodexAccountProvider()->models()->everyday()->key();
 
         $this->domain(ProfilesApi::class)->addHiddenAgent(
             $agent->actorId(),

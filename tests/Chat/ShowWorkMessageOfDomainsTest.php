@@ -29,10 +29,10 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShowWorkMessage::class)]
+#[TestSubject(ShowWorkMessage::class)]
 final class ShowWorkMessageOfDomainsTest extends EngineTestCase
 {
     use OpensCards;

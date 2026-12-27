@@ -13,10 +13,10 @@ use Domain\Terminals\Dto\WaiterReply;
 use Domain\Terminals\Enums\LineRoom;
 use Domain\Terminals\Support\DriverLineTaker;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DriverLineTaker::class)]
+#[TestSubject(DriverLineTaker::class)]
 final class DriverLineTakerTest extends EngineTestCase
 {
     use StartsTerminalChats;

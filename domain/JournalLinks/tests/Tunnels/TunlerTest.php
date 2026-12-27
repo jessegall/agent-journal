@@ -17,10 +17,10 @@ use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Tunnels\Tunler;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(Tunler::class)]
+#[TestSubject(Tunler::class)]
 final class TunlerTest extends EngineTestCase
 {
     /**

@@ -8,13 +8,13 @@ use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The script that stands before git for the GitHub command line, so it knows the repository of the folder.
  */
-#[ScriptTest('app/Drivers/resources/journal-gh-git.sh')]
+#[TestSubject('app/Drivers/resources/journal-gh-git.sh')]
 final class GithubRemotesScriptTest extends EngineTestCase
 {
     private const string SCRIPT = 'app/Drivers/resources/journal-gh-git.sh';

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use Illuminate\Support\Facades\Process;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeftPrograms\LeftPrograms;
 
-#[Tests(LeftPrograms::class)]
+#[TestSubject(LeftPrograms::class)]
 final class LeftProgramsTest extends EngineTestCase
 {
     public function test_a_program_that_left_its_parent_behind_is_ended_and_this_run_is_not(): void

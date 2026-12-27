@@ -10,10 +10,10 @@ use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ArchiveInboxCommand::class)]
+#[TestSubject(ArchiveInboxCommand::class)]
 final class ArchiveInboxTest extends EngineTestCase
 {
     use SeedsInbox;

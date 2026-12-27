@@ -14,11 +14,11 @@ use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FindsShellSegments;
 
-#[CommandTest(RecordShellSegmentRunsCommand::class)]
+#[TestSubject(RecordShellSegmentRunsCommand::class)]
 final class RecordShellSegmentRunsTest extends EngineTestCase
 {
     use FindsShellSegments;

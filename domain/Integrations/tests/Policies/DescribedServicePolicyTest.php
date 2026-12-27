@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests\Policies;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Policies\DescribedServicePolicy;
 use Domain\Integrations\Tests\Support\SeedsProposals;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DescribedServicePolicy::class)]
+#[TestSubject(DescribedServicePolicy::class)]
 final class DescribedServicePolicyTest extends EngineTestCase
 {
     use SeedsProposals;

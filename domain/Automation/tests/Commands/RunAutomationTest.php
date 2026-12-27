@@ -16,10 +16,10 @@ use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\PicksOccurrences;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RunAutomationCommand::class)]
+#[TestSubject(RunAutomationCommand::class)]
 final class RunAutomationTest extends EngineTestCase
 {
     use MakesAutomations;

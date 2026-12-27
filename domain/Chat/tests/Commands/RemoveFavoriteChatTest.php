@@ -13,10 +13,10 @@ use Domain\Chat\Models\ChatPreference;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RemoveFavoriteChatCommand::class)]
+#[TestSubject(RemoveFavoriteChatCommand::class)]
 final class RemoveFavoriteChatTest extends EngineTestCase
 {
     use SeedsInbox;

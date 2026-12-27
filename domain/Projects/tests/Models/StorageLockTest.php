@@ -11,10 +11,10 @@ use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StorageLock::class)]
+#[TestSubject(StorageLock::class)]
 final class StorageLockTest extends EngineTestCase
 {
     use SeedsStorage;

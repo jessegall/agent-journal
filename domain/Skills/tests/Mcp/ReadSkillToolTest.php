@@ -13,10 +13,10 @@ use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadSkillTool::class)]
+#[TestSubject(ReadSkillTool::class)]
 final class ReadSkillToolTest extends EngineTestCase
 {
     private const string BODY = '# Messages';

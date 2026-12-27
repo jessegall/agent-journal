@@ -31,11 +31,11 @@ use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\States\ScriptsRootState;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ScriptsRootState::class)]
+#[TestSubject(ScriptsRootState::class)]
 final class ScriptsRootStateTest extends EngineTestCase
 {
     use ResolvesMessages;

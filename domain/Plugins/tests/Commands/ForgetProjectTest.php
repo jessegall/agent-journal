@@ -17,10 +17,10 @@ use Domain\Plugins\Tests\Support\SeedsFindings;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
 #[RequiresOptionalDomain(TasksDomain::class)]
-#[CommandTest(ForgetProjectCommand::class)]
+#[TestSubject(ForgetProjectCommand::class)]
 final class ForgetProjectTest extends PluginPageTestCase
 {
     use SeedsFindings;

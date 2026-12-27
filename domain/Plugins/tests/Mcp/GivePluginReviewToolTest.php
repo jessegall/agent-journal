@@ -15,9 +15,9 @@ use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsReviews;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ToolTest(GivePluginReviewTool::class)]
+#[TestSubject(GivePluginReviewTool::class)]
 final class GivePluginReviewToolTest extends PluginPageTestCase
 {
     use SeedsReviews;

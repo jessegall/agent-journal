@@ -11,10 +11,10 @@ use Domain\Secrets\Events\SecretCreated;
 use Domain\Secrets\Exceptions\SecretRefused;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateSecretCommand::class)]
+#[TestSubject(CreateSecretCommand::class)]
 final class CreateSecretTest extends EngineTestCase
 {
     use SeedsSecrets;

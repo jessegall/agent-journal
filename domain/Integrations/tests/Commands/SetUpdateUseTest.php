@@ -14,11 +14,11 @@ use Domain\Integrations\Events\UpdateUseChosen;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Tests\Support\PlaysPrivateJournal;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Throwable;
 
-#[CommandTest(SetUpdateUseCommand::class)]
+#[TestSubject(SetUpdateUseCommand::class)]
 final class SetUpdateUseTest extends EngineTestCase
 {
     use PlaysPrivateJournal;

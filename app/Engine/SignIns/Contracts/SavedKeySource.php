@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\SignIns\Contracts;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\SignIns\Data\SavedKeyLinkData;
-use App\Http\Data\PageComponentData;
 
 /**
  * Keeps keys a user can sign in to a service with, so a sign-in only points at one.

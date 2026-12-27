@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What a command of an agent makes in a linked folder, in a real folder with real Git: nothing of it has Git of the user
  * start a program. The read-only mounts are Docker's, so here a command only makes what those do not cover.
  */
-#[ScriptTest('domain/Projects/resources/terminal/lib/git-folders.sh')]
+#[TestSubject('domain/Projects/resources/terminal/lib/git-folders.sh')]
 final class GitFoldersScriptTest extends EngineTestCase
 {
     /**

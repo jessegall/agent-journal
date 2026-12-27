@@ -14,10 +14,10 @@ use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Domain\Scripts\Resources\ScriptResource;
 use Inertia\Testing\AssertableInertia;
 use Mockery;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ScriptTestPage::class)]
+#[TestSubject(ScriptTestPage::class)]
 final class ScriptTestPageTest extends EngineTestCase
 {
     public function test_a_script_without_a_run_sends_none(): void

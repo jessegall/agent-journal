@@ -48,6 +48,7 @@ use Domain\Integrations\Commands\DeleteAccountsOfUser\DeleteAccountsOfUserComman
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\DeleteOutdatedIntegrationChange\DeleteOutdatedIntegrationChangeCommand;
 use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantCommand;
+use Domain\Integrations\Commands\EndCloneAttempt\EndCloneAttemptCommand;
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
 use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
 use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
@@ -62,6 +63,7 @@ use Domain\Integrations\Commands\RemoveChatRepository\RemoveChatRepositoryComman
 use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
+use Domain\Integrations\Commands\RenewRepositoryImport\RenewRepositoryImportCommand;
 use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
 use Domain\Integrations\Commands\RequestUpdateUse\RequestUpdateUseCommand;
 use Domain\Integrations\Commands\RestoreChatRepository\RestoreChatRepositoryCommand;
@@ -71,23 +73,21 @@ use Domain\Integrations\Commands\SetNewChatAccess\SetNewChatAccessCommand;
 use Domain\Integrations\Commands\SetUpdateUse\SetUpdateUseCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
-use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\TryServiceAgain\TryServiceAgainCommand;
 use Domain\Integrations\Commands\TurnOffChatAccount\TurnOffChatAccountCommand;
 use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
-use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
 use Domain\Integrations\Http\AccountAccessSource;
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
 use Domain\Integrations\Http\ChatPageAddress;
+use Domain\Integrations\Http\ImportLinesReaderExtension;
 use Domain\Integrations\Http\IntegrationChangeCard;
 use Domain\Integrations\Http\IntegrationProposalCard;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Http\Menus\ProjectGithubAccountMenuExtension;
 use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
-use Domain\Integrations\Http\Menus\RecloneMenuExtension;
 use Domain\Integrations\Http\Pages\IntegrationCallsPage;
 use Domain\Integrations\Http\Pages\IntegrationChangePage;
 use Domain\Integrations\Http\Pages\IntegrationListPage;
@@ -108,7 +108,6 @@ use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\FindServiceIcons;
 use Domain\Integrations\Jobs\NoteEndingKeys;
-use Domain\Integrations\Jobs\ResumeCloneWork;
 use Domain\Integrations\Jobs\UpdateUseRequester;
 use Domain\Integrations\JournalLinks\SharedChatWorkSource;
 use Domain\Integrations\Listeners\DeleteAccountsOfDeletedUser;
@@ -140,7 +139,7 @@ use Domain\Integrations\Support\ConnectedServerSource;
 use Domain\Integrations\Support\GithubHostSource;
 use Domain\Integrations\Support\GitRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
-use Domain\Integrations\Support\RunningCloneWork;
+use Domain\Integrations\Support\RepositoryImportSource;
 use Domain\Integrations\Support\ServerRepositoryList;
 use Domain\Integrations\Support\ServiceFileValidator;
 use Domain\Integrations\Support\ServiceSwitchReader;
@@ -207,9 +206,9 @@ use Override;
         AcceptIntegrationProposalCommand::class,
         RefuseIntegrationProposalCommand::class,
         CreateRepositoryImportCommand::class,
-        UpdateRepositoryImportCommand::class,
         StartCloneAttemptCommand::class,
-        StartRepositoryReimportCommand::class,
+        EndCloneAttemptCommand::class,
+        RenewRepositoryImportCommand::class,
         CreateRepositoryPublicationCommand::class,
         UpdateRepositoryPublicationCommand::class,
         StartPushAttemptCommand::class,
@@ -254,14 +253,14 @@ use Override;
         GitlabVersionControl::class,
         GitServerVersionControl::class,
         ConnectedServerSource::class,
-        RunningCloneWork::class,
         GithubSetupOption::class,
         GithubRepositoriesMenu::class,
         GitRemoteSettings::class,
         GithubHostSource::class,
         ServerRepositoryList::class,
         ServiceFileValidator::class,
-        RecloneMenuExtension::class,
+        RepositoryImportSource::class,
+        ImportLinesReaderExtension::class,
         PublishProjectMenuExtension::class,
         ProjectGithubAccountMenuExtension::class,
         ProjectRepositoryPart::class,
@@ -269,7 +268,6 @@ use Override;
         ChatPageAddress::class,
         AccountAccessSource::class,
         ProjectRepositorySource::class,
-        ResumeCloneWork::class,
         FindServiceIcons::class,
         UpdateUseRequester::class,
         NoteEndingKeys::class,

@@ -21,10 +21,10 @@ use Domain\Scripts\Http\Pages\ScriptStorePage;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ScriptStorePage::class)]
+#[TestSubject(ScriptStorePage::class)]
 final class ScriptStorePageTest extends EngineTestCase
 {
     public function test_the_values_a_script_keeps_show_with_a_shared_one_last(): void

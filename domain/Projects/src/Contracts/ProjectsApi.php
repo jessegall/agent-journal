@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Contracts;
 
 use App\Engine\Domains\Contracts\ResourceApi;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects;
 use Domain\Projects\Enums\WorkspaceMode;
@@ -53,23 +52,4 @@ interface ProjectsApi extends ResourceApi
      * Creates a project named after the repository at the remote, on the branch, with the work of filling it.
      */
     public function startImport(string $remote, string $branch): ImportOperation;
-
-    /**
-     * Starts the work of filling a project from its repository once more, in a volume of its own.
-     */
-    public function startImportAgain(string $projectId): ImportOperation;
-
-    /**
-     * Ends the work of filling an import's volume: the files came in whole and are the project's files.
-     */
-    public function completeImport(string $projectId, string $fillId): void;
-
-    /**
-     * Ends the work of filling an import's volume as failed, with why when it is known; the volume is left as it is.
-     *
-     * @param  string  $projectId
-     * @param  string  $fillId
-     * @param  Option<string>  $reason
-     */
-    public function failImport(string $projectId, string $fillId, Option $reason = new None()): void;
 }

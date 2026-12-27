@@ -6,7 +6,8 @@ namespace Domain\Autofill\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\AccountFilters;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\Option;
 use App\Http\Data\DialogDraftData;
 use App\Http\Data\DialogReferenceData;
@@ -20,7 +21,7 @@ use Override;
  */
 final readonly class DraftReader implements DialogDraftReader
 {
-    public function __construct(private CurrentActor $current) {}
+    public function __construct(private CurrentActor $current, private AccountsApi $accounts) {}
 
     /**
      * {@inheritDoc}
@@ -46,7 +47,7 @@ final readonly class DraftReader implements DialogDraftReader
     #[Override]
     public function canDraft(): bool
     {
-        return Account::query()->readyFor($this->current->actor()->actorId())->exists();
+        return $this->accounts->exists(AccountFilters::readyFor($this->current->actor()->actorId()));
     }
 
     /**

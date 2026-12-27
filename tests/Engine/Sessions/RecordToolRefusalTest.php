@@ -15,10 +15,10 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
 use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Models\DriverRun;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordToolRefusalCommand::class)]
+#[TestSubject(RecordToolRefusalCommand::class)]
 final class RecordToolRefusalTest extends EngineTestCase
 {
     private const string REASON = 'Only an agent in a running turn can start a subagent.';

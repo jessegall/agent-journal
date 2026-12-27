@@ -16,10 +16,10 @@ use Domain\Profiles\Models\Profile;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ActionApprovalGrant::class)]
+#[TestSubject(ActionApprovalGrant::class)]
 final class ActionApprovalGrantTest extends EngineTestCase
 {
     use OffersActions;

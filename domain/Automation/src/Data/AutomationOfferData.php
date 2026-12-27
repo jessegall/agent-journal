@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Http\Data\PageComponentData;
 use Domain\Automation\Support\SentenceReader;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\WordsOfferData;

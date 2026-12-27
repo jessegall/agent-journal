@@ -10,10 +10,10 @@ use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
 use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RemoveRecordMarksCommand::class)]
+#[TestSubject(RemoveRecordMarksCommand::class)]
 final class RemoveRecordMarksTest extends EngineTestCase
 {
     use SeedsDockItems;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Drivers\ImageKeyCalculator;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ImageKeyCalculator::class)]
+#[TestSubject(ImageKeyCalculator::class)]
 final class ImageKeyCalculatorTest extends EngineTestCase
 {
     private const array STEP = [

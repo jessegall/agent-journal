@@ -28,10 +28,10 @@ use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Facades\DB;
 use Spatie\LaravelData\Optional;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgentStarterResolver::class)]
+#[TestSubject(AgentStarterResolver::class)]
 final class DispatchToTerminalTest extends EngineTestCase
 {
     use DispatchesLocalAgents;

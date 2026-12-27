@@ -7,11 +7,11 @@ namespace Tests\Engine\Health;
 use App\Engine\Health\Commands\IgnoreHealthAlert\IgnoreHealthAlertCommand;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Events\HealthAlertIgnored;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsHealth;
 
-#[CommandTest(IgnoreHealthAlertCommand::class)]
+#[TestSubject(IgnoreHealthAlertCommand::class)]
 final class IgnoreHealthAlertTest extends EngineTestCase
 {
     use RecordsHealth;

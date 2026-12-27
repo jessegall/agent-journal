@@ -12,11 +12,11 @@ use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\ChangedFileReader;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChangedFileReader::class)]
+#[TestSubject(ChangedFileReader::class)]
 final class ChangedFileReaderTest extends EngineTestCase
 {
     private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';

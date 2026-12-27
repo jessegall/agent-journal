@@ -19,10 +19,10 @@ use Domain\Integrations\Tests\Support\PlaysGitlab;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PublishProjectMenuExtension::class)]
+#[TestSubject(PublishProjectMenuExtension::class)]
 final class PublishProjectMenuExtensionTest extends EngineTestCase
 {
     use PlaysGitlab;

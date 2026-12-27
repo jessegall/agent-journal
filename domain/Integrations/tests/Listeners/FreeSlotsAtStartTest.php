@@ -11,10 +11,10 @@ use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Support\Facades\Process;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(FreeSlotsAtStart::class)]
+#[TestSubject(FreeSlotsAtStart::class)]
 final class FreeSlotsAtStartTest extends EngineTestCase
 {
     public function test_the_start_of_the_web_server_frees_every_slot_and_another_command_none(): void

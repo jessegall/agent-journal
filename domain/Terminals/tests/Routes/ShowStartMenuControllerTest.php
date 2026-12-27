@@ -11,11 +11,11 @@ use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
-#[Tests(ShowStartMenuController::class)]
+#[TestSubject(ShowStartMenuController::class)]
 final class ShowStartMenuControllerTest extends EngineTestCase
 {
     use LinksFolders;

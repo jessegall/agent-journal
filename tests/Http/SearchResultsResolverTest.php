@@ -11,10 +11,10 @@ use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SearchResultsResolver::class)]
+#[TestSubject(SearchResultsResolver::class)]
 final class SearchResultsResolverTest extends EngineTestCase
 {
     use SeedsNotifications;

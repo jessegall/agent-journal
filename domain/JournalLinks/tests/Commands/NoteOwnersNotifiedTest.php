@@ -10,10 +10,10 @@ use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(NoteOwnersNotifiedCommand::class)]
+#[TestSubject(NoteOwnersNotifiedCommand::class)]
 final class NoteOwnersNotifiedTest extends EngineTestCase
 {
     use SeedsJournalTunnels;

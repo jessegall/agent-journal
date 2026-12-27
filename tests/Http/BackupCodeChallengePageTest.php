@@ -7,10 +7,10 @@ namespace Tests\Http;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Http\Pages\Login\BackupCodeChallengePage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(BackupCodeChallengePage::class)]
+#[TestSubject(BackupCodeChallengePage::class)]
 final class BackupCodeChallengePageTest extends EngineTestCase
 {
     public function test_the_challenge_requests_its_code_and_links_the_second_way(): void

@@ -11,10 +11,10 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Terminals\Jobs\NameLostSchedules;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(NameLostSchedules::class)]
+#[TestSubject(NameLostSchedules::class)]
 final class NameLostSchedulesTest extends EngineTestCase
 {
     use StartsTerminalChats;

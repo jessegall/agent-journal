@@ -21,10 +21,10 @@ use Tests\Engine\Fixtures\BoxPackingState;
 use Tests\Engine\Fixtures\BoxTagState;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\Fixtures\StockBoxCommand;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 
-#[EngineTest(StackWalk::class)]
+#[TestSubject(StackWalk::class)]
 final class StackWalkTest extends TestDomainTestCase
 {
     private Actor $someone;

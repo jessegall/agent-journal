@@ -41,9 +41,9 @@ use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Str;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ListenerTest(StopProcessesOfEndedRun::class)]
+#[TestSubject(StopProcessesOfEndedRun::class)]
 final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
 {
     use RecordsNativeChildren;

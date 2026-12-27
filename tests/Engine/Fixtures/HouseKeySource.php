@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Fixtures;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\SignIns\Contracts\SavedKeySource;
 use App\Engine\SignIns\Data\SavedKeyLinkData;
-use App\Http\Data\PageComponentData;
 use Override;
 
 /**

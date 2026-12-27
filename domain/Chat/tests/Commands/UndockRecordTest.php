@@ -23,10 +23,10 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UndockRecordCommand::class)]
+#[TestSubject(UndockRecordCommand::class)]
 final class UndockRecordTest extends EngineTestCase
 {
     use SeedsDockItems;

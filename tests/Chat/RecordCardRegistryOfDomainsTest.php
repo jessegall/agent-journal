@@ -17,11 +17,11 @@ use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\QuestionCardData;
 use Domain\Questions\Models\Question;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[Tests(RecordCardRegistry::class)]
+#[TestSubject(RecordCardRegistry::class)]
 final class RecordCardRegistryOfDomainsTest extends EngineTestCase
 {
     use SeedsBookmarks;

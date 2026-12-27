@@ -6,10 +6,10 @@ namespace Tests\Engine\Overview;
 
 use App\Engine\Overview\ShortList;
 use Illuminate\Support\Collection;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ShortList::class)]
+#[TestSubject(ShortList::class)]
 final class ShortListTest extends EngineTestCase
 {
     private const string LEFT_OUT = 'core.overview.processes_left_out';

@@ -9,7 +9,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\Dto\OwnerChoice;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Exceptions\SearchRefused;
 
@@ -25,7 +25,7 @@ final class SearchQuery extends JournalDto
      * @param  Option<string>  $attribute  the attribute to look in, such as title or messages.body
      * @param  Option<string>  $recordId  the one record of the type to look inside
      * @param  Option<Actor>  $viewer  the user who looks, who finds no record that belongs to others; none to look in all
-     * @param  Whose  $whose  whose documents, notes, plans and tasks the viewer looks for
+     * @param  Option<OwnerChoice>  $owner  the owners the viewer looks for; none for everybody
      */
     public function __construct(
         public readonly string $words,
@@ -34,7 +34,7 @@ final class SearchQuery extends JournalDto
         public readonly Option $attribute = new None(),
         public readonly Option $recordId = new None(),
         public readonly Option $viewer = new None(),
-        public readonly Whose $whose = Whose::All,
+        public readonly Option $owner = new None(),
     ) {}
 
     /**
@@ -45,7 +45,7 @@ final class SearchQuery extends JournalDto
         return clone ($this, [
             'type' => new Some($record->type),
             'recordId' => new Some($record->id),
-            'whose' => Whose::All,
+            'owner' => new None(),
         ]);
     }
 
@@ -55,7 +55,7 @@ final class SearchQuery extends JournalDto
     public function amongAll(int $limit): self
     {
         return clone ($this, [
-            'whose' => Whose::All,
+            'owner' => new None(),
             'limit' => $limit,
         ]);
     }

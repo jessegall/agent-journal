@@ -10,10 +10,10 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Support\FetchKeyKeeper;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FetchKeyKeeper::class)]
+#[TestSubject(FetchKeyKeeper::class)]
 final class FetchKeyKeeperTest extends EngineTestCase
 {
     use SeedsAccounts;

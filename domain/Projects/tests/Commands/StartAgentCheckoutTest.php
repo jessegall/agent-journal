@@ -45,10 +45,10 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartAgentCheckoutCommand::class)]
+#[TestSubject(StartAgentCheckoutCommand::class)]
 final class StartAgentCheckoutTest extends EngineTestCase
 {
     use SeedsInbox;

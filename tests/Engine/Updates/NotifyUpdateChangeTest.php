@@ -6,10 +6,10 @@ namespace Tests\Engine\Updates;
 
 use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
 use App\Engine\Updates\Events\UpdateChanged;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(NotifyUpdateChangeCommand::class)]
+#[TestSubject(NotifyUpdateChangeCommand::class)]
 final class NotifyUpdateChangeTest extends EngineTestCase
 {
     public function test_a_change_of_the_update_is_raised_for_the_open_pages(): void

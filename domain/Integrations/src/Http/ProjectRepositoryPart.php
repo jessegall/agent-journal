@@ -9,21 +9,19 @@ use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderFieldData;
-use App\Http\Data\ReaderStateData;
 use App\Http\Data\WayData;
 use App\Http\Enums\StateTone;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
-use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Events\RepositoryPublicationEvent;
-use Domain\Integrations\Http\Menus\RecloneMenuExtension;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Models\RepositoryPublication;
+use Domain\Integrations\Support\ImportStatusReader;
 use Domain\Integrations\Support\PublishableProjectReader;
 use Domain\Projects\Contracts\ProjectPagePart;
 use Domain\Projects\Data\ProjectCommitData;
@@ -32,8 +30,8 @@ use Domain\Projects\Data\ProjectMovesData;
 use Domain\Projects\Data\ProjectNoticeData;
 use Domain\Projects\Data\ProjectPageData;
 use Domain\Projects\Data\ProjectPlaceData;
+use Domain\Projects\Enums\ImportStatus;
 use Override;
-use Spatie\LaravelData\Optional;
 
 /**
  * The GitHub side of a project on its page: that its files are being brought in or could not be, the branch and commit
@@ -46,6 +44,7 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
         private PublishableProjectReader $publishable,
         private GithubSetupOption $github,
         private CurrentActor $current,
+        private ImportStatusReader $statuses,
     ) {}
 
     /**
@@ -133,54 +132,17 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
     }
 
     /**
-     * The page with how the newest import of the project stands.
+     * The page with where its files came from, once they are there.
      */
     private function withImport(ProjectPageData $page, RepositoryImport $newest): ProjectPageData
     {
-        return match ($newest->status) {
-            RepositoryImportStatus::Waiting => $page->withoutFiles(
-                ReaderStateData::of(__('integrations.project_page.state.coming'), StateTone::Waiting),
-                self::comingNoticeOf($newest),
-            ),
-            RepositoryImportStatus::Failed => self::withFailure($page, $newest),
-            RepositoryImportStatus::Cloned => self::withOrigin($page, $newest),
-        };
-    }
+        $status = $this->statuses->statusOf($newest->project_id->get(), $newest->fill_operation_id->get());
 
-    /**
-     * That the files are being brought in, from which repository and branch.
-     */
-    private static function comingNoticeOf(RepositoryImport $import): ProjectNoticeData
-    {
-        return ProjectNoticeData::from([
-            'tone' => StateTone::Busy,
-            'title' => __('integrations.project_page.coming.title'),
-            'text' => __('integrations.project_page.coming.text', [
-                'repository' => $import->repository,
-                'branch' => $import->branch,
-            ]),
-        ]);
-    }
-
-    /**
-     * The page with why the files could not be fetched and Clone again; a project that got files another way keeps its state.
-     */
-    private static function withFailure(ProjectPageData $page, RepositoryImport $import): ProjectPageData
-    {
-        $notice = ProjectNoticeData::from([
-            'tone' => StateTone::Danger,
-            'title' => __('integrations.project_page.failed.title'),
-            'text' => $import->note->getOrElse(__('integrations.project_page.failed.no_reason')),
-            'actions' => [...RecloneMenuExtension::actionOf($import)],
-        ]);
-
-        if ($page->files instanceof Optional) {
-            $state = ReaderStateData::of(__('integrations.project_page.state.failed'), StateTone::Danger);
-
-            return $page->withoutFiles($state, $notice);
+        if ($status->isNot(ImportStatus::Filled)) {
+            return $page;
         }
 
-        return $page->withNotice($notice);
+        return self::withOrigin($page, $newest);
     }
 
     /**

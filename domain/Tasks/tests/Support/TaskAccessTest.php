@@ -25,11 +25,14 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Overview\TaskOverviewSection;
+use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
+#[TestSubject(TaskAccess::class)]
 final class TaskAccessTest extends EngineTestCase
 {
     use SeedsAssignments;

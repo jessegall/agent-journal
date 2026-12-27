@@ -11,10 +11,10 @@ use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Support\FolderWorkQueue;
 use Domain\Projects\Tests\Support\PlaysFolderMachine;
 use Laravel\Mcp\Server\Testing\TestResponse;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(FolderResultTool::class)]
+#[TestSubject(FolderResultTool::class)]
 final class FolderResultToolTest extends EngineTestCase
 {
     use PlaysFolderMachine;

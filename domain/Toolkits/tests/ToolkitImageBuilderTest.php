@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesTemporaryFolders;
 
-#[Tests(ToolkitImageBuilder::class)]
+#[TestSubject(ToolkitImageBuilder::class)]
 final class ToolkitImageBuilderTest extends EngineTestCase
 {
     use LeavesTemporaryFolders;

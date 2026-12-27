@@ -4,25 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts;
 
-use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Records\Events\RecordShareEvent;
-use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\DiffersPerPage;
-use App\Http\Attributes\Scoped;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogDraftData;
 use App\Http\Data\ListDetailData;
-use App\Http\Data\ListFilterGroupData;
 use App\Http\Data\ListFiltersData;
 use App\Http\Data\ListFrameData;
 use App\Http\Data\ListLandingData;
-use App\Http\Data\ListOwnerFilterData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Data\ListResultsData;
@@ -30,8 +26,6 @@ use App\Http\Data\ListSearchData;
 use App\Http\Data\ListSectionData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
-use App\Http\Data\PageComponentData;
-use App\Http\Data\PageLinkData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\PhoneTabsData;
 use App\Http\Data\ReaderSectionData;
@@ -41,14 +35,13 @@ use App\Http\Dto\OwnerFilter;
 use App\Http\Filters\AddedFilterReader;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Filters\ListFilterGroup;
+use App\Http\Filters\ListFilters;
+use App\Http\Filters\ListScopes;
 use App\Http\Layouts\Exceptions\ListItemMissing;
 use App\Http\Layouts\Exceptions\WayLineMissing;
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
-use App\Http\Menus\Contracts\ContextMenuRegistry;
-use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
-use App\Http\Menus\MenuRequest;
-use App\Http\Menus\PageMenu;
+use App\Http\Menus\ListMenuReader;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ListedStatus;
@@ -96,11 +89,8 @@ abstract class ListPageLayout extends PageObject implements Screen
     #[Hidden, FromContainer(DialogDraftResolver::class)]
     public DialogDraftResolver $dialogDrafts;
 
-    #[Hidden, FromContainer(ContextMenuRegistry::class)]
-    public ContextMenuRegistry $menuRegistry;
-
-    #[Hidden, FromContainer(CurrentActor::class)]
-    public CurrentActor $menuViewer;
+    #[Hidden, FromContainer(ListMenuReader::class)]
+    public ListMenuReader $listMenus;
 
     #[Hidden, FromContainer(LandingWayReader::class)]
     public LandingWayReader $landingWays;
@@ -128,39 +118,14 @@ abstract class ListPageLayout extends PageObject implements Screen
     private ListSource $fetchedQuery;
 
     /**
-     * What the list is narrowed by, as the page first gave it; none before.
-     *
-     * @var list<ListFilterGroup>
+     * What the list can be narrowed by, as first asked for; none before.
      */
-    private array $fetchedFilterGroups;
-
-    /**
-     * The chats the list can be narrowed to, as first read; none before.
-     *
-     * @var Option<OwnerFilter>
-     */
-    private Option $fetchedOwnerFilter;
-
-    /**
-     * The links of each group by its name, as first counted; none before.
-     *
-     * @var array<string, list<PageLinkData>>
-     */
-    private array $fetchedChoices;
+    private ListFilters $fetchedFilters;
 
     /**
      * The scopes the page declares, as first read; none before.
-     *
-     * @var list<Scoped>
      */
-    private array $fetchedScopes;
-
-    /**
-     * The value of each scope that narrowed a read, by the position of the scope, so it is worked out once.
-     *
-     * @var array<int, mixed>
-     */
-    private array $scopeValues = [];
+    private ListScopes $fetchedScopes;
 
     /**
      * One page of the list's items, with its pager, read again after each event that changes the records.
@@ -263,7 +228,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     #[Override]
     public function menuForms(): array
     {
-        return $this->draftedForms();
+        return $this->dialogDrafts->drafted($this->creationForms());
     }
 
     /**
@@ -467,7 +432,11 @@ abstract class ListPageLayout extends PageObject implements Screen
 
         $landing = ListLandingData::from([
             'line' => $line,
-            'ways' => [...$this->ways(), ...$this->draftWay(), ...$this->landingWays->waysOf($this)],
+            'ways' => [
+                ...$this->ways(),
+                ...$this->dialogDrafts->wayOf($this->actions()),
+                ...$this->landingWays->waysOf($this),
+            ],
             'sections' => array_values(array_filter($this->landingSections(), self::hasLines(...))),
         ]);
 
@@ -525,7 +494,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     protected function landingLine(): Option
     {
-        return $this->ownerFilter()
+        return $this->listFilters()->ownerFilter()
             ->filter(static fn (OwnerFilter $filter): bool => $filter->choices !== [])
             ->map(fn (OwnerFilter $filter): string => implode(' · ', [
                 $this->countWords($filter->total()),
@@ -817,7 +786,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function besideList(array $items): array
     {
-        $listState = $this->listState();
+        $listState = $this->listFilters()->state();
 
         return array_map(static fn (ListPageItemData $item): ListPageItemData => $item->besideList($listState), $items);
     }
@@ -870,20 +839,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function isNarrowed(): bool
     {
-        return Option::fromValue($this->searchWords())->isDefined()
-            || $this->hasChosenFilter()
-            || $this->chosenOwners()->isDefined();
-    }
-
-    /**
-     * Whether another choice than the first of a group is chosen.
-     */
-    private function hasChosenFilter(): bool
-    {
-        return array_any(
-            $this->readFilterGroups(),
-            fn (ListFilterGroup $group): bool => $group->chosenIn($this->address) !== $group->firstValue(),
-        );
+        return Option::fromValue($this->searchWords())->isDefined() || $this->listFilters()->isAnyChosen();
     }
 
     /**
@@ -947,33 +903,41 @@ abstract class ListPageLayout extends PageObject implements Screen
     private function filter(Builder $query): void
     {
         $this->scoped($query);
-
         $this->applySearch($query);
-
-        foreach ($this->readFilterGroups() as $group) {
-            ($group->narrow)($query, $group->chosenIn($this->address));
-        }
-
-        foreach ($this->chosenOwners() as $chosen) {
-            $chosen->filter($query, $this->listQuery()->ownerColumn()->get());
-        }
+        $this->listFilters()->narrow($query);
     }
 
     /**
-     * The chats and the other groups the list can be narrowed to, read once; none for records that belong to nobody.
-     *
-     * @return Option<OwnerFilter>
+     * What the list can be narrowed by.
      */
-    private function ownerFilter(): Option
+    private function listFilters(): ListFilters
     {
-        return $this->fetchedOwnerFilter ??= $this->listQuery()->ownerColumn()->map(
-            fn (string $column): OwnerFilter => $this->ownerFilters->read(
-                $this->listQuery(),
-                $column,
-                $this->scoped(...),
-                $this->address->groupValue(ListPageAddress::CHAT),
-            ),
+        return $this->fetchedFilters ??= new ListFilters(
+            $this->listQuery(),
+            $this->address,
+            $this->listScopes(),
+            $this->ownerFilters,
+            $this->addedFilters,
+            $this->ownFilterGroups(...),
         );
+    }
+
+    /**
+     * The scopes the page and the pages it extends declare.
+     */
+    private function listScopes(): ListScopes
+    {
+        return $this->fetchedScopes ??= ListScopes::ofPage(static::class, $this->address->request);
+    }
+
+    /**
+     * The groups the page itself lets the list be narrowed by: its filter first.
+     *
+     * @return list<ListFilterGroup>
+     */
+    private function ownFilterGroups(): array
+    {
+        return [...$this->filterType()->map(ListFilterGroup::ofFilters(...)), ...$this->filterGroups()];
     }
 
     /**
@@ -983,9 +947,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     final protected function chosenOwners(): Option
     {
-        return Option::fromValue($this->address->groupValue(ListPageAddress::CHAT))
-            ->flatMap(fn (): Option => $this->ownerFilter())
-            ->flatMap(static fn (OwnerFilter $filter): Option => $filter->chosen);
+        return $this->listFilters()->chosenOwners();
     }
 
     /**
@@ -999,23 +961,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     final protected function scoped(Builder $query): Builder
     {
-        foreach ($this->fetchedScopes ??= $this->scopes() as $position => $scope) {
-            if ($scope->narrows($query)) {
-                $scope->applyTo($query, $this->scopeValues[$position] ??= $scope->valueIn($this->address->request));
-            }
-        }
-
-        return $query;
-    }
-
-    /**
-     * The scopes the page and the pages it extends declare.
-     *
-     * @return list<Scoped>
-     */
-    private function scopes(): array
-    {
-        return Reflector::of(static::class)->inheritedAttributes(Scoped::class);
+        return $this->listScopes()->applyTo($query);
     }
 
     /**
@@ -1026,14 +972,9 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function menuGroupsOf(PageActionSetData $actions): array
     {
-        $filters = array_map(self::actionOf(...), $this->readChoices()[ListPageAddress::FILTER] ?? []);
+        $groups = $this->listMenus->groupsOf($actions, $this->views(), $this->listFilters()->pageChoices());
 
-        return [
-            ...$this->layoutMenuGroups(),
-            ...$actions->menuGroups(),
-            MenuGroupData::ofActions('views', $this->views()),
-            MenuGroupData::ofActions('filters', $filters),
-        ];
+        return [...$this->layoutMenuGroups(), ...$groups];
     }
 
     /**
@@ -1044,38 +985,6 @@ abstract class ListPageLayout extends PageObject implements Screen
     protected function layoutMenuGroups(): array
     {
         return [];
-    }
-
-    /**
-     * The card that has an agent draft the dialog of the page's primary action; none for an action that is not drafted or
-     * while no domain drafts.
-     *
-     * @return Option<WayData>
-     */
-    private function draftWay(): Option
-    {
-        $primary = $this->actions()->primary;
-
-        if ($primary instanceof Optional || ! $primary->isDrafted) {
-            return new None();
-        }
-
-        return $primary->dialog->flatMap($this->dialogDrafts->wayTo(...));
-    }
-
-    /**
-     * The page's forms, each with the address an agent drafts it at.
-     *
-     * @return list<CreationFormData>
-     */
-    private function draftedForms(): array
-    {
-        $address = $this->dialogDrafts->address();
-
-        return array_map(
-            static fn (CreationFormData $form): CreationFormData => $form->draftedAt($address),
-            $this->creationForms(),
-        );
     }
 
     /**
@@ -1108,11 +1017,9 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $topComponent = $this->topComponent()->getOrCall(Optional::create(...));
         $itemComponent = $this->itemComponent()->getOrCall(Optional::create(...));
-        $forms = $this->draftedForms();
+        $forms = $this->dialogDrafts->drafted($this->creationForms());
         $actions = $this->actions();
-        $menuGroups = $this->menuGroupsOf($actions);
-        // The page gives its menu the forms of the frame, so they are sent once.
-        $pageMenu = PageMenu::from($menuGroups, [], $this->listHref());
+        $menu = $this->listMenus->menuOf($this->menuGroupsOf($actions), $this->listHref());
 
         return ListFrameData::builder()
             ->title($this->title())
@@ -1123,188 +1030,30 @@ abstract class ListPageLayout extends PageObject implements Screen
             ->topComponent($topComponent)
             ->phoneTabs($this->phoneTabs()->getOrElse(Optional::create()))
             ->forms($forms)
-            ->menu($this->withMenuExtensions($pageMenu))
+            ->menu($menu)
             ->build();
     }
 
     /**
-     * The page's menu with what the enabled domains add to page menus.
-     */
-    private function withMenuExtensions(MenuData $menu): MenuData
-    {
-        $request = MenuRequest::of(PageMenu::KEY, $menu->subject, $this->menuViewer->actor());
-
-        return $this->menuRegistry->withExtensions($menu, $request);
-    }
-
-    /**
-     * Gives the list's filters: none chosen, and its address.
+     * The list's filters, its search and its address without any.
      */
     private function buildFilters(): ListFiltersData
     {
-        $listHref = rtrim("{$this->listHref()}?{$this->listState()}", '?');
-        $choices = $this->readChoices();
-        $groups = [];
+        $filters = $this->listFilters();
+        $noneHere = $filters->chosenWords()->map($this->noneHereNotice(...));
 
-        foreach ($this->readFilterGroups() as $group) {
-            if ($group->name !== ListPageAddress::FILTER) {
-                $groups[] = ListFilterGroupData::from([
-                    'title' => $group->title,
-                    'choices' => $choices[$group->name],
-                    'searchHint' => $group->searchField()->getOrCall(Optional::create(...)),
-                ]);
-            }
-        }
-
-        $unfiltered = [ListPageAddress::PAGE, ListPageAddress::CHAT, ...$this->filterGroupNames()];
-        $clearHref = $this->address->linkWith(array_fill_keys($unfiltered, null));
-        $noneHere = $this->noneHereNotice(array_values($choices));
-        $owners = $this->ownerFilter()->map($this->ownerFilterData(...));
-
-        return ListFiltersData::ofChoices(
-            $listHref,
-            $choices[ListPageAddress::FILTER] ?? [],
-            $this->listSearch(),
-            $noneHere,
-            new Some($clearHref),
-            $groups,
-            $owners,
-        );
+        return $filters->shownAt($this->listHref(), $this->listSearch(), $noneHere);
     }
 
     /**
-     * The filter by whose the records are, as the page shows it.
+     * What the list shows when the filter with the words leaves nothing.
      */
-    private function ownerFilterData(OwnerFilter $filter): ListOwnerFilterData
+    private function noneHereNotice(string $filter): PageNoticeData
     {
-        return ListOwnerFilterData::of($filter, $this->address);
-    }
-
-    /**
-     * What is chosen, searched and paged now, as the query of an address; empty for the list as it starts.
-     */
-    private function listState(): string
-    {
-        return http_build_query($this->address->listValues($this->filterGroupNames()));
-    }
-
-    /**
-     * The groups the list is narrowed by, read from the page once: its own filters first.
-     *
-     * @return list<ListFilterGroup>
-     */
-    private function readFilterGroups(): array
-    {
-        return $this->fetchedFilterGroups ??= [
-            ...$this->filterType()->map(ListFilterGroup::ofFilters(...)),
-            ...$this->filterGroups(),
-            ...$this->addedFilterGroups(),
-        ];
-    }
-
-    /**
-     * What other domains let the list be narrowed by; nothing for records the page reads no query of.
-     *
-     * @return list<ListFilterGroup>
-     */
-    private function addedFilterGroups(): array
-    {
-        return $this->listQuery()->records()
-            ->map(fn (Builder $records): array => $this->addedFilters->groupsFor($this->scoped($records), $this->address))
-            ->getOrElse([]);
-    }
-
-    /**
-     * The values of the address that hold the choices of the groups.
-     *
-     * @return list<string>
-     */
-    private function filterGroupNames(): array
-    {
-        return array_column($this->readFilterGroups(), 'name');
-    }
-
-    /**
-     * The links of each group by its name, counted once.
-     *
-     * @return array<string, list<PageLinkData>>
-     */
-    private function readChoices(): array
-    {
-        if (! isset($this->fetchedChoices)) {
-            $choices = array_map($this->choicesOf(...), $this->readFilterGroups());
-
-            $this->fetchedChoices = array_combine($this->filterGroupNames(), $choices);
-        }
-
-        return $this->fetchedChoices;
-    }
-
-    /**
-     * A link per choice of the group, the chosen one marked current; the first choice leaves the address.
-     *
-     * @param  ListFilterGroup  $group
-     * @return list<PageLinkData>
-     */
-    private function choicesOf(ListFilterGroup $group): array
-    {
-        $chosen = $group->chosenIn($this->address);
-        $links = [];
-
-        foreach (array_map(strval(...), array_keys($group->choices)) as $value) {
-            $href = $this->address->linkWith([
-                $group->name => $value === $group->firstValue() ? null : $value,
-                ListPageAddress::PAGE => null,
-            ]);
-
-            $link = PageLinkData::of($group->choices[$value], $href, $value === $chosen);
-
-            $links[] = $this->countOf($group, $value)->map($link->withCount(...))->getOrElse($link);
-        }
-
-        return $links;
-    }
-
-    /**
-     * How many records the choice leaves; none for a group that does not count them, or a list that cannot.
-     *
-     * @param  ListFilterGroup  $group
-     * @param  string  $value
-     * @return Option<int>
-     */
-    private function countOf(ListFilterGroup $group, string $value): Option
-    {
-        if (array_key_exists($value, $group->counts)) {
-            return new Some($group->counts[$value]);
-        }
-
-        if (! $group->isCounted) {
-            return None::create();
-        }
-
-        return $this->listQuery()->count(function (Builder $query) use ($group, $value): void {
-            ($group->narrow)($this->scoped($query), $value);
-        });
-    }
-
-    /**
-     * What the list shows when the filter that is on leaves nothing; none while the first one, which is no filter, is on.
-     *
-     * @param  list<list<PageLinkData>>  $groups  the choices of the filter, then those of each group
-     * @return Option<PageNoticeData>
-     */
-    private function noneHereNotice(array $groups): Option
-    {
-        $filters = array_merge(...array_map(array_slice(?, 1), $groups));
-        $chosen = array_filter($filters, static fn (PageLinkData $choice): bool => $choice->isCurrent);
-        $chat = $this->chosenOwners()->map(static fn (ChosenOwnerGroup $owners): string => $owners->group->label);
-
-        return Option::fromValue(implode(' · ', [...array_column($chosen, 'label'), ...$chat]))->map(
-            fn (string $filter): PageNoticeData => PageNoticeData::of(
-                $this->emptyNotice()->icon,
-                __('core.list.filter_menu.none_here', ['lower_title' => $this->lowerTitle()]),
-                __('core.list.filter_menu.is_on', ['filter' => $filter]),
-            ),
+        return PageNoticeData::of(
+            $this->emptyNotice()->icon,
+            __('core.list.filter_menu.none_here', ['lower_title' => $this->lowerTitle()]),
+            __('core.list.filter_menu.is_on', ['filter' => $filter]),
         );
     }
 
@@ -1328,14 +1077,6 @@ abstract class ListPageLayout extends PageObject implements Screen
         );
 
         return new Some($search);
-    }
-
-    /**
-     * The action that follows a link of the page, for its menu.
-     */
-    private static function actionOf(PageLinkData $link): PageActionData
-    {
-        return PageActionData::visit($link->label, $link->href);
     }
 
     /**

@@ -6,10 +6,10 @@ namespace Domain\Plugins\Tests\Dashboards;
 
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\DashboardHistoryData;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DashboardHistoryData::class)]
+#[TestSubject(DashboardHistoryData::class)]
 final class DashboardHistoryTest extends EngineTestCase
 {
     public function test_the_last_number_of_a_day_is_the_one_that_is_kept(): void

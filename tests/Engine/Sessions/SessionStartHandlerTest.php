@@ -19,10 +19,10 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionStartHandler;
 use Illuminate\Contracts\Events\Dispatcher;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SessionStartHandler::class)]
+#[TestSubject(SessionStartHandler::class)]
 final class SessionStartHandlerTest extends EngineTestCase
 {
     /**

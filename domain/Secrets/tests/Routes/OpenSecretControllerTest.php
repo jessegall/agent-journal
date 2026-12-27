@@ -18,10 +18,10 @@ use Domain\Secrets\Tests\Support\OpensSecrets;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(OpenSecretController::class)]
+#[TestSubject(OpenSecretController::class)]
 final class OpenSecretControllerTest extends EngineTestCase
 {
     use OpensSecrets;

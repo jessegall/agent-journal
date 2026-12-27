@@ -16,10 +16,10 @@ use Domain\Plans\Models\Plan;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(HandTasksOfPlanOver::class)]
+#[TestSubject(HandTasksOfPlanOver::class)]
 final class HandTasksOfPlanOverTest extends EngineTestCase
 {
     use SeedsAccounts;

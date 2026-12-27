@@ -15,10 +15,10 @@ use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Secrets\Support\ProfileSecretGrant;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProfileMenuHeading::class)]
+#[TestSubject(ProfileMenuHeading::class)]
 final class ProfileMenuHeadingOfDomainsTest extends EngineTestCase
 {
     use SeedsProfiles;

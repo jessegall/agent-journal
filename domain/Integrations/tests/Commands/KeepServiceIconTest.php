@@ -12,10 +12,10 @@ use Domain\Integrations\Events\IntegrationIconNoted;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ServiceIcon;
 use Domain\Integrations\Tests\Support\SeedsServices;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(KeepServiceIconCommand::class)]
+#[TestSubject(KeepServiceIconCommand::class)]
 final class KeepServiceIconTest extends EngineTestCase
 {
     use SeedsServices;

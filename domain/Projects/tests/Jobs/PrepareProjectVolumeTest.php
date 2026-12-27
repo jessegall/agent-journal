@@ -18,11 +18,11 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PrepareProjectVolume::class)]
+#[TestSubject(PrepareProjectVolume::class)]
 final class PrepareProjectVolumeTest extends EngineTestCase
 {
     use SeedsStorage;

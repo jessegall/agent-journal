@@ -10,10 +10,10 @@ use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Http\Data\NotificationBellPropsData;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(NotificationBellPropsData::class)]
+#[TestSubject(NotificationBellPropsData::class)]
 final class NotificationBellPropsDataTest extends EngineTestCase
 {
     use SeedsNotifications;

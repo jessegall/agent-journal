@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests\Pages;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(GithubCommandSetupPage::class)]
+#[TestSubject(GithubCommandSetupPage::class)]
 final class GithubCommandSetupPageTest extends EngineTestCase
 {
     use SeedsIntegrations;

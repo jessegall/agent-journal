@@ -10,10 +10,10 @@ use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
 use Domain\Integrations\Http\Dialogs\GithubRepositoryPreviewDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubRepositoryPreviewDialog::class)]
+#[TestSubject(GithubRepositoryPreviewDialog::class)]
 final class GithubRepositoryPreviewDialogTest extends EngineTestCase
 {
     use SeedsIntegrations;

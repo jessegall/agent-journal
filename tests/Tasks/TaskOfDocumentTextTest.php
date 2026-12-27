@@ -15,11 +15,11 @@ use Domain\Documents\Models\Document;
 use Domain\Tasks\Data\TextTaskOfferData;
 use Domain\Tasks\Http\Extensions\TextTaskOffer;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesOutDomains;
 
-#[Tests(TextTaskOffer::class)]
+#[TestSubject(TextTaskOffer::class)]
 final class TaskOfDocumentTextTest extends EngineTestCase
 {
     use LeavesOutDomains;

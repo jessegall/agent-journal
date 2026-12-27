@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Drivers\Attributes\SensitiveTool;
 use App\Engine\Sessions\Contracts\CurrentRun;
-use App\Mcp\Attributes\SensitiveTool;
-use App\Mcp\Events\ToolRefused;
+use App\Engine\Sessions\Events\ToolRefused;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Arr;

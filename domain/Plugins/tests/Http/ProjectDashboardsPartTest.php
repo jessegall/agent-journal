@@ -8,9 +8,9 @@ use Domain\Plugins\Http\ProjectDashboardsPart;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(ProjectDashboardsPart::class)]
+#[TestSubject(ProjectDashboardsPart::class)]
 final class ProjectDashboardsPartTest extends PluginPageTestCase
 {
     use SeedsDashboards;

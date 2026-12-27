@@ -7,10 +7,10 @@ namespace Domain\Scripts\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
 use Domain\Scripts\Tests\Support\SeedsOwnScripts;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteScriptTool::class)]
+#[TestSubject(DeleteScriptTool::class)]
 final class DeleteScriptToolTest extends EngineTestCase
 {
     use SeedsOwnScripts;

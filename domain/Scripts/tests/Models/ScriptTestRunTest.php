@@ -7,11 +7,11 @@ namespace Domain\Scripts\Tests\Models;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Tests\Support\SeedsScripts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
 
-#[Tests(ScriptTestRun::class)]
+#[TestSubject(ScriptTestRun::class)]
 final class ScriptTestRunTest extends EngineTestCase
 {
     use PrunesRecords;

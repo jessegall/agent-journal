@@ -18,10 +18,10 @@ use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RepositoryRequestCard::class)]
+#[TestSubject(RepositoryRequestCard::class)]
 final class RepositoryRequestCardTest extends EngineTestCase
 {
     use SeedsChatAccounts;

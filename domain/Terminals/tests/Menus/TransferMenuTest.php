@@ -9,10 +9,10 @@ use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Terminals\Menus\TransferMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(TransferMenu::class)]
+#[TestSubject(TransferMenu::class)]
 final class TransferMenuTest extends EngineTestCase
 {
     public function test_a_step_with_items_to_choose_offers_enter_and_back(): void

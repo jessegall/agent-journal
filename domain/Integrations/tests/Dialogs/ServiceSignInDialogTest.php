@@ -9,10 +9,10 @@ use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ServiceSignInDialog::class)]
+#[TestSubject(ServiceSignInDialog::class)]
 final class ServiceSignInDialogTest extends EngineTestCase
 {
     use SeedsServices;

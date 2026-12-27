@@ -17,10 +17,10 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Database\Eloquent\Collection;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(TestCustomToolCommand::class)]
+#[TestSubject(TestCustomToolCommand::class)]
 final class TestCustomToolTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;

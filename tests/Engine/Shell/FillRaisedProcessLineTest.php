@@ -10,10 +10,10 @@ use App\Engine\Shell\Listeners\FillRaisedProcessLine;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\MovesCommandsToBackground;
 
-#[ListenerTest(FillRaisedProcessLine::class)]
+#[TestSubject(FillRaisedProcessLine::class)]
 final class FillRaisedProcessLineTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;

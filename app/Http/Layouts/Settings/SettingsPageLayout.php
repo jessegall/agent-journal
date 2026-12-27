@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Settings;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\None;
@@ -11,7 +12,6 @@ use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\SectionLinkData;
 use App\Http\Data\SectionLinkGroupData;
 use App\Http\Pages\Contracts\SettingsSection;

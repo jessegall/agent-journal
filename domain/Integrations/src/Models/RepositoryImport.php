@@ -13,11 +13,8 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Data\StartCloneAttemptData;
-use Domain\Integrations\Data\UpdateRepositoryImportData;
-use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Events\RepositoryImportCreated;
 use Domain\Integrations\Events\RepositoryImportUpdated;
-use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Models\Concerns\Api\RepositoryImportRelationApi;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Projects\Contracts\ImportOperation;
@@ -38,7 +35,7 @@ use Override;
  * @property int $number
  * @property string $account_id
  * @property string $repository
- * @property RepositoryImportStatus $status
+ * @property string $status
  * @property ClearableOption<string> $project_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -46,7 +43,7 @@ use Override;
  * @property string $commit
  * @property int $attempt
  * @property ClearableOption<string> $token_digest
- * @property ClearableOption<string> $note
+ * @property string|null $note
  * @property ClearableOption<string> $fill_operation_id
  * @property list<string> $work_subjects
  * @property-read IntegrationAccount $account
@@ -56,12 +53,12 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> confirmedAs(string $accountId, \Domain\Integrations\Data\RepositoryPreviewData $preview)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forFill(string $fillId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -84,16 +81,15 @@ final class RepositoryImport extends RootModel
      */
     protected $attributes = [
         'attempt' => 0,
-        'note' => Option::NONE,
-        'status' => RepositoryImportStatus::Waiting,
     ];
 
     /**
-     * What the import works for is internal to the domain.
+     * What the import works for is internal to the domain. How far it came stands with the work of its project; these
+     * two columns stay one release for the version that still runs during an update.
      *
      * @var list<string>
      */
-    protected $hidden = ['work_subjects'];
+    protected $hidden = ['work_subjects', 'status', 'note'];
 
     /**
      * @column work_subjects list<string>
@@ -104,19 +100,17 @@ final class RepositoryImport extends RootModel
     protected function casts(): array
     {
         return [
-            'status' => RepositoryImportStatus::class,
             'project_id' => ClearableOption::class,
             'token_digest' => ClearableOption::class,
             'fill_operation_id' => ClearableOption::class,
             'work_subjects' => 'array',
-            'note' => ClearableOption::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * A waiting import of the repository for a connected account, with the next import number.
+     * The import of the repository that fills the project of the work.
      */
     public static function create(
         IntegrationAccount $account,
@@ -124,50 +118,47 @@ final class RepositoryImport extends RootModel
         ImportOperation $fill,
         RepositoryPreviewData $preview,
     ): self {
+        return self::newFor($account, $actor, $fill->projectId, $fill->id, $preview);
+    }
+
+    /**
+     * The import of the same project for new work that fills it, with the account the project uses now.
+     */
+    public function renewFor(
+        string $fillId,
+        IntegrationAccount $account,
+        Actor $actor,
+        RepositoryPreviewData $preview,
+    ): self {
+        return self::newFor($account, $actor, $this->project_id->get(), $fillId, $preview);
+    }
+
+    /**
+     * An import of the repository for a connected account, with the next import number.
+     */
+    private static function newFor(
+        IntegrationAccount $account,
+        Actor $actor,
+        string $projectId,
+        string $fillId,
+        RepositoryPreviewData $preview,
+    ): self {
         $account->assertConnected();
 
         $import = new self();
 
         $import->setActor($actor);
-
         $import->setAccount($account);
-
         $import->fillFromData($preview);
 
-        $import->project_id = $fill->projectId;
-
-        $import->fill_operation_id = $fill->id;
+        $import->project_id = $projectId;
+        $import->fill_operation_id = $fillId;
 
         $import->save();
 
         $import->raise(new RepositoryImportCreated($import->id, $import->number, $account->id));
 
         return $import;
-    }
-
-    /**
-     * A new waiting import of the repository a failed import could not clone, with the account the project uses now;
-     * refused unless the import failed and is still the newest import of its project.
-     *
-     * @param  RepositoryImport  $failed
-     * @param  IntegrationAccount  $account
-     * @param  Actor  $actor
-     * @param  ImportOperation  $fill
-     * @param  RepositoryPreviewData  $preview
-     * @return self
-     */
-    public static function createRetryOf(
-        RepositoryImport $failed,
-        IntegrationAccount $account,
-        Actor $actor,
-        ImportOperation $fill,
-        RepositoryPreviewData $preview,
-    ): self {
-        $newest = self::query()->forProject($failed->project_id->get())->newestNumberFirst()->firstOrFail();
-
-        $failed->assertRetryable($newest);
-
-        return self::create($account, $actor, $fill, $preview);
     }
 
     // ----------[ Mutations ]----------
@@ -190,14 +181,10 @@ final class RepositoryImport extends RootModel
     }
 
     /**
-     * Marks the import cloned or failed; its attempt's token stops working.
+     * Ends the login of the attempt, whose container ended.
      */
-    public function updateWith(UpdateRepositoryImportData $data): void
+    public function endAttempt(): void
     {
-        $this->assertCanChangeTo($data);
-
-        $this->fillFromData($data);
-
         $this->token_digest->clear();
 
         $this->save();
@@ -210,8 +197,6 @@ final class RepositoryImport extends RootModel
      */
     public function startAttempt(StartCloneAttemptData $data): void
     {
-        $this->assertWaiting();
-
         $this->attempt++;
 
         $this->fillFromData($data);
@@ -253,22 +238,6 @@ final class RepositoryImport extends RootModel
         return $this->attempt > 0;
     }
 
-    /**
-     * Whether the import still waits to be cloned.
-     */
-    public function isWaiting(): bool
-    {
-        return $this->status->is(RepositoryImportStatus::Waiting);
-    }
-
-    /**
-     * Whether the import failed, so its repository may be cloned again.
-     */
-    public function hasFailed(): bool
-    {
-        return $this->status->is(RepositoryImportStatus::Failed);
-    }
-
     // ----------[ Getters ]----------
 
     /**
@@ -306,55 +275,7 @@ final class RepositoryImport extends RootModel
         return RepositoryImportResource::from($this);
     }
 
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a move other than from waiting to cloned or failed.
-     */
-    private function assertCanChangeTo(UpdateRepositoryImportData $data): void
-    {
-        if (! $this->isFromWaiting($data)) {
-            throw RepositoryImportRefused::notAllowed($this->number, $data->status->value);
-        }
-    }
-
-    /**
-     * Refuses to clone again an import that did not fail, or whose project was imported again since.
-     */
-    private function assertRetryable(RepositoryImport $newest): void
-    {
-        if (! $this->isCurrentFailure($newest)) {
-            throw RepositoryImportRefused::notAllowed($this->number, RepositoryImportStatus::Waiting->value);
-        }
-    }
-
-    /**
-     * Refuses a new attempt for an import that ended.
-     */
-    private function assertWaiting(): void
-    {
-        if (! $this->isWaiting()) {
-            throw RepositoryImportRefused::notAllowed($this->number, $this->status->value);
-        }
-    }
-
     // ----------[ Internals ]----------
-
-    /**
-     * Whether the change takes the import out of its wait.
-     */
-    private function isFromWaiting(UpdateRepositoryImportData $data): bool
-    {
-        return $this->isWaiting() && $data->status->isNot(RepositoryImportStatus::Waiting);
-    }
-
-    /**
-     * Whether it failed and no newer import came after it.
-     */
-    private function isCurrentFailure(RepositoryImport $newest): bool
-    {
-        return $this->hasFailed() && $newest->is($this);
-    }
 
     /**
      * The event of a change, carrying what a project made from the clone is made with.
@@ -365,7 +286,6 @@ final class RepositoryImport extends RootModel
             $this->id,
             $this->number,
             $this->actor_id,
-            $this->status,
             $this->repository,
             $this->project_id,
         );
@@ -374,7 +294,7 @@ final class RepositoryImport extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the import of the account that was confirmed for that branch and commit of the repository and did not fail.
+     * Keeps the imports of the account that were confirmed for that branch and commit of the repository.
      *
      * @param  Builder<self>  $query
      * @param  string  $accountId
@@ -387,12 +307,11 @@ final class RepositoryImport extends RootModel
         $query->where('account_id', $accountId)
             ->where('repository', $preview->repository)
             ->where('branch', $preview->branch)
-            ->where('commit', $preview->commit)
-            ->where('status', '<>', RepositoryImportStatus::Failed);
+            ->where('commit', $preview->commit);
     }
 
     /**
-     * Keeps the import that still clones with the token of that digest.
+     * Keeps the import whose attempt logs in with the token of that digest.
      *
      * @param  Builder<self>  $query
      * @param  string  $tokenDigest
@@ -401,19 +320,20 @@ final class RepositoryImport extends RootModel
     #[Scope]
     protected function cloningWithToken(Builder $query, string $tokenDigest): void
     {
-        $query->waiting()->where('token_digest', $tokenDigest);
+        $query->where('token_digest', $tokenDigest);
     }
 
     /**
-     * Keeps the imports that still wait to be cloned.
+     * Keeps the import whose project that work fills.
      *
      * @param  Builder<self>  $query
+     * @param  string  $fillId
      * @return void
      */
     #[Scope]
-    protected function waiting(Builder $query): void
+    protected function forFill(Builder $query, string $fillId): void
     {
-        $query->where('status', RepositoryImportStatus::Waiting);
+        $query->where('fill_operation_id', $fillId);
     }
 
     /**

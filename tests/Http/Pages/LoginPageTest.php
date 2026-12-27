@@ -6,10 +6,10 @@ namespace Tests\Http\Pages;
 
 use App\Http\Pages\Login\LoginPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(LoginPage::class)]
+#[TestSubject(LoginPage::class)]
 final class LoginPageTest extends EngineTestCase
 {
     public function test_a_guest_sees_the_sign_in_page_with_its_texts(): void

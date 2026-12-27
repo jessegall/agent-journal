@@ -8,7 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\AccountFilters;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Records\RecordReference;
@@ -32,6 +34,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         private ChatApi $chats,
         private LocalAccounts $localAccounts,
         private TerminalRunStarter $runs,
+        private AccountsApi $accounts,
     ) {}
 
     /**
@@ -112,7 +115,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $localId = $this->localAccounts->idFor($command->authenticatedActorId, $command->provider);
 
         foreach ($command->accountId as $accountId) {
-            return self::usableAccount($command, $accountId)->id;
+            return $this->usableAccount($command, $accountId)->id;
         }
 
         return $localId;
@@ -122,12 +125,11 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      * The account of the id when the user may run the driver on it: their own account of the driver, or one the
      * journal holds for it; refused otherwise.
      */
-    private static function usableAccount(StartTerminalSessionCommand $command, string $id): Account
+    private function usableAccount(StartTerminalSessionCommand $command, string $id): AccountContract
     {
-        return Account::query()
-            ->usableBy($command->authenticatedActorId, $command->provider)
-            ->whereKey($id)
-            ->option()
+        $usable = AccountFilters::usableBy($command->authenticatedActorId, $command->provider);
+
+        return $this->accounts->findFirst($usable->only($id))
             ->getOrThrow(TerminalAccountRefused::notUsable());
     }
 }

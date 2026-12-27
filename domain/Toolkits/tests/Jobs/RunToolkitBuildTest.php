@@ -16,11 +16,11 @@ use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Http\Client\ConnectionException;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Throwable;
 
-#[Tests(RunToolkitBuild::class)]
+#[TestSubject(RunToolkitBuild::class)]
 final class RunToolkitBuildTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;

@@ -12,10 +12,10 @@ use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\PicksOccurrences;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ResumeAutomationRunCommand::class)]
+#[TestSubject(ResumeAutomationRunCommand::class)]
 final class ResumeAutomationRunTest extends EngineTestCase
 {
     use MakesAutomations;

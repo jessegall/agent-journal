@@ -21,11 +21,11 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DescribedService::class)]
+#[TestSubject(DescribedService::class)]
 final class DescribedServiceTest extends EngineTestCase
 {
     use AutomatesChats;

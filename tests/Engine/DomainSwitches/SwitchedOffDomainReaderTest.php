@@ -13,10 +13,10 @@ use Domain\Memory\MemoryDomain;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Schema;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SwitchedOffDomainReader::class)]
+#[TestSubject(SwitchedOffDomainReader::class)]
 final class SwitchedOffDomainReaderTest extends EngineTestCase
 {
     /**

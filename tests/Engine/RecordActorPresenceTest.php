@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
 use App\Engine\Presence\Models\ActorPresence;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordActorPresenceCommand::class)]
+#[TestSubject(RecordActorPresenceCommand::class)]
 final class RecordActorPresenceTest extends EngineTestCase
 {
     public function test_an_actors_first_sign_brings_it_online(): void

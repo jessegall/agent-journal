@@ -9,10 +9,10 @@ use Domain\Toolkits\Data\UpdateToolkitImageData;
 use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Events\ToolkitImageUpdated;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateToolkitImageCommand::class)]
+#[TestSubject(UpdateToolkitImageCommand::class)]
 final class UpdateToolkitImageTest extends EngineTestCase
 {
     use SeedsToolkitImages;

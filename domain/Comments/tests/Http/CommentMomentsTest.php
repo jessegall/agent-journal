@@ -24,10 +24,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CommentMoments::class)]
+#[TestSubject(CommentMoments::class)]
 final class CommentMomentsTest extends EngineTestCase
 {
     use CommentsOnBookmark;

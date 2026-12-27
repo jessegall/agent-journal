@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The servers that answer the journal's requests are named by their exact release, so two journals of one version never
  * run different ones.
  */
-#[ScriptTest('.docker/web/Dockerfile')]
+#[TestSubject('.docker/web/Dockerfile')]
 final class ServerImageTest extends EngineTestCase
 {
     #[TestWith(['.docker/web/Dockerfile', 'caddy'])]

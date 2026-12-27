@@ -18,10 +18,10 @@ use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChangeProjectPluginSettingsCommand::class)]
+#[TestSubject(ChangeProjectPluginSettingsCommand::class)]
 final class ChangeProjectPluginSettingsTest extends EngineTestCase
 {
     use SeedsImportedReleases;

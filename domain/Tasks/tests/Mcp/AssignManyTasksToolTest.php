@@ -11,10 +11,10 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\AssignManyTasksTool;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(AssignManyTasksTool::class)]
+#[TestSubject(AssignManyTasksTool::class)]
 final class AssignManyTasksToolTest extends EngineTestCase
 {
     use SeedsAccounts;

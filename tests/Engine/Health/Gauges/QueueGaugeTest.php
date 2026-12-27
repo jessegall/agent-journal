@@ -9,10 +9,10 @@ use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\Queue;
 use Mockery;
 use Mockery\MockInterface;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(QueueGauge::class)]
+#[TestSubject(QueueGauge::class)]
 final class QueueGaugeTest extends EngineTestCase
 {
     public function test_it_counts_the_jobs_that_wait_and_names_the_longest_line(): void

@@ -15,10 +15,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Models\Document;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ForeignRecordPrompt::class)]
+#[TestSubject(ForeignRecordPrompt::class)]
 final class ForeignRecordPromptTest extends EngineTestCase
 {
     use SeedsAssignments;

@@ -7,10 +7,10 @@ namespace Domain\Questions\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 use Domain\Questions\Models\Question;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateQuestionTool::class)]
+#[TestSubject(CreateQuestionTool::class)]
 final class CreateQuestionToolTest extends EngineTestCase
 {
     private const string TITLE = 'Which database?';

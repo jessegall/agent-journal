@@ -13,14 +13,14 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The script that finds a part of an agent's shell line by its id and ends it, run for real through the stop script of
  * the agent image, beside programs that have to survive.
  */
-#[ScriptTest('resources/terminal/lib/end-programs.sh')]
+#[TestSubject('resources/terminal/lib/end-programs.sh')]
 final class EndProgramsScriptTest extends EngineTestCase
 {
     use RunsAgentScripts;

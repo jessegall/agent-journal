@@ -20,11 +20,11 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsOwnProfiles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateProfileCommand::class)]
+#[TestSubject(UpdateProfileCommand::class)]
 final class UpdateProfileTest extends EngineTestCase
 {
     use SeedsAccounts;

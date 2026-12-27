@@ -6,10 +6,10 @@ namespace Domain\Chat\Tests\Pages;
 
 use Domain\Chat\Http\Ways\NewChatLandingWay;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(NewChatLandingWay::class)]
+#[TestSubject(NewChatLandingWay::class)]
 final class NewChatLandingWayTest extends EngineTestCase
 {
     public function test_the_agents_page_offers_a_new_chat_beside_the_cards_of_agents(): void

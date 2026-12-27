@@ -13,10 +13,10 @@ use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Events\DocumentPublished;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(PublishDocumentCommand::class)]
+#[TestSubject(PublishDocumentCommand::class)]
 final class PublishDocumentTest extends EngineTestCase
 {
     private const string TITLE = 'Harbour';

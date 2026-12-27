@@ -11,10 +11,10 @@ use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsProposals;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(TryServiceAgainCommand::class)]
+#[TestSubject(TryServiceAgainCommand::class)]
 final class TryServiceAgainTest extends EngineTestCase
 {
     use SeedsProposals;

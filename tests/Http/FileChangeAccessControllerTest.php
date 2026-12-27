@@ -8,10 +8,10 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Controllers\Hooks\FileChangeAccessController;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FileChangeAccessController::class)]
+#[TestSubject(FileChangeAccessController::class)]
 final class FileChangeAccessControllerTest extends EngineTestCase
 {
     public function test_only_the_key_of_a_run_is_let_in(): void

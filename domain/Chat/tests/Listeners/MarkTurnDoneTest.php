@@ -20,10 +20,10 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MarkTurnDone::class)]
+#[TestSubject(MarkTurnDone::class)]
 final class MarkTurnDoneTest extends EngineTestCase
 {
     use SeedsInbox;

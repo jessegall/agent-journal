@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\AccountFilters;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Drivers\Accounts\Providers\ProviderModels;
 use App\Engine\Options\Option;
 use Domain\Plugins\Data\ProjectPluginReviewData;
 use Domain\Plugins\Data\ReviewConsentData;
@@ -17,15 +20,17 @@ use Illuminate\Support\Collection;
  */
 final readonly class ReviewAccountReader
 {
+    public function __construct(private AccountsApi $accounts) {}
+
     /**
      * The accounts, the newest first.
      *
      * @param  string  $actorId
-     * @return Collection<int, Account>
+     * @return Collection<string, covariant AccountContract>
      */
     public function accountsFor(string $actorId): Collection
     {
-        return Account::query()->readyFor($actorId)->newestFirst()->get()->toBase();
+        return $this->accounts->findMany(AccountFilters::readyFor($actorId));
     }
 
     /**
@@ -33,11 +38,11 @@ final readonly class ReviewAccountReader
      *
      * @param  string  $accountId
      * @param  string  $actorId
-     * @return Option<Account>
+     * @return Option<AccountContract>
      */
     public function accountFor(string $accountId, string $actorId): Option
     {
-        return Account::query()->readyFor($actorId)->whereKey($accountId)->option();
+        return $this->accounts->findFirst(AccountFilters::readyFor($actorId)->only($accountId));
     }
 
     /**
@@ -49,7 +54,8 @@ final readonly class ReviewAccountReader
         OwnerOnly::assert($actor);
 
         $account = $this->accountFor($data->account, $actor->actorId())
-            ->filter(static fn (Account $account): bool => $account->offers($data->model, $data->effort));
+            ->map(static fn (AccountContract $account): ProviderModels => $account->provider->models())
+            ->filter(static fn (ProviderModels $models): bool => $models->offers($data->model, $data->effort));
 
         if ($account->isEmpty()) {
             throw PluginRefused::unknownReviewer();

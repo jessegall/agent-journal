@@ -9,10 +9,10 @@ use Domain\Integrations\Data\PreparedRequestData;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ActionRequestBuilder::class)]
+#[TestSubject(ActionRequestBuilder::class)]
 final class ActionRequestBuilderTest extends EngineTestCase
 {
     use SeedsServices;

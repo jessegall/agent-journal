@@ -15,10 +15,10 @@ use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Menus\Actions\RenameAccountMenuActionData;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AccountMenu::class)]
+#[TestSubject(AccountMenu::class)]
 final class AccountMenuTest extends EngineTestCase
 {
     use SeedsAccounts;

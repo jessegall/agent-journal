@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Mcp\Tools;
 
-use App\Mcp\Attributes\SensitiveTool;
+use App\Engine\Drivers\Attributes\SensitiveTool;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;

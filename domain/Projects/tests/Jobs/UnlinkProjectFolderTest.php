@@ -17,10 +17,10 @@ use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UnlinkProjectFolder::class)]
+#[TestSubject(UnlinkProjectFolder::class)]
 final class UnlinkProjectFolderTest extends EngineTestCase
 {
     use EndsStorageWork;

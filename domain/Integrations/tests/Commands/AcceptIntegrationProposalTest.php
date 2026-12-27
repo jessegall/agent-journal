@@ -21,11 +21,11 @@ use Domain\Integrations\Exceptions\IntegrationProposalRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposals;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[CommandTest(AcceptIntegrationProposalCommand::class)]
+#[TestSubject(AcceptIntegrationProposalCommand::class)]
 final class AcceptIntegrationProposalTest extends EngineTestCase
 {
     use SeedsProposals;

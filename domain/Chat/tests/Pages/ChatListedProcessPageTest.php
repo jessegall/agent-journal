@@ -11,10 +11,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatListedProcessPage::class)]
+#[TestSubject(ChatListedProcessPage::class)]
 final class ChatListedProcessPageTest extends EngineTestCase
 {
     use SeedsAccounts;

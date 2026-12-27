@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Mcp\Tools\IndexPlansTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexPlansTool::class)]
+#[TestSubject(IndexPlansTool::class)]
 final class IndexPlansToolTest extends EngineTestCase
 {
     public function test_the_plans_come_a_page_at_a_time_and_the_draft_filter_narrows_them(): void

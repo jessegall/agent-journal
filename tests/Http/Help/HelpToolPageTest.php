@@ -6,13 +6,13 @@ namespace Tests\Http\Help;
 
 use App\Http\Pages\Help\HelpToolPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The page of one tool, also of one that is gone.
  */
-#[PageTest(HelpToolPage::class)]
+#[TestSubject(HelpToolPage::class)]
 final class HelpToolPageTest extends EngineTestCase
 {
     public function test_a_tool_has_a_page_with_its_fields(): void

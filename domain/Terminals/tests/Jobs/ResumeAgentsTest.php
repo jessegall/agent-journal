@@ -14,10 +14,10 @@ use Domain\Terminals\Data\TerminalAgentStartData;
 use Domain\Terminals\Jobs\ResumeAgents;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ResumeAgents::class)]
+#[TestSubject(ResumeAgents::class)]
 final class ResumeAgentsTest extends EngineTestCase
 {
     use DispatchesLocalAgents;

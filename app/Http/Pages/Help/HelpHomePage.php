@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Help;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Help\HelpHomeReader;
 use App\Http\Layouts\HelpPageLayout;

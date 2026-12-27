@@ -11,10 +11,10 @@ use Illuminate\Log\LogManager;
 use Illuminate\Support\Facades\DB;
 use Monolog\Handler\TestHandler;
 use Monolog\LogRecord;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(QueryRecorder::class)]
+#[TestSubject(QueryRecorder::class)]
 final class QueryRecorderTest extends EngineTestCase
 {
     protected function setUp(): void

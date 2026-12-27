@@ -12,11 +12,11 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Notes\Mcp\Tools\ReadNoteTool;
 use Domain\Notes\Tests\Support\SeedsNotes;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[ToolTest(ReadNoteTool::class)]
+#[TestSubject(ReadNoteTool::class)]
 final class ReadNoteToolTest extends EngineTestCase
 {
     use SeedsInbox;

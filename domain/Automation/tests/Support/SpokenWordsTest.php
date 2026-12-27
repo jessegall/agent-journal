@@ -7,9 +7,11 @@ namespace Domain\Automation\Tests\Support;
 use Domain\Automation\Support\SpokenWords;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(SpokenWords::class)]
+#[TestSubject(SpokenWords::class)]
 final class SpokenWordsTest extends EngineTestCase
 {
     #[DataProvider('texts')]

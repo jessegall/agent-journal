@@ -9,9 +9,9 @@ use Domain\Plugins\Jobs\RunDashboard;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(RefreshDashboardController::class)]
+#[TestSubject(RefreshDashboardController::class)]
 final class RefreshDashboardControllerTest extends PluginPageTestCase
 {
     use SeedsDashboards;

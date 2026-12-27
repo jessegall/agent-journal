@@ -19,13 +19,13 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The domain of a Composer package runs as one of the journal's own once config/journal.php lists it.
  */
-#[PageTest(NotesIndexPage::class)]
+#[TestSubject(NotesIndexPage::class)]
 final class NotesIndexPageTest extends EngineTestCase
 {
     public function test_a_note_made_with_the_form_shows_on_the_page(): void

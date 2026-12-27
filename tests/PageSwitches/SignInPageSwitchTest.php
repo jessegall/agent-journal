@@ -8,13 +8,13 @@ use App\Http\Support\JoinLink;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\EveryPageTest;
+use Tests\Support\Attributes\WalkerTest;
 use Tests\Support\Attributes\WritesRecords;
 
 /**
  * Every page for someone who has yet to sign in, opened from the others.
  */
-#[EveryPageTest]
+#[WalkerTest]
 final class SignInPageSwitchTest extends PageSwitchTestCase
 {
     use OpensSecondRecords;

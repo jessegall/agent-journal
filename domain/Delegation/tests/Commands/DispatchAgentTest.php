@@ -21,10 +21,10 @@ use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DispatchAgentCommand::class)]
+#[TestSubject(DispatchAgentCommand::class)]
 final class DispatchAgentTest extends EngineTestCase
 {
     use SeedsNativeHosts;

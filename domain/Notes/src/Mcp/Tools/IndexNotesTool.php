@@ -6,7 +6,7 @@ namespace Domain\Notes\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
-use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\Enums\OwnerGroup;
 use App\Mcp\IndexTool;
 use Domain\Notes\Exceptions\NoteRefused;
 use Domain\Notes\Http\Filters\NoteListFilter;
@@ -54,9 +54,9 @@ final class IndexNotesTool extends IndexTool
      * {@inheritDoc}
      */
     #[Override]
-    protected function whoseChoices(): array
+    protected function ownerGroups(): array
     {
-        return Whose::WITHOUT_PROJECT;
+        return OwnerGroup::WITHOUT_PROJECT;
     }
 
     /**

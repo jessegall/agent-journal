@@ -11,10 +11,10 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShowAgentUsage::class)]
+#[TestSubject(ShowAgentUsage::class)]
 final class ShowAgentUsageTest extends EngineTestCase
 {
     use RecordsNativeChildren;

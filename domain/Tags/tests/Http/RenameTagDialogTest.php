@@ -9,10 +9,10 @@ use Domain\Tags\Http\Dialogs\RenameTagDialog;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Tests\Support\SeedsTags;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RenameTagDialog::class)]
+#[TestSubject(RenameTagDialog::class)]
 final class RenameTagDialogTest extends EngineTestCase
 {
     use SeedsTags;

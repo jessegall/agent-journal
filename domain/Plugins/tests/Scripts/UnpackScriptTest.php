@@ -9,13 +9,13 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The script that unpacks what a machine sent, for real on archives in a temporary folder.
  */
-#[ScriptTest('domain/Plugins/resources/received/unpack.sh')]
+#[TestSubject('domain/Plugins/resources/received/unpack.sh')]
 final class UnpackScriptTest extends EngineTestCase
 {
     private string $root;

@@ -48,9 +48,9 @@ final readonly class ScriptCommentValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        $folders = ['app', 'domain', 'tests', 'database', 'config', 'routes', 'bootstrap', 'resources/js', 'tools'];
+        $folders = ['app', 'domain', 'tests', 'database', 'config', 'routes', 'bootstrap', 'resources', 'tools'];
 
-        return array_map(base_path(...), [...$folders, 'scripts', '.docker', 'bin']);
+        return array_map(base_path(...), [...$folders, 'scripts', '.docker', 'installer']);
     }
 
     /**

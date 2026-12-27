@@ -6,10 +6,10 @@ namespace Tests\Chat;
 
 use Domain\Chat\Support\ToolLabelReader;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolLabelReader::class)]
+#[TestSubject(ToolLabelReader::class)]
 final class ToolLabelReaderOfDomainsTest extends EngineTestCase
 {
     #[TestWith(['Bash', 'Ran'])]

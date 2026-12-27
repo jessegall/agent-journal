@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Plans\Mcp\Tools\UpdatePlanTool;
 use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdatePlanTool::class)]
+#[TestSubject(UpdatePlanTool::class)]
 final class UpdatePlanToolTest extends EngineTestCase
 {
     use SeedsPlans;

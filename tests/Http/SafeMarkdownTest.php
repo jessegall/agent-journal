@@ -7,10 +7,10 @@ namespace Tests\Http;
 use App\Http\Support\LineBreakStyle;
 use App\Http\Support\MarkdownBlock;
 use App\Http\Support\SafeMarkdown;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SafeMarkdown::class)]
+#[TestSubject(SafeMarkdown::class)]
 final class SafeMarkdownTest extends EngineTestCase
 {
     public function test_an_indented_code_block_stands_apart_with_its_indentation_and_final_newline(): void

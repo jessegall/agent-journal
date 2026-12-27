@@ -18,14 +18,11 @@ use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Contracts\ProjectsApi;
-use Domain\Projects\Enums\StorageOperationStatus;
-use Domain\Projects\Enums\StorageOperationType;
-use Domain\Projects\Models\Project;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteIntegrationAccountCommand::class)]
+#[TestSubject(DeleteIntegrationAccountCommand::class)]
 final class DeleteIntegrationAccountTest extends EngineTestCase
 {
     use SeedsIntegrations;
@@ -84,7 +81,7 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         }
     }
 
-    public function test_disconnecting_fails_the_folder_an_unfinished_clone_was_filling(): void
+    public function test_disconnecting_takes_the_unfinished_imports_along_and_leaves_their_project(): void
     {
         Bus::fake();
         $this->fakeSecrets();
@@ -99,13 +96,6 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
 
         $project = $this->domain(ProjectsApi::class)->findOrFailById($import->projectId->get());
 
-        $fill = Project::query()
-            ->findOrFail($project->id)
-            ->allOperations()
-            ->firstWhere('type', StorageOperationType::Fill);
-
-        $this->assertSame(StorageOperationStatus::Failed, $fill->status);
-        $this->assertSame(__('integrations.clone.disconnected'), $fill->outcome->get());
         $this->assertDatabaseCount('repository_imports', 0);
         $this->assertDatabaseHas('project_github_accounts', [
             'project_id' => $project->id,

@@ -10,6 +10,7 @@ use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\SensitiveToolReader;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -18,7 +19,6 @@ use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Models\Process;
 use App\Engine\States\Enums\HookType;
-use App\Mcp\SensitiveToolReader;
 
 /**
  * What the commands that record hook calls share: each call is written down on its run once, with the process it starts

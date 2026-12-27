@@ -18,10 +18,10 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateAgentCommand::class)]
+#[TestSubject(UpdateAgentCommand::class)]
 final class UpdateAgentTest extends EngineTestCase
 {
     use RecordsNativeChildren;

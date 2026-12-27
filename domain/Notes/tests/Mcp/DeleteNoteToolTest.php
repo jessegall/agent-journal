@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\AssertsRecordOwners;
 use Domain\Notes\Mcp\Tools\DeleteNoteTool;
 use Domain\Notes\Tests\Support\SeedsNotes;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteNoteTool::class)]
+#[TestSubject(DeleteNoteTool::class)]
 final class DeleteNoteToolTest extends EngineTestCase
 {
     use AssertsRecordOwners;

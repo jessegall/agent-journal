@@ -6,10 +6,10 @@ namespace Domain\Integrations\Tests\Pages;
 
 use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(GithubSetupPage::class)]
+#[TestSubject(GithubSetupPage::class)]
 final class GithubSetupPageTest extends EngineTestCase
 {
     public function test_the_step_offers_the_command_and_the_token(): void

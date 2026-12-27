@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\TestExtension\Http\Pages;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Options\Option;
@@ -14,7 +15,6 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Screens\Attributes\Route;

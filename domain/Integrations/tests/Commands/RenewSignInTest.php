@@ -7,11 +7,11 @@ namespace Domain\Integrations\Tests\Commands;
 use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
 use Domain\Integrations\Data\RenewSignInData;
 use Domain\Integrations\Tests\Support\SeedsServices;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Throwable;
 
-#[CommandTest(RenewSignInCommand::class)]
+#[TestSubject(RenewSignInCommand::class)]
 final class RenewSignInTest extends EngineTestCase
 {
     use SeedsServices;

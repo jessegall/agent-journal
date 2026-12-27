@@ -8,10 +8,10 @@ use App\Enums\Icon;
 use Domain\Integrations\Support\GithubHostSource;
 use Domain\Projects\Support\RepositoryHostReader;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubHostSource::class)]
+#[TestSubject(GithubHostSource::class)]
 final class GithubHostSourceTest extends EngineTestCase
 {
     #[TestWith(['https://github.com/acme/shop.git'])]

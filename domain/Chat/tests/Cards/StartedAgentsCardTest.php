@@ -28,11 +28,11 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ReadsPanelLists;
 
-#[PageTest(StartedAgentsCard::class)]
+#[TestSubject(StartedAgentsCard::class)]
 final class StartedAgentsCardTest extends EngineTestCase
 {
     use OpensCards;

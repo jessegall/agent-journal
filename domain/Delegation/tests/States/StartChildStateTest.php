@@ -50,14 +50,14 @@ use Illuminate\Contracts\Validation\Factory;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsStateEventDelivery;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[RequiresOptionalDomain(AutomationDomain::class)]
 #[CoversClass(StartAgent::class)]
-#[StateTest(StartChildState::class)]
+#[TestSubject(StartChildState::class)]
 final class StartChildStateTest extends EngineTestCase
 {
     use RecordsStateEventDelivery;

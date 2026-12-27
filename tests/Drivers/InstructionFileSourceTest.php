@@ -22,13 +22,13 @@ use Domain\Instructions\Data\UpdateUserInstructionData;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What an agent's AGENTS.md holds when a change publishes by itself, while agents edit the pieces too.
  */
-#[EngineTest(InstructionFileSource::class)]
+#[TestSubject(InstructionFileSource::class)]
 final class InstructionFileSourceTest extends EngineTestCase
 {
     use SeedsAccounts;

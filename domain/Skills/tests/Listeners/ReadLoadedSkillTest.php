@@ -15,10 +15,10 @@ use Domain\Skills\Listeners\ReadLoadedSkill;
 use Domain\Skills\Tests\Support\SeedsSkills;
 use Illuminate\Support\Facades\Event;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ReadLoadedSkill::class)]
+#[TestSubject(ReadLoadedSkill::class)]
 final class ReadLoadedSkillTest extends EngineTestCase
 {
     use SeedsInbox;

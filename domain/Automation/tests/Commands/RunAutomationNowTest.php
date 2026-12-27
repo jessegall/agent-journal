@@ -22,10 +22,10 @@ use Domain\Automation\Resources\AutomationRunResource;
 use Domain\Automation\Support\HistoryLimit;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RunAutomationNowCommand::class)]
+#[TestSubject(RunAutomationNowCommand::class)]
 final class RunAutomationNowTest extends EngineTestCase
 {
     use MakesAutomations;

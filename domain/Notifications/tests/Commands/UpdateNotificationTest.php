@@ -10,10 +10,10 @@ use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Events\NotificationUpdated;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateNotificationCommand::class)]
+#[TestSubject(UpdateNotificationCommand::class)]
 final class UpdateNotificationTest extends EngineTestCase
 {
     use SeedsNotifications;

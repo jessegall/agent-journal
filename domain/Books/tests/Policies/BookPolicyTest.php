@@ -18,18 +18,18 @@ use Domain\Books\Tests\Support\SeedsBooks;
 use Domain\Core\Agents\Tests\Support\AssertsRecordOwners;
 use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(BookPolicy::class)]
+#[TestSubject(BookPolicy::class)]
 final class BookPolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;
     use SeedsBooks;
 
-    public function test_a_book_with_its_chapters_is_changed_by_its_owners_alone(): void
+    public function test_a_book_with_its_chapters_is_changed_by_its_owners_and_the_agents_below_them(): void
     {
-        $this->assertOnlyForOwners(
+        $this->assertPassedDown(
             UpdateBookTool::class,
             fn (): array => Arr::only($this->newBook(), ['book', 'title']),
         );

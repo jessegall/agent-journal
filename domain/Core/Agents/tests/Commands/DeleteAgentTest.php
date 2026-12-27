@@ -33,10 +33,10 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteAgentCommand::class)]
+#[TestSubject(DeleteAgentCommand::class)]
 final class DeleteAgentTest extends EngineTestCase
 {
     use RecordsNativeChildren;

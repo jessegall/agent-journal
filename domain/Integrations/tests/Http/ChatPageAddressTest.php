@@ -8,10 +8,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Http\ChatPageAddress;
 use Domain\Integrations\JournalLinks\SharedChatWorkSource;
 use Domain\Integrations\Tests\Support\SeedsProposals;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatPageAddress::class)]
+#[TestSubject(ChatPageAddress::class)]
 final class ChatPageAddressTest extends EngineTestCase
 {
     use SeedsProposals;

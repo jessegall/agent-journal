@@ -11,10 +11,10 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Resources\AgentResource;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateAgentTool::class)]
+#[TestSubject(UpdateAgentTool::class)]
 final class UpdateAgentToolTest extends EngineTestCase
 {
     public function test_the_name_changes(): void

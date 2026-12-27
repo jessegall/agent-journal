@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Support;
 
 use Domain\Plugins\Support\PluginReleaseDisk;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesTemporaryFolders;
 
-#[Tests(PluginReleaseDisk::class)]
+#[TestSubject(PluginReleaseDisk::class)]
 final class PluginReleaseDiskTest extends EngineTestCase
 {
     use LeavesTemporaryFolders;

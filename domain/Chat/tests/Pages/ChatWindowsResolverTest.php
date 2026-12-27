@@ -9,10 +9,10 @@ use Domain\Chat\Tests\Support\OpensChatWindows;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatWindowsResolver::class)]
+#[TestSubject(ChatWindowsResolver::class)]
 final class ChatWindowsResolverTest extends EngineTestCase
 {
     use OpensChatWindows;

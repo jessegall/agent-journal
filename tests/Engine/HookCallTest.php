@@ -9,10 +9,10 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(HookCall::class)]
+#[TestSubject(HookCall::class)]
 final class HookCallTest extends EngineTestCase
 {
     private const string HOOK_ID = '01M9MCQ7XKAE84GJKJ86Z3DTG1';

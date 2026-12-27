@@ -15,11 +15,11 @@ use Domain\Integrations\Tests\Support\SeedsServices;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatAccount::class)]
+#[TestSubject(ChatAccount::class)]
 final class ChatAccountTest extends EngineTestCase
 {
     use SeedsIntegrations;

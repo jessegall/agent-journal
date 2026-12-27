@@ -9,10 +9,10 @@ use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Events\DocumentDeleted;
 use Domain\Documents\Resources\DocumentResource;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteDocumentCommand::class)]
+#[TestSubject(DeleteDocumentCommand::class)]
 final class DeleteDocumentTest extends EngineTestCase
 {
     public function test_the_document_goes(): void

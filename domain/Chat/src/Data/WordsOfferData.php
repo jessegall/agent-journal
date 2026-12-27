@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
-use App\Http\Data\PageComponentData;
+use App\Engine\Data\PageComponentData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

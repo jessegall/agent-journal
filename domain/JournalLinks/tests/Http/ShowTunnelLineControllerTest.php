@@ -8,11 +8,11 @@ use Domain\JournalLinks\Commands\CreateTunnelLine\CreateTunnelLineCommand;
 use Domain\JournalLinks\Http\Controllers\ShowTunnelLineController;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RunsSignInLines;
 
-#[Tests(ShowTunnelLineController::class)]
+#[TestSubject(ShowTunnelLineController::class)]
 final class ShowTunnelLineControllerTest extends EngineTestCase
 {
     use RunsSignInLines;

@@ -9,10 +9,10 @@ use Domain\Chat\Http\Menus\PinMenuExtension;
 use Domain\Chat\Tests\Support\SeedsChatPins;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PinMenuExtension::class)]
+#[TestSubject(PinMenuExtension::class)]
 final class PinMenuExtensionTest extends EngineTestCase
 {
     use SeedsChatPins;

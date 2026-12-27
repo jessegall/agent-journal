@@ -9,10 +9,10 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Settings\SettingDeclarationRegistry;
 use App\Http\Layouts\Settings\JournalSectionRegistry;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(JournalSectionRegistry::class)]
+#[TestSubject(JournalSectionRegistry::class)]
 final class JournalSectionRegistryTest extends EngineTestCase
 {
     public function test_every_setting_shows_on_a_page(): void

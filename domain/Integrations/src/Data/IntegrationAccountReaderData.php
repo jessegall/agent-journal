@@ -55,7 +55,7 @@ final class IntegrationAccountReaderData extends RecordReaderData
             $reader = $reader->withFact(__('integrations.account.unavailable'));
         }
 
-        return $reader->withSectionWhenSet(__('integrations.account.imports'), $integrationAccount->importLines());
+        return $reader;
     }
 
     /**

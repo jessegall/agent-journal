@@ -14,10 +14,10 @@ use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Mcp\Tools\TaskOverviewTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Resources\TaskResource;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(TaskOverviewTool::class)]
+#[TestSubject(TaskOverviewTool::class)]
 final class TaskOverviewToolTest extends EngineTestCase
 {
     use SeedsInbox;

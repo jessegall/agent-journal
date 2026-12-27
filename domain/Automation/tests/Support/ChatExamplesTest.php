@@ -9,11 +9,11 @@ use Domain\Automation\Actions\SendMessage;
 use Domain\Automation\Support\ChatExamples;
 use Domain\Automation\Support\ExampleRegistry;
 use Domain\Chat\ChatDomain;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[Tests(ChatExamples::class)]
+#[TestSubject(ChatExamples::class)]
 final class ChatExamplesTest extends EngineTestCase
 {
     public function test_without_other_domains_the_examples_only_write_in_the_chat(): void

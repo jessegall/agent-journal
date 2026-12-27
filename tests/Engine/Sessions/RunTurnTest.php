@@ -28,10 +28,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RunTurn::class)]
+#[TestSubject(RunTurn::class)]
 final class RunTurnTest extends EngineTestCase
 {
     use SeedsAccounts;

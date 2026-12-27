@@ -11,10 +11,10 @@ use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UndockChatItemsCommand::class)]
+#[TestSubject(UndockChatItemsCommand::class)]
 final class UndockChatItemsTest extends EngineTestCase
 {
     use SeedsDockItems;

@@ -8,10 +8,10 @@ use App\Drivers\DriverReleaseFinder;
 use App\Drivers\Exceptions\DriverLockRefused;
 use App\Engine\Drivers\Dto\DriverLock;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DriverReleaseFinder::class)]
+#[TestSubject(DriverReleaseFinder::class)]
 final class DriverReleaseFinderTest extends EngineTestCase
 {
     private const string FILES = 'https://registry.npmjs.org/@acme/driver/-';

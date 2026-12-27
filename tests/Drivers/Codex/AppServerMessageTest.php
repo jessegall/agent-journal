@@ -8,10 +8,10 @@ use App\Drivers\Codex\AppServerMessage;
 use App\Drivers\JsonLine;
 use App\Engine\Drivers\Enums\DriverTextType;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AppServerMessage::class)]
+#[TestSubject(AppServerMessage::class)]
 final class AppServerMessageTest extends EngineTestCase
 {
     public function test_context_usage_preserves_zero_but_omits_a_missing_count(): void

@@ -9,10 +9,10 @@ use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Models\ActorPresence;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 
-#[EngineTest(UnusedAgentContainerCleaner::class)]
+#[TestSubject(UnusedAgentContainerCleaner::class)]
 final class UnusedAgentContainerCleanerTest extends AgentContainerTestCase
 {
     #[WritesRecords('an agent whose program gave no sign at all, which no command can say')]

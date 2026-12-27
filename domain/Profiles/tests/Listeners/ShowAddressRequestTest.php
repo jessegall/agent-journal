@@ -9,10 +9,10 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Profiles\Listeners\ShowAddressRequest;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShowAddressRequest::class)]
+#[TestSubject(ShowAddressRequest::class)]
 final class ShowAddressRequestTest extends EngineTestCase
 {
     use SeedsAddressRequests;

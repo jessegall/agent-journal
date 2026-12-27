@@ -6,10 +6,10 @@ namespace Tests\Http;
 
 use App\Http\Controllers\Setup\SaveSetupNameController;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SaveSetupNameController::class)]
+#[TestSubject(SaveSetupNameController::class)]
 final class SaveSetupNameControllerTest extends EngineTestCase
 {
     public function test_the_name_is_kept_for_the_next_step(): void

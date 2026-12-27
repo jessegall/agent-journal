@@ -17,10 +17,10 @@ use Domain\Chat\Exceptions\ChatPreferenceRefused;
 use Domain\Chat\Support\ChatTabReader;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MoveChatTabCommand::class)]
+#[TestSubject(MoveChatTabCommand::class)]
 final class MoveChatTabTest extends EngineTestCase
 {
     use SeedsInbox;

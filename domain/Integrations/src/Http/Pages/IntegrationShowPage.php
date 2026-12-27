@@ -6,11 +6,11 @@ namespace Domain\Integrations\Http\Pages;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Events\SettingEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\PageRequest;

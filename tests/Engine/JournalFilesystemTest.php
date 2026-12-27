@@ -9,10 +9,10 @@ use App\Engine\Options\Option;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(JournalFilesystem::class)]
+#[TestSubject(JournalFilesystem::class)]
 final class JournalFilesystemTest extends EngineTestCase
 {
     public function test_only_the_last_bytes_of_a_file_are_read(): void

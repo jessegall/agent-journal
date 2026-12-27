@@ -11,10 +11,10 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Http\Pages\ScriptVersionsPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ScriptVersionsPage::class)]
+#[TestSubject(ScriptVersionsPage::class)]
 final class ScriptVersionsPageTest extends EngineTestCase
 {
     private const string FIRST = "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";

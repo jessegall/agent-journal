@@ -16,10 +16,10 @@ use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(DeleteStorageLockOfIdleActor::class)]
+#[TestSubject(DeleteStorageLockOfIdleActor::class)]
 final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
 {
     use SeedsStorage;

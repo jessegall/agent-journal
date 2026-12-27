@@ -9,10 +9,10 @@ use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Jobs\InstallAgentPublication;
 use App\Http\Controllers\Publishing\PublishAgentFilesController;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PublishAgentFilesController::class)]
+#[TestSubject(PublishAgentFilesController::class)]
 final class PublishAgentFilesControllerTest extends EngineTestCase
 {
     public function test_a_post_publishes_to_the_agents_it_names_and_goes_back(): void

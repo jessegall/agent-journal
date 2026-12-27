@@ -7,7 +7,7 @@ namespace Tests\Install;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 
@@ -15,7 +15,7 @@ use Tests\Support\RecordedDocker;
  * The menu library's screen between two screens, run for real in a terminal of its own: a held screen stays in place,
  * and a chosen item waits for the next screen with the spinner in front of it.
  */
-#[ScriptTest('resources/terminal/lib/menu.sh')]
+#[TestSubject('resources/terminal/lib/menu.sh')]
 final class MenuScreenScriptTest extends EngineTestCase
 {
     /**

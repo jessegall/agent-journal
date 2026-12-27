@@ -9,10 +9,10 @@ use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(GithubRepositoryPreviewSetupPage::class)]
+#[TestSubject(GithubRepositoryPreviewSetupPage::class)]
 final class GithubRepositoryPreviewSetupPageTest extends EngineTestCase
 {
     use SeedsIntegrations;

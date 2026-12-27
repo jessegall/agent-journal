@@ -8,10 +8,10 @@ use App\Engine\Actors\Commands\DeleteUser\DeleteUserCommand;
 use Domain\Integrations\Listeners\DeleteAccountsOfDeletedUser;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(DeleteAccountsOfDeletedUser::class)]
+#[TestSubject(DeleteAccountsOfDeletedUser::class)]
 final class DeleteAccountsOfDeletedUserTest extends EngineTestCase
 {
     use SeedsIntegrations;

@@ -6,18 +6,14 @@ namespace Domain\Integrations\Tests\Commands;
 
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
-use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\StartCloneAttemptData;
-use Domain\Integrations\Data\UpdateRepositoryImportData;
-use Domain\Integrations\Enums\RepositoryImportStatus;
-use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartCloneAttemptCommand::class)]
+#[TestSubject(StartCloneAttemptCommand::class)]
 final class StartCloneAttemptTest extends EngineTestCase
 {
     use SeedsIntegrations;
@@ -36,29 +32,6 @@ final class StartCloneAttemptTest extends EngineTestCase
             'id' => $import->id,
             'token_digest' => hash('sha256', 'second'),
         ]);
-    }
-
-    public function test_an_import_that_ended_gets_no_attempt_and_its_token_stops_working(): void
-    {
-        $import = $this->waitingImport();
-
-        $this->dispatch(new StartCloneAttemptCommand($import->id, $this->digestData('first')));
-
-        $this->dispatch(
-            new UpdateRepositoryImportCommand(
-                $import->id,
-                UpdateRepositoryImportData::fromRepositoryImportStatus(RepositoryImportStatus::Failed),
-            ),
-        );
-
-        $this->assertDatabaseHas('repository_imports', [
-            'id' => $import->id,
-            'token_digest' => null,
-        ]);
-
-        $this->expectException(RepositoryImportRefused::class);
-
-        $this->dispatch(new StartCloneAttemptCommand($import->id, $this->digestData('second')));
     }
 
     /**

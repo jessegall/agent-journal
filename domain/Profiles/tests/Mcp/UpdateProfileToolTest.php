@@ -11,10 +11,10 @@ use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\PicksImages;
 use Domain\Profiles\Tests\Support\SeedsOwnProfiles;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateProfileTool::class)]
+#[TestSubject(UpdateProfileTool::class)]
 final class UpdateProfileToolTest extends EngineTestCase
 {
     use PicksImages;
@@ -45,8 +45,8 @@ final class UpdateProfileToolTest extends EngineTestCase
 
         $this->assertDatabaseHas('profiles', [
             'id' => $profile->id,
-            'model' => $codex->modelKeys()[0],
-            'effort' => $codex->defaultEffort()->key(),
+            'model' => $codex->models()->keys()[0],
+            'effort' => $codex->models()->defaultEffort()->key(),
         ]);
 
         JournalServer::tool(UpdateProfileTool::class, [

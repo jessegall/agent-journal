@@ -7,7 +7,7 @@ namespace Domain\Terminals\Tests\Scripts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -15,7 +15,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 /**
  * How a child agent on the user's machine signs in, run for real with a mock Claude and a mock journal.
  */
-#[ScriptTest('resources/terminal-drivers/claude/lib/drivers/claude.sh')]
+#[TestSubject('resources/terminal-drivers/claude/lib/drivers/claude.sh')]
 final class AgentLoginScriptTest extends EngineTestCase
 {
     /**

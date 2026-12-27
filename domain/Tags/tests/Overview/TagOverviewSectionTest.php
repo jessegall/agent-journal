@@ -7,10 +7,10 @@ namespace Domain\Tags\Tests\Overview;
 use Domain\Tags\Overview\TagOverviewSection;
 use Domain\Tags\Tests\Support\CountsQueries;
 use Domain\Tags\Tests\Support\SeedsTags;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TagOverviewSection::class)]
+#[TestSubject(TagOverviewSection::class)]
 final class TagOverviewSectionTest extends EngineTestCase
 {
     use CountsQueries;

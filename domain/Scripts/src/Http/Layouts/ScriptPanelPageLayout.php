@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Layouts;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\ChildScreen;

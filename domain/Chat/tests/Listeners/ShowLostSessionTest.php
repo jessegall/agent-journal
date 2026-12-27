@@ -12,10 +12,10 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShowLostSession::class)]
+#[TestSubject(ShowLostSession::class)]
 final class ShowLostSessionTest extends EngineTestCase
 {
     use SeedsAccounts;

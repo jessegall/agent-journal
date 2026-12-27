@@ -19,17 +19,16 @@ use Domain\Projects\Models\Project;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
-use Domain\Terminals\Http\Extensions\ContinuationPagePart;
 use Domain\Terminals\Http\Extensions\TerminalProjectAgents;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TerminalProjectAgents::class, ContinuationPagePart::class)]
+#[TestSubject(TerminalProjectAgents::class)]
 final class TerminalProjectAgentsTest extends EngineTestCase
 {
     use StartsTerminalChats;

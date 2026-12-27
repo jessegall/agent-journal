@@ -12,10 +12,10 @@ use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ShareNativeCheckoutCommand::class)]
+#[TestSubject(ShareNativeCheckoutCommand::class)]
 final class ShareNativeCheckoutTest extends EngineTestCase
 {
     use SeedsNativeHosts;

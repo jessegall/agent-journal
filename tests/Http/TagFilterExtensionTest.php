@@ -9,11 +9,11 @@ use Domain\Tags\Tests\Support\CountsQueries;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Tags\SeedsTagExamples;
 
-#[Tests(TagFilterExtension::class)]
+#[TestSubject(TagFilterExtension::class)]
 final class TagFilterExtensionTest extends EngineTestCase
 {
     use CountsQueries;

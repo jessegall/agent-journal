@@ -22,10 +22,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\LeavesTemporaryFolders;
 
-#[EngineTest(DisposableAgent::class)]
+#[TestSubject(DisposableAgent::class)]
 final class DisposableAgentTest extends AgentContainerTestCase
 {
     use LeavesTemporaryFolders;
@@ -83,7 +83,7 @@ final class DisposableAgentTest extends AgentContainerTestCase
         $this->assertSame([
             Mount::PROMPT_FOLDER,
             '/etc/claude-code',
-            new ClaudeAccountProvider()->loginFilePathInContainer(),
+            new ClaudeAccountProvider()->signIn()->loginFilePathInContainer(),
         ], $targets);
 
         $this->assertSame([], $start->environment->entries());

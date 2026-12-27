@@ -19,10 +19,10 @@ use Domain\Scripts\Http\Controllers\StartScriptChatController;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StartScriptChatController::class)]
+#[TestSubject(StartScriptChatController::class)]
 final class StartScriptChatControllerTest extends EngineTestCase
 {
     use ResolvesMessages;
@@ -79,7 +79,7 @@ final class StartScriptChatControllerTest extends EngineTestCase
         $agent = Agent::query()->forActorIds([$agentIds[0]])->sole();
 
         $this->assertSame('scripts.script-editor', $profile->key->get());
-        $this->assertSame(new CodexAccountProvider()->everydayModel()->key(), $profile->model);
+        $this->assertSame(new CodexAccountProvider()->models()->everyday()->key(), $profile->model);
 
         $this->assertSame(
             [$agent->driver::provider(), $agent->model->key(), $agent->effort->key()],

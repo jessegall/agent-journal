@@ -9,10 +9,10 @@ use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
 use Domain\Plans\Events\PhaseDeleted;
 use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeletePhaseCommand::class)]
+#[TestSubject(DeletePhaseCommand::class)]
 final class DeletePhaseTest extends EngineTestCase
 {
     use SeedsPlans;

@@ -19,10 +19,10 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfileFilters;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(StartChatTool::class)]
+#[TestSubject(StartChatTool::class)]
 final class StartChatToolOfDomainsTest extends EngineTestCase
 {
     use SeedsAccounts;

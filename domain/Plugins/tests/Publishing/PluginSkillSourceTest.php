@@ -26,10 +26,10 @@ use Domain\Projects\Contracts\WorkingProjectReader;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PluginSkillSource::class)]
+#[TestSubject(PluginSkillSource::class)]
 final class PluginSkillSourceTest extends EngineTestCase
 {
     private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';

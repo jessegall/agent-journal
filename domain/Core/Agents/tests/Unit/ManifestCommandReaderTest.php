@@ -7,10 +7,10 @@ namespace Domain\Core\Agents\Tests\Unit;
 use Domain\Core\Agents\Support\ManifestCommandReader;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ManifestCommandReader::class)]
+#[TestSubject(ManifestCommandReader::class)]
 final class ManifestCommandReaderTest extends EngineTestCase
 {
     /**

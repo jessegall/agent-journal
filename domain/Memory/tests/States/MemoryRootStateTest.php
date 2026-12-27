@@ -15,11 +15,11 @@ use Domain\Memory\Overview\MemoryOverviewSection;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryRootState;
 use Domain\Memory\Tests\Support\SeedsMemories;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(MemoryRootState::class)]
+#[TestSubject(MemoryRootState::class)]
 final class MemoryRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;

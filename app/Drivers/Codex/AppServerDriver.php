@@ -6,7 +6,7 @@ namespace App\Drivers\Codex;
 
 use App\Drivers\Concerns\CleansUpContainer;
 use App\Drivers\FolderScanWatcher;
-use App\Engine\Drivers\Accounts\Resources\AccountResource;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
@@ -142,7 +142,7 @@ final readonly class AppServerDriver implements LaunchableDriver
      * {@inheritDoc}
      */
     #[Override]
-    public static function driverOn(AccountResource $account): Option
+    public static function driverOn(AccountContract $account): Option
     {
         return Some::create($account->provider->agentDriver());
     }

@@ -14,10 +14,10 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(OpenChatPinCommand::class)]
+#[TestSubject(OpenChatPinCommand::class)]
 final class OpenChatPinTest extends EngineTestCase
 {
     use SeedsChatPins;

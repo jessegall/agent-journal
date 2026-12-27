@@ -8,11 +8,11 @@ use App\Engine\Domains\DomainRegistry;
 use Domain\Chat\ChatDomain;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesHandler;
 use Domain\Memory\Jobs\MarkFadedMemories;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesOutDomains;
 
-#[Tests(MarkFadedMemories::class)]
+#[TestSubject(MarkFadedMemories::class)]
 final class MarkFadedMemoriesTest extends EngineTestCase
 {
     use LeavesOutDomains;

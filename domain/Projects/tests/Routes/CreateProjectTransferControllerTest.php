@@ -9,10 +9,10 @@ use Domain\Projects\Http\Controllers\CreateProjectTransferController;
 use Domain\Projects\Jobs\PreviewProjectTransfer;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CreateProjectTransferController::class)]
+#[TestSubject(CreateProjectTransferController::class)]
 final class CreateProjectTransferControllerTest extends EngineTestCase
 {
     use SeedsTransfers;

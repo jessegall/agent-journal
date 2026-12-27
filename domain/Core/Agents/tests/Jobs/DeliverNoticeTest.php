@@ -15,10 +15,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DeliverNotice::class)]
+#[TestSubject(DeliverNotice::class)]
 final class DeliverNoticeTest extends EngineTestCase
 {
     use SeedsAccounts;

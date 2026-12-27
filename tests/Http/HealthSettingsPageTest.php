@@ -13,11 +13,11 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Live\LiveGroup;
 use App\Http\Pages\Settings\HealthSettingsPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsHealth;
 
-#[PageTest(HealthSettingsPage::class)]
+#[TestSubject(HealthSettingsPage::class)]
 final class HealthSettingsPageTest extends EngineTestCase
 {
     use RecordsHealth;

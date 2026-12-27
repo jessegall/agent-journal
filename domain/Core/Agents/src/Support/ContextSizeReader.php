@@ -40,12 +40,12 @@ final readonly class ContextSizeReader implements Contracts\ContextSizeReader
     public function sizeOf(Agent $agent): int
     {
         if ($agent->compact_window > 0) {
-            return $this->providerOf($agent)->fittingCompactWindow($agent->model, $agent->compact_window);
+            return $this->providerOf($agent)->models()->fittingCompactWindow($agent->model, $agent->compact_window);
         }
 
         return $this->parentOnSameProvider($agent)
             ->map($this->sizeForChildrenOf(...))
-            ->map(fn (int $size): int => $this->providerOf($agent)->fittingCompactWindow($agent->model, $size))
+            ->map(fn (int $size): int => $this->providerOf($agent)->models()->fittingCompactWindow($agent->model, $size))
             ->getOrElse(0);
     }
 
@@ -57,7 +57,7 @@ final readonly class ContextSizeReader implements Contracts\ContextSizeReader
     {
         $size = $this->sizeOf($parent);
 
-        if ($size > 0 || ! $this->providerOf($parent)->needsCompactWindow()) {
+        if ($size > 0 || ! $this->providerOf($parent)->models()->needsCompactWindow()) {
             return $size;
         }
 

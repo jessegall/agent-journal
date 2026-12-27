@@ -13,10 +13,10 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Support\RunsPluginChecks;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RunPluginCheck::class)]
+#[TestSubject(RunPluginCheck::class)]
 final class RunPluginCheckTest extends EngineTestCase
 {
     use RunsPluginChecks;

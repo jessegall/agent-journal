@@ -9,10 +9,10 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChooseGithubAccountSetupController::class)]
+#[TestSubject(ChooseGithubAccountSetupController::class)]
 final class ChooseGithubAccountSetupControllerTest extends EngineTestCase
 {
     use SeedsIntegrations;

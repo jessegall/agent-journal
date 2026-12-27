@@ -48,6 +48,7 @@ final readonly class ProjectPageReader
         'readySources',
         'runningOperations',
         'lastOperation',
+        'lastFill',
         'runningBackup',
         'lastBackup',
         'dockerStores',
@@ -65,6 +66,7 @@ final readonly class ProjectPageReader
         private ProjectMomentReader $moments,
         private WorkingAgentReader $agents,
         private DockerStateReader $docker,
+        private ProjectImportReader $imports,
         private PageActionAccess $access,
         private CurrentActor $current,
     ) {}
@@ -80,7 +82,8 @@ final readonly class ProjectPageReader
         $agents = $this->agents->agentsOf($project);
         $moments = [...$this->moments->momentsOf($project), ...ProjectMomentReader::startsOf($agents)];
         $viewer = $this->current->actor();
-        $page = $this->access->limit($this->ownPageOf($project, $agents)->withMoments(...$moments), $viewer);
+        $ownPage = $this->ownPageOf($project, $agents)->withMoments(...$moments);
+        $page = $this->access->limit($this->imports->withImport($ownPage, $project), $viewer);
 
         foreach ($this->parts() as $part) {
             $page = $part->addTo($page, $project->id);

@@ -15,10 +15,10 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateProjectStorageCommand::class)]
+#[TestSubject(CreateProjectStorageCommand::class)]
 final class CreateProjectStorageTest extends EngineTestCase
 {
     /**

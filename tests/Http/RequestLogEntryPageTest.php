@@ -14,10 +14,10 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\File;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(RequestLogEntryPage::class)]
+#[TestSubject(RequestLogEntryPage::class)]
 final class RequestLogEntryPageTest extends EngineTestCase
 {
     use SeedsAssignments;

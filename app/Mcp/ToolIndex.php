@@ -6,6 +6,7 @@ namespace App\Mcp;
 
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
+use App\Engine\Drivers\Contracts;
 use App\Engine\Options\Option;
 use App\Mcp\Contracts\ToolExtension;
 use App\Mcp\Exceptions\ToolNameConflict;

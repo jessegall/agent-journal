@@ -14,10 +14,10 @@ use Domain\Memory\Http\Pages\MemoryShowPage;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\Tests\Support\SeedsMemories;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(MemoryShowPage::class)]
+#[TestSubject(MemoryShowPage::class)]
 final class MemoryShowPageTest extends EngineTestCase
 {
     use SeedsAccounts;

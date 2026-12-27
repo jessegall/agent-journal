@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests\Pages;
 use Domain\Integrations\Http\Pages\IntegrationProposalPage;
 use Domain\Integrations\Tests\Support\SeedsProposals;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(IntegrationProposalPage::class)]
+#[TestSubject(IntegrationProposalPage::class)]
 final class IntegrationProposalPageTest extends EngineTestCase
 {
     use SeedsProposals;

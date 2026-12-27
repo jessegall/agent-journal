@@ -7,10 +7,10 @@ namespace Domain\Scripts\Tests\Routes;
 use Domain\Scripts\Http\Controllers\RepeatScriptTestRunController;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Tests\Support\SeedsScripts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RepeatScriptTestRunController::class)]
+#[TestSubject(RepeatScriptTestRunController::class)]
 final class RepeatScriptTestRunControllerTest extends EngineTestCase
 {
     use SeedsScripts;

@@ -17,11 +17,11 @@ use Domain\Integrations\Enums\IntegrationProposalStatus;
 use Domain\Integrations\Exceptions\IntegrationProposalRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsProposals;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[CommandTest(RefuseIntegrationProposalCommand::class)]
+#[TestSubject(RefuseIntegrationProposalCommand::class)]
 final class RefuseIntegrationProposalTest extends EngineTestCase
 {
     use SeedsProposals;

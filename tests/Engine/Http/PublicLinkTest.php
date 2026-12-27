@@ -7,11 +7,11 @@ namespace Tests\Engine\Http;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\PublicLink;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
 
-#[EngineTest(PublicLink::class)]
+#[TestSubject(PublicLink::class)]
 final class PublicLinkTest extends EngineTestCase
 {
     public function test_a_public_https_address_is_tied_to_the_address_that_was_checked(): void

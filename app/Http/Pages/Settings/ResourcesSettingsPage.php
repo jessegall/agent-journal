@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Machine\MachineReader;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
@@ -11,7 +12,6 @@ use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Shell\ProcessQueue;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\ResourcesData;
 use App\Http\Layouts\Settings\SettingGroupPageLayout;
 use App\Http\Requests\SettingResourcesRequest;

@@ -10,10 +10,10 @@ use App\Engine\Shell\Models\Process;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\MeasuresProcesses;
 
-#[Tests(ExpectedMemoryReader::class)]
+#[TestSubject(ExpectedMemoryReader::class)]
 final class ExpectedMemoryReaderTest extends AgentContainerTestCase
 {
     use MeasuresProcesses;

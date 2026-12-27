@@ -17,10 +17,10 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RemoveProjectLeftover::class)]
+#[TestSubject(RemoveProjectLeftover::class)]
 final class RemoveProjectLeftoverTest extends EngineTestCase
 {
     use SeedsStorage;

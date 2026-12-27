@@ -16,10 +16,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FailEachLostStart::class)]
+#[TestSubject(FailEachLostStart::class)]
 final class FailEachLostStartTest extends EngineTestCase
 {
     use SeedsStarts;

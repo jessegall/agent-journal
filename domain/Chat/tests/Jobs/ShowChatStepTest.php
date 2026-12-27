@@ -20,10 +20,10 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowChatStep::class)]
+#[TestSubject(ShowChatStep::class)]
 final class ShowChatStepTest extends EngineTestCase
 {
     use RecordsNativeChildren;

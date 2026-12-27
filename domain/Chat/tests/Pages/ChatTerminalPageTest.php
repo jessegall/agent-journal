@@ -25,10 +25,10 @@ use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
 use Symfony\Component\HttpFoundation\Response;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatTerminalPage::class)]
+#[TestSubject(ChatTerminalPage::class)]
 final class ChatTerminalPageTest extends EngineTestCase
 {
     use SeedsInbox;

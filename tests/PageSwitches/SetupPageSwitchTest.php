@@ -13,12 +13,12 @@ use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use LogicException;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\EveryPageTest;
+use Tests\Support\Attributes\WalkerTest;
 
 /**
  * Every step of a setup that someone signed in goes through, opened from the others.
  */
-#[EveryPageTest]
+#[WalkerTest]
 final class SetupPageSwitchTest extends PageSwitchTestCase
 {
     use SeedsIntegrations;

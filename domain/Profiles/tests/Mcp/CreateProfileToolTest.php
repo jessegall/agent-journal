@@ -7,10 +7,10 @@ namespace Domain\Profiles\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Tests\Support\PicksImages;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateProfileTool::class)]
+#[TestSubject(CreateProfileTool::class)]
 final class CreateProfileToolTest extends EngineTestCase
 {
     use PicksImages;

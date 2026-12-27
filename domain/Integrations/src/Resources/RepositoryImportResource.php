@@ -9,7 +9,6 @@ use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
-use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Support\Carbon;
 use Override;
@@ -31,14 +30,12 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
      * @param  Option<string>  $fillOperationId
      * @param  int  $number
      * @param  string  $repository
-     * @param  RepositoryImportStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  string  $branch
      * @param  string  $commit
      * @param  int  $attempt
      * @param  Option<string>  $tokenDigest
-     * @param  Option<string>  $note
      * @param  Option<IntegrationAccountResource>  $account
      */
     public function __construct(
@@ -49,14 +46,12 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
         public readonly Option $fillOperationId,
         public readonly int $number,
         public readonly string $repository,
-        public readonly RepositoryImportStatus $status,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly string $branch,
         public readonly string $commit,
         public readonly int $attempt,
         public readonly Option $tokenDigest,
-        public readonly Option $note,
         #[RelatedResourceOf(IntegrationAccount::class)]
         public readonly Option $account,
     ) {}

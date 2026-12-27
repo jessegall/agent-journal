@@ -18,10 +18,10 @@ use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Models\Task;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TaskDeleted::class)]
+#[TestSubject(TaskDeleted::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class TaskDeletedTest extends EngineTestCase
 {

@@ -34,7 +34,7 @@ final readonly class LoginFilesFile implements PregeneratedFile
         $names = [];
 
         foreach ($this->providers->all() as $provider) {
-            $names[] = $provider->loginFile();
+            $names[] = $provider->signIn()->loginFile();
         }
 
         sort($names);

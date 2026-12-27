@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -28,26 +29,19 @@ final class AccountLimitsData extends JournalData
     ) {}
 
     /**
-     * The limits of the account's subscription; none for an account whose driver reported none, as for an API key.
+     * The limits of an account's subscription, as of their newest report; none when its driver reported none, as for an
+     * API key.
      *
-     * @param  Account  $account
+     * @param  list<UsageLimitData>  $limits
      * @return Option<self>
      */
-    public static function ofAccount(Account $account): Option
+    public static function ofLimits(array $limits): Option
     {
-        $reportedAt = $account->usage_limits->toCollection()->max('reportedAt');
+        $reportedAt = new Collection($limits)->max('reportedAt');
 
-        return Option::fromValue($reportedAt)->map(self::ofReport($account, ?));
-    }
-
-    /**
-     * The limits of the account as they were at its newest report.
-     */
-    private static function ofReport(Account $account, CarbonImmutable $reportedAt): self
-    {
-        return self::from([
-            'limits' => UsageData::collect($account->usage_limits->all()),
-            'reportedAt' => $reportedAt,
-        ]);
+        return Option::fromValue($reportedAt)->map(static fn (CarbonImmutable $moment): self => self::from([
+            'limits' => UsageData::collect($limits),
+            'reportedAt' => $moment,
+        ]));
     }
 }

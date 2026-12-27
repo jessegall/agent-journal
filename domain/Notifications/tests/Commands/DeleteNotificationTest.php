@@ -9,10 +9,10 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
 use Domain\Notifications\Events\NotificationDeleted;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteNotificationCommand::class)]
+#[TestSubject(DeleteNotificationCommand::class)]
 final class DeleteNotificationTest extends EngineTestCase
 {
     use SeedsNotifications;

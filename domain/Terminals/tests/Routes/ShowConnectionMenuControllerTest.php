@@ -6,10 +6,10 @@ namespace Domain\Terminals\Tests\Routes;
 
 use Domain\Terminals\Http\Controllers\ShowConnectionMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowConnectionMenuController::class)]
+#[TestSubject(ShowConnectionMenuController::class)]
 final class ShowConnectionMenuControllerTest extends EngineTestCase
 {
     use LinksFolders;

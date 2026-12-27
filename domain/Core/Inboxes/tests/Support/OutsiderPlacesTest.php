@@ -15,10 +15,10 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\SharedInboxResolver;
 use Domain\Core\Inboxes\Support\OutsiderPlaces;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(OutsiderPlaces::class)]
+#[TestSubject(OutsiderPlaces::class)]
 final class OutsiderPlacesTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -9,10 +9,10 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(RecordReceivedInstruction::class)]
+#[TestSubject(RecordReceivedInstruction::class)]
 final class RecordReceivedInstructionTest extends EngineTestCase
 {
     use SeedsAssignments;

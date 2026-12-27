@@ -14,10 +14,10 @@ use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(AwaitProcessTool::class)]
+#[TestSubject(AwaitProcessTool::class)]
 final class AwaitProcessToolTest extends EngineTestCase
 {
     use SeedsAccounts;

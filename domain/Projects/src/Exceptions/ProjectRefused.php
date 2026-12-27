@@ -80,6 +80,21 @@ final class ProjectRefused extends DomainRefusal
     /**
      * The refusal when the files could not all be copied into the volume.
      */
+    public static function filesNotBrought(string $reason): self
+    {
+        return new self('project.files_not_brought', $reason);
+    }
+
+    public static function importNotFailed(): self
+    {
+        return new self('project.import_not_failed', __('projects.refused.import_not_failed'));
+    }
+
+    public static function importSourceGone(): self
+    {
+        return new self('project.import_source_gone', __('projects.refused.import_source_gone'));
+    }
+
     public static function copyFailed(): self
     {
         return new self('project.copy_failed', __('projects.refused.copy_failed'));

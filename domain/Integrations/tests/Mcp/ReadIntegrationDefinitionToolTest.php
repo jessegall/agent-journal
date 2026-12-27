@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationDefinitionTool;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Laravel\Mcp\Server\Testing\TestResponse;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadIntegrationDefinitionTool::class)]
+#[TestSubject(ReadIntegrationDefinitionTool::class)]
 final class ReadIntegrationDefinitionToolTest extends EngineTestCase
 {
     use SeedsChanges;

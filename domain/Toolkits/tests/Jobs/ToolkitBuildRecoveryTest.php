@@ -15,10 +15,10 @@ use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolkitBuildRecovery::class)]
+#[TestSubject(ToolkitBuildRecovery::class)]
 final class ToolkitBuildRecoveryTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;

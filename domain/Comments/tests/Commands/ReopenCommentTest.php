@@ -9,11 +9,11 @@ use Domain\Comments\Commands\ReopenComment\ReopenCommentCommand;
 use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentReopened;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[CommandTest(ReopenCommentCommand::class)]
+#[TestSubject(ReopenCommentCommand::class)]
 final class ReopenCommentTest extends EngineTestCase
 {
     use SeedsBookmarks;

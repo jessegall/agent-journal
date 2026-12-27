@@ -15,11 +15,11 @@ use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Http\Pages\DocumentsIndexPage;
 use Domain\Documents\Resources\DocumentResource;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(DocumentsIndexPage::class)]
+#[TestSubject(DocumentsIndexPage::class)]
 final class DocumentsIndexPageTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

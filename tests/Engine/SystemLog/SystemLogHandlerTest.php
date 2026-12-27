@@ -13,10 +13,10 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Log\LogManager;
 use LogicException;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SystemLogHandler::class)]
+#[TestSubject(SystemLogHandler::class)]
 final class SystemLogHandlerTest extends EngineTestCase
 {
     /**

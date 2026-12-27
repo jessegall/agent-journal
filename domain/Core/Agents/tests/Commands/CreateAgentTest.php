@@ -11,10 +11,10 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Events\AgentCreated;
 use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\Optional;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateAgentCommand::class)]
+#[TestSubject(CreateAgentCommand::class)]
 final class CreateAgentTest extends EngineTestCase
 {
     public function test_a_numbered_agent_is_created_with_an_actor_of_its_own(): void

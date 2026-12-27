@@ -6,10 +6,10 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(WaitForDockerMenu::class)]
+#[TestSubject(WaitForDockerMenu::class)]
 final class WaitForDockerMenuTest extends EngineTestCase
 {
     public function test_the_screen_is_known_by_its_key(): void

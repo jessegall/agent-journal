@@ -9,10 +9,10 @@ use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Exceptions\PluginRefused;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PluginToolDescription::class)]
+#[TestSubject(PluginToolDescription::class)]
 final class PluginToolDescriptionTest extends EngineTestCase
 {
     private const array COUNT = [

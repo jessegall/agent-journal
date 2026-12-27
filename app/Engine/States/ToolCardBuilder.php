@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\States;
 
+use App\Engine\Drivers\Attributes\ToolUse;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Settings\Settings;
 use App\Engine\States\Contracts\ToolRuleSource;
@@ -15,8 +17,6 @@ use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Exceptions\StateRefused;
-use App\Mcp\Attributes\ToolUse;
-use App\Mcp\Contracts\ToolIndex;
 
 /**
  * Writes down the rules of the states of a stack for the next tool of a run.

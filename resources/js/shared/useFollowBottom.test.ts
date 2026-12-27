@@ -6,6 +6,7 @@ import { useFollowBottom } from "@shared/useFollowBottom";
 
 const messages = ref(["first"]);
 const followsWhenAway = ref(true);
+let mounted: ReturnType<typeof mount> | undefined;
 let following: ReturnType<typeof useFollowBottom>["isFollowing"];
 let followAgain: ReturnType<typeof useFollowBottom>["followAgain"];
 let standAt: ReturnType<typeof useFollowBottom>["standAt"];
@@ -33,6 +34,8 @@ function scrollList(element: HTMLElement, top: number): void {
 async function mountList(): Promise<ReturnType<typeof mount>> {
     const view = mount(List, { attachTo: document.body });
 
+    mounted = view;
+
     await nextTick();
     await nextTick();
 
@@ -44,6 +47,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    mounted?.unmount();
     vi.restoreAllMocks();
     vi.useRealTimers();
     messages.value = ["first"];
@@ -97,6 +101,41 @@ describe("useFollowBottom", () => {
         expect(element.scrollTo).not.toHaveBeenCalled();
 
         scrollList(element, 800);
+
+        expect(following.value).toBe(true);
+    });
+
+    it("lets go at the smallest turn up, before the list moved, until the reader turns down", async () => {
+        const view = await mountList();
+        const element = view.element as HTMLElement;
+
+        scrollList(element, 800);
+        element.dispatchEvent(new WheelEvent("wheel", { deltaY: -4 }));
+
+        expect(following.value).toBe(false);
+
+        scrollList(element, 796);
+        scrollList(element, 798);
+
+        expect(following.value).toBe(false);
+
+        element.dispatchEvent(new WheelEvent("wheel", { deltaY: 4 }));
+
+        expect(following.value).toBe(true);
+    });
+
+    it("keeps following when the wheel turns a part inside the list that scrolls by itself", async () => {
+        const view = await mountList();
+        const element = view.element as HTMLElement;
+        const output = document.createElement("pre");
+
+        output.style.overflowY = "auto";
+        element.append(output);
+        scrollList(element, 800);
+        Object.defineProperty(output, "scrollHeight", { value: 500 });
+        Object.defineProperty(output, "clientHeight", { value: 100 });
+        output.scrollTop = 50;
+        output.dispatchEvent(new WheelEvent("wheel", { deltaY: -4, bubbles: true }));
 
         expect(following.value).toBe(true);
     });

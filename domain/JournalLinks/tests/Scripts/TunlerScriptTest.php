@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Scripts;
 
 use Illuminate\Support\Facades\File;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RunsSignInLines;
 
 /**
  * The functions that find a sign-in of the tunler program in a made-up home folder.
  */
-#[ScriptTest('domain/JournalLinks/resources/sign-ins/lib/tunler.sh')]
+#[TestSubject('domain/JournalLinks/resources/sign-ins/lib/tunler.sh')]
 final class TunlerScriptTest extends EngineTestCase
 {
     use RunsSignInLines;

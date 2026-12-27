@@ -9,10 +9,10 @@ use Domain\Delegation\Support\DispatchPermission;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DispatchPermission::class)]
+#[TestSubject(DispatchPermission::class)]
 final class DispatchPermissionTest extends EngineTestCase
 {
     use SeedsNativeHosts;

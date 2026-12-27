@@ -8,11 +8,11 @@ use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentResolved;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[CommandTest(ResolveCommentCommand::class)]
+#[TestSubject(ResolveCommentCommand::class)]
 final class ResolveCommentTest extends EngineTestCase
 {
     use SeedsBookmarks;

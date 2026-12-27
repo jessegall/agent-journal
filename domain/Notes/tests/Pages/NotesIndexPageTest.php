@@ -7,10 +7,10 @@ namespace Domain\Notes\Tests\Pages;
 use Domain\Notes\Http\Pages\NotesIndexPage;
 use Domain\Notes\Tests\Support\SeedsNotes;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(NotesIndexPage::class)]
+#[TestSubject(NotesIndexPage::class)]
 final class NotesIndexPageTest extends EngineTestCase
 {
     use SeedsNotes;

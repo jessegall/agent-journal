@@ -11,10 +11,10 @@ use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Http\Controllers\Accounts\SubmitAccountLoginCodeController;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SubmitAccountLoginCodeController::class)]
+#[TestSubject(SubmitAccountLoginCodeController::class)]
 final class SubmitAccountLoginCodeControllerTest extends EngineTestCase
 {
     public function test_the_pasted_code_reaches_the_waiting_login(): void

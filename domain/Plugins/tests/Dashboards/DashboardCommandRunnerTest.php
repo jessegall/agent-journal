@@ -20,9 +20,9 @@ use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(DashboardCommandRunner::class)]
+#[TestSubject(DashboardCommandRunner::class)]
 final class DashboardCommandRunnerTest extends PluginPageTestCase
 {
     use SeedsDashboards;

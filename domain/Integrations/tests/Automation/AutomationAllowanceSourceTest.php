@@ -27,11 +27,11 @@ use Domain\Integrations\Automation\AutomationAllowanceSource;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Illuminate\Support\Collection;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AutomationAllowanceSource::class)]
+#[TestSubject(AutomationAllowanceSource::class)]
 final class AutomationAllowanceSourceTest extends EngineTestCase
 {
     use AutomatesChats;

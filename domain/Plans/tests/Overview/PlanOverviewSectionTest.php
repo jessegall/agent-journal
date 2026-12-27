@@ -8,11 +8,11 @@ use App\Engine\Overview\ShortList;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Overview\PlanOverviewSection;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CopiesRecords;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(PlanOverviewSection::class)]
+#[TestSubject(PlanOverviewSection::class)]
 final class PlanOverviewSectionTest extends EngineTestCase
 {
     use CopiesRecords;

@@ -12,10 +12,10 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Tests\Fixtures\MenuExtensions\PinRecordMenuExtension;
 use Tests\Fixtures\MenuExtensions\PinsDomain;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ContextMenuRegistry::class)]
+#[TestSubject(ContextMenuRegistry::class)]
 final class ContextMenuRegistryTest extends EngineTestCase
 {
     public function test_what_a_domain_adds_stands_in_the_list_menu_and_the_reader_before_delete(): void

@@ -12,13 +12,14 @@ use Illuminate\Auth\Access\Response;
 use Override;
 
 /**
- * A profile belongs to the actor that made it, while every agent works with it. The model itself refuses every change of
- * one the journal ships.
+ * A profile belongs to the actor that made it, while every agent works with it. The model itself refuses every change
+ * of one the journal ships.
  */
 final readonly class ProfilePolicy extends OwnedRecordPolicy
 {
     /**
-     * {@inheritDoc}
+     * Whether the actor may change the profile; an agent never changes one of an agent above it, as that is what it may
+     * do itself.
      */
     #[Override]
     public function update(Actor $actor, RootModel $record): Response
@@ -27,7 +28,7 @@ final readonly class ProfilePolicy extends OwnedRecordPolicy
             return Response::allow();
         }
 
-        return parent::update($actor, $record);
+        return $this->decide($actor, $record);
     }
 
     /**

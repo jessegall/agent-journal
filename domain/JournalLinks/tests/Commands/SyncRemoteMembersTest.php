@@ -13,10 +13,10 @@ use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\RemoteMember;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(SyncRemoteMembersCommand::class)]
+#[TestSubject(SyncRemoteMembersCommand::class)]
 final class SyncRemoteMembersTest extends EngineTestCase
 {
     use SeedsJournalLinks;

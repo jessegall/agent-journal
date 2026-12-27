@@ -11,10 +11,10 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Support\FolderWorkQueue;
 use Illuminate\Support\Sleep;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FolderWorkQueue::class)]
+#[TestSubject(FolderWorkQueue::class)]
 final class FolderWorkQueueTest extends EngineTestCase
 {
     /**

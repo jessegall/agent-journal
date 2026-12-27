@@ -7,10 +7,10 @@ namespace Domain\Questions\Tests\Pages;
 use Domain\Questions\Http\Pages\ChatQuestionPage;
 use Domain\Questions\Tests\Support\SeedsChatQuestions;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatQuestionPage::class)]
+#[TestSubject(ChatQuestionPage::class)]
 final class ChatQuestionPageTest extends EngineTestCase
 {
     use SeedsChatQuestions;

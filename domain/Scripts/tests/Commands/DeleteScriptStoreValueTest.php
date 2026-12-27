@@ -9,10 +9,10 @@ use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteScriptStoreValueCommand::class)]
+#[TestSubject(DeleteScriptStoreValueCommand::class)]
 final class DeleteScriptStoreValueTest extends EngineTestCase
 {
     public function test_the_value_goes(): void

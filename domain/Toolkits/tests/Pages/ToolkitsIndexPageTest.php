@@ -24,10 +24,10 @@ use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ToolkitsIndexPage::class)]
+#[TestSubject(ToolkitsIndexPage::class)]
 final class ToolkitsIndexPageTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;

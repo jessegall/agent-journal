@@ -6,10 +6,10 @@ namespace Domain\Integrations\Tests;
 
 use Domain\Integrations\Exceptions\InstallationAddressRefused;
 use Domain\Integrations\Support\InstallationAddress;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(InstallationAddress::class)]
+#[TestSubject(InstallationAddress::class)]
 final class InstallationAddressTest extends EngineTestCase
 {
     public function test_a_link_starts_at_the_journal_s_public_address_whatever_host_asked(): void

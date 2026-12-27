@@ -18,10 +18,10 @@ use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\Fixtures\StockTwoBoxesCommand;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 
-#[EngineTest(BusOutbox::class)]
+#[TestSubject(BusOutbox::class)]
 final class BusOutboxTest extends TestDomainTestCase
 {
     public function test_the_messages_of_a_command_that_were_sent_leave_nothing_in_the_outbox(): void

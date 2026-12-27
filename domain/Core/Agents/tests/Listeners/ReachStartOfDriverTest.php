@@ -10,10 +10,10 @@ use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Listeners\ReachStartOfDriver;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ReachStartOfDriver::class)]
+#[TestSubject(ReachStartOfDriver::class)]
 final class ReachStartOfDriverTest extends EngineTestCase
 {
     use SeedsStarts;

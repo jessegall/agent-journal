@@ -16,10 +16,10 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(HookReceiptLog::class)]
+#[TestSubject(HookReceiptLog::class)]
 final class HookReceiptLogTest extends EngineTestCase
 {
     public function test_an_answer_is_kept_while_another_process_holds_the_row_of_the_run(): void

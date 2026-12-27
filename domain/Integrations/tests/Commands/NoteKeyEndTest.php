@@ -12,11 +12,11 @@ use Domain\Integrations\Tests\Support\PlaysGitlab;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Notifications\Models\Notification;
 use Domain\Notifications\NotificationsDomain;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(NotificationsDomain::class)]
-#[CommandTest(NoteKeyEndCommand::class)]
+#[TestSubject(NoteKeyEndCommand::class)]
 final class NoteKeyEndTest extends EngineTestCase
 {
     use PlaysGitlab;

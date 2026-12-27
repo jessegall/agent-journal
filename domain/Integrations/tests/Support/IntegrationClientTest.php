@@ -10,11 +10,11 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Support\IntegrationClient;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
 
-#[Tests(IntegrationClient::class)]
+#[TestSubject(IntegrationClient::class)]
 final class IntegrationClientTest extends EngineTestCase
 {
     use SeedsIntegrations;

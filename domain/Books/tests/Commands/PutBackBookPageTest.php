@@ -10,10 +10,10 @@ use Domain\Books\Commands\PutBackBookPage\PutBackBookPageCommand;
 use Domain\Books\Events\BookPagePutBack;
 use Domain\Books\Exceptions\BookRefused;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(PutBackBookPageCommand::class)]
+#[TestSubject(PutBackBookPageCommand::class)]
 final class PutBackBookPageTest extends EngineTestCase
 {
     use SeedsBooks;

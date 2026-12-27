@@ -15,10 +15,10 @@ use Domain\Memory\MemoryDomain;
 use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(MemoryIndexPage::class)]
+#[TestSubject(MemoryIndexPage::class)]
 final class MemoryIndexPageTest extends EngineTestCase
 {
     public function test_the_memories_show_newest_number_first(): void

@@ -17,10 +17,10 @@ use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ResumeCutOffTurns::class)]
+#[TestSubject(ResumeCutOffTurns::class)]
 final class ResumeCutOffTurnsTest extends EngineTestCase
 {
     use SeedsAccounts;

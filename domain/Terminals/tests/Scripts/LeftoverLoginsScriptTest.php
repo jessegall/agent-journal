@@ -6,11 +6,11 @@ namespace Domain\Terminals\Tests\Scripts;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 
-#[ScriptTest('domain/Terminals/resources/terminal/lib/connection-check.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/lib/connection-check.sh')]
 final class LeftoverLoginsScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;
@@ -57,7 +57,7 @@ final class LeftoverLoginsScriptTest extends EngineTestCase
     public function test_a_folder_with_the_login_file_of_any_driver_is_listed(): void
     {
         foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
-            $docker = $this->worldWithOldLogin($provider->loginFile());
+            $docker = $this->worldWithOldLogin($provider->signIn()->loginFile());
 
             $run = $docker->run($this->script(), [
                 'RELEASE' => dirname(__DIR__, 4),

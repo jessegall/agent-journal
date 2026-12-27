@@ -49,11 +49,11 @@ use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\Engine\Fixtures\OutsidersDomain;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ClosingWordsState::class)]
+#[TestSubject(ClosingWordsState::class)]
 final class ClosingWordsStateTest extends EngineTestCase
 {
     use SeedsAccounts;

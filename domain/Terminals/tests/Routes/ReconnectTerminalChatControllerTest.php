@@ -11,10 +11,10 @@ use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Http\Controllers\ReconnectTerminalChatController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ReconnectTerminalChatController::class)]
+#[TestSubject(ReconnectTerminalChatController::class)]
 final class ReconnectTerminalChatControllerTest extends EngineTestCase
 {
     use LinksFolders;

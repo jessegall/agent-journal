@@ -6,10 +6,10 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallSharingMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(InstallSharingMenu::class)]
+#[TestSubject(InstallSharingMenu::class)]
 final class InstallSharingMenuTest extends EngineTestCase
 {
     public function test_keeping_the_folders_private_comes_first_and_sharing_is_the_second_choice(): void

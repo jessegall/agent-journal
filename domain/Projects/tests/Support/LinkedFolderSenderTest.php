@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Support;
 
 use Domain\Projects\Support\LinkedFolderSender;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LinkedFolderSender::class)]
+#[TestSubject(LinkedFolderSender::class)]
 final class LinkedFolderSenderTest extends EngineTestCase
 {
     use SeedsLinks;

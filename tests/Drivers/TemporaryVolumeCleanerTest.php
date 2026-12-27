@@ -8,10 +8,10 @@ use App\Drivers\TemporaryVolumeCleaner;
 use App\Engine\Presence\Models\ActorPresence;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 
-#[EngineTest(TemporaryVolumeCleaner::class)]
+#[TestSubject(TemporaryVolumeCleaner::class)]
 final class TemporaryVolumeCleanerTest extends AgentContainerTestCase
 {
     #[WritesRecords('an agent whose program gave no sign at all, which no command can say')]

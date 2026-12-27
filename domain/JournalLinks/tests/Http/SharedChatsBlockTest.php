@@ -10,10 +10,10 @@ use Domain\JournalLinks\Http\Settings\SharedChatsBlock;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SharedChatsBlock::class)]
+#[TestSubject(SharedChatsBlock::class)]
 final class SharedChatsBlockTest extends EngineTestCase
 {
     use SeedsJournalLinks;

@@ -6,7 +6,10 @@ namespace Domain\Chat\Http\Pages;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Journal;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\AccountFilters;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Drivers\Accounts\Providers\ProviderModels;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
@@ -60,6 +63,9 @@ final class ChatNewPage extends PageObject implements Screen
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
+
+    #[Hidden, FromContainer(AccountsApi::class)]
+    public AccountsApi $accounts;
 
     #[Hidden, FromContainer(InboxesApi::class)]
     public InboxesApi $inboxes;
@@ -211,7 +217,7 @@ final class ChatNewPage extends PageObject implements Screen
     private function formOf(): NewChatFormData
     {
         $projects = $this->projectOptions();
-        $accounts = Account::query()->readyFor($this->current->actor()->actorId())->newestFirst()->get();
+        $accounts = $this->accounts->findMany(AccountFilters::readyFor($this->current->actor()->actorId()));
 
         return NewChatFormData::builder()
             ->name($this->request->requestedName())
@@ -266,7 +272,7 @@ final class ChatNewPage extends PageObject implements Screen
      * account with its first model for your first chat.
      *
      * @param  list<ProjectChoiceData>  $projects
-     * @param  Collection<int, Account>  $accounts
+     * @param  Collection<string, covariant AccountContract>  $accounts
      * @return NewChatStartData
      */
     private function startOf(array $projects, Collection $accounts): NewChatStartData
@@ -275,12 +281,11 @@ final class ChatNewPage extends PageObject implements Screen
         $agent = $newest->flatMap($this->chatAgents->agentOf(...));
 
         $usedAccount = $agent->flatMap(
-            static fn (AgentContract $agent): Option => Option::fromValue(
-                $accounts->firstWhere('id', $agent->accountId),
-            ),
+            static fn (AgentContract $agent): Option => Option::fromValue($accounts->get($agent->accountId)),
         );
 
         $account = $usedAccount->orElse(Option::fromValue($accounts->first()));
+        $offered = $account->map(static fn (AccountContract $account): ProviderModels => $account->provider->models());
         $usedAgent = $agent->filter(static fn (): bool => $usedAccount->isDefined());
 
         $usedProject = $agent
@@ -289,12 +294,12 @@ final class ChatNewPage extends PageObject implements Screen
             ->filter(in_array(?, array_map(self::valueOf(...), $projects), true));
 
         return NewChatStartData::from([
-            'account' => $account->map(static fn (Account $account): string => $account->id),
+            'account' => $account->map(static fn (AccountContract $account): string => $account->id),
             'model' => $usedAgent->map(static fn (AgentContract $agent): string => $agent->model->key())->orElse(
-                $account->map(static fn (Account $account): string => $account->firstModelKey()),
+                $offered->map(static fn (ProviderModels $models): string => $models->keys()[0]),
             ),
             'effort' => $usedAgent->map(static fn (AgentContract $agent): string => $agent->effort->key())->orElse(
-                $account->map(static fn (Account $account): string => $account->defaultEffortKey()),
+                $offered->map(static fn (ProviderModels $models): string => $models->defaultEffort()->key()),
             ),
             'project' => $this->defaultProjectOf($projects)->orElse($usedProject),
         ]);

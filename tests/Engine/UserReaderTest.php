@@ -9,10 +9,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\UserReader;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(UserReader::class)]
+#[TestSubject(UserReader::class)]
 final class UserReaderTest extends EngineTestCase
 {
     use SeedsAccounts;

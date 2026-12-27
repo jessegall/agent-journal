@@ -9,11 +9,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The one command that takes over what a developer changed in an extension, against a docker that notes its calls.
  */
+#[TestSubject('.docker/dev/extension.sh')]
 final class ExtensionScriptTest extends EngineTestCase
 {
     private const string PACKAGE = 'acme/box-labels';

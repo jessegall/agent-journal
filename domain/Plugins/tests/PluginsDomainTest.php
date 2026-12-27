@@ -12,10 +12,10 @@ use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use Domain\Plugins\PluginsDomain;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PluginsDomain::class)]
+#[TestSubject(PluginsDomain::class)]
 final class PluginsDomainTest extends EngineTestCase
 {
     public function test_the_journal_runs_its_other_domains_with_plugins_switched_off(): void

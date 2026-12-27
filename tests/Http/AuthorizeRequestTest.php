@@ -20,13 +20,13 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Testing\ReloadRequest;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Every way into a record with a policy: a page, an action, a dialog and a tool.
  */
-#[EngineTest(AuthorizeRequest::class)]
+#[TestSubject(AuthorizeRequest::class)]
 final class AuthorizeRequestTest extends EngineTestCase
 {
     use SeedsIntegrations;

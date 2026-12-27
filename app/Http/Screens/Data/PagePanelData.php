@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Screens\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Http\Data\PageComponentData;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\PanelMenu;
 use App\Http\Screens\Attributes\ChildScreen;

@@ -17,65 +17,63 @@ use App\Mcp\JournalTool;
 use Override;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\Trait_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\Attributes\CommandTest;
-use Tests\Support\Attributes\EngineTest;
-use Tests\Support\Attributes\ListenerTest;
-use Tests\Support\Attributes\PageTest;
-use Tests\Support\Attributes\StateTest;
-use Tests\Support\Attributes\TerminalMenuTest;
-use Tests\Support\Attributes\Tests;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Architecture\Support\TestCallReader;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\Tests\TypedTestAttributeWriter;
 
 /**
- * Every command, page, listener, state, terminal menu and MCP tool of the engine and of each domain has a test class
- * that names it with the test attribute of its type, such as #[CommandTest(<Class>::class)], and a domain's subject is
- * tested in that domain's tests folder. Each finding is "path<TAB>class<TAB>what is missing".
+ * Every command, page, controller, listener, state, terminal menu and MCP tool of the engine and of each domain has a
+ * test class that names it with #[TestSubject(<Class>::class)] in the owning test folder. The test of a page checks
+ * what the page holds with assertInertia, and that of a controller sends it a request.
  *
  * @phpstan-type RebuiltDomain array{fact: 'domain', code: string, tests: string}
- * @phpstan-type Subject array{fact: 'subject', path: string, class: string, attribute: string}
- * @phpstan-type Tested array{fact: 'tested', path: string, class: string, attribute: string}
+ * @phpstan-type Subject array{fact: 'subject', path: string, class: string, need: 'test'|'page'|'request'}
+ * @phpstan-type Tested array{
+ *     fact: 'tested',
+ *     path: string,
+ *     class: string,
+ *     does: list<'page'|'request'>,
+ *     calls: list<string>,
+ *     traits: list<string>,
+ * }
+ * @phpstan-type Helper array{fact: 'helper', trait: string, page: list<string>, request: list<string>}
  *
- * @extends CodeValidator<RebuiltDomain|Subject|Tested>
+ * @extends CodeValidator<RebuiltDomain|Subject|Tested|Helper>
  */
 final readonly class TestedSubjectsValidator extends CodeValidator
 {
     /**
-     * The test attribute of each base class a subject extends.
+     * The base classes whose children each need a test.
      */
-    public const array BASE_ATTRIBUTES = [
-        Command::class => CommandTest::class,
-        PageObject::class => PageTest::class,
-        JournalTool::class => ToolTest::class,
-        TerminalMenu::class => TerminalMenuTest::class,
-    ];
+    private const array SUBJECT_BASES = [Command::class, PageObject::class, JournalTool::class, TerminalMenu::class];
 
     /**
-     * The attribute that marks a class as a state.
+     * What the test of a page does.
      */
-    public const string STATE_ATTRIBUTE = State::class;
+    private const string PAGE = 'page';
 
-    public const string STATE_TEST_ATTRIBUTE = StateTest::class;
+    /**
+     * What the test of a controller does.
+     */
+    private const string REQUEST = 'request';
+
+    /**
+     * What the name of every controller ends with.
+     */
+    private const string CONTROLLER_ENDING = 'Controller';
 
     /**
      * The folder every listener sits in.
      */
-    public const string LISTENER_FOLDER = '/Listeners/';
-
-    public const string LISTENER_TEST_ATTRIBUTE = ListenerTest::class;
-
-    /**
-     * The test attributes for every other class a test proves.
-     */
-    public const array GENERAL_ATTRIBUTES = [Tests::class, EngineTest::class];
+    private const string LISTENER_FOLDER = '/Listeners/';
 
     /**
      * The folder the engine's code sits in.
@@ -100,7 +98,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'tested-subjects:2';
+        return 'tested-subjects:5';
     }
 
     /**
@@ -126,12 +124,12 @@ final readonly class TestedSubjectsValidator extends CodeValidator
                 $facts[] = self::domainFact($relative);
             }
 
-            foreach (self::subjectAttributeOf($reflector, $relative) as $attribute) {
+            if (self::needsTest($reflector, $relative)) {
                 $facts[] = [
                     'fact' => 'subject',
                     'path' => $relative,
                     'class' => $reflector->name(),
-                    'attribute' => $attribute,
+                    'need' => self::needOf($reflector->name()),
                 ];
             }
         }
@@ -140,11 +138,15 @@ final readonly class TestedSubjectsValidator extends CodeValidator
             array_push($facts, ...self::testedFactsOf($class, $relative));
         }
 
+        foreach (NodeIndex::findInstanceOf($file->statements, Trait_::class) as $trait) {
+            array_push($facts, ...self::helperFactsOf($trait));
+        }
+
         return $facts;
     }
 
     /**
-     * @param  array<string, list<RebuiltDomain|Subject|Tested>>  $facts
+     * @param  array<string, list<RebuiltDomain|Subject|Tested|Helper>>  $facts
      * @return list<string>
      */
     #[Override]
@@ -154,12 +156,14 @@ final readonly class TestedSubjectsValidator extends CodeValidator
         $domains = [];
         $subjects = [];
         $tests = [];
+        $helpers = [];
 
         foreach ($all as $fact) {
             match ($fact['fact']) {
                 'domain' => $domains[] = $fact,
                 'subject' => $subjects[] = $fact,
                 'tested' => $tests[$fact['class']][] = $fact,
+                'helper' => $helpers[$fact['trait']] = $fact,
             };
         }
 
@@ -170,7 +174,10 @@ final readonly class TestedSubjectsValidator extends CodeValidator
             $isEngineSubject = str_starts_with($subject['path'], self::ENGINE_FOLDER);
 
             if ($domain->isDefined() || $isEngineSubject) {
-                array_push($findings, ...self::findingsOf($subject, $tests[$subject['class']] ?? [], $domain));
+                $named = $tests[$subject['class']] ?? [];
+
+                array_push($findings, ...self::findingsOf($subject, $named, $domain));
+                array_push($findings, ...self::missingWorkOf($subject, $named, $helpers));
             }
         }
 
@@ -185,33 +192,9 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Write the test of each command, page, listener, state, terminal menu and MCP tool, named with the '
-            .'attribute of its type such as #[CommandTest(<Class>::class)], in its domain\'s tests folder. Fix the '
-            .'attributes with php tools/refactor typed-test-attributes --apply';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function fixingTool(): RefactorTool
-    {
-        return new TypedTestAttributeWriter();
-    }
-
-    /**
-     * Every typed test attribute and every general one: the attributes a test class names its subject with.
-     *
-     * @return list<string>
-     */
-    public static function testAttributes(): array
-    {
-        return [
-            ...array_values(self::BASE_ATTRIBUTES),
-            self::STATE_TEST_ATTRIBUTE,
-            self::LISTENER_TEST_ATTRIBUTE,
-            ...self::GENERAL_ATTRIBUTES,
-        ];
+        return 'Write the test of each command, page, controller, listener, state, terminal menu and MCP tool, named '
+            .'with #[TestSubject(<Class>::class)], in its domain\'s tests folder. The test of a page reads it with '
+            .'assertInertia, and that of a controller sends it a request, once allowed and once refused.';
     }
 
     /**
@@ -266,40 +249,43 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     }
 
     /**
-     * The test attribute of the class's type when it is a concrete command, page, MCP tool, terminal menu, state or
-     * listener; none for any other class.
+     * Whether the class is a concrete command, page, controller, MCP tool, terminal menu, state or listener.
      *
      * @param  Reflector<object>  $reflector
      * @param  string  $relative
-     * @return Option<string>
+     * @return bool
      */
-    private static function subjectAttributeOf(Reflector $reflector, string $relative): Option
+    private static function needsTest(Reflector $reflector, string $relative): bool
     {
         if (! $reflector->isClass() || $reflector->isAbstract()) {
-            return None::create();
+            return false;
         }
 
-        foreach (self::BASE_ATTRIBUTES as $base => $attribute) {
-            if (ParsedFile::matchesType($reflector->name(), $base)) {
-                return new Some($attribute);
-            }
-        }
+        $isListener = str_contains("/{$relative}", self::LISTENER_FOLDER);
+        $isController = str_ends_with($reflector->name(), self::CONTROLLER_ENDING);
 
-        if ($reflector->hasAttribute(self::STATE_ATTRIBUTE)) {
-            return new Some(self::STATE_TEST_ATTRIBUTE);
-        }
-
-        $path = "/{$relative}";
-
-        if (str_contains($path, self::LISTENER_FOLDER)) {
-            return new Some(self::LISTENER_TEST_ATTRIBUTE);
-        }
-
-        return None::create();
+        return $isListener || $isController || $reflector->hasAttribute(State::class) || array_any(
+            self::SUBJECT_BASES,
+            static fn (string $base): bool => ParsedFile::matchesType($reflector->name(), $base),
+        );
     }
 
     /**
-     * The subjects the test class names with a test attribute, each with the attribute that names it.
+     * What the test of the class has to do beside naming it.
+     *
+     * @return 'test'|'page'|'request'
+     */
+    private static function needOf(string $class): string
+    {
+        return match (true) {
+            ParsedFile::matchesType($class, PageObject::class) => self::PAGE,
+            str_ends_with($class, self::CONTROLLER_ENDING) => self::REQUEST,
+            default => 'test',
+        };
+    }
+
+    /**
+     * The subject the test class names.
      *
      * @param  Class_  $class
      * @param  string  $relative
@@ -307,6 +293,10 @@ final readonly class TestedSubjectsValidator extends CodeValidator
      */
     private static function testedFactsOf(Class_ $class, string $relative): array
     {
+        if ($class->isAbstract() || $class->isAnonymous()) {
+            return [];
+        }
+
         $facts = [];
 
         foreach ($class->attrGroups as $group) {
@@ -316,7 +306,12 @@ final readonly class TestedSubjectsValidator extends CodeValidator
                         'fact' => 'tested',
                         'path' => $relative,
                         'class' => $tested,
-                        'attribute' => $attribute->name->toString(),
+                        'does' => array_keys(array_filter([
+                            self::PAGE => TestCallReader::checksPage($class),
+                            self::REQUEST => TestCallReader::sendsRequest($class),
+                        ])),
+                        'calls' => TestCallReader::ownCallsIn($class),
+                        'traits' => TestCallReader::traitsOf($class),
                     ];
                 }
             }
@@ -326,17 +321,48 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     }
 
     /**
-     * The class a test attribute names; none for any other attribute.
+     * The methods of a trait for tests that check a page or send a request; nothing for a trait without them.
+     *
+     * @param  Trait_  $trait
+     * @return list<Helper>
+     */
+    private static function helperFactsOf(Trait_ $trait): array
+    {
+        $page = TestCallReader::methodsOf($trait, TestCallReader::checksPage(...));
+        $request = TestCallReader::methodsOf($trait, TestCallReader::sendsRequest(...));
+
+        if ($page === [] && $request === []) {
+            return [];
+        }
+
+        return [
+            [
+                'fact' => 'helper',
+                'trait' => $trait->namespacedName->toString(),
+                self::PAGE => $page,
+                self::REQUEST => $request,
+            ],
+        ];
+    }
+
+    /**
+     * The class the attribute names as the subject; none for a script or any other attribute.
      *
      * @param  Attribute  $attribute
      * @return Option<string>
      */
     private static function testedClassOf(Attribute $attribute): Option
     {
-        $isTestAttribute = in_array($attribute->name->toString(), self::testAttributes(), true);
+        $isTestAttribute = $attribute->name->toString() === TestSubject::class;
         $value = $attribute->args[0]->value ?? null;
 
-        if (! $isTestAttribute || ! $value instanceof ClassConstFetch || ! $value->class instanceof Name) {
+        if (! $isTestAttribute || ! $value instanceof ClassConstFetch) {
+            return None::create();
+        }
+
+        $namesClass = $value->name instanceof Identifier && strtolower($value->name->toString()) === 'class';
+
+        if (! $namesClass || ! $value->class instanceof Name) {
             return None::create();
         }
 
@@ -362,8 +388,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     }
 
     /**
-     * What the subject misses: a test, a test named with the attribute of its type, or a test in its domain's tests
-     * folder.
+     * What the subject misses to have a named test in its domain's tests folder.
      *
      * @param  Subject  $subject
      * @param  list<Tested>  $tests  the tests that name the subject
@@ -372,21 +397,13 @@ final readonly class TestedSubjectsValidator extends CodeValidator
      */
     private static function findingsOf(array $subject, array $tests, Option $domain = new None()): array
     {
-        $expected = class_basename($subject['attribute']);
         $start = "{$subject['path']}\t{$subject['class']}\t";
 
         if ($tests === []) {
-            return ["{$start}no test named with #[{$expected}]"];
+            return ["{$start}no test names it as its #[TestSubject]"];
         }
 
         $findings = [];
-        $attributes = array_unique(array_column($tests, 'attribute'));
-
-        if (! in_array($subject['attribute'], $attributes, true)) {
-            $used = implode(', ', array_map(self::attributeText(...), $attributes));
-
-            $findings[] = "{$start}named with {$used}, not #[{$expected}]";
-        }
 
         foreach ($domain as $owner) {
             if (! self::isTestedIn($tests, $owner['tests'])) {
@@ -398,13 +415,46 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     }
 
     /**
-     * The attribute as a test writes it, such as #[Tests].
+     * What none of the tests of a page or a controller does; nothing for another subject, or for one without a test.
+     *
+     * @param  Subject  $subject
+     * @param  list<Tested>  $tests  the tests that name the subject
+     * @param  array<string, Helper>  $helpers  by trait
+     * @return list<string>
      */
-    private static function attributeText(string $attribute): string
+    private static function missingWorkOf(array $subject, array $tests, array $helpers): array
     {
-        $name = class_basename($attribute);
+        $need = $subject['need'];
 
-        return "#[{$name}]";
+        if ($tests === [] || $need === 'test') {
+            return [];
+        }
+
+        foreach ($tests as $test) {
+            if (in_array($need, $test['does'], true) || self::isDoneByHelper($need, $test, $helpers)) {
+                return [];
+            }
+        }
+
+        $missing = $need === self::PAGE ? 'no test reads it with assertInertia' : 'no test sends it a request';
+
+        return ["{$subject['path']}\t{$subject['class']}\t{$missing}"];
+    }
+
+    /**
+     * Whether the test calls a method of one of its traits that does the work.
+     *
+     * @param  'page'|'request'  $need
+     * @param  Tested  $test
+     * @param  array<string, Helper>  $helpers  by trait
+     * @return bool
+     */
+    private static function isDoneByHelper(string $need, array $test, array $helpers): bool
+    {
+        return array_any(
+            $test['traits'],
+            static fn (string $trait): bool => array_intersect($helpers[$trait][$need] ?? [], $test['calls']) !== [],
+        );
     }
 
     /**
@@ -428,8 +478,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * A subject no test names, one named with the general attribute, one tested outside its domain and an untested
-     * listener are found; a command and a state named with their own attributes in the domain's tests are not.
+     * {@inheritDoc}
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -447,23 +496,40 @@ final readonly class TestedSubjectsValidator extends CodeValidator
             public function fixtures(): array
             {
                 $untestedCommand = self::FIXTURES."/src/Commands/LoneCommand.php\t"
-                    .self::SUBJECT_NAMESPACE."Commands\\LoneCommand\tno test named with #[CommandTest]";
+                    .self::SUBJECT_NAMESPACE."Commands\\LoneCommand\tno test names it as its #[TestSubject]";
 
                 $untestedListener = self::FIXTURES."/src/Listeners/LoneListener.php\t"
-                    .self::SUBJECT_NAMESPACE."Listeners\\LoneListener\tno test named with #[ListenerTest]";
-
-                $generalAttribute = self::FIXTURES."/src/Http/Pages/FixturePage.php\t"
-                    .self::SUBJECT_NAMESPACE."Http\\Pages\\FixturePage\tnamed with #[Tests], not #[PageTest]";
+                    .self::SUBJECT_NAMESPACE."Listeners\\LoneListener\tno test names it as its #[TestSubject]";
 
                 $outsideDomain = self::FIXTURES."/src/Commands/StrayCommand.php\t"
                     .self::SUBJECT_NAMESPACE."Commands\\StrayCommand\ttested outside ".self::FIXTURES.'/tests/';
 
+                $pages = self::FIXTURES.'/src/Http/Pages/';
+                $controllers = self::FIXTURES.'/src/Http/Controllers/';
+                $web = self::SUBJECT_NAMESPACE.'Http\\';
+
+                $untestedController = "{$controllers}LoneController.php\t{$web}Controllers\\LoneController\t"
+                    .'no test names it as its #[TestSubject]';
+
+                $uncalledController = "{$controllers}UncalledController.php\t{$web}Controllers\\UncalledController\t"
+                    .'no test sends it a request';
+
+                $untestedPage = "{$pages}LonePage.php\t{$web}Pages\\LonePage\tno test names it as its #[TestSubject]";
+                $unreadPage = "{$pages}UnreadPage.php\t{$web}Pages\\UnreadPage\tno test reads it with assertInertia";
+
                 return [
                     new FixtureCase(
-                        'each subject without a test of its type in its domain is found',
+                        'a subject without a test in its domain is found, and so is a page or controller its test skips',
                         [self::FIXTURES],
-                        [$untestedCommand, $outsideDomain, $generalAttribute, $untestedListener],
-                        [$untestedCommand, $outsideDomain, $untestedListener],
+                        [
+                            $untestedCommand,
+                            $outsideDomain,
+                            $untestedController,
+                            $uncalledController,
+                            $untestedPage,
+                            $unreadPage,
+                            $untestedListener,
+                        ],
                     ),
                 ];
             }

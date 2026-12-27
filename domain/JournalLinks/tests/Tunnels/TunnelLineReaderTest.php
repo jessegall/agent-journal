@@ -11,10 +11,10 @@ use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Tunnels\Ngrok;
 use Domain\JournalLinks\Tunnels\Tunler;
 use Domain\JournalLinks\Tunnels\TunnelLineReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TunnelLineReader::class)]
+#[TestSubject(TunnelLineReader::class)]
 final class TunnelLineReaderTest extends EngineTestCase
 {
     private const string UP = '06:01:00 tunnel up: https://journal-abc.tunler.example -> web:54707';

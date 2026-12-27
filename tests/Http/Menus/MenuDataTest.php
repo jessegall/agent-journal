@@ -12,10 +12,10 @@ use App\Http\Menus\Actions\CopyTextMenuActionData;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(MenuData::class)]
+#[TestSubject(MenuData::class)]
 final class MenuDataTest extends EngineTestCase
 {
     private const string REFERENCE = 'document:42';

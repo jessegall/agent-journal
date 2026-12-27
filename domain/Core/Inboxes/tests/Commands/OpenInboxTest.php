@@ -11,10 +11,10 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(OpenInboxCommand::class)]
+#[TestSubject(OpenInboxCommand::class)]
 final class OpenInboxTest extends EngineTestCase
 {
     use SeedsInbox;

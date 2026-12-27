@@ -7,10 +7,10 @@ namespace Domain\Projects\Tests\Commands;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Jobs\InspectInstallationStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartInstallationInspectionCommand::class)]
+#[TestSubject(StartInstallationInspectionCommand::class)]
 final class StartInstallationInspectionTest extends EngineTestCase
 {
     public function test_the_inspection_is_queued(): void

@@ -9,13 +9,13 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Facades;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The script that closes what agents' containers may reach, and the front door's port they are sent to.
  */
-#[ScriptTest('installer/helm/journal/files/lib/agents-network.sh')]
+#[TestSubject('installer/helm/journal/files/lib/agents-network.sh')]
 final class AgentsNetworkScriptTest extends EngineTestCase
 {
     /**

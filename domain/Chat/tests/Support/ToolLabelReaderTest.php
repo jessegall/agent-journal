@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
-use App\Mcp\Contracts\ToolIndex;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use Domain\Chat\Support\ToolLabelReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolLabelReader::class)]
+#[TestSubject(ToolLabelReader::class)]
 final class ToolLabelReaderTest extends EngineTestCase
 {
     public function test_every_journal_tool_has_words_of_its_own(): void

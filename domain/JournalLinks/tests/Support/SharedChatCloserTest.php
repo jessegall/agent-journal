@@ -16,13 +16,13 @@ use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Support\SharedChatCloser;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Which change of the address ends the chats that know the old one, and which leaves them.
  */
-#[Tests(SharedChatCloser::class)]
+#[TestSubject(SharedChatCloser::class)]
 final class SharedChatCloserTest extends EngineTestCase
 {
     use SeedsJournalLinks;

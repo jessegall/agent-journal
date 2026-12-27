@@ -6,10 +6,10 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\RenewClientMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(RenewClientMenu::class)]
+#[TestSubject(RenewClientMenu::class)]
 final class RenewClientMenuTest extends EngineTestCase
 {
     public function test_the_update_waits_for_a_yes(): void

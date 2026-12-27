@@ -8,13 +8,13 @@ use App\Engine\Shell\Dto\ProcessMemory;
 use App\Engine\Shell\Enums\MemorySource;
 use App\Http\Data\ProcessMemoryData;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * How the memory of a process is written, and where its number comes from.
  */
-#[Tests(ProcessMemoryData::class)]
+#[TestSubject(ProcessMemoryData::class)]
 final class ProcessMemoryDataTest extends EngineTestCase
 {
     #[TestWith([1229, MemorySource::Measured, '1.2 GB', 'Most at one moment'])]

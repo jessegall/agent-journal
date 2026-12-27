@@ -9,10 +9,10 @@ use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Events\JournalTunnelChanged;
 use Domain\JournalLinks\Models\JournalTunnel;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChooseTunnelCommand::class)]
+#[TestSubject(ChooseTunnelCommand::class)]
 final class ChooseTunnelTest extends EngineTestCase
 {
     public function test_only_one_tunnel_is_chosen_at_a_time(): void

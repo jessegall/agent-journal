@@ -8,15 +8,15 @@ use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
-use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\Jobs\PrepareProjectVolume;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateRepositoryImportTool::class)]
+#[TestSubject(CreateRepositoryImportTool::class)]
 final class CreateRepositoryImportToolTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -71,10 +71,10 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
 
         $this->assertDatabaseEmpty('repository_imports');
 
-        Bus::assertNotDispatched(CloneRepository::class);
+        Bus::assertNotDispatched(PrepareProjectVolume::class);
     }
 
-    public function test_an_import_is_created_and_its_clone_queued(): void
+    public function test_an_import_is_created_and_its_volume_queued(): void
     {
         Bus::fake();
         $this->fakeSecrets();
@@ -95,7 +95,7 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
             'commit' => self::READABLE_COMMIT,
         ]);
 
-        Bus::assertDispatched(CloneRepository::class);
+        Bus::assertDispatched(PrepareProjectVolume::class);
     }
 
     public function test_a_named_branch_is_the_one_that_is_cloned(): void

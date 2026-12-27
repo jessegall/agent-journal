@@ -15,10 +15,10 @@ use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\Tests\Support\SeedsQuestions;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AnswerQuestionCommand::class)]
+#[TestSubject(AnswerQuestionCommand::class)]
 final class AnswerQuestionTest extends EngineTestCase
 {
     use AutomatesChats;

@@ -10,10 +10,10 @@ use Domain\Terminals\Events\TerminalUpdateChanged;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordFailedRestartCommand::class)]
+#[TestSubject(RecordFailedRestartCommand::class)]
 final class RecordFailedRestartTest extends EngineTestCase
 {
     use StartsTerminalChats;

@@ -8,10 +8,10 @@ use Domain\JournalLinks\Commands\CancelTunnelLine\CancelTunnelLineCommand;
 use Domain\JournalLinks\Commands\CreateTunnelLine\CreateTunnelLineCommand;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CancelTunnelLineCommand::class)]
+#[TestSubject(CancelTunnelLineCommand::class)]
 final class CancelTunnelLineTest extends EngineTestCase
 {
     #[Override]

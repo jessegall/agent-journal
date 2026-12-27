@@ -9,10 +9,10 @@ use App\Http\Middleware\SignInThrottle;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Testing\TestResponse;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SignInThrottle::class)]
+#[TestSubject(SignInThrottle::class)]
 final class SignInThrottleTest extends EngineTestCase
 {
     public function test_the_right_password_is_refused_after_five_wrong_ones_until_a_minute_went_by(): void

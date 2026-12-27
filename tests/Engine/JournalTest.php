@@ -26,10 +26,10 @@ use Tests\Engine\Fixtures\BoxedBookendTool;
 use Tests\Engine\Fixtures\BoxLabelsDomain;
 use Tests\Engine\Fixtures\BoxRunSubjectResolver;
 use Tests\Engine\Fixtures\TestDomain;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(Journal::class)]
+#[TestSubject(Journal::class)]
 final class JournalTest extends EngineTestCase
 {
     private const string NO_CORE_DOMAINS = __DIR__.'/Fixtures/NoCoreDomains';

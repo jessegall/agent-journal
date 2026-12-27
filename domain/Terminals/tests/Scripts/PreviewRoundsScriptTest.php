@@ -7,13 +7,13 @@ namespace Domain\Terminals\Tests\Scripts;
 use Domain\Terminals\Tests\Concerns\SweepsCopies;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The list of what the round of a machine would remove, made by the functions of that round.
  */
-#[ScriptTest('tools/preview-rounds/preview.sh')]
+#[TestSubject('tools/preview-rounds/preview.sh')]
 final class PreviewRoundsScriptTest extends EngineTestCase
 {
     use SweepsCopies;

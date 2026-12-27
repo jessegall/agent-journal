@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\Terminal\RunsContainerCommands;
 
@@ -21,7 +21,7 @@ use Tests\Support\Terminal\RunsContainerCommands;
  * The check of every minute for what commands of terminal chats left running, with real programs on this machine and in
  * the containers of a stand-in for Docker.
  */
-#[ScriptTest('resources/terminal/end-commands.sh')]
+#[TestSubject('resources/terminal/end-commands.sh')]
 final class EndCommandsScriptTest extends EngineTestCase
 {
     use BundlesTerminalPrograms;

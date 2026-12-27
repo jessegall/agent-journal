@@ -9,10 +9,10 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Support\FolderWorkQueue;
 use Domain\Projects\Tests\Support\PlaysFolderMachine;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StopFolderWorkCommand::class)]
+#[TestSubject(StopFolderWorkCommand::class)]
 final class StopFolderWorkTest extends EngineTestCase
 {
     use PlaysFolderMachine;

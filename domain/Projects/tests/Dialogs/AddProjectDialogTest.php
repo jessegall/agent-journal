@@ -10,10 +10,10 @@ use Domain\Projects\Http\Dialogs\FolderProjectDialog;
 use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AddProjectDialog::class)]
+#[TestSubject(AddProjectDialog::class)]
 final class AddProjectDialogTest extends EngineTestCase
 {
     public function test_adding_a_project_is_a_dialog_page_with_a_card_for_each_way(): void

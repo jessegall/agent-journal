@@ -9,11 +9,11 @@ use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
 
-#[Tests(TurnDelivery::class)]
+#[TestSubject(TurnDelivery::class)]
 final class TurnDeliveryTest extends EngineTestCase
 {
     use PrunesRecords;

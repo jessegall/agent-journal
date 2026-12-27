@@ -8,10 +8,10 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\States\Data\ToolConditionData;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ToolConditionData::class)]
+#[TestSubject(ToolConditionData::class)]
 final class ToolConditionDataTest extends EngineTestCase
 {
     public function test_a_condition_with_nothing_in_it_holds_for_every_tool(): void

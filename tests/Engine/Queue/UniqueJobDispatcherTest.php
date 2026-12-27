@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use RuntimeException;
 use Tests\Engine\Queue\Fixtures\CollectionCount;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(UniqueJobDispatcher::class)]
+#[TestSubject(UniqueJobDispatcher::class)]
 final class UniqueJobDispatcherTest extends EngineTestCase
 {
     public function test_the_journal_sends_its_jobs_through_it(): void

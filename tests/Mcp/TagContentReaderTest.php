@@ -8,14 +8,14 @@ use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tags\Mcp\Tools\ReadTagTool;
 use Domain\Tags\Support\TagContentReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Tags\SeedsTagExamples;
 
 /**
  * Proves which types and records the agent finds when reading a tag.
  */
-#[Tests(TagContentReader::class)]
+#[TestSubject(TagContentReader::class)]
 final class TagContentReaderTest extends EngineTestCase
 {
     use SeedsAccounts;

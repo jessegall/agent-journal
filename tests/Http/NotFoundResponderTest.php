@@ -11,9 +11,9 @@ use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Engine\Fixtures\Box;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(NotFoundResponder::class)]
+#[TestSubject(NotFoundResponder::class)]
 final class NotFoundResponderTest extends TestDomainTestCase
 {
     public function test_an_address_with_no_page_shows_the_not_found_page_with_a_way_home(): void

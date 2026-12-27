@@ -21,7 +21,7 @@ use Domain\Books\Models\BookChapter;
  * @extends BookCommand<null>
  */
 #[PageCommand]
-#[Policy(Book::class, Authorize::Update)]
+#[Policy(Book::class, Authorize::Delete)]
 final readonly class DeleteBookChapterCommand extends BookCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

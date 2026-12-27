@@ -9,10 +9,10 @@ use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\OpenApi\SpecificationWriter;
 use Domain\Integrations\Tests\Support\SeedsServices;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SpecificationWriter::class)]
+#[TestSubject(SpecificationWriter::class)]
 final class SpecificationWriterTest extends EngineTestCase
 {
     use SeedsServices;

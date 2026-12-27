@@ -17,6 +17,7 @@ use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\AgentContainer;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\Contracts\DriverConnection;
@@ -567,8 +568,8 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $sessionsSource = $this->logins->sessionsPathOf($account->id);
 
         return [
-            Mount::readOnly($loginSource, $provider->loginFilePathInContainer()),
-            Mount::writable($sessionsSource, $provider->sessionsPathInContainer()),
+            Mount::readOnly($loginSource, $provider->signIn()->loginFilePathInContainer()),
+            Mount::writable($sessionsSource, $provider->files()->sessionsPathInContainer()),
         ];
     }
 

@@ -11,10 +11,10 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Resources\AgentResource;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteAgentTool::class)]
+#[TestSubject(DeleteAgentTool::class)]
 final class DeleteAgentToolTest extends EngineTestCase
 {
     public function test_the_agent_goes(): void

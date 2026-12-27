@@ -12,14 +12,12 @@ use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AskForAutomationCommand::class)]
+#[TestSubject(AskForAutomationCommand::class)]
 final class AskForAutomationTest extends EngineTestCase
 {
-    use SeedsInbox;
     use UsesAutomationTools;
 
     public function test_the_agent_gets_the_words_with_a_new_draft_to_fill_in_and_the_user_sees_that_draft(): void
@@ -47,42 +45,6 @@ final class AskForAutomationTest extends EngineTestCase
             AgentNoticeHeld::class,
             static fn (AgentNoticeHeld $held): bool => $held->actorId === $agent->actorId(),
         );
-    }
-
-    public function test_a_chat_without_an_agent_or_of_somebody_else_makes_nothing(): void
-    {
-        [, $home] = $this->workingHome();
-
-        $wish = [
-            'body' => 'Every hour.',
-            'timezone' => 'Europe/London',
-        ];
-
-        $empty = $this->openInbox('No agent here', $this->actor());
-
-        $this->withExceptionHandling()
-            ->from('/automations/new')
-            ->post(route('automation_wishes.store'), [
-                'place' => self::chat($empty->id),
-                ...$wish,
-            ])
-            ->assertSessionHasErrors('form');
-
-        $other = $this->newActor();
-
-        $this->actingAs($other);
-
-        $this->current()->actAs($other);
-
-        $this->withExceptionHandling()
-            ->post(route('automation_wishes.store'), [
-                'place' => self::chat($home),
-                ...$wish,
-            ])
-            ->assertForbidden();
-
-        $this->assertSame(0, AutomationDraft::query()->count());
-        $this->assertSame([], $this->bodiesIn($home));
     }
 
     /**

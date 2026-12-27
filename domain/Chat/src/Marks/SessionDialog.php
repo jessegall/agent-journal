@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Marks;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Http\Data\PageComponentData;
 use App\Http\Dialogs\Enums\DialogHeight;
 use Domain\Chat\Attributes\OpensAtHeight;
 use Domain\Chat\Contracts\MarkDialog;

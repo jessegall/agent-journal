@@ -17,10 +17,10 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Resources\DocumentResource;
 use Domain\Documents\Tests\Support\SeedsDocuments;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(DocumentShowPage::class)]
+#[TestSubject(DocumentShowPage::class)]
 final class DocumentShowPageTest extends EngineTestCase
 {
     use SeedsDocuments;

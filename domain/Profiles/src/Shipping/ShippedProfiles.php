@@ -29,7 +29,7 @@ final readonly class ShippedProfiles
             Profile::DEFAULT_KEY => CreateProfileData::new(
                 Profile::DEFAULT_NAME,
                 $provider,
-                $provider->strongModel()->key(),
+                $provider->models()->strong()->key(),
                 __('profiles.listeners.shipped_creator.main_agent_brief'),
                 isMainAgent: true,
                 access: ProfileAccessData::from([
@@ -40,13 +40,13 @@ final readonly class ShippedProfiles
             'reviewer' => CreateProfileData::new(
                 'Reviewer',
                 $provider,
-                $provider->strongModel()->key(),
+                $provider->models()->strong()->key(),
                 __('profiles.listeners.shipped_creator.shipped.brief.review_the_change'),
             ),
             'researcher' => CreateProfileData::new(
                 'Researcher',
                 $provider,
-                $provider->everydayModel()->key(),
+                $provider->models()->everyday()->key(),
                 __('profiles.listeners.shipped_creator.shipped.brief.find_out_what'),
             ),
         ];

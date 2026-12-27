@@ -73,15 +73,4 @@ final class RepositoryImportRefused extends DomainRefusal
             'repository',
         );
     }
-
-    /**
-     * The refusal for a change the import's status does not allow.
-     */
-    public static function notAllowed(int $number, string $status): self
-    {
-        return new self('import.not_allowed', __('integrations.repository_import_refused.not_allowed', [
-            'number' => $number,
-            'status' => $status,
-        ]));
-    }
 }

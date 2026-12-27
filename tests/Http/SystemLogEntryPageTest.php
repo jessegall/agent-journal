@@ -6,11 +6,11 @@ namespace Tests\Http;
 
 use App\Http\Pages\Settings\SystemLogEntryPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsSystemLog;
 
-#[PageTest(SystemLogEntryPage::class)]
+#[TestSubject(SystemLogEntryPage::class)]
 final class SystemLogEntryPageTest extends EngineTestCase
 {
     use SeedsSystemLog;

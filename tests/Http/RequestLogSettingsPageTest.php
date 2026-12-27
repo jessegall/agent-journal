@@ -9,10 +9,10 @@ use App\Engine\RequestLog\Queries\QueryRecorder;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Pages\Settings\RequestLogSettingsPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(RequestLogSettingsPage::class)]
+#[TestSubject(RequestLogSettingsPage::class)]
 final class RequestLogSettingsPageTest extends EngineTestCase
 {
     public function test_the_section_lists_the_requests_the_journal_served_newest_first(): void

@@ -17,10 +17,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Tests\Chat\Support\DocksTasks;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DockMenuExtension::class)]
+#[TestSubject(DockMenuExtension::class)]
 final class DockMenuExtensionOfDomainsTest extends EngineTestCase
 {
     use DocksTasks;

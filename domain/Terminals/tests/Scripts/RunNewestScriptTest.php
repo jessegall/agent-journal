@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ScriptTest('domain/Terminals/resources/terminal/run-newest.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/run-newest.sh')]
 final class RunNewestScriptTest extends EngineTestCase
 {
     /**

@@ -18,10 +18,10 @@ use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AutomationMessageMenuExtension::class)]
+#[TestSubject(AutomationMessageMenuExtension::class)]
 final class AutomationMessageMenuExtensionTest extends EngineTestCase
 {
     use SeedsInbox;

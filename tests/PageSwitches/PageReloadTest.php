@@ -11,14 +11,14 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\ResponseFactory;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\EveryPageTest;
+use Tests\Support\Attributes\WalkerTest;
 use Tools\PageReloads\ListenerRecorder;
 
 /**
  * Every event the live data of a page listens for changes that data: each one is made to happen in the records of the page, and
  * the data is compared before and after. One that never changes it only has the browser load the same again.
  */
-#[EveryPageTest]
+#[WalkerTest]
 final class PageReloadTest extends PageTestCase
 {
     use MakesPageEvents;

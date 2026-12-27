@@ -106,7 +106,7 @@ final readonly class MachineSignInReader
         ]);
 
         return FoundSignInData::from([
-            'line' => self::whoseIs($service, $found),
+            'line' => self::ownerLineOf($service, $found),
             'answers' => self::filledInBy($found),
             'use' => PageActionData::post(__('journal-links.machine.use'), $use),
         ]);
@@ -115,7 +115,7 @@ final readonly class MachineSignInReader
     /**
      * The user name with the server, or that it is a key of the service.
      */
-    private static function whoseIs(Tunnel $service, FoundSignIn $found): string
+    private static function ownerLineOf(Tunnel $service, FoundSignIn $found): string
     {
         $parts = [...$found->username, ...$found->server];
 

@@ -13,11 +13,11 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InboxFilters::class)]
+#[TestSubject(InboxFilters::class)]
 final class InboxFiltersTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

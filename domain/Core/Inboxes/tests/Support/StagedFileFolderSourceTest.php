@@ -6,11 +6,11 @@ namespace Domain\Core\Inboxes\Tests\Support;
 
 use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Support\StagedFileFolderSource;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesTemporaryFolders;
 
-#[Tests(StagedFileFolderSource::class)]
+#[TestSubject(StagedFileFolderSource::class)]
 final class StagedFileFolderSourceTest extends EngineTestCase
 {
     use LeavesTemporaryFolders;

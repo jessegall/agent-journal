@@ -10,10 +10,10 @@ use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Inboxes\Models\Inbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChangeAutomationDraftCommand::class)]
+#[TestSubject(ChangeAutomationDraftCommand::class)]
 final class ChangeAutomationDraftTest extends EngineTestCase
 {
     use MakesAutomations;

@@ -18,9 +18,9 @@ use App\Engine\Shell\Models\Process;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ListenerTest(StopProcessesOfContainer::class)]
+#[TestSubject(StopProcessesOfContainer::class)]
 final class StopProcessesOfContainerTest extends AgentContainerTestCase
 {
     public function test_the_processes_of_a_container_that_was_stopped_are_stopped(): void

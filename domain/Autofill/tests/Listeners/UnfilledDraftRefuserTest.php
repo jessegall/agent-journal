@@ -8,10 +8,10 @@ use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Listeners\UnfilledDraftRefuser;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(UnfilledDraftRefuser::class)]
+#[TestSubject(UnfilledDraftRefuser::class)]
 final class UnfilledDraftRefuserTest extends EngineTestCase
 {
     use SeedsDrafts;

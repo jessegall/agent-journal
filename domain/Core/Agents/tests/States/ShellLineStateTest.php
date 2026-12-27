@@ -21,11 +21,11 @@ use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FindsShellSegments;
 
-#[StateTest(ShellLineState::class)]
+#[TestSubject(ShellLineState::class)]
 final class ShellLineStateTest extends EngineTestCase
 {
     use FindsShellSegments;

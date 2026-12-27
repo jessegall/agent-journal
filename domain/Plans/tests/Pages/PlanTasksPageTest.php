@@ -14,10 +14,10 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(PlanTasksPage::class)]
+#[TestSubject(PlanTasksPage::class)]
 final class PlanTasksPageTest extends EngineTestCase
 {
     public function test_the_tasks_list_shows_only_the_tasks_the_plan_holds(): void

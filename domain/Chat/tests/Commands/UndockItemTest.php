@@ -12,10 +12,10 @@ use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UndockItemCommand::class)]
+#[TestSubject(UndockItemCommand::class)]
 final class UndockItemTest extends EngineTestCase
 {
     use SeedsAccounts;

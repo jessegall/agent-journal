@@ -13,9 +13,9 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ListenerTest(StopRequestedTurn::class)]
+#[TestSubject(StopRequestedTurn::class)]
 final class StopRequestedTurnTest extends AgentContainerTestCase
 {
     public function test_a_requested_stop_ends_the_driver_of_the_turn_in_its_container(): void

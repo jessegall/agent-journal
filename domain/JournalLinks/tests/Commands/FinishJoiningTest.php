@@ -15,10 +15,10 @@ use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(FinishJoiningCommand::class)]
+#[TestSubject(FinishJoiningCommand::class)]
 final class FinishJoiningTest extends EngineTestCase
 {
     use SeedsJournalLinks;

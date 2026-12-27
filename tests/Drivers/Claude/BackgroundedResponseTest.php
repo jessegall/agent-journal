@@ -6,10 +6,10 @@ namespace Tests\Drivers\Claude;
 
 use App\Drivers\Claude\BackgroundedResponse;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(BackgroundedResponse::class)]
+#[TestSubject(BackgroundedResponse::class)]
 final class BackgroundedResponseTest extends EngineTestCase
 {
     #[TestWith(['Command running in background with ID: bstamy4gf. Output is being written to: /tmp/b.'])]

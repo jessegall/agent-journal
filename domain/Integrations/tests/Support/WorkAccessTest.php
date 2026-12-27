@@ -21,10 +21,10 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\WorkAccess;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(WorkAccess::class)]
+#[TestSubject(WorkAccess::class)]
 final class WorkAccessTest extends EngineTestCase
 {
     use SeedsAccounts;

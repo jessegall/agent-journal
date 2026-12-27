@@ -9,14 +9,14 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SwitchesPages;
 
 /**
  * A page opened from another one comes without the props both have, and is whole again with those of the page shown.
  */
-#[EngineTest(RenderPageController::class)]
+#[TestSubject(RenderPageController::class)]
 final class RenderPageControllerTest extends EngineTestCase
 {
     use SeedsInbox;

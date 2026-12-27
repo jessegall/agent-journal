@@ -8,10 +8,10 @@ use Domain\Plugins\Dto\DashboardDescription;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Exceptions\PluginRefused;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DashboardDescription::class)]
+#[TestSubject(DashboardDescription::class)]
 final class DashboardDescriptionTest extends EngineTestCase
 {
     private const array DASHBOARD = [

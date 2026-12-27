@@ -17,10 +17,10 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(FinishAccountLoginCommand::class)]
+#[TestSubject(FinishAccountLoginCommand::class)]
 final class FinishAccountLoginTest extends EngineTestCase
 {
     private const string EMAIL = 'octo@example.test';

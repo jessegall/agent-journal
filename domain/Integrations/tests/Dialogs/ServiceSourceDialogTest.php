@@ -9,10 +9,10 @@ use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ServiceSourceDialog::class)]
+#[TestSubject(ServiceSourceDialog::class)]
 final class ServiceSourceDialogTest extends EngineTestCase
 {
     use SeedsServices;

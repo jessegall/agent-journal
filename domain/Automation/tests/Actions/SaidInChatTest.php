@@ -29,11 +29,11 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use RuntimeException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MessageCreatedSource::class)]
+#[TestSubject(MessageCreatedSource::class)]
 final class SaidInChatTest extends EngineTestCase
 {
     use AutomatesChats;

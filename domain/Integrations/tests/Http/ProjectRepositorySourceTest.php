@@ -25,10 +25,10 @@ use Domain\Projects\Tests\Support\SeedsLinks;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectRepositorySource::class)]
+#[TestSubject(ProjectRepositorySource::class)]
 final class ProjectRepositorySourceTest extends EngineTestCase
 {
     use CallsGithubApi;

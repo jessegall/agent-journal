@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests;
 
 use Domain\Toolkits\Dto\BoundedProgramOutput;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(BoundedProgramOutput::class)]
+#[TestSubject(BoundedProgramOutput::class)]
 final class BoundedProgramOutputTest extends EngineTestCase
 {
     public function test_a_short_output_stays_whole_without_its_colours(): void

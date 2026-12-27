@@ -8,10 +8,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Integrations\Support\GithubApi\GraphqlDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GraphqlDocument::class)]
+#[TestSubject(GraphqlDocument::class)]
 final class GraphqlDocumentTest extends EngineTestCase
 {
     /**

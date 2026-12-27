@@ -12,10 +12,10 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Docker\Exceptions\MountReportInvalid;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ContainerInspection::class)]
+#[TestSubject(ContainerInspection::class)]
 final class ContainerInspectionTest extends EngineTestCase
 {
     /**

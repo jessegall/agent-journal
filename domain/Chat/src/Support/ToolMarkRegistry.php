@@ -6,10 +6,10 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
-use App\Mcp\Contracts\ToolIndex;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Exceptions\ToolMarkConflict;

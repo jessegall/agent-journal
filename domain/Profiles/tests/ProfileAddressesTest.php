@@ -26,13 +26,13 @@ use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The addresses a profile may reach: which there may be, and which stay as a user set them.
  */
-#[Tests(ProfileAddressData::class)]
+#[TestSubject(ProfileAddressData::class)]
 final class ProfileAddressesTest extends EngineTestCase
 {
     use SeedsProfiles;

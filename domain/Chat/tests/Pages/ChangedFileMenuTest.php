@@ -17,10 +17,10 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChangedFileMenu::class)]
+#[TestSubject(ChangedFileMenu::class)]
 final class ChangedFileMenuTest extends EngineTestCase
 {
     use SeedsInbox;

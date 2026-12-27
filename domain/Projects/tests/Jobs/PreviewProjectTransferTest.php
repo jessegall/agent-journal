@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PreviewProjectTransfer::class)]
+#[TestSubject(PreviewProjectTransfer::class)]
 final class PreviewProjectTransferTest extends EngineTestCase
 {
     use SeedsTransfers;

@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Plans\Mcp\Tools\DeletePhaseTool;
 use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeletePhaseTool::class)]
+#[TestSubject(DeletePhaseTool::class)]
 final class DeletePhaseToolTest extends EngineTestCase
 {
     use SeedsPlans;

@@ -13,10 +13,10 @@ use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Events\PlanDeleted;
 use Domain\Plans\Tests\Support\StartsPlans;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PlanDeleted::class)]
+#[TestSubject(PlanDeleted::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class PlanDeletedTest extends EngineTestCase
 {

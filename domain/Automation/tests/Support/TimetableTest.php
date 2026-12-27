@@ -11,10 +11,10 @@ use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Support\Timetable;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(Timetable::class)]
+#[TestSubject(Timetable::class)]
 final class TimetableTest extends EngineTestCase
 {
     /**

@@ -11,10 +11,10 @@ use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
 use Domain\Integrations\Http\Dialogs\GithubTokenDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubTokenDialog::class)]
+#[TestSubject(GithubTokenDialog::class)]
 final class GithubTokenDialogTest extends EngineTestCase
 {
     use SeedsIntegrations;

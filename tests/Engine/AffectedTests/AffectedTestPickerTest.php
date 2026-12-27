@@ -10,7 +10,7 @@ use Tests\Support\AffectedTests\AffectedTestSelection;
 use Tests\Support\AffectedTests\ConfigChange;
 use Tests\Support\AffectedTests\PackageChange;
 use Tests\Support\AffectedTests\RankedTest;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -18,7 +18,7 @@ use Tests\Support\EngineTestCase;
  *
  * @internal
  */
-#[EngineTest(AffectedTestPicker::class)]
+#[TestSubject(AffectedTestPicker::class)]
 final class AffectedTestPickerTest extends EngineTestCase
 {
     /**

@@ -19,11 +19,11 @@ use Tests\Fixtures\PageFamilies\NotesIndexPage;
 use Tests\Fixtures\PageFamilies\RoomFloorPage;
 use Tests\Fixtures\PageFamilies\RoomShowPage;
 use Tests\Fixtures\PageFamilies\ShelfNotesPage;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RoutesChildPages;
 
-#[EngineTest(ChildPageReader::class)]
+#[TestSubject(ChildPageReader::class)]
 final class ChildPageReaderTest extends EngineTestCase
 {
     use RoutesChildPages;

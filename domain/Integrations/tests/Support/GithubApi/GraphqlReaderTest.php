@@ -8,10 +8,10 @@ use Domain\Integrations\Dto\GraphqlSelection;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Support\GithubApi\GraphqlReader;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GraphqlReader::class)]
+#[TestSubject(GraphqlReader::class)]
 final class GraphqlReaderTest extends EngineTestCase
 {
     /**

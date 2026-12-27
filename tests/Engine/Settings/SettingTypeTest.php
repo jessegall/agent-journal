@@ -9,10 +9,10 @@ use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Settings;
 use Domain\Memory\States\MemoryRootState;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SettingType::class)]
+#[TestSubject(SettingType::class)]
 final class SettingTypeTest extends EngineTestCase
 {
     public function test_a_list_is_read_from_text_with_each_number_once_from_low_to_high(): void

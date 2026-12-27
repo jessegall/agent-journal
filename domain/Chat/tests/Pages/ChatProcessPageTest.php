@@ -26,10 +26,10 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatProcessPage::class)]
+#[TestSubject(ChatProcessPage::class)]
 final class ChatProcessPageTest extends EngineTestCase
 {
     use SeedsDockItems;

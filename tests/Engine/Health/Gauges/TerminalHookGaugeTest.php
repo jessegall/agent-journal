@@ -6,10 +6,10 @@ namespace Tests\Engine\Health\Gauges;
 
 use App\Engine\Health\Gauges\TerminalHookGauge;
 use App\Engine\Health\TerminalRequestCounter;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TerminalHookGauge::class)]
+#[TestSubject(TerminalHookGauge::class)]
 final class TerminalHookGaugeTest extends EngineTestCase
 {
     public function test_it_reads_how_long_a_terminal_waited_in_the_last_whole_minute(): void

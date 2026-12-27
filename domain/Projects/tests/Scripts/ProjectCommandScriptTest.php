@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The journal command run for real, without a terminal, in folders with a link of their own: only one the user linked on this
  * machine starts the client, and no file of the folder ever runs.
  */
-#[ScriptTest('domain/Projects/resources/terminal/project-command.sh')]
+#[TestSubject('domain/Projects/resources/terminal/project-command.sh')]
 final class ProjectCommandScriptTest extends EngineTestCase
 {
     /**

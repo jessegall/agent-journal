@@ -11,10 +11,10 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\ConnectionMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(ConnectionMenu::class)]
+#[TestSubject(ConnectionMenu::class)]
 final class ConnectionMenuTest extends EngineTestCase
 {
     public function test_the_tab_shows_the_connection_and_the_ways_to_connect_under_the_tabs(): void

@@ -45,7 +45,7 @@ final readonly class ProjectNoticeReader
         return [
             ...$missing->map(self::missingNoticeOf(...))->values(),
             ...Option::fromValue($project->lastOperation)
-                ->filter(self::isOwnFailure(...))
+                ->filter(self::isShownFailure(...))
                 ->map(self::failureNoticeOf(...)),
             ...$waiting->map(self::accessNoticeOf($project, ?))
                 ->values(),
@@ -89,9 +89,9 @@ final readonly class ProjectNoticeReader
     }
 
     /**
-     * Whether the work failed and no other domain did it, as that says itself why its files did not come.
+     * Whether the work failed and is no import, which has a notice of its own with a new try.
      */
-    private static function isOwnFailure(StorageOperation $operation): bool
+    private static function isShownFailure(StorageOperation $operation): bool
     {
         return $operation->hasFailed() && $operation->type->isNot(StorageOperationType::Fill);
     }

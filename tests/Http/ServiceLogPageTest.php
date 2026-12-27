@@ -13,10 +13,10 @@ use App\Http\Screens\Attributes\ChildScreen;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ServiceLogPage::class)]
+#[TestSubject(ServiceLogPage::class)]
 final class ServiceLogPageTest extends EngineTestCase
 {
     private string $folder;

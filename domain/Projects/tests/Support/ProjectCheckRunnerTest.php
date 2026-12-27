@@ -12,10 +12,10 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectCheckRunner;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectCheckRunner::class)]
+#[TestSubject(ProjectCheckRunner::class)]
 final class ProjectCheckRunnerTest extends EngineTestCase
 {
     use SeedsAgentProjects;

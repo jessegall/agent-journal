@@ -13,13 +13,14 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Tools\Names\TestNameRenamer;
 
 /**
- * A test class that names its subject with a test attribute, such as #[CommandTest] or #[Tests], is called after it:
+ * A test class that names its subject with #[TestSubject] is called after it:
  * the subject's short name and Test, or, when another test of the folder already has that name, the subject's name
  * with the test's own words.
  *
@@ -45,7 +46,7 @@ final readonly class TestNameValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'test-names:3';
+        return 'test-names:4';
     }
 
     /**
@@ -58,7 +59,7 @@ final readonly class TestNameValidator extends CodeValidator
     }
 
     /**
-     * Each test class of the file with the short name of the class its attribute names, or none.
+     * Each test class of the file with the short name of its subject, or none.
      */
     #[Override]
     public function collect(ParsedFile $file): array
@@ -137,7 +138,7 @@ final readonly class TestNameValidator extends CodeValidator
     }
 
     /**
-     * The short name of the class the test's test attribute names, or an empty string.
+     * The short name of the class the test names as its subject, or an empty string.
      */
     private static function subjectOf(Class_ $class): string
     {
@@ -155,14 +156,14 @@ final readonly class TestNameValidator extends CodeValidator
     }
 
     /**
-     * The short name of the class the attribute names when it is a test attribute, else an empty string.
+     * The short name of the class the attribute names as the subject, else an empty string.
      */
     private static function subjectNamedBy(Attribute $attribute): string
     {
         $attributeName = $attribute->name->toString();
         $value = $attribute->args[0]->value ?? null;
 
-        if (! in_array($attributeName, TestedSubjectsValidator::testAttributes(), true)) {
+        if ($attributeName !== TestSubject::class) {
             return '';
         }
 

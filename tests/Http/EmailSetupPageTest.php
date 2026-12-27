@@ -6,10 +6,10 @@ namespace Tests\Http;
 
 use App\Http\Pages\Setups\FirstAccount\EmailSetupPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(EmailSetupPage::class)]
+#[TestSubject(EmailSetupPage::class)]
 final class EmailSetupPageTest extends EngineTestCase
 {
     public function test_the_step_shows_as_designed(): void

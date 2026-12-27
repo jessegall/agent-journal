@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Commands;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Mcp\JournalServer;
+use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
+use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Exceptions\ActionRefused;
+use Domain\Integrations\Exceptions\IntegrationChangeRefused;
+use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\IntegrationChange;
+use Domain\Integrations\Tests\Support\OffersActions;
+use Domain\Integrations\Tests\Support\SeedsChanges;
+use Illuminate\Support\Facades\Http;
+use Laravel\Mcp\Server\Testing\TestResponse;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\EngineTestCase;
+
+#[TestSubject(CallIntegrationActionCommand::class)]
+final class CallIntegrationActionTest extends EngineTestCase
+{
+    use OffersActions;
+    use SeedsChanges;
+
+    public function test_an_output_that_arrives_after_the_service_was_disconnected_is_not_given(): void
+    {
+        [$agent, $account] = $this->reader();
+
+        Http::fake(['api.weather.example/*' => function () use ($account) {
+            $this->asActor(
+                $account->owner_actor_id,
+                fn () => $this->dispatch(new DeleteIntegrationAccountCommand($account->id)),
+            );
+
+            return Http::response(['sky' => 'clear']);
+        }]);
+
+        $this->readAs($agent, $this->nameOf($account, 'forecast'))
+            ->assertHasErrors([ActionRefused::unavailable()->getMessage()])
+            ->assertDontSee('clear');
+    }
+
+    public function test_the_same_change_again_is_the_same_one_and_another_waits_for_it(): void
+    {
+        $this->startChat();
+
+        $this->prepare();
+        $this->prepare()->assertHasNoErrors();
+
+        $change = IntegrationChange::query()->sole();
+
+        $this->prepare('Leuven')->assertHasErrors([
+            IntegrationChangeRefused::alreadyWaiting($change->id)->getMessage(),
+        ]);
+
+        $this->assertSame(1, IntegrationChange::query()->count());
+    }
+
+    /**
+     * An agent that reads the forecast of a service without asking.
+     *
+     * @return array{Actor, IntegrationAccount}
+     */
+    private function reader(): array
+    {
+        $this->fakeSecrets();
+
+        $agent = $this->newActor();
+        $account = $this->weatherAccount($this->newActor());
+
+        $this->offer($agent, reads: [$this->nameOf($account, 'forecast')]);
+        $this->workForOwnerOf($account, $agent);
+
+        return [$agent, $account];
+    }
+
+    /**
+     * What the agent is told when it reads the forecast of Gent.
+     */
+    private function readAs(Actor $agent, string $action): TestResponse
+    {
+        return $this->asActor($agent, static fn (): TestResponse => JournalServer::tool(
+            CallIntegrationActionTool::class,
+            [
+                'action' => $action,
+                'arguments' => ['city' => 'Gent'],
+            ],
+        ));
+    }
+}

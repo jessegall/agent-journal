@@ -7,11 +7,11 @@ namespace Tests\Engine\ScanCache;
 use Illuminate\Redis\Connections\PhpRedisConnection;
 use LogicException;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ScanCache\VersionLimit;
 
-#[EngineTest(VersionLimit::class)]
+#[TestSubject(VersionLimit::class)]
 final class VersionLimitTest extends EngineTestCase
 {
     public function test_the_versions_used_longest_ago_go_above_the_limit(): void

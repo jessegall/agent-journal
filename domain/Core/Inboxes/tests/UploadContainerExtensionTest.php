@@ -12,10 +12,10 @@ use Domain\Core\Inboxes\Support\UploadContainerExtension;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UploadContainerExtension::class)]
+#[TestSubject(UploadContainerExtension::class)]
 final class UploadContainerExtensionTest extends EngineTestCase
 {
     use SeedsInbox;

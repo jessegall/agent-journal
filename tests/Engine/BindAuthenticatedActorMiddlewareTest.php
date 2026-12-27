@@ -11,9 +11,9 @@ use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use Illuminate\Container\Container;
 use Illuminate\Foundation\Application;
 use Tests\Engine\Fixtures\SignBoxCommand;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[EngineTest(BindAuthenticatedActorMiddleware::class)]
+#[TestSubject(BindAuthenticatedActorMiddleware::class)]
 final class BindAuthenticatedActorMiddlewareTest extends TestDomainTestCase
 {
     public function test_a_command_runs_as_the_signed_in_actor(): void

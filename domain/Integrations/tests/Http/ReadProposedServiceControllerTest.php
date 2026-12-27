@@ -18,10 +18,10 @@ use Domain\Integrations\Tests\Support\PlaysRemoteServer;
 use Domain\Integrations\Tests\Support\SeedsProposals;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ReadProposedServiceController::class)]
+#[TestSubject(ReadProposedServiceController::class)]
 final class ReadProposedServiceControllerTest extends EngineTestCase
 {
     use PlaysRemoteServer;

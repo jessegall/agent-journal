@@ -6,10 +6,10 @@ namespace Tests\Drivers;
 
 use App\Drivers\TerminalProcessReports;
 use Illuminate\Contracts\Cache\Repository;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TerminalProcessReports::class)]
+#[TestSubject(TerminalProcessReports::class)]
 final class TerminalProcessReportsTest extends EngineTestCase
 {
     public function test_the_time_of_the_output_is_the_last_time_it_grew(): void

@@ -9,10 +9,10 @@ use App\Engine\Options\Some;
 use Domain\Toolkits\Archives\StreamCopier;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Illuminate\Support\Facades\File;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StreamCopier::class)]
+#[TestSubject(StreamCopier::class)]
 final class StreamCopierTest extends EngineTestCase
 {
     private const string PROGRAM = 'a program of some bytes';

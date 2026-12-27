@@ -14,11 +14,11 @@ use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatComma
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\MachineCopyRound;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MachineCopyRound::class)]
+#[TestSubject(MachineCopyRound::class)]
 final class MachineCopyRoundTest extends EngineTestCase
 {
     use DispatchesLocalAgents;

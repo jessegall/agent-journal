@@ -21,10 +21,10 @@ use Domain\Questions\Tests\Support\SeedsChatQuestions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DockCreatedQuestion::class)]
+#[TestSubject(DockCreatedQuestion::class)]
 final class DockCreatedQuestionTest extends EngineTestCase
 {
     use RecordsNativeChildren;

@@ -6,10 +6,10 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\LeftoverLoginsMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(LeftoverLoginsMenu::class)]
+#[TestSubject(LeftoverLoginsMenu::class)]
 final class LeftoverLoginsMenuTest extends EngineTestCase
 {
     public function test_the_folders_are_listed_and_the_question_keeps_them_first(): void

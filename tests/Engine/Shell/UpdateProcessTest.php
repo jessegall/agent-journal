@@ -13,10 +13,10 @@ use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\ProcessTypeUpdated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\MovesCommandsToBackground;
 
-#[CommandTest(UpdateProcessCommand::class)]
+#[TestSubject(UpdateProcessCommand::class)]
 final class UpdateProcessTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;

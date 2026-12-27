@@ -15,10 +15,10 @@ use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubRepositoriesDialog::class)]
+#[TestSubject(GithubRepositoriesDialog::class)]
 final class GithubRepositoriesDialogTest extends EngineTestCase
 {
     use SeedsIntegrations;

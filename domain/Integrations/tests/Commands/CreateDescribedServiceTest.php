@@ -9,10 +9,10 @@ use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsServices;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateDescribedServiceCommand::class)]
+#[TestSubject(CreateDescribedServiceCommand::class)]
 final class CreateDescribedServiceTest extends EngineTestCase
 {
     use SeedsServices;

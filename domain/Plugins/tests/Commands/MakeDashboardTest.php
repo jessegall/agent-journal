@@ -11,9 +11,9 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(MakeDashboardCommand::class)]
+#[TestSubject(MakeDashboardCommand::class)]
 final class MakeDashboardTest extends PluginPageTestCase
 {
     use SeedsDashboards;

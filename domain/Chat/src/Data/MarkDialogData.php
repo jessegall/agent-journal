@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Http\Data\PageActionData;
-use App\Http\Data\PageComponentData;
 use Domain\Chat\Resources\ChatMarkResource;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

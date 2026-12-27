@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Requests\Concerns;
 
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Support\ProfileGrantRegistry;
 use Illuminate\Validation\Rule;

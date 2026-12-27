@@ -24,10 +24,10 @@ use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ScheduleAdvisoryCheckCommand::class)]
+#[TestSubject(ScheduleAdvisoryCheckCommand::class)]
 final class ScheduleAdvisoryCheckTest extends EngineTestCase
 {
     use SeedsAccounts;

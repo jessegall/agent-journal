@@ -15,9 +15,9 @@ use Tests\Engine\Fixtures\BoxShared;
 use Tests\Engine\Fixtures\BoxSigned;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ListenerTest(DeliverEventToStateStack::class)]
+#[TestSubject(DeliverEventToStateStack::class)]
 final class DeliverEventToStateStackTest extends TestDomainTestCase
 {
     public function test_an_event_reaches_the_stack_of_an_actor_whose_state_listens_for_it(): void

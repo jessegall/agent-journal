@@ -7,7 +7,7 @@ namespace Domain\Projects\Contracts;
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
-use Domain\Projects\Dto\ImportDestination;
+use Domain\Projects\Enums\ImportStatus;
 use Domain\Projects\Resources\ProjectTransferResource;
 
 /**
@@ -96,10 +96,9 @@ interface ProjectContract extends ApiRecord
     public function openCheckouts(): array;
 
     /**
-     * The volume the selected try of its import fills: being made, waiting for its files at its location, or failed with
-     * why; given with that import.
+     * How far the try of its import with the id came; given with its imports.
      */
-    public function importDestination(): ImportDestination;
+    public function importStatusOf(string $fillId): ImportStatus;
 
     /**
      * The selected transfer with the id. None if the project has no selected transfer with that id.

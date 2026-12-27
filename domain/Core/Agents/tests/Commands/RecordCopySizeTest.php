@@ -9,10 +9,10 @@ use Domain\Core\Agents\Commands\RecordCopySize\RecordCopySizeCommand;
 use Domain\Core\Agents\Events\AgentCopySizeChanged;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordCopySizeCommand::class)]
+#[TestSubject(RecordCopySizeCommand::class)]
 final class RecordCopySizeTest extends EngineTestCase
 {
     use SeedsAccounts;

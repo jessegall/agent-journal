@@ -9,10 +9,10 @@ use Domain\Automation\Commands\BeginCheck\BeginCheckCommand;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\StartsChecks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(BeginCheckCommand::class)]
+#[TestSubject(BeginCheckCommand::class)]
 final class BeginCheckTest extends EngineTestCase
 {
     use MakesAutomations;

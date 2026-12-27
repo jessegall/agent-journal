@@ -12,10 +12,10 @@ use App\Engine\Sessions\HookEventLog;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(HookEventLog::class)]
+#[TestSubject(HookEventLog::class)]
 final class HookEventLogTest extends EngineTestCase
 {
     private const string RUN_ID = '01mas000000000000000000001';

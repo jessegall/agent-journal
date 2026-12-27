@@ -14,10 +14,10 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccountReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatAccountReader::class)]
+#[TestSubject(ChatAccountReader::class)]
 final class ChatAccountReaderTest extends EngineTestCase
 {
     use SeedsAccounts;

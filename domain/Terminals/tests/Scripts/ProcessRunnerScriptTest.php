@@ -9,13 +9,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 use Tests\Support\Terminal\KeepsRecordedRequests;
 use Tests\Support\Terminal\RunsContainerCommands;
 
-#[ScriptTest('domain/Terminals/resources/terminal/run-process.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/run-process.sh')]
 final class ProcessRunnerScriptTest extends EngineTestCase
 {
     use BundlesWaiter;

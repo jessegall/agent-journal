@@ -6,10 +6,10 @@ namespace Domain\Plugins\Tests\Dto;
 
 use Domain\Plugins\Dto\ProjectFolders;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectFolders::class)]
+#[TestSubject(ProjectFolders::class)]
 final class ProjectFoldersTest extends EngineTestCase
 {
     private const array PATHS = [

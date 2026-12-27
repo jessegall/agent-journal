@@ -27,10 +27,10 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Override;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ProfileRootState::class)]
+#[TestSubject(ProfileRootState::class)]
 final class ProfileRootStateTest extends EngineTestCase
 {
     use DrivesProfiledAgent;

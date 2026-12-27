@@ -271,12 +271,7 @@ readonly lockReason: string | null,
 export type HostFolderAvailability = {
 readonly isAvailable: boolean,
 };
-export type ImportDestination = {
-readonly status: ImportDestinationStatus,
-readonly location: string,
-readonly outcome: string | null,
-};
-export type ImportDestinationStatus = 'preparing' | 'waiting-for-files' | 'failed';
+export type ImportStatus = 'preparing' | 'filling' | 'filled' | 'failed';
 export type Installation = {
 readonly id: string,
 };
@@ -659,6 +654,7 @@ readonly folderStorages: ProjectStorageResource[] | null,
 readonly foldersAwaitingAccess: ProjectStorageResource[] | null,
 readonly joinedProject: ProjectResource | null,
 readonly lastBackup: ProjectBackupResource | null,
+readonly lastFill: StorageOperationResource | null,
 readonly lastOperation: StorageOperationResource | null,
 readonly link?: ProjectLinkResource | null,
 readonly newestVolumeStorage?: ProjectStorageResource | null,

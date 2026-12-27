@@ -9,10 +9,10 @@ use App\Engine\Help\HelpPage;
 use App\Engine\Options\Some;
 use App\Engine\Texts\TextSection;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(HelpPage::class)]
+#[TestSubject(HelpPage::class)]
 final class HelpPageTest extends EngineTestCase
 {
     public function test_the_first_heading_is_the_title(): void

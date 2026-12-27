@@ -8,14 +8,17 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogDraftData;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\WayData;
 use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\DialogDraftReader;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\DialogDraftRequest;
 use Override;
+use Spatie\LaravelData\Optional;
 
 /**
  * The signed-in actor's newest draft of a creation dialog, read from the domain that drafts them; none while no domain
@@ -87,6 +90,36 @@ final readonly class DialogDraftResolver implements PageResolver
     public function wayTo(DialogReferenceData $dialog): Option
     {
         return $this->availableReader()->map(static fn (DialogDraftReader $reader): WayData => $reader->way($dialog));
+    }
+
+    /**
+     * The card that has an agent draft the dialog of the primary action; none for an action that is not drafted.
+     *
+     * @param  PageActionSetData  $actions
+     * @return Option<WayData>
+     */
+    public function wayOf(PageActionSetData $actions): Option
+    {
+        $primary = $actions->primary;
+
+        if ($primary instanceof Optional || ! $primary->isDrafted) {
+            return new None();
+        }
+
+        return $primary->dialog->flatMap($this->wayTo(...));
+    }
+
+    /**
+     * The forms, each with the address an agent drafts it at.
+     *
+     * @param  list<CreationFormData>  $forms
+     * @return list<CreationFormData>
+     */
+    public function drafted(array $forms): array
+    {
+        $address = $this->address();
+
+        return array_map(static fn (CreationFormData $form): CreationFormData => $form->draftedAt($address), $forms);
     }
 
     /**

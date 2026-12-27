@@ -19,10 +19,10 @@ use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Inboxes\Models\Inbox;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ExampleDraftFactory::class)]
+#[TestSubject(ExampleDraftFactory::class)]
 final class ExampleDraftFactoryTest extends EngineTestCase
 {
     use MakesAutomations;

@@ -14,10 +14,10 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskBriefSource;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TaskBriefSource::class)]
+#[TestSubject(TaskBriefSource::class)]
 final class TaskBriefSourceTest extends EngineTestCase
 {
     private const string BRIEF = 'Build it as in /Users/ada/plans.';

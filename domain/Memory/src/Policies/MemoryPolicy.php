@@ -29,7 +29,7 @@ final readonly class MemoryPolicy
      */
     public function update(Actor $actor, Memory $memory): bool
     {
-        return $this->view($actor, $memory) && $this->owners->allowsChange($actor, $memory->ownerActorId());
+        return $this->view($actor, $memory) && $this->owners->decidesAbout($actor, $memory->ownerActorId());
     }
 
     /**

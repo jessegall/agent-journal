@@ -26,10 +26,10 @@ use Domain\Tasks\Mcp\Tools\TaskOverviewTool;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\States\ReadTaskState;
 use Domain\Tasks\States\TasksRootState;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ReadTaskState::class)]
+#[TestSubject(ReadTaskState::class)]
 final class ReadTaskStateTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -11,10 +11,10 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateAccountCommand::class)]
+#[TestSubject(UpdateAccountCommand::class)]
 final class UpdateAccountTest extends EngineTestCase
 {
     use SeedsAccounts;

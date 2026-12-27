@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[PageTest(PluginRunPage::class)]
+#[TestSubject(PluginRunPage::class)]
 final class PluginRunPageTest extends PluginPageTestCase
 {
     private ProjectPluginResource $choice;

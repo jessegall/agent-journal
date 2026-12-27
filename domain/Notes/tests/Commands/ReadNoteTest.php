@@ -7,10 +7,10 @@ namespace Domain\Notes\Tests\Commands;
 use Domain\Notes\Commands\ReadNote\ReadNoteCommand;
 use Domain\Notes\Models\Note;
 use Domain\Notes\Tests\Support\SeedsNotes;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReadNoteCommand::class)]
+#[TestSubject(ReadNoteCommand::class)]
 final class ReadNoteTest extends EngineTestCase
 {
     use SeedsNotes;

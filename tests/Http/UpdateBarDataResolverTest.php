@@ -10,10 +10,10 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\UpdateLogDialog;
 use Carbon\CarbonImmutable;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UpdateBarDataResolver::class)]
+#[TestSubject(UpdateBarDataResolver::class)]
 final class UpdateBarDataResolverTest extends EngineTestCase
 {
     private const string INSTALLED = '1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';

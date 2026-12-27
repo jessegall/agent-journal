@@ -12,11 +12,11 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[PageTest(TaskShowPage::class)]
+#[TestSubject(TaskShowPage::class)]
 final class ChatOfTaskMessageTest extends EngineTestCase
 {
     use SeedsInbox;

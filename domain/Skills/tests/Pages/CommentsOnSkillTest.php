@@ -9,11 +9,11 @@ use Domain\Comments\CommentsDomain;
 use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Tests\Support\SeedsSkills;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(CommentsDomain::class)]
-#[PageTest(SkillShowPage::class)]
+#[TestSubject(SkillShowPage::class)]
 final class CommentsOnSkillTest extends EngineTestCase
 {
     use SeedsSkills;

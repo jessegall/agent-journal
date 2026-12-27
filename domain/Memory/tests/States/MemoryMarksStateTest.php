@@ -14,10 +14,10 @@ use Domain\Memory\States\MemoryMarksState;
 use Domain\Memory\States\MemoryRootState;
 use Domain\Memory\Tests\Support\SeedsMemories;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(MemoryMarksState::class)]
+#[TestSubject(MemoryMarksState::class)]
 final class MemoryMarksStateTest extends EngineTestCase
 {
     use SeedsAccounts;

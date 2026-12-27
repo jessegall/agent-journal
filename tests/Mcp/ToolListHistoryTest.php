@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Mcp\Contracts\ToolIndex;
 use App\Mcp\Data\ToolDescriptionData;
 use App\Mcp\ToolListHistory;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Mcp\Server\Tool;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolListHistory::class)]
+#[TestSubject(ToolListHistory::class)]
 final class ToolListHistoryTest extends EngineTestCase
 {
     /**

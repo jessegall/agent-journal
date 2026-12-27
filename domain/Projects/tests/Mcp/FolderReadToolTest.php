@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Mcp;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
 use Domain\Projects\Mcp\Tools\FolderReadTool;
 use Domain\Projects\Mcp\Tools\FolderResultTool;
@@ -14,10 +13,10 @@ use Domain\Projects\Mcp\Tools\FolderWriteTool;
 use Domain\Projects\Tests\Support\PlaysFolderMachine;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(FolderReadTool::class)]
+#[TestSubject(FolderReadTool::class)]
 final class FolderReadToolTest extends EngineTestCase
 {
     use PlaysFolderMachine;

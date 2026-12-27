@@ -15,11 +15,11 @@ use Domain\Profiles\Jobs\WriteShippedProfiles;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfileFilters;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShippedProfileCreator::class)]
+#[TestSubject(ShippedProfileCreator::class)]
 final class ShippedProfileCreatorTest extends EngineTestCase
 {
     public function test_the_first_user_gets_the_shipped_profiles_once(): void
@@ -44,9 +44,9 @@ final class ShippedProfileCreatorTest extends EngineTestCase
             ->pluck('model', 'name')
             ->all();
 
-        $this->assertSame($provider->strongModel()->key(), $models[Profile::DEFAULT_NAME]);
-        $this->assertSame($provider->strongModel()->key(), $models['Reviewer']);
-        $this->assertSame($provider->everydayModel()->key(), $models['Researcher']);
+        $this->assertSame($provider->models()->strong()->key(), $models[Profile::DEFAULT_NAME]);
+        $this->assertSame($provider->models()->strong()->key(), $models['Reviewer']);
+        $this->assertSame($provider->models()->everyday()->key(), $models['Researcher']);
     }
 
     public function test_only_the_main_agent_starts_children(): void

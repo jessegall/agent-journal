@@ -12,11 +12,11 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Mcp\Tools\PlanOverviewTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(CommentsDomain::class)]
-#[ToolTest(PlanOverviewTool::class)]
+#[TestSubject(PlanOverviewTool::class)]
 final class CommentsInPlanOverviewTest extends EngineTestCase
 {
     public function test_a_plan_comes_with_its_comments(): void

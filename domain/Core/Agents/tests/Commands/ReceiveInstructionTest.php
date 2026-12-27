@@ -9,10 +9,10 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReceiveInstructionCommand::class)]
+#[TestSubject(ReceiveInstructionCommand::class)]
 final class ReceiveInstructionTest extends EngineTestCase
 {
     use SeedsAssignments;

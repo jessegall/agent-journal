@@ -20,11 +20,11 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
-#[PageTest(ChatFileEditsPage::class)]
+#[TestSubject(ChatFileEditsPage::class)]
 final class ChatFileEditsPageTest extends EngineTestCase
 {
     use RecordsNativeChildren;

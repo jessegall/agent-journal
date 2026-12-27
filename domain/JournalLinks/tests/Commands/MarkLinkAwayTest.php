@@ -8,10 +8,10 @@ use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MarkLinkAwayCommand::class)]
+#[TestSubject(MarkLinkAwayCommand::class)]
 final class MarkLinkAwayTest extends EngineTestCase
 {
     use SeedsJournalLinks;

@@ -18,10 +18,10 @@ use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposedChanges;
 use Illuminate\Testing\TestResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ApproveChangeController::class)]
+#[TestSubject(ApproveChangeController::class)]
 final class ApproveChangeControllerTest extends EngineTestCase
 {
     use SeedsProposedChanges;

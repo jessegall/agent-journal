@@ -8,12 +8,13 @@ use App\Engine\Bus\CommandBus;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Http\AgentCommandGuard;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest]
+#[TestSubject(AgentCommandGuard::class)]
 final class AgentCommandsWithoutChatTest extends EngineTestCase
 {
     use SeedsAccounts;

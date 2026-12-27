@@ -11,15 +11,12 @@ use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Http\Pages\ChatMemoriesPage;
-use Domain\Memory\Http\Pages\ChatMemoryPage;
 use Domain\Memory\Models\Memory;
 use Inertia\Testing\AssertableInertia;
-use PHPUnit\Framework\Attributes\CoversClass;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatMemoriesPage::class)]
-#[CoversClass(ChatMemoryPage::class)]
+#[TestSubject(ChatMemoriesPage::class)]
 final class ChatMemoriesPageTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -48,10 +45,6 @@ final class ChatMemoriesPageTest extends EngineTestCase
             ->where('items.items.0.label', 'Heavy')
             ->where('items.items.0.href', $address)
             ->where('items.items.1.label', 'Light'));
-
-        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('panel.backHref', route('chats.memories', ['inbox' => $chatId]))
-            ->has('record.title'));
     }
 
     public function test_a_second_user_in_the_chat_finds_no_memories_of_an_agent_of_the_first(): void

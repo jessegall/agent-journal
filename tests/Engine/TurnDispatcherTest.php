@@ -22,11 +22,11 @@ use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesMachineFiles;
 
-#[EngineTest(TurnDispatcher::class)]
+#[TestSubject(TurnDispatcher::class)]
 final class TurnDispatcherTest extends EngineTestCase
 {
     use WritesMachineFiles;

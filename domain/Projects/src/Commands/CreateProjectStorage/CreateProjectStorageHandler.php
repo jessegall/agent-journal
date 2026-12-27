@@ -29,7 +29,7 @@ final readonly class CreateProjectStorageHandler extends CommandHandler
     {
         $operation = $project->prepareVolume($this->volumes->room());
 
-        yield from $operation->type->jobFor($command->projectId, $operation->id);
+        yield $operation->type->jobFor($command->projectId, $operation->id);
 
         return $project;
     }

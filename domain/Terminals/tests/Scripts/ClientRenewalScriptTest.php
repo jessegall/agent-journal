@@ -6,7 +6,7 @@ namespace Domain\Terminals\Tests\Scripts;
 
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 
@@ -14,7 +14,7 @@ use Tests\Support\RecordedDocker;
  * The journal command renews its own files when the journal runs a newer commit, and keeps the running ones when it
  * does not or when the newer ones cannot be downloaded.
  */
-#[ScriptTest('domain/Terminals/resources/terminal/lib/client-update.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/lib/client-update.sh')]
 final class ClientRenewalScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;

@@ -14,10 +14,10 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Support\CheckoutSnapshotter;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Collection;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CheckoutSnapshotter::class)]
+#[TestSubject(CheckoutSnapshotter::class)]
 final class CheckoutSnapshotterTest extends EngineTestCase
 {
     public function test_a_captured_copy_names_its_head_changes_and_files_and_a_changing_one_none(): void

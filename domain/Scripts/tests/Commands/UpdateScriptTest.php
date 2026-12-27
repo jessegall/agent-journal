@@ -16,10 +16,10 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateScriptCommand::class)]
+#[TestSubject(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase
 {
     private const string NEW_NAME = 'Careful review';

@@ -10,10 +10,10 @@ use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Illuminate\Auth\Access\AuthorizationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DecideAutomationReachCommand::class)]
+#[TestSubject(DecideAutomationReachCommand::class)]
 final class DecideAutomationReachTest extends EngineTestCase
 {
     use MakesAutomations;

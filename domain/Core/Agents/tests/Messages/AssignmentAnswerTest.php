@@ -21,11 +21,11 @@ use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AssignmentAnswer::class)]
+#[TestSubject(AssignmentAnswer::class)]
 final class AssignmentAnswerTest extends EngineTestCase
 {
     use SeedsAssignments;

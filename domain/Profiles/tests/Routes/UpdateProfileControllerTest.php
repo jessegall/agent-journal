@@ -13,10 +13,10 @@ use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UpdateProfileController::class)]
+#[TestSubject(UpdateProfileController::class)]
 final class UpdateProfileControllerTest extends EngineTestCase
 {
     use SeedsProfiles;
@@ -68,8 +68,8 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $changed = $this->reread($profile);
 
         $this->assertSame($codex->key(), $changed->driver->key());
-        $this->assertSame($codex->modelKeys()[0], $changed->model);
-        $this->assertSame($codex->defaultEffort()->key(), $changed->effort);
+        $this->assertSame($codex->models()->keys()[0], $changed->model);
+        $this->assertSame($codex->models()->defaultEffort()->key(), $changed->effort);
     }
 
     public function test_a_model_and_an_effort_change_one_at_a_time(): void

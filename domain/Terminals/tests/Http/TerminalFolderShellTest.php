@@ -38,7 +38,7 @@ use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
@@ -46,7 +46,7 @@ use Tests\Support\EngineTestCase;
  * A check of a linked folder from its start to its end: the terminal on the machine runs the real scripts on a real
  * repository, and the journal unpacks what they send.
  */
-#[Tests(TerminalFolderShell::class)]
+#[TestSubject(TerminalFolderShell::class)]
 final class TerminalFolderShellTest extends EngineTestCase
 {
     use SeedsImportedReleases;

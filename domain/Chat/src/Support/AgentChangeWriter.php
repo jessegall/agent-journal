@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\Option;
 use Domain\Chat\Data\AgentChangeData;
 use Domain\Chat\Enums\AgentChangeState;
@@ -20,6 +21,8 @@ final readonly class AgentChangeWriter
      */
     private const string SEPARATOR = ' · ';
 
+    public function __construct(private AccountsApi $accounts) {}
+
     /**
      * The change in the state, the largest one first; none when the account is gone.
      *
@@ -30,8 +33,8 @@ final readonly class AgentChangeWriter
      */
     public function changeOf(UsedChoiceData $previous, UsedChoiceData $choice, AgentChangeState $state): Option
     {
-        return Account::findById($choice->accountId)->map(
-            static fn (Account $account): AgentChangeData => new AgentChangeData(
+        return $this->accounts->findById($choice->accountId)->map(
+            static fn (AccountContract $account): AgentChangeData => new AgentChangeData(
                 self::textOf($previous, $choice, $account),
                 $state,
                 Option::when(self::isOnOtherProgram($previous, $choice), $account->provider->mark(...)),
@@ -50,11 +53,11 @@ final readonly class AgentChangeWriter
     /**
      * What changed: another program with its model, or the account, the model and the effort that differ.
      */
-    private static function textOf(UsedChoiceData $previous, UsedChoiceData $choice, Account $account): string
+    private static function textOf(UsedChoiceData $previous, UsedChoiceData $choice, AccountContract $account): string
     {
         $provider = $account->provider;
-        $model = $provider->modelOf($choice->model)->label();
-        $effort = $provider->effortOf($choice->effort)->label();
+        $model = $provider->models()->modelOf($choice->model)->label();
+        $effort = $provider->models()->effortOf($choice->effort)->label();
 
         if (self::isOnOtherProgram($previous, $choice)) {
             return implode(self::SEPARATOR, [$provider->mark()->label, $model]);

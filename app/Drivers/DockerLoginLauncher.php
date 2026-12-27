@@ -11,6 +11,7 @@ use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ProviderSignIn;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\DriverImageResolver;
 use Illuminate\Container\Attributes\Config;
@@ -97,7 +98,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
     #[Override]
     public function accountNameSourceOf(string $loginId, AccountProvider $provider): Option
     {
-        $path = $this->configFolderOf($loginId).'/'.$provider->accountNameFile();
+        $path = $this->configFolderOf($loginId).'/'.$provider->signIn()->accountNameFile();
 
         return Option::fromValue($path)->filter($this->files->exists(...))->map($this->files->get(...));
     }
@@ -108,9 +109,9 @@ final readonly class DockerLoginLauncher implements LoginLauncher
     #[Override]
     public function finish(string $loginId, AccountProvider $provider, string $containerId, string $output): Option
     {
-        $loginPath = $this->configFolderOf($loginId).'/'.$provider->loginFile();
+        $loginPath = $this->configFolderOf($loginId).'/'.$provider->signIn()->loginFile();
         $writtenLogin = Option::fromValue($loginPath)->filter($this->files->exists(...))->map($this->files->get(...));
-        $login = $provider->loginOf($output, $writtenLogin);
+        $login = $provider->signIn()->loginOf($output, $writtenLogin);
 
         foreach ($login as $written) {
             $this->logins->write($loginId, $provider, $written);
@@ -141,13 +142,13 @@ final readonly class DockerLoginLauncher implements LoginLauncher
     {
         $configSource = $this->makeSharedFolder($this->configFolderOf($loginId));
         $replySource = $this->makeSharedFolder($this->replyFolderOf($loginId));
-        $target = dirname(AccountProvider::LOGIN_CODE_FILE);
+        $target = dirname(ProviderSignIn::LOGIN_CODE_FILE);
         $name = self::CONTAINER_PREFIX.strtolower($loginId);
-        $command = $provider->loginCommand();
+        $command = $provider->signIn()->loginCommand();
 
         $configMount = Mount::from([
             'source' => $configSource,
-            'target' => $provider->loginFolder(),
+            'target' => $provider->signIn()->loginFolder(),
             'isReadOnly' => false,
         ]);
 

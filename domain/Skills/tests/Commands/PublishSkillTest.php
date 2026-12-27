@@ -13,10 +13,10 @@ use Domain\Skills\Events\SkillPublished;
 use Domain\Skills\Exceptions\SkillRefused;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Tests\Support\SeedsSkills;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(PublishSkillCommand::class)]
+#[TestSubject(PublishSkillCommand::class)]
 final class PublishSkillTest extends EngineTestCase
 {
     use SeedsSkills;

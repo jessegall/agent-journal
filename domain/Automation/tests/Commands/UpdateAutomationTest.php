@@ -18,10 +18,10 @@ use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Tests\Support\MakesAutomations;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateAutomationCommand::class)]
+#[TestSubject(UpdateAutomationCommand::class)]
 final class UpdateAutomationTest extends EngineTestCase
 {
     use MakesAutomations;

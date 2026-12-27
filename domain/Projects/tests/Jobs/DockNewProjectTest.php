@@ -11,10 +11,10 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Jobs\DockNewProject;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DockNewProject::class)]
+#[TestSubject(DockNewProject::class)]
 final class DockNewProjectTest extends EngineTestCase
 {
     use SeedsDockItems;

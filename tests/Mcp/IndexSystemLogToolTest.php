@@ -7,11 +7,11 @@ namespace Tests\Mcp;
 use App\Http\Filters\SystemLogFilter;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\IndexSystemLogTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsSystemLog;
 
-#[ToolTest(IndexSystemLogTool::class)]
+#[TestSubject(IndexSystemLogTool::class)]
 final class IndexSystemLogToolTest extends EngineTestCase
 {
     use SeedsSystemLog;

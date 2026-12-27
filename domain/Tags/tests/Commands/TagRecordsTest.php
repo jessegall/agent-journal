@@ -10,10 +10,10 @@ use Domain\Tags\Exceptions\TagRefused;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Tests\Support\SeedsTags;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(TagRecordsCommand::class)]
+#[TestSubject(TagRecordsCommand::class)]
 final class TagRecordsTest extends EngineTestCase
 {
     use SeedsAccounts;

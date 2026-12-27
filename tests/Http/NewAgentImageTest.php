@@ -9,13 +9,23 @@ use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchComm
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use Domain\Chat\ChatDomain;
 use Domain\Toolkits\Http\Extensions\NewAgentImage;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(NewAgentImage::class)]
+#[TestSubject(NewAgentImage::class)]
 final class NewAgentImageTest extends EngineTestCase
 {
+    public function test_a_new_chat_offers_the_toolkit_image(): void
+    {
+        $this->actor();
+
+        $this->get('/chats/new')->assertInertia(
+            fn (AssertableInertia $page) => $page->where('form.choices', $this->hasImageChoice(...)),
+        );
+    }
+
     public function test_a_new_chat_offers_the_image_after_the_profile(): void
     {
         $this->actor();
@@ -39,5 +49,16 @@ final class NewAgentImageTest extends EngineTestCase
         $this->assertTrue($this->app->make(DomainRegistry::class)->runs(ChatDomain::class));
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page->has('form.choices', 0));
+    }
+
+    /**
+     * Whether the new-agent form includes the image choice.
+     *
+     * @param  Collection<int, array{key: string}>  $choices
+     * @return bool
+     */
+    private function hasImageChoice(Collection $choices): bool
+    {
+        return $choices->contains('key', 'image');
     }
 }

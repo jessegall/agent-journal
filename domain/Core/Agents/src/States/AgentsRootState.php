@@ -559,7 +559,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     private static function startWindowFor(Agent $agent): array
     {
         $provider = new ($agent->driver::provider())();
-        $window = $provider->fittingCompactWindow($agent->model, $agent->compact_window);
+        $window = $provider->models()->fittingCompactWindow($agent->model, $agent->compact_window);
 
         if ($window === 0) {
             return [];
@@ -656,11 +656,11 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         $provider = new ($agent->driver::provider())();
 
         $model = $call->reportedModel()
-            ->flatMap($provider->modelReportedAs(...))
+            ->flatMap($provider->models()->reportedAs(...))
             ->map(static fn (DriverModel $model): string => $model->key());
 
         $effort = $call->reportedEffort()
-            ->flatMap($provider->effortReportedAs(...))
+            ->flatMap($provider->models()->effortReportedAs(...))
             ->map(static fn (DriverEffort $effort): string => $effort->key());
 
         return UsedChoiceData::from([

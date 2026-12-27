@@ -20,10 +20,10 @@ use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\SettingsLineWriter;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SettingsLineWriter::class)]
+#[TestSubject(SettingsLineWriter::class)]
 final class SettingsLineWriterTest extends EngineTestCase
 {
     use StartsTerminalChats;

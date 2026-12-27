@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\FinishedPage;
 use App\Engine\Domains\Paginated;
@@ -20,7 +21,6 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListSectionData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Menus\Data\MenuReferenceData;

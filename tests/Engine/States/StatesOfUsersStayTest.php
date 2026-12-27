@@ -8,10 +8,10 @@ use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Jobs\FinishedAgentStateCleanup;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FinishedAgentStateCleanup::class)]
+#[TestSubject(FinishedAgentStateCleanup::class)]
 final class StatesOfUsersStayTest extends EngineTestCase
 {
     use SeedsAssignments;

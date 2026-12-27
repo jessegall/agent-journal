@@ -7,10 +7,10 @@ namespace Domain\Questions\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
 use Domain\Questions\Tests\Support\SeedsQuestions;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateQuestionTool::class)]
+#[TestSubject(UpdateQuestionTool::class)]
 final class UpdateQuestionToolTest extends EngineTestCase
 {
     use SeedsQuestions;

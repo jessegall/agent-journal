@@ -21,11 +21,11 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(PinMessageLinks::class)]
+#[TestSubject(PinMessageLinks::class)]
 final class PinMessageLinksTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

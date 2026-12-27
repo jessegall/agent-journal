@@ -6,10 +6,10 @@ namespace Domain\Projects\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Projects\Menus\LinkConfirmMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(LinkConfirmMenu::class)]
+#[TestSubject(LinkConfirmMenu::class)]
 final class LinkConfirmMenuTest extends EngineTestCase
 {
     public function test_the_screen_is_known_by_its_key(): void

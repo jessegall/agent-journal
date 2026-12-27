@@ -30,7 +30,7 @@ final readonly class CompactionWindowReader
      */
     public function windowFor(AccountProvider $provider, int $chosen): int
     {
-        if ($chosen > 0 || ! $provider->needsCompactWindow()) {
+        if ($chosen > 0 || ! $provider->models()->needsCompactWindow()) {
             return $chosen;
         }
 

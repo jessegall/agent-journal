@@ -8,10 +8,10 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Controllers\ShowSenderController;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowSenderController::class)]
+#[TestSubject(ShowSenderController::class)]
 final class ShowSenderControllerTest extends EngineTestCase
 {
     public function test_a_user_who_is_signed_in_is_known_and_a_visitor_is_not(): void

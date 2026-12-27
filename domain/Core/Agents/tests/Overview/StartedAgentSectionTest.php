@@ -6,10 +6,10 @@ namespace Domain\Core\Agents\Tests\Overview;
 
 use Domain\Core\Agents\Overview\StartedAgentSection;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(StartedAgentSection::class)]
+#[TestSubject(StartedAgentSection::class)]
 final class StartedAgentSectionTest extends EngineTestCase
 {
     use SeedsAssignments;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ShellRun;
@@ -14,7 +14,7 @@ use Tests\Support\ShellRun;
  * The step of the image build that installs the Composer packages, against a Composer that needs a sign-in for a private
  * package.
  */
-#[ScriptTest('.docker/app/install-packages.sh')]
+#[TestSubject('.docker/app/install-packages.sh')]
 final class InstallPackagesScriptTest extends EngineTestCase
 {
     /**

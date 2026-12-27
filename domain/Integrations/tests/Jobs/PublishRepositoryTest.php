@@ -32,10 +32,10 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PublishRepository::class)]
+#[TestSubject(PublishRepository::class)]
 final class PublishRepositoryTest extends EngineTestCase
 {
     use PlaysGitlab;

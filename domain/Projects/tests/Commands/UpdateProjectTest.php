@@ -15,10 +15,10 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsProjects;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateProjectCommand::class)]
+#[TestSubject(UpdateProjectCommand::class)]
 final class UpdateProjectTest extends EngineTestCase
 {
     use SeedsProjects;

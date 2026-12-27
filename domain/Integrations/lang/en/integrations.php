@@ -222,7 +222,6 @@ return [
     // ----------[ Clone ]----------
 
     'clone.commit_gone' => 'That commit no longer exists in the repository. Choose the repository again to get the latest.',
-    'clone.disconnected' => 'The GitHub account was disconnected before the clone finished.',
     'clone.failed' => 'The repository could not be cloned. Try again.',
     'clone.incomplete' => ':repository uses Git LFS or submodules from other sources, which cloning does not support yet.',
 
@@ -428,6 +427,12 @@ return [
     'history.undo_question' => 'Undo version :number?',
     'history.version' => 'Version :number',
 
+    // ----------[ Import Line ]----------
+
+    'import_line.cloned' => 'Cloned',
+    'import_line.coming' => 'Cloning',
+    'import_line.failed' => 'Failed',
+
     // ----------[ Installation Address Refused ]----------
 
     'installation_address_refused' => 'The journal\'s address :address is not a plain HTTPS address, so it cannot be sent as a link. Set APP_URL to it.',
@@ -606,17 +611,11 @@ return [
 
     // ----------[ Project Page ]----------
 
-    'project_page.coming.text' => ':repository · :branch · New chats wait for files',
-    'project_page.coming.title' => 'Getting the files from GitHub',
-    'project_page.failed.no_reason' => 'No reason provided',
-    'project_page.failed.title' => 'Clone failed',
     'project_page.fetched' => 'Fetched :time',
     'project_page.fetched_moment' => 'Fetched from GitHub, branch :branch',
     'project_page.no_repository' => 'No repository',
     'project_page.not_at_service' => 'Not on :service',
     'project_page.publishing' => 'Publishing to :service',
-    'project_page.state.coming' => 'Cloning…',
-    'project_page.state.failed' => 'No files',
     'project_page.way.line' => 'Get a copy of a repository, as a new project',
     'project_page.way.title' => 'On GitHub',
 
@@ -714,12 +713,6 @@ return [
     'readiness.sign_in_refused' => 'Sign in again',
     'readiness.waiting' => 'Waiting to connect',
 
-    // ----------[ Reclone Menu ]----------
-
-    'reclone_menu.clone_again' => 'Clone again',
-    'reclone_menu.cloning' => 'Cloning latest commit…',
-    'reclone_menu.question' => 'Clone the latest commit again?',
-
     // ----------[ Release Check ]----------
 
     'release_check.problem' => 'Service file :problem',
@@ -740,7 +733,6 @@ return [
     'repository_import_refused.branch_gone' => ':repository has no branch named :branch. Choose another branch.',
     'repository_import_refused.empty' => ':repository has no commit yet, so there is nothing to clone.',
     'repository_import_refused.listing_failed' => 'GitHub did not answer. Try again.',
-    'repository_import_refused.not_allowed' => 'This import can\'t be changed any more.',
     'repository_import_refused.token_expired' => 'GitHub no longer accepts the token. Replace it on the page of the connection.',
     'repository_import_refused.unreadable' => 'The account has no access to :repository.',
 
@@ -806,10 +798,6 @@ return [
     'review.none' => 'None',
     'review.note' => 'Actions require profile permission',
     'review.search' => 'Search actions',
-
-    // ----------[ Running Work ]----------
-
-    'running_work' => 'Clones :repository',
 
     // ----------[ Sections ]----------
 

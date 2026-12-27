@@ -13,10 +13,10 @@ use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Tests\Support\ListedEntrySource;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolkitResolver::class)]
+#[TestSubject(ToolkitResolver::class)]
 final class ToolkitResolverTest extends EngineTestCase
 {
     public function test_a_kit_resolves_into_its_entries_with_every_step_before_what_needs_it(): void

@@ -16,9 +16,9 @@ use Tests\Engine\Fixtures\BoxEvent;
 use Tests\Engine\Fixtures\BoxMoveEvent;
 use Tests\Engine\Fixtures\BoxOpened;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(LiveGroup::class)]
+#[TestSubject(LiveGroup::class)]
 final class LiveGroupTest extends TestDomainTestCase
 {
     /**

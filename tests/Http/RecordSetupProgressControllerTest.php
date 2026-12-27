@@ -6,10 +6,10 @@ namespace Tests\Http;
 
 use App\Engine\Setups\Enums\SetupRunStatus;
 use App\Http\Controllers\Setup\RecordSetupProgressController;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RecordSetupProgressController::class)]
+#[TestSubject(RecordSetupProgressController::class)]
 final class RecordSetupProgressControllerTest extends EngineTestCase
 {
     public function test_a_skip_records_the_setup_skipped_and_goes_home(): void

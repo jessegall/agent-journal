@@ -18,10 +18,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatNewPage::class)]
+#[TestSubject(ChatNewPage::class)]
 final class ChatNewPageTest extends EngineTestCase
 {
     use SeedsAccounts;

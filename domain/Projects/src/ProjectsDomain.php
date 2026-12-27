@@ -60,10 +60,10 @@ use Domain\Projects\Commands\RecordVolumeSizes\RecordVolumeSizesCommand;
 use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
-use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\RestartProjectCheckout\RestartProjectCheckoutCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
+use Domain\Projects\Commands\RetryProjectImport\RetryProjectImportCommand;
 use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
 use Domain\Projects\Commands\StartAgentCheckout\StartAgentCheckoutCommand;
 use Domain\Projects\Commands\StartFolderWork\StartFolderWorkCommand;
@@ -85,6 +85,7 @@ use Domain\Projects\Http\FolderCommandMark;
 use Domain\Projects\Http\FolderFileMark;
 use Domain\Projects\Http\Menus\ProjectChatMenuExtension;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuExtension;
+use Domain\Projects\Http\Menus\ProjectImportMenuExtension;
 use Domain\Projects\Http\Pages\DeletedProjectsPage;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
@@ -206,7 +207,7 @@ use Override;
         ChooseProjectCheckoutCommand::class,
         EndProjectCheckoutCommand::class,
         ImportProjectCommand::class,
-        ReserveImportDestinationCommand::class,
+        RetryProjectImportCommand::class,
         CreateStorageLockCommand::class,
         DeleteStorageLocksCommand::class,
         CreateProjectBackupCommand::class,
@@ -268,6 +269,7 @@ use Override;
         ProjectAudience::class,
         ProjectCheckRunner::class,
         ProjectChatMenuExtension::class,
+        ProjectImportMenuExtension::class,
         ProjectCheckoutMenuExtension::class,
         ProjectChatsPart::class,
         ChooseServerMenu::class,

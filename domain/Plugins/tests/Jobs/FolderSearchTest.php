@@ -25,10 +25,10 @@ use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Illuminate\Support\Collection;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FolderSearchStarter::class)]
+#[TestSubject(FolderSearchStarter::class)]
 final class FolderSearchTest extends EngineTestCase
 {
     use RunsPluginChecks;

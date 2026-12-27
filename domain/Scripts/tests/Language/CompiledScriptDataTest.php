@@ -16,10 +16,10 @@ use Domain\Scripts\Language\SyntaxPiece;
 use Domain\Scripts\Nodes\IfNode;
 use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CompiledScriptData::class)]
+#[TestSubject(CompiledScriptData::class)]
 final class CompiledScriptDataTest extends EngineTestCase
 {
     /**

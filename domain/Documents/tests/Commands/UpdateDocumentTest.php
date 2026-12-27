@@ -13,10 +13,10 @@ use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Resources\DocumentResource;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateDocumentCommand::class)]
+#[TestSubject(UpdateDocumentCommand::class)]
 final class UpdateDocumentTest extends EngineTestCase
 {
     use SeedsAccounts;

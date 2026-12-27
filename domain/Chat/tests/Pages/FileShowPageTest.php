@@ -16,10 +16,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(FileShowPage::class)]
+#[TestSubject(FileShowPage::class)]
 final class FileShowPageTest extends EngineTestCase
 {
     use SeedsInbox;

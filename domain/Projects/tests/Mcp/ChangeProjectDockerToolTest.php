@@ -7,10 +7,10 @@ namespace Domain\Projects\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Projects\Mcp\Tools\ChangeProjectDockerTool;
 use Domain\Projects\Tests\Support\SeedsProjects;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ChangeProjectDockerTool::class)]
+#[TestSubject(ChangeProjectDockerTool::class)]
 final class ChangeProjectDockerToolTest extends EngineTestCase
 {
     use SeedsProjects;

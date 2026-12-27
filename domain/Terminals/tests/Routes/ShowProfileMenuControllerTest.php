@@ -12,10 +12,10 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Terminals\Http\Controllers\ShowProfileMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowProfileMenuController::class)]
+#[TestSubject(ShowProfileMenuController::class)]
 final class ShowProfileMenuControllerTest extends EngineTestCase
 {
     use LinksFolders;

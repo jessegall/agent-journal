@@ -9,10 +9,10 @@ use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Scripts\Triggers\MessageCreatedTrigger;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MessageCreatedTrigger::class)]
+#[TestSubject(MessageCreatedTrigger::class)]
 final class MessageCreatedTriggerTest extends EngineTestCase
 {
     use SeedsOutsiders;

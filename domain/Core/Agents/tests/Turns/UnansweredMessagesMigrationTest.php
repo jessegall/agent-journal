@@ -14,7 +14,6 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -22,11 +21,11 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ResumeCutOffTurns::class)]
+#[TestSubject('domain/Core/Agents/database/migrations/2027_02_06_110100_hand_over_again_what_an_agent_never_answered.php')]
 final class UnansweredMessagesMigrationTest extends EngineTestCase
 {
     use SeedsAccounts;

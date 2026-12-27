@@ -15,11 +15,11 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[CommandTest(CreateCommentCommand::class)]
+#[TestSubject(CreateCommentCommand::class)]
 final class CreateCommentTest extends EngineTestCase
 {
     use SeedsBookmarks;

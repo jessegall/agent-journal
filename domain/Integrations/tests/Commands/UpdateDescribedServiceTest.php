@@ -10,11 +10,11 @@ use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\Tests\Support\SeedsServices;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Throwable;
 
-#[CommandTest(UpdateDescribedServiceCommand::class)]
+#[TestSubject(UpdateDescribedServiceCommand::class)]
 final class UpdateDescribedServiceTest extends EngineTestCase
 {
     use SeedsServices;

@@ -7,10 +7,10 @@ namespace Tests\Engine\Updates;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
 use App\Engine\Updates\Exceptions\UpdateRefused;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RequestUninstallCommand::class)]
+#[TestSubject(RequestUninstallCommand::class)]
 final class RequestUninstallTest extends EngineTestCase
 {
     public function test_an_uninstall_is_written_for_the_updater_and_keeps_docker_when_not_asked(): void

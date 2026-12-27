@@ -23,10 +23,10 @@ use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShowAgentChange::class)]
+#[TestSubject(ShowAgentChange::class)]
 final class ShowAgentChangeTest extends EngineTestCase
 {
     use SeedsAccounts;

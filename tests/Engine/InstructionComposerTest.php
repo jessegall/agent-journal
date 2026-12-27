@@ -22,10 +22,10 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Domain\Skills\SkillsDomain;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(InstructionComposer::class)]
+#[TestSubject(InstructionComposer::class)]
 final class InstructionComposerTest extends EngineTestCase
 {
     use EndsStorageWork;

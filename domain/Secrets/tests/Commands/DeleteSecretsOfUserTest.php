@@ -7,10 +7,10 @@ namespace Domain\Secrets\Tests\Commands;
 use Domain\Secrets\Commands\DeleteSecretsOfUser\DeleteSecretsOfUserCommand;
 use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteSecretsOfUserCommand::class)]
+#[TestSubject(DeleteSecretsOfUserCommand::class)]
 final class DeleteSecretsOfUserTest extends EngineTestCase
 {
     use SeedsSecrets;

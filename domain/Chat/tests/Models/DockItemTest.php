@@ -13,12 +13,12 @@ use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
 
-#[Tests(DockItem::class)]
+#[TestSubject(DockItem::class)]
 final class DockItemTest extends EngineTestCase
 {
     use PrunesRecords;

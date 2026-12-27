@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadOverviewTool::class)]
+#[TestSubject(ReadOverviewTool::class)]
 final class ReadOverviewToolTest extends EngineTestCase
 {
     use SeedsAccounts;

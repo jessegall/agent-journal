@@ -11,11 +11,11 @@ use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AddRunSubjectCommand::class)]
+#[TestSubject(AddRunSubjectCommand::class)]
 final class AddRunSubjectTest extends EngineTestCase
 {
     public function test_a_turn_counts_once_for_everything_that_reached_it_and_first_for_what_it_began_with(): void

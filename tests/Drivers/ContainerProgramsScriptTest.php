@@ -12,7 +12,7 @@ use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\Terminal\RunsContainerCommands;
 
@@ -20,7 +20,7 @@ use Tests\Support\Terminal\RunsContainerCommands;
  * The end of what a command started in a container, run for real through the stop script of the agent image, beside
  * programs of that container the journal did not start.
  */
-#[ScriptTest('resources/terminal/lib/container-programs.sh')]
+#[TestSubject('resources/terminal/lib/container-programs.sh')]
 final class ContainerProgramsScriptTest extends EngineTestCase
 {
     use RunsContainerCommands;

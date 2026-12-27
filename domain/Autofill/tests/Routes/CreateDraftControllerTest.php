@@ -10,10 +10,10 @@ use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Http\Controllers\CreateDraftController;
 use Domain\Autofill\Models\Draft;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CreateDraftController::class)]
+#[TestSubject(CreateDraftController::class)]
 final class CreateDraftControllerTest extends EngineTestCase
 {
     public function test_a_sentence_creates_a_draft_that_is_refused_without_an_account(): void

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Books\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\TextWordsOfferData;
 use Domain\Chat\ChatDomain;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

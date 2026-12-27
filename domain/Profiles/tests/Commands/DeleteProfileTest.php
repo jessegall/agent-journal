@@ -7,10 +7,10 @@ namespace Domain\Profiles\Tests\Commands;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Events\ProfileDeleted;
 use Domain\Profiles\Tests\Support\SeedsOwnProfiles;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteProfileCommand::class)]
+#[TestSubject(DeleteProfileCommand::class)]
 final class DeleteProfileTest extends EngineTestCase
 {
     use SeedsOwnProfiles;

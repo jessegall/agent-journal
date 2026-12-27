@@ -12,11 +12,11 @@ use Domain\Comments\Mcp\Tools\DeleteCommentTool;
 use Domain\Comments\Tests\Support\SeedsComments;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[ToolTest(DeleteCommentTool::class)]
+#[TestSubject(DeleteCommentTool::class)]
 final class DeleteCommentToolTest extends EngineTestCase
 {
     use SeedsBookmarks;

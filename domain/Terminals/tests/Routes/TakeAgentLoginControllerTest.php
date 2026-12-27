@@ -18,10 +18,10 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Domain\Terminals\Tests\Support\AssignedChild;
 use Illuminate\Testing\TestResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TakeAgentLoginController::class)]
+#[TestSubject(TakeAgentLoginController::class)]
 final class TakeAgentLoginControllerTest extends EngineTestCase
 {
     use DispatchesLocalAgents;

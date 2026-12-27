@@ -26,11 +26,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[CommandTest(RecordSkillReadingCommand::class)]
+#[TestSubject(RecordSkillReadingCommand::class)]
 final class RecordSkillReadingTest extends EngineTestCase
 {
     use OpensMarks;

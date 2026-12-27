@@ -13,11 +13,11 @@ use Domain\Notes\Http\Pages\ChatNotesPage;
 use Domain\Notes\Models\Note;
 use Domain\Notes\Tests\Support\SeedsNotes;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[PageTest(ChatNotesPage::class)]
+#[TestSubject(ChatNotesPage::class)]
 final class ChatNotesPageTest extends EngineTestCase
 {
     use SeedsInbox;

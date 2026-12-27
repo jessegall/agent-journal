@@ -10,10 +10,10 @@ use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ResetSettingTool;
 use Domain\Memory\States\MemoryRootState;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ResetSettingTool::class)]
+#[TestSubject(ResetSettingTool::class)]
 final class ResetSettingToolTest extends EngineTestCase
 {
     public function test_an_agent_puts_a_setting_back_to_its_default(): void

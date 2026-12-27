@@ -10,10 +10,10 @@ use Domain\Core\Agents\Listeners\RecordCopySize;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(RecordCopySize::class)]
+#[TestSubject(RecordCopySize::class)]
 final class RecordCopySizeTest extends EngineTestCase
 {
     use SeedsAccounts;

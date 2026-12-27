@@ -8,10 +8,10 @@ use App\Engine\Sessions\TurnWorker;
 use Carbon\CarbonImmutable;
 use Illuminate\Process\FakeInvokedProcess;
 use Illuminate\Support\Facades\Process;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TurnWorker::class)]
+#[TestSubject(TurnWorker::class)]
 final class TurnWorkerTest extends EngineTestCase
 {
     public function test_a_worker_is_killed_in_the_middle_of_its_turn(): void

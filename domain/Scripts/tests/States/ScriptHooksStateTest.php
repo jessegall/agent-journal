@@ -16,10 +16,10 @@ use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\States\ScriptHooksState;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ScriptHooksState::class)]
+#[TestSubject(ScriptHooksState::class)]
 final class ScriptHooksStateTest extends EngineTestCase
 {
     use ResolvesMessages;

@@ -14,10 +14,10 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Http\StartedAgentTaskSource;
 use Domain\Tasks\Models\Task;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StartedAgentTaskSource::class)]
+#[TestSubject(StartedAgentTaskSource::class)]
 final class StartedAgentTaskSourceTest extends EngineTestCase
 {
     use SeedsAccounts;

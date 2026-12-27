@@ -14,10 +14,10 @@ use Domain\Terminals\Tests\Concerns\WaitsForOwner;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(WithdrawTerminalChatContinuationCommand::class)]
+#[TestSubject(WithdrawTerminalChatContinuationCommand::class)]
 #[CoversClass(EndLongWait::class)]
 final class WithdrawTerminalChatContinuationTest extends EngineTestCase
 {

@@ -7,7 +7,7 @@ namespace App\Engine\Sessions\Listeners;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
 use App\Engine\Sessions\Data\ToolRefusalData;
-use App\Mcp\Events\ToolRefused;
+use App\Engine\Sessions\Events\ToolRefused;
 
 /**
  * Records a journal tool's refusal on the request of the run that called it, so its activity shows it refused.

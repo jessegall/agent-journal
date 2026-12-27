@@ -32,10 +32,10 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InboxTurnRunner::class)]
+#[TestSubject(InboxTurnRunner::class)]
 final class InboxTurnRunnerTest extends EngineTestCase
 {
     use SeedsAccounts;

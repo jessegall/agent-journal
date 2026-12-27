@@ -14,10 +14,10 @@ use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\States\WeighMemoriesState;
 use Domain\Memory\Tests\Support\SeedsMemories;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(WeighMemoriesState::class)]
+#[TestSubject(WeighMemoriesState::class)]
 final class WeighMemoriesStateTest extends EngineTestCase
 {
     use SeedsAccounts;

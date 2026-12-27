@@ -10,10 +10,10 @@ use App\Engine\Options\Some;
 use App\Engine\Shell\Dto\ProcessReview;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ProcessReview::class)]
+#[TestSubject(ProcessReview::class)]
 final class ProcessReviewTest extends EngineTestCase
 {
     #[Override]

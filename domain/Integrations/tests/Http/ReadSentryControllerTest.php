@@ -14,11 +14,11 @@ use Domain\Integrations\Tests\Support\PlaysRemoteServer;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
 
-#[Tests(ReadSentryController::class)]
+#[TestSubject(ReadSentryController::class)]
 final class ReadSentryControllerTest extends EngineTestCase
 {
     use PlaysRemoteServer;

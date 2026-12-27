@@ -14,7 +14,7 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Mcp\Events\ToolRefused;
+use App\Engine\Sessions\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Data\CreateChatMarkData;

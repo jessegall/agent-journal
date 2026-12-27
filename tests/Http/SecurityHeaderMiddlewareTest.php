@@ -11,10 +11,10 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\HtmlString;
 use Illuminate\Testing\TestResponse;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SecurityHeaderMiddleware::class)]
+#[TestSubject(SecurityHeaderMiddleware::class)]
 final class SecurityHeaderMiddlewareTest extends EngineTestCase
 {
     /**

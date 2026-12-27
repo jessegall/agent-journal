@@ -13,10 +13,10 @@ use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Support\ProfileAddressExtension;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProfileAddressExtension::class)]
+#[TestSubject(ProfileAddressExtension::class)]
 final class ProfileAddressExtensionTest extends EngineTestCase
 {
     use SeedsProfiles;

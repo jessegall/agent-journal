@@ -6,10 +6,10 @@ namespace Domain\Chat\Tests\Support;
 
 use Domain\Chat\Support\ChatBelongings;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatBelongings::class)]
+#[TestSubject(ChatBelongings::class)]
 final class ChatBelongingsTest extends EngineTestCase
 {
     public function test_each_actor_has_the_chats_it_owns_and_one_without_any_is_left_out(): void

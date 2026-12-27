@@ -7,10 +7,10 @@ namespace Domain\Profiles\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Mcp\Tools\IndexProfilesTool;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexProfilesTool::class)]
+#[TestSubject(IndexProfilesTool::class)]
 final class IndexProfilesToolTest extends EngineTestCase
 {
     use SeedsProfiles;

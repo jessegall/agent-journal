@@ -14,10 +14,10 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Services\GitlabVersionControl;
 use Domain\Integrations\Tests\Support\PlaysGitlab;
 use Domain\Integrations\Tests\Support\PlaysGitServer;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ConnectGitServerController::class)]
+#[TestSubject(ConnectGitServerController::class)]
 final class ConnectGitServerControllerTest extends EngineTestCase
 {
     use PlaysGitlab;

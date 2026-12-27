@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Instructions\Placeholders;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Instructions\Attributes\PlaceholderKey;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Mcp\Contracts\ToolIndex;
 use Override;
 
 /**

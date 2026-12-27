@@ -26,12 +26,12 @@ use Domain\Tasks\Tests\Support\SeedsTasks;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Spatie\LaravelData\Optional;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FillsListPages;
 
-#[PageTest(TasksIndexPage::class)]
+#[TestSubject(TasksIndexPage::class)]
 final class TasksIndexPageTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

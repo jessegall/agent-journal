@@ -6,10 +6,10 @@ namespace Domain\Projects\Tests\Routes;
 
 use Domain\Projects\Http\Controllers\ConnectFolderSetupController;
 use Domain\Projects\Models\Project;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ConnectFolderSetupController::class)]
+#[TestSubject(ConnectFolderSetupController::class)]
 final class ConnectFolderSetupControllerTest extends EngineTestCase
 {
     private const string HOME = '/Users/octo';

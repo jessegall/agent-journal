@@ -12,10 +12,10 @@ use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AcceptJournalInviteCommand::class)]
+#[TestSubject(AcceptJournalInviteCommand::class)]
 final class AcceptJournalInviteTest extends EngineTestCase
 {
     use SeedsJournalLinks;

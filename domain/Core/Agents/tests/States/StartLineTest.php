@@ -8,13 +8,13 @@ use App\Engine\States\StartLine;
 use App\Engine\States\WalkResult;
 use Domain\Core\Agents\Overview\OverviewLineWriter;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * An agent finds nothing in its context at the start of a session but the line that sends it to its overview.
  */
-#[EngineTest(StartLine::class)]
+#[TestSubject(StartLine::class)]
 final class StartLineTest extends EngineTestCase
 {
     use SeedsAssignments;

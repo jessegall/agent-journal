@@ -8,10 +8,10 @@ use App\Engine\Bus\CauseChain;
 use App\Engine\Bus\Data\ChainData;
 use Illuminate\Log\Context\Repository;
 use RuntimeException;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(CauseChain::class)]
+#[TestSubject(CauseChain::class)]
 final class CauseChainTest extends EngineTestCase
 {
     public function test_work_follows_from_its_cause_until_it_ends(): void

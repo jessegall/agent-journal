@@ -16,10 +16,10 @@ use Domain\Core\Inboxes\UploadFilters;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UploadFilters::class)]
+#[TestSubject(UploadFilters::class)]
 final class UploadFiltersTest extends EngineTestCase
 {
     use SeedsInbox;

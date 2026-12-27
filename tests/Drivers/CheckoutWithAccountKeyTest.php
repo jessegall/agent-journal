@@ -12,10 +12,10 @@ use Domain\Projects\Tests\Support\PreparesCheckouts;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PrepareProjectCheckout::class)]
+#[TestSubject(PrepareProjectCheckout::class)]
 final class CheckoutWithAccountKeyTest extends EngineTestCase
 {
     use PreparesCheckouts;

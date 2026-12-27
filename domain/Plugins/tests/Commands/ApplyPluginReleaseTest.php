@@ -10,9 +10,9 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(ApplyPluginReleaseCommand::class)]
+#[TestSubject(ApplyPluginReleaseCommand::class)]
 final class ApplyPluginReleaseTest extends PluginPageTestCase
 {
     public function test_a_waiting_release_is_approved_only_when_the_project_gets_it_too(): void

@@ -10,10 +10,10 @@ use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Jobs\InstallAgentPublication;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreatePublicationVersionCommand::class)]
+#[TestSubject(CreatePublicationVersionCommand::class)]
 final class CreatePublicationVersionTest extends EngineTestCase
 {
     public function test_the_same_files_keep_their_version_and_a_changed_file_makes_the_next(): void

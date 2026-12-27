@@ -7,10 +7,10 @@ namespace Domain\Tasks\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateTaskLogTool::class)]
+#[TestSubject(CreateTaskLogTool::class)]
 final class CreateTaskLogToolTest extends EngineTestCase
 {
     use SeedsTasks;

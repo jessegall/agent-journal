@@ -25,10 +25,10 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
 use RuntimeException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StagePluginReleaseCommand::class)]
+#[TestSubject(StagePluginReleaseCommand::class)]
 final class StagePluginReleaseTest extends EngineTestCase
 {
     use SeedsAccounts;

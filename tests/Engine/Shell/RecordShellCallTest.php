@@ -16,11 +16,11 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 
-#[ListenerTest(RecordShellCall::class)]
+#[TestSubject(RecordShellCall::class)]
 final class RecordShellCallTest extends EngineTestCase
 {
     use MovesCommandsToBackground;

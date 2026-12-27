@@ -15,10 +15,10 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgentChatMenuExtension::class)]
+#[TestSubject(AgentChatMenuExtension::class)]
 final class AgentChatMenuExtensionOfDomainsTest extends EngineTestCase
 {
     use SeedsDockItems;

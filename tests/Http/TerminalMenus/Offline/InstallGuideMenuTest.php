@@ -6,10 +6,10 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallGuideMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(InstallGuideMenu::class)]
+#[TestSubject(InstallGuideMenu::class)]
 final class InstallGuideMenuTest extends EngineTestCase
 {
     public function test_it_is_the_screen_of_its_key_and_title(): void

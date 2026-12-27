@@ -12,10 +12,10 @@ use Domain\Profiles\Dto\AgentAccess;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgentAccess::class)]
+#[TestSubject(AgentAccess::class)]
 final class AgentAccessTest extends EngineTestCase
 {
     use RecordsNativeChildren;

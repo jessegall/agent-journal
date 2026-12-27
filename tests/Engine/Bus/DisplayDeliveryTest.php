@@ -12,10 +12,10 @@ use Mockery;
 use Psr\Log\LoggerInterface;
 use Tests\Engine\Bus\Fixtures\DrawnMark;
 use Tests\Engine\Bus\Fixtures\RealWork;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DisplayDelivery::class)]
+#[TestSubject(DisplayDelivery::class)]
 final class DisplayDeliveryTest extends EngineTestCase
 {
     public function test_a_display_that_fails_is_logged_by_its_class_alone_and_the_next_delivery_still_runs(): void

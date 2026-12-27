@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * A development journal takes its code from a checkout of its own, or from the project's files again, and keeps its
  * settings.
  */
-#[ScriptTest('.docker/dev/run-from.sh')]
+#[TestSubject('.docker/dev/run-from.sh')]
 final class RunFromScriptTest extends EngineTestCase
 {
     private string $folder;

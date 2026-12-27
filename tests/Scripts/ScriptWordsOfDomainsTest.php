@@ -8,10 +8,10 @@ use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ScriptValidator::class)]
+#[TestSubject(ScriptValidator::class)]
 final class ScriptWordsOfDomainsTest extends EngineTestCase
 {
     /**

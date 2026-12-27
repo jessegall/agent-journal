@@ -15,9 +15,9 @@ use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsReviews;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ToolTest(IndexPluginFilesTool::class)]
+#[TestSubject(IndexPluginFilesTool::class)]
 final class IndexPluginFilesToolTest extends PluginPageTestCase
 {
     use SeedsReviews;

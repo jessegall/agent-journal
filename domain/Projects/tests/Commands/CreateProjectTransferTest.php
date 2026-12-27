@@ -11,10 +11,10 @@ use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Jobs\PreviewProjectTransfer;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateProjectTransferCommand::class)]
+#[TestSubject(CreateProjectTransferCommand::class)]
 final class CreateProjectTransferTest extends EngineTestCase
 {
     use SeedsTransfers;

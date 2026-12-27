@@ -8,10 +8,10 @@ use App\Engine\Help\HelpLibrary;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadHelpTool;
 use App\Mcp\Tools\SearchTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadHelpTool::class)]
+#[TestSubject(ReadHelpTool::class)]
 final class ReadHelpToolTest extends EngineTestCase
 {
     public function test_an_agent_finds_a_page_with_search_and_reads_the_same_text_its_user_sees(): void

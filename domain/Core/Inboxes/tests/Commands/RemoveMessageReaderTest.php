@@ -8,10 +8,10 @@ use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RemoveMessageReaderCommand::class)]
+#[TestSubject(RemoveMessageReaderCommand::class)]
 final class RemoveMessageReaderTest extends EngineTestCase
 {
     use SeedsInbox;

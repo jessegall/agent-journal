@@ -9,10 +9,10 @@ use App\Drivers\Codex;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\Exceptions\DriverKeyTaken;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(AccountProviderRegistry::class)]
+#[TestSubject(AccountProviderRegistry::class)]
 final class AccountProviderRegistryTest extends EngineTestCase
 {
     public function test_a_provider_brings_its_drivers_and_its_hooks(): void
@@ -36,19 +36,19 @@ final class AccountProviderRegistryTest extends EngineTestCase
 
     public function test_only_a_sign_in_without_a_code_to_copy_opens_its_page_by_itself(): void
     {
-        $this->assertTrue(new Claude\ClaudeAccountProvider()->opensSignInPage());
-        $this->assertFalse(new Codex\CodexAccountProvider()->opensSignInPage());
+        $this->assertTrue(new Claude\ClaudeAccountProvider()->signIn()->opensPage());
+        $this->assertFalse(new Codex\CodexAccountProvider()->signIn()->opensPage());
     }
 
     public function test_each_provider_finds_its_own_models_and_efforts_by_their_keys(): void
     {
         foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
-            foreach ($provider->models() as $model) {
-                $this->assertSame($model, $provider->modelOf($model->key()));
+            foreach ($provider->models()->all() as $model) {
+                $this->assertSame($model, $provider->models()->modelOf($model->key()));
             }
 
-            foreach ($provider->efforts() as $effort) {
-                $this->assertSame($effort, $provider->effortOf($effort->key()));
+            foreach ($provider->models()->efforts() as $effort) {
+                $this->assertSame($effort, $provider->models()->effortOf($effort->key()));
             }
         }
     }
@@ -58,7 +58,7 @@ final class AccountProviderRegistryTest extends EngineTestCase
         $registry = $this->app->make(AccountProviderRegistry::class);
 
         foreach ($registry->all() as $provider) {
-            foreach ($provider->instructionFiles()->privateFiles as $name) {
+            foreach ($provider->files()->instructionFiles()->privateFiles as $name) {
                 $this->assertContains($name, $registry->privateFiles());
             }
         }

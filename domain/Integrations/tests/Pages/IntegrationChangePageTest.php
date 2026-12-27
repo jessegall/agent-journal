@@ -8,10 +8,10 @@ use Domain\Integrations\Http\Pages\IntegrationChangePage;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(IntegrationChangePage::class)]
+#[TestSubject(IntegrationChangePage::class)]
 final class IntegrationChangePageTest extends EngineTestCase
 {
     use SeedsChanges;

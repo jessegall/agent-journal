@@ -13,10 +13,10 @@ use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Tests\Support\SeedsOwnScripts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteScriptCommand::class)]
+#[TestSubject(DeleteScriptCommand::class)]
 final class DeleteScriptTest extends EngineTestCase
 {
     use SeedsOwnScripts;

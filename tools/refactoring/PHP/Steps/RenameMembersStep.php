@@ -1349,8 +1349,11 @@ final readonly class RenameMembersStep implements RefactorStep
                 default => null,
             };
         } elseif ($what === 'method') {
+            // the calls go through another method of the class, and the declaration is moved by hand
+            $keepsDeclaration = str_contains($new, '->');
+
             $named = match (true) {
-                $node instanceof Node\Stmt\ClassMethod => self::isDeclaredIn($node, $family) ? $node->name : null,
+                $node instanceof Node\Stmt\ClassMethod => self::isDeclaredIn($node, $family) && ! $keepsDeclaration ? $node->name : null,
                 $node instanceof Node\Expr\MethodCall, $node instanceof Node\Expr\NullsafeMethodCall => $receiverOf($node->var) === self::IN_FAMILY ? $node->name : null,
                 $node instanceof Node\Expr\StaticCall => $inFamily($node->class) ? $node->name : null,
                 default => null,

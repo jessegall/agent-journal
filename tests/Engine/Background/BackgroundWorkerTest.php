@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\Exceptions;
 use RuntimeException;
 use Tests\Fixtures\BackgroundWork\BackgroundWorkDomain;
 use Tests\Fixtures\BackgroundWork\WorkCounts;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(BackgroundWorker::class)]
+#[TestSubject(BackgroundWorker::class)]
 final class BackgroundWorkerTest extends EngineTestCase
 {
     public function test_work_that_fails_is_reported_and_holds_up_no_other(): void

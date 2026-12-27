@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\SelectsRecord;
 use App\Http\Screens\Attributes\PageRequest;

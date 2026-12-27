@@ -7,13 +7,13 @@ namespace Tests\Http\Help;
 use App\Http\Pages\Help\HelpToolsPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The list of every tool.
  */
-#[PageTest(HelpToolsPage::class)]
+#[TestSubject(HelpToolsPage::class)]
 final class HelpToolsPageTest extends EngineTestCase
 {
     public function test_every_tool_stands_in_the_list_under_its_own_group(): void

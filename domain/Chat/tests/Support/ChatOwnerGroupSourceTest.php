@@ -11,10 +11,10 @@ use Domain\Chat\Support\ChatOwnerGroupSource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatOwnerGroupSource::class)]
+#[TestSubject(ChatOwnerGroupSource::class)]
 final class ChatOwnerGroupSourceTest extends EngineTestCase
 {
     use SeedsAssignments;

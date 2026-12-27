@@ -10,10 +10,10 @@ use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\PresenceReader;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SetStaleActorsOffline::class)]
+#[TestSubject(SetStaleActorsOffline::class)]
 final class SetStaleActorsOfflineTest extends EngineTestCase
 {
     private const string EVERY_MINUTE = '* * * * *';

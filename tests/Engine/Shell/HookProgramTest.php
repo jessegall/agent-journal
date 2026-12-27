@@ -11,13 +11,13 @@ use App\Engine\Shell\Exceptions\HookProgramAway;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Lines\HookProgram;
 use Illuminate\Support\Sleep;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Asks the real program in Rust how a command runs in the shell executor, and what happens when it does not answer.
  */
-#[EngineTest(HookProgram::class)]
+#[TestSubject(HookProgram::class)]
 final class HookProgramTest extends EngineTestCase
 {
     public function test_a_wrapped_line_names_the_id_of_each_command(): void

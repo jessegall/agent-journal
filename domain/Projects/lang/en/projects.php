@@ -393,6 +393,14 @@ return [
     'page.facts.docker_off' => 'Docker off',
     'page.facts.docker_on' => 'Docker on',
     'page.facts.writing' => '{1} 1 editing files|[2,*] :count editing files',
+    'page.import.again' => 'Clone again',
+    'page.import.again_question' => 'Clone the latest commit again?',
+    'page.import.again_started' => 'Cloning latest commit…',
+    'page.import.coming.chats_wait' => 'New chats wait for files',
+    'page.import.coming.title' => 'Getting the files',
+    'page.import.failed.title' => 'Clone failed',
+    'page.import.state.coming' => 'Cloning…',
+    'page.import.state.failed' => 'No files',
     'page.moments.added' => 'Project added',
     'page.moments.backed_up' => 'Backed up',
     'page.moments.backed_up_and_tested' => 'Backed up and tested',
@@ -600,6 +608,8 @@ return [
     'refused.folder_preparing' => 'The folder is still being prepared. The agent starts when it is ready.',
     'refused.has_files' => 'This project has files on this server already.',
     'refused.host_folders_unavailable' => 'Folders on this server cannot be used here. Clone, import or transfer the project instead.',
+    'refused.import_not_failed' => 'These files did not fail to come.',
+    'refused.import_source_gone' => 'The account was disconnected before the files were there.',
     'refused.letters_taken' => 'Another project uses the prefix :letters. Choose another one.',
     'refused.link_code_refused' => 'This link has expired or was already used. Create a new one on the project page.',
     'refused.loss_needs_user' => 'This project has unsaved work that would be lost. Review and confirm the delete on the project page.',
@@ -728,6 +738,7 @@ return [
     // ----------[ Storage Work Waiting ]----------
 
     'storage_work_waiting.for_running_work' => 'Waiting for the folder',
+    'storage_work_waiting.for_volume' => 'Waiting for the folder',
     'storage_work_waiting.for_writer' => 'Waiting for :name to finish',
 
     // ----------[ Terminal Texts ]----------

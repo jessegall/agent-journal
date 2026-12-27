@@ -11,10 +11,10 @@ use App\Engine\States\StateBuilder;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(PreparedStates::class)]
+#[TestSubject(PreparedStates::class)]
 final class PreparedStatesTest extends EngineTestCase
 {
     use SeedsAccounts;

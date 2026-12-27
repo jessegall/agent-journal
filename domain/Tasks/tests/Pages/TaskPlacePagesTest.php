@@ -28,10 +28,10 @@ use Domain\Tasks\Resources\TaskResource;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ProjectTasksPage::class)]
+#[TestSubject(ProjectTasksPage::class)]
 final class TaskPlacePagesTest extends EngineTestCase
 {
     use SeedsAssignments;

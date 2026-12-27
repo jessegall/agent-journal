@@ -10,10 +10,10 @@ use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateLocalAccountCommand::class)]
+#[TestSubject(CreateLocalAccountCommand::class)]
 final class CreateLocalAccountTest extends EngineTestCase
 {
     public function test_the_signed_in_actor_gets_a_local_account_for_the_driver(): void

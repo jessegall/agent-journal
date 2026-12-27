@@ -9,13 +9,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What becomes of a sign-in of Codex in the folder of a chat that is over, with made-up files.
  */
-#[ScriptTest('resources/terminal-drivers/codex/lib/sign-ins/codex.sh')]
+#[TestSubject('resources/terminal-drivers/codex/lib/sign-ins/codex.sh')]
 final class CodexSignInScriptTest extends EngineTestCase
 {
     private const string START = '2026-12-25T01:00:00.5Z';

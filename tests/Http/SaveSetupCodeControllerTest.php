@@ -6,10 +6,10 @@ namespace Tests\Http;
 
 use App\Http\Controllers\Setup\SaveSetupCodeController;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SaveSetupCodeController::class)]
+#[TestSubject(SaveSetupCodeController::class)]
 final class SaveSetupCodeControllerTest extends EngineTestCase
 {
     #[TestWith([' AB12cd34 '])]

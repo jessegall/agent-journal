@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Enums\SettingGroup;
@@ -11,7 +12,6 @@ use App\Engine\Setups\Events\SetupRunEvent;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\SetupsData;
 use App\Http\Data\VersionData;
 use App\Http\Dialogs\UpdateLogDialog;

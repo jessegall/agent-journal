@@ -7,7 +7,6 @@ namespace Domain\Chat\Tests\Mcp;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Mcp\JournalServer;
 use Domain\Chat\Marks\StartedChatMark;
 use Domain\Chat\Mcp\Tools\StartChatTool;
@@ -22,11 +21,10 @@ use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
-use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(StartChatTool::class)]
+#[TestSubject(StartChatTool::class)]
 final class StartChatToolTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -68,47 +66,6 @@ final class StartChatToolTest extends EngineTestCase
         $this->assertSame('gpt-6-luna', $started->model->value);
     }
 
-    public function test_the_new_agent_of_one_signed_in_on_the_users_machine_runs_on_an_account_the_journal_holds(): void
-    {
-        $this->actor();
-
-        $first = $this->conversation();
-        $heldAccountId = $this->codexAccount('Held');
-        $agent = $this->agentIn($first);
-
-        $this->signInOnOwnMachine($first);
-
-        $this->asActor($agent, function () use ($agent, $first): void {
-            $this->workInRun($agent, $first->inbox->id);
-
-            JournalServer::tool(StartChatTool::class, self::CHAT)->assertHasNoErrors();
-        });
-
-        $started = Agent::query()->where('actor_id', '!=', $agent->actorId())->sole();
-
-        $this->assertSame($heldAccountId, $started->account_id);
-    }
-
-    public function test_an_agent_signed_in_on_the_users_machine_is_refused_when_the_journal_holds_no_account(): void
-    {
-        $this->actor();
-
-        $first = $this->conversation();
-        $agent = $this->agentIn($first);
-
-        $this->signInOnOwnMachine($first);
-
-        $this->asActor($agent, function () use ($agent, $first): void {
-            $this->workInRun($agent, $first->inbox->id);
-
-            JournalServer::tool(StartChatTool::class, self::CHAT)->assertHasErrors([
-                __('chat.chat_start_refused.without_held_account', ['provider' => new CodexAccountProvider()->label()]),
-            ]);
-        });
-
-        $this->assertSame(1, Agent::query()->count());
-    }
-
     public function test_an_effort_the_provider_does_not_have_is_refused_with_those_it_has(): void
     {
         $this->actor();
@@ -119,7 +76,7 @@ final class StartChatToolTest extends EngineTestCase
         $this->asActor($agent, function () use ($agent, $first): void {
             $this->workInRun($agent, $first->inbox->id);
 
-            $refused = AgentChoiceRefused::unknownEffort('huge', new CodexAccountProvider()->effortKeys());
+            $refused = AgentChoiceRefused::unknownEffort('huge', new CodexAccountProvider()->models()->effortKeys());
 
             JournalServer::tool(StartChatTool::class, [...self::CHAT, 'effort' => 'huge'])
                 ->assertHasErrors([$refused->getMessage()]);
@@ -163,17 +120,6 @@ final class StartChatToolTest extends EngineTestCase
         });
 
         $this->assertSame(2, Agent::query()->count());
-    }
-
-    /**
-     * Makes the account of the chat's agent the sign-in on its user's own machine.
-     */
-    #[WritesRecords('the sign-in on a machine, which only a terminal there reports')]
-    private function signInOnOwnMachine(StartedConversationData $conversation): void
-    {
-        $agent = Agent::query()->where('actor_id', $conversation->agentActorId)->sole();
-
-        Account::query()->whereKey($agent->account_id)->update(['actor_id' => $this->current()->actor()->actorId()]);
     }
 
     /**

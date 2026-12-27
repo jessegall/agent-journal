@@ -13,10 +13,10 @@ use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Http\Extensions\ProfileMenuHeading;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProfileMenuHeading::class)]
+#[TestSubject(ProfileMenuHeading::class)]
 final class ProfileMenuHeadingTest extends EngineTestCase
 {
     use SeedsProfiles;

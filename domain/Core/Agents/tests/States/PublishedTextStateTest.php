@@ -15,10 +15,10 @@ use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\States\PublishedTextState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(PublishedTextState::class)]
+#[TestSubject(PublishedTextState::class)]
 final class PublishedTextStateTest extends EngineTestCase
 {
     use SeedsAccounts;

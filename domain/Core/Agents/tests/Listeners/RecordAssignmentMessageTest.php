@@ -17,10 +17,10 @@ use Domain\Core\Inboxes\Events\MessageCreated;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(RecordAssignmentMessage::class)]
+#[TestSubject(RecordAssignmentMessage::class)]
 final class RecordAssignmentMessageTest extends EngineTestCase
 {
     use SeedsAssignments;

@@ -30,7 +30,9 @@ final readonly class ProjectSkillReader
         $skillPaths = [];
 
         foreach ($this->drivers->containerProviderOf($actor) as $provider) {
-            foreach ($this->files->list($actor, $provider->skillFolders(), SkillFileSource::FILE_NAME) as $path) {
+            $paths = $this->files->list($actor, $provider->files()->skillFolders(), SkillFileSource::FILE_NAME);
+
+            foreach ($paths as $path) {
                 $folderName = SkillFolderName::of(basename(dirname($path)));
 
                 $skillPaths[$folderName] = $path;

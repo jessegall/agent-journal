@@ -15,10 +15,10 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(TaskShowPage::class)]
+#[TestSubject(TaskShowPage::class)]
 final class TaskOfClosedTerminalTest extends EngineTestCase
 {
     use SeedsAssignments;

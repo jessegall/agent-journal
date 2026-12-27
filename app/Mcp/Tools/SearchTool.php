@@ -8,8 +8,11 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
-use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\Dto\OwnerChoice;
+use App\Engine\Records\Enums\OwnerGroup;
+use App\Engine\Records\OwnerChoiceReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Dto\SearchMatch;
 use App\Engine\Search\Dto\SearchPart;
@@ -54,6 +57,7 @@ final class SearchTool extends JournalTool
         private readonly Search $search,
         private readonly CurrentActor $current,
         private readonly ActorNameReader $names,
+        private readonly OwnerChoiceReader $owners,
     ) {}
 
     /**
@@ -126,7 +130,9 @@ final class SearchTool extends JournalTool
      */
     private function countAmongAll(SearchQuery $query): int
     {
-        if ($query->whose->is(Whose::All)) {
+        $chosen = $query->owner->filterNot(static fn (OwnerChoice $owner): bool => $owner->isEverybody());
+
+        if ($chosen->isEmpty()) {
             return 0;
         }
 
@@ -153,7 +159,7 @@ final class SearchTool extends JournalTool
             $type,
             $attribute,
             viewer: $this->current->acting(),
-            whose: $request->enum('whose', Whose::class, Whose::Own),
+            owner: new Some($this->owners->read($request->string('owner')->toString(), OwnerGroup::WITHOUT_PROJECT)),
         );
 
         return $record->map($query->within(...))->getOrElse($query);
@@ -182,9 +188,7 @@ final class SearchTool extends JournalTool
                 'attributes' => implode('; ', $lines),
             ])),
             'record' => $schema->string()->description(__('core.mcp.tools.search.record.description')),
-            'whose' => $schema->string()
-                ->enum(array_column(Whose::WITHOUT_PROJECT, 'value'))
-                ->description(__('core.mcp.tools.search.whose.description')),
+            'owner' => $schema->string()->description(__('core.mcp.tools.search.owner.description')),
             'limit' => $schema->integer()->description(__('core.mcp.tools.search.limit.description')),
         ];
     }

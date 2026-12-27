@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\Terminal\CopiesClient;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -19,7 +19,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * The project tools run for real in a shell: sending with the history refuses a history that once held a private file
  * and one Git cannot read, before anything reaches the journal.
  */
-#[ScriptTest('domain/Projects/resources/terminal/project-tools.sh')]
+#[TestSubject('domain/Projects/resources/terminal/project-tools.sh')]
 final class ProjectToolsScriptTest extends EngineTestCase
 {
     use BreaksGitLog;

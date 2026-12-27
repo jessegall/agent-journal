@@ -14,11 +14,11 @@ use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgentTextFeed::class)]
+#[TestSubject(AgentTextFeed::class)]
 final class AgentTextFeedTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

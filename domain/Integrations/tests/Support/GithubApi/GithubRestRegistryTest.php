@@ -12,14 +12,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Holds every request GitHub documents for its REST API, with every field it may have, against the list of what a chat with
  * chosen repositories may send. The documented ones were made with tools/github-commands/describe.php.
  */
-#[Tests(GithubRestRegistry::class)]
+#[TestSubject(GithubRestRegistry::class)]
 final class GithubRestRegistryTest extends EngineTestCase
 {
     use CallsGithubApi;

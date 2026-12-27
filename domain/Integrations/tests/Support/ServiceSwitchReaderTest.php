@@ -17,10 +17,10 @@ use Domain\Integrations\Services\GitServerVersionControl;
 use Domain\Integrations\Support\IntegrationSecretReader;
 use Domain\Integrations\Support\ServiceSwitchReader;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ServiceSwitchReader::class)]
+#[TestSubject(ServiceSwitchReader::class)]
 final class ServiceSwitchReaderTest extends EngineTestCase
 {
     use PlaysGitServer;

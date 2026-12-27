@@ -12,10 +12,10 @@ use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatSwitcherResolver::class)]
+#[TestSubject(ChatSwitcherResolver::class)]
 final class ChatSwitcherResolverTest extends EngineTestCase
 {
     use SeedsAccounts;

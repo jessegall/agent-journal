@@ -13,10 +13,10 @@ use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Http\Dialogs\ChangeReviewDialog;
 use Domain\Integrations\Tests\Support\SeedsProposedChanges;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChangeReviewDialog::class)]
+#[TestSubject(ChangeReviewDialog::class)]
 final class ChangeReviewDialogTest extends EngineTestCase
 {
     use SeedsProposedChanges;

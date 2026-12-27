@@ -32,8 +32,8 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
     public function settingOf(AgentContract $agent): Option
     {
         $provider = $this->providers->ofDriver($agent->driver);
-        $current = $provider->fittingCompactWindow($agent->model, $agent->compactWindow);
-        $windows = array_unique([0, ...$provider->compactWindows($agent->model), $current]);
+        $current = $provider->models()->fittingCompactWindow($agent->model, $agent->compactWindow);
+        $windows = array_unique([0, ...$provider->models()->compactWindows($agent->model), $current]);
 
         sort($windows);
 

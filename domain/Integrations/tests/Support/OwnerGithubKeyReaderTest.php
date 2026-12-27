@@ -13,14 +13,14 @@ use Domain\Integrations\Enums\UpdateUse;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\ServiceSwitchReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 /**
  * The key that updates and image builds take for private code.
  */
-#[Tests(OwnerGithubKeyReader::class)]
+#[TestSubject(OwnerGithubKeyReader::class)]
 final class OwnerGithubKeyReaderTest extends EngineTestCase
 {
     use PlaysPrivateJournal;

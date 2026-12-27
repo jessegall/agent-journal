@@ -6,9 +6,9 @@ namespace Domain\Plugins\Tests\Pages;
 
 use Domain\Plugins\Http\Pages\PluginAddListPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[PageTest(PluginAddListPage::class)]
+#[TestSubject(PluginAddListPage::class)]
 final class PluginAddListPageTest extends PluginPageTestCase
 {
     public function test_it_reads_nothing_until_an_address_is_given(): void

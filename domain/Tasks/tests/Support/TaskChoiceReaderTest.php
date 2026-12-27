@@ -9,10 +9,10 @@ use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Tasks\Support\TaskChoiceReader;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TaskChoiceReader::class)]
+#[TestSubject(TaskChoiceReader::class)]
 final class TaskChoiceReaderTest extends EngineTestCase
 {
     public function test_the_projects_come_in_one_read_the_newest_first_after_none(): void

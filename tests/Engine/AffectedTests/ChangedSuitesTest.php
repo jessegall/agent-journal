@@ -6,10 +6,10 @@ namespace Tests\Engine\AffectedTests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\AffectedTests\ChangedSuites;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ChangedSuites::class)]
+#[TestSubject(ChangedSuites::class)]
 final class ChangedSuitesTest extends EngineTestCase
 {
     /**

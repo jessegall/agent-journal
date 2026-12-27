@@ -18,10 +18,10 @@ use Domain\Skills\Publishing\SkillFileSource;
 use Domain\Skills\Shipping\ShippedSkillWriter;
 use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(WriteShippedSkills::class)]
+#[TestSubject(WriteShippedSkills::class)]
 final class ShippedSkillsOfDomainsTest extends EngineTestCase
 {
     use SeedsAccounts;

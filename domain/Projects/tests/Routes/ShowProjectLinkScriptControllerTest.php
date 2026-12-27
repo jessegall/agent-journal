@@ -18,11 +18,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 
-#[Tests(ShowProjectLinkScriptController::class)]
+#[TestSubject(ShowProjectLinkScriptController::class)]
 final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 {
     private const string COMMIT = '0123456789abcdef0123456789abcdef01234567';

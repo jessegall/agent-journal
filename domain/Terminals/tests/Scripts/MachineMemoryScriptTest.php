@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Reads the memory of a Mac that the test plays, in place of the machine it runs on.
  */
-#[ScriptTest('domain/Terminals/resources/terminal/lib/machine-memory.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/lib/machine-memory.sh')]
 final class MachineMemoryScriptTest extends EngineTestCase
 {
     #[TestWith([1, 20, 'no'])]

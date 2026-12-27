@@ -24,11 +24,11 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\Hooks\AgentCrowd;
 use Tests\Hooks\PlayedAgent;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(HookEventRunner::class)]
+#[TestSubject(HookEventRunner::class)]
 final class HookEventRunnerTest extends EngineTestCase
 {
     public function test_a_request_of_the_agent_comes_after_the_tools_it_used_before(): void

@@ -21,10 +21,10 @@ use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(AccountsSetupPage::class)]
+#[TestSubject(AccountsSetupPage::class)]
 final class AccountsSetupPageTest extends EngineTestCase
 {
     use SeedsAccounts;

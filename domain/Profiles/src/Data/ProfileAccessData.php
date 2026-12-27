@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -14,7 +15,6 @@ use App\Engine\States\Data\ToolRuleData;
 use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\RunsShellCommand;
 use App\Mcp\Attributes\StartsAgent;
-use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Attributes\PlainFolders;
 use Domain\Profiles\Attributes\ProjectFolders;
 use Illuminate\Container\Container;

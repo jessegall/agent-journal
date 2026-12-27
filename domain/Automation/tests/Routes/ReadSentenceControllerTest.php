@@ -8,10 +8,10 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Automation\Http\Controllers\ReadSentenceController;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ReadSentenceController::class)]
+#[TestSubject(ReadSentenceController::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class ReadSentenceControllerTest extends EngineTestCase
 {

@@ -8,10 +8,10 @@ use Domain\Books\Commands\DeleteBookChapter\DeleteBookChapterCommand;
 use Domain\Books\Events\BookChapterDeleted;
 use Domain\Books\Events\BookPageDeleted;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteBookChapterCommand::class)]
+#[TestSubject(DeleteBookChapterCommand::class)]
 final class DeleteBookChapterTest extends EngineTestCase
 {
     use SeedsBooks;

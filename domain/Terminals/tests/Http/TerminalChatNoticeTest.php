@@ -32,10 +32,10 @@ use Domain\Terminals\Tests\Concerns\AsksInTerminals;
 use Domain\Terminals\Tests\Concerns\SignsTerminals;
 use Domain\Terminals\Tests\Concerns\WaitsForOwner;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TerminalChatNotice::class)]
+#[TestSubject(TerminalChatNotice::class)]
 final class TerminalChatNoticeTest extends EngineTestCase
 {
     use AsksInTerminals;

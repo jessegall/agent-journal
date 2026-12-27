@@ -8,13 +8,13 @@ use Domain\Terminals\Tests\Concerns\SweepsCopies;
 use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The round of a user's machine through the folders of its chats, and the copies users started a chat in.
  */
-#[ScriptTest('resources/terminal/lib/sweep-chats.sh')]
+#[TestSubject('resources/terminal/lib/sweep-chats.sh')]
 final class SweepChatsScriptTest extends EngineTestCase
 {
     use SweepsCopies;

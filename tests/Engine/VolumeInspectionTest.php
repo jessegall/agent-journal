@@ -11,10 +11,10 @@ use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(VolumeInspection::class)]
+#[TestSubject(VolumeInspection::class)]
 final class VolumeInspectionTest extends EngineTestCase
 {
     /**

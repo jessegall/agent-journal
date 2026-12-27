@@ -19,10 +19,10 @@ use Domain\Toolkits\Images\RunningToolkitWork;
 use Domain\Toolkits\ToolkitsDomain;
 use Illuminate\Support\Facades\Bus;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateDomainSwitchCommand::class)]
+#[TestSubject(UpdateDomainSwitchCommand::class)]
 final class UpdateDomainSwitchTest extends EngineTestCase
 {
     /**

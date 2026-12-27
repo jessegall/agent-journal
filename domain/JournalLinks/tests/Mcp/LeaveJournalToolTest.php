@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Mcp\Tools\LeaveJournalTool;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(LeaveJournalTool::class)]
+#[TestSubject(LeaveJournalTool::class)]
 final class LeaveJournalToolTest extends EngineTestCase
 {
     use SeedsJournalLinks;

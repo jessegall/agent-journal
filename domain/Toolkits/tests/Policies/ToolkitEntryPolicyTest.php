@@ -13,10 +13,10 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolkitEntryPolicy::class)]
+#[TestSubject(ToolkitEntryPolicy::class)]
 final class ToolkitEntryPolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;
@@ -33,9 +33,9 @@ final class ToolkitEntryPolicyTest extends EngineTestCase
         $this->importCatalogue('two-steps');
     }
 
-    public function test_a_toolkit_is_changed_by_its_owners_alone(): void
+    public function test_a_toolkit_is_changed_by_its_owners_and_the_agents_below_them(): void
     {
-        $this->assertOnlyForOwners(UpdateToolkitTool::class, fn (): array => [
+        $this->assertPassedDown(UpdateToolkitTool::class, fn (): array => [
             'toolkit' => $this->newToolkit(),
             'version' => 1,
             'contents' => ['extra', 'demo-kit'],

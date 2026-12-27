@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 use Tests\Support\Terminal\KeepsRecordedRequests;
@@ -17,7 +17,7 @@ use Tests\Support\Terminal\KeepsRecordedRequests;
 /**
  * The script in the agent image that runs one command of a shell line, run for real beside mock programs.
  */
-#[ScriptTest('app/Drivers/resources/journal-command-executor.sh')]
+#[TestSubject('app/Drivers/resources/journal-command-executor.sh')]
 final class CommandExecutorScriptTest extends EngineTestCase
 {
     use KeepsRecordedRequests;

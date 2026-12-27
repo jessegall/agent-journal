@@ -31,12 +31,12 @@ use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Resources\QuestionResource;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(AutomationDomain::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[CommandTest(AnswerQuestionCommand::class)]
+#[TestSubject(AnswerQuestionCommand::class)]
 final class AnswerOfChildQuestionTest extends EngineTestCase
 {
     use AutomatesChats;

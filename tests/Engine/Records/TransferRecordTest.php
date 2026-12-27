@@ -9,20 +9,16 @@ use App\Engine\Records\Commands\TransferRecord\TransferRecordCommand;
 use App\Engine\Records\Exceptions\ShareRefused;
 use App\Engine\Records\Exceptions\TransferRefused;
 use App\Engine\Records\Models\RecordTransfer;
-use App\Mcp\JournalServer;
-use App\Mcp\Tools\TransferRecordTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Models\Document;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
-use Tests\Support\Attributes\CommandTest;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(TransferRecordTool::class)]
-#[CommandTest(TransferRecordCommand::class)]
+#[TestSubject(TransferRecordCommand::class)]
 final class TransferRecordTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -71,30 +67,6 @@ final class TransferRecordTest extends EngineTestCase
         $this->expectException(TransferRefused::class);
 
         $this->asActor($agent, fn () => $this->handOver("task:{$task->id}", $this->agentActor()));
-    }
-
-    public function test_the_tool_hands_a_record_to_another_agent(): void
-    {
-        [$maker, $receiver] = [$this->agentActor(), $this->agentActor()];
-
-        $document = $this->documentOf($maker);
-        $given = ['record' => "document:{$document->id}", 'to' => $receiver->actorId()];
-
-        $handOver = static fn () => JournalServer::tool(TransferRecordTool::class, $given);
-
-        $this->asActor($maker, $handOver)->assertHasNoErrors();
-
-        $this->assertSame($receiver->actorId(), $document->refresh()->actor_id);
-    }
-
-    public function test_the_tool_refuses_a_receiver_nobody_knows(): void
-    {
-        $maker = $this->agentActor();
-        $given = ['record' => "document:{$this->documentOf($maker)->id}", 'to' => 'agent:999'];
-
-        $handOver = static fn () => JournalServer::tool(TransferRecordTool::class, $given);
-
-        $this->asActor($maker, $handOver)->assertHasErrors();
     }
 
     /**

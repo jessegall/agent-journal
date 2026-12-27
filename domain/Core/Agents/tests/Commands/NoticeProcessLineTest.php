@@ -9,10 +9,10 @@ use Domain\Core\Agents\Commands\NoticeProcessLine\NoticeProcessLineCommand;
 use Domain\Core\Agents\Events\AgentsWaitedInLine;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\SeedsProcessLines;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(NoticeProcessLineCommand::class)]
+#[TestSubject(NoticeProcessLineCommand::class)]
 final class NoticeProcessLineTest extends EngineTestCase
 {
     use SeedsAssignments;

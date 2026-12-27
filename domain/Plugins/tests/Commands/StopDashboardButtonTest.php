@@ -13,9 +13,9 @@ use Domain\Plugins\Jobs\RunDashboardTool;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(StopDashboardButtonCommand::class)]
+#[TestSubject(StopDashboardButtonCommand::class)]
 final class StopDashboardButtonTest extends PluginPageTestCase
 {
     use SeedsDashboards;

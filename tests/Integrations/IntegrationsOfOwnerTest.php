@@ -9,10 +9,10 @@ use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(IntegrationsIndexPage::class)]
+#[TestSubject(IntegrationsIndexPage::class)]
 final class IntegrationsOfOwnerTest extends EngineTestCase
 {
     use SeedsIntegrations;

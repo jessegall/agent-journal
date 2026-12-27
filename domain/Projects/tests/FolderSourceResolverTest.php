@@ -11,10 +11,10 @@ use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Support\FolderSourceResolver;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FolderSourceResolver::class)]
+#[TestSubject(FolderSourceResolver::class)]
 final class FolderSourceResolverTest extends EngineTestCase
 {
     use SeedsStorage;

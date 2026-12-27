@@ -12,10 +12,10 @@ use Domain\Automation\Mcp\Tools\SwitchAutomationTool;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Laravel\Mcp\Server\Testing\TestResponse;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(SwitchAutomationTool::class)]
+#[TestSubject(SwitchAutomationTool::class)]
 final class SwitchAutomationToolTest extends EngineTestCase
 {
     use UsesAutomationTools;

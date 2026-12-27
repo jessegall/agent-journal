@@ -6,10 +6,10 @@ namespace Domain\Instructions\Tests\Pages;
 
 use Domain\Instructions\Http\Pages\ShippedInstructionDetailsPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ShippedInstructionDetailsPage::class)]
+#[TestSubject(ShippedInstructionDetailsPage::class)]
 final class ShippedInstructionDetailsPageTest extends EngineTestCase
 {
     public function test_the_built_in_instruction_shows_its_author_and_has_no_text_save_action(): void

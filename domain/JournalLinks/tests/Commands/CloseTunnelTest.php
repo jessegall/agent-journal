@@ -7,10 +7,10 @@ namespace Domain\JournalLinks\Tests\Commands;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CloseTunnelCommand::class)]
+#[TestSubject(CloseTunnelCommand::class)]
 final class CloseTunnelTest extends EngineTestCase
 {
     use SeedsJournalTunnels;

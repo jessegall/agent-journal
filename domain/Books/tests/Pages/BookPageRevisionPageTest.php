@@ -9,10 +9,10 @@ use Domain\Books\Data\UpdateBookPageData;
 use Domain\Books\Http\Pages\BookPageRevisionPage;
 use Domain\Books\Tests\Support\SeedsBooks;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(BookPageRevisionPage::class)]
+#[TestSubject(BookPageRevisionPage::class)]
 final class BookPageRevisionPageTest extends EngineTestCase
 {
     use SeedsBooks;

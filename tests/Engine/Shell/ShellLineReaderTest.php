@@ -17,13 +17,13 @@ use App\Engine\Shell\Lines\Enums\LineOutcome;
 use App\Engine\Shell\Lines\Enums\RedirectType;
 use App\Engine\Shell\Lines\Enums\UnresolvedReason;
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Reads commands with the real program in Rust, so both sides agree on every value.
  */
-#[EngineTest(Lines\ShellLineReader::class)]
+#[TestSubject(Lines\ShellLineReader::class)]
 final class ShellLineReaderTest extends EngineTestCase
 {
     public function test_a_line_gives_its_segments_with_what_each_of_them_does(): void

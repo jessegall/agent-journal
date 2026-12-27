@@ -12,10 +12,10 @@ use Domain\Integrations\Support\FetchKeyKeeper;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ActAsGitCaller::class)]
+#[TestSubject(ActAsGitCaller::class)]
 final class ActAsGitCallerTest extends EngineTestCase
 {
     use SeedsAccounts;

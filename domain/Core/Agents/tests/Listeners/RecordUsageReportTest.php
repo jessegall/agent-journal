@@ -11,10 +11,10 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(RecordUsageReport::class)]
+#[TestSubject(RecordUsageReport::class)]
 final class RecordUsageReportTest extends EngineTestCase
 {
     use RecordsNativeChildren;

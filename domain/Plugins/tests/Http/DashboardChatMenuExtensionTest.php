@@ -11,9 +11,9 @@ use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Plugins\Http\Menus\DashboardChatMenuExtension;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(DashboardChatMenuExtension::class)]
+#[TestSubject(DashboardChatMenuExtension::class)]
 final class DashboardChatMenuExtensionTest extends PluginPageTestCase
 {
     use SeedsDashboards;

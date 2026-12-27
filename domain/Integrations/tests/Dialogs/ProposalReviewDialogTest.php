@@ -9,10 +9,10 @@ use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Http\Dialogs\ProposalReviewDialog;
 use Domain\Integrations\Tests\Support\SeedsProposals;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProposalReviewDialog::class)]
+#[TestSubject(ProposalReviewDialog::class)]
 final class ProposalReviewDialogTest extends EngineTestCase
 {
     use SeedsProposals;

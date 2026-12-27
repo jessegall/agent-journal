@@ -8,10 +8,10 @@ use Domain\Integrations\Http\Pages\IntegrationListPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(IntegrationListPage::class)]
+#[TestSubject(IntegrationListPage::class)]
 final class IntegrationListPageTest extends EngineTestCase
 {
     use SeedsIntegrations;

@@ -20,10 +20,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateBookCommand::class)]
+#[TestSubject(CreateBookCommand::class)]
 final class CreateBookTest extends EngineTestCase
 {
     use SeedsAgentProjects;

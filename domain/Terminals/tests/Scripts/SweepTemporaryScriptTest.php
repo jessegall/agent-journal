@@ -8,13 +8,13 @@ use Domain\Terminals\Tests\Concerns\SweepsCopies;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The round of a user's machine through the temporary folders of its chats.
  */
-#[ScriptTest('resources/terminal/lib/sweep-temporary.sh')]
+#[TestSubject('resources/terminal/lib/sweep-temporary.sh')]
 final class SweepTemporaryScriptTest extends EngineTestCase
 {
     use SweepsCopies;

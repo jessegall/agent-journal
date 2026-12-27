@@ -9,10 +9,10 @@ use Domain\Tags\Data\JoinTagsData;
 use Domain\Tags\Exceptions\TagRefused;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Tests\Support\SeedsTags;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(JoinTagsCommand::class)]
+#[TestSubject(JoinTagsCommand::class)]
 final class JoinTagsTest extends EngineTestCase
 {
     use SeedsTags;

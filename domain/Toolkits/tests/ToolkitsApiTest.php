@@ -9,10 +9,10 @@ use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\ImageFilters;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\ToolkitsApi;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolkitsApi::class)]
+#[TestSubject(ToolkitsApi::class)]
 final class ToolkitsApiTest extends EngineTestCase
 {
     use SeedsToolkitImages;

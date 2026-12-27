@@ -13,10 +13,10 @@ use Domain\Projects\Jobs\RemakeableVolumeCleanup;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RemakeableVolumeCleanup::class)]
+#[TestSubject(RemakeableVolumeCleanup::class)]
 final class RemakeableVolumeCleanupTest extends EngineTestCase
 {
     use SeedsStorage;

@@ -12,10 +12,10 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReportStoppedWorkCommand::class)]
+#[TestSubject(ReportStoppedWorkCommand::class)]
 final class ReportStoppedWorkTest extends EngineTestCase
 {
     use SeedsAssignments;

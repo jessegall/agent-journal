@@ -20,11 +20,11 @@ use Domain\Secrets\Instructions\SharedSecretsPlaceholder;
 use Domain\Secrets\Support\ProfileSecretGrant;
 use Domain\Secrets\Support\SharedSecretReader;
 use Illuminate\Testing\TestResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ProfilesDomain::class)]
-#[Tests(ProfileSecretGrant::class)]
+#[TestSubject(ProfileSecretGrant::class)]
 final class ProfileSecretGrantTest extends EngineTestCase
 {
     use OpensSecrets;

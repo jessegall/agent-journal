@@ -11,10 +11,10 @@ use App\Engine\Shell\Data\UsedMemoryData;
 use App\Http\Controllers\ShowProcessProgressController;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowProcessProgressController::class)]
+#[TestSubject(ShowProcessProgressController::class)]
 final class ShowProcessProgressControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

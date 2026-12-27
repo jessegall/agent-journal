@@ -103,6 +103,7 @@ passage	one word for one thing (doc 161): say excerpt
 canceled	spelling (doc 161): say cancelled
 labeled	spelling (doc 161): say labelled
 normalized	spelling (doc 161): say normalised
+name:whose	say who has it: owner, holder, author
 name:asks	vague: say what is requested or waited for (requests, reads, questions)
 name:lookup	say store, resolver, or query for the role it serves
 name:lookups	say stores, resolvers, or queries for the roles they serve

@@ -8,10 +8,10 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Options\Some;
 use App\Engine\States\CombinedResponse;
 use App\Engine\States\StateResponse;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(CombinedResponse::class)]
+#[TestSubject(CombinedResponse::class)]
 final class CombinedResponseTest extends EngineTestCase
 {
     private const string READ = 'Read the skill first.';

@@ -24,10 +24,10 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GitRemoteSettings::class)]
+#[TestSubject(GitRemoteSettings::class)]
 final class GitRemoteSettingsTest extends EngineTestCase
 {
     use PlaysGitServer;

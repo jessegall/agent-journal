@@ -11,10 +11,10 @@ use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(FinishStartAtFirstTool::class)]
+#[TestSubject(FinishStartAtFirstTool::class)]
 final class FinishStartAtFirstToolTest extends EngineTestCase
 {
     use SeedsStarts;

@@ -10,10 +10,10 @@ use Domain\Integrations\Data\SetNewChatAccessData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Support\ChatAccountReader;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(SetNewChatAccessCommand::class)]
+#[TestSubject(SetNewChatAccessCommand::class)]
 final class SetNewChatAccessTest extends EngineTestCase
 {
     use SeedsChatAccounts;

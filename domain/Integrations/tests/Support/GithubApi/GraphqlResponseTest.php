@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests\Support\GithubApi;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Support\GithubApi\GraphqlResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GraphqlResponse::class)]
+#[TestSubject(GraphqlResponse::class)]
 final class GraphqlResponseTest extends EngineTestCase
 {
     public function test_what_the_journal_added_is_removed_and_the_rest_stays_as_it_is(): void

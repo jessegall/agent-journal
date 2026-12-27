@@ -15,10 +15,10 @@ use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskWorkers;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TaskWorkers::class)]
+#[TestSubject(TaskWorkers::class)]
 final class TaskWorkersTest extends EngineTestCase
 {
     use SeedsComments;

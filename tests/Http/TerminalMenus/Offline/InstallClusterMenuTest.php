@@ -6,10 +6,10 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallClusterMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(InstallClusterMenu::class)]
+#[TestSubject(InstallClusterMenu::class)]
 final class InstallClusterMenuTest extends EngineTestCase
 {
     public function test_it_names_the_cluster_and_the_namespace_and_goes_on_or_back(): void

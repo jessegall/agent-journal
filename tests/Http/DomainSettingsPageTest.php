@@ -16,10 +16,10 @@ use Domain\Memory\MemoryDomain;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(DomainSettingsPage::class)]
+#[TestSubject(DomainSettingsPage::class)]
 final class DomainSettingsPageTest extends EngineTestCase
 {
     public function test_a_domain_that_is_on_shows_its_switch_and_its_settings(): void

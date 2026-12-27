@@ -13,10 +13,10 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Instructions\ProfileInstructionFilter;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProfileInstructionFilter::class)]
+#[TestSubject(ProfileInstructionFilter::class)]
 final class ProfileReadsOfDomainsTest extends EngineTestCase
 {
     public function test_the_filter_the_brief_the_dispatch_text_and_the_shared_secrets_each_read_the_profile_once_however_many_pieces_the_agent_gets(): void

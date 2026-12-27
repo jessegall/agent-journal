@@ -10,10 +10,10 @@ use App\Mcp\JournalServer;
 use Domain\Notes\Mcp\Tools\CreateNoteTool;
 use Domain\Notes\Models\Note;
 use Domain\Notes\Tests\Support\SeedsNotes;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateNoteTool::class)]
+#[TestSubject(CreateNoteTool::class)]
 final class CreateNoteToolTest extends EngineTestCase
 {
     use SeedsNotes;

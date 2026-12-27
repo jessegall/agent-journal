@@ -9,10 +9,10 @@ use Domain\Integrations\Enums\IntegrationProposalStatus;
 use Domain\Integrations\Exceptions\IntegrationProposalRefused;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposedChanges;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProposedChange::class)]
+#[TestSubject(ProposedChange::class)]
 final class ProposeIntegrationChangeTest extends EngineTestCase
 {
     use SeedsProposedChanges;

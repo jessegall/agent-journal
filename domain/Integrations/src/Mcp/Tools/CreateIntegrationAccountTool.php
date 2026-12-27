@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Drivers\Attributes\SensitiveTool;
 use App\Mcp\Attributes\RequiresSkill;
-use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Data\IntegrationManifestData;

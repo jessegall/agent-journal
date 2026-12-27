@@ -11,10 +11,10 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FloatingDockItemsResolver::class)]
+#[TestSubject(FloatingDockItemsResolver::class)]
 final class FloatingDockItemsResolverTest extends EngineTestCase
 {
     use SeedsDockItems;

@@ -8,10 +8,10 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Terminals\Http\Controllers\EndTerminalChatController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(EndTerminalChatController::class)]
+#[TestSubject(EndTerminalChatController::class)]
 final class EndTerminalChatControllerTest extends EngineTestCase
 {
     use StartsTerminalChats;

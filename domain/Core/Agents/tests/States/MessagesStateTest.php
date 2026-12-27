@@ -28,6 +28,7 @@ use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Models\TurnDelivery;
@@ -57,13 +58,13 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
 use RuntimeException;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 use Tests\Support\WorkingLauncher;
 
-#[StateTest(MessagesState::class)]
+#[TestSubject(MessagesState::class)]
 final class MessagesStateTest extends EngineTestCase
 {
     use PlaysRecordedReplies;

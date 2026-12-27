@@ -9,10 +9,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\Http\Controllers\AddAgentProjectController;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AddAgentProjectController::class)]
+#[TestSubject(AddAgentProjectController::class)]
 final class AddAgentProjectControllerTest extends EngineTestCase
 {
     use SeedsAgentProjects;

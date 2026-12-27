@@ -8,11 +8,11 @@ use App\Engine\Sessions\HookWorkerKeeper;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Process;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesMachineFiles;
 
-#[EngineTest(HookWorkerKeeper::class)]
+#[TestSubject(HookWorkerKeeper::class)]
 final class HookWorkerKeeperTest extends EngineTestCase
 {
     use WritesMachineFiles;

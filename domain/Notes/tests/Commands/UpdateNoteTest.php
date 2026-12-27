@@ -8,10 +8,10 @@ use Domain\Notes\Commands\UpdateNote\UpdateNoteCommand;
 use Domain\Notes\Data\UpdateNoteData;
 use Domain\Notes\Resources\NoteResource;
 use Domain\Notes\Tests\Support\SeedsNotes;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateNoteCommand::class)]
+#[TestSubject(UpdateNoteCommand::class)]
 final class UpdateNoteTest extends EngineTestCase
 {
     use SeedsNotes;

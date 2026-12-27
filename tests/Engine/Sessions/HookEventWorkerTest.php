@@ -25,11 +25,11 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\Hooks\AgentCrowd;
 use Tests\Hooks\PlayedAgent;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(HookEventWorker::class)]
+#[TestSubject(HookEventWorker::class)]
 final class HookEventWorkerTest extends EngineTestCase
 {
     public function test_it_handles_the_hooks_of_one_actor_after_the_other_until_none_waits(): void

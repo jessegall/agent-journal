@@ -31,11 +31,11 @@ use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DriverRunStore::class)]
+#[TestSubject(DriverRunStore::class)]
 final class DriverRunStoreTest extends EngineTestCase
 {
     public function test_a_turn_works_for_its_subject_from_its_start_to_its_end(): void

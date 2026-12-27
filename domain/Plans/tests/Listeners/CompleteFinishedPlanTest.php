@@ -21,13 +21,13 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * A plan with one phase of two tasks.
  */
-#[ListenerTest(CompleteFinishedPlan::class)]
+#[TestSubject(CompleteFinishedPlan::class)]
 final class CompleteFinishedPlanTest extends EngineTestCase
 {
     use StartsPlans;

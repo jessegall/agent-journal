@@ -18,10 +18,10 @@ use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatMenu::class)]
+#[TestSubject(ChatMenu::class)]
 final class ChatMenuTest extends EngineTestCase
 {
     use SeedsInbox;

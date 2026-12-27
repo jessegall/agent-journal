@@ -10,10 +10,10 @@ use Domain\Terminals\Events\TerminalUpdateChanged;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AskAboutTerminalUpdatesCommand::class)]
+#[TestSubject(AskAboutTerminalUpdatesCommand::class)]
 final class AskAboutTerminalUpdatesTest extends EngineTestCase
 {
     use StartsTerminalChats;

@@ -10,11 +10,11 @@ use Domain\Books\Http\Pages\BookNewPage;
 use Domain\Books\Models\Book;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SwitchesPages;
 
-#[PageTest(BookNewPage::class)]
+#[TestSubject(BookNewPage::class)]
 final class BookNewPageTest extends EngineTestCase
 {
     use SeedsAgentProjects;

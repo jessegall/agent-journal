@@ -11,10 +11,10 @@ use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposals;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProposalReadingDialog::class)]
+#[TestSubject(ProposalReadingDialog::class)]
 final class ProposalReadingDialogTest extends EngineTestCase
 {
     use SeedsProposals;

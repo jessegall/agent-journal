@@ -28,10 +28,10 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DispatchAgentTool::class)]
+#[TestSubject(DispatchAgentTool::class)]
 final class DispatchAgentToolTest extends EngineTestCase
 {
     use DispatchesAgents;
@@ -287,8 +287,8 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->assertDatabaseHas('agent_assignments', [
             'provider' => 'claude',
-            'model' => $claude->models()[0]->value,
-            'effort' => $claude->defaultEffort()->key(),
+            'model' => $claude->models()->all()[0]->value,
+            'effort' => $claude->models()->defaultEffort()->key(),
             'workspace_mode' => WorkspaceMode::Direct->value,
         ]);
     }

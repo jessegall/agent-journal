@@ -13,9 +13,9 @@ use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[PageTest(ProjectDashboardPage::class)]
+#[TestSubject(ProjectDashboardPage::class)]
 final class ProjectDashboardPageTest extends PluginPageTestCase
 {
     use SeedsDashboards;

@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Http\Middleware\ActAsDriverRun;
@@ -34,6 +35,7 @@ final readonly class ChooseSettingsMenuController
         private SettingsMenuReader $settings,
         private StartMenuReader $start,
         private CommandBus $commands,
+        private AccountsApi $accounts,
     ) {}
 
     /**
@@ -126,7 +128,7 @@ final readonly class ChooseSettingsMenuController
      */
     private function keepDeliveryMethod(ProjectContract $project, StartOptions $options): void
     {
-        $local = Account::query()->localOf($project->actorId, $options->provider)->firstOrFail();
+        $local = $this->accounts->findFirst(AccountFilters::localOf($project->actorId, $options->provider))->get();
         $data = UpdateAccountData::fromDeliveryMethod($options->deliveryMethod());
 
         $this->commands->dispatch(new UpdateAccountCommand($local->id, $data));

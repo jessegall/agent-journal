@@ -7,7 +7,9 @@ namespace Domain\Autofill\Commands\CreateDraft;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\AccountFilters;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\Option;
 use Domain\Autofill\Models\Draft;
 use Domain\Chat\Contracts\ChatApi;
@@ -19,7 +21,11 @@ use Domain\Core\Inboxes\InboxFilters;
 #[Handles(CreateDraftCommand::class)]
 final readonly class CreateDraftHandler extends CommandHandler
 {
-    public function __construct(private InboxesApi $inboxes, private ChatApi $chat) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private ChatApi $chat,
+        private AccountsApi $accounts,
+    ) {}
 
     /**
      * Creates the draft in the chat of the actor's drafter, or in a new one, and writes the drafter in it.
@@ -78,9 +84,9 @@ final readonly class CreateDraftHandler extends CommandHandler
      */
     private function newChat(Actor $actor): Option
     {
-        $account = Account::query()->readyFor($actor->actorId())->newestFirst()->option();
+        $newest = $this->accounts->findFirst(AccountFilters::readyFor($actor->actorId()));
 
-        return $account->map($this->startChat(...));
+        return $newest->map($this->startChat(...));
     }
 
     /**
@@ -95,14 +101,14 @@ final readonly class CreateDraftHandler extends CommandHandler
      * Starts the drafter's chat on the account's cheapest model and lowest effort, working in no project, and gives back
      * its inbox.
      */
-    private function startChat(Account $account): InboxContract
+    private function startChat(AccountContract $account): InboxContract
     {
         $provider = $account->provider;
 
         $chat = CreateChatData::new(
             __('autofill.commands.create_draft.drafter'),
-            $provider->cheapestModel()->key(),
-            $provider->lowestEffort()->key(),
+            $provider->models()->cheapest()->key(),
+            $provider->models()->lowestEffort()->key(),
         );
 
         return $this->chat->createChat($account->id, $chat)->inbox;

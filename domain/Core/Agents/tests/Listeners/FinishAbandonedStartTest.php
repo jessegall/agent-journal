@@ -11,10 +11,10 @@ use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(FinishAbandonedStart::class)]
+#[TestSubject(FinishAbandonedStart::class)]
 final class FinishAbandonedStartTest extends EngineTestCase
 {
     use SeedsStarts;

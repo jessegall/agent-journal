@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Http\AppContext\JournalPages;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(JournalPages::class)]
+#[TestSubject(JournalPages::class)]
 final class JournalPagesTest extends EngineTestCase
 {
     public function test_an_owner_gets_the_settings_and_the_users(): void

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Shell;
 
-use App\Drivers\AgentContainer;
 use App\Drivers\Claude\HookProtocol;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Drivers\Contracts\TerminalProcessReports;
+use App\Engine\Drivers\AgentContainer;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -53,11 +53,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\MovesCommandsToBackground;
 
-#[Tests(ProcessSupervisor::class)]
+#[TestSubject(ProcessSupervisor::class)]
 final class ProcessSupervisorTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;

@@ -26,11 +26,11 @@ use App\Engine\Sessions\SessionSettings;
 use Illuminate\Support\Facades\File;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
-#[Tests(SessionFetcher::class)]
+#[TestSubject(SessionFetcher::class)]
 final class SessionFetcherTest extends EngineTestCase
 {
     private const string SESSION_ID = '0f9c2d1e-6a55-4a7f-9a55-0c1d2e3f4a5b';

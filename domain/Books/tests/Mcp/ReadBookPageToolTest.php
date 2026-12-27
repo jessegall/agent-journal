@@ -10,10 +10,10 @@ use Domain\Books\Data\UpdateBookPageData;
 use Domain\Books\Exceptions\BookRefused;
 use Domain\Books\Mcp\Tools\ReadBookPageTool;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadBookPageTool::class)]
+#[TestSubject(ReadBookPageTool::class)]
 final class ReadBookPageToolTest extends EngineTestCase
 {
     use SeedsBooks;

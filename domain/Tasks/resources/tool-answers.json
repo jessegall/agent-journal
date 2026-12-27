@@ -96,6 +96,65 @@
                         ]
                     }
                 },
+                "comments": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "comment": {
+                                "type": "string"
+                            },
+                            "from": {
+                                "type": "string"
+                            },
+                            "at": {
+                                "type": "string"
+                            },
+                            "quote": [],
+                            "text": {
+                                "type": "string"
+                            },
+                            "isResolved": {
+                                "type": "boolean"
+                            },
+                            "answers": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "comment": {
+                                            "type": "string"
+                                        },
+                                        "from": {
+                                            "type": "string"
+                                        },
+                                        "at": {
+                                            "type": "string"
+                                        },
+                                        "quote": [],
+                                        "text": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "comment",
+                                        "from",
+                                        "at",
+                                        "text"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "comment",
+                            "from",
+                            "at",
+                            "text",
+                            "isResolved",
+                            "answers"
+                        ]
+                    }
+                },
                 "logs": {
                     "type": "array",
                     "items": {

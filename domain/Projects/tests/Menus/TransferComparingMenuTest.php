@@ -6,10 +6,10 @@ namespace Domain\Projects\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Projects\Menus\TransferComparingMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(TransferComparingMenu::class)]
+#[TestSubject(TransferComparingMenu::class)]
 final class TransferComparingMenuTest extends EngineTestCase
 {
     public function test_the_screen_turns_a_spinner_while_the_files_are_compared(): void

@@ -82,7 +82,7 @@ final readonly class ChatAgentReader
         $values = $this->selectionOf($agent)->values();
 
         if ($agent->compactWindow > 0) {
-            $values['compactWindow'] = (string) $provider->fittingCompactWindow($agent->model, $agent->compactWindow);
+            $values['compactWindow'] = (string) $provider->models()->fittingCompactWindow($agent->model, $agent->compactWindow);
         } elseif ($agent->usedCompactWindow->isDefined()) {
             $values['compactWindow'] = '0';
         }

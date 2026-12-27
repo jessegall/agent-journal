@@ -11,10 +11,10 @@ use Domain\Autofill\Events\DraftUpdated;
 use Domain\Autofill\Exceptions\DraftRefused;
 use Domain\Autofill\Models\Draft;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateDraftCommand::class)]
+#[TestSubject(UpdateDraftCommand::class)]
 final class UpdateDraftTest extends EngineTestCase
 {
     use SeedsDrafts;

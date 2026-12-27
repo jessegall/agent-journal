@@ -11,10 +11,10 @@ use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Events\ConnectCodeRenewed;
 use Domain\Integrations\Models\IntegrationAccount;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RenewConnectCodeCommand::class)]
+#[TestSubject(RenewConnectCodeCommand::class)]
 final class RenewConnectCodeTest extends EngineTestCase
 {
     public function test_a_code_that_ran_out_is_replaced_by_one_that_works(): void

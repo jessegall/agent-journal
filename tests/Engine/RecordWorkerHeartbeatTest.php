@@ -9,10 +9,10 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(RecordWorkerHeartbeat::class)]
+#[TestSubject(RecordWorkerHeartbeat::class)]
 final class RecordWorkerHeartbeatTest extends EngineTestCase
 {
     public function test_each_worker_loop_touches_the_heartbeat_file(): void

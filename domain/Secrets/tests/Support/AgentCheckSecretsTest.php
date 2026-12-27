@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Secrets\Tests\Support;
 
 use Domain\Secrets\Support\AgentCheckSecrets;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgentCheckSecrets::class)]
+#[TestSubject(AgentCheckSecrets::class)]
 final class AgentCheckSecretsTest extends EngineTestCase
 {
     use SeedsSecrets;

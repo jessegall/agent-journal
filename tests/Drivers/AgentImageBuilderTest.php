@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesTemporaryFolders;
 
-#[Tests(AgentImageBuilder::class)]
+#[TestSubject(AgentImageBuilder::class)]
 final class AgentImageBuilderTest extends EngineTestCase
 {
     use LeavesTemporaryFolders;
@@ -41,12 +41,13 @@ final class AgentImageBuilderTest extends EngineTestCase
         foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
             $image = $builder->imageFor($provider);
             $folder = $image->contextFolder();
+            $resources = $provider->files()->resourceFolder();
 
             $this->assertSame("journal-agent-{$provider->key()}", $image->name());
             $this->assertFileEquals(app_path('Drivers/resources/journal-hook.sh'), "{$folder}/journal-hook.sh");
-            $this->assertFileEquals("{$provider->resourceFolder()}/context-usage.jq", "{$folder}/context-usage.jq");
+            $this->assertFileEquals("{$resources}/context-usage.jq", "{$folder}/context-usage.jq");
 
-            $steps = trim(File::get("{$provider->resourceFolder()}/Dockerfile"));
+            $steps = trim(File::get("{$resources}/Dockerfile"));
 
             $this->assertStringContainsString($steps, File::get($image->dockerfile()));
         }

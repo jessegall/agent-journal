@@ -120,7 +120,7 @@ final readonly class ObserveNativeAgentHandler extends CommandHandler
         $role = $report->name->getOrElse(Optional::create());
 
         $model = $report->model
-            ->flatMap($provider->findModel(...))
+            ->flatMap($provider->models()->find(...))
             ->getOrElse($host->model);
 
         $driver = $provider->nativeDriver();

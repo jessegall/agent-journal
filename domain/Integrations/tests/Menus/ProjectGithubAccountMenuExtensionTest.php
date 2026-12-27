@@ -12,10 +12,10 @@ use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubA
 use Domain\Integrations\Http\Menus\ProjectGithubAccountMenuExtension;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectGithubAccountMenuExtension::class)]
+#[TestSubject(ProjectGithubAccountMenuExtension::class)]
 final class ProjectGithubAccountMenuExtensionTest extends EngineTestCase
 {
     use SeedsIntegrations;

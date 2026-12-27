@@ -9,10 +9,10 @@ use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AddInboxMemberCommand::class)]
+#[TestSubject(AddInboxMemberCommand::class)]
 final class AddInboxMemberTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -31,10 +31,12 @@ use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Bus;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Engine\Fixtures\KnownOrigins;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[CoversClass(CompletedTrigger::class)]
+#[TestSubject(CompletedTrigger::class)]
 final class CompletedTriggerTest extends EngineTestCase
 {
     use AutomatesChats;

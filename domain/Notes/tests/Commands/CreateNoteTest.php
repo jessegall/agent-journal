@@ -10,10 +10,10 @@ use Domain\Notes\Commands\CreateNote\CreateNoteCommand;
 use Domain\Notes\Data\CreateNoteData;
 use Domain\Notes\Exceptions\NoteRefused;
 use Domain\Notes\Tests\Support\SeedsNotes;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateNoteCommand::class)]
+#[TestSubject(CreateNoteCommand::class)]
 final class CreateNoteTest extends EngineTestCase
 {
     use SeedsNotes;

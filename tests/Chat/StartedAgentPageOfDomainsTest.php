@@ -29,11 +29,11 @@ use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
 use Symfony\Component\HttpFoundation\Response;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SwitchesPages;
 
-#[PageTest(StartedAgentPage::class)]
+#[TestSubject(StartedAgentPage::class)]
 final class StartedAgentPageOfDomainsTest extends EngineTestCase
 {
     use RecordsNativeChildren;

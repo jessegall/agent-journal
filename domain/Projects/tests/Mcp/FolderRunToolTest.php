@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Projects\Mcp\Tools\FolderRunTool;
 use Domain\Projects\Tests\Support\PlaysFolderMachine;
 use Illuminate\Support\Facades\File;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(FolderRunTool::class)]
+#[TestSubject(FolderRunTool::class)]
 final class FolderRunToolTest extends EngineTestCase
 {
     use PlaysFolderMachine;

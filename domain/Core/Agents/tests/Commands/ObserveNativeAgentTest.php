@@ -14,11 +14,11 @@ use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
-#[CommandTest(ObserveNativeAgentCommand::class)]
+#[TestSubject(ObserveNativeAgentCommand::class)]
 final class ObserveNativeAgentTest extends EngineTestCase
 {
     use RecordsNativeChildren;

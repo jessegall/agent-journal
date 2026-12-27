@@ -65,7 +65,7 @@ use Domain\Tasks\Mcp\Tools\AssignManyTasksTool;
 use Domain\Tasks\Mcp\Tools\AssignTaskTool;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
@@ -73,7 +73,7 @@ use Tests\Support\EngineTestCase;
  * What belongs to one user and the agents of that user is not found by a second user, on a page, through an address
  * that changes it, or by a tool of an agent.
  */
-#[Tests(ActorUserReader::class)]
+#[TestSubject(ActorUserReader::class)]
 final class ActorUserReaderTest extends EngineTestCase
 {
     use SeedsAccounts;

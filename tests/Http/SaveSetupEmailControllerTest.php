@@ -6,10 +6,10 @@ namespace Tests\Http;
 
 use App\Http\Controllers\Setup\SaveSetupEmailController;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SaveSetupEmailController::class)]
+#[TestSubject(SaveSetupEmailController::class)]
 final class SaveSetupEmailControllerTest extends EngineTestCase
 {
     public function test_the_email_is_kept_for_the_next_step(): void

@@ -7,13 +7,13 @@ namespace Domain\Toolkits\Tests;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Models\ToolkitBuild;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * An existing build can still read the entries stored in its manifest.
  */
-#[Tests(ToolkitManifestData::class)]
+#[TestSubject(ToolkitManifestData::class)]
 final class FrozenManifestTest extends EngineTestCase
 {
     public function test_a_saved_build_reads_its_frozen_entry_definitions(): void

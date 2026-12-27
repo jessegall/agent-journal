@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Engine\Files;
 
 use App\Engine\Files\Jobs\TemporaryFolderCleaner;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesTemporaryFolders;
 
-#[EngineTest(TemporaryFolderCleaner::class)]
+#[TestSubject(TemporaryFolderCleaner::class)]
 final class TemporaryFolderCleanerTest extends EngineTestCase
 {
     use LeavesTemporaryFolders;

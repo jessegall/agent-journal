@@ -17,10 +17,10 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DockMenuExtension::class)]
+#[TestSubject(DockMenuExtension::class)]
 final class DockMenuExtensionTest extends EngineTestCase
 {
     use SeedsDockItems;

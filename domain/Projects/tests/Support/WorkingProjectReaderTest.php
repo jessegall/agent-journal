@@ -9,9 +9,12 @@ use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Support;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
+#[TestSubject(Support\WorkingProjectReader::class)]
 final class WorkingProjectReaderTest extends EngineTestCase
 {
     use AllowsFolderAgents;

@@ -8,10 +8,10 @@ use Domain\Chat\Http\Controllers\OpenChatController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(OpenChatController::class)]
+#[TestSubject(OpenChatController::class)]
 final class OpenChatControllerTest extends EngineTestCase
 {
     use SeedsInbox;

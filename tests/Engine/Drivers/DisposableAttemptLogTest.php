@@ -12,10 +12,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DisposableAttemptLog::class)]
+#[TestSubject(DisposableAttemptLog::class)]
 final class DisposableAttemptLogTest extends EngineTestCase
 {
     use SeedsAccounts;

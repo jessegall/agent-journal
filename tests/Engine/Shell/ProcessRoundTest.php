@@ -13,12 +13,12 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessRound;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 
-#[EngineTest(ProcessRound::class)]
+#[TestSubject(ProcessRound::class)]
 final class ProcessRoundTest extends EngineTestCase
 {
     use MovesCommandsToBackground;

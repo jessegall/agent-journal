@@ -6,16 +6,16 @@ namespace Domain\Projects\Tests\Commands;
 
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Enums\ImportDestinationStatus;
+use Domain\Projects\Enums\ImportStatus;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ImportProjectCommand::class)]
+#[TestSubject(ImportProjectCommand::class)]
 final class ImportProjectTest extends EngineTestCase
 {
     use SeedsStorage;
@@ -40,7 +40,7 @@ final class ImportProjectTest extends EngineTestCase
         $this->assertSame('atlas', $project->name);
         $this->assertSame(self::REMOTE, $project->remote->get());
         $this->assertSame(self::BRANCH, $project->branch->get());
-        $this->assertSame(ImportDestinationStatus::Preparing, $this->destinationOf($fill)->status);
+        $this->assertSame(ImportStatus::Preparing, $this->importStatusOf($fill));
         $this->assertRaised(ProjectCreated::class);
 
         Bus::assertDispatched(PrepareProjectVolume::class);

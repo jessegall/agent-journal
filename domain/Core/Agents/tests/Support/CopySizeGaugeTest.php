@@ -7,10 +7,10 @@ namespace Domain\Core\Agents\Tests\Support;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Commands\RecordCopySize\RecordCopySizeCommand;
 use Domain\Core\Agents\Support\CopySizeGauge;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CopySizeGauge::class)]
+#[TestSubject(CopySizeGauge::class)]
 final class CopySizeGaugeTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -8,10 +8,10 @@ use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionComman
 use Domain\Projects\Jobs\InspectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartStorageInspectionCommand::class)]
+#[TestSubject(StartStorageInspectionCommand::class)]
 final class StartStorageInspectionTest extends EngineTestCase
 {
     use SeedsStorage;

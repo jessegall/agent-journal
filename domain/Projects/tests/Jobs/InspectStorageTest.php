@@ -13,10 +13,10 @@ use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InspectStorage::class)]
+#[TestSubject(InspectStorage::class)]
 final class InspectStorageTest extends EngineTestCase
 {
     use SeedsStorage;

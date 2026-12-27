@@ -26,10 +26,10 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Tests\Support\SeedsTasks;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(PlansIndexPage::class)]
+#[TestSubject(PlansIndexPage::class)]
 final class PlansIndexPageTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -73,8 +73,8 @@ trait SeedsReviews
         $data = ProjectPluginReviewData::new(
             $isAllowed,
             $this->account->id,
-            $this->account->everydayModel()->key(),
-            $this->account->defaultEffortKey(),
+            $this->account->provider->models()->everyday()->key(),
+            $this->account->provider->models()->defaultEffort()->key(),
             $time,
             $this->storedChoice($this->choice)->grant_revision,
         );

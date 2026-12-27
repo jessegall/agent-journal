@@ -7,10 +7,10 @@ namespace Domain\Books\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Books\Mcp\Tools\CreateBookChapterTool;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateBookChapterTool::class)]
+#[TestSubject(CreateBookChapterTool::class)]
 final class CreateBookChapterToolTest extends EngineTestCase
 {
     use SeedsBooks;

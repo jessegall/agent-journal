@@ -10,10 +10,10 @@ use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillDrafted;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Tests\Support\SeedsSkills;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DraftSkillCommand::class)]
+#[TestSubject(DraftSkillCommand::class)]
 final class DraftSkillTest extends EngineTestCase
 {
     use SeedsSkills;

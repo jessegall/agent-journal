@@ -12,12 +12,12 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 use Tests\Support\Terminal\CopiesClient;
 
-#[Tests(ClientFilesFile::class)]
+#[TestSubject(ClientFilesFile::class)]
 final class ClientFilesFileTest extends EngineTestCase
 {
     use BundlesWaiter;

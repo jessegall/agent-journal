@@ -19,10 +19,10 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(IntegrationShowPage::class)]
+#[TestSubject(IntegrationShowPage::class)]
 final class IntegrationShowPageTest extends EngineTestCase
 {
     use PlaysPrivateJournal;
@@ -69,7 +69,7 @@ final class IntegrationShowPageTest extends EngineTestCase
             ->where('reader.menu.groups.0.items.1.label', __('integrations.form.clone'))
             ->where('reader.sections.0.title', 'Imports')
             ->where('reader.sections.0.lines.0.text', self::READABLE_REPOSITORY)
-            ->where('reader.sections.0.lines.0.note', 'waiting'));
+            ->where('reader.sections.0.lines.0.note', __('integrations.import_line.coming')));
     }
 
     public function test_clone_repository_opens_the_list_of_what_the_account_reads(): void

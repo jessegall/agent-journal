@@ -9,10 +9,10 @@ use Domain\Projects\Data\TransferPreviewData;
 use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Tests\Support\SeedsTransfers;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateProjectTransferCommand::class)]
+#[TestSubject(UpdateProjectTransferCommand::class)]
 final class UpdateProjectTransferTest extends EngineTestCase
 {
     use SeedsTransfers;

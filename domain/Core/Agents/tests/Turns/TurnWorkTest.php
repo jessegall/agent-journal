@@ -13,10 +13,10 @@ use Domain\Core\Agents\Turns\TurnWork;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TurnWork::class)]
+#[TestSubject(TurnWork::class)]
 final class TurnWorkTest extends EngineTestCase
 {
     use SeedsAccounts;

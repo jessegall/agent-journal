@@ -6,10 +6,10 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallReachMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(InstallReachMenu::class)]
+#[TestSubject(InstallReachMenu::class)]
 final class InstallReachMenuTest extends EngineTestCase
 {
     public function test_each_way_users_reach_the_journal_sets_the_reach(): void

@@ -10,10 +10,10 @@ use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Http\Pages\ProfileAgentsPage;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ProfileAgentsPage::class)]
+#[TestSubject(ProfileAgentsPage::class)]
 final class ProfileAgentsPageTest extends EngineTestCase
 {
     use SeedsProfiles;

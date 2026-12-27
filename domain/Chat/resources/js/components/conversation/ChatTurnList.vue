@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
 import PageScroll from "@components/list/PageScroll.vue";
 import type { ChatShowPage } from "@generated/types/chat";
 import type { ChatTurnsState } from "../../composables/useChatTurns";
@@ -9,8 +10,8 @@ import QuoteOffer from "./QuoteOffer.vue";
 import WordsOffers from "./WordsOffers.vue";
 
 /**
- * The part of a chat that scrolls: its turns, with older ones read as the reader goes up, and what can be done with words
- * that are selected in them.
+ * The part of a chat that scrolls: its turns, with older ones read as the reader goes up, and what can be done with
+ * words that are selected in them. The chat holds the place of the reader itself, so Inertia gets no turns to hold.
  */
 
 // ----------[ Setup ]----------
@@ -24,13 +25,15 @@ const props = defineProps<
         }
 >();
 
-const SCROLL_BUFFER = 600;
+/** How far ahead older turns are read, in pixels: a quick scroll never waits at the top for them. */
+const SCROLL_BUFFER = 2_000;
 
 // ----------[ Composables ]----------
 
 const { generation, messageLog, keptHeight, followReplyLine, isBlank, authorIdOf } = props.turns;
 const { quoteWords } = props.writing;
 const { nameOf } = useConversationHost();
+const nothingToHold = useTemplateRef("nothingToHold");
 </script>
 
 <template>
@@ -43,10 +46,12 @@ const { nameOf } = useConversationHost();
         :aria-label="conversation.title"
         @click="followReplyLine"
     >
+        <div ref="nothingToHold" hidden />
         <PageScroll
             :key="`${conversation.key}:${generation}`"
             :data="nameOf('entries')"
             :buffer="SCROLL_BUFFER"
+            :items-element="() => nothingToHold"
             class="flex flex-col pt-[22px] pb-[18px]"
             :class="{ 'min-h-full': isBlank }"
             :style="keptHeight > 0 ? { minHeight: `${keptHeight}px` } : undefined"

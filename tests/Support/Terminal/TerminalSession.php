@@ -79,8 +79,22 @@ final class TerminalSession
      */
     public function press(string $key): void
     {
-        $bytes = self::KEYS[$key] ?? self::controlKeyOf($key) ?? $key;
+        $this->send(self::KEYS[$key] ?? self::controlKeyOf($key) ?? $key);
+    }
 
+    /**
+     * Pastes the text at once, between the marks a terminal puts around a paste.
+     */
+    public function paste(string $text): void
+    {
+        $this->send("\e[200~{$text}\e[201~");
+    }
+
+    /**
+     * Writes the bytes to the terminal at once.
+     */
+    private function send(string $bytes): void
+    {
         fwrite($this->pipes[0], $bytes);
 
         fflush($this->pipes[0]);

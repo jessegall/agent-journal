@@ -9,10 +9,10 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(LocalProjectSetupPage::class)]
+#[TestSubject(LocalProjectSetupPage::class)]
 final class LocalProjectSetupPageTest extends EngineTestCase
 {
     use SeedsLinks;

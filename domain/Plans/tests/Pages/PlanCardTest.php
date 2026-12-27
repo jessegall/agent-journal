@@ -26,10 +26,10 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PlanCard::class)]
+#[TestSubject(PlanCard::class)]
 final class PlanCardTest extends EngineTestCase
 {
     use StartsPlans;

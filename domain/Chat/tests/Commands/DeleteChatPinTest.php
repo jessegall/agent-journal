@@ -10,10 +10,10 @@ use Domain\Chat\Events\ChatPinDeleted;
 use Domain\Chat\Exceptions\ChatPinRefused;
 use Domain\Chat\Tests\Support\SeedsChatPins;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteChatPinCommand::class)]
+#[TestSubject(DeleteChatPinCommand::class)]
 final class DeleteChatPinTest extends EngineTestCase
 {
     use SeedsChatPins;

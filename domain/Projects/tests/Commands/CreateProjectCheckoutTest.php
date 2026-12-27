@@ -18,10 +18,10 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateProjectCheckoutCommand::class)]
+#[TestSubject(CreateProjectCheckoutCommand::class)]
 final class CreateProjectCheckoutTest extends EngineTestCase
 {
     use SeedsStorage;

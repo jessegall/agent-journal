@@ -15,10 +15,10 @@ use Domain\Chat\Entries\ShownSearchReader;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShownSearchReader::class)]
+#[TestSubject(ShownSearchReader::class)]
 final class ShownSearchReaderTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -10,10 +10,10 @@ use App\Engine\Publishing\Listeners\CompareChange;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use Domain\Skills\Events\SkillDeleted;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(CompareChange::class)]
+#[TestSubject(CompareChange::class)]
 final class CompareChangeTest extends EngineTestCase
 {
     public function test_ten_changes_of_one_agent_wait_for_one_comparison_of_that_agent(): void

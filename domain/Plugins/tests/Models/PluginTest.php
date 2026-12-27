@@ -11,12 +11,11 @@ use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(Plugin::class)]
-#[Tests(PluginRelease::class)]
+#[TestSubject(Plugin::class)]
 final class PluginTest extends EngineTestCase
 {
     #[WritesRecords('a release that was staged before, which takes a repository to fetch')]

@@ -13,10 +13,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReadMessageCommand::class)]
+#[TestSubject(ReadMessageCommand::class)]
 final class ReadMessageTest extends EngineTestCase
 {
     use SeedsAccounts;

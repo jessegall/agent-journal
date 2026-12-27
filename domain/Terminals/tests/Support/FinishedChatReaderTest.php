@@ -11,11 +11,11 @@ use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatComma
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\FinishedChatReader;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FinishedChatReader::class)]
+#[TestSubject(FinishedChatReader::class)]
 final class FinishedChatReaderTest extends EngineTestCase
 {
     use DispatchesLocalAgents;

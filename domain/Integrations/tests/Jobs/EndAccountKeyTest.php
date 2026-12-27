@@ -10,10 +10,10 @@ use Domain\Integrations\Tests\Support\PlaysGitlab;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(EndAccountKey::class)]
+#[TestSubject(EndAccountKey::class)]
 final class EndAccountKeyTest extends EngineTestCase
 {
     use PlaysGitlab;

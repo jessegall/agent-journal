@@ -40,13 +40,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ReadsPanelLists;
 use Tests\Support\TimeLimits\TimeLimit;
 
-#[PageTest(ChatTasksPage::class)]
+#[TestSubject(ChatTasksPage::class)]
 final class ChatTasksPageTest extends EngineTestCase
 {
     use ReadsPanelLists;

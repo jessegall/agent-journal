@@ -6,10 +6,10 @@ namespace Tests\Engine;
 
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MarkActorOfflineCommand::class)]
+#[TestSubject(MarkActorOfflineCommand::class)]
 final class MarkActorOfflineTest extends EngineTestCase
 {
     public function test_an_online_actor_goes_offline_at_once(): void

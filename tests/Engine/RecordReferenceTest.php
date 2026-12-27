@@ -6,10 +6,10 @@ namespace Tests\Engine;
 
 use App\Engine\Records\Exceptions\RecordReferenceMalformed;
 use App\Engine\Records\RecordReference;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(RecordReference::class)]
+#[TestSubject(RecordReference::class)]
 final class RecordReferenceTest extends EngineTestCase
 {
     public function test_a_reference_is_written_as_type_and_id(): void

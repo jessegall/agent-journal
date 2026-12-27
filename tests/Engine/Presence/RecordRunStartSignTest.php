@@ -12,10 +12,10 @@ use App\Engine\Presence\Listeners\RecordRunStartSign;
 use App\Engine\Presence\Models\ActorPresence;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(RecordRunStartSign::class)]
+#[TestSubject(RecordRunStartSign::class)]
 final class RecordRunStartSignTest extends EngineTestCase
 {
     public function test_a_started_run_in_the_agents_container_brings_its_actor_online(): void

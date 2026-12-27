@@ -20,13 +20,13 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * An agent that stopped, whose files changed before it starts again.
  */
-#[EngineTest(AgentFileInstaller::class)]
+#[TestSubject(AgentFileInstaller::class)]
 final class AgentFileInstallerTest extends EngineTestCase
 {
     use SeedsAccounts;

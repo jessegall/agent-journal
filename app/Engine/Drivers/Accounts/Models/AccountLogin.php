@@ -205,7 +205,7 @@ final class AccountLogin extends RootModel
      */
     private function isWaitingForCode(): bool
     {
-        return $this->status->is(AccountLoginStatus::Waiting) && $this->provider->takesLoginCode();
+        return $this->status->is(AccountLoginStatus::Waiting) && $this->provider->signIn()->takesCode();
     }
 
     /**

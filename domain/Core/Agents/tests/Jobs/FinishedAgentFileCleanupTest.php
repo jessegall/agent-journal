@@ -18,10 +18,10 @@ use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
 use RuntimeException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FinishedAgentFileCleanup::class)]
+#[TestSubject(FinishedAgentFileCleanup::class)]
 final class FinishedAgentFileCleanupTest extends EngineTestCase
 {
     use SeedsAssignments;

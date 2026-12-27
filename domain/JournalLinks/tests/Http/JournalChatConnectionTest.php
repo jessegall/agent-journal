@@ -15,10 +15,10 @@ use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(JournalChatConnection::class)]
+#[TestSubject(JournalChatConnection::class)]
 final class JournalChatConnectionTest extends EngineTestCase
 {
     use SeedsJournalLinks;

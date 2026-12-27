@@ -10,10 +10,10 @@ use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestComman
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Enums\ServedRequestType;
 use Illuminate\Support\Facades\Process;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(PageGauge::class)]
+#[TestSubject(PageGauge::class)]
 final class PageGaugeTest extends EngineTestCase
 {
     public function test_it_reads_the_middle_time_of_the_pages_and_names_the_slowest(): void

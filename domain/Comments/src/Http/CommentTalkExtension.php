@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http;
 
+use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordReaderData;
-use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Comments\Data\CommentTalkData;

@@ -11,10 +11,10 @@ use App\Engine\Updates\UpdateFolder;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(UpdateStatus::class)]
+#[TestSubject(UpdateStatus::class)]
 final class UpdateStatusTest extends EngineTestCase
 {
     private const string INSTALLED = '1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';

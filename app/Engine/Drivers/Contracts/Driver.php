@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\CleanUp\CleanUpStatus;
 use App\Engine\Drivers\CleanUp\Contracts\AgentCopy;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
@@ -72,10 +71,10 @@ interface Driver extends ProcessHost
      * The driver an agent of this driver works on once it moves to the account, in the same place it works now; none
      * when it cannot work on that account there.
      *
-     * @param  AccountResource  $account
+     * @param  AccountContract  $account
      * @return Option<class-string<Driver>>
      */
-    public static function driverOn(AccountResource $account): Option;
+    public static function driverOn(AccountContract $account): Option;
 
     /**
      * Whether the driver's agent works in its container on the journal's server, so its turn, its background processes

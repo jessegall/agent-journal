@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Secrets\Tests\Support;
 
 use Domain\Secrets\Support\SecretKeySource;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SecretKeySource::class)]
+#[TestSubject(SecretKeySource::class)]
 final class SecretKeySourceTest extends EngineTestCase
 {
     use SeedsSecrets;

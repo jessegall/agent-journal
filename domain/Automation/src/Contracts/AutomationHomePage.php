@@ -6,10 +6,10 @@ namespace Domain\Automation\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalData;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\PageComponentData;
 use Domain\Automation\Data\AutomationStartPlaceData;
 
 /**

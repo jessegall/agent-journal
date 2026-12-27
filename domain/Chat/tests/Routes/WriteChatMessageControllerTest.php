@@ -18,10 +18,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(WriteChatMessageController::class)]
+#[TestSubject(WriteChatMessageController::class)]
 final class WriteChatMessageControllerTest extends EngineTestCase
 {
     use ResolvesMessages;

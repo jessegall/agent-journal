@@ -14,10 +14,10 @@ use Domain\Core\Agents\States\ElsewhereMessagesState;
 use Domain\Core\Agents\Tests\Support\OwesReplies;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ElsewhereMessagesState::class)]
+#[TestSubject(ElsewhereMessagesState::class)]
 final class ElsewhereMessagesStateTest extends EngineTestCase
 {
     use OwesReplies;

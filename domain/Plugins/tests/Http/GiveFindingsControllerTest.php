@@ -12,10 +12,10 @@ use Domain\Plugins\Tests\Support\SeedsFindings;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
 #[RequiresOptionalDomain(TasksDomain::class)]
-#[Tests(GiveFindingsController::class)]
+#[TestSubject(GiveFindingsController::class)]
 final class GiveFindingsControllerTest extends PluginPageTestCase
 {
     use SeedsFindings;

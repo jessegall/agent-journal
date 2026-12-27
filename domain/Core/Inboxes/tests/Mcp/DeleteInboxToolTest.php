@@ -7,10 +7,10 @@ namespace Domain\Core\Inboxes\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Mcp\Tools\DeleteInboxTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteInboxTool::class)]
+#[TestSubject(DeleteInboxTool::class)]
 final class DeleteInboxToolTest extends EngineTestCase
 {
     use SeedsInbox;

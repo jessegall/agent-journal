@@ -8,10 +8,10 @@ use Domain\Chat\Http\Controllers\KeepOnlyChatTabController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(KeepOnlyChatTabController::class)]
+#[TestSubject(KeepOnlyChatTabController::class)]
 final class KeepOnlyChatTabControllerTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -10,11 +10,11 @@ use Domain\Integrations\Data\CreateIntegrationCallData;
 use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Tests\Support\SeedsServices;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
 
-#[CommandTest(CreateIntegrationCallCommand::class)]
+#[TestSubject(CreateIntegrationCallCommand::class)]
 final class CreateIntegrationCallTest extends EngineTestCase
 {
     use PrunesRecords;

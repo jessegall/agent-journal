@@ -8,10 +8,10 @@ use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Events\QuestionCreated;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateQuestionCommand::class)]
+#[TestSubject(CreateQuestionCommand::class)]
 final class CreateQuestionTest extends EngineTestCase
 {
     private const string TITLE = 'Which database?';

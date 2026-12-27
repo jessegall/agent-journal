@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\Bus;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TransferSlotKeeper::class)]
+#[TestSubject(TransferSlotKeeper::class)]
 final class TransferSlotKeeperTest extends EngineTestCase
 {
     use SeedsAssignments;

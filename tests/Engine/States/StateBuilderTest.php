@@ -7,10 +7,10 @@ namespace Tests\Engine\States;
 use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\StateBuilder;
 use Tests\Fixtures\StateBuilder\LampState;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(StateBuilder::class)]
+#[TestSubject(StateBuilder::class)]
 final class StateBuilderTest extends EngineTestCase
 {
     public function test_a_state_takes_the_values_it_is_given_and_keeps_its_defaults(): void

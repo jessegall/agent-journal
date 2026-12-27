@@ -18,10 +18,10 @@ use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordTurnDeliveryCommand::class)]
+#[TestSubject(RecordTurnDeliveryCommand::class)]
 final class RecordTurnDeliveryTest extends EngineTestCase
 {
     use SeedsInbox;

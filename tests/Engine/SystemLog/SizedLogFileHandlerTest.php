@@ -8,10 +8,10 @@ use App\Engine\SystemLog\SizedLogFileHandler;
 use Illuminate\Filesystem\Filesystem;
 use Monolog\Logger;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SizedLogFileHandler::class)]
+#[TestSubject(SizedLogFileHandler::class)]
 final class SizedLogFileHandlerTest extends EngineTestCase
 {
     private string $folder;

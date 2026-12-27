@@ -9,10 +9,10 @@ use App\Engine\Drivers\Accounts\Jobs\RunAccountLogin;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Http\Controllers\Accounts\StartAccountLoginController;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StartAccountLoginController::class)]
+#[TestSubject(StartAccountLoginController::class)]
 final class StartAccountLoginControllerTest extends EngineTestCase
 {
     public function test_the_viewer_starts_a_provider_login_and_goes_back_to_an_address_that_names_it(): void

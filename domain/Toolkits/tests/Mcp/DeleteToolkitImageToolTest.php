@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Toolkits\Mcp\Tools\DeleteToolkitImageTool;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteToolkitImageTool::class)]
+#[TestSubject(DeleteToolkitImageTool::class)]
 final class DeleteToolkitImageToolTest extends EngineTestCase
 {
     use SeedsToolkitImages;

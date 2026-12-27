@@ -11,10 +11,10 @@ use Domain\Projects\Data\ShownLinkData;
 use Domain\Projects\Events\ProjectFolderAgentCreated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AddProjectFolderAgentCommand::class)]
+#[TestSubject(AddProjectFolderAgentCommand::class)]
 final class AddProjectFolderAgentTest extends EngineTestCase
 {
     use AllowsFolderAgents;

@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\RunsAgentScripts;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The start of a service in a cluster, beside a mock php that reaches the database after so many tries.
  */
-#[ScriptTest('installer/helm/journal/files/client.sh')]
+#[TestSubject('installer/helm/journal/files/client.sh')]
 final class PodStartScriptTest extends EngineTestCase
 {
     use RunsAgentScripts;

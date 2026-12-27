@@ -12,10 +12,10 @@ use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RequestFolderAccessCommand::class)]
+#[TestSubject(RequestFolderAccessCommand::class)]
 final class RequestFolderAccessTest extends EngineTestCase
 {
     private const string FOLDER = '/srv/work/atlas';

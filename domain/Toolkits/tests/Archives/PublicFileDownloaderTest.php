@@ -13,12 +13,12 @@ use Illuminate\Support\Facades\Http;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\RequestInterface;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 use Tests\Support\NamedHostResolver;
 
-#[Tests(PublicFileDownloader::class)]
+#[TestSubject(PublicFileDownloader::class)]
 final class PublicFileDownloaderTest extends EngineTestCase
 {
     private const string LINK = 'https://releases.example/tool.zip';

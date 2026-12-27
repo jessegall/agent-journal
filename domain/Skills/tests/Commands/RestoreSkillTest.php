@@ -8,10 +8,10 @@ use Domain\Skills\Commands\RestoreSkill\RestoreSkillCommand;
 use Domain\Skills\Events\SkillRestored;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Tests\Support\SeedsSkills;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RestoreSkillCommand::class)]
+#[TestSubject(RestoreSkillCommand::class)]
 final class RestoreSkillTest extends EngineTestCase
 {
     use SeedsSkills;

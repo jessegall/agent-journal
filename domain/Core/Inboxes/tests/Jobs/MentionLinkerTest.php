@@ -11,10 +11,10 @@ use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MentionLinker::class)]
+#[TestSubject(MentionLinker::class)]
 final class MentionLinkerTest extends EngineTestCase
 {
     use SeedsInbox;

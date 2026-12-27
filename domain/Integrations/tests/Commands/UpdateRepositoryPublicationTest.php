@@ -16,10 +16,10 @@ use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateRepositoryPublicationCommand::class)]
+#[TestSubject(UpdateRepositoryPublicationCommand::class)]
 final class UpdateRepositoryPublicationTest extends EngineTestCase
 {
     use SeedsIntegrations;

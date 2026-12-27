@@ -7,10 +7,10 @@ namespace Tests\Http;
 use App\Engine\Machine\MachineShares;
 use App\Http\Support\SizeWords;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SizeWords::class)]
+#[TestSubject(SizeWords::class)]
 final class SizeWordsTest extends EngineTestCase
 {
     #[TestWith([0, '0'])]

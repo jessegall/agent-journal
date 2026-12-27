@@ -14,11 +14,11 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use LogicException;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(EngineServiceProvider::class)]
+#[TestSubject(EngineServiceProvider::class)]
 final class EngineServiceProviderTest extends EngineTestCase
 {
     public function test_the_listed_domains_bring_their_tables(): void

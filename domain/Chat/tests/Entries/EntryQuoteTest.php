@@ -14,11 +14,11 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Fixtures\DockCards\Bookmark;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[Tests(EntryQuote::class)]
+#[TestSubject(EntryQuote::class)]
 final class EntryQuoteTest extends EngineTestCase
 {
     use SeedsAccounts;

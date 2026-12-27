@@ -7,10 +7,10 @@ namespace Domain\Chat\Tests\Routes;
 use Domain\Chat\Http\Controllers\MoveChatTabController;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MoveChatTabController::class)]
+#[TestSubject(MoveChatTabController::class)]
 final class MoveChatTabControllerTest extends EngineTestCase
 {
     use SeedsInbox;

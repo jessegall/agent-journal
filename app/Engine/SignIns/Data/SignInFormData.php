@@ -6,10 +6,10 @@ namespace App\Engine\SignIns\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\SignIns\Contracts\OutsideService;
 use App\Engine\SignIns\Contracts\PastedKeyService;
-use App\Http\Data\PageComponentData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

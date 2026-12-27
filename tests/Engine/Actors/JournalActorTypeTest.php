@@ -8,10 +8,10 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Actors\JournalActorType;
 use App\Engine\Actors\UserActorType;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(JournalActorType::class)]
+#[TestSubject(JournalActorType::class)]
 final class JournalActorTypeTest extends EngineTestCase
 {
     public function test_every_installation_has_the_journal_as_an_actor_that_is_no_user(): void

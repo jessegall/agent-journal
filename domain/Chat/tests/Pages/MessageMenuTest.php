@@ -16,10 +16,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MessageMenu::class)]
+#[TestSubject(MessageMenu::class)]
 final class MessageMenuTest extends EngineTestCase
 {
     use SeedsInbox;

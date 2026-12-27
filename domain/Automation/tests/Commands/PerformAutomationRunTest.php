@@ -21,10 +21,10 @@ use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\PicksOccurrences;
 use RuntimeException;
 use Tests\Fixtures\DockCards\Bookmark;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(PerformAutomationRunCommand::class)]
+#[TestSubject(PerformAutomationRunCommand::class)]
 final class PerformAutomationRunTest extends EngineTestCase
 {
     use MakesAutomations;

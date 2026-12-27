@@ -19,11 +19,11 @@ use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\Some;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\EventRecorder;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
-#[Tests(RunSettings::class)]
+#[TestSubject(RunSettings::class)]
 final class RunSettingsTest extends EngineTestCase
 {
     /**

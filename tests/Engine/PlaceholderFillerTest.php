@@ -12,10 +12,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(PlaceholderFiller::class)]
+#[TestSubject(PlaceholderFiller::class)]
 final class PlaceholderFillerTest extends EngineTestCase
 {
     private const string NAMED = 'You are {{ agent.name }}.';

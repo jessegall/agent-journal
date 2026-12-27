@@ -8,10 +8,10 @@ use Domain\Terminals\Dto\WaiterAbilities;
 use Domain\Terminals\Enums\WaiterHeader;
 use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(WaiterAbilities::class)]
+#[TestSubject(WaiterAbilities::class)]
 final class WaiterAbilitiesTest extends EngineTestCase
 {
     #[TestWith([['Journal-Takes-Wake' => 'yes'], true, false])]

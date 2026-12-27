@@ -12,10 +12,10 @@ use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Commands\ChooseAgentSettings\ChooseAgentSettingsCommand;
 use Domain\Terminals\Dto\StartSelection;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChooseAgentSettingsCommand::class)]
+#[TestSubject(ChooseAgentSettingsCommand::class)]
 final class ChooseAgentSettingsTest extends EngineTestCase
 {
     use SeedsAccounts;

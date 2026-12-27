@@ -8,10 +8,10 @@ use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Controllers\Accounts\DeleteAccountController;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DeleteAccountController::class)]
+#[TestSubject(DeleteAccountController::class)]
 final class DeleteAccountControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

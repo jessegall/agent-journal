@@ -13,10 +13,10 @@ use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ToolkitEntryShowPage::class)]
+#[TestSubject(ToolkitEntryShowPage::class)]
 final class ToolkitEntryShowPageTest extends EngineTestCase
 {
     /**

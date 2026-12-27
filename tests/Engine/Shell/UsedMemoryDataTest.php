@@ -6,10 +6,10 @@ namespace Tests\Engine\Shell;
 
 use App\Engine\Shell\Data\UsedMemoryData;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(UsedMemoryData::class)]
+#[TestSubject(UsedMemoryData::class)]
 final class UsedMemoryDataTest extends EngineTestCase
 {
     public function test_it_reads_what_a_machine_reports_and_writes_the_same(): void

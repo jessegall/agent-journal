@@ -9,13 +9,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * A commit never changes a migration the list of shipped migrations names, as a server never runs one twice.
  */
-#[ScriptTest('.githooks/pre-commit')]
+#[TestSubject('.githooks/pre-commit')]
 final class CommitHookTest extends EngineTestCase
 {
     private const string LISTED = 'app/migrations/2026_01_01_000000_create_lamps.php';

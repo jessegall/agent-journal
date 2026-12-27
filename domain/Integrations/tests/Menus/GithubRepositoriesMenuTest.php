@@ -11,10 +11,10 @@ use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubRepositoriesMenu::class)]
+#[TestSubject(GithubRepositoriesMenu::class)]
 final class GithubRepositoriesMenuTest extends EngineTestCase
 {
     use SeedsIntegrations;

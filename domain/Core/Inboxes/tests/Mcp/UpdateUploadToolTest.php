@@ -12,10 +12,10 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateUploadTool::class)]
+#[TestSubject(UpdateUploadTool::class)]
 final class UpdateUploadToolTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -7,7 +7,7 @@ namespace App\Drivers\Data;
 use App\Engine\Data\JournalData;
 
 /**
- * The models of the Codex the journal ships, the default first, each as CodexAccountProvider::modelListCommand() prints it
+ * The models of the Codex the journal ships, the default first, each as CodexModels::listCommand() prints it
  * for the locked release.
  */
 final class ShippedModelListData extends JournalData

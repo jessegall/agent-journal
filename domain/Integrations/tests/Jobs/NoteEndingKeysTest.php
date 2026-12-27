@@ -12,11 +12,11 @@ use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Notifications\Models\Notification;
 use Domain\Notifications\NotificationsDomain;
 use Illuminate\Support\Carbon;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(NotificationsDomain::class)]
-#[Tests(NoteEndingKeys::class)]
+#[TestSubject(NoteEndingKeys::class)]
 final class NoteEndingKeysTest extends EngineTestCase
 {
     use PlaysGitlab;

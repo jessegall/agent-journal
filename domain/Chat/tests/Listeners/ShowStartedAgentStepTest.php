@@ -15,11 +15,11 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShowStartedAgentStep::class)]
+#[TestSubject(ShowStartedAgentStep::class)]
 final class ShowStartedAgentStepTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

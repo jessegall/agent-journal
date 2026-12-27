@@ -21,11 +21,11 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[Tests(RequestRefusedRepository::class)]
+#[TestSubject(RequestRefusedRepository::class)]
 final class RequestRefusedRepositoryTest extends EngineTestCase
 {
     use PlaysGitServer;

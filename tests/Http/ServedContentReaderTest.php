@@ -11,10 +11,10 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Symfony\Component\HttpFoundation\HeaderBag;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ServedContentReader::class)]
+#[TestSubject(ServedContentReader::class)]
 final class ServedContentReaderTest extends EngineTestCase
 {
     public function test_what_a_request_sent_is_kept_with_its_passwords_masked(): void

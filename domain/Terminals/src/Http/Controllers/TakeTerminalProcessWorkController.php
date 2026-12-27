@@ -69,7 +69,8 @@ final readonly class TakeTerminalProcessWorkController
     {
         $run = ActAsDriverRun::runOf($request);
         $waiter = WaiterAbilities::in($request);
-        $signals = $waiter->usesSignal ? $this->signals->offerTo($request) : new None();
+        $signal = ActAsDriverRun::recordOf($request)->workSignal();
+        $signals = $waiter->usesSignal ? $this->signals->offerTo($run->id, $signal) : new None();
 
         $this->lostStarts->endFor($run->actorId);
 

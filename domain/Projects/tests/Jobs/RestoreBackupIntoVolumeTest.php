@@ -17,10 +17,10 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RestoreBackupIntoVolume::class)]
+#[TestSubject(RestoreBackupIntoVolume::class)]
 final class RestoreBackupIntoVolumeTest extends EngineTestCase
 {
     use SeedsStorage;

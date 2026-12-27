@@ -27,12 +27,12 @@ use Illuminate\Support\Facades\File;
 use Override;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Dto\RecordedLine;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
-#[Tests(AppServerDriver::class)]
+#[TestSubject(AppServerDriver::class)]
 final class AppServerDriverTest extends EngineTestCase
 {
     use SeedsAccounts;

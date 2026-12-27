@@ -10,10 +10,10 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Schema;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolkitImage::class)]
+#[TestSubject(ToolkitImage::class)]
 final class ToolkitImageTest extends EngineTestCase
 {
     use SeedsToolkitEntries;

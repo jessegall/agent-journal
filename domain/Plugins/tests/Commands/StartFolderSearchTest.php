@@ -14,10 +14,10 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Support\RunsPluginChecks;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartFolderSearchCommand::class)]
+#[TestSubject(StartFolderSearchCommand::class)]
 final class StartFolderSearchTest extends EngineTestCase
 {
     use RunsPluginChecks;

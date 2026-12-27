@@ -12,10 +12,10 @@ use Domain\Chat\Marks\SessionDialog;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SessionDialog::class)]
+#[TestSubject(SessionDialog::class)]
 final class SessionDialogTest extends EngineTestCase
 {
     use SeedsInbox;

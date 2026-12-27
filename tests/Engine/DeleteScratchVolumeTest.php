@@ -19,10 +19,10 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteScratchVolumeCommand::class)]
+#[TestSubject(DeleteScratchVolumeCommand::class)]
 final class DeleteScratchVolumeTest extends EngineTestCase
 {
     private const string AGREED = 'agreed-digest';

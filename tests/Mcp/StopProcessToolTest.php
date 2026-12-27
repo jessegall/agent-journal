@@ -12,9 +12,9 @@ use App\Engine\Shell\Models\Process;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\StopProcessTool;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ToolTest(StopProcessTool::class)]
+#[TestSubject(StopProcessTool::class)]
 final class StopProcessToolTest extends AgentContainerTestCase
 {
     public function test_a_process_stops_once_its_container_reports_the_end_and_keeps_what_it_printed(): void

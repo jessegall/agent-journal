@@ -7,10 +7,10 @@ namespace Domain\Instructions\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Instructions\Mcp\Tools\CreateUserInstructionTool;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateUserInstructionTool::class)]
+#[TestSubject(CreateUserInstructionTool::class)]
 final class CreateUserInstructionToolTest extends EngineTestCase
 {
     use SeedsInstructions;

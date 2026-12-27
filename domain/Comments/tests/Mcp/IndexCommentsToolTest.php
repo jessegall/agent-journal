@@ -12,11 +12,11 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\IndexCommentsTool;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[ToolTest(IndexCommentsTool::class)]
+#[TestSubject(IndexCommentsTool::class)]
 final class IndexCommentsToolTest extends EngineTestCase
 {
     use SeedsBookmarks;

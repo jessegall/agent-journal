@@ -6,7 +6,7 @@ namespace App\Http\Pages\Contracts;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Data\JournalData;
-use App\Http\Data\PageComponentData;
+use App\Engine\Data\PageComponentData;
 use App\Http\Dto\ListedIntegration;
 
 /**

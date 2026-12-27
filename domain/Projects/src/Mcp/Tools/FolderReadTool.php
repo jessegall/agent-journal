@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Mcp\Tools;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Drivers\Attributes\ToolUse;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Mcp\Attributes\ToolUse;
 use App\Mcp\Attributes\UseWords;
 use Domain\Projects\Support\MachineFileDisk;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

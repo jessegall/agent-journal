@@ -25,10 +25,10 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(SwitchProjectStorageCommand::class)]
+#[TestSubject(SwitchProjectStorageCommand::class)]
 final class SwitchProjectStorageTest extends EngineTestCase
 {
     use SeedsStorage;

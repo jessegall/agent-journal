@@ -12,10 +12,10 @@ use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordTunnelStateCommand::class)]
+#[TestSubject(RecordTunnelStateCommand::class)]
 final class RecordTunnelStateTest extends EngineTestCase
 {
     use SeedsJournalTunnels;

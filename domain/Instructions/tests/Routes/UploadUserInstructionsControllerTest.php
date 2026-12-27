@@ -6,10 +6,10 @@ namespace Domain\Instructions\Tests\Routes;
 
 use Domain\Instructions\Http\Controllers\UploadUserInstructionsController;
 use Illuminate\Http\UploadedFile;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UploadUserInstructionsController::class)]
+#[TestSubject(UploadUserInstructionsController::class)]
 final class UploadUserInstructionsControllerTest extends EngineTestCase
 {
     public function test_each_markdown_file_becomes_a_piece(): void

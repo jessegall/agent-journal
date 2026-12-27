@@ -9,10 +9,10 @@ use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalComm
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\RepositoryRefusal;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ForgetRepositoryRefusalCommand::class)]
+#[TestSubject(ForgetRepositoryRefusalCommand::class)]
 final class ForgetRepositoryRefusalTest extends EngineTestCase
 {
     use SeedsChatAccounts;

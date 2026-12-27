@@ -37,10 +37,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Chat\Support\DocksTasks;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatShowPage::class)]
+#[TestSubject(ChatShowPage::class)]
 final class ChatShowPageOfDomainsTest extends EngineTestCase
 {
     use DocksTasks;
@@ -117,7 +117,7 @@ final class ChatShowPageOfDomainsTest extends EngineTestCase
 
         $chat = $this->openInbox('Talk', [$actor, $participant]);
 
-        $modelCount = count(new ClaudeAccountProvider()->models());
+        $modelCount = count(new ClaudeAccountProvider()->models()->all());
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('agentBar.agent.settings', 2)

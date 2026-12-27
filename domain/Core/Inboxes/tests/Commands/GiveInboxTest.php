@@ -8,10 +8,10 @@ use Domain\Core\Inboxes\Commands\GiveInbox\GiveInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxGiven;
 use Domain\Core\Inboxes\InboxFilters;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(GiveInboxCommand::class)]
+#[TestSubject(GiveInboxCommand::class)]
 final class GiveInboxTest extends EngineTestCase
 {
     public function test_the_new_owner_may_change_the_inbox_and_takes_part_once_also_when_already_a_member(): void

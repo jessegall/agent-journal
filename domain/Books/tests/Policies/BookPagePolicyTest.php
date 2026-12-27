@@ -11,10 +11,10 @@ use Domain\Books\Policies\BookPagePolicy;
 use Domain\Books\Tests\Support\SeedsBooks;
 use Domain\Core\Agents\Tests\Support\AssertsRecordOwners;
 use Illuminate\Support\Arr;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(BookPagePolicy::class)]
+#[TestSubject(BookPagePolicy::class)]
 final class BookPagePolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;
@@ -22,7 +22,7 @@ final class BookPagePolicyTest extends EngineTestCase
 
     public function test_a_page_is_changed_by_the_owners_of_its_book_alone(): void
     {
-        $this->assertOnlyForOwners(UpdateBookPageTool::class, $this->newPage(...));
+        $this->assertPassedDown(UpdateBookPageTool::class, $this->newPage(...));
     }
 
     public function test_an_agent_deletes_no_page_in_a_book_of_another(): void

@@ -6,9 +6,9 @@ namespace Domain\Plugins\Tests\Pages;
 
 use Domain\Plugins\Http\Pages\PluginAddGitPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[PageTest(PluginAddGitPage::class)]
+#[TestSubject(PluginAddGitPage::class)]
 final class PluginAddGitPageTest extends PluginPageTestCase
 {
     public function test_it_opens_with_its_way_chosen(): void

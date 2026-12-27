@@ -17,10 +17,10 @@ use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(WriteChatMarkCommand::class)]
+#[TestSubject(WriteChatMarkCommand::class)]
 final class WriteChatMarkTest extends EngineTestCase
 {
     use SeedsInbox;

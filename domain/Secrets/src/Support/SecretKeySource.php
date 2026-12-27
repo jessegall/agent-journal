@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Secrets\Support;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\SignIns\Contracts\SavedKeySource;
 use App\Engine\SignIns\Data\SavedKeyLinkData;
-use App\Http\Data\PageComponentData;
 use Domain\Secrets\Models\Secret;
 use Override;
 

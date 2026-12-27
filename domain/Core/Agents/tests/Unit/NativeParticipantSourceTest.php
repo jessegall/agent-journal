@@ -20,13 +20,13 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\WorkFileChanges;
 use Domain\Core\Agents\WorkToolCalls;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Tests that what a native agent did before it had a run of its own stays readable beside what it does since.
  */
-#[EngineTest(NativeParticipantSource::class)]
+#[TestSubject(NativeParticipantSource::class)]
 final class NativeParticipantSourceTest extends EngineTestCase
 {
     use RecordsNativeChildren;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ToolCommands;
 
 use App\Engine\Bus\Command;
+use App\Engine\Drivers\Attributes\ToolUse;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Mcp\Attributes\ToolUse;
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Models\Task;

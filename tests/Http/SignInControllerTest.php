@@ -10,10 +10,10 @@ use App\Http\Controllers\SignIn\SignInController;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SignInController::class)]
+#[TestSubject(SignInController::class)]
 final class SignInControllerTest extends EngineTestCase
 {
     public function test_the_sign_in_page_shows_an_empty_form(): void

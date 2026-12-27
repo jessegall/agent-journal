@@ -11,7 +11,9 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ListedWithin;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
-use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\Dto\Audience;
+use App\Engine\Records\Dto\OwnerChoice;
+use App\Engine\Records\Enums\OwnerGroup;
 use App\Engine\Records\Exceptions\ShareRefused;
 use App\Engine\Records\Models\RecordShare;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
@@ -31,26 +33,26 @@ final readonly class RecordOwnerFilter
     ) {}
 
     /**
-     * Limits the query, the records inside another one to those of the ones they stand in; one for records that belong to nobody
-     * stays as it is.
+     * Limits the query to the records of the owner; those inside another record go by the one they stand in. A query for
+     * records that belong to nobody stays as it is.
      *
      * @param  Builder<*>  $query
-     * @param  Whose  $whose
+     * @param  OwnerChoice  $owner
      * @param  string  $actorId
      * @return void
      */
-    public function limit(Builder $query, Whose $whose, string $actorId): void
+    public function limit(Builder $query, OwnerChoice $owner, string $actorId): void
     {
         $model = $this->reflectors->make($query->getModel()::class);
 
         foreach ($model->findAttribute(ListedByOwner::class) as $listed) {
-            $this->limitListed($query, $whose, $actorId, $listed);
+            $this->limitListed($query, $owner, $actorId, $listed);
         }
 
         foreach ($model->findAttribute(ListedWithin::class) as $inner) {
             $wholes = $inner->whole::query();
 
-            $this->limit($wholes, $whose, $actorId);
+            $this->limit($wholes, $owner, $actorId);
 
             $query->whereIn($query->qualifyColumn($inner->column), $wholes->select('id'));
         }
@@ -60,50 +62,92 @@ final readonly class RecordOwnerFilter
      * Limits the query by the column with the owner of its records.
      *
      * @param  Builder<*>  $query
-     * @param  Whose  $whose
+     * @param  OwnerChoice  $owner
      * @param  string  $actorId
      * @param  ListedByOwner  $listed
      * @return void
      */
-    private function limitListed(Builder $query, Whose $whose, string $actorId, ListedByOwner $listed): void
+    private function limitListed(Builder $query, OwnerChoice $owner, string $actorId, ListedByOwner $listed): void
     {
         $column = $query->qualifyColumn($listed->column);
 
-        match ($whose) {
-            Whose::Own => $this->keepFoundBy($query, $column, $actorId, $listed->withUsers),
-            Whose::StartedAgents => $query->whereIn($column, $this->startedAgents->idsBelow($actorId)),
-            Whose::Others => self::leaveOut($query, $column, [$actorId, ...$this->startedAgents->idsBelow($actorId)]),
-            Whose::Project, Whose::All => $query,
+        foreach ($owner->actorId as $ownerId) {
+            $query->where($column, $ownerId);
+
+            return;
+        }
+
+        match ($owner->group) {
+            OwnerGroup::Mine => $this->keepFoundBy($query, $column, $actorId, $listed->isPassedDown),
+            OwnerGroup::StartedAgents => $query->whereIn($column, $this->startedAgents->idsBelow($actorId)),
+            OwnerGroup::Other => self::leaveOut($query, $column, $this->ownerIdsFor($actorId, $listed->isPassedDown)),
+            OwnerGroup::Project, OwnerGroup::All => $query,
         };
     }
 
     /**
-     * Keeps the records of the actor and the agents below it, those shared with it, and what users wrote when every
-     * agent finds that.
+     * Keeps the records of the actor and the agents below it and those shared with it. Records that are passed down
+     * also come from the agents above it, with what was shared with those, and from users.
      *
      * @param  Builder<*>  $query
      * @param  string  $column
      * @param  string  $actorId
-     * @param  bool  $withUsers
+     * @param  bool  $isPassedDown
      * @return void
      */
-    private function keepFoundBy(Builder $query, string $column, string $actorId, bool $withUsers): void
+    private function keepFoundBy(Builder $query, string $column, string $actorId, bool $isPassedDown): void
     {
-        $actorIds = [$actorId, ...$this->startedAgents->idsBelow($actorId)];
+        $actorIds = $this->ownerIdsFor($actorId, $isPassedDown);
+        $audiences = $this->audiencesFor($actorId, $isPassedDown);
+        $shared = RecordShare::query()->recordIdsWithAny($query->getModel()->getMorphClass(), $audiences);
         $users = User::query()->select('id');
-
-        $shared = RecordShare::query()
-            ->recordIdsWithAny($query->getModel()->getMorphClass(), $this->audiences->audiencesOf($actorId));
 
         $query->where(static fn (Builder $found): Builder => $found
             ->whereIn($column, $actorIds)
             ->orWhereIn($query->qualifyColumn('id'), $shared)
-            ->when($withUsers, static fn (Builder $all): Builder => $all->orWhereIn($column, $users)));
+            ->when($isPassedDown, static fn (Builder $all): Builder => $all->orWhereIn($column, $users)));
     }
 
     /**
-     * Refuses a record that belongs to nobody or stands inside another, and one that neither the actor nor an agent below
-     * it has. A user may decide about every record.
+     * The actors whose records count as those of the actor: itself, the agents below it, and those above it for records
+     * that are passed down.
+     *
+     * @param  string  $actorId
+     * @param  bool  $isPassedDown
+     * @return non-empty-list<string>
+     */
+    private function ownerIdsFor(string $actorId, bool $isPassedDown): array
+    {
+        $aboveIds = $isPassedDown ? $this->startedAgents->idsAbove($actorId) : [];
+
+        return [$actorId, ...$this->startedAgents->idsBelow($actorId), ...$aboveIds];
+    }
+
+    /**
+     * What the actor belongs to, and what the agents above it belong to for records that are passed down.
+     *
+     * @param  string  $actorId
+     * @param  bool  $isPassedDown
+     * @return non-empty-list<Audience>
+     */
+    private function audiencesFor(string $actorId, bool $isPassedDown): array
+    {
+        $audiences = $this->audiences->audiencesOf($actorId);
+
+        if (! $isPassedDown) {
+            return $audiences;
+        }
+
+        foreach ($this->startedAgents->idsAbove($actorId) as $aboveId) {
+            array_push($audiences, ...$this->audiences->audiencesOf($aboveId));
+        }
+
+        return $audiences;
+    }
+
+    /**
+     * Refuses a record that belongs to nobody or stands inside another, and one that neither the actor nor an agent
+     * below it has. A user may decide about every record.
      */
     public function assertOwned(RecordReference $record, Actor $actor): void
     {
@@ -122,7 +166,8 @@ final readonly class RecordOwnerFilter
             return;
         }
 
-        $isOwned = $query->whereIn($listed->column, [$actor->actorId(), ...$this->startedAgents->idsBelow($actor->actorId())])->exists();
+        $ownerIds = $this->ownerIdsFor($actor->actorId(), isPassedDown: false);
+        $isOwned = $query->whereIn($listed->column, $ownerIds)->exists();
 
         if (! $isOwned) {
             throw ShareRefused::notYours($record->toText());
@@ -149,8 +194,8 @@ final readonly class RecordOwnerFilter
     }
 
     /**
-     * The ids of the records of the type the actor has itself, as far as who acts now may see them; none for a type whose
-     * records belong to nobody.
+     * The ids of the records of the type the actor has itself, as far as who acts now may see them; none for a type
+     * whose records belong to nobody.
      *
      * @param  string  $type
      * @param  string  $actorId

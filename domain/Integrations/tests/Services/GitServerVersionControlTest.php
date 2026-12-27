@@ -16,10 +16,10 @@ use Domain\Integrations\Tests\Support\PlaysGitServer;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GitServerVersionControl::class)]
+#[TestSubject(GitServerVersionControl::class)]
 final class GitServerVersionControlTest extends EngineTestCase
 {
     use PlaysGitServer;

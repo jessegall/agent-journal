@@ -11,10 +11,10 @@ use Domain\Profiles\Http\AddressRequestCard;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AddressRequestCard::class)]
+#[TestSubject(AddressRequestCard::class)]
 final class AddressRequestCardTest extends EngineTestCase
 {
     use SeedsAddressRequests;

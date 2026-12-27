@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
-use App\Drivers\DriverWorkSignals;
 use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
@@ -62,6 +61,7 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Events\ToolRefused;
 use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookReceiptLog;
 use App\Engine\Sessions\Hours\HookHourLog;
@@ -94,7 +94,6 @@ use App\Engine\Updates\Listeners\DivideMemory;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use App\Events\ActorLeft;
 use App\Events\ActorRetired;
-use App\Mcp\Events\ToolRefused;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -316,10 +315,6 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(AbandonedTurnCleaner::class)->everyMinute()->name('end-abandoned-turns');
         $schedule->call(EndedContainerCleaner::class)->everyMinute()->name('remove-ended-containers');
         $schedule->call(UnreportedProcessFinisher::class)->everyMinute()->name('finish-unreported-processes');
-
-        $schedule->call(DriverWorkSignals::class.'@removeOrphans')
-            ->everyTenMinutes()
-            ->name('remove-old-driver-signals');
 
         $schedule->call(ProcessSupervisor::class)->everyMinute()->name('supervise-processes');
         $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping();

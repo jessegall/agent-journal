@@ -13,10 +13,10 @@ use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(AutomationNewPage::class)]
+#[TestSubject(AutomationNewPage::class)]
 final class AutomationNewPageTest extends EngineTestCase
 {
     use MakesAutomations;

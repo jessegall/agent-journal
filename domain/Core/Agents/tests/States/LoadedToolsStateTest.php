@@ -14,10 +14,10 @@ use Domain\Core\Agents\States\LoadedToolsState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(LoadedToolsState::class)]
+#[TestSubject(LoadedToolsState::class)]
 final class LoadedToolsStateTest extends EngineTestCase
 {
     use SeedsAccounts;

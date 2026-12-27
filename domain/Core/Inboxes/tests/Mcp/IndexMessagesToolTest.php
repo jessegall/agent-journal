@@ -10,11 +10,11 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\IndexMessagesTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Laravel\Mcp\Request;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexMessagesTool::class)]
+#[TestSubject(IndexMessagesTool::class)]
 final class IndexMessagesToolTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

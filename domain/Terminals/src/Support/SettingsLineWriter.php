@@ -130,7 +130,7 @@ final readonly class SettingsLineWriter
     private static function newWindowOf(TerminalChat $chat, AgentContract $agent, string $driver): Option
     {
         $provider = new ($driver::provider())();
-        $window = $provider->fittingCompactWindow($agent->model, $agent->compactWindow);
+        $window = $provider->models()->fittingCompactWindow($agent->model, $agent->compactWindow);
 
         $running = $chat->typed_compact_window->orElse($agent->usedCompactWindow)->getOrElse(0);
 

@@ -9,10 +9,10 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Illuminate\Database\Eloquent\Model;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ClearsOptions::class)]
+#[TestSubject(ClearsOptions::class)]
 final class ClearsOptionsTest extends EngineTestCase
 {
     public function test_a_new_record_starts_with_its_none_columns_empty(): void

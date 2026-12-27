@@ -8,9 +8,9 @@ use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Settings;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[EngineTest(Settings::class)]
+#[TestSubject(Settings::class)]
 final class SettingsTest extends TestDomainTestCase
 {
     public function test_a_setting_returns_its_default_its_value_and_its_default_again(): void

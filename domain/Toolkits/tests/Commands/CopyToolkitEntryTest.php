@@ -19,11 +19,11 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Facades\DB;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CopyToolkitEntryCommand::class)]
+#[TestSubject(CopyToolkitEntryCommand::class)]
 final class CopyToolkitEntryTest extends EngineTestCase
 {
     use SeedsToolkitEntries;

@@ -6,8 +6,8 @@ namespace App\Http\Pages\Contracts;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Data\JournalData;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
-use App\Http\Data\PageComponentData;
 
 /**
  * What a domain shows above its own settings on the settings page, for what no plain setting can hold. It belongs to

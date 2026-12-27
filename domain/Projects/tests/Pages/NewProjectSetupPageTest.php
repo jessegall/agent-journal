@@ -6,10 +6,10 @@ namespace Domain\Projects\Tests\Pages;
 
 use Domain\Projects\Http\Pages\Setups\NewProjectSetupPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(NewProjectSetupPage::class)]
+#[TestSubject(NewProjectSetupPage::class)]
 final class NewProjectSetupPageTest extends EngineTestCase
 {
     public function test_the_setup_step_asks_a_name_and_goes_on_to_the_connected_step(): void

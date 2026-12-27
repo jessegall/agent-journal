@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Attributes;
 
+use App\Engine\Data\Contracts\ComponentAttribute;
 use Attribute;
 
 /**
@@ -11,7 +12,7 @@ use Attribute;
  * takes the one its base class names.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
-final readonly class DialogComponent
+final readonly class DialogComponent implements ComponentAttribute
 {
     public function __construct(public string $path) {}
 }

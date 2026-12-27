@@ -16,10 +16,10 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\UpdateProjectData;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(LimitChatsCommand::class)]
+#[TestSubject(LimitChatsCommand::class)]
 final class LimitChatsTest extends EngineTestCase
 {
     use SeedsChatAccounts;

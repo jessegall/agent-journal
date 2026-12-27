@@ -8,10 +8,10 @@ use App\Http\Data\ReaderSettingData;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Projects\Http\AgentProjectSetting;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgentProjectSetting::class)]
+#[TestSubject(AgentProjectSetting::class)]
 final class AgentProjectSettingTest extends EngineTestCase
 {
     use SeedsAgentProjects;

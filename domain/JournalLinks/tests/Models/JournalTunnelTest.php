@@ -8,11 +8,11 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(JournalTunnel::class)]
+#[TestSubject(JournalTunnel::class)]
 final class JournalTunnelTest extends EngineTestCase
 {
     use SeedsJournalTunnels;

@@ -16,10 +16,10 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Runs\CompiledScriptCache;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProfileScriptBinding::class)]
+#[TestSubject(ProfileScriptBinding::class)]
 final class ProfileScriptBindingTest extends EngineTestCase
 {
     use SeedsProfiles;

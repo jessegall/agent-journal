@@ -17,10 +17,10 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Support\OpenTaskSource;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Mcp\Server\Testing\TestResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(OpenTaskSource::class)]
+#[TestSubject(OpenTaskSource::class)]
 final class OpenTaskSourceTest extends EngineTestCase
 {
     use SeedsAssignments;

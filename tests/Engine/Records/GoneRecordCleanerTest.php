@@ -16,10 +16,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(GoneRecordCleaner::class)]
+#[TestSubject(GoneRecordCleaner::class)]
 final class GoneRecordCleanerTest extends EngineTestCase
 {
     use SeedsInbox;

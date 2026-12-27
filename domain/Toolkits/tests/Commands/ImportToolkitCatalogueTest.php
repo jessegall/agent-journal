@@ -21,10 +21,10 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Facades\DB;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ImportToolkitCatalogueCommand::class)]
+#[TestSubject(ImportToolkitCatalogueCommand::class)]
 final class ImportToolkitCatalogueTest extends EngineTestCase
 {
     use SeedsToolkitEntries;

@@ -14,10 +14,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Skills\Listeners\MarkLoadedSkill;
 use Domain\Skills\Marks\LoadedSkillMark;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MarkLoadedSkill::class)]
+#[TestSubject(MarkLoadedSkill::class)]
 final class MarkLoadedSkillTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -6,9 +6,9 @@ namespace Domain\Plugins\Tests\Pages;
 
 use Domain\Plugins\Http\Pages\PluginAddFolderPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[PageTest(PluginAddFolderPage::class)]
+#[TestSubject(PluginAddFolderPage::class)]
 final class PluginAddFolderPageTest extends PluginPageTestCase
 {
     public function test_it_opens_with_its_way_chosen(): void

@@ -6,10 +6,10 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\WaitingForOwnerMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(WaitingForOwnerMenu::class)]
+#[TestSubject(WaitingForOwnerMenu::class)]
 final class WaitingForOwnerMenuTest extends EngineTestCase
 {
     public function test_the_screen_waits_for_the_owner_with_the_code_and_the_address(): void

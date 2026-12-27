@@ -11,10 +11,10 @@ use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\JournalPair;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(JoinJournalController::class)]
+#[TestSubject(JoinJournalController::class)]
 final class JoinJournalControllerTest extends EngineTestCase
 {
     use JournalPair;

@@ -12,10 +12,10 @@ use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RemoveAbandonedWorktree::class)]
+#[TestSubject(RemoveAbandonedWorktree::class)]
 final class RemoveAbandonedWorktreeTest extends EngineTestCase
 {
     use SeedsStorage;

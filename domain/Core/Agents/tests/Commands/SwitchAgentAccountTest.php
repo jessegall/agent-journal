@@ -26,10 +26,10 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(SwitchAgentAccountCommand::class)]
+#[TestSubject(SwitchAgentAccountCommand::class)]
 final class SwitchAgentAccountTest extends EngineTestCase
 {
     use RecordsNativeChildren;

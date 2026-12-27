@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Reads the processor times from a list of programs the test writes, in place of the one of the machine.
  */
-#[ScriptTest('domain/Terminals/resources/terminal/lib/processor-times.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/lib/processor-times.sh')]
 final class ProcessorTimesScriptTest extends EngineTestCase
 {
     /**

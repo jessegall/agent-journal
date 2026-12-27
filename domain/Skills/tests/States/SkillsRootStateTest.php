@@ -22,11 +22,11 @@ use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Overview\SkillOverviewSection;
 use Domain\Skills\States\SkillsRootState;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(SkillsRootState::class)]
+#[TestSubject(SkillsRootState::class)]
 final class SkillsRootStateTest extends EngineTestCase
 {
     use ReadsOverview;

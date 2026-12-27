@@ -9,10 +9,10 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
 use Domain\Secrets\Commands\DeleteSecret\DeleteSecretCommand;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SignInToTunnelController::class)]
+#[TestSubject(SignInToTunnelController::class)]
 final class SavedSecretAsTunnelKeyTest extends EngineTestCase
 {
     use SeedsSecrets;

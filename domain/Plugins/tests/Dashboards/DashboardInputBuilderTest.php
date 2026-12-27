@@ -10,9 +10,9 @@ use Domain\Plugins\Dashboards\DashboardInputBuilder;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Domain\Projects\Models\Project;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(DashboardInputBuilder::class)]
+#[TestSubject(DashboardInputBuilder::class)]
 final class DashboardInputBuilderTest extends PluginPageTestCase
 {
     use SeedsDashboards;

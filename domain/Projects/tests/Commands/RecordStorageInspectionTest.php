@@ -13,10 +13,10 @@ use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordStorageInspectionCommand::class)]
+#[TestSubject(RecordStorageInspectionCommand::class)]
 final class RecordStorageInspectionTest extends EngineTestCase
 {
     use SeedsStorage;

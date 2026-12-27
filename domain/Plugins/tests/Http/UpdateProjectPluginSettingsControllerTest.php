@@ -9,9 +9,9 @@ use Domain\Plugins\Http\Controllers\UpdateProjectPluginSettingsController;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(UpdateProjectPluginSettingsController::class)]
+#[TestSubject(UpdateProjectPluginSettingsController::class)]
 final class UpdateProjectPluginSettingsControllerTest extends PluginPageTestCase
 {
     private ProjectPluginResource $choice;

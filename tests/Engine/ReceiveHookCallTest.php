@@ -29,10 +29,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReceiveHookCallCommand::class)]
+#[TestSubject(ReceiveHookCallCommand::class)]
 final class ReceiveHookCallTest extends EngineTestCase
 {
     use SeedsAccounts;

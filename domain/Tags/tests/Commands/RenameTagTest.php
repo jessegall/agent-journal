@@ -11,10 +11,10 @@ use Domain\Tags\Exceptions\TagRefused;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Resources\TagResource;
 use Domain\Tags\Tests\Support\SeedsTags;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RenameTagCommand::class)]
+#[TestSubject(RenameTagCommand::class)]
 final class RenameTagTest extends EngineTestCase
 {
     use SeedsTags;

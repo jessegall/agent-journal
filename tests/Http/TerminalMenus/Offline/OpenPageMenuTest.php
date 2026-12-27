@@ -6,10 +6,10 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\OpenPageMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(OpenPageMenu::class)]
+#[TestSubject(OpenPageMenu::class)]
 final class OpenPageMenuTest extends EngineTestCase
 {
     public function test_the_screen_shows_the_address_with_open_and_back(): void

@@ -52,9 +52,9 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
         $items = [];
 
         foreach ($values as $value) {
-            $whose = $value->script_id->flatMap(Option::fromArraysValue($scriptNames, ?))->getOrElse($deleted);
+            $owner = $value->script_id->flatMap(Option::fromArraysValue($scriptNames, ?))->getOrElse($deleted);
 
-            $items[] = ScriptStoreItemData::ofValue($value, $whose);
+            $items[] = ScriptStoreItemData::ofValue($value, $owner);
         }
 
         return $items;

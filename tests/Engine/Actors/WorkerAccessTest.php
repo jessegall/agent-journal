@@ -7,10 +7,10 @@ namespace Tests\Engine\Actors;
 use App\Engine\Actors\WorkerAccess;
 use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(WorkerAccess::class)]
+#[TestSubject(WorkerAccess::class)]
 final class WorkerAccessTest extends EngineTestCase
 {
     use SeedsAccounts;

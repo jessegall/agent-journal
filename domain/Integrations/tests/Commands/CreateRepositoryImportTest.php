@@ -6,21 +6,20 @@ namespace Domain\Integrations\Tests\Commands;
 
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateRepositoryImportData;
-use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Events\RepositoryImportCreated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
-use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateRepositoryImportCommand::class)]
+#[TestSubject(CreateRepositoryImportCommand::class)]
 final class CreateRepositoryImportTest extends EngineTestCase
 {
     use SeedsIntegrations;
@@ -41,7 +40,6 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
         $project = $this->domain(ProjectsApi::class)->findOrFailById($import->projectId->get());
 
-        $this->assertSame(RepositoryImportStatus::Waiting, $import->status);
         $this->assertSame(self::READABLE_COMMIT, $import->commit);
         $this->assertSame('hello', $project->name);
         $this->assertSame(1, Project::query()->findOrFail($project->id)->countVolumeStorages());
@@ -56,14 +54,14 @@ final class CreateRepositoryImportTest extends EngineTestCase
         ]);
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('sections.state.label', __('integrations.project_page.state.coming')));
+            ->where('sections.state.label', __('projects.page.import.state.coming')));
 
         $this->assertRaised(
             RepositoryImportCreated::class,
             fn (RepositoryImportCreated $event) => $event->importId === $import->id,
         );
 
-        Bus::assertDispatched(CloneRepository::class, fn (CloneRepository $job) => $job->importId === $import->id);
+        Bus::assertDispatched(PrepareProjectVolume::class);
     }
 
     public function test_the_same_preview_confirmed_twice_gives_the_same_import_and_project(): void
@@ -160,7 +158,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
         $this->assertDatabaseCount('repository_imports', 0);
-        Bus::assertNotDispatched(CloneRepository::class);
+        Bus::assertNotDispatched(PrepareProjectVolume::class);
     }
 
     public function test_a_repository_that_escapes_out_of_the_folder_is_refused(): void

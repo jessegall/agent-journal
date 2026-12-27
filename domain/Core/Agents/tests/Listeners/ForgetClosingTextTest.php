@@ -22,10 +22,10 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Listeners\ForgetClosingText;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ForgetClosingText::class)]
+#[TestSubject(ForgetClosingText::class)]
 final class ForgetClosingTextTest extends EngineTestCase
 {
     use SeedsAccounts;

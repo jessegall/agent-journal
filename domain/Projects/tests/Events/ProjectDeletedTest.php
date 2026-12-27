@@ -13,10 +13,10 @@ use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Events\ProjectDeleted;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectDeleted::class)]
+#[TestSubject(ProjectDeleted::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class ProjectDeletedTest extends EngineTestCase
 {

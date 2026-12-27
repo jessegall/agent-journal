@@ -19,14 +19,14 @@ use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ReplacesTestTranslations;
 
 /**
  * The services of tunnels as they stand among the integrations.
  */
-#[Tests(TunnelServiceSource::class)]
+#[TestSubject(TunnelServiceSource::class)]
 final class TunnelServiceSourceTest extends EngineTestCase
 {
     use ReplacesTestTranslations;

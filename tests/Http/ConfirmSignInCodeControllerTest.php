@@ -11,10 +11,10 @@ use App\Http\Pages\Login\Data\PendingSignInData;
 use App\Models\User;
 use Laravel\Fortify\Fortify;
 use PragmaRX\Google2FA\Google2FA;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ConfirmSignInCodeController::class)]
+#[TestSubject(ConfirmSignInCodeController::class)]
 final class ConfirmSignInCodeControllerTest extends EngineTestCase
 {
     private const string PASSWORD = 'secret-words';

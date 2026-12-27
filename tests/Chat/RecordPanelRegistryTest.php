@@ -15,10 +15,10 @@ use Domain\Questions\Models\Question;
 use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Models\Task;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RecordPanelRegistry::class)]
+#[TestSubject(RecordPanelRegistry::class)]
 final class RecordPanelRegistryTest extends EngineTestCase
 {
     /**

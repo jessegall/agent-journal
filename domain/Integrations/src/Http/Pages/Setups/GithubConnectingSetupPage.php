@@ -11,7 +11,6 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\CloneProgressData;
 use Domain\Integrations\Data\StepLineData;
-use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Http\Requests\SetupConnectGithubConnectingRequest;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
@@ -49,7 +48,7 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public LiveProp|string $importStatus {
-        get => DataResolver::liveReadOf($this->setup->importStatus(...), [RepositoryImportEvent::class]);
+        get => DataResolver::liveReadWithLateEvents($this->setup->importStatus(...), $this->setup->importEvents(...));
     }
 
     /**
@@ -60,7 +59,7 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     #[Computed]
     #[DataCollectionOf(StepLineData::class)]
     public LiveProp|array $importSteps {
-        get => DataResolver::liveReadOf($this->setup->importSteps(...), [RepositoryImportEvent::class]);
+        get => DataResolver::liveReadWithLateEvents($this->setup->importSteps(...), $this->setup->importEvents(...));
     }
 
     /**

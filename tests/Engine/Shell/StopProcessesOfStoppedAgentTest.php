@@ -16,10 +16,10 @@ use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(StopProcessesOfStoppedAgent::class)]
+#[TestSubject(StopProcessesOfStoppedAgent::class)]
 final class StopProcessesOfStoppedAgentTest extends EngineTestCase
 {
     use SeedsAccounts;

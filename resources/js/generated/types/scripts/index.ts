@@ -517,7 +517,7 @@ readonly root: ScriptResource | null,
 export type ScriptStoreItemData = {
 readonly key: string,
 readonly name: string,
-readonly whose: string,
+readonly owner: string,
 readonly value: string,
 readonly changed: string,
 readonly clear?: PageActionData,

@@ -18,10 +18,10 @@ use Domain\Tasks\Data\TaskCardData;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TaskCard::class)]
+#[TestSubject(TaskCard::class)]
 final class TaskCardTest extends EngineTestCase
 {
     public function test_three_tasks_get_their_title_status_and_address_from_two_queries(): void

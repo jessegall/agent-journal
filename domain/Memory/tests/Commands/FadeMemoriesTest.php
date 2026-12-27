@@ -13,10 +13,10 @@ use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Events\MemoriesFaded;
 use Domain\Memory\Resources\MemoryResource;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(FadeMemoriesCommand::class)]
+#[TestSubject(FadeMemoriesCommand::class)]
 final class FadeMemoriesTest extends EngineTestCase
 {
     public function test_each_memory_loses_a_weight_and_one_at_zero_fades(): void

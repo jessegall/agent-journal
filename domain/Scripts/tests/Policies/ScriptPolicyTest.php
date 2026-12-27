@@ -13,10 +13,10 @@ use Domain\Scripts\Policies\ScriptPolicy;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ScriptPolicy::class)]
+#[TestSubject(ScriptPolicy::class)]
 final class ScriptPolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;
@@ -24,7 +24,7 @@ final class ScriptPolicyTest extends EngineTestCase
 
     public function test_a_script_is_changed_and_tested_by_its_owners_alone(): void
     {
-        $this->assertOnlyForOwners(
+        $this->assertPassedDown(
             UpdateScriptTool::class,
             fn (): array => Arr::only($this->newScript(), ['script', 'name']),
         );

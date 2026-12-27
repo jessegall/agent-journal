@@ -6,10 +6,10 @@ namespace Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadToolDescriptionTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadToolDescriptionTool::class)]
+#[TestSubject(ReadToolDescriptionTool::class)]
 final class ReadToolDescriptionToolTest extends EngineTestCase
 {
     public function test_a_tool_is_read_by_the_name_the_journal_or_a_driver_gives_it(): void

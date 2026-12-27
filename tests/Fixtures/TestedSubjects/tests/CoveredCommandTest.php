@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestedSubjects\tests;
 
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Fixtures\TestedSubjects\src\Commands\CoveredCommand;
 
 /**
  * The test that names the covered command with the attribute of its type.
  */
-#[CommandTest(CoveredCommand::class)]
+#[TestSubject(CoveredCommand::class)]
 final class CoveredCommandTest {}

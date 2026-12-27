@@ -8,9 +8,9 @@ use App\Engine\States\Commands\ClearStates\ClearStatesCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Models\ActorFrame;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(ClearStatesCommand::class)]
+#[TestSubject(ClearStatesCommand::class)]
 final class ClearStatesTest extends TestDomainTestCase
 {
     public function test_a_stack_goes_once_it_did_not_change_for_an_hour(): void

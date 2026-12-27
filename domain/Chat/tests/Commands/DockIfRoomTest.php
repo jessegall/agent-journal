@@ -22,10 +22,10 @@ use Domain\Chat\Resources\DockItemResource;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DockIfRoomCommand::class)]
+#[TestSubject(DockIfRoomCommand::class)]
 final class DockIfRoomTest extends EngineTestCase
 {
     use SeedsDockItems;

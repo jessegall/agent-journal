@@ -7,9 +7,9 @@ namespace Tests\Http;
 use App\Engine\Settings\Settings;
 use App\Http\Controllers\Settings\UpdateSettingController;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(UpdateSettingController::class)]
+#[TestSubject(UpdateSettingController::class)]
 final class UpdateSettingControllerTest extends TestDomainTestCase
 {
     public function test_a_post_gives_the_setting_its_value_and_goes_back(): void

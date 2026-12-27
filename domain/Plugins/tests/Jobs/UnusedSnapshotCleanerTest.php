@@ -13,9 +13,9 @@ use Domain\Plugins\Tests\Support\SeedsFindings;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(UnusedSnapshotCleaner::class)]
+#[TestSubject(UnusedSnapshotCleaner::class)]
 final class UnusedSnapshotCleanerTest extends PluginPageTestCase
 {
     use SeedsFindings;

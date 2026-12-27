@@ -22,10 +22,10 @@ use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\PinnedSkillReader;
 use Domain\Skills\Publishing\SkillFileSource;
 use Domain\Skills\Shipping\ShippedSkillWriter;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(WriteShippedSkills::class)]
+#[TestSubject(WriteShippedSkills::class)]
 final class WriteShippedSkillsTest extends EngineTestCase
 {
     use SeedsAccounts;

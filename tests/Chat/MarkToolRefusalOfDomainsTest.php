@@ -6,17 +6,17 @@ namespace Tests\Chat;
 
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Mcp\Events\ToolRefused;
+use App\Engine\Sessions\Events\ToolRefused;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Listeners\MarkToolRefusal;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MarkToolRefusal::class)]
+#[TestSubject(MarkToolRefusal::class)]
 final class MarkToolRefusalOfDomainsTest extends EngineTestCase
 {
     use SeedsInbox;

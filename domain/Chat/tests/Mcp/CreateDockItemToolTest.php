@@ -10,10 +10,10 @@ use Domain\Chat\Mcp\Tools\UndockItemTool;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateDockItemTool::class)]
+#[TestSubject(CreateDockItemTool::class)]
 final class CreateDockItemToolTest extends EngineTestCase
 {
     use RecordsNativeChildren;

@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests\Support\GithubApi;
 use App\Engine\Options\None;
 use Domain\Integrations\Support\GithubApi\GithubPath;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubPath::class)]
+#[TestSubject(GithubPath::class)]
 final class GithubPathTest extends EngineTestCase
 {
     /**

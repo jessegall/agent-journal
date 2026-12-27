@@ -7,10 +7,10 @@ namespace Domain\Profiles\Tests\Routes;
 use Domain\Profiles\Http\Controllers\CreateProfileController;
 use Domain\Profiles\Models\Profile;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CreateProfileController::class)]
+#[TestSubject(CreateProfileController::class)]
 final class CreateProfileControllerTest extends EngineTestCase
 {
     use SeedsToolkitImages;

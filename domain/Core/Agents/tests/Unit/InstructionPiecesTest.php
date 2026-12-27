@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Unit;
 
 use Domain\Core\Agents\Dto\InstructionPieces;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InstructionPieces::class)]
+#[TestSubject(InstructionPieces::class)]
 final class InstructionPiecesTest extends EngineTestCase
 {
     public function test_only_a_new_or_changed_piece_is_given_and_one_that_is_gone_is_named(): void

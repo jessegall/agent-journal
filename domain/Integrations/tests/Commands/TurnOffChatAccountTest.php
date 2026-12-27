@@ -9,10 +9,10 @@ use Domain\Integrations\Commands\TurnOffChatAccount\TurnOffChatAccountCommand;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(TurnOffChatAccountCommand::class)]
+#[TestSubject(TurnOffChatAccountCommand::class)]
 final class TurnOffChatAccountTest extends EngineTestCase
 {
     use SeedsChatAccounts;

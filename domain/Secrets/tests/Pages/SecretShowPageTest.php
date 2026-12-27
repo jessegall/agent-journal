@@ -7,10 +7,10 @@ namespace Domain\Secrets\Tests\Pages;
 use Domain\Secrets\Http\Pages\SecretShowPage;
 use Domain\Secrets\Models\Secret;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(SecretShowPage::class)]
+#[TestSubject(SecretShowPage::class)]
 final class SecretShowPageTest extends EngineTestCase
 {
     private const string VALUE = '  ghp_spaces-stay-around-this  ';

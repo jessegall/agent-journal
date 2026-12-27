@@ -7,10 +7,10 @@ namespace Domain\Core\Inboxes\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Mcp\Tools\RenameInboxTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(RenameInboxTool::class)]
+#[TestSubject(RenameInboxTool::class)]
 final class RenameInboxToolTest extends EngineTestCase
 {
     use SeedsInbox;

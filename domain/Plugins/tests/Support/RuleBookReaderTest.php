@@ -11,11 +11,10 @@ use Domain\Plugins\Support\RuleBookReader;
 use Domain\Plugins\Support\ShippedPackages;
 use Illuminate\Filesystem\Filesystem;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RuleBookReader::class)]
-#[Tests(RuleBook::class)]
+#[TestSubject(RuleBookReader::class)]
 final class RuleBookReaderTest extends EngineTestCase
 {
     use SeedsImportedReleases;

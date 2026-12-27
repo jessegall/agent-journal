@@ -9,10 +9,10 @@ use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionComm
 use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Instructions\Events\UserInstructionDrafted;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DraftUserInstructionCommand::class)]
+#[TestSubject(DraftUserInstructionCommand::class)]
 final class DraftUserInstructionTest extends EngineTestCase
 {
     use SeedsInstructions;

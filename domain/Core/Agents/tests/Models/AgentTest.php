@@ -9,11 +9,11 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(Agent::class)]
+#[TestSubject(Agent::class)]
 final class AgentTest extends EngineTestCase
 {
     use RecordsNativeChildren;

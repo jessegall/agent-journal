@@ -6,10 +6,10 @@ namespace Domain\Autofill\Tests;
 
 use Domain\Autofill\Support\DraftReader;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DraftReader::class)]
+#[TestSubject(DraftReader::class)]
 final class DraftReaderTest extends EngineTestCase
 {
     use SeedsDrafts;

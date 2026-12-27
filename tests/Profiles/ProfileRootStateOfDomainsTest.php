@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Profiles;
 
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Mcp\Attributes\AlwaysAvailable;
-use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProfileRootState::class)]
+#[TestSubject(ProfileRootState::class)]
 final class ProfileRootStateOfDomainsTest extends EngineTestCase
 {
     use DrivesProfiledAgent;

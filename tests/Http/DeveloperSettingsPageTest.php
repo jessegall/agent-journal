@@ -9,10 +9,10 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Pages\Settings\DeveloperSettingsPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(DeveloperSettingsPage::class)]
+#[TestSubject(DeveloperSettingsPage::class)]
 final class DeveloperSettingsPageTest extends EngineTestCase
 {
     public function test_in_development_the_section_shows_hot_reload_with_its_default_from_the_environment(): void

@@ -17,10 +17,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MessageCreatedSource::class)]
+#[TestSubject(MessageCreatedSource::class)]
 final class ScriptAnswersAutomationTest extends EngineTestCase
 {
     use AutomatesChats;

@@ -13,6 +13,7 @@ function field(name: string, changes: Partial<ToolFieldData> = {}): ToolFieldDat
         typeLabel: "text",
         isRequired: false,
         isList: false,
+        mark: null,
         description: null,
         values: [],
         fields: [],
@@ -25,6 +26,7 @@ function field(name: string, changes: Partial<ToolFieldData> = {}): ToolFieldDat
 const TOOL: HelpToolData = {
     name: "automations_create",
     description: `Creates an automation. Read it with <a href="/help/tools/automations_read">automations_read</a>.`,
+    answer: null,
     related: [],
     fields: [
         field("name", { isRequired: true }),

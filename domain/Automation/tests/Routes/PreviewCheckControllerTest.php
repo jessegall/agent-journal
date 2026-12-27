@@ -13,10 +13,10 @@ use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Auth\Access\AuthorizationException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PreviewCheckController::class)]
+#[TestSubject(PreviewCheckController::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class PreviewCheckControllerTest extends EngineTestCase
 {

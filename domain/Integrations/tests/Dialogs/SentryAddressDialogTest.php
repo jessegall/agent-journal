@@ -12,10 +12,10 @@ use Domain\Integrations\Enums\SentryPlace;
 use Domain\Integrations\Http\Dialogs\SentryAddressDialog;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SentryAddressDialog::class)]
+#[TestSubject(SentryAddressDialog::class)]
 final class SentryAddressDialogTest extends EngineTestCase
 {
     #[TestWith([SentryPlace::Cloud, new Some('https://mcp.sentry.dev/mcp')])]

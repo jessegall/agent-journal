@@ -9,10 +9,10 @@ use Domain\Projects\Models\UnusedVolume;
 use Domain\Projects\Tests\Support\SeedsEarlierInstalls;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Schema;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UnusedVolume::class)]
+#[TestSubject(UnusedVolume::class)]
 final class InstallOfUnusedVolumesMigrationTest extends EngineTestCase
 {
     use SeedsEarlierInstalls;

@@ -7,13 +7,13 @@ namespace Domain\Tags\Tests\Policies;
 use Domain\Tags\Policies\TagPolicy;
 use Domain\Tags\Tests\Support\SeedsTags;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What a user can do with a tag that only stands on records others hide.
  */
-#[Tests(TagPolicy::class)]
+#[TestSubject(TagPolicy::class)]
 final class TagPolicyTest extends EngineTestCase
 {
     use SeedsTags;

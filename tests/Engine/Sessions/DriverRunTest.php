@@ -10,10 +10,10 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DriverRun::class)]
+#[TestSubject(DriverRun::class)]
 final class DriverRunTest extends EngineTestCase
 {
     private const string INBOX_ID = '01jbbbbbbbbbbbbbbbbbbbbbb7';

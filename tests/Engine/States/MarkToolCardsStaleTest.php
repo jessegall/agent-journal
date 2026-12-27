@@ -8,11 +8,11 @@ use App\Engine\States\Commands\MarkToolCardsStale\MarkToolCardsStaleCommand;
 use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Models\ToolCard;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MarkToolCardsStaleCommand::class)]
+#[TestSubject(MarkToolCardsStaleCommand::class)]
 #[WritesRecords('a card without the agent and the run it would come from')]
 final class MarkToolCardsStaleTest extends EngineTestCase
 {

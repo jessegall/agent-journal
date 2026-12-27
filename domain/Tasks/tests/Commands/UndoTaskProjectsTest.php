@@ -14,10 +14,10 @@ use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\TaskProjectChoice;
 use Domain\Tasks\Tests\Support\SeedsOldTasks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UndoTaskProjectsCommand::class)]
+#[TestSubject(UndoTaskProjectsCommand::class)]
 final class UndoTaskProjectsTest extends EngineTestCase
 {
     use SeedsAccounts;

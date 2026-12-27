@@ -7,14 +7,14 @@ namespace Domain\Terminals\Tests\Scripts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What a new run finds in the folder of its chat: the session it goes on in, its temporary files, the skills of the project
  * and no sign-in once it ended.
  */
-#[ScriptTest('domain/Terminals/resources/terminal/lib/link-files.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/lib/link-files.sh')]
 final class ChatFolderScriptTest extends EngineTestCase
 {
     public function test_a_run_that_goes_on_shares_the_files_of_the_last_one_and_leaves_no_sign_in(): void

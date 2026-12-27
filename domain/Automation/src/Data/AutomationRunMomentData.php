@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\PageComponentData;
 use Domain\Automation\Http\Cards\AutomationsCard;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Chat\ChatDomain;

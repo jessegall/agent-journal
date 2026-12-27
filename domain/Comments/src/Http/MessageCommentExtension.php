@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\PageComponentData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\MessageExtension;
 use Domain\Chat\Contracts\WordsOffer;

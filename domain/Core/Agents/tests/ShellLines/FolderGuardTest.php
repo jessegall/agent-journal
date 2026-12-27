@@ -18,10 +18,10 @@ use Domain\Core\Agents\ShellLines\FolderGuard;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FolderGuard::class)]
+#[TestSubject(FolderGuard::class)]
 final class FolderGuardTest extends EngineTestCase
 {
     use RecordsNativeChildren;

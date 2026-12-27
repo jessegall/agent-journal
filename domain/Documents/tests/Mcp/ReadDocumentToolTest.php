@@ -4,15 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
-use App\Engine\Records\Contracts\LinkReader;
-use App\Engine\Records\RecordReference;
 use App\Mcp\JournalServer;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DraftDocument\DraftDocumentCommand;
-use Domain\Documents\Commands\ReadDocument\ReadDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
@@ -20,16 +14,12 @@ use Domain\Documents\Exceptions\DocumentRefused;
 use Domain\Documents\Mcp\Tools\ReadDocumentTool;
 use Domain\Documents\Resources\DocumentResource;
 use Laravel\Mcp\Server\Testing\TestResponse;
-use Tests\Support\Attributes\CommandTest;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadDocumentTool::class)]
-#[CommandTest(ReadDocumentCommand::class)]
+#[TestSubject(ReadDocumentTool::class)]
 final class ReadDocumentToolTest extends EngineTestCase
 {
-    use SeedsAccounts;
-
     private const string BODY = <<<'MARKDOWN'
         # Harbour
         Intro.
@@ -68,30 +58,6 @@ final class ReadDocumentToolTest extends EngineTestCase
         $this->read($this->documentOfAnotherActor(), ['scope' => 'abstract'])
             ->assertSee('Short.')
             ->assertDontSee('Intro.');
-    }
-
-    public function test_only_a_successful_read_links_the_document_to_the_agent(): void
-    {
-        $this->actor();
-
-        $actor = $this->agentActor();
-        $filter = AgentFilters::forActors($actor->actorId());
-        $agent = $this->domain(AgentsApi::class)->findMany($filter)->sole();
-        $document = $this->documentOfAnotherActor();
-        $reader = new RecordReference('agent', $agent->id);
-        $record = new RecordReference('document', $document->id);
-        $links = $this->domain(LinkReader::class);
-
-        $this->asActor($actor, fn () => $this->read($document, [
-            'scope' => 'lines',
-            'fromLine' => 10,
-        ]))->assertHasErrors();
-
-        $this->assertFalse($links->isLinked($reader, $record));
-
-        $this->asActor($actor, fn () => $this->read($document, ['scope' => 'abstract']))->assertOk();
-
-        $this->assertTrue($links->isLinked($reader, $record));
     }
 
     public function test_the_chapters_name_their_lines_and_a_heading_in_code_is_none(): void

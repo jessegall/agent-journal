@@ -11,10 +11,10 @@ use Domain\Integrations\Support\GitAttemptRunner;
 use Illuminate\Http\Client\ConnectionException;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GitAttemptRunner::class)]
+#[TestSubject(GitAttemptRunner::class)]
 final class GitAttemptRunnerTest extends EngineTestCase
 {
     private const string CONTAINER = 'journal-push-1';

@@ -11,10 +11,10 @@ use Domain\Chat\Listeners\MarkSessionCompaction;
 use Domain\Chat\Support\ToolMarkReader;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MarkSessionCompaction::class)]
+#[TestSubject(MarkSessionCompaction::class)]
 final class MarkSessionCompactionTest extends EngineTestCase
 {
     use SeedsInbox;

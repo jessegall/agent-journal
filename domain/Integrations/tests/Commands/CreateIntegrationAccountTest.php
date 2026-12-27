@@ -12,11 +12,11 @@ use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Schema;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateIntegrationAccountCommand::class)]
+#[TestSubject(CreateIntegrationAccountCommand::class)]
 final class CreateIntegrationAccountTest extends EngineTestCase
 {
     use SeedsIntegrations;

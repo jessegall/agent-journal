@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Secrets\Tests\Support;
 
 use Domain\Secrets\Support\SecretTokenReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SecretTokenReader::class)]
+#[TestSubject(SecretTokenReader::class)]
 final class SecretTokenReaderTest extends EngineTestCase
 {
     use SeedsSecrets;

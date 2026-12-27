@@ -39,14 +39,14 @@ use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What an open chat page requests from the server, and what it does not: an event, here or in another chat, has only the
  * pieces read again that show it.
  */
-#[Tests(ChatPageLayout::class)]
+#[TestSubject(ChatPageLayout::class)]
 final class ChatPageLayoutTest extends EngineTestCase
 {
     use RecordsNativeChildren;

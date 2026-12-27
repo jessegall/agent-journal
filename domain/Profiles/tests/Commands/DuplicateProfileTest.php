@@ -12,10 +12,10 @@ use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DuplicateProfileCommand::class)]
+#[TestSubject(DuplicateProfileCommand::class)]
 final class DuplicateProfileTest extends EngineTestCase
 {
     use SeedsProfiles;

@@ -9,10 +9,10 @@ use Domain\Integrations\Enums\SentryPlace;
 use Domain\Integrations\Http\Dialogs\SentryAddressDialog;
 use Domain\Integrations\Http\Dialogs\SentryDialog;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SentryDialog::class)]
+#[TestSubject(SentryDialog::class)]
 final class SentryDialogTest extends EngineTestCase
 {
     public function test_it_offers_the_sentry_of_sentry_io_and_one_on_a_server_of_ones_own(): void

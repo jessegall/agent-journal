@@ -13,10 +13,10 @@ use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(OfferDraftInChat::class)]
+#[TestSubject(OfferDraftInChat::class)]
 #[CoversClass(AutomationDraftCard::class)]
 final class OfferDraftInChatTest extends EngineTestCase
 {

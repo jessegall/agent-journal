@@ -14,10 +14,10 @@ use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TerminalProcessQueue::class)]
+#[TestSubject(TerminalProcessQueue::class)]
 final class TerminalProcessQueueTest extends EngineTestCase
 {
     public function test_a_start_whose_answer_was_lost_goes_again_until_the_terminal_has_it(): void

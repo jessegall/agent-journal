@@ -10,10 +10,10 @@ use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Mcp\Tools\DeleteAutomationTool;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteAutomationTool::class)]
+#[TestSubject(DeleteAutomationTool::class)]
 final class DeleteAutomationToolTest extends EngineTestCase
 {
     use SeedsInbox;

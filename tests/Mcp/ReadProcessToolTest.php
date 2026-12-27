@@ -18,9 +18,9 @@ use App\Engine\Shell\Resources\ProcessResource;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadProcessTool;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ToolTest(ReadProcessTool::class)]
+#[TestSubject(ReadProcessTool::class)]
 final class ReadProcessToolTest extends AgentContainerTestCase
 {
     public function test_a_running_process_is_read_by_its_last_lines(): void

@@ -24,10 +24,10 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(LogAgentToolCall::class)]
+#[TestSubject(LogAgentToolCall::class)]
 final class LogAgentToolCallTest extends EngineTestCase
 {
     use SeedsInbox;

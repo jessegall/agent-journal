@@ -6,10 +6,10 @@ namespace Domain\Integrations\Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateIntegrationAccountTool::class)]
+#[TestSubject(CreateIntegrationAccountTool::class)]
 final class CreateIntegrationAccountToolTest extends EngineTestCase
 {
     public function test_an_account_is_created_and_the_agent_gets_its_public_link_but_never_its_code(): void

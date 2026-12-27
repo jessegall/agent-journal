@@ -72,8 +72,8 @@ final readonly class AgentAccountForm
      */
     private function fields(): array
     {
-        $models = $this->optionsOf(static fn (AccountProvider $provider): array => $provider->models());
-        $efforts = $this->optionsOf(static fn (AccountProvider $provider): array => $provider->efforts());
+        $models = $this->optionsOf(static fn (AccountProvider $provider): array => $provider->models()->all());
+        $efforts = $this->optionsOf(static fn (AccountProvider $provider): array => $provider->models()->efforts());
         $model = (string) $this->agent->model->key();
         $effort = (string) $this->agent->effort->key();
 

@@ -9,10 +9,10 @@ use App\Drivers\Exceptions\LockedFileMismatch;
 use App\Drivers\LockedFileSource;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LockedFileSource::class)]
+#[TestSubject(LockedFileSource::class)]
 final class LockedFileSourceTest extends EngineTestCase
 {
     private const string URL = 'https://downloads.test/locked.bin';

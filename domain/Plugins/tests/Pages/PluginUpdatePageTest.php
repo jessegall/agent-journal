@@ -10,9 +10,9 @@ use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[PageTest(PluginUpdatePage::class)]
+#[TestSubject(PluginUpdatePage::class)]
 final class PluginUpdatePageTest extends PluginPageTestCase
 {
     private User $projectOwner;

@@ -15,10 +15,10 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ListedRepositoryRelay::class)]
+#[TestSubject(ListedRepositoryRelay::class)]
 final class ListedRepositoryRelayTest extends EngineTestCase
 {
     use CallsGithubApi;

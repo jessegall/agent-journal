@@ -6,10 +6,10 @@ namespace Tests\Http;
 
 use App\Engine\Setups\Enums\SetupRunStatus;
 use App\Http\Middleware\RecordSetupStep;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RecordSetupStep::class)]
+#[TestSubject(RecordSetupStep::class)]
 final class RecordSetupStepTest extends EngineTestCase
 {
     public function test_opening_a_stage_of_a_setup_records_the_stage_reached(): void

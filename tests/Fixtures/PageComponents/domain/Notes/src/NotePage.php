@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PageComponents;
 
-use App\Http\Data\PageComponentData;
+use App\Engine\Data\PageComponentData;
 
 /**
  * Names one component that exists, one under a misspelt owner and one that does not exist.

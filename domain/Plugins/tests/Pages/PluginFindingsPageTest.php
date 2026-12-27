@@ -10,9 +10,9 @@ use Domain\Plugins\Models\PluginFinding;
 use Domain\Plugins\Tests\Support\SeedsFindings;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[PageTest(PluginFindingsPage::class)]
+#[TestSubject(PluginFindingsPage::class)]
 final class PluginFindingsPageTest extends PluginPageTestCase
 {
     use SeedsFindings;

@@ -44,11 +44,11 @@ use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
 use App\Http\Live\LiveGroup;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedToolAnswer;
 
-#[CommandTest(RecordHookCallCommand::class)]
+#[TestSubject(RecordHookCallCommand::class)]
 final class RecordHookCallTest extends EngineTestCase
 {
     public function test_a_call_is_kept_on_its_run_and_numbered_in_order(): void

@@ -9,7 +9,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -17,7 +17,7 @@ use Tests\Support\EngineTestCase;
  *
  * @see AgentImageBuilder
  */
-#[ScriptTest('app/Drivers/resources/journal-git-credential.sh')]
+#[TestSubject('app/Drivers/resources/journal-git-credential.sh')]
 final class GitCredentialScriptTest extends EngineTestCase
 {
     private const string SCRIPT = 'app/Drivers/resources/journal-git-credential.sh';

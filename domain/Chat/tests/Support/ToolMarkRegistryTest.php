@@ -6,10 +6,10 @@ namespace Domain\Chat\Tests\Support;
 
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Support\ToolMarkRegistry;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolMarkRegistry::class)]
+#[TestSubject(ToolMarkRegistry::class)]
 final class ToolMarkRegistryTest extends EngineTestCase
 {
     public function test_a_tool_of_the_journal_itself_shows_as_a_request_of_the_journal(): void

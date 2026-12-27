@@ -17,10 +17,10 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\TerminalCommandMenu;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TerminalCommandMenu::class)]
+#[TestSubject(TerminalCommandMenu::class)]
 final class TerminalCommandMenuTest extends EngineTestCase
 {
     use SeedsInbox;

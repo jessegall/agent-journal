@@ -16,10 +16,10 @@ use Domain\Comments\Models\Comment;
 use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CommentsReaderExtension::class)]
+#[TestSubject(CommentsReaderExtension::class)]
 final class CommentsReaderExtensionTest extends EngineTestCase
 {
     use CommentsOnBookmark;

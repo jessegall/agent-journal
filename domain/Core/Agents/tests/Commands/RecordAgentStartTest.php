@@ -16,10 +16,10 @@ use Domain\Core\Agents\Events\AgentStartMoved;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordAgentStartCommand::class)]
+#[TestSubject(RecordAgentStartCommand::class)]
 final class RecordAgentStartTest extends EngineTestCase
 {
     use SeedsInbox;

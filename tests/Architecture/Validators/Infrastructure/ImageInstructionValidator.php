@@ -210,7 +210,7 @@ final readonly class ImageInstructionValidator extends CodeValidator
             public function test_a_copy_of_any_programs_instruction_file_is_an_instruction_copy(): void
             {
                 foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
-                    $format = $provider->instructionFiles();
+                    $format = $provider->files()->instructionFiles();
 
                     foreach ([...$format->files, ...$format->privateFiles] as $name) {
                         $line = "COPY {$name} /home/agent/";

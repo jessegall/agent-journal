@@ -23,10 +23,10 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfileFilters;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AddHiddenProfileAgentCommand::class)]
+#[TestSubject(AddHiddenProfileAgentCommand::class)]
 final class AddHiddenProfileAgentTest extends EngineTestCase
 {
     use SeedsProfiles;

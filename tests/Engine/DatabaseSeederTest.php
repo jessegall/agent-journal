@@ -9,10 +9,10 @@ use Database\Seeders\DatabaseSeeder;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfileFilters;
 use Illuminate\Support\Facades\Hash;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DatabaseSeeder::class)]
+#[TestSubject(DatabaseSeeder::class)]
 final class DatabaseSeederTest extends EngineTestCase
 {
     private const string EMAIL = 'owner@journal.local';

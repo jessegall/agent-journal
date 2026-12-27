@@ -16,10 +16,10 @@ use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Http\Pages\DocumentCommentsPage;
 use Domain\Documents\Tests\Support\SeedsDocuments;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(DocumentCommentsPage::class)]
+#[TestSubject(DocumentCommentsPage::class)]
 final class DocumentCommentsPageTest extends EngineTestCase
 {
     use SeedsDocuments;

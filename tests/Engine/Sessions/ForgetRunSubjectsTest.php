@@ -6,10 +6,10 @@ namespace Tests\Engine\Sessions;
 
 use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Commands\ForgetRunSubjects\ForgetRunSubjectsCommand;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ForgetRunSubjectsCommand::class)]
+#[TestSubject(ForgetRunSubjectsCommand::class)]
 final class ForgetRunSubjectsTest extends EngineTestCase
 {
     public function test_a_turn_that_starts_anew_counts_only_for_what_its_run_works_for(): void

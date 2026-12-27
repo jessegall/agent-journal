@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Books\Http\Layouts;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -11,7 +12,6 @@ use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\DiffersPerPage;
 use App\Http\Attributes\RecordReader;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use Domain\Books\Data\BookPageStateData;
 use Domain\Books\Data\EditedContentsData;

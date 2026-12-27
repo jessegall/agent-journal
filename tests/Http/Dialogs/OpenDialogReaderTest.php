@@ -53,14 +53,14 @@ use Domain\Toolkits\Http\Dialogs\CopyToolkitDialog;
 use Domain\Toolkits\Http\Dialogs\CreateToolkitDialog;
 use Domain\Toolkits\Http\Dialogs\EditToolkitDialog;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Every dialog that opens a record names who may open it, with the policy of that record. The few that ask nothing stand
  * here with the reason.
  */
-#[EngineTest(OpenDialogReader::class)]
+#[TestSubject(OpenDialogReader::class)]
 final class OpenDialogReaderTest extends EngineTestCase
 {
     use SeedsAgentProjects;

@@ -11,10 +11,10 @@ use Domain\Books\Tests\Support\SeedsBooks;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReadBookCommand::class)]
+#[TestSubject(ReadBookCommand::class)]
 final class ReadBookTest extends EngineTestCase
 {
     use SeedsAccounts;

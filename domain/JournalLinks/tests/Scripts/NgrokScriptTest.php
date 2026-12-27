@@ -6,14 +6,14 @@ namespace Domain\JournalLinks\Tests\Scripts;
 
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RunsSignInLines;
 
 /**
  * The functions that find the key of the ngrok program in a made-up home folder.
  */
-#[ScriptTest('domain/JournalLinks/resources/sign-ins/lib/ngrok.sh')]
+#[TestSubject('domain/JournalLinks/resources/sign-ins/lib/ngrok.sh')]
 final class NgrokScriptTest extends EngineTestCase
 {
     use RunsSignInLines;

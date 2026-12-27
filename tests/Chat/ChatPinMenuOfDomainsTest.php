@@ -14,10 +14,10 @@ use Domain\Chat\Tests\Support\SeedsChatPins;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Tests\Chat\Support\DocksTasks;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatPinMenu::class)]
+#[TestSubject(ChatPinMenu::class)]
 final class ChatPinMenuOfDomainsTest extends EngineTestCase
 {
     use DocksTasks;

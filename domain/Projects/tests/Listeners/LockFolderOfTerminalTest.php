@@ -22,10 +22,10 @@ use Domain\Projects\Listeners\LockFolderOfTerminal;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(LockFolderOfTerminal::class)]
+#[TestSubject(LockFolderOfTerminal::class)]
 final class LockFolderOfTerminalTest extends EngineTestCase
 {
     use SeedsStorage;

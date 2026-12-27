@@ -8,10 +8,10 @@ use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Events\MemoryCreated;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateMemoryCommand::class)]
+#[TestSubject(CreateMemoryCommand::class)]
 final class CreateMemoryTest extends EngineTestCase
 {
     private const string TEXT = 'Run only the domain tests.';

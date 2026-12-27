@@ -11,10 +11,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SearchHitReader::class)]
+#[TestSubject(SearchHitReader::class)]
 final class SearchHitReaderOfDomainsTest extends EngineTestCase
 {
     use SeedsInbox;

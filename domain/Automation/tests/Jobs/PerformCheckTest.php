@@ -14,10 +14,10 @@ use Domain\Automation\Tests\Support\DeskCheckRunner;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\StartsChecks;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PerformCheck::class)]
+#[TestSubject(PerformCheck::class)]
 final class PerformCheckTest extends EngineTestCase
 {
     use MakesAutomations;

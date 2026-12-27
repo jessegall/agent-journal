@@ -23,11 +23,11 @@ use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
-#[Tests(StartWithNotice::class)]
+#[TestSubject(StartWithNotice::class)]
 final class StartWithNoticeTest extends EngineTestCase
 {
     use ResolvesMessages;

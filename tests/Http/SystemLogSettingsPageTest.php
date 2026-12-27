@@ -8,11 +8,11 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Filters\SystemLogFilter;
 use App\Http\Pages\Settings\SystemLogSettingsPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsSystemLog;
 
-#[PageTest(SystemLogSettingsPage::class)]
+#[TestSubject(SystemLogSettingsPage::class)]
 final class SystemLogSettingsPageTest extends EngineTestCase
 {
     use SeedsSystemLog;

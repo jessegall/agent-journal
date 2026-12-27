@@ -9,14 +9,14 @@ use Domain\Core\Agents\ShellLines\UnknownCommandReader;
 use Domain\Core\Agents\Support\ShellLineRefusal;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Keeps in one file what becomes of each kept command, which the program in Rust has to say the same
  * (rust/hooks/tests/shell_line.rs).
  */
-#[Tests(UnknownCommandReader::class)]
+#[TestSubject(UnknownCommandReader::class)]
 final class UnknownCommandReaderTest extends EngineTestCase
 {
     private const string COMMANDS = 'tests/Engine/Fixtures/ShellCorpus/cases.jsonl';

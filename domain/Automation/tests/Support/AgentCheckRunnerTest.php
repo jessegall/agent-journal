@@ -8,11 +8,11 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Support\AgentCheckRunner;
 use Domain\Core\Agents\Models\Agent;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesTemporaryFolders;
 
-#[Tests(AgentCheckRunner::class)]
+#[TestSubject(AgentCheckRunner::class)]
 final class AgentCheckRunnerTest extends EngineTestCase
 {
     use LeavesTemporaryFolders;

@@ -8,10 +8,10 @@ use App\Enums\Icon;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Support\ToolMarkRegistry;
 use Domain\Memory\MemoryDomain;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolMarkRegistry::class)]
+#[TestSubject(ToolMarkRegistry::class)]
 final class ToolMarkRegistryOfDomainsTest extends EngineTestCase
 {
     public function test_a_tool_without_a_mark_shows_as_a_request_in_its_own_words_with_the_icon_of_its_domain(): void

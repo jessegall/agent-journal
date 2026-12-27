@@ -22,10 +22,10 @@ use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(SearchTool::class)]
+#[TestSubject(SearchTool::class)]
 final class SearchToolTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -54,10 +54,10 @@ final class SearchToolTest extends EngineTestCase
                 ->assertHasNoErrors()
                 ->assertSee(trans_choice('core.mcp.tools.search.found_elsewhere', 1));
 
-            JournalServer::tool(SearchTool::class, ['words' => 'Rust plan', 'whose' => 'all'])->assertSee('Rust plan');
+            JournalServer::tool(SearchTool::class, ['words' => 'Rust plan', 'owner' => 'all'])->assertSee('Rust plan');
             JournalServer::tool(SearchTool::class, ['words' => 'Nowhere'])
                 ->assertHasNoErrors()
-                ->assertDontSee('whose');
+                ->assertDontSee('owner');
         });
     }
 

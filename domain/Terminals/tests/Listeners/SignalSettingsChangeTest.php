@@ -15,11 +15,10 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Listeners\SignalSettingsChange;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Illuminate\Http\Request;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(SignalSettingsChange::class)]
+#[TestSubject(SignalSettingsChange::class)]
 final class SignalSettingsChangeTest extends EngineTestCase
 {
     use StartsTerminalChats;
@@ -46,16 +45,13 @@ final class SignalSettingsChangeTest extends EngineTestCase
      */
     private function assertSignals(DriverRunResource $started, Command $command): void
     {
-        $request = new Request();
-
-        $request->attributes->set('driver_run', DriverRun::query()->findOrFail($started->id));
-
         $signals = $this->app->make(DriverWorkSignals::class);
-        $before = $signals->offerTo($request)->get();
+        $name = DriverRun::query()->findOrFail($started->id)->workSignal();
+        $before = $signals->offerTo($started->id, $name)->get();
 
         $this->dispatch($command);
 
-        $this->assertNotSame($before, $signals->offerTo($request)->get());
+        $this->assertNotSame($before, $signals->offerTo($started->id, $name)->get());
     }
 
     /**

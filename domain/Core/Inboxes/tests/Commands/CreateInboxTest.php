@@ -17,10 +17,10 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\KeptWork;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateInboxCommand::class)]
+#[TestSubject(CreateInboxCommand::class)]
 final class CreateInboxTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -9,10 +9,10 @@ use Domain\Tasks\Commands\ReadTask\ReadTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Events\TaskRead;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReadTaskCommand::class)]
+#[TestSubject(ReadTaskCommand::class)]
 final class ReadTaskTest extends EngineTestCase
 {
     public function test_a_task_is_given_whole_and_says_who_read_it(): void

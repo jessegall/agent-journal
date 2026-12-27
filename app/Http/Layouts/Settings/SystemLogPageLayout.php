@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Settings;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\SystemLog\Events\SystemLogEvent;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\SystemLogData;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Pages\Settings\SystemLogDataResolver;

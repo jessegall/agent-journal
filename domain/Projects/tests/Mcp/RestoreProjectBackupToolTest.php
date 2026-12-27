@@ -9,10 +9,10 @@ use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(RestoreProjectBackupTool::class)]
+#[TestSubject(RestoreProjectBackupTool::class)]
 final class RestoreProjectBackupToolTest extends EngineTestCase
 {
     use SeedsStorage;

@@ -1,4 +1,5 @@
 import { nextTick, onBeforeUnmount, ref, watch, type Ref } from "vue";
+import { useTurnedWay } from "./useTurnedWay";
 
 /**
  * How close to the bottom still counts as at the bottom, in pixels.
@@ -22,11 +23,11 @@ const GLIDE_LIMIT = 2;
 const OPENING_MILLISECONDS = 1_000;
 
 /**
- * Keeps a scrolling list at its bottom, from the moment it shows and as new content arrives, gliding down a short way and
- * jumping a long one, unless the reader scrolled up: scrolling up away from the bottom stops following, and scrolling back
- * down, or leaving the list with the pointer for thirty seconds, starts it again. A list that is read while the pointer
- * is elsewhere, as beside a box to write in, leaves that last one out. What only grows, such as a text that is laid out
- * later, is followed at once, without a glide.
+ * Keeps a scrolling list at its bottom, from the moment it shows and as new content arrives, gliding down a short way
+ * and jumping a long one, unless the reader turned up: the smallest move up stops following at once, and scrolling back
+ * down to it, or leaving the list with the pointer for thirty seconds, starts it again. A list that is read while the
+ * pointer is elsewhere, as beside a box to write in, leaves that last one out. What only grows, such as a text that is
+ * laid out later, is followed at once, without a glide.
  */
 export function useFollowBottom(
     list: Ref<HTMLElement | null>,
@@ -36,6 +37,7 @@ export function useFollowBottom(
     const isFollowing = ref(true);
     const observer = new ResizeObserver(followGrowth);
     let isGliding = false;
+    let hasTurnedUp = false;
     let awayTimer: number | undefined;
     let lastScrollTop = 0;
     let openedAt = Number.NEGATIVE_INFINITY;
@@ -51,7 +53,30 @@ export function useFollowBottom(
 
         lastScrollTop = list.value.scrollTop;
 
-        if (isScrollingUp || isAtBottom(list.value)) isFollowing.value = isAtBottom(list.value);
+        if (isScrollingUp) isFollowing.value &&= isAtBottom(list.value);
+        else if (!hasTurnedUp && isAtBottom(list.value)) isFollowing.value = true;
+    }
+
+    /** Lets go of the bottom before the list has moved, so nothing that comes in pulls the reader down again. */
+    function letGo(): void {
+        hasTurnedUp = true;
+        isFollowing.value = false;
+
+        if (list.value === null || !isGliding) return;
+
+        isGliding = false;
+        list.value.scrollTo({ top: list.value.scrollTop, behavior: "instant" });
+    }
+
+    function noteTurnDown(): void {
+        hasTurnedUp = false;
+
+        if (list.value !== null && isAtBottom(list.value)) isFollowing.value = true;
+    }
+
+    function startFollowing(): void {
+        hasTurnedUp = false;
+        isFollowing.value = true;
     }
 
     function scrollBehaviourTo(element: HTMLElement): ScrollBehavior {
@@ -67,7 +92,7 @@ export function useFollowBottom(
         if (!followsWhenAway) return;
 
         window.clearTimeout(awayTimer);
-        awayTimer = window.setTimeout(() => (isFollowing.value = true), AWAY_MILLISECONDS);
+        awayTimer = window.setTimeout(startFollowing, AWAY_MILLISECONDS);
     }
 
     function stopAwayTimer(): void {
@@ -85,7 +110,7 @@ export function useFollowBottom(
     }
 
     async function followAgain(): Promise<void> {
-        isFollowing.value = true;
+        startFollowing();
 
         await nextTick();
 
@@ -122,6 +147,7 @@ export function useFollowBottom(
         if (list.value === null) return;
 
         isGliding = false;
+        hasTurnedUp = false;
         openedAt = Date.now();
         list.value.scrollTo({ top, behavior: "instant" });
         lastScrollTop = list.value.scrollTop;
@@ -156,6 +182,7 @@ export function useFollowBottom(
         { immediate: true },
     );
     watch(content, followNewContent);
+    useTurnedWay(list, { onUp: letGo, onDown: noteTurnDown });
     onBeforeUnmount(() => {
         stopAwayTimer();
         observer.disconnect();

@@ -9,10 +9,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\AssignTaskTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(AssignTaskTool::class)]
+#[TestSubject(AssignTaskTool::class)]
 final class AssignTaskToolTest extends EngineTestCase
 {
     use SeedsAccounts;

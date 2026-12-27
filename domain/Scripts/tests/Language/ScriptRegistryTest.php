@@ -16,10 +16,10 @@ use Domain\Scripts\Tests\Fixtures\SecondEchoKeyword;
 use Domain\Scripts\Tests\Fixtures\TwinWordsDomain;
 use Illuminate\Filesystem\Filesystem;
 use Psr\Log\NullLogger;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ScriptRegistry::class)]
+#[TestSubject(ScriptRegistry::class)]
 final class ScriptRegistryTest extends EngineTestCase
 {
     /**

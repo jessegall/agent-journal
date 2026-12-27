@@ -11,10 +11,10 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteChatMarkTool::class)]
+#[TestSubject(DeleteChatMarkTool::class)]
 final class DeleteChatMarkToolTest extends EngineTestCase
 {
     use SeedsInbox;

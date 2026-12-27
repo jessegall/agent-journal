@@ -7,10 +7,10 @@ namespace Domain\Automation\Tests\Support;
 use Domain\Automation\Support\CheckScript;
 use Illuminate\Support\Facades\Process;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CheckScript::class)]
+#[TestSubject(CheckScript::class)]
 final class CheckScriptTest extends EngineTestCase
 {
     /**

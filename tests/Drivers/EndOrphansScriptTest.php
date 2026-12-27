@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\Terminal\RunsContainerCommands;
 
@@ -19,7 +19,7 @@ use Tests\Support\Terminal\RunsContainerCommands;
  * What a command left in a container without its mark, run for real: started with an empty environment, deaf to the
  * request to end and without its parent.
  */
-#[ScriptTest('resources/terminal/lib/end-orphans.sh')]
+#[TestSubject('resources/terminal/lib/end-orphans.sh')]
 final class EndOrphansScriptTest extends EngineTestCase
 {
     use RunsContainerCommands;

@@ -10,10 +10,10 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Scripts\Http\Controllers\OpenScriptChatController;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(OpenScriptChatController::class)]
+#[TestSubject(OpenScriptChatController::class)]
 final class OpenScriptChatControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -9,10 +9,10 @@ use Domain\Core\Agents\Mcp\Tools\CleanUpAgentTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CleanUpAgentTool::class)]
+#[TestSubject(CleanUpAgentTool::class)]
 final class CleanUpAgentToolTest extends EngineTestCase
 {
     use SeedsAssignments;

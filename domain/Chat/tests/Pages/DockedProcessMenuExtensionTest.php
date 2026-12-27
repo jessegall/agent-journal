@@ -16,10 +16,10 @@ use Domain\Chat\Http\Menus\DockCardMenu;
 use Domain\Chat\Http\Menus\DockedProcessMenuExtension;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DockedProcessMenuExtension::class)]
+#[TestSubject(DockedProcessMenuExtension::class)]
 final class DockedProcessMenuExtensionTest extends EngineTestCase
 {
     use SeedsDockItems;

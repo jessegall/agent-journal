@@ -14,10 +14,10 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(UndockDeletedRecord::class)]
+#[TestSubject(UndockDeletedRecord::class)]
 final class UndockDeletedRecordTest extends EngineTestCase
 {
     use SeedsDockItems;

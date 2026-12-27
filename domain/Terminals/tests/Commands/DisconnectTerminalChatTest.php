@@ -10,10 +10,10 @@ use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatComma
 use Domain\Terminals\Events\TerminalChatDisconnected;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DisconnectTerminalChatCommand::class)]
+#[TestSubject(DisconnectTerminalChatCommand::class)]
 final class DisconnectTerminalChatTest extends EngineTestCase
 {
     use StartsTerminalChats;

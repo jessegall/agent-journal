@@ -7,7 +7,7 @@ namespace Tests\Http;
 use App\Http\Middleware\LoadChildPage;
 use Override;
 use Tests\Fixtures\PageFamilies\ShelfNotesPage;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RoutesChildPages;
 use Tests\Support\SwitchesPages;
@@ -15,7 +15,7 @@ use Tests\Support\SwitchesPages;
 /**
  * A page opened from another one sends what it adds, for every type of prop.
  */
-#[EngineTest(LoadChildPage::class)]
+#[TestSubject(LoadChildPage::class)]
 final class LoadChildPageTest extends EngineTestCase
 {
     use RoutesChildPages;

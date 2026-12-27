@@ -10,10 +10,10 @@ use App\Http\TerminalMenus\Enums\MenuRole;
 use Domain\Terminals\Dto\StartSettings;
 use Domain\Terminals\Enums\StartNotice;
 use Domain\Terminals\Menus\StartMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(StartMenu::class)]
+#[TestSubject(StartMenu::class)]
 final class StartMenuTest extends EngineTestCase
 {
     public function test_the_screen_shows_the_settings_the_start_button_and_the_keys(): void

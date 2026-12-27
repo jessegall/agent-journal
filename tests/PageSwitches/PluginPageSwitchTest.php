@@ -6,12 +6,12 @@ namespace Tests\PageSwitches;
 
 use Domain\Plugins\Tests\Support\SeedsPluginPages;
 use Override;
-use Tests\Support\Attributes\EveryPageTest;
+use Tests\Support\Attributes\WalkerTest;
 
 /**
  * Every page of the plugins, and the page a plugin has in a project, opened from the others.
  */
-#[EveryPageTest]
+#[WalkerTest]
 final class PluginPageSwitchTest extends PageSwitchTestCase
 {
     use OpensSecondRecords;

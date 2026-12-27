@@ -12,10 +12,10 @@ use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(JournalInvite::class)]
+#[TestSubject(JournalInvite::class)]
 final class JournalInviteTest extends EngineTestCase
 {
     use SeedsJournalLinks;

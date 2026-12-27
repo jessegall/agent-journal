@@ -10,9 +10,9 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Engine\Fixtures\LabelBoxCommand;
 use Tests\Engine\Fixtures\LabelBoxData;
 use Tests\Engine\Fixtures\StockBoxCommand;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[EngineTest(ValidateDataMiddleware::class)]
+#[TestSubject(ValidateDataMiddleware::class)]
 final class ValidateDataMiddlewareTest extends TestDomainTestCase
 {
     #[TestWith([' '])]

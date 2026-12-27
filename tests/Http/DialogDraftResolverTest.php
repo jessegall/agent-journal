@@ -6,10 +6,10 @@ namespace Tests\Http;
 
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DialogDraftResolver::class)]
+#[TestSubject(DialogDraftResolver::class)]
 final class DialogDraftResolverTest extends EngineTestCase
 {
     public function test_an_address_that_names_no_draft_reads_nothing(): void

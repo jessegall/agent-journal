@@ -16,10 +16,10 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RefusalResponder::class)]
+#[TestSubject(RefusalResponder::class)]
 final class RefusalResponderTest extends EngineTestCase
 {
     /**

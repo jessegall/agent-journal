@@ -17,11 +17,11 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteProjectStorageCommand::class)]
+#[TestSubject(DeleteProjectStorageCommand::class)]
 final class DeleteProjectStorageTest extends EngineTestCase
 {
     use SeedsStorage;

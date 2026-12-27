@@ -15,6 +15,7 @@ use Tests\Architecture\Support\NameVocabulary;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Architecture\Support\ShellNamesScan;
 use Tests\Architecture\Support\SqlNameReader;
+use Tests\Architecture\Support\ToolFieldReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -40,7 +41,7 @@ final readonly class NameGrammarValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'name-grammar:5';
+        return 'name-grammar:6';
     }
 
     /**
@@ -72,6 +73,7 @@ final readonly class NameGrammarValidator extends CodeValidator
             base_path('tests/Architecture/Support/DeclaredNameReader.php'),
             base_path('tests/Architecture/Support/NameVocabulary.php'),
             base_path('tests/Architecture/Support/SqlNameReader.php'),
+            base_path('tests/Architecture/Support/ToolFieldReader.php'),
             base_path(self::FORBIDDEN_WORDS),
         ];
     }
@@ -83,7 +85,7 @@ final readonly class NameGrammarValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         return match (pathinfo($file->path, PATHINFO_EXTENSION)) {
-            'php' => [...self::phpFactsOf($file), ...self::sqlFactsOf($file)],
+            'php' => [...self::phpFactsOf($file), ...self::sqlFactsOf($file), ...self::toolFieldFactsOf($file)],
             'ts', 'vue' => self::namesOf(new FrontendNamesValidator()->collect($file)),
             default => self::namesOf(new ShellNamesScan(base_path())->collect($file)),
         };
@@ -137,6 +139,19 @@ final readonly class NameGrammarValidator extends CodeValidator
         $facts = new PhpNamesValidator()->collect($file);
 
         return array_map(static fn (mixed $fact): array => ['php', $fact], $facts);
+    }
+
+    /**
+     * The names of the fields the file's tool takes, each as a fact.
+     *
+     * @param  ParsedFile  $file
+     * @return list<Fact>
+     */
+    private static function toolFieldFactsOf(ParsedFile $file): array
+    {
+        $path = ProjectNameReader::projectPath($file->path, base_path());
+
+        return self::namesOf(ToolFieldReader::namesIn($path, $file->statements));
     }
 
     /**
@@ -202,6 +217,14 @@ final readonly class NameGrammarValidator extends CodeValidator
                         [
                             'class GreetingLabels (tests/Fixtures/NameGrammar/GreetingLabels.php:10): a type names one thing: the thing it holds or '
                                 .'the role it plays (a validator, a registry), never a plural (labels)',
+                        ],
+                    ),
+                    new FixtureCase(
+                        'a field of a tool is a name, though it stands there as text',
+                        ['tests/Fixtures/NameGrammar/GreetingTool.php'],
+                        [
+                            'tool field whose (tests/Fixtures/NameGrammar/GreetingTool.php:22): '
+                                .'holds the forbidden whose (say who has it: owner, holder, author)',
                         ],
                     ),
                     new FixtureCase(

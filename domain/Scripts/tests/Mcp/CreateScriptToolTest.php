@@ -6,10 +6,10 @@ namespace Domain\Scripts\Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateScriptTool::class)]
+#[TestSubject(CreateScriptTool::class)]
 final class CreateScriptToolTest extends EngineTestCase
 {
     public function test_a_script_is_created(): void

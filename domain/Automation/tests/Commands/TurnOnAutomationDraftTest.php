@@ -17,10 +17,10 @@ use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(TurnOnAutomationDraftCommand::class)]
+#[TestSubject(TurnOnAutomationDraftCommand::class)]
 final class TurnOnAutomationDraftTest extends EngineTestCase
 {
     use MakesAutomations;

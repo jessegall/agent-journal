@@ -34,10 +34,10 @@ use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Menus\ProfileMenu;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartTerminalSessionCommand::class)]
+#[TestSubject(StartTerminalSessionCommand::class)]
 final class StartTerminalSessionTest extends EngineTestCase
 {
     use SeedsAccounts;

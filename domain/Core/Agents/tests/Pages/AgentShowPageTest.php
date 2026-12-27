@@ -47,10 +47,10 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(AgentShowPage::class)]
+#[TestSubject(AgentShowPage::class)]
 final class AgentShowPageTest extends EngineTestCase
 {
     use RecordsNativeChildren;
@@ -113,8 +113,8 @@ final class AgentShowPageTest extends EngineTestCase
 
         $agent = $this->agentOn($this->codexAccount('Work'));
         $provider = new CodexAccountProvider();
-        $models = array_map(static fn (DriverModel $model): string => $model->label(), $provider->models());
-        $efforts = array_map(static fn (DriverEffort $effort): string => $effort->label(), $provider->efforts());
+        $models = array_map(static fn (DriverModel $model): string => $model->label(), $provider->models()->all());
+        $efforts = array_map(static fn (DriverEffort $effort): string => $effort->label(), $provider->models()->efforts());
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
@@ -334,8 +334,8 @@ final class AgentShowPageTest extends EngineTestCase
 
         $this->from("/agents/{$agent->id}")->post($form['url'], [
             'account' => $target,
-            'model' => $provider->modelKeys()[0],
-            'effort' => $provider->effortKeys()[0],
+            'model' => $provider->models()->keys()[0],
+            'effort' => $provider->models()->effortKeys()[0],
         ])->assertRedirect("/agents/{$agent->id}");
 
         $this->assertSame($target, Agent::query()->findOrFail($agent->id)->account_id);

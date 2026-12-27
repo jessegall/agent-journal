@@ -10,10 +10,10 @@ use Domain\Integrations\Http\Dialogs\LimitChatsDialog;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LimitChatsDialog::class)]
+#[TestSubject(LimitChatsDialog::class)]
 final class LimitChatsDialogTest extends EngineTestCase
 {
     use SeedsChatAccounts;

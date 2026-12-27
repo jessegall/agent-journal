@@ -10,10 +10,10 @@ use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Override;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(SaveCustomToolTool::class)]
+#[TestSubject(SaveCustomToolTool::class)]
 final class SaveCustomToolToolTest extends EngineTestCase
 {
     use SeedsToolkitImages;

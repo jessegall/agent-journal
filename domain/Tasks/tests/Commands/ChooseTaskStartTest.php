@@ -11,10 +11,10 @@ use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChooseTaskStartCommand::class)]
+#[TestSubject(ChooseTaskStartCommand::class)]
 final class ChooseTaskStartTest extends EngineTestCase
 {
     use SeedsTasks;

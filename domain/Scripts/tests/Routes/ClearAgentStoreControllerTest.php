@@ -11,10 +11,10 @@ use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Http\Controllers\ClearAgentStoreController;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ClearAgentStoreController::class)]
+#[TestSubject(ClearAgentStoreController::class)]
 final class ClearAgentStoreControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

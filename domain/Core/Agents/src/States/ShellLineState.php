@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Models\Actor;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
@@ -29,7 +30,6 @@ use App\Engine\States\ShellLineRewrite;
 use App\Engine\States\StartWithHook;
 use App\Engine\States\StateResponse;
 use App\Mcp\Attributes\RunsShellCommand;
-use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\ShellLines\FolderGuard;
 use Domain\Core\Agents\ShellLines\ProcessGuard;
 use Domain\Core\Agents\ShellLines\SecretGuard;

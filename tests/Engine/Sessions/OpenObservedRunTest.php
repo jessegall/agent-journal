@@ -10,10 +10,10 @@ use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(OpenObservedRunCommand::class)]
+#[TestSubject(OpenObservedRunCommand::class)]
 final class OpenObservedRunTest extends EngineTestCase
 {
     use RecordsNativeChildren;

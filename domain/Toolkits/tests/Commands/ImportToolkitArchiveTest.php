@@ -12,10 +12,10 @@ use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\VerifiesArchives;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ImportToolkitArchiveCommand::class)]
+#[TestSubject(ImportToolkitArchiveCommand::class)]
 final class ImportToolkitArchiveTest extends EngineTestCase
 {
     use SeedsToolkitEntries;

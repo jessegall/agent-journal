@@ -19,10 +19,10 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Controllers\Hooks\FileChangesController;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FileChangesController::class)]
+#[TestSubject(FileChangesController::class)]
 final class FileChangesControllerTest extends EngineTestCase
 {
     use RecordsNativeChildren;

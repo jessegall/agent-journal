@@ -8,10 +8,10 @@ use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Integrations\Http\IntegrationProposalCard;
 use Domain\Integrations\Tests\Support\SeedsProposals;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(IntegrationProposalCard::class)]
+#[TestSubject(IntegrationProposalCard::class)]
 final class IntegrationProposalCardTest extends EngineTestCase
 {
     use SeedsProposals;

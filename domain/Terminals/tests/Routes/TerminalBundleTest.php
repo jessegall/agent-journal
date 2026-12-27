@@ -12,10 +12,10 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Facades;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TerminalBundle::class)]
+#[TestSubject(TerminalBundle::class)]
 final class TerminalBundleTest extends EngineTestCase
 {
     private const array SCRIPT_FOLDERS = [

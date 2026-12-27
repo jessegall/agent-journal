@@ -10,9 +10,9 @@ use App\Engine\Records\Models\Link;
 use Tests\Engine\Fixtures\Book;
 use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\StockBoxCommand;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[EngineTest(ChildModel::class)]
+#[TestSubject(ChildModel::class)]
 final class ChildModelTest extends TestDomainTestCase
 {
     public function test_a_child_is_never_read_alone(): void

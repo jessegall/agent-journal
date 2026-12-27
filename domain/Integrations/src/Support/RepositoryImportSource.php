@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Domain\Integrations\Commands\EndCloneAttempt\EndCloneAttemptCommand;
+use Domain\Integrations\Commands\RenewRepositoryImport\RenewRepositoryImportCommand;
+use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
+use Domain\Integrations\Data\StartCloneAttemptData;
+use Domain\Integrations\Dto\CloneAttempt;
+use Domain\Integrations\Models\RepositoryImport;
+use Domain\Integrations\Policies\IntegrationAccountPolicy;
+use Domain\Projects\Contracts\ImportSource;
+use Override;
+use SensitiveParameter;
+
+/**
+ * Brings a repository of a connected account into a project, cloned with the login of that account.
+ */
+final readonly class RepositoryImportSource implements ImportSource
+{
+    private const int EXIT_CLONED = 0;
+
+    private const int EXIT_COMMIT_GONE = 3;
+
+    private const int EXIT_INCOMPLETE = 4;
+
+    public function __construct(
+        private RepositoryCopier $copier,
+        private GitAttemptRunner $attempts,
+        private IntegrationAccountPolicy $accounts,
+        private CommandBus $commands,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function holds(string $fillId): bool
+    {
+        return RepositoryImport::query()->forFill($fillId)->exists();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function bring(string $fillId, string $volume): Option
+    {
+        $import = self::importOf($fillId);
+        $start = $this->startClone($import, $volume, ?);
+        $exitCode = $this->attempts->run($start, $import->lastContainerName());
+
+        $this->commands->dispatch(new EndCloneAttemptCommand($import->id));
+
+        return self::failureOf($import, $exitCode);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function canBringAgain(string $fillId, Actor $actor): bool
+    {
+        $account = self::importOf($fillId)->getAccount();
+
+        return $account->canClone() && $this->accounts->use($actor, $account);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function renew(string $failedFillId, string $fillId): void
+    {
+        $import = self::importOf($failedFillId);
+
+        $this->commands->dispatch(new RenewRepositoryImportCommand($import->id, $fillId));
+    }
+
+    /**
+     * The import whose project that work fills.
+     */
+    private static function importOf(string $fillId): RepositoryImport
+    {
+        return RepositoryImport::query()->forFill($fillId)->firstOrFail();
+    }
+
+    /**
+     * Writes the next attempt down and starts its container, whose id it gives.
+     */
+    private function startClone(
+        RepositoryImport $import,
+        string $volume,
+        #[SensitiveParameter] string $cloneToken,
+    ): string {
+        $data = StartCloneAttemptData::new(hash('sha256', $cloneToken));
+
+        $this->commands->dispatch(new StartCloneAttemptCommand($import->id, $data));
+
+        $import->refresh();
+
+        return $this->copier->start(new CloneAttempt(
+            containerName: $import->containerName(),
+            repository: $import->repository,
+            branch: $import->branch,
+            commit: $import->commit,
+            volume: $volume,
+            cloneToken: $cloneToken,
+        ));
+    }
+
+    /**
+     * Why the repository was not cloned, by the exit code of the clone; none once it was. The clone checks the commit and
+     * branch it left in the volume itself.
+     *
+     * @param  RepositoryImport  $import
+     * @param  int  $exitCode
+     * @return Option<string>
+     */
+    private static function failureOf(RepositoryImport $import, int $exitCode): Option
+    {
+        return match ($exitCode) {
+            self::EXIT_CLONED => new None(),
+            self::EXIT_COMMIT_GONE => new Some(__('integrations.clone.commit_gone')),
+            self::EXIT_INCOMPLETE => new Some(
+                __('integrations.clone.incomplete', ['repository' => $import->repository]),
+            ),
+            default => new Some(__('integrations.clone.failed')),
+        };
+    }
+}

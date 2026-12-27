@@ -13,10 +13,10 @@ use Domain\Projects\Data\ProjectCardData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Models\Project;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectCard::class)]
+#[TestSubject(ProjectCard::class)]
 final class ProjectCardTest extends EngineTestCase
 {
     public function test_a_project_shows_its_name_and_a_new_name_changes_it(): void

@@ -8,10 +8,10 @@ use Domain\Chat\Http\Controllers\ReportLostMessageController;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Log;
 use Mockery;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ReportLostMessageController::class)]
+#[TestSubject(ReportLostMessageController::class)]
 final class ReportLostMessageControllerTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -10,10 +10,10 @@ use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Tests\Support\SeedsSkills;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(SkillShowPage::class)]
+#[TestSubject(SkillShowPage::class)]
 final class SkillShowPageTest extends EngineTestCase
 {
     use SeedsSkills;

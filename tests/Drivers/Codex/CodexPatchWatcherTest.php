@@ -10,10 +10,10 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CodexPatchWatcher::class)]
+#[TestSubject(CodexPatchWatcher::class)]
 final class CodexPatchWatcherTest extends EngineTestCase
 {
     public function test_each_file_of_the_patch_is_reported_with_its_items(): void

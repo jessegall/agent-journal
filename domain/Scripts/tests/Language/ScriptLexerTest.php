@@ -7,10 +7,10 @@ namespace Domain\Scripts\Tests\Language;
 use Domain\Scripts\Language\Lexing\ScriptLexer;
 use Domain\Scripts\Language\Lexing\ScriptSource;
 use Domain\Scripts\Language\Lexing\ScriptToken;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ScriptLexer::class)]
+#[TestSubject(ScriptLexer::class)]
 final class ScriptLexerTest extends EngineTestCase
 {
     public function test_each_word_text_symbol_and_line_break_is_a_token(): void

@@ -17,10 +17,10 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ServicesSettingsPage::class)]
+#[TestSubject(ServicesSettingsPage::class)]
 final class ServicesSettingsPageTest extends EngineTestCase
 {
     private string $folder;

@@ -7,10 +7,10 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(OpenDirectInboxCommand::class)]
+#[TestSubject(OpenDirectInboxCommand::class)]
 final class OpenDirectInboxTest extends EngineTestCase
 {
     public function test_a_second_first_message_finds_the_inbox_the_first_made(): void

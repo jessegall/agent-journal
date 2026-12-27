@@ -19,11 +19,11 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(TellAgentsOfCommentsCommand::class)]
+#[TestSubject(TellAgentsOfCommentsCommand::class)]
 final class TellAgentsOfCommentsTest extends EngineTestCase
 {
     use CommentsOnBookmark;

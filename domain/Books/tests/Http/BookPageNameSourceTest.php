@@ -8,10 +8,10 @@ use App\Http\Support\RecordNumberWriter;
 use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
 use Domain\Books\Http\BookPageNameSource;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(BookPageNameSource::class)]
+#[TestSubject(BookPageNameSource::class)]
 final class BookPageNameSourceTest extends EngineTestCase
 {
     use SeedsBooks;

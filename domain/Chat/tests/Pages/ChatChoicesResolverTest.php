@@ -8,10 +8,10 @@ use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Http\Resolvers\ChatChoicesResolver;
 use Domain\Chat\Tests\Support\OpensChatWindows;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatChoicesResolver::class)]
+#[TestSubject(ChatChoicesResolver::class)]
 final class ChatChoicesResolverTest extends EngineTestCase
 {
     use OpensChatWindows;

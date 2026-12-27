@@ -13,10 +13,10 @@ use App\Engine\Sessions\Dto\EndedTurn;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\TurnCollector;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TurnCollector::class)]
+#[TestSubject(TurnCollector::class)]
 final class TurnCollectorTest extends EngineTestCase
 {
     public function test_a_completed_turn_without_a_word_has_no_reply(): void

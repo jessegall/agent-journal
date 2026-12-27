@@ -7,10 +7,10 @@ namespace Domain\Core\Agents\Tests\Commands;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(HoldAgentNoticeCommand::class)]
+#[TestSubject(HoldAgentNoticeCommand::class)]
 final class HoldAgentNoticeTest extends EngineTestCase
 {
     public function test_the_notice_is_raised_for_the_actor(): void

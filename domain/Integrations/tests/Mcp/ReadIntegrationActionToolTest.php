@@ -9,10 +9,10 @@ use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationActionTool;
 use Domain\Integrations\Tests\Support\OffersActions;
 use Domain\Integrations\Tests\Support\SeedsServices;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadIntegrationActionTool::class)]
+#[TestSubject(ReadIntegrationActionTool::class)]
 final class ReadIntegrationActionToolTest extends EngineTestCase
 {
     use OffersActions;

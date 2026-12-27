@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
-use App\Drivers\AgentContainer;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerInspection;

@@ -17,10 +17,10 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Subagents\NativeSubagentReader;
 use App\Engine\Sessions\Subagents\NativeSubagentReport;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(NativeSubagentReader::class)]
+#[TestSubject(NativeSubagentReader::class)]
 final class NativeAgentReaderTest extends EngineTestCase
 {
     public function test_a_recorded_child_is_reported_with_its_work_its_tool_and_what_it_wrote(): void

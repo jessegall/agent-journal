@@ -10,7 +10,6 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Data\NextStepData;
 use Domain\Integrations\Data\CloneProgressData;
 use Domain\Integrations\Data\StepLineData;
-use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Domain\Projects\Http\Dialogs\ProjectAddedDialog;
 use Inertia\LiveProp;
@@ -47,7 +46,7 @@ final class GithubConnectingDialog extends GithubStepDialog
      */
     #[Computed]
     public LiveProp|string $importStatus {
-        get => DataResolver::liveReadOf($this->setup->importStatus(...), [RepositoryImportEvent::class]);
+        get => DataResolver::liveReadWithLateEvents($this->setup->importStatus(...), $this->setup->importEvents(...));
     }
 
     /**
@@ -58,7 +57,7 @@ final class GithubConnectingDialog extends GithubStepDialog
     #[Computed]
     #[DataCollectionOf(StepLineData::class)]
     public LiveProp|array $importSteps {
-        get => DataResolver::liveReadOf($this->setup->importSteps(...), [RepositoryImportEvent::class]);
+        get => DataResolver::liveReadWithLateEvents($this->setup->importSteps(...), $this->setup->importEvents(...));
     }
 
     /**

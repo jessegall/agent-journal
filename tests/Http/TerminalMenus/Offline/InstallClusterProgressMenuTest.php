@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Offline\InstallClusterProgressMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(InstallClusterProgressMenu::class)]
+#[TestSubject(InstallClusterProgressMenu::class)]
 final class InstallClusterProgressMenuTest extends EngineTestCase
 {
     public function test_it_shows_the_steps_of_a_cluster_install_in_their_order(): void

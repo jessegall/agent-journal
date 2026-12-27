@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\RunsAgentScripts;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The migrations of an update in a cluster, beside a mock php that says whether a table has to change.
  */
-#[ScriptTest('installer/helm/journal/files/migrate.sh')]
+#[TestSubject('installer/helm/journal/files/migrate.sh')]
 final class MigrateJobScriptTest extends EngineTestCase
 {
     use RunsAgentScripts;

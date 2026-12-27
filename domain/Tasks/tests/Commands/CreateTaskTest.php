@@ -12,10 +12,10 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateTaskCommand::class)]
+#[TestSubject(CreateTaskCommand::class)]
 final class CreateTaskTest extends EngineTestCase
 {
     use SeedsInbox;

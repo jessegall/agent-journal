@@ -13,10 +13,10 @@ use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ShowAccountLoginChallengeCommand::class)]
+#[TestSubject(ShowAccountLoginChallengeCommand::class)]
 final class ShowAccountLoginChallengeTest extends EngineTestCase
 {
     public function test_the_login_waits_with_what_it_requests(): void

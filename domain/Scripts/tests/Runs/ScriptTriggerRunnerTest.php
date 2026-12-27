@@ -14,10 +14,10 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Runs\ScriptTriggerRunner;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ScriptTriggerRunner::class)]
+#[TestSubject(ScriptTriggerRunner::class)]
 final class ScriptTriggerRunnerTest extends EngineTestCase
 {
     use SeedsAccounts;

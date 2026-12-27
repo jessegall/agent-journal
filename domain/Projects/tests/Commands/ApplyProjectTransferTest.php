@@ -15,10 +15,10 @@ use Domain\Projects\Jobs\PackProjectTransfer;
 use Domain\Projects\Jobs\SendProjectTransfer;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ApplyProjectTransferCommand::class)]
+#[TestSubject(ApplyProjectTransferCommand::class)]
 final class ApplyProjectTransferTest extends EngineTestCase
 {
     use SeedsTransfers;

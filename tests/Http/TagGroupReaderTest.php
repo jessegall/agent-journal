@@ -9,14 +9,14 @@ use Domain\Tags\Http\TagGroupReader;
 use Domain\Tags\Tests\Support\SwitchesDomainsOff;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Tags\SeedsTagExamples;
 
 /**
  * Proves how a tag page groups records from different domains.
  */
-#[Tests(TagGroupReader::class)]
+#[TestSubject(TagGroupReader::class)]
 final class TagGroupReaderTest extends EngineTestCase
 {
     use SeedsTagExamples;

@@ -15,10 +15,10 @@ use Domain\Profiles\Exceptions\AddressRequestRefused;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AllowAddressRequestCommand::class)]
+#[TestSubject(AllowAddressRequestCommand::class)]
 final class AllowAddressRequestTest extends EngineTestCase
 {
     use SeedsAddressRequests;

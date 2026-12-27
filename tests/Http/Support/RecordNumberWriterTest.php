@@ -12,11 +12,11 @@ use Domain\Chat\Http\CommandCard;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 
-#[Tests(RecordNumberWriter::class)]
+#[TestSubject(RecordNumberWriter::class)]
 final class RecordNumberWriterTest extends EngineTestCase
 {
     use MovesCommandsToBackground;

@@ -20,14 +20,14 @@ use Inertia\OptionalProp;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
-use Tests\Support\Attributes\EveryPageTest;
+use Tests\Support\Attributes\WalkerTest;
 use Tests\Support\EngineTestCase;
 
 /**
  * Every value a page sends is in a closure, whichever class or trait it comes from, so a reload that does not name it
  * never works it out.
  */
-#[EveryPageTest]
+#[WalkerTest]
 final class PageValuesAreLazyTest extends EngineTestCase
 {
     /**

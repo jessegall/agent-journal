@@ -7,10 +7,10 @@ namespace Tests\Mcp;
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\LearnShellClassificationTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(LearnShellClassificationTool::class)]
+#[TestSubject(LearnShellClassificationTool::class)]
 final class LearnShellClassificationToolTest extends EngineTestCase
 {
     private const string SHAPE = 'zork --fast <path>';

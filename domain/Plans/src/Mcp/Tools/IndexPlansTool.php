@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\Enums\OwnerGroup;
 use App\Mcp\IndexTool;
 use Domain\Plans\Http\Filters\PlanListFilter;
 use Domain\Plans\Models\Plan;
@@ -31,9 +31,9 @@ final class IndexPlansTool extends IndexTool
      * {@inheritDoc}
      */
     #[Override]
-    protected function whoseChoices(): array
+    protected function ownerGroups(): array
     {
-        return Whose::WITHOUT_PROJECT;
+        return OwnerGroup::WITHOUT_PROJECT;
     }
 
     #[Override]

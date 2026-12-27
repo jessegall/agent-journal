@@ -20,12 +20,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\WalkerTest;
 use Tests\Support\EngineTestCase;
 use Throwable;
 
 /**
  * Compares path acceptance at the archive, build context, plugin and publication entry points.
  */
+#[WalkerTest]
 final class PathContainmentTest extends EngineTestCase
 {
     private string $folder;

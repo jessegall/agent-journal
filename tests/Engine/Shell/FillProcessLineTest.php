@@ -16,10 +16,10 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\Resources\ProcessResource;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\MovesCommandsToBackground;
 
-#[CommandTest(FillProcessLineCommand::class)]
+#[TestSubject(FillProcessLineCommand::class)]
 final class FillProcessLineTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;

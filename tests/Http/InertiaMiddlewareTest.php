@@ -7,10 +7,10 @@ namespace Tests\Http;
 use App\Http\Middleware\InertiaMiddleware;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(InertiaMiddleware::class)]
+#[TestSubject(InertiaMiddleware::class)]
 final class InertiaMiddlewareTest extends EngineTestCase
 {
     public function test_the_browser_keeps_pages_encrypted_on_an_address_it_treats_as_secure(): void

@@ -6,10 +6,10 @@ namespace Tests\Engine;
 
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordServedRequestCommand::class)]
+#[TestSubject(RecordServedRequestCommand::class)]
 final class RecordServedRequestTest extends EngineTestCase
 {
     public function test_it_creates_the_entry_of_the_request(): void

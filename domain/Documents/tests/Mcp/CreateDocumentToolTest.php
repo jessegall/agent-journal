@@ -6,10 +6,10 @@ namespace Domain\Documents\Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateDocumentTool::class)]
+#[TestSubject(CreateDocumentTool::class)]
 final class CreateDocumentToolTest extends EngineTestCase
 {
     private const string TITLE = 'Domain blueprint';

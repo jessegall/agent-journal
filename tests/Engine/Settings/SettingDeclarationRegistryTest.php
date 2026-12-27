@@ -11,11 +11,11 @@ use App\Engine\Settings\Settings;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Instructions\InstructionsDomain;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesOutDomains;
 
-#[Tests(SettingDeclarationRegistry::class)]
+#[TestSubject(SettingDeclarationRegistry::class)]
 final class SettingDeclarationRegistryTest extends EngineTestCase
 {
     use LeavesOutDomains;

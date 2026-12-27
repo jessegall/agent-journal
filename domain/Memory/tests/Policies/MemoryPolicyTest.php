@@ -12,10 +12,10 @@ use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Policies\MemoryPolicy;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MemoryPolicy::class)]
+#[TestSubject(MemoryPolicy::class)]
 final class MemoryPolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;

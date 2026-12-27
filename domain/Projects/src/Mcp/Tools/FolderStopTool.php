@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Mcp\Tools;
 
 use App\Engine\Bus\Command;
+use App\Engine\Drivers\Attributes\ToolUse;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Mcp\Attributes\ToolUse;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Projects\Commands\StopFolderWork\StopFolderWorkCommand;

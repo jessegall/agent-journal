@@ -12,10 +12,10 @@ use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Override;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(BuildToolkitImageTool::class)]
+#[TestSubject(BuildToolkitImageTool::class)]
 final class BuildToolkitImageToolTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;

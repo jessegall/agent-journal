@@ -6,10 +6,10 @@ namespace Domain\Core\Agents\Tests\Unit;
 
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\InboxSubject;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InboxSubject::class)]
+#[TestSubject(InboxSubject::class)]
 final class InboxSubjectTest extends EngineTestCase
 {
     public function test_a_subject_gives_back_the_inbox_it_was_made_of(): void

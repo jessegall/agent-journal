@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\MessageKeyFilter;
-use App\Http\Data\PageComponentData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Contracts\ComposerInsertion;
 use Domain\Chat\Data\ComposerData;

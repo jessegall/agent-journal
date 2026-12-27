@@ -8,10 +8,10 @@ use Domain\Projects\Models\Project;
 use Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowProjectFilesMenuController::class)]
+#[TestSubject(ShowProjectFilesMenuController::class)]
 final class ShowProjectFilesMenuControllerTest extends EngineTestCase
 {
     use LinksFolders;

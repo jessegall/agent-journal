@@ -12,9 +12,11 @@ use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(ChatPlaceAccess::class)]
+#[TestSubject(ChatPlaceAccess::class)]
 final class ChatPlaceAccessTest extends EngineTestCase
 {
     use SeedsInbox;

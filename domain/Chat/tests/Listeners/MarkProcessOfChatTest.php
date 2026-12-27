@@ -17,10 +17,10 @@ use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MarkProcessOfChat::class)]
+#[TestSubject(MarkProcessOfChat::class)]
 final class MarkProcessOfChatTest extends EngineTestCase
 {
     use OpensMarks;

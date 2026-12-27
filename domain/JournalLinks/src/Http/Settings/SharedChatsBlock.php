@@ -6,12 +6,12 @@ namespace Domain\JournalLinks\Http\Settings;
 
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
-use App\Http\Data\PageComponentData;
 use App\Http\Pages\Contracts\DomainSettingsBlock;
 use App\Http\Support\OwnerCheck;
 use Domain\JournalLinks\Data\JournalInviteItemData;

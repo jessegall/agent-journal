@@ -12,9 +12,9 @@ use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(UpdateProjectPluginController::class)]
+#[TestSubject(UpdateProjectPluginController::class)]
 final class UpdateProjectPluginControllerTest extends PluginPageTestCase
 {
     private User $projectOwner;

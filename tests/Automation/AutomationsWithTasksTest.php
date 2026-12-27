@@ -41,10 +41,10 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ActionRegistry::class)]
+#[TestSubject(ActionRegistry::class)]
 final class AutomationsWithTasksTest extends EngineTestCase
 {
     use AutomatesChats;

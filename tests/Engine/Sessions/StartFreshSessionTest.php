@@ -14,10 +14,10 @@ use App\Engine\Sessions\Data\SessionVersionData;
 use App\Engine\Sessions\Events\AgentSessionForgotten;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartFreshSessionCommand::class)]
+#[TestSubject(StartFreshSessionCommand::class)]
 final class StartFreshSessionTest extends EngineTestCase
 {
     public function test_the_session_of_one_driver_is_forgotten_and_the_second_kept(): void

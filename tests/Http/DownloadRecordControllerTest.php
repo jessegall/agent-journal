@@ -8,10 +8,10 @@ use App\Http\Controllers\Records\DownloadRecordController;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DownloadRecordController::class)]
+#[TestSubject(DownloadRecordController::class)]
 final class DownloadRecordControllerTest extends EngineTestCase
 {
     use SeedsInstructions;

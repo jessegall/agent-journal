@@ -7,10 +7,10 @@ namespace Domain\Books\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Books\Mcp\Tools\UpdateBookTool;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateBookTool::class)]
+#[TestSubject(UpdateBookTool::class)]
 final class UpdateBookToolTest extends EngineTestCase
 {
     use SeedsBooks;

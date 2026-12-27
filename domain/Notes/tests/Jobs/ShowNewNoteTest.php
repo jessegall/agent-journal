@@ -11,14 +11,14 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Notes\Jobs\ShowNewNote;
 use Domain\Notes\Tests\Support\SeedsNotes;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Proves that an agent's new note appears in its chat.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[Tests(ShowNewNote::class)]
+#[TestSubject(ShowNewNote::class)]
 final class ShowNewNoteTest extends EngineTestCase
 {
     use SeedsInbox;

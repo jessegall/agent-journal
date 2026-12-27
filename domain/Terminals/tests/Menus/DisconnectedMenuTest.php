@@ -6,10 +6,10 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\DisconnectedMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(DisconnectedMenu::class)]
+#[TestSubject(DisconnectedMenu::class)]
 final class DisconnectedMenuTest extends EngineTestCase
 {
     public function test_the_screen_is_known_by_its_key(): void

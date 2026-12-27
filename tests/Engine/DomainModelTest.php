@@ -9,9 +9,9 @@ use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\LabelBoxCommand;
 use Tests\Engine\Fixtures\LabelBoxData;
 use Tests\Engine\Fixtures\StockBoxCommand;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[EngineTest(DomainModel::class)]
+#[TestSubject(DomainModel::class)]
 final class DomainModelTest extends TestDomainTestCase
 {
     public function test_a_model_takes_the_values_the_data_declares_itself_and_not_those_of_its_base(): void

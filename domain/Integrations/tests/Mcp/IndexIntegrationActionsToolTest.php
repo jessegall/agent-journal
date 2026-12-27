@@ -16,10 +16,10 @@ use Domain\Integrations\Mcp\Tools\IndexIntegrationsTool;
 use Domain\Integrations\Tests\Support\OffersActions;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Domain\Profiles\ProfilesDomain;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexIntegrationActionsTool::class)]
+#[TestSubject(IndexIntegrationActionsTool::class)]
 final class IndexIntegrationActionsToolTest extends EngineTestCase
 {
     use OffersActions;

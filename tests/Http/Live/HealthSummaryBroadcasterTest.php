@@ -9,11 +9,11 @@ use App\Engine\Health\Enums\HealthMeasure;
 use App\Http\Live\HealthSummaryBroadcaster;
 use App\Http\Live\HealthSummaryShown;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsHealth;
 
-#[ListenerTest(HealthSummaryBroadcaster::class)]
+#[TestSubject(HealthSummaryBroadcaster::class)]
 final class HealthSummaryBroadcasterTest extends EngineTestCase
 {
     use RecordsHealth;

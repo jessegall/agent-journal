@@ -11,14 +11,14 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Fixtures\ReadingPages\BookPage;
 use Tests\Fixtures\ReadingPages\LeafletPage;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SwitchesPages;
 
 /**
  * One screen for all that is read: it draws a page of a long book and a page that stands alone from what they give it.
  */
-#[EngineTest(ReadingPageLayout::class)]
+#[TestSubject(ReadingPageLayout::class)]
 final class ReadingPageLayoutTest extends EngineTestCase
 {
     use SwitchesPages;

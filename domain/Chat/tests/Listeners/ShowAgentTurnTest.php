@@ -16,11 +16,11 @@ use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShowAgentTurn::class)]
+#[TestSubject(ShowAgentTurn::class)]
 final class ShowAgentTurnTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

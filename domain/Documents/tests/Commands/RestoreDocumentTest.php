@@ -8,10 +8,10 @@ use Domain\Documents\Commands\RestoreDocument\RestoreDocumentCommand;
 use Domain\Documents\Events\DocumentRestored;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Tests\Support\SeedsDocuments;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RestoreDocumentCommand::class)]
+#[TestSubject(RestoreDocumentCommand::class)]
 final class RestoreDocumentTest extends EngineTestCase
 {
     use SeedsDocuments;

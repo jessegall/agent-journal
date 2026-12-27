@@ -33,11 +33,11 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ProfileShowPage::class)]
+#[TestSubject(ProfileShowPage::class)]
 final class ProfileShowPageTest extends EngineTestCase
 {
     use SeedsAddressRequests;

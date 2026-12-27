@@ -10,10 +10,10 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateChatMarkCommand::class)]
+#[TestSubject(CreateChatMarkCommand::class)]
 final class CreateChatMarkTest extends EngineTestCase
 {
     use SeedsInbox;

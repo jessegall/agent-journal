@@ -14,11 +14,11 @@ use Illuminate\Support\Sleep;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use RedisException;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RestartingRedis;
 
-#[EngineTest(HoldRequestsDuringUpdate::class)]
+#[TestSubject(HoldRequestsDuringUpdate::class)]
 final class HoldRequestsDuringUpdateTest extends EngineTestCase
 {
     /**

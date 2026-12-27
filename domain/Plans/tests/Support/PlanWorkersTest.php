@@ -21,10 +21,10 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PlanWorkers::class)]
+#[TestSubject(PlanWorkers::class)]
 final class PlanWorkersTest extends EngineTestCase
 {
     use SeedsComments;

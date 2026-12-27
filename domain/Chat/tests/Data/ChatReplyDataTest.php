@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Data;
 
 use Domain\Chat\Data\ChatReplyData;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatReplyData::class)]
+#[TestSubject(ChatReplyData::class)]
 final class ChatReplyDataTest extends EngineTestCase
 {
     public function test_the_line_shows_the_text_without_marks_and_with_a_tag_the_writer_typed(): void

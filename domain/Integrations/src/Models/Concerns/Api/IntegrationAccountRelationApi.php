@@ -15,7 +15,6 @@ trait IntegrationAccountRelationApi
     use IntegrationAccountImportsApi;
     use IntegrationAccountNewestImportsApi;
     use IntegrationAccountRecentImportsApi;
-    use IntegrationAccountWaitingImportsApi;
     use IntegrationAccountDescribedServiceApi;
     use IntegrationAccountServiceIconApi;
     use IntegrationAccountOwnerActorApi;

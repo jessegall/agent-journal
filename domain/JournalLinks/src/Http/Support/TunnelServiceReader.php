@@ -52,7 +52,7 @@ final readonly class TunnelServiceReader
             'key' => $service->key(),
             'name' => $service->name(),
             'icon' => $service->icon(),
-            'line' => $signedIn->map(self::whoseIs(?, $service))
+            'line' => $signedIn->map(self::ownerLineOf(?, $service))
                 ->getOrCall($service->line(...)),
             'isUsed' => $used->isDefined(),
             'isOpen' => $used->filter(static fn (JournalTunnel $known): bool => $known->is_turned_on)->isDefined(),
@@ -141,7 +141,7 @@ final readonly class TunnelServiceReader
     /**
      * The user name with the server, or that somebody signed in and what that gives.
      */
-    private static function whoseIs(JournalTunnel $tunnel, Tunnel $service): string
+    private static function ownerLineOf(JournalTunnel $tunnel, Tunnel $service): string
     {
         $parts = [...$tunnel->username, ...$tunnel->server];
 

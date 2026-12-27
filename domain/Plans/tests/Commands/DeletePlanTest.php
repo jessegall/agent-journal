@@ -10,10 +10,10 @@ use Domain\Plans\Events\PlanDeleted;
 use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeletePlanCommand::class)]
+#[TestSubject(DeletePlanCommand::class)]
 final class DeletePlanTest extends EngineTestCase
 {
     use SeedsPlans;

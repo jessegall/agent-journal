@@ -7,10 +7,10 @@ namespace Domain\Terminals\Tests\Support;
 use App\Engine\Health\Enums\HealthMeasure;
 use Domain\Terminals\Support\MachineSizeCache;
 use Domain\Terminals\Support\TemporarySizeGauge;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TemporarySizeGauge::class)]
+#[TestSubject(TemporarySizeGauge::class)]
 final class TemporarySizeGaugeTest extends EngineTestCase
 {
     public function test_it_adds_up_what_each_machine_reported_last(): void

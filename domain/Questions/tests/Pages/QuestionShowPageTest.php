@@ -10,10 +10,10 @@ use Domain\Questions\Http\Pages\QuestionShowPage;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Tests\Support\SeedsQuestions;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(QuestionShowPage::class)]
+#[TestSubject(QuestionShowPage::class)]
 final class QuestionShowPageTest extends EngineTestCase
 {
     use SeedsQuestions;

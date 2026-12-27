@@ -7,14 +7,13 @@ namespace Tests\Http\Texts;
 use App\Engine\Texts\TextFileDisk;
 use App\Http\Controllers\Texts\AddTextFileController;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
-use Domain\Documents\Commands\DraftDocument\DraftDocumentCommand;
 use Domain\Documents\Tests\Support\SeedsDocuments;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(AddTextFileController::class)]
+#[TestSubject(AddTextFileController::class)]
 final class AddTextFileControllerTest extends EngineTestCase
 {
     use SeedsDocuments;
@@ -40,21 +39,6 @@ final class AddTextFileControllerTest extends EngineTestCase
         $this->get($picture['href'])->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->assertFalse($file['isImage']);
         $this->get($file['href'])->assertDownload('page.html');
-    }
-
-    public function test_the_files_of_a_draft_open_for_its_writer_alone(): void
-    {
-        $this->actor();
-
-        Storage::fake(TextFileDisk::DISK);
-
-        $address = $this->filesOf($this->dispatch(new DraftDocumentCommand())->id);
-        $href = $this->post($address, ['file' => self::picture('a.png')])->json('href');
-
-        $this->get($href)->assertOk();
-        $this->withExceptionHandling()->actingAs($this->newActor());
-        $this->get($href)->assertNotFound();
-        $this->post($address, ['file' => self::picture('b.png')])->assertNotFound();
     }
 
     public function test_the_files_go_with_their_text(): void

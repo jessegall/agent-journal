@@ -23,10 +23,10 @@ use App\Mcp\Tools\StartProcessTool;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\FindsShellSegments;
 
-#[ToolTest(StartProcessTool::class)]
+#[TestSubject(StartProcessTool::class)]
 final class StartProcessToolTest extends AgentContainerTestCase
 {
     use FindsShellSegments;

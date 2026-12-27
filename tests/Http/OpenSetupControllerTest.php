@@ -7,10 +7,10 @@ namespace Tests\Http;
 use App\Http\Controllers\Setup\OpenSetupController;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(OpenSetupController::class)]
+#[TestSubject(OpenSetupController::class)]
 final class OpenSetupControllerTest extends EngineTestCase
 {
     public function test_a_server_asks_for_the_code_from_whoever_comes_without_it_or_with_a_wrong_one(): void

@@ -11,9 +11,9 @@ use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(FinishProcessCommand::class)]
+#[TestSubject(FinishProcessCommand::class)]
 final class FinishProcessTest extends AgentContainerTestCase
 {
     private const string OUTPUT = 'all passed';

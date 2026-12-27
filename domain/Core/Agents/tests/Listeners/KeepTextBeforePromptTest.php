@@ -10,10 +10,10 @@ use Domain\Core\Agents\Listeners\KeepTextBeforePrompt;
 use Domain\Core\Agents\Tests\Support\ShowsTurnTexts;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(KeepTextBeforePrompt::class)]
+#[TestSubject(KeepTextBeforePrompt::class)]
 final class KeepTextBeforePromptTest extends EngineTestCase
 {
     use ShowsTurnTexts;

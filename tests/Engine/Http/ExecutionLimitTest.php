@@ -8,10 +8,10 @@ use App\Engine\Http\ExecutionLimit;
 use Closure;
 use Override;
 use RuntimeException;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ExecutionLimit::class)]
+#[TestSubject(ExecutionLimit::class)]
 final class ExecutionLimitTest extends EngineTestCase
 {
     private int $limitBefore;

@@ -9,10 +9,10 @@ use Domain\JournalLinks\Events\JournalTunnelChanged;
 use Domain\JournalLinks\Exceptions\TunnelUnknown;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateTunnelLineCommand::class)]
+#[TestSubject(CreateTunnelLineCommand::class)]
 final class CreateTunnelLineTest extends EngineTestCase
 {
     #[Override]

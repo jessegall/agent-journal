@@ -9,10 +9,10 @@ use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCo
 use Domain\Integrations\Mcp\Tools\ReadIntegrationChangeTool;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadIntegrationChangeTool::class)]
+#[TestSubject(ReadIntegrationChangeTool::class)]
 final class ReadIntegrationChangeToolTest extends EngineTestCase
 {
     use SeedsChanges;

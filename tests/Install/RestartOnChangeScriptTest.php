@@ -7,10 +7,10 @@ namespace Tests\Install;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ScriptTest('.docker/dev/restart-on-change.sh')]
+#[TestSubject('.docker/dev/restart-on-change.sh')]
 final class RestartOnChangeScriptTest extends EngineTestCase
 {
     /**

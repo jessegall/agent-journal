@@ -6,10 +6,10 @@ namespace Tests\Engine\Shell;
 
 use App\Engine\Shell\Enums\ProcessorUse;
 use App\Engine\Shell\ProcessorTimeCache;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProcessorTimeCache::class)]
+#[TestSubject(ProcessorTimeCache::class)]
 final class ProcessorTimeCacheTest extends EngineTestCase
 {
     public function test_a_rising_time_is_work_a_still_one_is_not_and_an_old_or_single_reading_is_unknown(): void

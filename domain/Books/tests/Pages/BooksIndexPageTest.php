@@ -15,10 +15,10 @@ use Domain\Books\Tests\Support\SeedsBooks;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(BooksIndexPage::class)]
+#[TestSubject(BooksIndexPage::class)]
 final class BooksIndexPageTest extends EngineTestCase
 {
     use SeedsBooks;

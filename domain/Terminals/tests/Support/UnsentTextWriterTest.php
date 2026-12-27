@@ -21,10 +21,10 @@ use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UnsentTextWriter::class)]
+#[TestSubject(UnsentTextWriter::class)]
 final class UnsentTextWriterTest extends EngineTestCase
 {
     use StartsTerminalChats;

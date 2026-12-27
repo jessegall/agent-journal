@@ -16,11 +16,11 @@ use App\Engine\Options\Some;
 use RuntimeException;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
-#[Tests(PrintDriver::class)]
+#[TestSubject(PrintDriver::class)]
 final class PrintDriverTest extends EngineTestCase
 {
     private const string SESSION = '00000000-0000-4000-8000-000000000001';

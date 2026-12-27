@@ -148,10 +148,10 @@ use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\States\WorkReportsState;
 use Domain\Core\Agents\Support\AgentDriverSource;
+use Domain\Core\Agents\Support\AgentLine;
 use Domain\Core\Agents\Support\AgentPresence;
 use Domain\Core\Agents\Support\AgentReceiverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
-use Domain\Core\Agents\Support\AgentsBelow;
 use Domain\Core\Agents\Support\AgentUsers;
 use Domain\Core\Agents\Support\CopySizeGauge;
 use Domain\Core\Agents\Support\NativeAgentRunner;
@@ -274,7 +274,7 @@ use Override;
         AssignmentAnswer::class,
         NativeParticipantSource::class,
         AgentPresence::class,
-        AgentsBelow::class,
+        AgentLine::class,
         NativeAgentRunner::class,
         AgentUsers::class,
         AgentCommandGuard::class,

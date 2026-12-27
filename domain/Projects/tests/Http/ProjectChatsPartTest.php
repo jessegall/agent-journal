@@ -14,10 +14,10 @@ use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectChatsPart::class)]
+#[TestSubject(ProjectChatsPart::class)]
 final class ProjectChatsPartTest extends EngineTestCase
 {
     use AllowsFolderAgents;

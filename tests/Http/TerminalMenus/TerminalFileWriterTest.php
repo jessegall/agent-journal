@@ -7,10 +7,10 @@ namespace Tests\Http\TerminalMenus;
 use App\Http\TerminalMenus\Console\TerminalFileWriter;
 use Illuminate\Filesystem\Filesystem;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TerminalFileWriter::class)]
+#[TestSubject(TerminalFileWriter::class)]
 final class TerminalFileWriterTest extends EngineTestCase
 {
     public function test_every_screen_made_ahead_of_time_is_committed_as_its_php_gives_it(): void

@@ -8,10 +8,10 @@ use App\Engine\Domains\ReleaseValidatorReader;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Support\ServiceFileValidator;
 use Illuminate\Filesystem\Filesystem;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ServiceFileValidator::class)]
+#[TestSubject(ServiceFileValidator::class)]
 final class ServiceFileValidatorTest extends EngineTestCase
 {
     public function test_the_shipped_service_file_passes_and_a_broken_one_is_a_fault_of_the_release(): void

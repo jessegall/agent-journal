@@ -8,13 +8,13 @@ use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The script in the agent image that runs the GitHub command line with its requests going to the journal.
  */
-#[ScriptTest('app/Drivers/resources/journal-gh.sh')]
+#[TestSubject('app/Drivers/resources/journal-gh.sh')]
 final class GithubCommandLineScriptTest extends EngineTestCase
 {
     private const string SCRIPT = 'app/Drivers/resources/journal-gh.sh';

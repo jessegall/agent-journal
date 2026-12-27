@@ -11,10 +11,10 @@ use Domain\Projects\Http\Controllers\ShowProjectTransferFilesController;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowProjectTransferFilesController::class)]
+#[TestSubject(ShowProjectTransferFilesController::class)]
 final class ShowProjectTransferFilesControllerTest extends EngineTestCase
 {
     use SeedsTransfers;

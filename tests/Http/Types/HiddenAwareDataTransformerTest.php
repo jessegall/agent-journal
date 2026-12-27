@@ -10,13 +10,13 @@ use Spatie\TypeScriptTransformer\Data\WritingContext;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpClassNode;
 use Spatie\TypeScriptTransformer\Transformed\Transformed;
 use Tests\Fixtures\PageFamilies\FirstLoadPage;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The type of a page says which values are there on its first load: every one but those asked for, sent later or left out.
  */
-#[Tests(HiddenAwareDataTransformer::class)]
+#[TestSubject(HiddenAwareDataTransformer::class)]
 final class HiddenAwareDataTransformerTest extends EngineTestCase
 {
     public function test_a_value_sent_with_the_page_is_always_there(): void

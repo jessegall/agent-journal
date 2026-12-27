@@ -9,10 +9,10 @@ use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Publishing\PublishedFileReader;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(AgentPublication::class)]
+#[TestSubject(AgentPublication::class)]
 final class AgentPublicationTest extends EngineTestCase
 {
     public function test_the_numbers_shown_take_one_read_of_the_version_in_use_and_one_of_the_newest(): void

@@ -16,11 +16,11 @@ use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[CommandTest(AnswerOpenedRepositoriesCommand::class)]
+#[TestSubject(AnswerOpenedRepositoriesCommand::class)]
 final class AnswerOpenedRepositoriesTest extends EngineTestCase
 {
     use SeedsChatAccounts;

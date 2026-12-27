@@ -9,10 +9,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ReadChatMessagesController::class)]
+#[TestSubject(ReadChatMessagesController::class)]
 final class ReadChatMessagesControllerTest extends EngineTestCase
 {
     use SeedsInbox;

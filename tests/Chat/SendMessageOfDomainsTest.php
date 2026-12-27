@@ -8,10 +8,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Tests\Support\CountsQueriesOfMessages;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CreateMessageCommand::class)]
+#[TestSubject(CreateMessageCommand::class)]
 final class SendMessageOfDomainsTest extends EngineTestCase
 {
     use CountsQueriesOfMessages;
@@ -28,14 +28,14 @@ final class SendMessageOfDomainsTest extends EngineTestCase
      */
     private const int QUERIES_WITH_AGENT = 36;
 
-    public function test_sending_a_message_takes_no_more_queries_than_it_needs_with_every_domain_on(): void
+    public function test_sending_a_message_takes_no_more_queries_than_it_needs(): void
     {
         Queue::fake();
 
         $this->assertQueriesOfSend(self::QUERIES_ALONE, $this->actor());
     }
 
-    public function test_sending_a_message_to_an_agent_takes_no_more_queries_than_it_needs_with_every_domain_on(): void
+    public function test_sending_a_message_to_an_agent_takes_no_more_queries_than_it_needs(): void
     {
         Queue::fake();
 

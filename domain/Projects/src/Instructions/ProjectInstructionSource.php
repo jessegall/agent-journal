@@ -33,7 +33,7 @@ final readonly class ProjectInstructionSource implements InstructionSource
     public function instructionsFor(Actor $actor): array
     {
         foreach ($this->drivers->containerProviderOf($actor) as $provider) {
-            return $this->piecesOf($actor, $provider->instructionFiles());
+            return $this->piecesOf($actor, $provider->files()->instructionFiles());
         }
 
         return [];

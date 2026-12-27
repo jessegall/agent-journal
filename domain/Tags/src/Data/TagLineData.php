@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tags\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderTitleExtensionData;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
 use Domain\Tags\Models\Tag;

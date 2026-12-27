@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\PageSwitches;
 
 use Override;
-use Tests\Support\Attributes\EveryPageTest;
+use Tests\Support\Attributes\WalkerTest;
 
 /**
  * Every page of the journal itself, opened from the pages it shares a class with.
  */
-#[EveryPageTest]
+#[WalkerTest]
 final class PageSwitchTest extends PageSwitchTestCase
 {
     use MakesPageRecords;

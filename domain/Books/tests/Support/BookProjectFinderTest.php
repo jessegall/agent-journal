@@ -9,10 +9,10 @@ use Domain\Books\Support\BookProjectFinder;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(BookProjectFinder::class)]
+#[TestSubject(BookProjectFinder::class)]
 final class BookProjectFinderTest extends EngineTestCase
 {
     use SeedsNativeHosts;

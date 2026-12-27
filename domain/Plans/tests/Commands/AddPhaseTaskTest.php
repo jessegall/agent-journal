@@ -9,10 +9,10 @@ use Domain\Plans\Events\PhaseTaskAdded;
 use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AddPhaseTaskCommand::class)]
+#[TestSubject(AddPhaseTaskCommand::class)]
 final class AddPhaseTaskTest extends EngineTestCase
 {
     use SeedsPlans;

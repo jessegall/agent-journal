@@ -18,11 +18,11 @@ use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Drivers\Exceptions\DriverUnknown;
 use Illuminate\Container\Container;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
-#[EngineTest(DriverRegistry::class)]
+#[TestSubject(DriverRegistry::class)]
 final class DriverRegistryTest extends EngineTestCase
 {
     public function test_a_listed_key_gives_its_driver(): void

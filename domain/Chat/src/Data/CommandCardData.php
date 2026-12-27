@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -14,7 +15,6 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\ProcessMemoryData;
 use App\Http\Data\ReaderStateData;
 use Carbon\CarbonInterface;

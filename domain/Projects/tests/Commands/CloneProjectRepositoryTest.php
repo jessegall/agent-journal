@@ -18,10 +18,10 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CloneProjectRepositoryCommand::class)]
+#[TestSubject(CloneProjectRepositoryCommand::class)]
 final class CloneProjectRepositoryTest extends EngineTestCase
 {
     use SeedsLinks;

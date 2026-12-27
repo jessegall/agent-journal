@@ -11,10 +11,10 @@ use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ReplyAfterPreparation::class)]
+#[TestSubject(ReplyAfterPreparation::class)]
 final class ReplyAfterPreparationTest extends EngineTestCase
 {
     use SeedsStarts;

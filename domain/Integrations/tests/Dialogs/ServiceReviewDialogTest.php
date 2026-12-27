@@ -10,10 +10,10 @@ use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ServiceReviewDialog::class)]
+#[TestSubject(ServiceReviewDialog::class)]
 final class ServiceReviewDialogTest extends EngineTestCase
 {
     use SeedsServices;

@@ -6,10 +6,10 @@ namespace Domain\Notifications\Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateNotificationTool::class)]
+#[TestSubject(CreateNotificationTool::class)]
 final class CreateNotificationToolTest extends EngineTestCase
 {
     private const string TITLE = 'Task 12 is done';

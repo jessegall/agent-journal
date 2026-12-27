@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\Reading\ReadingArticleData;
 use App\Http\Data\Reading\ReadingContentsData;
 use App\Http\Data\Reading\ReadingHitGroupData;

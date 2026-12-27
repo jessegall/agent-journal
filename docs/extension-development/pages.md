@@ -742,7 +742,7 @@ Know this about your Vue files:
 Is the list fine, and do you only want something above it? Let `topComponent()` name a Vue file:
 
 ```php
-use App\Http\Data\PageComponentData;
+use App\Engine\Data\PageComponentData;
 
 #[Override]
 protected function topComponent(): Option

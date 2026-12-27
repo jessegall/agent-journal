@@ -15,10 +15,10 @@ use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MoveNotesOfProjectCommand::class)]
+#[TestSubject(MoveNotesOfProjectCommand::class)]
 final class MoveNotesOfProjectTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(WeighMemoriesTool::class)]
+#[TestSubject(WeighMemoriesTool::class)]
 final class WeighMemoriesToolTest extends EngineTestCase
 {
     public function test_memories_are_weighed_by_number(): void

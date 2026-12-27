@@ -11,10 +11,10 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\FloatingCardMenu;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FloatingCardMenu::class)]
+#[TestSubject(FloatingCardMenu::class)]
 final class FloatingCardMenuTest extends EngineTestCase
 {
     use SeedsDockItems;

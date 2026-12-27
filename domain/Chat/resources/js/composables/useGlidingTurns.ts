@@ -7,11 +7,12 @@ const GLIDE_EASING = "cubic-bezier(0.22, 0.7, 0.3, 1)";
 /**
  * Has each turn of the chat glide from where it stood to where a change puts it, such as the line the agent thinks about
  * when a step comes in above it. A turn that comes or goes moves by itself, and older turns that load above move nothing.
- * The place before gives where a turn stood before the last change.
+ * Nothing glides while the reader stands higher up. The place before gives where a turn stood before the last change.
  */
 export function useGlidingTurns(
     list: Ref<HTMLElement | null>,
     content: () => unknown,
+    isFollowing: Ref<boolean>,
 ): { positionBefore: (turn: HTMLElement) => number } {
     let positions = new Map<HTMLElement, number>();
     let first: Element | undefined;
@@ -26,7 +27,7 @@ export function useGlidingTurns(
     function glide(): void {
         const turns = turnsOf(list.value);
 
-        if (turns[0] !== first || prefersReducedMotion()) return;
+        if (!isFollowing.value || turns[0] !== first || prefersReducedMotion()) return;
 
         for (const turn of turns) glideFrom(turn, positions.get(turn));
     }

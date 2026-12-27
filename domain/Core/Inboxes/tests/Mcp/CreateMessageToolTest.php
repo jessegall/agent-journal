@@ -13,10 +13,10 @@ use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateMessageTool::class)]
+#[TestSubject(CreateMessageTool::class)]
 final class CreateMessageToolTest extends EngineTestCase
 {
     use SeedsAccounts;

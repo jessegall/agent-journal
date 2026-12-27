@@ -8,10 +8,10 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(PublicationPath::class)]
+#[TestSubject(PublicationPath::class)]
 final class PublicationPathTest extends EngineTestCase
 {
     public function test_the_login_file_of_every_driver_is_refused_in_a_path(): void
@@ -20,7 +20,7 @@ final class PublicationPathTest extends EngineTestCase
             $refused = false;
 
             try {
-                PublicationPath::of(PublicationRoot::DriverHome, 'folder/'.$provider->loginFile());
+                PublicationPath::of(PublicationRoot::DriverHome, 'folder/'.$provider->signIn()->loginFile());
             } catch (PublicationRefused) {
                 $refused = true;
             }

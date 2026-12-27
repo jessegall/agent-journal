@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests\Http;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CreateRepositoryImportSetupController::class)]
+#[TestSubject(CreateRepositoryImportSetupController::class)]
 final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
 {
     use SeedsIntegrations;

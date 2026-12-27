@@ -7,10 +7,10 @@ namespace Tests\Engine\Docker;
 use App\Engine\Docker\Data\ContainerConfigData;
 use App\Engine\Docker\Dto\ContainerLimit;
 use App\Engine\Docker\Dto\ContainerStart;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ContainerConfigData::class)]
+#[TestSubject(ContainerConfigData::class)]
 final class ContainerConfigDataTest extends EngineTestCase
 {
     public function test_a_docker_daemon_gets_the_tun_device_the_lifted_protections_and_the_network_of_its_writer(): void

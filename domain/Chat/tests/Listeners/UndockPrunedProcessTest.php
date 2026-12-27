@@ -20,11 +20,11 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
 
-#[ListenerTest(UndockPrunedProcess::class)]
+#[TestSubject(UndockPrunedProcess::class)]
 final class UndockPrunedProcessTest extends EngineTestCase
 {
     use PrunesRecords;

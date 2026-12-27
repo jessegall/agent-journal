@@ -8,10 +8,10 @@ use App\Engine\Actors\Commands\DeleteUser\DeleteUserCommand;
 use Domain\Secrets\Listeners\DeleteSecretsOfDeletedUser;
 use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(DeleteSecretsOfDeletedUser::class)]
+#[TestSubject(DeleteSecretsOfDeletedUser::class)]
 final class DeleteSecretsOfDeletedUserTest extends EngineTestCase
 {
     use SeedsSecrets;

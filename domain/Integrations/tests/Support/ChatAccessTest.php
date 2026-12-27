@@ -17,10 +17,10 @@ use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccess;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatAccess::class)]
+#[TestSubject(ChatAccess::class)]
 final class ChatAccessTest extends EngineTestCase
 {
     use SeedsAccounts;

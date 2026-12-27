@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Mcp\Tools\IndexDocumentsTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexDocumentsTool::class)]
+#[TestSubject(IndexDocumentsTool::class)]
 final class IndexDocumentsToolTest extends EngineTestCase
 {
     public function test_the_documents_come_a_page_at_a_time_newest_first_and_a_filter_narrows_them(): void

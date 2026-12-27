@@ -6,14 +6,14 @@ namespace Tests\Http;
 
 use Domain\Tags\Support\TagItemBuilder;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Tags\SeedsTagExamples;
 
 /**
  * Proves which record types a tag list names.
  */
-#[Tests(TagItemBuilder::class)]
+#[TestSubject(TagItemBuilder::class)]
 final class TagItemBuilderTest extends EngineTestCase
 {
     use SeedsTagExamples;

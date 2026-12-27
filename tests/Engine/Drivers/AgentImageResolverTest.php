@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Drivers;
 
-use App\Drivers\AgentContainer;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\AgentContainer;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Enums\ImageResumeBlock;
@@ -25,10 +25,10 @@ use Tests\Drivers\SeenFileSource;
 use Tests\Engine\Fixtures\FirstImageSource;
 use Tests\Engine\Fixtures\ImageSourcesDomain;
 use Tests\Engine\Fixtures\SecondImageSource;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(AgentImageResolver::class)]
+#[TestSubject(AgentImageResolver::class)]
 final class AgentImageResolverTest extends EngineTestCase
 {
     private SeenDocker $docker;

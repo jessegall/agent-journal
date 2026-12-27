@@ -32,7 +32,7 @@ final readonly class CurrentModelNameCast implements CastsAttributes
          */
         $provider = $model->getAttribute('driver');
 
-        return $provider->currentNameOf($value);
+        return $provider->models()->currentNameOf($value);
     }
 
     /**

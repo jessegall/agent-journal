@@ -10,10 +10,10 @@ use Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController;
 use Domain\Integrations\Http\Dialogs\GithubRepositoryPreviewDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChooseGithubRepositorySetupController::class)]
+#[TestSubject(ChooseGithubRepositorySetupController::class)]
 final class ChooseGithubRepositorySetupControllerTest extends EngineTestCase
 {
     use SeedsIntegrations;

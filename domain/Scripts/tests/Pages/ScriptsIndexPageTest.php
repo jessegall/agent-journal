@@ -7,10 +7,10 @@ namespace Domain\Scripts\Tests\Pages;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
 use Domain\Scripts\Tests\Support\SeedsOwnScripts;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ScriptsIndexPage::class)]
+#[TestSubject(ScriptsIndexPage::class)]
 final class ScriptsIndexPageTest extends EngineTestCase
 {
     use SeedsOwnScripts;

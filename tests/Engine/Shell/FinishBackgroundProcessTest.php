@@ -11,9 +11,9 @@ use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Models\Process;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ListenerTest(FinishBackgroundProcess::class)]
+#[TestSubject(FinishBackgroundProcess::class)]
 final class FinishBackgroundProcessTest extends AgentContainerTestCase
 {
     public function test_a_background_process_that_reported_its_end_finishes_with_its_output_and_exit_code(): void

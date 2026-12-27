@@ -6,10 +6,10 @@ namespace Domain\Projects\Tests\Pages;
 
 use Domain\Projects\Http\Pages\Setups\ReadySetupPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ReadySetupPage::class)]
+#[TestSubject(ReadySetupPage::class)]
 final class ReadySetupPageTest extends EngineTestCase
 {
     public function test_the_step_shows_as_designed(): void

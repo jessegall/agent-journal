@@ -34,10 +34,10 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateChatCommand::class)]
+#[TestSubject(CreateChatCommand::class)]
 final class CreateChatOfDomainsTest extends EngineTestCase
 {
     use SeedsAccounts;

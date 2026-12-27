@@ -15,11 +15,11 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Automation\TurnMessageReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TurnMessageReader::class)]
+#[TestSubject(TurnMessageReader::class)]
 final class TurnMessageReaderTest extends EngineTestCase
 {
     use SeedsAccounts;

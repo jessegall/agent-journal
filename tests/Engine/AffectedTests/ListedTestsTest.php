@@ -7,13 +7,13 @@ namespace Tests\Engine\AffectedTests;
 use Tests\Support\AffectedTests\AffectedTestSelection;
 use Tests\Support\AffectedTests\ListedTests;
 use Tests\Support\AffectedTests\RankedTest;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * An affected run takes at most so many tests, however many files or sets of data they have.
  */
-#[EngineTest(ListedTests::class)]
+#[TestSubject(ListedTests::class)]
 final class ListedTestsTest extends EngineTestCase
 {
     /**

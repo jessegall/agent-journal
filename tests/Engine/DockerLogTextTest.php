@@ -8,10 +8,10 @@ use App\Engine\Docker\DockerClient;
 use App\Engine\Docker\Support\DockerLogText;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DockerLogText::class)]
+#[TestSubject(DockerLogText::class)]
 final class DockerLogTextTest extends EngineTestCase
 {
     /**

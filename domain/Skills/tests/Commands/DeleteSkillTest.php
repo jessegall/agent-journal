@@ -7,10 +7,10 @@ namespace Domain\Skills\Tests\Commands;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Tests\Support\SeedsOwnSkills;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteSkillCommand::class)]
+#[TestSubject(DeleteSkillCommand::class)]
 final class DeleteSkillTest extends EngineTestCase
 {
     use SeedsOwnSkills;

@@ -22,10 +22,10 @@ use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LinkedKeyReader::class)]
+#[TestSubject(LinkedKeyReader::class)]
 final class LinkedKeysTest extends EngineTestCase
 {
     use SeedsSecrets;

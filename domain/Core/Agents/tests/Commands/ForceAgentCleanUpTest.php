@@ -12,10 +12,10 @@ use Domain\Core\Agents\Tests\Support\AssertsRefusals;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ForceAgentCleanUpCommand::class)]
+#[TestSubject(ForceAgentCleanUpCommand::class)]
 final class ForceAgentCleanUpTest extends EngineTestCase
 {
     use AssertsRefusals;

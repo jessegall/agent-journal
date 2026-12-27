@@ -25,10 +25,10 @@ use Illuminate\Support\Facades\Queue;
 use Mockery;
 use Psr\Log\LoggerInterface;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\WritesMachineFiles;
 
-#[Tests(MemoryWaits::class)]
+#[TestSubject(MemoryWaits::class)]
 final class MemoryWaitsTest extends AgentContainerTestCase
 {
     use WritesMachineFiles;

@@ -11,10 +11,10 @@ use Domain\Projects\Events\UnusedVolumesMeasured;
 use Domain\Projects\Models\UnusedVolume;
 use Domain\Projects\Tests\Support\SeedsEarlierInstalls;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordVolumeSizesCommand::class)]
+#[TestSubject(RecordVolumeSizesCommand::class)]
 final class RecordVolumeSizesTest extends EngineTestCase
 {
     use SeedsEarlierInstalls;

@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Http;
 
 use App\Engine\Bus\Command;
 use App\Http\Actions\ReaderActionAddress;
+use App\Models\User;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
@@ -15,10 +16,12 @@ use Domain\Chat\Models\ChatPreference;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Commands\ShareUpload\ShareUploadCommand;
@@ -27,6 +30,7 @@ use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
@@ -36,17 +40,32 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What each action a page of the chats offers does, and where the user is afterwards.
  */
-#[Tests(ChatActionsData::class)]
+#[TestSubject(ChatActionsData::class)]
 final class ChatActionTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsInbox;
+
+    /**
+     * What changes nothing for the others in the chat.
+     */
+    private const array OWN_TAB = ['favorite', 'unfavorite', 'pin', 'unpin', 'move', 'close'];
+
+    /**
+     * What changes the chat or its files for everybody in it.
+     */
+    private const array FOR_ALL = ['archive', 'unarchive', 'share file', 'delete file'];
+
+    /**
+     * What only the owner of the chat may do, who also wrote its message.
+     */
+    private const array OF_OWNER = ['change message', 'delete message', 'rename', 'delete'];
 
     public function test_the_viewer_makes_the_chat_one_of_its_favorites(): void
     {
@@ -308,6 +327,32 @@ final class ChatActionTest extends EngineTestCase
         $this->assertSame(['Mine'], $this->bodiesIn($chat->id));
     }
 
+    public function test_a_stranger_may_nothing(): void
+    {
+        $this->assertSame([], $this->allowedTo(fn (): User => $this->newActor()));
+    }
+
+    public function test_who_reads_along_changes_only_the_tab(): void
+    {
+        $allowed = $this->allowedTo(fn (string $chatId): User => $this->memberOf($chatId, InboxAccess::Read));
+
+        $this->assertSame(self::OWN_TAB, $allowed);
+    }
+
+    public function test_a_member_changes_the_chat_but_neither_its_name_nor_a_message_of_another(): void
+    {
+        $allowed = $this->allowedTo(fn (string $chatId): User => $this->memberOf($chatId, InboxAccess::Full));
+
+        $this->assertSame([...self::OWN_TAB, ...self::FOR_ALL], $allowed);
+    }
+
+    public function test_the_owner_may_everything(): void
+    {
+        $allowed = $this->allowedTo(static fn (string $chatId, User $owner): User => $owner);
+
+        $this->assertSame([...self::OWN_TAB, ...self::FOR_ALL, ...self::OF_OWNER], $allowed);
+    }
+
     /**
      * @param  string  $inboxId
      * @return list<string>
@@ -332,5 +377,92 @@ final class ChatActionTest extends EngineTestCase
     private function addressOf(string $command, string $chatId, array $values = []): string
     {
         return ReaderActionAddress::of($command, $chatId, [...$values, ...ReaderActionAddress::QUIET]);
+    }
+
+    /**
+     * The names of the actions somebody may run on a chat of another, in the order they are tried.
+     *
+     * @param  callable(string, User): User  $viewerOf
+     * @return list<string>
+     */
+    private function allowedTo(callable $viewerOf): array
+    {
+        Storage::fake('uploads');
+
+        $owner = $this->actor();
+        $chat = $this->openInbox('Talk', [$owner]);
+        $file = UploadedFile::fake()->createWithContent('notes.txt', 'Short');
+
+        $this->post(route('chats.messages.store', $chat->id), [
+            'body' => 'See the file',
+            'files' => [$file],
+        ]);
+
+        $viewer = $viewerOf($chat->id, $owner);
+
+        $this->withExceptionHandling()->actingAs($viewer);
+        $this->current()->actAs($viewer);
+
+        $allowed = [];
+
+        foreach ($this->requestsOn($chat->id) as $name => [$address, $values]) {
+            $response = $this->from('/chats')->post($address, $values);
+            $isRefused = session()->has('errors');
+
+            $this->assertContains($response->status(), [302, 404, 403], $name);
+
+            $this->flushSession();
+
+            if ($response->isRedirect() && ! $isRefused) {
+                $allowed[] = $name;
+            }
+        }
+
+        return $allowed;
+    }
+
+    /**
+     * What a page sends for each action, by its name.
+     *
+     * @param  string  $chatId
+     * @return array<string, array{string, array<string, string>}>
+     */
+    private function requestsOn(string $chatId): array
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $file = ['upload' => $inboxes->findUploads(UploadFilters::inInbox($chatId))->sole()->id];
+        $message = ['message' => $inboxes->findMessages(MessageFilters::inInbox($chatId))->sole()->id];
+
+        return [
+            'favorite' => [ReaderActionAddress::of(AddFavoriteChatCommand::class, $chatId), []],
+            'unfavorite' => [ReaderActionAddress::of(RemoveFavoriteChatCommand::class, $chatId), []],
+            'pin' => [ReaderActionAddress::of(PinChatCommand::class, $chatId), []],
+            'unpin' => [ReaderActionAddress::of(UnpinChatCommand::class, $chatId), []],
+            'move' => [route('chats.move', $chatId), []],
+            'close' => [ReaderActionAddress::of(HideInboxCommand::class, $chatId), []],
+            'archive' => [ReaderActionAddress::of(ArchiveInboxCommand::class, $chatId), []],
+            'unarchive' => [ReaderActionAddress::of(UnarchiveInboxCommand::class, $chatId), []],
+            'share file' => [ReaderActionAddress::of(ShareUploadCommand::class, $chatId, $file), []],
+            'delete file' => [ReaderActionAddress::of(DeleteUploadCommand::class, $chatId, $file), []],
+            'change message' => [
+                ReaderActionAddress::of(UpdateMessageCommand::class, $chatId, $message),
+                ['body' => 'See it'],
+            ],
+            'delete message' => [ReaderActionAddress::of(DeleteMessageCommand::class, $chatId, $message), []],
+            'rename' => [ReaderActionAddress::of(RenameInboxCommand::class, $chatId), ['label' => 'Ours']],
+            'delete' => [ReaderActionAddress::of(DeleteInboxCommand::class, $chatId), []],
+        ];
+    }
+
+    /**
+     * A user who came into the chat with the access.
+     */
+    private function memberOf(string $chatId, InboxAccess $access): User
+    {
+        $member = $this->newActor();
+
+        $this->dispatch(new AddInboxMemberCommand($chatId, $member->actorId(), $access));
+
+        return $member;
     }
 }

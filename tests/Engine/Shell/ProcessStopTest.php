@@ -9,10 +9,10 @@ use App\Engine\Options\Some;
 use App\Engine\Shell\Dto\ProcessStop;
 use App\Engine\Shell\Enums\StopReason;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ProcessStop::class)]
+#[TestSubject(ProcessStop::class)]
 final class ProcessStopTest extends EngineTestCase
 {
     public function test_a_process_nobody_stops_waits_for_no_end(): void

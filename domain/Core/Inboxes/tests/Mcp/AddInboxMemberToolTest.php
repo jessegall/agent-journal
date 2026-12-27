@@ -10,10 +10,10 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Mcp\Tools\AddInboxMemberTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(AddInboxMemberTool::class)]
+#[TestSubject(AddInboxMemberTool::class)]
 final class AddInboxMemberToolTest extends EngineTestCase
 {
     use SeedsAccounts;

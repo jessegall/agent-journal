@@ -23,11 +23,11 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgentCompactionSetting::class)]
+#[TestSubject(AgentCompactionSetting::class)]
 final class AgentCompactionSettingTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -11,11 +11,11 @@ use Domain\Books\Tests\Support\SeedsBooks;
 use Domain\Comments\CommentsDomain;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(CommentsDomain::class)]
-#[Tests(BookPage::class)]
+#[TestSubject(BookPage::class)]
 final class CommentsOnPageTest extends EngineTestCase
 {
     use SeedsAccounts;

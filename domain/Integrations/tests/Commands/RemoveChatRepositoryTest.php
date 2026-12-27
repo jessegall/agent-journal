@@ -8,10 +8,10 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\Integrations\Commands\RemoveChatRepository\RemoveChatRepositoryCommand;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RemoveChatRepositoryCommand::class)]
+#[TestSubject(RemoveChatRepositoryCommand::class)]
 final class RemoveChatRepositoryTest extends EngineTestCase
 {
     use SeedsChatAccounts;

@@ -14,10 +14,10 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InspectFolder::class)]
+#[TestSubject(InspectFolder::class)]
 final class InspectFolderTest extends EngineTestCase
 {
     use SeedsStorage;

@@ -10,9 +10,9 @@ use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Models\SettingValue;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(UpdateSettingCommand::class)]
+#[TestSubject(UpdateSettingCommand::class)]
 final class UpdateSettingTest extends TestDomainTestCase
 {
     public function test_a_declared_setting_keeps_the_value_it_is_given(): void

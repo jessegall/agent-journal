@@ -8,10 +8,10 @@ use App\Engine\Options\Some;
 use Domain\Integrations\Http\Controllers\SaveServiceController;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsServices;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SaveServiceController::class)]
+#[TestSubject(SaveServiceController::class)]
 final class SaveServiceControllerTest extends EngineTestCase
 {
     use SeedsServices;

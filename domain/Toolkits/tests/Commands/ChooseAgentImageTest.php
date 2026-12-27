@@ -9,10 +9,10 @@ use Domain\Toolkits\Commands\DeleteToolkitImage\DeleteToolkitImageCommand;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Support\ToolkitChoiceReader;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChooseAgentImageCommand::class)]
+#[TestSubject(ChooseAgentImageCommand::class)]
 final class ChooseAgentImageTest extends EngineTestCase
 {
     use SeedsToolkitImages;

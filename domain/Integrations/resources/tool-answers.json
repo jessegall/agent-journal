@@ -494,14 +494,6 @@
                 "number": {
                     "type": "integer"
                 },
-                "status": {
-                    "type": "string",
-                    "enum": [
-                        "waiting",
-                        "cloned",
-                        "failed"
-                    ]
-                },
                 "commit": {
                     "type": "string"
                 },
@@ -516,7 +508,6 @@
                 "projectId",
                 "fillOperationId",
                 "number",
-                "status",
                 "commit",
                 "attempt"
             ]

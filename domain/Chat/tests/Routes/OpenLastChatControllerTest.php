@@ -8,10 +8,10 @@ use App\Http\Middleware\LoadChildPage;
 use Domain\Chat\Http\Controllers\OpenLastChatController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(OpenLastChatController::class)]
+#[TestSubject(OpenLastChatController::class)]
 final class OpenLastChatControllerTest extends EngineTestCase
 {
     use SeedsInbox;

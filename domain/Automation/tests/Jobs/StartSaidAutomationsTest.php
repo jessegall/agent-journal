@@ -29,13 +29,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Engine\Fixtures\OutsidersDomain;
 use Tests\Fixtures\DockCards\BookmarksDomain;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(SaidTriggerData::class)]
 #[CoversClass(StartSaidAutomations::class)]
-#[Tests(StartSaidAutomations::class)]
+#[TestSubject(StartSaidAutomations::class)]
 final class StartSaidAutomationsTest extends EngineTestCase
 {
     use MakesAutomations;

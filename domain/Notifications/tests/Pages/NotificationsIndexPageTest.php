@@ -7,10 +7,10 @@ namespace Domain\Notifications\Tests\Pages;
 use Domain\Notifications\Http\Pages\NotificationsIndexPage;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(NotificationsIndexPage::class)]
+#[TestSubject(NotificationsIndexPage::class)]
 final class NotificationsIndexPageTest extends EngineTestCase
 {
     use SeedsNotifications;

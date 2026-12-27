@@ -12,10 +12,10 @@ use Domain\Profiles\Events\AddressRequestDecided;
 use Domain\Profiles\Exceptions\AddressRequestRefused;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DenyAddressRequestCommand::class)]
+#[TestSubject(DenyAddressRequestCommand::class)]
 final class DenyAddressRequestTest extends EngineTestCase
 {
     use SeedsAddressRequests;

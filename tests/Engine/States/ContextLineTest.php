@@ -7,13 +7,13 @@ namespace Tests\Engine\States;
 use App\Engine\States\ContextLine;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What the journal adds to an agent's context stays short: every line costs the agent room, with each tool it uses.
  */
-#[EngineTest(ContextLine::class)]
+#[TestSubject(ContextLine::class)]
 final class ContextLineTest extends EngineTestCase
 {
     /**

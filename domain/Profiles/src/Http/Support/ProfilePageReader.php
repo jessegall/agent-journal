@@ -10,13 +10,13 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationOptionData;
-use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
@@ -204,7 +204,7 @@ final readonly class ProfilePageReader
      */
     private static function offeredDriverOf(AccountProvider $provider): ProfileDriverData
     {
-        return self::driverOf($provider, self::choicesOf($provider->models()), self::choicesOf($provider->efforts()));
+        return self::driverOf($provider, self::choicesOf($provider->models()->all()), self::choicesOf($provider->models()->efforts()));
     }
 
     /**
@@ -213,13 +213,13 @@ final readonly class ProfilePageReader
     private static function heldDriverOf(Profile $profile): ProfileDriverData
     {
         $provider = $profile->driver;
-        $models = self::choicesOf($provider->models());
-        $efforts = self::choicesOf($provider->efforts());
+        $models = self::choicesOf($provider->models()->all());
+        $efforts = self::choicesOf($provider->models()->efforts());
 
         return self::driverOf(
             $provider,
-            self::withHeld($models, $profile->model, $provider->modelLabel($profile->model)),
-            self::withHeld($efforts, $profile->effort, $provider->effortLabel($profile->effort)),
+            self::withHeld($models, $profile->model, $provider->models()->labelOf($profile->model)),
+            self::withHeld($efforts, $profile->effort, $provider->models()->effortLabelOf($profile->effort)),
         );
     }
 
@@ -238,7 +238,7 @@ final readonly class ProfilePageReader
             'label' => $provider->label(),
             'models' => $models,
             'efforts' => $efforts,
-            'defaultEffort' => $provider->defaultEffort()->key(),
+            'defaultEffort' => $provider->models()->defaultEffort()->key(),
         ]);
     }
 

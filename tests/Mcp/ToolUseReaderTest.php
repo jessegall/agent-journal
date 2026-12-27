@@ -6,12 +6,12 @@ namespace Tests\Mcp;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\ToolUseReader;
 use App\Engine\Options\Some;
-use App\Mcp\ToolUseReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolUseReader::class)]
+#[TestSubject(ToolUseReader::class)]
 final class ToolUseReaderTest extends EngineTestCase
 {
     public function test_a_tool_that_writes_on_a_machine_counts_as_writing_its_file(): void

@@ -35,6 +35,11 @@ final class ScreenTour
      */
     private const int LOOK_MICROSECONDS = 20_000;
 
+    /**
+     * The most characters a person types by hand; anything longer is pasted.
+     */
+    private const int TYPED_LENGTH = 24;
+
     public readonly ScreenMap $map;
 
     /**
@@ -149,7 +154,7 @@ final class ScreenTour
     }
 
     /**
-     * Types the values into their fields, over what each holds.
+     * Fills the values into their fields, over what each holds: a long one, such as a folder, is pasted.
      *
      * @param  TerminalSession  $session
      * @param  WalkedScreen  $screen
@@ -168,8 +173,21 @@ final class ScreenTour
 
             if (isset($typed[$field])) {
                 $session->press('ctrl+u');
-                $session->press($typed[$field]);
+
+                self::fillIn($session, $typed[$field]);
             }
+        }
+    }
+
+    /**
+     * Types a short text by hand and pastes a long one.
+     */
+    private static function fillIn(TerminalSession $session, string $text): void
+    {
+        if (strlen($text) > self::TYPED_LENGTH) {
+            $session->paste($text);
+        } else {
+            $session->press($text);
         }
     }
 

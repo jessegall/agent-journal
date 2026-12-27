@@ -9,10 +9,10 @@ use Domain\Plugins\Dashboards\DashboardReader;
 use Domain\Plugins\Exceptions\DashboardRefused;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DashboardReader::class)]
+#[TestSubject(DashboardReader::class)]
 final class DashboardReaderTest extends EngineTestCase
 {
     private const array TABLE = [

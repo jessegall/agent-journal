@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\Terminal\RunsContainerCommands;
 
@@ -18,7 +18,7 @@ use Tests\Support\Terminal\RunsContainerCommands;
  *
  * @see DockerProcessLauncher
  */
-#[ScriptTest('app/Drivers/resources/journal-process.sh')]
+#[TestSubject('app/Drivers/resources/journal-process.sh')]
 final class ProcessScriptTest extends EngineTestCase
 {
     use RunsAgentScripts;

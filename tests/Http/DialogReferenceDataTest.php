@@ -8,10 +8,10 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\UpdateLogDialog;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DialogReferenceData::class)]
+#[TestSubject(DialogReferenceData::class)]
 final class DialogReferenceDataTest extends EngineTestCase
 {
     public function test_a_dialog_is_named_by_its_class_and_the_domain_of_it(): void

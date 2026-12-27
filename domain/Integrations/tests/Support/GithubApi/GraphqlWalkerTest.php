@@ -11,10 +11,10 @@ use Domain\Integrations\Support\GithubApi\GraphqlReader;
 use Domain\Integrations\Support\GithubApi\GraphqlTypeRegistry;
 use Domain\Integrations\Support\GithubApi\GraphqlWalker;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GraphqlWalker::class)]
+#[TestSubject(GraphqlWalker::class)]
 final class GraphqlWalkerTest extends EngineTestCase
 {
     /**

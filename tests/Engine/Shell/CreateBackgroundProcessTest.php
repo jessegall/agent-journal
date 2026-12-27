@@ -38,10 +38,10 @@ use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\MovesCommandsToBackground;
 
-#[CommandTest(CreateBackgroundProcessCommand::class)]
+#[TestSubject(CreateBackgroundProcessCommand::class)]
 final class CreateBackgroundProcessTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;

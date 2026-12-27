@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Reflection\Reflector;
 use Tests\Engine\Fixtures\Book;
 use Tests\Engine\Fixtures\OrphanedChild;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(Reflector::class)]
+#[TestSubject(Reflector::class)]
 final class ReflectorTest extends EngineTestCase
 {
     public function test_a_class_that_loads_exists(): void

@@ -16,10 +16,10 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposals;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateIntegrationProposalTool::class)]
+#[TestSubject(CreateIntegrationProposalTool::class)]
 final class CreateIntegrationProposalToolTest extends EngineTestCase
 {
     use SeedsInbox;

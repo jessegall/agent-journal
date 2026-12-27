@@ -11,12 +11,12 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 use Tests\Support\Terminal\KeepsRecordedRequests;
 
-#[ScriptTest('domain/Terminals/resources/terminal/wait-for-work.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/wait-for-work.sh')]
 final class TerminalWaiterScriptTest extends EngineTestCase
 {
     use BundlesWaiter;

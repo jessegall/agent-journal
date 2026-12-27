@@ -9,10 +9,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(AddMessageReactionTool::class)]
+#[TestSubject(AddMessageReactionTool::class)]
 final class AddMessageReactionToolTest extends EngineTestCase
 {
     use SeedsInbox;

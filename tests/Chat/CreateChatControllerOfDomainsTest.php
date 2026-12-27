@@ -18,10 +18,10 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Models\Profile;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CreateChatController::class)]
+#[TestSubject(CreateChatController::class)]
 final class CreateChatControllerOfDomainsTest extends EngineTestCase
 {
     use SeedsAccounts;

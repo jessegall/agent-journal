@@ -22,10 +22,10 @@ use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\WrittenBackupData;
-use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Enums\ImportStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Jobs\BackUpProjectStorage;
@@ -53,13 +53,13 @@ trait SeedsStorage
     use EndsStorageWork;
 
     /**
-     * Where the volume of one try of an import stands, as other domains read it.
+     * How far one try of an import came, as other domains read it.
      */
-    private function destinationOf(StorageOperationResource $fill): ImportDestination
+    private function importStatusOf(StorageOperationResource $fill): ImportStatus
     {
-        $selected = ProjectFilters::all()->only($fill->projectId)->withImport($fill->id);
+        $selected = ProjectFilters::all()->only($fill->projectId)->withImports();
 
-        return $this->domain(ProjectsApi::class)->findFirst($selected)->get()->importDestination();
+        return $this->domain(ProjectsApi::class)->findFirst($selected)->get()->importStatusOf($fill->id);
     }
 
     /**

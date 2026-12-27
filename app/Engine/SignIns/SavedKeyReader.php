@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\SignIns;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\SignIns\Contracts\SavedKeySource;
 use App\Engine\SignIns\Data\SavedKeyLinkData;
-use App\Http\Data\PageComponentData;
 
 /**
  * Finds the keys a user saved, wherever the journal keeps them.

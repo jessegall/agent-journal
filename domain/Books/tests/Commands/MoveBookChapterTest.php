@@ -11,10 +11,10 @@ use Domain\Books\Commands\MoveBookChapter\MoveBookChapterCommand;
 use Domain\Books\Events\BookChapterMoved;
 use Domain\Books\Models\Book;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MoveBookChapterCommand::class)]
+#[TestSubject(MoveBookChapterCommand::class)]
 final class MoveBookChapterTest extends EngineTestCase
 {
     use SeedsBooks;

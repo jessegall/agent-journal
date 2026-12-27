@@ -15,10 +15,10 @@ use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ExpireEndedProcessDock::class)]
+#[TestSubject(ExpireEndedProcessDock::class)]
 final class ExpireEndedProcessDockTest extends EngineTestCase
 {
     use SeedsDockItems;

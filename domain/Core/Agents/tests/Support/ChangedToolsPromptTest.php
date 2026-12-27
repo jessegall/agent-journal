@@ -6,10 +6,10 @@ namespace Domain\Core\Agents\Tests\Support;
 
 use App\Mcp\Tools\ReadToolDescriptionTool;
 use Domain\Core\Agents\Support\ChangedToolsPrompt;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChangedToolsPrompt::class)]
+#[TestSubject(ChangedToolsPrompt::class)]
 final class ChangedToolsPromptTest extends EngineTestCase
 {
     public function test_a_tool_shows_its_changes_and_one_whose_changes_are_unknown_only_its_name(): void

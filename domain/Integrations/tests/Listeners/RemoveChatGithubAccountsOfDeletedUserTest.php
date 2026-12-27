@@ -12,10 +12,10 @@ use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Listeners\RemoveChatGithubAccountsOfDeletedUser;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(RemoveChatGithubAccountsOfDeletedUser::class)]
+#[TestSubject(RemoveChatGithubAccountsOfDeletedUser::class)]
 final class RemoveChatGithubAccountsOfDeletedUserTest extends EngineTestCase
 {
     use SeedsIntegrations;

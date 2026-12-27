@@ -15,10 +15,10 @@ use Domain\Automation\Events\AutomationRunEnded;
 use Domain\Automation\Support\HistoryLimit;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\PicksOccurrences;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(FailAutomationRunCommand::class)]
+#[TestSubject(FailAutomationRunCommand::class)]
 final class FailAutomationRunTest extends EngineTestCase
 {
     use MakesAutomations;

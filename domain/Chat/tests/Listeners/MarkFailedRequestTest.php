@@ -12,8 +12,8 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Events\ToolRefused;
 use App\Http\Data\DialogReferenceData;
-use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Listeners\MarkFailedRequest;
 use Domain\Chat\Models\ChatMark;
@@ -25,10 +25,10 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\Process;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MarkFailedRequest::class)]
+#[TestSubject(MarkFailedRequest::class)]
 final class MarkFailedRequestTest extends EngineTestCase
 {
     use SeedsInbox;

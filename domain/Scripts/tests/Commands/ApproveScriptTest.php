@@ -11,10 +11,10 @@ use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ApproveScriptCommand::class)]
+#[TestSubject(ApproveScriptCommand::class)]
 final class ApproveScriptTest extends EngineTestCase
 {
     use SeedsAccounts;

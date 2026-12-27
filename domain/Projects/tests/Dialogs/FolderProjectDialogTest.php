@@ -14,10 +14,10 @@ use Domain\Projects\Http\Dialogs\ProjectAddedDialog;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SharesHomeFolder;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FolderProjectDialog::class)]
+#[TestSubject(FolderProjectDialog::class)]
 final class FolderProjectDialogTest extends EngineTestCase
 {
     use SharesHomeFolder;

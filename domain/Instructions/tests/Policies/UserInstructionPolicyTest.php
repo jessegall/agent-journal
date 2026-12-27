@@ -13,10 +13,10 @@ use Domain\Instructions\Mcp\Tools\DeleteUserInstructionTool;
 use Domain\Instructions\Mcp\Tools\UpdateUserInstructionTool;
 use Domain\Instructions\Models\UserInstruction;
 use Domain\Instructions\Policies\UserInstructionPolicy;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UserInstructionPolicy::class)]
+#[TestSubject(UserInstructionPolicy::class)]
 final class UserInstructionPolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;

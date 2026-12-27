@@ -8,10 +8,10 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Support\PluginPackage;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PluginPackage::class)]
+#[TestSubject(PluginPackage::class)]
 final class PluginPackageTest extends EngineTestCase
 {
     public function test_a_whole_package_is_read_and_another_copy_has_another_digest(): void

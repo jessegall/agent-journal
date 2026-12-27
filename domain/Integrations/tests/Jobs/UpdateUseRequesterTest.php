@@ -14,10 +14,10 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UpdateUseRequester::class)]
+#[TestSubject(UpdateUseRequester::class)]
 final class UpdateUseRequesterTest extends EngineTestCase
 {
     use PlaysPrivateJournal;

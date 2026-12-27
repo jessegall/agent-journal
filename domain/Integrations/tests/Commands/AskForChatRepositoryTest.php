@@ -13,11 +13,11 @@ use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Domain\Notifications\Models\Notification;
 use Domain\Notifications\NotificationsDomain;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(NotificationsDomain::class)]
-#[CommandTest(AskForChatRepositoryCommand::class)]
+#[TestSubject(AskForChatRepositoryCommand::class)]
 final class AskForChatRepositoryTest extends EngineTestCase
 {
     use SeedsChatAccounts;

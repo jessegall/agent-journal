@@ -9,11 +9,11 @@ use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProp
 use Domain\Integrations\Data\CreateIntegrationProposalData;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposals;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
 
-#[CommandTest(CreateIntegrationProposalCommand::class)]
+#[TestSubject(CreateIntegrationProposalCommand::class)]
 final class CreateIntegrationProposalTest extends EngineTestCase
 {
     use PrunesRecords;

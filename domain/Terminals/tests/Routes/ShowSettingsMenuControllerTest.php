@@ -10,10 +10,10 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use Domain\Terminals\Http\Controllers\ShowSettingsMenuController;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowSettingsMenuController::class)]
+#[TestSubject(ShowSettingsMenuController::class)]
 final class ShowSettingsMenuControllerTest extends EngineTestCase
 {
     use StartsTerminalChats;

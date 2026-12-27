@@ -14,10 +14,10 @@ use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use Domain\Core\Agents\Http\Pages\AccountSignInPage;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(AccountSignInPage::class)]
+#[TestSubject(AccountSignInPage::class)]
 final class AccountSignInPageTest extends EngineTestCase
 {
     /**

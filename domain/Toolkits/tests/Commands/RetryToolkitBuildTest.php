@@ -14,10 +14,10 @@ use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RetryToolkitBuildCommand::class)]
+#[TestSubject(RetryToolkitBuildCommand::class)]
 final class RetryToolkitBuildTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;

@@ -22,10 +22,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(WriteTurnReplyCommand::class)]
+#[TestSubject(WriteTurnReplyCommand::class)]
 final class WriteTurnReplyTest extends EngineTestCase
 {
     use SeedsInbox;

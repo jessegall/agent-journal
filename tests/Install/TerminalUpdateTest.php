@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Screens\JournalWalk\JournalCommandMachine;
 use Tests\Screens\JournalWalk\JournalServer;
 use Tests\Screens\JournalWalk\RelayedRequest;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\Terminal\TerminalSession;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -28,7 +28,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * A terminal that stays open while the journal gets newer files, from the first request to the driver that runs again:
  * the installed command in a real terminal, answered by the real routes, with only the driver a stand-in.
  */
-#[EngineTest(TerminalUpdateLog::class)]
+#[TestSubject(TerminalUpdateLog::class)]
 #[TimeLimit(90, 'it waits for a terminal that fetches files, ends its driver and starts it again')]
 final class TerminalUpdateTest extends EngineTestCase
 {

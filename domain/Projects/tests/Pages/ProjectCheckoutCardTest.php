@@ -14,10 +14,10 @@ use Domain\Projects\Http\ProjectCheckoutCard;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectCheckoutCard::class)]
+#[TestSubject(ProjectCheckoutCard::class)]
 final class ProjectCheckoutCardTest extends EngineTestCase
 {
     use SeedsStorage;

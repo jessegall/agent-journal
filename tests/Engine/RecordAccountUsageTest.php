@@ -11,10 +11,10 @@ use App\Engine\Drivers\Accounts\Events\AccountUsageRecorded;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordAccountUsageCommand::class)]
+#[TestSubject(RecordAccountUsageCommand::class)]
 final class RecordAccountUsageTest extends EngineTestCase
 {
     use SeedsAccounts;

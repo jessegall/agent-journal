@@ -140,8 +140,6 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
      */
     private static function runIdOf(string $processId): string
     {
-        return Process::query()->whereKey($processId)->option()
-            ->map(static fn (Process $process): string => $process->getRun()->machineRun()->id)
-            ->getOrElse('');
+        return Process::query()->findOrFail($processId)->getRun()->machineRun()->id;
     }
 }

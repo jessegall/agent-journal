@@ -29,11 +29,11 @@ use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ReplyToMessageState::class)]
+#[TestSubject(ReplyToMessageState::class)]
 final class ReplyToMessageStateTest extends EngineTestCase
 {
     use OwesReplies;

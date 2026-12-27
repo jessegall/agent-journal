@@ -9,10 +9,10 @@ use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Controllers\UpdateScriptController;
 use Domain\Scripts\Resources\ScriptResource;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UpdateScriptController::class)]
+#[TestSubject(UpdateScriptController::class)]
 final class UpdateScriptControllerTest extends EngineTestCase
 {
     public function test_a_post_saves_the_script_and_goes_back(): void

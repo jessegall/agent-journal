@@ -6,7 +6,8 @@ namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\AccountFilters;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
@@ -29,6 +30,7 @@ final readonly class StartScriptChatController
         private Redirector $redirect,
         private CurrentActor $current,
         private ScriptEditorSetup $setup,
+        private AccountsApi $accounts,
     ) {}
 
     /**
@@ -38,16 +40,16 @@ final readonly class StartScriptChatController
     {
         $script = $request->record();
 
-        $account = Account::query()->readyFor(
-            $this->current->actor()->actorId(),
-        )->newestFirst()->firstOrFail();
+        $newest = $this->accounts->findFirst(AccountFilters::readyFor($this->current->actor()->actorId()));
+        $account = $newest->getOrCall(static fn (): never => abort(404));
+        $models = $account->provider->models();
 
         $subject = RecordReference::of($script);
         $message = Option::fromValue($request->body())->map(FirstMessageData::new(?, $request->files()));
         $chat = CreateChatData::new(
             $script->name,
-            $account->everydayModel()->key(),
-            $account->lowestEffort()->key(),
+            $models->everyday()->key(),
+            $models->lowestEffort()->key(),
         );
 
         $conversation = $this->chat->createChat(

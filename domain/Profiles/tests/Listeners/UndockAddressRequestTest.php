@@ -11,10 +11,10 @@ use Domain\Profiles\Commands\DenyAddressRequest\DenyAddressRequestCommand;
 use Domain\Profiles\Listeners\UndockAddressRequest;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(UndockAddressRequest::class)]
+#[TestSubject(UndockAddressRequest::class)]
 final class UndockAddressRequestTest extends EngineTestCase
 {
     use SeedsAddressRequests;

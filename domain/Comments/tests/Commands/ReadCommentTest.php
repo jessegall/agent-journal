@@ -9,10 +9,10 @@ use Domain\Comments\Events\CommentRead;
 use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReadCommentCommand::class)]
+#[TestSubject(ReadCommentCommand::class)]
 final class ReadCommentTest extends EngineTestCase
 {
     use CommentsOnBookmark;

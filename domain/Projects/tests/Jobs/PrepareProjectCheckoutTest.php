@@ -24,11 +24,11 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PrepareProjectCheckout::class)]
+#[TestSubject(PrepareProjectCheckout::class)]
 final class PrepareProjectCheckoutTest extends EngineTestCase
 {
     use PreparesCheckouts;

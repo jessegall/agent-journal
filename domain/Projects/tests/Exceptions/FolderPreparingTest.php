@@ -28,10 +28,10 @@ use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FolderPreparing::class)]
+#[TestSubject(FolderPreparing::class)]
 final class FolderPreparingTest extends EngineTestCase
 {
     use ResolvesMessages;

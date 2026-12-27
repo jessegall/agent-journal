@@ -7,10 +7,10 @@ namespace Domain\Instructions\Tests\Commands;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
 use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateUserInstructionCommand::class)]
+#[TestSubject(UpdateUserInstructionCommand::class)]
 final class UpdateUserInstructionTest extends EngineTestCase
 {
     use SeedsInstructions;

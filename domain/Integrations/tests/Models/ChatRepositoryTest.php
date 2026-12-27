@@ -11,11 +11,11 @@ use Domain\Integrations\Models\ChatRepository;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Data\CreateProjectData;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatRepository::class)]
+#[TestSubject(ChatRepository::class)]
 final class ChatRepositoryTest extends EngineTestCase
 {
     private const string MIGRATION = 'domain/Integrations/database/migrations/'

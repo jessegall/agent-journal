@@ -7,10 +7,10 @@ namespace Domain\JournalLinks\Tests\Dto;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Dto\LinkFile;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LinkFile::class)]
+#[TestSubject(LinkFile::class)]
 final class LinkFileTest extends EngineTestCase
 {
     private const string ID = '01MAHFKM28G9R3SVPBA2RK6HR5';

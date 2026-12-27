@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The journal command when somebody asks for its help or version. It gets no folder of a journal here, without which it
  * can start nothing.
  */
-#[ScriptTest('domain/Terminals/resources/terminal/lib/show-help.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/lib/show-help.sh')]
 final class ShowHelpScriptTest extends EngineTestCase
 {
     /**

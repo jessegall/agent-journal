@@ -9,10 +9,10 @@ use Domain\Books\Commands\CreateBookChapter\CreateBookChapterCommand;
 use Domain\Books\Data\BookChapterData;
 use Domain\Books\Events\BookChapterCreated;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateBookChapterCommand::class)]
+#[TestSubject(CreateBookChapterCommand::class)]
 final class CreateBookChapterTest extends EngineTestCase
 {
     use SeedsBooks;

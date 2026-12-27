@@ -9,10 +9,10 @@ use Domain\Notes\Data\UpdateNoteData;
 use Domain\Notes\Http\Pages\NoteShowPage;
 use Domain\Notes\Tests\Support\SeedsNotes;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(NoteShowPage::class)]
+#[TestSubject(NoteShowPage::class)]
 final class NoteShowPageTest extends EngineTestCase
 {
     use SeedsNotes;

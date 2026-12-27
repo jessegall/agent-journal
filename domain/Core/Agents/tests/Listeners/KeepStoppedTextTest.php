@@ -19,13 +19,13 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What becomes of the text an agent in a terminal still shows after its turn was stopped.
  */
-#[ListenerTest(KeepStoppedText::class)]
+#[TestSubject(KeepStoppedText::class)]
 final class KeepStoppedTextTest extends EngineTestCase
 {
     use ShowsTurnTexts;

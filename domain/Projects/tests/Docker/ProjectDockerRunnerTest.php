@@ -18,10 +18,10 @@ use Mockery;
 use Override;
 use Psr\Log\LoggerInterface;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectDockerRunner::class)]
+#[TestSubject(ProjectDockerRunner::class)]
 final class ProjectDockerRunnerTest extends EngineTestCase
 {
     use SeedsDockerWriters;

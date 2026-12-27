@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\Terminal\RunsContainerCommands;
 
 /**
  * The sweep of an agent's container on a server, with real programs there and in a mock of the Docker of its project.
  */
-#[ScriptTest('app/Drivers/resources/journal-container-sweep.sh')]
+#[TestSubject('app/Drivers/resources/journal-container-sweep.sh')]
 final class ContainerSweepScriptTest extends EngineTestCase
 {
     use RunsContainerCommands;

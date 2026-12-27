@@ -20,7 +20,7 @@ use Override;
  */
 #[RequiresSkill('books')]
 #[Name('book_chapters_delete')]
-#[Policy(Book::class, Authorize::Update)]
+#[Policy(Book::class, Authorize::Delete)]
 #[Description('books.mcp.tools.book_chapters_delete.description')]
 final class DeleteBookChapterTool extends CommandTool
 {

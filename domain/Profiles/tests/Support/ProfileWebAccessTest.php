@@ -11,10 +11,10 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Support\ProfileWebAccess;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProfileWebAccess::class)]
+#[TestSubject(ProfileWebAccess::class)]
 final class ProfileWebAccessTest extends EngineTestCase
 {
     use SeedsProfiles;

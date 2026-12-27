@@ -4,17 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Help;
 
-use App\Engine\Help\HelpLibrary;
-use Illuminate\Support\Facades\File;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
-use Tests\Support\EngineTestCase;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Where a program runs is called a machine in every text a user reads: “Your machine”, never a computer.
  */
-#[EngineTest(HelpLibrary::class)]
-final class MachineWordTest extends EngineTestCase
+final class MachineWordTest extends TestCase
 {
     /**
      * The word no text uses, but for the name of a value that is filled in, such as :computer.
@@ -28,7 +25,7 @@ final class MachineWordTest extends EngineTestCase
 
         foreach ($files as $file) {
             foreach (preg_grep(self::REFUSED, require $file) as $key => $text) {
-                $refused[] = Str::after($file, base_path().'/')." {$key}: {$text}";
+                $refused[] = Str::after($file, dirname(__DIR__, 3).'/')." {$key}: {$text}";
             }
         }
 
@@ -52,7 +49,9 @@ final class MachineWordTest extends EngineTestCase
      */
     private function saysComputer(string $file): bool
     {
-        return Str::isMatch(self::REFUSED, File::get($file));
+        $text = new Filesystem()->get($file);
+
+        return Str::isMatch(self::REFUSED, $text);
     }
 
     /**
@@ -64,10 +63,12 @@ final class MachineWordTest extends EngineTestCase
     private function filesOf(string ...$patterns): array
     {
         $files = [];
+        $disk = new Filesystem();
+        $root = dirname(__DIR__, 3);
 
         foreach (['', 'domain/*/', 'domain/Core/*/'] as $folder) {
             foreach ($patterns as $pattern) {
-                $files = [...$files, ...File::glob(base_path($folder.$pattern))];
+                $files = [...$files, ...$disk->glob("{$root}/{$folder}{$pattern}")];
             }
         }
 

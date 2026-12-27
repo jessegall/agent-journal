@@ -15,11 +15,11 @@ use Domain\Delegation\States\StartChildState;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(AutomationDomain::class)]
-#[StateTest(DelegationRootState::class)]
+#[TestSubject(DelegationRootState::class)]
 final class DelegationRootStateTest extends EngineTestCase
 {
     use SeedsInbox;

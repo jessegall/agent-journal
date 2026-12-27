@@ -19,10 +19,10 @@ use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MarkSessionStart::class)]
+#[TestSubject(MarkSessionStart::class)]
 final class MarkSessionStartOfDomainsTest extends EngineTestCase
 {
     use OpensMarks;

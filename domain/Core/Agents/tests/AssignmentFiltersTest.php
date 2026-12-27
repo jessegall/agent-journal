@@ -7,10 +7,10 @@ namespace Domain\Core\Agents\Tests;
 use Domain\Core\Agents\AssignmentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AssignmentFilters::class)]
+#[TestSubject(AssignmentFilters::class)]
 final class AssignmentFiltersTest extends EngineTestCase
 {
     use SeedsAssignments;

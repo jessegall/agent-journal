@@ -11,10 +11,10 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(WindowConversationsResolver::class)]
+#[TestSubject(WindowConversationsResolver::class)]
 final class WindowConversationsResolverTest extends EngineTestCase
 {
     use OpensChatWindows;

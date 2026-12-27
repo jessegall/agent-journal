@@ -13,10 +13,10 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Tests\Support\SeedsDocuments;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(DocumentDetailsPage::class)]
+#[TestSubject(DocumentDetailsPage::class)]
 final class DocumentDetailsPageTest extends EngineTestCase
 {
     use SeedsAccounts;

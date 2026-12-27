@@ -11,10 +11,10 @@ use Domain\Secrets\Tests\Support\SeedsSecrets;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SignInToTunnelController::class)]
+#[TestSubject(SignInToTunnelController::class)]
 final class SignInToTunnelControllerTest extends EngineTestCase
 {
     use SeedsSecrets;

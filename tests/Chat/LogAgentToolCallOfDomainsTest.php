@@ -22,10 +22,10 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(LogAgentToolCall::class)]
+#[TestSubject(LogAgentToolCall::class)]
 final class LogAgentToolCallOfDomainsTest extends EngineTestCase
 {
     use SeedsInbox;

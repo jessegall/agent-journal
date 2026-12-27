@@ -15,10 +15,10 @@ use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateDockItemCommand::class)]
+#[TestSubject(CreateDockItemCommand::class)]
 final class CreateDockItemTest extends EngineTestCase
 {
     use SeedsDockItems;

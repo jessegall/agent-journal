@@ -12,11 +12,11 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Models\Task;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[Tests(CreateTaskTool::class)]
+#[TestSubject(CreateTaskTool::class)]
 final class TaskOfMessagesTest extends EngineTestCase
 {
     use SeedsInbox;

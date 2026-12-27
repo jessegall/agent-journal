@@ -15,9 +15,9 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use Override;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ListenerTest(EndJournalProcess::class)]
+#[TestSubject(EndJournalProcess::class)]
 final class EndJournalProcessTest extends AgentContainerTestCase
 {
     public function test_work_that_ends_stops_only_its_own_process_that_waits_in_the_line(): void

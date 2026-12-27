@@ -9,10 +9,10 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Tests\Support\SeedsProjects;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteProjectTool::class)]
+#[TestSubject(DeleteProjectTool::class)]
 final class DeleteProjectToolTest extends EngineTestCase
 {
     use SeedsProjects;

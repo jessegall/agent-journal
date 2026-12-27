@@ -7,20 +7,16 @@ namespace Domain\Projects;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
-use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\StartAgentCheckout\StartAgentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
-use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Contracts\ImportOperation;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\StartAgentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
-use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectResource;
@@ -84,37 +80,6 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
         $data = CreateProjectData::clonedFrom($remote, $branch);
 
         return $this->commands->dispatch(new ImportProjectCommand($data));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function startImportAgain(string $projectId): ImportOperation
-    {
-        return $this->commands->dispatch(new ReserveImportDestinationCommand($projectId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function completeImport(string $projectId, string $fillId): void
-    {
-        $data = UpdateStorageOperationData::filled();
-
-        $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $fillId, $data));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function failImport(string $projectId, string $fillId, Option $reason = new None()): void
-    {
-        $data = UpdateStorageOperationData::failedWith($reason);
-
-        $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $fillId, $data));
     }
 
     /**

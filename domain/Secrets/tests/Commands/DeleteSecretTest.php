@@ -7,10 +7,10 @@ namespace Domain\Secrets\Tests\Commands;
 use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Secrets\Commands\DeleteSecret\DeleteSecretCommand;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteSecretCommand::class)]
+#[TestSubject(DeleteSecretCommand::class)]
 final class DeleteSecretTest extends EngineTestCase
 {
     use SeedsSecrets;

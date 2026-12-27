@@ -14,11 +14,11 @@ use Domain\Comments\CommentsDomain;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\CommentForm;
 use Domain\Comments\Http\Menus\CommentMenuExtension;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[Tests(CommentMenuExtension::class)]
+#[TestSubject(CommentMenuExtension::class)]
 final class CommentMenuExtensionTest extends EngineTestCase
 {
     use SeedsBookmarks;

@@ -6,10 +6,10 @@ namespace Domain\Plugins\Tests\Dto;
 
 use Domain\Plugins\Dto\CommandmentsConfig;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CommandmentsConfig::class)]
+#[TestSubject(CommandmentsConfig::class)]
 final class CommandmentsConfigTest extends EngineTestCase
 {
     private const string CONFIG = '{"paths": ["src", "packages/*/lib"], "exclude": ["**/tests", "src/made"]}';

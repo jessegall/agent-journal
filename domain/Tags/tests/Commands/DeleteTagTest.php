@@ -6,10 +6,10 @@ namespace Domain\Tags\Tests\Commands;
 
 use Domain\Tags\Commands\DeleteTag\DeleteTagCommand;
 use Domain\Tags\Tests\Support\SeedsTags;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteTagCommand::class)]
+#[TestSubject(DeleteTagCommand::class)]
 final class DeleteTagTest extends EngineTestCase
 {
     use SeedsTags;

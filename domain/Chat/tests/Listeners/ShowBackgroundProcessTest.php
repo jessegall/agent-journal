@@ -30,13 +30,13 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Tests that a process an agent starts is a card in the chat it works in, which the dock may show too.
  */
-#[ListenerTest(ShowBackgroundProcess::class)]
+#[TestSubject(ShowBackgroundProcess::class)]
 final class ShowBackgroundProcessTest extends EngineTestCase
 {
     use RecordsNativeChildren;

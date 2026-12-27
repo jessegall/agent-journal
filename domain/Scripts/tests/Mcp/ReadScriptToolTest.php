@@ -7,10 +7,10 @@ namespace Domain\Scripts\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Scripts\Mcp\Tools\ReadScriptTool;
 use Domain\Scripts\Tests\Support\SeedsScripts;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadScriptTool::class)]
+#[TestSubject(ReadScriptTool::class)]
 final class ReadScriptToolTest extends EngineTestCase
 {
     use SeedsScripts;

@@ -6,6 +6,7 @@ namespace App\Engine\Drivers\Accounts\Resources;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Enums\DeliveryMethod;
@@ -22,7 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class AccountResource extends JournalResource
+final class AccountResource extends JournalResource implements AccountContract
 {
     /**
      * @param  string  $id

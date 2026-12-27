@@ -10,10 +10,10 @@ use Domain\JournalLinks\Models\RemoteMember;
 use Domain\JournalLinks\RemoteMemberActorType;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RemoteMember::class)]
+#[TestSubject(RemoteMember::class)]
 final class RemoteMemberTest extends EngineTestCase
 {
     use SeedsJournalLinks;

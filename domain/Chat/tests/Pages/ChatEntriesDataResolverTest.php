@@ -33,7 +33,6 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
-use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -41,11 +40,11 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Support\Header;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatEntriesDataResolver::class)]
+#[TestSubject(ChatEntriesDataResolver::class)]
 final class ChatEntriesDataResolverTest extends EngineTestCase
 {
     use SeedsAccounts;

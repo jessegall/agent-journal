@@ -12,11 +12,11 @@ use Domain\Core\Agents\States\ReplyDuringTurnState;
 use Domain\Core\Agents\Tests\Support\OwesReplies;
 use Domain\Core\Inboxes\Enums\Reaction;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ReplacesTestTranslations;
 
-#[StateTest(ReplyDuringTurnState::class)]
+#[TestSubject(ReplyDuringTurnState::class)]
 final class ReplyDuringTurnStateTest extends EngineTestCase
 {
     use OwesReplies;

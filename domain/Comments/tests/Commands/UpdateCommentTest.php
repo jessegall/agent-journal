@@ -17,11 +17,11 @@ use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\Tests\Support\SeedsComments;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[CommandTest(UpdateCommentCommand::class)]
+#[TestSubject(UpdateCommentCommand::class)]
 final class UpdateCommentTest extends EngineTestCase
 {
     use SeedsBookmarks;

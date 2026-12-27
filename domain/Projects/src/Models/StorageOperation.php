@@ -348,6 +348,14 @@ final class StorageOperation extends ChildModel
     }
 
     /**
+     * Whether it made a volume, which files can come into from now on.
+     */
+    public function hasMadeVolume(): bool
+    {
+        return $this->type->is(StorageOperationType::PrepareVolume) && $this->status->is(StorageOperationStatus::Done);
+    }
+
+    /**
      * Whether the work makes a backup.
      */
     public function isBackup(): bool
@@ -382,12 +390,9 @@ final class StorageOperation extends ChildModel
     }
 
     /**
-     * The job that does the work, none for work another domain does.
-     *
-     * @param  Project  $project
-     * @return Option<StorageJob>
+     * The job that does the work.
      */
-    public function jobOf(Project $project): Option
+    public function jobOf(Project $project): StorageJob
     {
         return $this->type->jobFor($project->id, $this->id);
     }

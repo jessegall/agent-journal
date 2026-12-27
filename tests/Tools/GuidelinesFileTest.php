@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Tools;
 
 use Illuminate\Support\Facades\File;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * AGENTS.md, which every agent that works on the journal reads, is made from the guidelines in .ai/guidelines.
  */
+#[TestSubject('AGENTS.md')]
 final class GuidelinesFileTest extends EngineTestCase
 {
     public function test_it_holds_every_guideline_as_it_is_now(): void

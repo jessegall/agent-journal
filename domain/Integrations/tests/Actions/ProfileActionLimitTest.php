@@ -14,10 +14,10 @@ use Domain\Profiles\Contracts\AgentAccessReader;
 use Domain\Profiles\Dto\AgentAccess;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesDomain;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProfileActionLimit::class)]
+#[TestSubject(ProfileActionLimit::class)]
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 final class ProfileActionLimitTest extends EngineTestCase
 {

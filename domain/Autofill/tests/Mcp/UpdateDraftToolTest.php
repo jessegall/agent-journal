@@ -10,10 +10,10 @@ use Domain\Autofill\Exceptions\DraftRefused;
 use Domain\Autofill\Mcp\Tools\UpdateDraftTool;
 use Domain\Autofill\Models\Draft;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateDraftTool::class)]
+#[TestSubject(UpdateDraftTool::class)]
 final class UpdateDraftToolTest extends EngineTestCase
 {
     use SeedsDrafts;

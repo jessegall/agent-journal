@@ -9,13 +9,13 @@ use Closure;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Tests\Fixtures\PageFamilies\TypeOrderPage;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * A value is read when it is sent, whichever place its lazy type has among the types of the property.
  */
-#[Tests(DataResolver::class)]
+#[TestSubject(DataResolver::class)]
 final class DataResolverTest extends EngineTestCase
 {
     public function test_the_place_of_the_lazy_type_makes_no_difference(): void

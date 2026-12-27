@@ -7,10 +7,10 @@ namespace Domain\Instructions\Tests\Pages;
 use Domain\Instructions\Http\Pages\InstructionRevisionPage;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(InstructionRevisionPage::class)]
+#[TestSubject(InstructionRevisionPage::class)]
 final class InstructionRevisionPageTest extends EngineTestCase
 {
     use SeedsInstructions;

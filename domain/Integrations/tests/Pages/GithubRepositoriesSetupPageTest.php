@@ -10,10 +10,10 @@ use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(GithubRepositoriesSetupPage::class)]
+#[TestSubject(GithubRepositoriesSetupPage::class)]
 final class GithubRepositoriesSetupPageTest extends EngineTestCase
 {
     use SeedsIntegrations;

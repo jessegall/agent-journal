@@ -6,10 +6,10 @@ namespace Tests\Engine\Health\Gauges;
 
 use App\Engine\Health\Gauges\FailedJobGauge;
 use Illuminate\Queue\Failed\FailedJobProviderInterface;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(FailedJobGauge::class)]
+#[TestSubject(FailedJobGauge::class)]
 final class FailedJobGaugeTest extends EngineTestCase
 {
     public function test_it_counts_the_failed_jobs_of_the_last_hour_by_their_class_and_shows_nothing_they_hold(): void

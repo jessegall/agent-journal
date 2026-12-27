@@ -13,10 +13,10 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\EndedAgentReader;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(EndedAgentReader::class)]
+#[TestSubject(EndedAgentReader::class)]
 final class EndedAgentReaderTest extends EngineTestCase
 {
     use DispatchesLocalAgents;

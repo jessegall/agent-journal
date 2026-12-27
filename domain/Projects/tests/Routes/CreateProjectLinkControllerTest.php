@@ -8,10 +8,10 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\CreateProjectLinkController;
 use Domain\Projects\Models\Project;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CreateProjectLinkController::class)]
+#[TestSubject(CreateProjectLinkController::class)]
 final class CreateProjectLinkControllerTest extends EngineTestCase
 {
     public function test_a_post_makes_the_link_line_and_goes_back_with_a_notice(): void

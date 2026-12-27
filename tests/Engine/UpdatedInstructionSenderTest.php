@@ -24,10 +24,10 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(UpdatedInstructionSender::class)]
+#[TestSubject(UpdatedInstructionSender::class)]
 final class UpdatedInstructionSenderTest extends EngineTestCase
 {
     use SeedsAccounts;

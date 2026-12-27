@@ -6,10 +6,10 @@ namespace Domain\Core\Agents\Tests\Commands;
 
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MoveAgentsToAccountCommand::class)]
+#[TestSubject(MoveAgentsToAccountCommand::class)]
 final class MoveAgentsToAccountTest extends EngineTestCase
 {
     use SeedsAccounts;

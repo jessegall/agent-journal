@@ -9,10 +9,10 @@ use Domain\Chat\Data\AgentAccessLineData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\AccountAccessSource;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AccountAccessSource::class)]
+#[TestSubject(AccountAccessSource::class)]
 final class AccountAccessSourceTest extends EngineTestCase
 {
     use SeedsChatAccounts;

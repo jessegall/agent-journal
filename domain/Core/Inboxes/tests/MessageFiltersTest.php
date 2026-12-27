@@ -27,10 +27,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MessageFilters::class)]
+#[TestSubject(MessageFilters::class)]
 final class MessageFiltersTest extends EngineTestCase
 {
     use SeedsInbox;

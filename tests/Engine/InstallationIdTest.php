@@ -6,10 +6,10 @@ namespace Tests\Engine;
 
 use App\Engine\Settings\InstallationId;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(InstallationId::class)]
+#[TestSubject(InstallationId::class)]
 final class InstallationIdTest extends EngineTestCase
 {
     public function test_the_installation_keeps_one_id(): void

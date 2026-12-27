@@ -13,9 +13,9 @@ use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Bus;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(StartPluginCheckController::class)]
+#[TestSubject(StartPluginCheckController::class)]
 final class StartPluginCheckControllerTest extends PluginPageTestCase
 {
     private ProjectPluginResource $choice;

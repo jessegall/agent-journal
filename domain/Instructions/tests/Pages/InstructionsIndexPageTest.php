@@ -21,10 +21,10 @@ use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Domain\Instructions\Tests\Support\SeedsProposals;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(InstructionsIndexPage::class)]
+#[TestSubject(InstructionsIndexPage::class)]
 final class InstructionsIndexPageTest extends EngineTestCase
 {
     use SeedsInstructions;

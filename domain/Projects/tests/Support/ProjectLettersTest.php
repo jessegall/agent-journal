@@ -12,8 +12,10 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectLetters;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
+#[TestSubject(ProjectLetters::class)]
 final class ProjectLettersTest extends EngineTestCase
 {
     public function test_the_letters_come_from_the_name_with_a_digit_when_they_are_taken(): void

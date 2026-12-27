@@ -8,10 +8,10 @@ use App\Engine\Domains\Contracts\DomainApi;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Validators\Domains\ApiMethodValidator;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DomainApi::class)]
+#[TestSubject(DomainApi::class)]
 final class ApiMethodsTest extends EngineTestCase
 {
     public function test_every_method_of_an_api_is_a_general_find_or_dispatches_one_command(): void

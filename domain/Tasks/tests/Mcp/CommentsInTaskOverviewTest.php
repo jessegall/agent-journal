@@ -15,11 +15,11 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\TaskOverviewTool;
 use Domain\Tasks\Resources\TaskResource;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(CommentsDomain::class)]
-#[Tests(TaskOverviewTool::class)]
+#[TestSubject(TaskOverviewTool::class)]
 final class CommentsInTaskOverviewTest extends EngineTestCase
 {
     use SeedsInbox;

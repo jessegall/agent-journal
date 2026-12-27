@@ -9,13 +9,13 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The instruction files of a project as Claude gets them in a terminal, with the files they import filled in.
  */
-#[ScriptTest('resources/terminal-drivers/claude/lib/project-instructions.sh')]
+#[TestSubject('resources/terminal-drivers/claude/lib/project-instructions.sh')]
 final class ProjectInstructionsScriptTest extends EngineTestCase
 {
     /**

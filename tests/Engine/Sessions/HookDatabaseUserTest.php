@@ -7,10 +7,10 @@ namespace Tests\Engine\Sessions;
 use App\Engine\Sessions\Models\Support\HookDatabaseUser;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(HookDatabaseUser::class)]
+#[TestSubject(HookDatabaseUser::class)]
 final class HookDatabaseUserTest extends EngineTestCase
 {
     #[TestWith(['users', 'select', false])]

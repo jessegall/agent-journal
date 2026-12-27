@@ -15,10 +15,10 @@ use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StartTerminalSessionController::class)]
+#[TestSubject(StartTerminalSessionController::class)]
 final class StartTerminalSessionControllerTest extends EngineTestCase
 {
     use LinksFolders;

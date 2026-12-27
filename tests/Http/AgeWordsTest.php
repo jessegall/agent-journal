@@ -7,10 +7,10 @@ namespace Tests\Http;
 use App\Http\Support\AgeWords;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgeWords::class)]
+#[TestSubject(AgeWords::class)]
 final class AgeWordsTest extends EngineTestCase
 {
     #[TestWith(['30 seconds', 60])]

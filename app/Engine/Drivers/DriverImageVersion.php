@@ -107,7 +107,7 @@ final readonly class DriverImageVersion
      */
     public function modelsIn(AccountProvider $provider, DriverImageData $image): array
     {
-        $command = $provider->modelListCommand();
+        $command = $provider->models()->listCommand();
 
         if ($command === []) {
             return [];

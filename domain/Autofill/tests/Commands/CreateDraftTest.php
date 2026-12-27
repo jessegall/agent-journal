@@ -12,10 +12,10 @@ use Domain\Autofill\Models\Draft;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateDraftCommand::class)]
+#[TestSubject(CreateDraftCommand::class)]
 final class CreateDraftTest extends EngineTestCase
 {
     use SeedsDrafts;

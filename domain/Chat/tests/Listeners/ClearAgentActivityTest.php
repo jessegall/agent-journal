@@ -14,10 +14,10 @@ use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ClearAgentActivity::class)]
+#[TestSubject(ClearAgentActivity::class)]
 final class ClearAgentActivityTest extends EngineTestCase
 {
     use SeedsInbox;

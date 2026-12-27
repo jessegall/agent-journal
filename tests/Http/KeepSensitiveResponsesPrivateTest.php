@@ -10,10 +10,10 @@ use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(KeepSensitiveResponsesPrivate::class)]
+#[TestSubject(KeepSensitiveResponsesPrivate::class)]
 final class KeepSensitiveResponsesPrivateTest extends EngineTestCase
 {
     public function test_the_answer_of_a_sensitive_route_is_never_stored_and_never_referred_to(): void

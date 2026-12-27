@@ -11,10 +11,10 @@ use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RemoveChatGithubAccountsCommand::class)]
+#[TestSubject(RemoveChatGithubAccountsCommand::class)]
 final class RemoveChatGithubAccountsTest extends EngineTestCase
 {
     use SeedsIntegrations;

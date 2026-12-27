@@ -15,10 +15,10 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\RestartCodeStore;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RequestTerminalChatContinuationController::class)]
+#[TestSubject(RequestTerminalChatContinuationController::class)]
 final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
 {
     use LinksFolders;

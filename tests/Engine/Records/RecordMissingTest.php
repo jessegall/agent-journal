@@ -10,10 +10,10 @@ use Domain\Books\Models\BookPage;
 use Domain\Instructions\Models\UserInstruction;
 use Domain\Toolkits\Models\ToolkitEntry;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(RecordMissing::class)]
+#[TestSubject(RecordMissing::class)]
 final class RecordMissingTest extends EngineTestCase
 {
     /**

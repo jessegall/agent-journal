@@ -16,11 +16,11 @@ use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Runs\ScriptCommandSource;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ScriptCommandSource::class)]
+#[TestSubject(ScriptCommandSource::class)]
 final class ScriptCommandSourceTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

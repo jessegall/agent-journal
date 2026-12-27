@@ -10,13 +10,13 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The script that prints one file of a snapshot, for real on a temporary folder: it never leaves the folder.
  */
-#[ScriptTest('domain/Plugins/resources/file/read.sh')]
+#[TestSubject('domain/Plugins/resources/file/read.sh')]
 final class ReadSnapshotFileScriptTest extends EngineTestCase
 {
     private const string SCRIPT = 'domain/Plugins/resources/file/read.sh';

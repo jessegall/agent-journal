@@ -10,11 +10,11 @@ use App\Engine\Health\Dto\MeasureState;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Enums\HealthStatus;
 use App\Engine\Health\HealthStateReader;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsHealth;
 
-#[EngineTest(HealthStateReader::class)]
+#[TestSubject(HealthStateReader::class)]
 final class HealthStateReaderTest extends EngineTestCase
 {
     use RecordsHealth;

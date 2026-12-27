@@ -29,10 +29,10 @@ use Domain\Tasks\States\NextTaskState;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Tests\Support\CallsHooksWithTasks;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(NextTaskState::class)]
+#[TestSubject(NextTaskState::class)]
 final class NextTaskStateTest extends EngineTestCase
 {
     use CallsHooksWithTasks;

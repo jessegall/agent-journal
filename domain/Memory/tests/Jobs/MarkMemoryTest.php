@@ -23,10 +23,10 @@ use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MarkMemory::class)]
+#[TestSubject(MarkMemory::class)]
 final class MarkMemoryTest extends EngineTestCase
 {
     use OpensMarks;

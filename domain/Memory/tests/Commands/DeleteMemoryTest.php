@@ -7,10 +7,10 @@ namespace Domain\Memory\Tests\Commands;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Events\MemoryDeleted;
 use Domain\Memory\Tests\Support\SeedsMemories;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteMemoryCommand::class)]
+#[TestSubject(DeleteMemoryCommand::class)]
 final class DeleteMemoryTest extends EngineTestCase
 {
     use SeedsMemories;

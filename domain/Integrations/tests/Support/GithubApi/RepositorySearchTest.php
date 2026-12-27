@@ -8,10 +8,10 @@ use App\Engine\Options\None;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Support\GithubApi\RepositorySearch;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RepositorySearch::class)]
+#[TestSubject(RepositorySearch::class)]
 final class RepositorySearchTest extends EngineTestCase
 {
     /**

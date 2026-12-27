@@ -19,9 +19,9 @@ use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(PressDashboardButtonCommand::class)]
+#[TestSubject(PressDashboardButtonCommand::class)]
 final class PressDashboardButtonTest extends PluginPageTestCase
 {
     use SeedsDashboards;

@@ -10,11 +10,11 @@ use App\Engine\Machine\MachineShares;
 use App\Engine\Machine\ReportedMemoryCache;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesMachineFiles;
 
-#[Tests(MachineShares::class)]
+#[TestSubject(MachineShares::class)]
 final class MachineSharesTest extends EngineTestCase
 {
     use WritesMachineFiles;

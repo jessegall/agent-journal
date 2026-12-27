@@ -13,10 +13,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Mockery;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(InboxShowPage::class)]
+#[TestSubject(InboxShowPage::class)]
 final class InboxShowPageTest extends EngineTestCase
 {
     use SeedsInbox;

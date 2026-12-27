@@ -13,10 +13,10 @@ use Domain\Questions\Http\Pages\QuestionsIndexPage;
 use Domain\Questions\Resources\QuestionResource;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(QuestionsIndexPage::class)]
+#[TestSubject(QuestionsIndexPage::class)]
 final class QuestionsIndexPageTest extends EngineTestCase
 {
     public function test_the_questions_show_newest_number_first(): void

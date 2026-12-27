@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Http\BoundedStream;
 use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use GuzzleHttp\Psr7\Utils;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(BoundedStream::class)]
+#[TestSubject(BoundedStream::class)]
 final class BoundedStreamTest extends EngineTestCase
 {
     public function test_a_stream_of_exactly_the_limit_is_read_whole(): void

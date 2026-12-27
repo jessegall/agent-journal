@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
 use App\Engine\Data\DataCollection;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
@@ -25,8 +26,6 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Concerns\Api\AccountRelationApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
-use App\Engine\Drivers\Contracts\DriverEffort;
-use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -43,6 +42,8 @@ use Override;
 
 /**
  * A provider login the journal holds, named by the folder it lies in: the engine's own root.
+ *
+ * @implements ApiRecordProvider<AccountResource>
  *
  * @property string $id
  * @property AccountProvider $provider
@@ -80,7 +81,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('accounts')]
-final class Account extends RootModel
+final class Account extends RootModel implements ApiRecordProvider
 {
     use AccountRelationApi;
     use BelongsToOneActor;
@@ -276,15 +277,6 @@ final class Account extends RootModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the account has the model and the effort.
-     */
-    public function offers(string $model, string $effort): bool
-    {
-        return $this->provider->findModel($model)->isDefined()
-            && in_array($effort, $this->provider->effortKeys(), true);
-    }
-
-    /**
      * Whether the actor may run agents on the account: it is for everyone, belongs to the actor, or was shared with
      * them.
      */
@@ -347,38 +339,6 @@ final class Account extends RootModel
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * The lowest effort the account's driver offers.
-     */
-    public function lowestEffort(): DriverEffort
-    {
-        return $this->provider->lowestEffort();
-    }
-
-    /**
-     * The key of the model a new agent on the account starts with.
-     */
-    public function firstModelKey(): string
-    {
-        return $this->provider->modelKeys()[0];
-    }
-
-    /**
-     * The key of the effort a new agent on the account starts with.
-     */
-    public function defaultEffortKey(): string
-    {
-        return $this->provider->defaultEffort()->key();
-    }
-
-    /**
-     * The model of the account's driver for everyday work.
-     */
-    public function everydayModel(): DriverModel
-    {
-        return $this->provider->everydayModel();
-    }
 
     /**
      * The tokens the account's turns used this week; none in a week without a turn.

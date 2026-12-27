@@ -12,10 +12,10 @@ use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Http\Dialogs\AddProjectDialog;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubAccountsDialog::class)]
+#[TestSubject(GithubAccountsDialog::class)]
 final class GithubAccountsDialogTest extends EngineTestCase
 {
     use SeedsIntegrations;

@@ -13,10 +13,10 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(SignInToTunnelCommand::class)]
+#[TestSubject(SignInToTunnelCommand::class)]
 final class SignInToTunnelTest extends EngineTestCase
 {
     use SeedsJournalTunnels;

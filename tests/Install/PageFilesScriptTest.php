@@ -9,13 +9,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * A journal that runs from a checkout of its own builds the page files of a commit once and then serves them.
  */
-#[ScriptTest('.docker/dev/page-files.sh')]
+#[TestSubject('.docker/dev/page-files.sh')]
 final class PageFilesScriptTest extends EngineTestCase
 {
     /**

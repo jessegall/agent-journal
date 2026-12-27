@@ -15,10 +15,10 @@ use Domain\JournalLinks\Support\InviteLifetime;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateJournalInviteCommand::class)]
+#[TestSubject(CreateJournalInviteCommand::class)]
 final class CreateJournalInviteTest extends EngineTestCase
 {
     public function test_the_link_is_given_once_and_only_its_digest_is_kept(): void

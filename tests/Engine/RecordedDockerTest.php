@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 
 /**
  * The web server a recorded journal answers with, started by a script that lets nothing break it off, as the installer.
  */
-#[Tests(RecordedDocker::class)]
+#[TestSubject(RecordedDocker::class)]
 final class RecordedDockerTest extends EngineTestCase
 {
     /**

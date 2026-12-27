@@ -8,11 +8,11 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\InstallationName;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InstallationName::class)]
+#[TestSubject(InstallationName::class)]
 final class InstallationNameTest extends EngineTestCase
 {
     #[TestWith(['Webshop', 'Webshop', true])]

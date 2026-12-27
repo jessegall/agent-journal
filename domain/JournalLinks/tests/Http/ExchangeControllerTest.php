@@ -14,10 +14,10 @@ use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\JournalLinks\Tests\Support\SendsContractRequests;
 use Illuminate\Cache\RateLimiter;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ExchangeController::class)]
+#[TestSubject(ExchangeController::class)]
 final class ExchangeControllerTest extends EngineTestCase
 {
     use SeedsJournalLinks;

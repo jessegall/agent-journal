@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Notifications\Events\NotificationUpdated;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateNotificationTool::class)]
+#[TestSubject(UpdateNotificationTool::class)]
 final class UpdateNotificationToolTest extends EngineTestCase
 {
     use SeedsNotifications;

@@ -9,10 +9,10 @@ use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantComm
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\RepositoryGrant;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteRepositoryGrantCommand::class)]
+#[TestSubject(DeleteRepositoryGrantCommand::class)]
 final class DeleteRepositoryGrantTest extends EngineTestCase
 {
     use SeedsChatAccounts;

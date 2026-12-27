@@ -11,10 +11,10 @@ use Domain\JournalLinks\Enums\InviteRefusal;
 use Domain\JournalLinks\Events\JournalInviteWithdrawn;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(WithdrawJournalInviteCommand::class)]
+#[TestSubject(WithdrawJournalInviteCommand::class)]
 final class WithdrawJournalInviteTest extends EngineTestCase
 {
     use SeedsJournalLinks;

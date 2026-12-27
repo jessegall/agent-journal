@@ -17,10 +17,10 @@ use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordHookCallsCommand::class)]
+#[TestSubject(RecordHookCallsCommand::class)]
 final class RecordHookCallsTest extends EngineTestCase
 {
     use SeedsAccounts;

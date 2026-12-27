@@ -8,10 +8,10 @@ use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\Shell\Lines\Enums\LineOutcome;
 use Domain\Core\Agents\Support\RunText;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RunText::class)]
+#[TestSubject(RunText::class)]
 final class RunTextTest extends EngineTestCase
 {
     #[TestWith(['echo "%s"; while true; do sleep 5; done', 'echo _; while true; do sleep 5; done'])]

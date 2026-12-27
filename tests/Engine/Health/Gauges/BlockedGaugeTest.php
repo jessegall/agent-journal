@@ -6,10 +6,10 @@ namespace Tests\Engine\Health\Gauges;
 
 use App\Engine\Health\Gauges\BlockedGauge;
 use Illuminate\Database\ConnectionInterface;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(BlockedGauge::class)]
+#[TestSubject(BlockedGauge::class)]
 final class BlockedGaugeTest extends EngineTestCase
 {
     public function test_it_reads_who_holds_a_lock_by_its_table_and_step_and_shows_no_values(): void

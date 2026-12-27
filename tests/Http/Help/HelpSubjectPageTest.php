@@ -7,14 +7,14 @@ namespace Tests\Http\Help;
 use App\Engine\Help\HelpLibrary;
 use App\Http\Pages\Help\HelpSubjectPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SwitchesPages;
 
 /**
  * A page of the help about a subject, and the way to the next one without a reload.
  */
-#[PageTest(HelpSubjectPage::class)]
+#[TestSubject(HelpSubjectPage::class)]
 final class HelpSubjectPageTest extends EngineTestCase
 {
     use SwitchesPages;

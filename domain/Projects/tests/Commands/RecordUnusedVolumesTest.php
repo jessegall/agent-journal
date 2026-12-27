@@ -7,10 +7,10 @@ namespace Domain\Projects\Tests\Commands;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
 use Domain\Projects\Data\RecordUnusedVolumesData;
 use Domain\Projects\Enums\VolumeFault;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordUnusedVolumesCommand::class)]
+#[TestSubject(RecordUnusedVolumesCommand::class)]
 final class RecordUnusedVolumesTest extends EngineTestCase
 {
     public function test_the_list_is_what_the_last_inspection_found(): void

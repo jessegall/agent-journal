@@ -9,10 +9,10 @@ use Domain\Projects\Http\Dialogs\AddProjectDialog;
 use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(NewProjectDialog::class)]
+#[TestSubject(NewProjectDialog::class)]
 final class NewProjectInNewChatTest extends EngineTestCase
 {
     public function test_the_add_project_dialog_and_new_chat_offer_a_new_project(): void

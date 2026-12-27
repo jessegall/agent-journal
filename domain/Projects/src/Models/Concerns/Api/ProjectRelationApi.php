@@ -36,6 +36,7 @@ trait ProjectRelationApi
     use ProjectLastBackupApi;
     use ProjectRunningBackupApi;
     use ProjectLastOperationApi;
+    use ProjectLastFillApi;
     use ProjectRecentTransfersApi;
     use ProjectRecentCopiesApi;
     use ProjectRecentBackupsApi;

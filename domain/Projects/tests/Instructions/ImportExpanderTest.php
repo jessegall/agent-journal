@@ -17,10 +17,10 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ImportExpander::class)]
+#[TestSubject(ImportExpander::class)]
 final class ImportExpanderTest extends EngineTestCase
 {
     use EndsStorageWork;
@@ -30,7 +30,7 @@ final class ImportExpanderTest extends EngineTestCase
     {
         $actor = $this->actor();
         $docker = $this->readyCheckout();
-        $format = new ClaudeAccountProvider()->instructionFiles();
+        $format = new ClaudeAccountProvider()->files()->instructionFiles();
 
         $docker->containerOutputs = [...array_fill(0, count($docker->startedContainers), ''), "file\nInside"];
 
@@ -50,8 +50,8 @@ final class ImportExpanderTest extends EngineTestCase
         $docker = $this->readyCheckout();
         $started = count($docker->startedContainers);
         $expander = $this->app->make(ImportExpander::class);
-        $claude = new ClaudeAccountProvider()->instructionFiles();
-        $codex = new CodexAccountProvider()->instructionFiles();
+        $claude = new ClaudeAccountProvider()->files()->instructionFiles();
+        $codex = new CodexAccountProvider()->files()->instructionFiles();
         $text = implode("\n", ['Run `@scripts/build`', '```', '@guide.md', '```']);
 
         $this->assertSame($text, $expander->expand($actor, $claude, 'CLAUDE.md', $text));
@@ -66,7 +66,7 @@ final class ImportExpanderTest extends EngineTestCase
         $this->readyCheckout();
 
         $expander = $this->app->make(ImportExpander::class);
-        $format = new ClaudeAccountProvider()->instructionFiles();
+        $format = new ClaudeAccountProvider()->files()->instructionFiles();
 
         $this->assertThrows(
             fn () => $expander->expand($actor, $format, 'CLAUDE.md', 'See @../secrets.md'),
@@ -115,7 +115,7 @@ final class ImportExpanderTest extends EngineTestCase
 
         $docker->containerOutputs = [...array_fill(0, count($docker->startedContainers), ''), "missing\n"];
 
-        $format = new ClaudeAccountProvider()->instructionFiles();
+        $format = new ClaudeAccountProvider()->files()->instructionFiles();
         $text = "First\n@JOURNAL.md\nLast";
 
         $this->assertSame($text, $this->app->make(ImportExpander::class)->expand($actor, $format, 'CLAUDE.md', $text));

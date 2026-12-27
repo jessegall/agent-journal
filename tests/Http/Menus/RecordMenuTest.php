@@ -16,10 +16,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(RecordMenu::class)]
+#[TestSubject(RecordMenu::class)]
 final class RecordMenuTest extends EngineTestCase
 {
     use SeedsInbox;

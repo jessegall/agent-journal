@@ -10,10 +10,10 @@ use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(NotificationShowPage::class)]
+#[TestSubject(NotificationShowPage::class)]
 final class NotificationShowPageTest extends EngineTestCase
 {
     use SeedsNotifications;

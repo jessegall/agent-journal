@@ -25,10 +25,10 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ReceiveFolderFilesController::class)]
+#[TestSubject(ReceiveFolderFilesController::class)]
 final class ReceiveFolderFilesControllerTest extends EngineTestCase
 {
     use SeedsImportedReleases;

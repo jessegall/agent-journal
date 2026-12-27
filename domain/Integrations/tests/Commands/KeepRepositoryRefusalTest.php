@@ -8,10 +8,10 @@ use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalComm
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\RepositoryRefusal;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(KeepRepositoryRefusalCommand::class)]
+#[TestSubject(KeepRepositoryRefusalCommand::class)]
 final class KeepRepositoryRefusalTest extends EngineTestCase
 {
     use SeedsChatAccounts;

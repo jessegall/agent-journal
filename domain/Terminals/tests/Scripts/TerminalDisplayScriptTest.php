@@ -6,11 +6,11 @@ namespace Domain\Terminals\Tests\Scripts;
 
 use Illuminate\Process\ProcessResult;
 use Illuminate\Support\Facades\Process;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
-#[ScriptTest('domain/Terminals/resources/terminal/lib/terminal-display.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/lib/terminal-display.sh')]
 final class TerminalDisplayScriptTest extends EngineTestCase
 {
     public function test_the_driver_is_shown_again_after_the_process_that_shows_it_was_stopped(): void

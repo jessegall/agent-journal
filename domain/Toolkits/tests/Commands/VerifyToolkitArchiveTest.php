@@ -12,10 +12,10 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\VerifiesArchives;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(VerifyToolkitArchiveCommand::class)]
+#[TestSubject(VerifyToolkitArchiveCommand::class)]
 final class VerifyToolkitArchiveTest extends EngineTestCase
 {
     use SeedsToolkitEntries;

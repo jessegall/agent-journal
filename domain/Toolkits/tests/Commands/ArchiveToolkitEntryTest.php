@@ -14,11 +14,11 @@ use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Illuminate\Support\Facades\DB;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ArchiveToolkitEntryCommand::class)]
+#[TestSubject(ArchiveToolkitEntryCommand::class)]
 final class ArchiveToolkitEntryTest extends EngineTestCase
 {
     use SeedsToolkitEntries;

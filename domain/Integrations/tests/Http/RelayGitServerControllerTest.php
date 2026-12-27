@@ -33,13 +33,13 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What Git of an agent reaches at a Git server somebody connected, and that nothing else gets the key.
  */
-#[Tests(RelayGitServerController::class)]
+#[TestSubject(RelayGitServerController::class)]
 final class RelayGitServerControllerTest extends EngineTestCase
 {
     use PlaysGitServer;

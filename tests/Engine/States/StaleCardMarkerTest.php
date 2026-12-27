@@ -9,11 +9,11 @@ use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Listeners\StaleCardMarker;
 use App\Engine\States\Models\ToolCard;
 use App\Engine\Updates\UpdateFolder;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(StaleCardMarker::class)]
+#[TestSubject(StaleCardMarker::class)]
 #[WritesRecords('a card without the agent and the run it would come from')]
 final class StaleCardMarkerTest extends EngineTestCase
 {

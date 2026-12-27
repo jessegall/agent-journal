@@ -6,10 +6,10 @@ namespace Domain\Projects\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Projects\Menus\UnknownFolderMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(UnknownFolderMenu::class)]
+#[TestSubject(UnknownFolderMenu::class)]
 final class UnknownFolderMenuTest extends EngineTestCase
 {
     public function test_the_screen_is_known_by_its_key(): void

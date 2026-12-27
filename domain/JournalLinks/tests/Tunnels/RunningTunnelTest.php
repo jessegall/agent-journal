@@ -15,10 +15,10 @@ use Domain\JournalLinks\Tunnels\TunnelLineReader;
 use Illuminate\Process\FakeInvokedProcess;
 use Illuminate\Process\FakeProcessDescription;
 use Illuminate\Support\Facades\Process;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RunningTunnel::class)]
+#[TestSubject(RunningTunnel::class)]
 final class RunningTunnelTest extends EngineTestCase
 {
     use SeedsJournalTunnels;

@@ -18,9 +18,9 @@ use App\Engine\Sessions\TurnLock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[EngineTest(AbandonedTurnCleaner::class)]
+#[TestSubject(AbandonedTurnCleaner::class)]
 final class AbandonedTurnCleanerTest extends AgentContainerTestCase
 {
     public function test_a_turn_whose_worker_is_gone_ends_with_the_agents_container(): void

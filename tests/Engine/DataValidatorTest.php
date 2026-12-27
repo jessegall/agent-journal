@@ -8,9 +8,9 @@ use App\Engine\Data\Validation\DataValidator;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Tests\Engine\Fixtures\LabelBoxData;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[EngineTest(DataValidator::class)]
+#[TestSubject(DataValidator::class)]
 final class DataValidatorTest extends TestDomainTestCase
 {
     public function test_one_object_is_checked_once_and_its_clone_again(): void

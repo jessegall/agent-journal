@@ -13,11 +13,11 @@ use Domain\Core\Inboxes\Mcp\Tools\ReadMessageTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ReplacesTestTranslations;
 
-#[ToolTest(ReadMessageTool::class)]
+#[TestSubject(ReadMessageTool::class)]
 final class ReadMessageToolTest extends EngineTestCase
 {
     use ReplacesTestTranslations;

@@ -11,10 +11,10 @@ use App\Engine\States\Listeners\RootStatePusher;
 use App\Engine\States\Models\ActorFrame;
 use Tests\Engine\Fixtures\BoxSigned;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 
-#[Tests(EventDelivery::class)]
+#[TestSubject(EventDelivery::class)]
 final class EventDeliveryTest extends TestDomainTestCase
 {
     #[WritesRecords('an actor of an older version, from before it had a stack')]

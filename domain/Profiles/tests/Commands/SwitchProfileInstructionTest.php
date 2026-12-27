@@ -8,10 +8,10 @@ use Domain\Profiles\Commands\SwitchProfileInstruction\SwitchProfileInstructionCo
 use Domain\Profiles\Data\SwitchProfileInstructionData;
 use Domain\Profiles\Events\ProfileInstructionSwitched;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(SwitchProfileInstructionCommand::class)]
+#[TestSubject(SwitchProfileInstructionCommand::class)]
 final class SwitchProfileInstructionTest extends EngineTestCase
 {
     use SeedsProfiles;

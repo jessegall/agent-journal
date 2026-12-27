@@ -9,10 +9,10 @@ use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Listeners\EndNativeCheckout;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(EndNativeCheckout::class)]
+#[TestSubject(EndNativeCheckout::class)]
 final class EndNativeCheckoutTest extends EngineTestCase
 {
     use SeedsNativeHosts;

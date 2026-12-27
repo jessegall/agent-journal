@@ -31,11 +31,11 @@ use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectFolderSource::class)]
+#[TestSubject(ProjectFolderSource::class)]
 final class ProjectFolderSourceTest extends EngineTestCase
 {
     use SeedsAgentProjects;

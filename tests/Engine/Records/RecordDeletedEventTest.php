@@ -10,10 +10,10 @@ use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\Contracts\RecordCard;
 use Domain\Chat\Exceptions\RecordCardConflict;
 use Domain\Notes\Events\NoteDeleted;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RecordDeletedEvent::class)]
+#[TestSubject(RecordDeletedEvent::class)]
 final class RecordDeletedEventTest extends EngineTestCase
 {
     public function test_the_deletion_of_every_record_with_a_card_says_which_record_is_gone(): void

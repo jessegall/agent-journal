@@ -13,10 +13,10 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\ProjectFilters;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\ProjectFilesMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(ProjectFilesMenu::class)]
+#[TestSubject(ProjectFilesMenu::class)]
 final class ProjectFilesMenuTest extends EngineTestCase
 {
     public function test_the_tab_reports_the_folder_and_copy_and_offers_send_get_and_the_page(): void

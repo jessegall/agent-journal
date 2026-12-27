@@ -9,9 +9,9 @@ use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Models\ActorFrame;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(ListenEventCommand::class)]
+#[TestSubject(ListenEventCommand::class)]
 final class ListenEventTest extends TestDomainTestCase
 {
     public function test_an_event_reaches_the_states_that_handle_it_and_what_they_yield_is_pushed(): void

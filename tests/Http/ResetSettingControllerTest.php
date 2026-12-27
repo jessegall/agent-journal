@@ -7,9 +7,9 @@ namespace Tests\Http;
 use App\Engine\Settings\Settings;
 use App\Http\Controllers\Settings\ResetSettingController;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(ResetSettingController::class)]
+#[TestSubject(ResetSettingController::class)]
 final class ResetSettingControllerTest extends TestDomainTestCase
 {
     public function test_a_post_sets_the_setting_back_to_its_default(): void

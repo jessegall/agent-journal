@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Marks;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -12,7 +13,6 @@ use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Models\Process;
 use App\Http\Data\PageActionData;
-use App\Http\Data\PageComponentData;
 use App\Http\Dialogs\Enums\DialogHeight;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Attributes\OpensAtHeight;

@@ -18,6 +18,6 @@ final readonly class DriverModelCast extends DriverOptionCast
     #[Override]
     protected function optionOf(AccountProvider $provider, string $name): DriverModel
     {
-        return $provider->modelOf($name);
+        return $provider->models()->modelOf($name);
     }
 }

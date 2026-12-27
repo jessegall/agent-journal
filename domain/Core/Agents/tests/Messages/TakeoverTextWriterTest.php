@@ -13,10 +13,10 @@ use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TakeoverTextWriter::class)]
+#[TestSubject(TakeoverTextWriter::class)]
 final class TakeoverTextWriterTest extends EngineTestCase
 {
     use SeedsAccounts;

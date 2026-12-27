@@ -7,11 +7,11 @@ namespace Tests\Engine\SignIns;
 use App\Engine\SignIns\FoundSignInReader;
 use Domain\JournalLinks\Tunnels\Ngrok;
 use Domain\JournalLinks\Tunnels\Tunler;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesUpdaterReports;
 
-#[Tests(FoundSignInReader::class)]
+#[TestSubject(FoundSignInReader::class)]
 final class FoundSignInReaderTest extends EngineTestCase
 {
     use WritesUpdaterReports;

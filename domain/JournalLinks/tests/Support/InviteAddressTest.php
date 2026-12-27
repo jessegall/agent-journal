@@ -15,10 +15,10 @@ use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Support\InviteAddress;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InviteAddress::class)]
+#[TestSubject(InviteAddress::class)]
 final class InviteAddressTest extends EngineTestCase
 {
     use SeedsJournalTunnels;

@@ -22,10 +22,10 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(StopOfflineAgentContainer::class)]
+#[TestSubject(StopOfflineAgentContainer::class)]
 final class StopOfflineAgentContainerTest extends EngineTestCase
 {
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';

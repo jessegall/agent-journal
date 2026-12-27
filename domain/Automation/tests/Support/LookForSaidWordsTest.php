@@ -18,10 +18,12 @@ use Domain\Automation\Support\LookForSaidWords;
 use Domain\Automation\Support\SaidWordsCache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(LookForSaidWords::class)]
 #[CoversClass(SaidWordsCache::class)]
+#[TestSubject(LookForSaidWords::class)]
 final class LookForSaidWordsTest extends EngineTestCase
 {
     use MakesAutomations;

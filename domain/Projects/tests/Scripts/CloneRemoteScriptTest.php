@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * How the script reaches a remote, with a Git that only says which protocols it may use.
  */
-#[ScriptTest('domain/Projects/resources/file-transfer/transfer.sh')]
+#[TestSubject('domain/Projects/resources/file-transfer/transfer.sh')]
 final class CloneRemoteScriptTest extends EngineTestCase
 {
     private string $folder = '';

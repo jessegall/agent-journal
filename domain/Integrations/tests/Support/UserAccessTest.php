@@ -8,10 +8,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\UserAccess;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UserAccess::class)]
+#[TestSubject(UserAccess::class)]
 final class UserAccessTest extends EngineTestCase
 {
     use SeedsAccounts;

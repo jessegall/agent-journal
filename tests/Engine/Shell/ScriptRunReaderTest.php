@@ -10,10 +10,10 @@ use App\Engine\Shell\Scripts\Dto\ScriptReading;
 use App\Engine\Shell\Scripts\Dto\ScriptRun;
 use App\Engine\Shell\Scripts\ScriptRunReader;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ScriptRunReader::class)]
+#[TestSubject(ScriptRunReader::class)]
 final class ScriptRunReaderTest extends EngineTestCase
 {
     /**

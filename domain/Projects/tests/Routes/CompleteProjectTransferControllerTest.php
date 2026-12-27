@@ -8,10 +8,10 @@ use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Http\Controllers\CompleteProjectTransferController;
 use Domain\Projects\Tests\Support\SeedsTransfers;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CompleteProjectTransferController::class)]
+#[TestSubject(CompleteProjectTransferController::class)]
 final class CompleteProjectTransferControllerTest extends EngineTestCase
 {
     use SeedsTransfers;

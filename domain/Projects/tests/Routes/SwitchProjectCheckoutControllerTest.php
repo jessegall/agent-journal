@@ -12,10 +12,10 @@ use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Http\Controllers\SwitchProjectCheckoutController;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SwitchProjectCheckoutController::class)]
+#[TestSubject(SwitchProjectCheckoutController::class)]
 final class SwitchProjectCheckoutControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

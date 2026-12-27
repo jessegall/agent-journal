@@ -8,10 +8,10 @@ use Domain\Projects\Commands\UnlinkProjectFolder\UnlinkProjectFolderCommand;
 use Domain\Projects\Data\ShownLinkData;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Tests\Support\SeedsLinks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UnlinkProjectFolderCommand::class)]
+#[TestSubject(UnlinkProjectFolderCommand::class)]
 final class UnlinkProjectFolderTest extends EngineTestCase
 {
     use SeedsLinks;

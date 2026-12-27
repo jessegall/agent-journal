@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Support;
 
 use Domain\Terminals\Support\RepeatedWords;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RepeatedWords::class)]
+#[TestSubject(RepeatedWords::class)]
 final class RepeatedWordsTest extends EngineTestCase
 {
     /**

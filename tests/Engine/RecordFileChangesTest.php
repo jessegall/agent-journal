@@ -16,10 +16,10 @@ use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordFileChangesCommand::class)]
+#[TestSubject(RecordFileChangesCommand::class)]
 final class RecordFileChangesTest extends EngineTestCase
 {
     public function test_each_reported_change_is_kept_under_the_run(): void

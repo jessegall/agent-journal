@@ -10,10 +10,10 @@ use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Http\Controllers\ShowAutomationHistoryController;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Tests\Support\MakesAutomations;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowAutomationHistoryController::class)]
+#[TestSubject(ShowAutomationHistoryController::class)]
 final class ShowAutomationHistoryControllerTest extends EngineTestCase
 {
     use MakesAutomations;

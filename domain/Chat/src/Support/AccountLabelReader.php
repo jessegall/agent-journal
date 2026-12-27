@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Illuminate\Support\Collection;
@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
  */
 final readonly class AccountLabelReader
 {
+    public function __construct(private AccountsApi $accounts) {}
+
     /**
      * The name of the account of each agent, by the id of the agent; an agent whose account is gone is left out.
      *
@@ -23,7 +25,7 @@ final readonly class AccountLabelReader
     public function labelsOf(Collection $agents): array
     {
         $accountIds = $agents->pluck('accountId')->unique()->values()->all();
-        $labels = Account::query()->whereKey($accountIds)->pluck('label', 'id')->all();
+        $labels = $this->accounts->findManyById($accountIds)->pluck('label', 'id')->all();
         $labelsByAgent = [];
 
         foreach ($agents as $agent) {

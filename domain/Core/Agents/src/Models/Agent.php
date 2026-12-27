@@ -11,6 +11,7 @@ use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Domains\ModelQuery;
@@ -46,7 +47,6 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
-use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Carbon\CarbonInterface;
@@ -403,8 +403,8 @@ final class Agent extends RootModel implements
         $this->setAccount($account);
 
         $this->driver = $driver;
-        $this->model = $account->provider->modelOf($data->model);
-        $this->effort = $account->provider->effortOf($data->effort);
+        $this->model = $account->provider->models()->modelOf($data->model);
+        $this->effort = $account->provider->models()->effortOf($data->effort);
 
         $this->save();
 
@@ -1008,10 +1008,10 @@ final class Agent extends RootModel implements
     private function assertCompactWindowOffered(UpdateAgentData $data): void
     {
         $provider = $this->provider();
-        $model = $data->chosenModel()->map($provider->modelOf(...))->getOrElse($this->model);
+        $model = $data->chosenModel()->map($provider->models()->modelOf(...))->getOrElse($this->model);
 
         foreach ($data->chosenCompactWindow() as $window) {
-            $isOffered = in_array($window, [$this->compact_window, ...$provider->compactWindows($model)], true);
+            $isOffered = in_array($window, [$this->compact_window, ...$provider->models()->compactWindows($model)], true);
 
             if (! $isOffered) {
                 throw DriverSettingRefused::compactWindowUnavailable($provider->label(), $model->label());

@@ -10,10 +10,10 @@ use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Models\Task;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(LinkReader::class)]
+#[TestSubject(LinkReader::class)]
 final class LinkReaderTest extends EngineTestCase
 {
     use SeedsInbox;

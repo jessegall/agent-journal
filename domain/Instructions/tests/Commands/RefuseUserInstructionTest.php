@@ -9,10 +9,10 @@ use Domain\Instructions\Commands\RefuseUserInstruction\RefuseUserInstructionComm
 use Domain\Instructions\Enums\InstructionStatus;
 use Domain\Instructions\Exceptions\InstructionRefused;
 use Domain\Instructions\Tests\Support\SeedsProposals;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RefuseUserInstructionCommand::class)]
+#[TestSubject(RefuseUserInstructionCommand::class)]
 final class RefuseUserInstructionTest extends EngineTestCase
 {
     use SeedsProposals;

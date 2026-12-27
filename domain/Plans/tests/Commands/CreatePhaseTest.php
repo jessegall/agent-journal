@@ -9,10 +9,10 @@ use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Events\PhaseCreated;
 use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreatePhaseCommand::class)]
+#[TestSubject(CreatePhaseCommand::class)]
 final class CreatePhaseTest extends EngineTestCase
 {
     use SeedsPlans;

@@ -9,10 +9,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ListProjectOfChatCommand::class)]
+#[TestSubject(ListProjectOfChatCommand::class)]
 final class ListProjectOfChatTest extends EngineTestCase
 {
     public function test_the_same_project_twice_stands_once_on_the_list(): void

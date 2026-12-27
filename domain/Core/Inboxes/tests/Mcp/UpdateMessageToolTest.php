@@ -11,10 +11,10 @@ use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateMessageTool::class)]
+#[TestSubject(UpdateMessageTool::class)]
 final class UpdateMessageToolTest extends EngineTestCase
 {
     use SeedsInbox;

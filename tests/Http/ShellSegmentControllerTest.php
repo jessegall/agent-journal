@@ -16,11 +16,11 @@ use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Http\Controllers\Hooks\ShellSegmentController;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FindsShellSegments;
 
-#[Tests(ShellSegmentController::class)]
+#[TestSubject(ShellSegmentController::class)]
 final class ShellSegmentControllerTest extends EngineTestCase
 {
     use FindsShellSegments;

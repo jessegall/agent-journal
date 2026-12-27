@@ -13,10 +13,10 @@ use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Models\Inbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AutomationDraftDeleted::class)]
+#[TestSubject(AutomationDraftDeleted::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class AutomationDraftDeletedTest extends EngineTestCase
 {

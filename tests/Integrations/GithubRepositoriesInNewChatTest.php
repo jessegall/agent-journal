@@ -10,10 +10,10 @@ use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubSetupOption::class)]
+#[TestSubject(GithubSetupOption::class)]
 final class GithubRepositoriesInNewChatTest extends EngineTestCase
 {
     use SeedsIntegrations;

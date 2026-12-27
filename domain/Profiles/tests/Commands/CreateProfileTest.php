@@ -14,10 +14,10 @@ use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateProfileCommand::class)]
+#[TestSubject(CreateProfileCommand::class)]
 final class CreateProfileTest extends EngineTestCase
 {
     public function test_a_profile_gets_the_sequence_number(): void

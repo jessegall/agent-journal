@@ -9,11 +9,11 @@ use Domain\Tags\TagsDomain;
 use Domain\Tags\Tests\Support\SwitchesDomainsOff;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Tags\SeedsTagExamples;
 
-#[Tests(TagLineExtension::class)]
+#[TestSubject(TagLineExtension::class)]
 final class TagLineExtensionTest extends EngineTestCase
 {
     use SeedsTagExamples;

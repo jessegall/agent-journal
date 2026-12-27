@@ -11,11 +11,11 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Http;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
 
-#[Tests(ServiceIconFinder::class)]
+#[TestSubject(ServiceIconFinder::class)]
 final class ServiceIconFinderTest extends EngineTestCase
 {
     /**

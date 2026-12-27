@@ -7,10 +7,10 @@ namespace Domain\Scripts\Tests\Language;
 use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Language\ScriptFormatter;
 use Domain\Scripts\Language\ScriptRegistry;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ScriptFormatter::class)]
+#[TestSubject(ScriptFormatter::class)]
 final class ScriptFormatterTest extends EngineTestCase
 {
     private const string OUT_OF_ORDER = "ON StopRequested AS hook\n  SEND \"stop\"\nEND\nGLOBAL STORE stops = 0\n\n\nUSE Journal.Agents.Hooks\n# the agents\nGLOBAL SCOPE Journal.Actors.Scope.Agent\nLOCAL SCOPE Journal.Actors.Scope.Agent\n\nON ToolRequested AS hook\n  IF hook.tool IS \"Bash\"\n    SET stops = stops + 1\n  END\nEND\nUSE Journal.Actors.Scope\n";

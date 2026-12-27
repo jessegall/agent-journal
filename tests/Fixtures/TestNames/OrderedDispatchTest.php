@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Fixtures\TestNames;
 
 use App\Engine\Reflection\Reflector;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
 /**
  * Named for its topic instead of the class it proves.
  */
-#[EngineTest(Reflector::class)]
+#[TestSubject(Reflector::class)]
 final class OrderedDispatchTest {}

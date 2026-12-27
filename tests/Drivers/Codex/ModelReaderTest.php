@@ -17,15 +17,15 @@ use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Models\Profile;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ModelReader::class)]
+#[TestSubject(ModelReader::class)]
 final class ModelReaderTest extends EngineTestCase
 {
     public function test_the_models_that_ship_with_the_journal_are_there_from_the_start(): void
     {
-        $this->assertSame(Model::cases(), new CodexAccountProvider()->models());
+        $this->assertSame(Model::cases(), new CodexAccountProvider()->models()->all());
     }
 
     public function test_how_much_the_context_of_a_model_holds_is_known_once_codex_listed_it(): void
@@ -38,10 +38,10 @@ final class ModelReaderTest extends EngineTestCase
         $this->assertSame(272_000, $reader->contextWindowOf('gpt-6-luna')->get());
         $this->assertTrue($reader->contextWindowOf('gpt-7-terra')->isEmpty());
         $this->assertTrue($reader->contextWindowOf('gpt-7-astra')->isEmpty());
-        $this->assertSame('gpt-7-sol', new CodexAccountProvider()->modelOf('gpt-6.2-sol')->key());
+        $this->assertSame('gpt-7-sol', new CodexAccountProvider()->models()->modelOf('gpt-6.2-sol')->key());
         $codex = new CodexAccountProvider();
 
-        $this->assertSame([], $codex->compactWindows($codex->modelOf('gpt-7-terra')));
+        $this->assertSame([], $codex->models()->compactWindows($codex->models()->modelOf('gpt-7-terra')));
     }
 
     public function test_the_newest_of_each_family_shows_and_a_new_family_comes_last(): void
@@ -50,7 +50,7 @@ final class ModelReaderTest extends EngineTestCase
 
         $labels = array_map(
             static fn (DriverModel $model): string => $model->label(),
-            new CodexAccountProvider()->models(),
+            new CodexAccountProvider()->models()->all(),
         );
 
         $this->assertSame(['Sol 7.10', 'Luna 6', 'Terra 6.1', 'Astra 6.3', 'Nova 7'], $labels);
@@ -62,10 +62,10 @@ final class ModelReaderTest extends EngineTestCase
 
         $codex = new CodexAccountProvider();
 
-        $this->assertSame('gpt-7-sol', $codex->modelOf('gpt-6.2-sol')->key());
-        $this->assertSame('Sol 7', $codex->modelLabel('gpt-6.2-sol'));
-        $this->assertTrue($codex->findModel('gpt-7-unknown')->isEmpty());
-        $this->assertTrue($codex->findModel('opus')->isEmpty());
+        $this->assertSame('gpt-7-sol', $codex->models()->modelOf('gpt-6.2-sol')->key());
+        $this->assertSame('Sol 7', $codex->models()->labelOf('gpt-6.2-sol'));
+        $this->assertTrue($codex->models()->find('gpt-7-unknown')->isEmpty());
+        $this->assertTrue($codex->models()->find('opus')->isEmpty());
     }
 
     public function test_a_profile_and_a_dispatch_with_an_earlier_name_run_the_newest_of_that_family(): void

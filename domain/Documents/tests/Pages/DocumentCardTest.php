@@ -13,10 +13,10 @@ use Domain\Documents\Data\DocumentCardData;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Http\DocumentCard;
 use Domain\Documents\Models\Document;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DocumentCard::class)]
+#[TestSubject(DocumentCard::class)]
 final class DocumentCardTest extends EngineTestCase
 {
     public function test_a_document_shows_its_title_and_the_number_of_its_newest_revision(): void

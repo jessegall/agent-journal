@@ -19,10 +19,10 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StopDriverRunCommand::class)]
+#[TestSubject(StopDriverRunCommand::class)]
 final class StopDriverRunTest extends EngineTestCase
 {
     public function test_an_open_run_is_requested_to_stop(): void

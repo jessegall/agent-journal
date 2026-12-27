@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ShellRun;
@@ -14,7 +14,7 @@ use Tests\Support\ShellRun;
  * The journal command's client on a machine without jq, run for real in a shell: the jq the installer brought is kept
  * beside the client, and the journal command finds it there.
  */
-#[ScriptTest('installer/lib/client.sh')]
+#[TestSubject('installer/lib/client.sh')]
 final class ClientScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;

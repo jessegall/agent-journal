@@ -4,21 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
-use App\Engine\Options\Some;
-use Domain\Integrations\Commands\RestoreIntegrationDefinition\RestoreIntegrationDefinitionCommand;
-use Domain\Integrations\Data\RestoreIntegrationDefinitionData;
-use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\Http\Controllers\UndoIntegrationVersionController;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Tests\Support\Attributes\CommandTest;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UndoIntegrationVersionController::class)]
-#[CommandTest(RestoreIntegrationDefinitionCommand::class)]
+#[TestSubject(UndoIntegrationVersionController::class)]
 final class UndoIntegrationVersionControllerTest extends EngineTestCase
 {
     use SeedsServices;
@@ -60,43 +54,6 @@ final class UndoIntegrationVersionControllerTest extends EngineTestCase
         $this->undo($this->weatherAccount($this->actor()), 1)->assertSessionHasErrors();
 
         $this->assertSame(2, $this->serviceOf($account)->version);
-    }
-
-    public function test_a_version_at_another_address_asks_the_key_again(): void
-    {
-        $this->fakeSecrets();
-
-        $account = $this->weatherAccount($this->actor());
-        $moved = $this->weatherSpecification(['servers' => [['url' => self::MOVED_URL]]]);
-
-        $this->replaceService($account, $this->weatherDraft($moved, new Some($account)));
-
-        $drafts = $this->drafts();
-
-        $this->undo($account->fresh(), 2)->assertSessionHasNoErrors();
-
-        $this->assertSame(2, $this->serviceOf($account)->version);
-
-        $draft = $drafts->get($this->openedDialogRecord());
-
-        $this->assertSame(self::WEATHER_URL, $draft->destination());
-        $this->assertTrue($draft->signIn->isEmpty());
-
-        $signedIn = $draft->withSignIn($draft->reading->signIns[0]->key, $this->weatherSignIn());
-
-        $this->replaceService($account, $signedIn);
-
-        $this->assertSame(1, $this->serviceOf($account)->versions()->newestNumberFirst()->firstOrFail()->restored_number->get());
-
-        $this->replaceService($account, $this->weatherDraft($moved, new Some($account->fresh())));
-
-        $this->assertThrows(
-            fn () => $this->dispatch(new RestoreIntegrationDefinitionCommand(
-                $this->serviceOf($account)->id,
-                RestoreIntegrationDefinitionData::new(4),
-            )),
-            ServiceDraftRefused::class,
-        );
     }
 
     public function test_only_the_owner_undoes(): void

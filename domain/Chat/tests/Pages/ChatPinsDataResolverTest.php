@@ -11,10 +11,10 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatPinsDataResolver::class)]
+#[TestSubject(ChatPinsDataResolver::class)]
 final class ChatPinsDataResolverTest extends EngineTestCase
 {
     use SeedsChatPins;

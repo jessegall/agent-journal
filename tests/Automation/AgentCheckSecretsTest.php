@@ -14,10 +14,10 @@ use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Secrets\Support\ProfileSecretGrant;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgentCheckRunner::class)]
+#[TestSubject(AgentCheckRunner::class)]
 final class AgentCheckSecretsTest extends EngineTestCase
 {
     use RunsAgentChecks;

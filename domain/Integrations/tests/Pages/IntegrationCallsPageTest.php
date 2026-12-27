@@ -11,10 +11,10 @@ use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Http\Pages\IntegrationCallsPage;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(IntegrationCallsPage::class)]
+#[TestSubject(IntegrationCallsPage::class)]
 final class IntegrationCallsPageTest extends EngineTestCase
 {
     use SeedsChanges;

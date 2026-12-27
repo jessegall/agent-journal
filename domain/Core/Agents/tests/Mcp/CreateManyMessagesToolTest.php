@@ -16,10 +16,10 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Server\Testing\TestResponse;
 use Override;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateManyMessagesTool::class)]
+#[TestSubject(CreateManyMessagesTool::class)]
 final class CreateManyMessagesToolTest extends EngineTestCase
 {
     use SeedsAssignments;

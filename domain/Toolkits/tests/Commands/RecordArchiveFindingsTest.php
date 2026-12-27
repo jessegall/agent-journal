@@ -15,10 +15,10 @@ use Domain\Toolkits\Jobs\InspectToolkitArchive;
 use Domain\Toolkits\Models\ToolkitArchive;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordArchiveFindingsCommand::class)]
+#[TestSubject(RecordArchiveFindingsCommand::class)]
 final class RecordArchiveFindingsTest extends EngineTestCase
 {
     /**

@@ -8,10 +8,10 @@ use App\Engine\Updates\Events\UpdateChanged;
 use Domain\Skills\Listeners\AddShippedSkills;
 use Domain\Skills\Models\Skill;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(AddShippedSkills::class)]
+#[TestSubject(AddShippedSkills::class)]
 final class AddShippedSkillsTest extends EngineTestCase
 {
     public function test_an_update_writes_the_skills_the_journal_ships_once(): void

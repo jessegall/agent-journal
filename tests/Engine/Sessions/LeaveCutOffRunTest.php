@@ -6,10 +6,10 @@ namespace Tests\Engine\Sessions;
 
 use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
 use App\Engine\Sessions\Commands\LeaveCutOffRun\LeaveCutOffRunCommand;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(LeaveCutOffRunCommand::class)]
+#[TestSubject(LeaveCutOffRunCommand::class)]
 final class LeaveCutOffRunTest extends EngineTestCase
 {
     public function test_nothing_goes_on_with_a_run_that_was_left(): void

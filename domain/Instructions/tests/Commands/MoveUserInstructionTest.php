@@ -9,10 +9,10 @@ use Domain\Instructions\Commands\MoveUserInstruction\MoveUserInstructionCommand;
 use Domain\Instructions\Events\UserInstructionMoved;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MoveUserInstructionCommand::class)]
+#[TestSubject(MoveUserInstructionCommand::class)]
 final class MoveUserInstructionTest extends EngineTestCase
 {
     use SeedsInstructions;

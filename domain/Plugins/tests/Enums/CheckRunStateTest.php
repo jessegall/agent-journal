@@ -6,13 +6,13 @@ namespace Domain\Plugins\Tests\Enums;
 
 use Domain\Plugins\Enums\CheckRunState;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Which check states have a report and which can be used as a complete result.
  */
-#[Tests(CheckRunState::class)]
+#[TestSubject(CheckRunState::class)]
 final class CheckRunStateTest extends EngineTestCase
 {
     #[TestWith([CheckRunState::Queued, false, false])]

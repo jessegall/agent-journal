@@ -9,8 +9,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -63,6 +64,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private Journal $journal,
         private AccountProviderRegistry $providers,
         private DispatchPermission $permission,
+        private AccountsApi $accounts,
     ) {}
 
     /**
@@ -221,9 +223,8 @@ final readonly class DispatchAgentHandler extends CommandHandler
     ): StartedConversationData {
         $userId = $this->users->userIdOf($parent->actorId);
 
-        $account = Account::query()->offeredTo($choice->driver, [$userId], new Some($parent->accountId))
-            ->option()
-            ->getOrThrow(DelegationRefused::noAccount());
+        $offered = AccountFilters::offeredTo($choice->driver, $userId, new Some($parent->accountId));
+        $account = $this->accounts->findFirst($offered)->getOrThrow(DelegationRefused::noAccount());
 
         $role = Option::fromValue($data->role);
 

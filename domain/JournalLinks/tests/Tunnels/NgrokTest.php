@@ -15,10 +15,10 @@ use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Tunnels\Ngrok;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(Ngrok::class)]
+#[TestSubject(Ngrok::class)]
 final class NgrokTest extends EngineTestCase
 {
     /**

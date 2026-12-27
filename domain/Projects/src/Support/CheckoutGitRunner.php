@@ -407,7 +407,7 @@ final readonly class CheckoutGitRunner
         $guides = [];
 
         foreach ($this->providers->all() as $provider) {
-            $guides[] = $this->files->get($provider->projectGuidesFile());
+            $guides[] = $this->files->get($provider->files()->projectGuidesFile());
         }
 
         return implode("\n", $guides);

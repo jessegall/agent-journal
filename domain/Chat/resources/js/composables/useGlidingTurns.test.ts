@@ -7,10 +7,12 @@ import { useGlidingTurns } from "./useGlidingTurns";
 const TURN_HEIGHT = 40;
 
 const turns = ref<string[]>([]);
+const isFollowing = ref(true);
 const glides = vi.fn();
 
 beforeEach(() => {
     turns.value = ["question", "thought"];
+    isFollowing.value = true;
     glides.mockReset();
     vi.stubGlobal(
         "DOMMatrix",
@@ -35,7 +37,7 @@ async function showChat(): Promise<void> {
         defineComponent(() => {
             const list = ref<HTMLElement | null>(null);
 
-            useGlidingTurns(list, () => turns.value.join());
+            useGlidingTurns(list, () => turns.value.join(), isFollowing);
 
             return () => h("div", { ref: list }, [h("div", { "data-chat-entries": "" }, turns.value.map(turnOf))]);
         }),
@@ -66,6 +68,15 @@ test("a step above the thought glides what stands below it from where it stood",
 test("older turns that load above move nothing", async () => {
     await showChat();
     turns.value = ["older", "question", "thought", "answer"];
+    await nextTick();
+
+    expect(glides).not.toHaveBeenCalled();
+});
+
+test("nothing glides while the reader stands higher up", async () => {
+    await showChat();
+    isFollowing.value = false;
+    turns.value = ["question", "step", "thought", "answer"];
     await nextTick();
 
     expect(glides).not.toHaveBeenCalled();

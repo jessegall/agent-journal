@@ -12,10 +12,10 @@ use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposals;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ReviewProposalController::class)]
+#[TestSubject(ReviewProposalController::class)]
 final class ReviewProposalControllerTest extends EngineTestCase
 {
     use SeedsProposals;

@@ -8,10 +8,10 @@ use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Terminals\Menus\StartChoiceMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(StartChoiceMenu::class)]
+#[TestSubject(StartChoiceMenu::class)]
 final class StartChoiceMenuTest extends EngineTestCase
 {
     public function test_each_option_sends_its_choice_to_the_address_and_replaces_the_first_screen(): void

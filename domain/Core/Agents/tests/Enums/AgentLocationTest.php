@@ -8,10 +8,10 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Enums\AgentLocation;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Runtime\PropertyHook;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgentLocation::class)]
+#[TestSubject(AgentLocation::class)]
 final class AgentLocationTest extends EngineTestCase
 {
     #[TestWith([false, AgentLocation::Machine])]

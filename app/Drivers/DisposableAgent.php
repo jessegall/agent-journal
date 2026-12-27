@@ -289,7 +289,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
         $loginPath = $this->logins->loginPathOf($account->id, $provider);
         $promptPath = Mount::PROMPT_FOLDER.'/prompt.json';
         $settingsFolder = $driver->settingsFolder();
-        $loginTarget = $provider->loginFilePathInContainer();
+        $loginTarget = $provider->signIn()->loginFilePathInContainer();
         $image = $this->images->providerImage($provider);
         $model = $this->settings->modelFor($provider);
         $effort = $this->settings->effortFor($provider);

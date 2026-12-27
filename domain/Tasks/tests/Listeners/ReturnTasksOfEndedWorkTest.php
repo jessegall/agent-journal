@@ -16,10 +16,10 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedWork;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ReturnTasksOfEndedWork::class)]
+#[TestSubject(ReturnTasksOfEndedWork::class)]
 final class ReturnTasksOfEndedWorkTest extends EngineTestCase
 {
     use SeedsAssignments;

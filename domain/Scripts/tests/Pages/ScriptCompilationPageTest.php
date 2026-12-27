@@ -10,10 +10,10 @@ use Domain\Scripts\Tests\Support\SeedsOwnScripts;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ScriptCompilationPage::class)]
+#[TestSubject(ScriptCompilationPage::class)]
 final class ScriptCompilationPageTest extends EngineTestCase
 {
     use SeedsOwnScripts;

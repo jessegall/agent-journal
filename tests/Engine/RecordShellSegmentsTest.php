@@ -7,11 +7,11 @@ namespace Tests\Engine;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Segments\ShellSegmentCache;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FindsShellSegments;
 
-#[CommandTest(RecordShellSegmentsCommand::class)]
+#[TestSubject(RecordShellSegmentsCommand::class)]
 final class RecordShellSegmentsTest extends EngineTestCase
 {
     use FindsShellSegments;

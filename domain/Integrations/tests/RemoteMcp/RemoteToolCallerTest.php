@@ -25,10 +25,10 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Client\OAuth\Enums\TokenEndpointAuthMethod;
 use Laravel\Mcp\Server\Testing\TestResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RemoteToolCaller::class)]
+#[TestSubject(RemoteToolCaller::class)]
 final class RemoteToolCallerTest extends EngineTestCase
 {
     use OffersActions;

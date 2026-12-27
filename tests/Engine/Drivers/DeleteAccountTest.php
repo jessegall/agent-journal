@@ -13,10 +13,10 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Filesystem\Filesystem;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteAccountCommand::class)]
+#[TestSubject(DeleteAccountCommand::class)]
 final class DeleteAccountTest extends EngineTestCase
 {
     use SeedsAccounts;

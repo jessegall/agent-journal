@@ -11,10 +11,10 @@ use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Models\Project;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AccountRecipientReaderExtension::class)]
+#[TestSubject(AccountRecipientReaderExtension::class)]
 final class AccountRecipientReaderExtensionTest extends EngineTestCase
 {
     use SeedsIntegrations;

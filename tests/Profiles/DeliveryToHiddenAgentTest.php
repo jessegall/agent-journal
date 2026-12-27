@@ -16,10 +16,10 @@ use App\Http\Publishing\PublicationReviewDialog;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PublicationReviewDialog::class)]
+#[TestSubject(PublicationReviewDialog::class)]
 final class DeliveryToHiddenAgentTest extends EngineTestCase
 {
     use SeedsAddressRequests;

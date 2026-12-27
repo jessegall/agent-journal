@@ -7,10 +7,10 @@ namespace Tests\Engine\Updates;
 use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
 use App\Engine\Updates\Exceptions\UpdateRefused;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RequestFactoryResetCommand::class)]
+#[TestSubject(RequestFactoryResetCommand::class)]
 final class RequestFactoryResetTest extends EngineTestCase
 {
     public function test_a_factory_reset_is_written_for_the_updater(): void

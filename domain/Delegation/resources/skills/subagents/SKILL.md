@@ -17,6 +17,8 @@ together per 3 to 5, and reports once per batch.
   `agents_clean_up` does it at once, and names what keeps it: commit and merge that, or give the loose files that may be
   lost. Keep one you need again with `isKept` in `agents_update`.
 - The subagent knows only the `work` you write: what to do, where to look and what to send back.
+- It finds, reads and changes your documents, notes, books, plans and skills as its own, and never deletes them. Name the
+  ones it needs. Your memories stay yours, and a task it gets from you.
 - Give the job a `requestKey`, such as `route-review`. The same key gives the same subagent back; new work gets a new one.
 - Is the job a task? Name it as `task`, and the subagent gets it.
 - Say in `role` what it is there for, such as "Route reviewer". For a subagent of your own driver, its description becomes

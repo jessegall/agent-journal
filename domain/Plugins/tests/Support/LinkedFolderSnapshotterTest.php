@@ -9,10 +9,10 @@ use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use Domain\Plugins\Support\LinkedFolderSnapshotter;
 use Illuminate\Support\Facades\Log;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LinkedFolderSnapshotter::class)]
+#[TestSubject(LinkedFolderSnapshotter::class)]
 final class LinkedFolderSnapshotterTest extends EngineTestCase
 {
     public function test_files_that_cannot_be_used_leave_the_run_and_the_reason_in_the_system_log(): void

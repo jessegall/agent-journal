@@ -21,13 +21,13 @@ use Domain\Profiles\Support\AddressPermission;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Mcp\Server\Testing\TestResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Addresses an agent adds to a profile: requested without the permission to open them, open at once with it.
  */
-#[Tests(AddressPermission::class)]
+#[TestSubject(AddressPermission::class)]
 final class AddressRequestTest extends EngineTestCase
 {
     use SeedsAddressRequests;

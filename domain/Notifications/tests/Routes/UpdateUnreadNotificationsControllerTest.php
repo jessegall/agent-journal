@@ -11,11 +11,11 @@ use Domain\Notifications\Models\Notification;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UpdateUnreadNotificationsController::class)]
+#[TestSubject(UpdateUnreadNotificationsController::class)]
 final class UpdateUnreadNotificationsControllerTest extends EngineTestCase
 {
     use SeedsNotifications;

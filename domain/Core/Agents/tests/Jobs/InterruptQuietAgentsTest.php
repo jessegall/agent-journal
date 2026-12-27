@@ -9,10 +9,10 @@ use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Jobs\InterruptQuietAgents;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InterruptQuietAgents::class)]
+#[TestSubject(InterruptQuietAgents::class)]
 final class InterruptQuietAgentsTest extends EngineTestCase
 {
     use RecordsNativeChildren;

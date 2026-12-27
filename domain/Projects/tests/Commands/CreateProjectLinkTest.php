@@ -12,10 +12,10 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Events\ProjectLinkCreated;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateProjectLinkCommand::class)]
+#[TestSubject(CreateProjectLinkCommand::class)]
 final class CreateProjectLinkTest extends EngineTestCase
 {
     public function test_the_project_gets_a_link_waiting_on_a_one_time_code(): void

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderSectionPartData;
 use Domain\Comments\Http\CommentReplyForm;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

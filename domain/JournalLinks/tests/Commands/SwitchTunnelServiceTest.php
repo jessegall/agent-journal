@@ -8,10 +8,10 @@ use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\SwitchTunnelService\SwitchTunnelServiceCommand;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(SwitchTunnelServiceCommand::class)]
+#[TestSubject(SwitchTunnelServiceCommand::class)]
 final class SwitchTunnelServiceTest extends EngineTestCase
 {
     use SeedsJournalTunnels;

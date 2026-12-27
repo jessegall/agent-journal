@@ -10,10 +10,10 @@ use App\Engine\Secrets\CredentialServiceClient;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(CredentialServiceValidator::class)]
+#[TestSubject(CredentialServiceValidator::class)]
 final class CredentialServiceValidatorTest extends EngineTestCase
 {
     public function test_a_value_that_comes_back_whole_passes_and_is_erased(): void

@@ -14,13 +14,13 @@ use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\Resources\ProcessResource;
 use Override;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\MeasuresProcesses;
 
 /**
  * What a process needs while it waits, and the most it held once it runs or ended.
  */
-#[Tests(ProcessMemoryReader::class)]
+#[TestSubject(ProcessMemoryReader::class)]
 final class ProcessMemoryReaderTest extends AgentContainerTestCase
 {
     use MeasuresProcesses;

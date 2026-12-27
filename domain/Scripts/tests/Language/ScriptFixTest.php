@@ -8,10 +8,10 @@ use Domain\Scripts\Data\ScriptCompilationData;
 use Domain\Scripts\Data\ScriptFixData;
 use Domain\Scripts\Language\ScriptFix;
 use Domain\Scripts\Language\ScriptFormatter;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ScriptFix::class)]
+#[TestSubject(ScriptFix::class)]
 final class ScriptFixTest extends EngineTestCase
 {
     public function test_a_trigger_without_its_use_is_fixed_by_adding_the_use(): void

@@ -11,10 +11,10 @@ use App\Http\Controllers\HomeController;
 use Illuminate\Filesystem\Filesystem;
 use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\TestDomain;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(HomeController::class)]
+#[TestSubject(HomeController::class)]
 final class HomeControllerTest extends EngineTestCase
 {
     public function test_home_opens_the_first_page_of_the_side_navigation(): void

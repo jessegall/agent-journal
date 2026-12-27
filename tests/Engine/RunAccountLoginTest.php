@@ -26,10 +26,10 @@ use Illuminate\Contracts;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(RunAccountLogin::class)]
+#[TestSubject(RunAccountLogin::class)]
 final class RunAccountLoginTest extends EngineTestCase
 {
     /**

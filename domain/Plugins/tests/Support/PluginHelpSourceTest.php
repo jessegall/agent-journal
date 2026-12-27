@@ -10,13 +10,13 @@ use App\Mcp\ToolGroupCollector;
 use Domain\Plugins\Support\PluginHelpSource;
 use Illuminate\Filesystem\Filesystem;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * A plugin that is on brings the Markdown files of its help folder, and its tools under its own name.
  */
-#[Tests(PluginHelpSource::class)]
+#[TestSubject(PluginHelpSource::class)]
 final class PluginHelpSourceTest extends EngineTestCase
 {
     use SeedsImportedReleases;

@@ -9,10 +9,10 @@ use App\Http\Controllers\Setup\ConfirmTwoStepController;
 use App\Models\User;
 use Laravel\Fortify\Fortify;
 use PragmaRX\Google2FA\Google2FA;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ConfirmTwoStepController::class)]
+#[TestSubject(ConfirmTwoStepController::class)]
 final class ConfirmTwoStepControllerTest extends EngineTestCase
 {
     public function test_the_code_the_app_shows_turns_two_step_on(): void

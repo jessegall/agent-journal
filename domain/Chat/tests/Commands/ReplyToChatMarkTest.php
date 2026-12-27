@@ -12,10 +12,10 @@ use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReplyToChatMarkCommand::class)]
+#[TestSubject(ReplyToChatMarkCommand::class)]
 final class ReplyToChatMarkTest extends EngineTestCase
 {
     use ResolvesMessages;

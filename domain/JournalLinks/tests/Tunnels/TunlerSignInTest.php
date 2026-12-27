@@ -12,13 +12,13 @@ use Domain\JournalLinks\Tunnels\TunlerServer;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Signing in at a Tunler server, which answers here as version 0.2.2 of its own source does.
  */
-#[Tests(TunlerServer::class)]
+#[TestSubject(TunlerServer::class)]
 final class TunlerSignInTest extends EngineTestCase
 {
     private const string VERSION = 'https://tunnel.example/_tunler/version';

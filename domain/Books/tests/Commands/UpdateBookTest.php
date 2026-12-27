@@ -8,10 +8,10 @@ use Domain\Books\Commands\UpdateBook\UpdateBookCommand;
 use Domain\Books\Data\UpdateBookData;
 use Domain\Books\Events\BookUpdated;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateBookCommand::class)]
+#[TestSubject(UpdateBookCommand::class)]
 final class UpdateBookTest extends EngineTestCase
 {
     use SeedsBooks;

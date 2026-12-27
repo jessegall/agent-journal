@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Http\Controllers\ReadTabController;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SwitchesPages;
 
-#[Tests(ReadTabController::class)]
+#[TestSubject(ReadTabController::class)]
 final class ReadTabControllerTest extends EngineTestCase
 {
     use SwitchesPages;

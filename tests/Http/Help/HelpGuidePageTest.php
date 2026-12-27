@@ -8,13 +8,13 @@ use App\Engine\Help\HelpLibrary;
 use App\Http\Pages\Help\HelpGuidePage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * A page of the guide for those who build extensions, made from its own file.
  */
-#[PageTest(HelpGuidePage::class)]
+#[TestSubject(HelpGuidePage::class)]
 final class HelpGuidePageTest extends EngineTestCase
 {
     public function test_a_page_of_the_guide_leads_to_its_own_pages_and_to_the_code_of_the_journal(): void

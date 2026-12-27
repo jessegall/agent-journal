@@ -21,10 +21,10 @@ use Domain\Tasks\Models\TaskProjectChoice;
 use Domain\Tasks\Tests\Support\SeedsOldTasks;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChooseTaskProjectsCommand::class)]
+#[TestSubject(ChooseTaskProjectsCommand::class)]
 final class ChooseTaskProjectsTest extends EngineTestCase
 {
     use SeedsNativeHosts;

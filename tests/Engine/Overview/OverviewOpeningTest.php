@@ -24,7 +24,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -32,7 +32,7 @@ use Tests\Support\EngineTestCase;
  *
  * @internal
  */
-#[EngineTest(OverviewReader::class)]
+#[TestSubject(OverviewReader::class)]
 final class OverviewOpeningTest extends EngineTestCase
 {
     use SeedsAgentProjects;

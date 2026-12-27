@@ -18,10 +18,10 @@ use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Actions\ReaderActionAddress;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordAgentSessionCommand::class)]
+#[TestSubject(RecordAgentSessionCommand::class)]
 final class RecordAgentSessionTest extends EngineTestCase
 {
     public function test_the_session_is_kept_for_the_agent_on_the_driver_with_the_image_its_open_run_ran_on(): void

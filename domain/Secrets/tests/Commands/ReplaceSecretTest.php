@@ -9,10 +9,10 @@ use Domain\Secrets\Data\SecretValueData;
 use Domain\Secrets\Events\SecretReplaced;
 use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReplaceSecretCommand::class)]
+#[TestSubject(ReplaceSecretCommand::class)]
 final class ReplaceSecretTest extends EngineTestCase
 {
     use SeedsSecrets;

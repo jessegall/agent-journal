@@ -22,10 +22,10 @@ use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\BoxRootState;
 use Tests\Engine\Fixtures\TestDomain;
 use Tests\Engine\Fixtures\TwoRootsDomain;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(StateTypeRegistry::class)]
+#[TestSubject(StateTypeRegistry::class)]
 final class StateTypeRegistryTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -11,10 +11,10 @@ use Domain\Integrations\Http\Dialogs\GithubCommandDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ConnectGithubTokenSetupController::class)]
+#[TestSubject(ConnectGithubTokenSetupController::class)]
 final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
 {
     use SeedsIntegrations;

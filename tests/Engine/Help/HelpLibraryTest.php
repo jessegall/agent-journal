@@ -16,13 +16,13 @@ use Domain\TestExtension\TestExtensionDomain;
 use Illuminate\Support\Facades\File;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The domain of a Composer package holds one help file and nothing else for it.
  */
-#[EngineTest(HelpLibrary::class)]
+#[TestSubject(HelpLibrary::class)]
 final class HelpLibraryTest extends EngineTestCase
 {
     public function test_one_file_in_a_package_is_a_subject_of_the_help_with_its_title(): void

@@ -26,12 +26,12 @@ use Domain\Profiles\Models\Profile;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Throwable;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[CommandTest(AllowIntegrationChangeCommand::class)]
+#[TestSubject(AllowIntegrationChangeCommand::class)]
 final class AllowIntegrationChangeTest extends EngineTestCase
 {
     use SeedsChanges;

@@ -10,12 +10,10 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Http\Middleware\ActAsDriverRun;
 use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Http\Request;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -33,22 +31,22 @@ final readonly class DriverWorkSignals
     ) {}
 
     /**
-     * Gives the waiter that sent the request the file name and its revision, before the controller looks for work.
+     * Gives the waiter of the run the file name and its revision, before the controller looks for work.
      *
-     * @param  Request  $request
+     * @param  string  $runId
+     * @param  string  $name  the name of the run's signal
      * @return Option<string>
      */
-    public function offerTo(Request $request): Option
+    public function offerTo(string $runId, string $name): Option
     {
         try {
-            $run = ActAsDriverRun::recordOf($request);
-            $offered = $this->offeredSignalOf($run);
+            $offered = $this->offeredSignalNamed($name);
 
             if ($offered->isDefined()) {
                 return $offered;
             }
 
-            return $this->signalFor($run->id, offer: true);
+            return $this->signalFor($runId, offer: true);
         } catch (Throwable $failure) {
             $this->recordFailure($failure);
 
@@ -95,7 +93,8 @@ final readonly class DriverWorkSignals
             return;
         }
 
-        $active = self::terminalRuns()->notEnded()->get(['id', 'token_hash'])->map(self::nameOf(...))->flip();
+        $runs = self::terminalRuns()->notEnded()->get(['id', 'token_hash']);
+        $active = $runs->map(static fn (DriverRun $run): string => $run->workSignal())->flip();
 
         foreach ($files as $file) {
             $name = $file->getFilename();
@@ -156,9 +155,8 @@ final readonly class DriverWorkSignals
      *
      * @return Option<string>
      */
-    private function offeredSignalOf(DriverRun $run): Option
+    private function offeredSignalNamed(string $name): Option
     {
-        $name = self::nameOf($run);
         $path = $this->folder.'/'.$name;
 
         if (! $this->files->isFile($path)) {
@@ -175,7 +173,7 @@ final readonly class DriverWorkSignals
      */
     private function writeSignal(DriverRun $run, bool $offer): Option
     {
-        $name = self::nameOf($run);
+        $name = $run->workSignal();
         $path = $this->folder.'/'.$name;
 
         if ($this->files->isFile($path)) {
@@ -205,7 +203,7 @@ final readonly class DriverWorkSignals
     private function forgetRun(string $runId): void
     {
         foreach (self::terminalRuns()->whereKey($runId)->option() as $run) {
-            $name = self::nameOf($run);
+            $name = $run->workSignal();
             $path = $this->folder.'/'.$name;
             $this->files->delete($path);
         }
@@ -227,13 +225,5 @@ final readonly class DriverWorkSignals
     private function recordFailure(Throwable $failure): void
     {
         $this->log->warning('Driver work signal unavailable', ['failure' => $failure::class]);
-    }
-
-    /**
-     * Gives the opaque file name that cannot authorize a request to the app.
-     */
-    private static function nameOf(DriverRun $run): string
-    {
-        return DriverRun::hashOf($run->id.':'.$run->token_hash);
     }
 }

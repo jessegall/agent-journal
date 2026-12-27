@@ -12,10 +12,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Inertia\Testing\AssertableInertia;
 use Tests\Chat\Support\DocksTasks;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatPinsDataResolver::class)]
+#[TestSubject(ChatPinsDataResolver::class)]
 final class ChatPinsDataResolverOfDomainsTest extends EngineTestCase
 {
     use DocksTasks;

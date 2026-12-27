@@ -9,7 +9,7 @@ use Domain\Terminals\Tests\Support\BundlesWaiter;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -18,7 +18,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * A child agent without a window, run for real with a mock driver: its turns, a stop, a failure, and its start by the
  * waiter beside its parent.
  */
-#[ScriptTest('domain/Terminals/resources/terminal/lib/headless.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/lib/headless.sh')]
 final class HeadlessScriptTest extends EngineTestCase
 {
     use BundlesWaiter;

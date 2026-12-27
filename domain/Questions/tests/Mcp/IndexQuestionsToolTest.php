@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Mcp\Tools\IndexQuestionsTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexQuestionsTool::class)]
+#[TestSubject(IndexQuestionsTool::class)]
 final class IndexQuestionsToolTest extends EngineTestCase
 {
     public function test_the_questions_come_a_page_at_a_time_newest_first_and_a_filter_narrows_them(): void

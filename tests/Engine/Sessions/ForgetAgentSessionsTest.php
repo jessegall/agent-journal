@@ -10,10 +10,10 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\ForgetAgentSessions\ForgetAgentSessionsCommand;
 use App\Engine\Sessions\Events\AgentSessionForgotten;
 use App\Engine\Sessions\Models\AgentSession;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ForgetAgentSessionsCommand::class)]
+#[TestSubject(ForgetAgentSessionsCommand::class)]
 final class ForgetAgentSessionsTest extends EngineTestCase
 {
     public function test_the_sessions_of_one_agent_are_forgotten_on_every_driver(): void

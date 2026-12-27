@@ -10,10 +10,10 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexAgentsTool::class)]
+#[TestSubject(IndexAgentsTool::class)]
 final class IndexAgentsToolTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -7,10 +7,10 @@ namespace Domain\Toolkits\Tests\Jobs;
 use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Domain\Toolkits\Jobs\ToolkitCatalogueRefresh;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolkitCatalogueRefresh::class)]
+#[TestSubject(ToolkitCatalogueRefresh::class)]
 final class ToolkitCatalogueRefreshTest extends EngineTestCase
 {
     use UsesTestCatalogues;

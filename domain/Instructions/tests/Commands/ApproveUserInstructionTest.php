@@ -15,10 +15,10 @@ use Domain\Instructions\Exceptions\InstructionRefused;
 use Domain\Instructions\Instructions\UserInstructionSource;
 use Domain\Instructions\Models\UserInstruction;
 use Domain\Instructions\Tests\Support\SeedsProposals;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ApproveUserInstructionCommand::class)]
+#[TestSubject(ApproveUserInstructionCommand::class)]
 final class ApproveUserInstructionTest extends EngineTestCase
 {
     use SeedsProposals;

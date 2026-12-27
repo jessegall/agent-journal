@@ -30,10 +30,10 @@ use Domain\Tasks\Tests\Support\SeedsOldTasks;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MoveTaskCommand::class)]
+#[TestSubject(MoveTaskCommand::class)]
 final class MoveTaskTest extends EngineTestCase
 {
     use SeedsLinks;

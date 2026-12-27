@@ -8,10 +8,10 @@ use Domain\Projects\Commands\StopFolderAgents\StopFolderAgentsCommand;
 use Domain\Projects\Data\ShownLinkData;
 use Domain\Projects\Events\ProjectLinkAgentsStopped;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StopFolderAgentsCommand::class)]
+#[TestSubject(StopFolderAgentsCommand::class)]
 final class StopFolderAgentsTest extends EngineTestCase
 {
     use AllowsFolderAgents;

@@ -8,9 +8,9 @@ use Domain\Toolkits\Commands\RecordProgramProbe\RecordProgramProbeCommand;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Tests\Support\ToolkitAttemptTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(RecordProgramProbeCommand::class)]
+#[TestSubject(RecordProgramProbeCommand::class)]
 final class RecordProgramProbeTest extends ToolkitAttemptTestCase
 {
     public function test_the_first_check_moves_the_build_to_checking(): void

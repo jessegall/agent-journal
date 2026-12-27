@@ -13,9 +13,9 @@ use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ListenerTest(ForgetChecksOfDeletedProject::class)]
+#[TestSubject(ForgetChecksOfDeletedProject::class)]
 final class ForgetChecksOfDeletedProjectTest extends PluginPageTestCase
 {
     use SeedsFindings;

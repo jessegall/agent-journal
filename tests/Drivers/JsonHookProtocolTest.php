@@ -11,18 +11,18 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ToolUseReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Mcp\ToolUseReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Keeps how PHP reads hooks of each program and what it replies in one file, for the program in Rust that has to do the
  * same (rust/hooks/tests/hook.rs).
  */
-#[Tests(JsonHookProtocol::class)]
+#[TestSubject(JsonHookProtocol::class)]
 final class JsonHookProtocolTest extends EngineTestCase
 {
     private const string FILE = __DIR__.'/../Fixtures/ToolCards/hooks.json';

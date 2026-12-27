@@ -13,10 +13,10 @@ use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatUsersDialog::class)]
+#[TestSubject(ChatUsersDialog::class)]
 final class ChatUsersDialogTest extends EngineTestCase
 {
     use SeedsInbox;

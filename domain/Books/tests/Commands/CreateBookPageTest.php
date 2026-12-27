@@ -11,10 +11,10 @@ use Domain\Books\Enums\BookPageStatus;
 use Domain\Books\Events\BookPageCreated;
 use Domain\Books\Exceptions\BookRefused;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateBookPageCommand::class)]
+#[TestSubject(CreateBookPageCommand::class)]
 final class CreateBookPageTest extends EngineTestCase
 {
     use SeedsBooks;

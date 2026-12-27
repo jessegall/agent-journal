@@ -16,9 +16,9 @@ use App\Engine\Shell\ProcessMachine;
 use App\Engine\Shell\ProcessMachineResolver;
 use App\Engine\Shell\Resources\ProcessResource;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(ProcessMachineResolver::class)]
+#[TestSubject(ProcessMachineResolver::class)]
 final class ProcessMachineResolverTest extends AgentContainerTestCase
 {
     public function test_a_process_in_a_container_and_one_at_a_terminal_each_reach_their_own_machine(): void

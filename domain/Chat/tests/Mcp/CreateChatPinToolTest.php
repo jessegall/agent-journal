@@ -9,10 +9,10 @@ use Domain\Chat\Mcp\Tools\CreateChatPinTool;
 use Domain\Chat\Tests\Support\SeedsChatPins;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateChatPinTool::class)]
+#[TestSubject(CreateChatPinTool::class)]
 final class CreateChatPinToolTest extends EngineTestCase
 {
     use RecordsNativeChildren;

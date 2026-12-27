@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ShellRun;
@@ -14,7 +14,7 @@ use Tests\Support\ShellRun;
  * The installer's steps that install Docker Engine, run for real in a shell with mocks of the screens, the user's id,
  * sudo and the package commands.
  */
-#[ScriptTest('installer/lib/install-docker.sh')]
+#[TestSubject('installer/lib/install-docker.sh')]
 final class InstallDockerScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;

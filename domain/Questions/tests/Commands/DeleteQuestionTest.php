@@ -7,10 +7,10 @@ namespace Domain\Questions\Tests\Commands;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Events\QuestionDeleted;
 use Domain\Questions\Tests\Support\SeedsQuestions;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteQuestionCommand::class)]
+#[TestSubject(DeleteQuestionCommand::class)]
 final class DeleteQuestionTest extends EngineTestCase
 {
     use SeedsQuestions;

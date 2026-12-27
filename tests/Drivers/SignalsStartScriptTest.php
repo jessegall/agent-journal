@@ -6,13 +6,13 @@ namespace Tests\Drivers;
 
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The start of the signals Redis, beside a mock Redis that prints how it is started.
  */
-#[ScriptTest('.docker/signals/start.sh')]
+#[TestSubject('.docker/signals/start.sh')]
 final class SignalsStartScriptTest extends EngineTestCase
 {
     use RunsAgentScripts;

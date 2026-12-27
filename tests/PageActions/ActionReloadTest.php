@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Tests\Chat\Support\DocksTasks;
 use Tests\PageSwitches\MakesPageRecords;
 use Tests\PageSwitches\PageTestCase;
-use Tests\Support\Attributes\EveryPageTest;
+use Tests\Support\Attributes\WalkerTest;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -30,7 +30,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * Presses every action the pages of the journal offer, and proves that its response brings what it changed and not the
  * whole page. With PAGE_ACTIONS_FILE set it also writes there what each action brought, one line of JSON for each.
  */
-#[EveryPageTest]
+#[WalkerTest]
 #[TimeLimit(120, 'it presses every action a page offers, and opens the page anew after each')]
 final class ActionReloadTest extends PageTestCase
 {

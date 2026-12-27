@@ -12,10 +12,10 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(StackLock::class)]
+#[TestSubject(StackLock::class)]
 final class StackLockTest extends EngineTestCase
 {
     /**

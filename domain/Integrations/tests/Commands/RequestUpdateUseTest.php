@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests\Commands;
 use Domain\Integrations\Commands\RequestUpdateUse\RequestUpdateUseCommand;
 use Domain\Integrations\Enums\UpdateUse;
 use Domain\Integrations\Tests\Support\PlaysPrivateJournal;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RequestUpdateUseCommand::class)]
+#[TestSubject(RequestUpdateUseCommand::class)]
 final class RequestUpdateUseTest extends EngineTestCase
 {
     use PlaysPrivateJournal;

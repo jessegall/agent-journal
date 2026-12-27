@@ -11,10 +11,10 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Enums\DriverHost;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Runtime\PropertyHook;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DriverHost::class)]
+#[TestSubject(DriverHost::class)]
 final class DriverHostTest extends EngineTestCase
 {
     /**

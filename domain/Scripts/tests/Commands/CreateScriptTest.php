@@ -13,10 +13,10 @@ use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Nodes\SendNode;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateScriptCommand::class)]
+#[TestSubject(CreateScriptCommand::class)]
 final class CreateScriptTest extends EngineTestCase
 {
     private const string STOP_SOURCE = "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";

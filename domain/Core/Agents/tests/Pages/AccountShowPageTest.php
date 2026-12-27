@@ -7,10 +7,10 @@ namespace Domain\Core\Agents\Tests\Pages;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(AccountShowPage::class)]
+#[TestSubject(AccountShowPage::class)]
 final class AccountShowPageTest extends EngineTestCase
 {
     use SeedsAccounts;

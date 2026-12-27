@@ -5,19 +5,15 @@ declare(strict_types=1);
 namespace Tests\Engine\Records;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
 use App\Engine\Records\Dto\Audience;
-use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\Enums\OwnerGroup;
 use App\Engine\Records\RecordOwnerFilter;
 use App\Engine\Reflection\Reflector;
 use App\Mcp\IndexTool;
 use App\Mcp\JournalServer;
-use App\Mcp\Tools\EndRecordShareTool;
 use App\Mcp\Tools\SearchTool;
-use App\Mcp\Tools\ShareRecordTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -28,23 +24,19 @@ use Domain\Notes\Mcp\Tools\IndexNotesTool;
 use Domain\Notes\Models\Note;
 use Domain\Plans\Mcp\Tools\IndexPlansTool;
 use Domain\Plans\Models\Plan;
-use Domain\Projects\Contracts\WorkingProjectReader;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\Models\Task;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RecordOwnerFilter::class)]
-#[ToolTest(ShareRecordTool::class)]
-#[ToolTest(EndRecordShareTool::class)]
+#[TestSubject(RecordOwnerFilter::class)]
 final class RecordOwnerFilterTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsAssignments;
-
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
 
     /**
      * Who writes a document about sockets in these tests.
@@ -57,26 +49,67 @@ final class RecordOwnerFilterTest extends EngineTestCase
     private const array FOUND = ['by the user', 'by the parent', 'by the child'];
 
     /**
-     * @param  Whose  $whose
+     * @param  OwnerGroup  $owner
      * @param  list<string>  $found
      */
-    #[TestWith([Whose::Own, self::FOUND])]
-    #[TestWith([Whose::StartedAgents, ['by the child']])]
-    #[TestWith([Whose::Others, ['by the user', 'by a stranger']])]
-    #[TestWith([Whose::All, self::WRITERS])]
+    #[TestWith([OwnerGroup::Mine, self::FOUND])]
+    #[TestWith([OwnerGroup::StartedAgents, ['by the child']])]
+    #[TestWith([OwnerGroup::Other, ['by the user', 'by a stranger']])]
+    #[TestWith([OwnerGroup::All, self::WRITERS])]
     public function test_a_list_and_the_search_give_an_agent_the_records_of_those_it_looks_for(
-        Whose $whose,
+        OwnerGroup $owner,
         array $found,
     ): void {
-        $parent = $this->writeDocuments();
+        [$parent] = $this->writeDocuments();
 
-        $this->assertFound($parent, IndexDocumentsTool::class, ['whose' => $whose->value], $found);
-        $this->assertFound($parent, SearchTool::class, ['whose' => $whose->value, 'words' => 'socket'], $found);
+        $this->assertFound($parent, IndexDocumentsTool::class, ['owner' => $owner->value], $found);
+        $this->assertFound($parent, SearchTool::class, ['owner' => $owner->value, 'words' => 'socket'], $found);
+    }
+
+    public function test_an_agent_finds_what_the_agents_above_it_have_and_what_was_shared_with_them(): void
+    {
+        [$parent, $child] = $this->writeDocuments();
+        $grandchild = $this->childOf($child);
+        $document = Document::query()->where('title', 'Socket by a stranger')->sole();
+
+        foreach ([$child, $grandchild] as $agent) {
+            $this->assertFound($agent, IndexDocumentsTool::class, ['owner' => OwnerGroup::Mine->value], self::FOUND);
+            $this->assertFound($agent, SearchTool::class, ['words' => 'socket'], self::FOUND);
+        }
+
+        $audience = Audience::ofActor($parent->actorId());
+
+        $this->dispatch(new ShareRecordCommand("document:{$document->id}", $audience));
+
+        $this->assertFound($grandchild, IndexDocumentsTool::class, [], self::WRITERS);
+    }
+
+    public function test_an_agent_finds_nothing_of_another_child_of_the_same_agent(): void
+    {
+        [$parent] = $this->writeDocuments();
+
+        $found = ['by the user', 'by the parent'];
+
+        $this->assertFound($this->childOf($parent), IndexDocumentsTool::class, [], $found);
+    }
+
+    public function test_tasks_are_not_passed_down(): void
+    {
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+        $command = new CreateTaskCommand(CreateTaskData::new(title: 'Of the parent', brief: 'Do it.'));
+
+        $this->asActor($parent, fn () => $this->dispatch($command));
+
+        $this->asActor($child, static fn () => JournalServer::tool(IndexTasksTool::class, []))
+            ->assertHasNoErrors()
+            ->assertDontSee('Of the parent');
     }
 
     public function test_an_agent_that_names_nobody_finds_its_own(): void
     {
-        $parent = $this->writeDocuments();
+        [$parent] = $this->writeDocuments();
 
         $this->assertFound($parent, IndexDocumentsTool::class, [], self::FOUND);
         $this->assertFound($parent, SearchTool::class, ['words' => 'socket'], self::FOUND);
@@ -84,44 +117,12 @@ final class RecordOwnerFilterTest extends EngineTestCase
 
     public function test_a_record_named_by_its_number_or_id_is_found_whoever_wrote_it(): void
     {
-        $parent = $this->writeDocuments();
+        [$parent] = $this->writeDocuments();
         $document = Document::query()->where('title', 'Socket by a stranger')->sole();
         $inside = ['words' => 'socket', 'record' => "document:{$document->id}"];
 
         $this->assertFound($parent, IndexDocumentsTool::class, ['number' => $document->number], ['by a stranger']);
         $this->assertFound($parent, SearchTool::class, $inside, ['by a stranger']);
-    }
-
-    public function test_what_an_agent_shares_is_found_by_the_other_one_until_the_share_ends(): void
-    {
-        $parent = $this->writeDocuments();
-        $document = Document::query()->where('title', 'Socket by a stranger')->sole();
-        $given = ['record' => "document:{$document->id}", 'with' => $parent->actorId()];
-        $stranger = $this->app->make(ActorResolver::class)->actorOf($document->actor_id);
-
-        $share = static fn () => JournalServer::tool(ShareRecordTool::class, $given);
-        $end = static fn () => JournalServer::tool(EndRecordShareTool::class, $given);
-
-        $this->asActor($parent, $share)->assertHasErrors();
-        $this->asActor($stranger, $share)->assertHasNoErrors();
-        $this->assertFound($parent, IndexDocumentsTool::class, [], self::WRITERS);
-
-        $this->asActor($stranger, $end)->assertHasNoErrors();
-        $this->assertFound($parent, IndexDocumentsTool::class, [], self::FOUND);
-    }
-
-    public function test_what_is_shared_with_a_project_is_found_by_every_agent_that_works_in_it(): void
-    {
-        $parent = $this->writeDocuments();
-        $document = Document::query()->where('title', 'Socket by a stranger')->sole();
-        $stranger = $this->app->make(ActorResolver::class)->actorOf($document->actor_id);
-        $share = new ShareRecordCommand("document:{$document->id}", Audience::ofProject(self::PROJECT));
-
-        $this->asActor($stranger, fn () => $this->dispatch($share));
-        $this->assertFound($parent, SearchTool::class, ['words' => 'socket'], self::FOUND);
-
-        $this->workInProject();
-        $this->assertFound($parent, SearchTool::class, ['words' => 'socket'], self::WRITERS);
     }
 
     /**
@@ -135,13 +136,16 @@ final class RecordOwnerFilterTest extends EngineTestCase
     public function test_every_list_of_records_with_an_owner_takes_whose_they_are(string $tool, string $model): void
     {
         $this->assertTrue(Reflector::of($model)->hasAttribute(ListedByOwner::class));
-        $this->assertArrayHasKey('whose', $this->app->make($tool)->toArray()['inputSchema']['properties']);
+        $this->assertArrayHasKey('owner', $this->app->make($tool)->toArray()['inputSchema']['properties']);
     }
 
     /**
-     * Has a user, an agent, its child agent and an agent of another chat each write a document; gives the first agent.
+     * Has a user, an agent, its child agent and an agent of another chat each write a document; gives the first two
+     * agents.
+     *
+     * @return array{AgentResource, AgentResource}
      */
-    private function writeDocuments(): Actor
+    private function writeDocuments(): array
     {
         $user = $this->actor();
         [$parent, $child] = $this->assignedFamily();
@@ -153,19 +157,7 @@ final class RecordOwnerFilterTest extends EngineTestCase
             $this->asActor($writer, fn () => $this->dispatch(new CreateDocumentCommand($data)));
         }
 
-        return $parent;
-    }
-
-    /**
-     * Lets every agent work in the project.
-     */
-    private function workInProject(): void
-    {
-        $working = $this->createStub(WorkingProjectReader::class);
-
-        $working->method('projectOf')->willReturn(new Some(self::PROJECT));
-
-        $this->app->instance(WorkingProjectReader::class, $working);
+        return [$parent, $child];
     }
 
     /**

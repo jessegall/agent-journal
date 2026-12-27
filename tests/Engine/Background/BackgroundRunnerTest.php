@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Sleep;
 use Tests\Fixtures\BackgroundWork\BackgroundWorkDomain;
 use Tests\Fixtures\BackgroundWork\WorkCounts;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(BackgroundRunner::class)]
+#[TestSubject(BackgroundRunner::class)]
 final class BackgroundRunnerTest extends EngineTestCase
 {
     public function test_it_runs_until_the_workers_restart_and_ends_the_work(): void

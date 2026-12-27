@@ -8,10 +8,10 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Events\DocumentCreated;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateDocumentCommand::class)]
+#[TestSubject(CreateDocumentCommand::class)]
 final class CreateDocumentTest extends EngineTestCase
 {
     private const string TITLE = 'Domain blueprint';

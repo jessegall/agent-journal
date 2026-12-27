@@ -9,10 +9,10 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FolderScanWatcher::class)]
+#[TestSubject(FolderScanWatcher::class)]
 final class FolderScanWatcherTest extends EngineTestCase
 {
     public function test_hook_calls_carry_no_changes_as_the_container_reports_them(): void

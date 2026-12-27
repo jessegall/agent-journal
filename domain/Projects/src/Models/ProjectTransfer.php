@@ -26,6 +26,7 @@ use Domain\Projects\Events\ProjectTransferFailed;
 use Domain\Projects\Events\ProjectTransferUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PackProjectTransfer;
+use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Models\Concerns\Api\ProjectTransferRelationApi;
 use Domain\Projects\Resources\ProjectTransferResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -314,8 +315,8 @@ final class ProjectTransfer extends ChildModel
     public function jobOf(Project $project): Option
     {
         return match ($this->direction) {
-            TransferDirection::Send => $this->operation_id->flatMap(
-                static fn (string $operationId): Option => $project->getOperation($operationId)->jobOf($project),
+            TransferDirection::Send => $this->operation_id->map(
+                static fn (string $operationId): StorageJob => $project->getOperation($operationId)->jobOf($project),
             ),
             TransferDirection::Get => new Some(new PackProjectTransfer($project->id, $this->id)),
         };

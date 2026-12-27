@@ -6,10 +6,10 @@ namespace Tests\Install;
 
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ScriptTest('installer/helm/journal/templates/migrate.yaml')]
+#[TestSubject('installer/helm/journal/templates/migrate.yaml')]
 final class UpdateJobsTest extends EngineTestCase
 {
     #[TestWith(['migrate'])]

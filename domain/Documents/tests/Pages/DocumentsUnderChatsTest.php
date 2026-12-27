@@ -20,11 +20,11 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Resources\DocumentResource;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[PageTest(DocumentsIndexPage::class)]
+#[TestSubject(DocumentsIndexPage::class)]
 final class DocumentsUnderChatsTest extends EngineTestCase
 {
     use SeedsAssignments;

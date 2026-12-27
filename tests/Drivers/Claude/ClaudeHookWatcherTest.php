@@ -11,10 +11,10 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ClaudeHookWatcher::class)]
+#[TestSubject(ClaudeHookWatcher::class)]
 final class ClaudeHookWatcherTest extends EngineTestCase
 {
     public function test_a_finished_edit_reports_its_file_with_the_patch_items(): void

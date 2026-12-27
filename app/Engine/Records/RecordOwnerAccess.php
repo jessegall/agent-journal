@@ -12,8 +12,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * Says who may change and delete a record that belongs to one actor: that actor, every agent above it, the agents of the
- * user it belongs to, and every user.
+ * Who may change and delete a record that belongs to one actor: that actor, every agent above it, the agents of the
+ * user it belongs to, and every user. The agents below that actor only change it.
  */
 final readonly class RecordOwnerAccess
 {
@@ -24,13 +24,32 @@ final readonly class RecordOwnerAccess
     ) {}
 
     /**
-     * Whether the actor may change and delete a record of the owner; one that belongs to nobody is for users alone.
+     * Whether the actor may change a record of the owner: who decides about it, and the agents below its owner.
      *
      * @param  Actor  $actor
      * @param  Option<string>  $ownerId
      * @return bool
      */
     public function allowsChange(Actor $actor, Option $ownerId = new None()): bool
+    {
+        if ($this->decidesAbout($actor, $ownerId)) {
+            return true;
+        }
+
+        $aboveIds = $this->startedAgents->idsAbove($actor->actorId());
+
+        return $ownerId->filter(static fn (string $id): bool => in_array($id, $aboveIds, true))->isDefined();
+    }
+
+    /**
+     * Whether the actor decides about a record of the owner, such as deleting it; one that belongs to nobody is for
+     * users alone.
+     *
+     * @param  Actor  $actor
+     * @param  Option<string>  $ownerId
+     * @return bool
+     */
+    public function decidesAbout(Actor $actor, Option $ownerId = new None()): bool
     {
         if ($this->userType->includes($actor)) {
             return true;

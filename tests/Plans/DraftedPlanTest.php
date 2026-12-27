@@ -7,10 +7,10 @@ namespace Tests\Plans;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plans\Http\Pages\PlansIndexPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(PlansIndexPage::class)]
+#[TestSubject(PlansIndexPage::class)]
 final class DraftedPlanTest extends EngineTestCase
 {
     use SeedsAccounts;

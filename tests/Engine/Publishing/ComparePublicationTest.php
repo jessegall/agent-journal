@@ -15,10 +15,10 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ComparePublicationCommand::class)]
+#[TestSubject(ComparePublicationCommand::class)]
 final class ComparePublicationTest extends EngineTestCase
 {
     public function test_an_agent_is_behind_while_its_files_would_change_and_not_once_they_are_the_same_again(): void

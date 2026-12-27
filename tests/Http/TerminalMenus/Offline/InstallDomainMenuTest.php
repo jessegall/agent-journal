@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Offline\InstallDomainMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(InstallDomainMenu::class)]
+#[TestSubject(InstallDomainMenu::class)]
 final class InstallDomainMenuTest extends EngineTestCase
 {
     public function test_the_domain_field_keeps_what_was_typed_and_shows_why_it_was_refused(): void

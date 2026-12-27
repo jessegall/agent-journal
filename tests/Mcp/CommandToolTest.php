@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
+use App\Engine\Sessions\Events\ToolRefused;
 use App\Mcp\CommandTool;
-use App\Mcp\Events\ToolRefused;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -18,10 +18,10 @@ use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CommandTool::class)]
+#[TestSubject(CommandTool::class)]
 final class CommandToolTest extends EngineTestCase
 {
     use SeedsInbox;

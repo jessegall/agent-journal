@@ -12,10 +12,10 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Events\SkillRead;
 use Mockery;
 use RuntimeException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReadSkillCommand::class)]
+#[TestSubject(ReadSkillCommand::class)]
 final class ReadSkillTest extends EngineTestCase
 {
     private const string BODY = '# Messages';

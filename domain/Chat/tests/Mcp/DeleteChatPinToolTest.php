@@ -9,10 +9,10 @@ use Domain\Chat\Mcp\Tools\DeleteChatPinTool;
 use Domain\Chat\Tests\Support\SeedsChatPins;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteChatPinTool::class)]
+#[TestSubject(DeleteChatPinTool::class)]
 final class DeleteChatPinToolTest extends EngineTestCase
 {
     use RecordsNativeChildren;

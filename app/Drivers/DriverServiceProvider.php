@@ -141,10 +141,14 @@ final class DriverServiceProvider extends ServiceProvider
 
     /**
      * Schedules the end of what commands left in containers and of containers nobody uses, the removal of temporary files
-     * of agents, and the look for newer drivers.
+     * of agents and of the signals of ended runs, and the look for newer drivers.
      */
     private static function scheduleCleaning(Schedule $schedule): void
     {
+        $schedule->call(DriverWorkSignals::class.'@removeOrphans')
+            ->everyTenMinutes()
+            ->name('remove-old-driver-signals');
+
         $schedule->call(AgentContainerSweeper::class)
             ->everyFiveMinutes()
             ->name('sweep-agent-containers')

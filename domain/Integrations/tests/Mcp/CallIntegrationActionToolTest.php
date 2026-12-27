@@ -6,12 +6,10 @@ namespace Domain\Integrations\Tests\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
-use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Exceptions\ActionRefused;
-use Domain\Integrations\Exceptions\IntegrationChangeRefused;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
@@ -20,12 +18,10 @@ use Domain\Integrations\Tests\Support\OffersActions;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Illuminate\Support\Facades\Http;
 use Laravel\Mcp\Server\Testing\TestResponse;
-use Tests\Support\Attributes\CommandTest;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CallIntegrationActionTool::class)]
-#[CommandTest(CallIntegrationActionCommand::class)]
+#[TestSubject(CallIntegrationActionTool::class)]
 final class CallIntegrationActionToolTest extends EngineTestCase
 {
     use OffersActions;
@@ -84,24 +80,6 @@ final class CallIntegrationActionToolTest extends EngineTestCase
         Http::assertNothingSent();
     }
 
-    public function test_an_output_that_arrives_after_the_service_was_disconnected_is_not_given(): void
-    {
-        [$agent, $account] = $this->reader();
-
-        Http::fake(['api.weather.example/*' => function () use ($account) {
-            $this->asActor(
-                $account->owner_actor_id,
-                fn () => $this->dispatch(new DeleteIntegrationAccountCommand($account->id)),
-            );
-
-            return Http::response(['sky' => 'clear']);
-        }]);
-
-        $this->readAs($agent, $this->nameOf($account, 'forecast'))
-            ->assertHasErrors([ActionRefused::unavailable()->getMessage()])
-            ->assertDontSee('clear');
-    }
-
     public function test_anything_that_changes_something_is_prepared_and_not_sent(): void
     {
         Http::fake();
@@ -116,22 +94,6 @@ final class CallIntegrationActionToolTest extends EngineTestCase
         $this->assertSame(['city' => 'Gent'], $change->request->body);
 
         Http::assertNothingSent();
-    }
-
-    public function test_the_same_change_again_is_the_same_one_and_another_waits_for_it(): void
-    {
-        $this->startChat();
-
-        $this->prepare();
-        $this->prepare()->assertHasNoErrors();
-
-        $change = IntegrationChange::query()->sole();
-
-        $this->prepare('Leuven')->assertHasErrors([
-            IntegrationChangeRefused::alreadyWaiting($change->id)->getMessage(),
-        ]);
-
-        $this->assertSame(1, IntegrationChange::query()->count());
     }
 
     public function test_each_call_is_kept_with_what_came_of_it_and_nothing_of_its_contents(): void

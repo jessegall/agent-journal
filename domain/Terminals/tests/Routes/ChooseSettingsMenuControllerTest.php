@@ -7,10 +7,10 @@ namespace Domain\Terminals\Tests\Routes;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChooseSettingsMenuController::class)]
+#[TestSubject(ChooseSettingsMenuController::class)]
 final class ChooseSettingsMenuControllerTest extends EngineTestCase
 {
     use StartsTerminalChats;

@@ -11,10 +11,10 @@ use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Listeners\EndNativeAgent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(EndNativeAgent::class)]
+#[TestSubject(EndNativeAgent::class)]
 final class EndNativeAgentTest extends EngineTestCase
 {
     use RecordsNativeChildren;

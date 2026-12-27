@@ -18,10 +18,10 @@ use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RunAutomationDraftCommand::class)]
+#[TestSubject(RunAutomationDraftCommand::class)]
 final class RunAutomationDraftTest extends EngineTestCase
 {
     use MakesAutomations;

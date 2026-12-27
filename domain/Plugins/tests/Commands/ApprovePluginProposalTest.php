@@ -12,9 +12,9 @@ use Domain\Plugins\Exceptions\PluginProposalRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\ProposesPlugins;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(ApprovePluginProposalCommand::class)]
+#[TestSubject(ApprovePluginProposalCommand::class)]
 final class ApprovePluginProposalTest extends PluginPageTestCase
 {
     use ProposesPlugins;

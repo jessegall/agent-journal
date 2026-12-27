@@ -13,10 +13,10 @@ use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteActorScriptStoreValuesCommand::class)]
+#[TestSubject(DeleteActorScriptStoreValuesCommand::class)]
 final class DeleteActorScriptStoreValuesTest extends EngineTestCase
 {
     use SeedsAccounts;

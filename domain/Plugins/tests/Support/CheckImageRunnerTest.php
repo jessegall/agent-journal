@@ -22,10 +22,10 @@ use Domain\Plugins\Support\ReleaseChecker;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CheckImageRunner::class)]
+#[TestSubject(CheckImageRunner::class)]
 final class CheckImageRunnerTest extends EngineTestCase
 {
     private const string IMAGE = 'ghcr.io/someone/checker@sha256:'

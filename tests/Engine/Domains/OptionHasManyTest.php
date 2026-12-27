@@ -7,10 +7,10 @@ namespace Tests\Engine\Domains;
 use App\Engine\Domains\OptionHasMany;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(OptionHasMany::class)]
+#[TestSubject(OptionHasMany::class)]
 final class OptionHasManyTest extends EngineTestCase
 {
     use RecordsNativeChildren;

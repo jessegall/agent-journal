@@ -31,10 +31,10 @@ use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Laravel\Mcp\Server\Testing\TestResponse;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubIssueOfferSource::class)]
+#[TestSubject(GithubIssueOfferSource::class)]
 final class GithubIssueOfferSourceTest extends EngineTestCase
 {
     use SeedsAccounts;

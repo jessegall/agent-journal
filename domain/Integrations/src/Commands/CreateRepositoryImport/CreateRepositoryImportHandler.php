@@ -8,15 +8,15 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\CreateRepositoryImportData;
-use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Models\RepositoryImport;
+use Domain\Integrations\Support\ImportStatusReader;
 use Domain\Integrations\Support\RepositoryPreviewReader;
 use Domain\Integrations\Support\WorkAccess;
 use Domain\Integrations\Support\WorkingRunReader;
 use Domain\Projects\Contracts\ProjectsApi;
-use Generator;
+use Domain\Projects\Enums\ImportStatus;
 
 #[Handles(CreateRepositoryImportCommand::class)]
 final readonly class CreateRepositoryImportHandler extends CommandHandler
@@ -26,31 +26,35 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
         private ProjectsApi $projects,
         private WorkAccess $access,
         private WorkingRunReader $runs,
+        private ImportStatusReader $statuses,
     ) {}
 
     /**
      * Makes, in one transaction, the project with its volume and its GitHub account, and the import of the branch and
-     * commit the preview showed, and yields the job that clones it; the same branch and commit confirmed again gives the import it made before.
+     * commit the preview showed. The same branch and commit confirmed again gives the import it made before, unless that
+     * one failed.
      *
      * @param  CreateRepositoryImportCommand  $command
      * @param  IntegrationAccount  $account
      * @param  Actor  $actor
      * @param  CreateRepositoryImportData  $data
-     * @return Generator<int, mixed, mixed, RepositoryImport>
+     * @return RepositoryImport
      */
     public function handle(
         CreateRepositoryImportCommand $command,
         IntegrationAccount $account,
         Actor $actor,
         CreateRepositoryImportData $data,
-    ): Generator {
+    ): RepositoryImport {
         $preview = $this->previews
             ->previewOf($this->access->permitToImport($actor, $account, $data->repository), $data->repository, $data->branch)
             ->at($data->commit);
 
         $confirmed = RepositoryImport::query()
             ->confirmedAs($command->accountId, $preview)
-            ->option();
+            ->newestNumberFirst()
+            ->option()
+            ->filterNot($this->hasFailed(...));
 
         foreach ($confirmed as $import) {
             return $import;
@@ -63,8 +67,16 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
 
         ProjectGithubAccount::create($account, $fill->projectId, $preview->repository);
 
-        yield new CloneRepository($import->id);
-
         return $import;
+    }
+
+    /**
+     * Whether the files of the import did not come.
+     */
+    private function hasFailed(RepositoryImport $import): bool
+    {
+        $status = $this->statuses->statusOf($import->project_id->get(), $import->fill_operation_id->get());
+
+        return $status->is(ImportStatus::Failed);
     }
 }

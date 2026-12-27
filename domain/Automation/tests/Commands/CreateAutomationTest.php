@@ -18,10 +18,10 @@ use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateAutomationCommand::class)]
+#[TestSubject(CreateAutomationCommand::class)]
 final class CreateAutomationTest extends EngineTestCase
 {
     use MakesAutomations;

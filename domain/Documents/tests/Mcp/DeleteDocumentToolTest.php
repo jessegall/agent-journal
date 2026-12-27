@@ -10,10 +10,10 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
 use Domain\Documents\Resources\DocumentResource;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteDocumentTool::class)]
+#[TestSubject(DeleteDocumentTool::class)]
 final class DeleteDocumentToolTest extends EngineTestCase
 {
     use AssertsRecordOwners;
@@ -27,9 +27,9 @@ final class DeleteDocumentToolTest extends EngineTestCase
         $this->assertDatabaseMissing('documents', ['id' => $document->id]);
     }
 
-    public function test_an_agent_deletes_none_of_another(): void
+    public function test_an_agent_deletes_none_of_another_nor_of_the_agents_above_it(): void
     {
-        $this->assertRefusesStrangers(
+        $this->assertOnlyForOwners(
             DeleteDocumentTool::class,
             fn (): array => ['document' => $this->newDocument()->id],
         );

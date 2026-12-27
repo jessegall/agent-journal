@@ -10,7 +10,10 @@ use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use LogicException;
 use RuntimeException;
+use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\BoxResource;
 use Tests\Engine\Fixtures\BoxRootState;
 use Tests\Engine\Fixtures\BoxStocked;
@@ -22,11 +25,26 @@ use Tests\Engine\Fixtures\StockBoxesTogetherCommand;
 use Tests\Engine\Fixtures\StockBoxesTogetherHandler;
 use Tests\Engine\Fixtures\StockThenFailTogetherCommand;
 use Tests\Engine\Fixtures\StockTwoBoxesCommand;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[EngineTest(CommandBus::class)]
+#[TestSubject(CommandBus::class)]
 final class CommandBusTest extends TestDomainTestCase
 {
+    public function test_a_listener_that_fails_keeps_none_of_the_other_collected_messages_from_being_sent(): void
+    {
+        $this->actor();
+
+        Event::listen(BoxStocked::class, static function (BoxStocked $event): void {
+            if ($event->label === 'First') {
+                throw new LogicException('The first listener fails.');
+            }
+        });
+
+        $this->assertThrows(fn () => $this->dispatch(new StockTwoBoxesCommand()), LogicException::class);
+
+        $this->assertSame(['First', 'Second'], Box::query()->orderBy('label')->pluck('label')->all());
+    }
+
     public function test_a_handler_runs_and_its_model_comes_back_as_its_resource(): void
     {
         $this->recordEvents();

@@ -8,13 +8,13 @@ use App\Engine\Help\HelpLibrary;
 use App\Http\Pages\Help\HelpHomePage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The first page of the help: its subjects, the parts for those who build, and the search in all of it.
  */
-#[PageTest(HelpHomePage::class)]
+#[TestSubject(HelpHomePage::class)]
 final class HelpHomePageTest extends EngineTestCase
 {
     public function test_the_first_page_names_the_subjects_and_the_two_parts_for_those_who_build(): void

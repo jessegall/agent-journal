@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\ToolUseReader;
 use App\Engine\Sessions\Commands\RecordHookCalls\RecordHookCallsCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\HookEvent;
@@ -19,7 +20,6 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Lines\HookLineCache;
 use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use App\Engine\States\StackLock;
-use App\Mcp\ToolUseReader;
 use Generator;
 
 #[Handles(HandleHookEventsCommand::class)]

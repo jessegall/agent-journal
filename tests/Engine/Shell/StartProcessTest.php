@@ -19,12 +19,12 @@ use App\Engine\Shell\Resources\ProcessResource;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
 /**
  * The start of a command in the container of its agent, against the Docker mock.
  */
-#[EngineTest(StartProcess::class)]
+#[TestSubject(StartProcess::class)]
 final class StartProcessTest extends AgentContainerTestCase
 {
     public function test_a_command_that_leaves_the_line_after_the_turn_of_its_agent_ended_starts_in_its_container(): void

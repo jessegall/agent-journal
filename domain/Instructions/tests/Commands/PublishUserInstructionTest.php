@@ -11,10 +11,10 @@ use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionComm
 use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Instructions\Events\UserInstructionPublished;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(PublishUserInstructionCommand::class)]
+#[TestSubject(PublishUserInstructionCommand::class)]
 final class PublishUserInstructionTest extends EngineTestCase
 {
     use SeedsInstructions;

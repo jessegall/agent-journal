@@ -9,10 +9,10 @@ use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Controllers\FormatScriptController;
 use Domain\Scripts\Language\ScriptFormatter;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FormatScriptController::class)]
+#[TestSubject(FormatScriptController::class)]
 final class FormatScriptControllerTest extends EngineTestCase
 {
     public function test_the_typed_text_comes_back_in_its_order_and_nothing_is_saved(): void

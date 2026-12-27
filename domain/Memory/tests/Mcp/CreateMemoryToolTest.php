@@ -6,10 +6,10 @@ namespace Domain\Memory\Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use Domain\Memory\Mcp\Tools\CreateMemoryTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateMemoryTool::class)]
+#[TestSubject(CreateMemoryTool::class)]
 final class CreateMemoryToolTest extends EngineTestCase
 {
     private const string TEXT = 'Run only the domain tests.';

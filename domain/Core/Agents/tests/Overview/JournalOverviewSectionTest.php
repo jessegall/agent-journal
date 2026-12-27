@@ -13,10 +13,10 @@ use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\SkillsDomain;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(JournalOverviewSection::class)]
+#[TestSubject(JournalOverviewSection::class)]
 final class JournalOverviewSectionTest extends EngineTestCase
 {
     use SeedsAccounts;

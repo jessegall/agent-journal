@@ -10,10 +10,10 @@ use App\Engine\Setups\SetupRegistry;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SetupRegistry::class)]
+#[TestSubject(SetupRegistry::class)]
 final class SetupRegistryTest extends EngineTestCase
 {
     private const array ROUTES = [

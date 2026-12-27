@@ -45,14 +45,14 @@ final readonly class AgentChoice
             $chosenEffort = $effort->getOrElse($this->effort);
         } else {
             $chosenModel = $model->getOrElse(self::modelsOf($driver)[0]);
-            $chosenEffort = $effort->getOrElse($driver->defaultEffort()->key());
+            $chosenEffort = $effort->getOrElse($driver->models()->defaultEffort()->key());
         }
 
-        if (! in_array($chosenEffort, $driver->effortKeys(), true)) {
-            throw AgentChoiceRefused::unknownEffort($chosenEffort, $driver->effortKeys());
+        if (! in_array($chosenEffort, $driver->models()->effortKeys(), true)) {
+            throw AgentChoiceRefused::unknownEffort($chosenEffort, $driver->models()->effortKeys());
         }
 
-        return new self($driver, $driver->currentNameOf($chosenModel), $chosenEffort);
+        return new self($driver, $driver->models()->currentNameOf($chosenModel), $chosenEffort);
     }
 
     /**
@@ -122,7 +122,7 @@ final readonly class AgentChoice
     {
         $runners = array_values(array_filter(
             $providers,
-            static fn (AccountProvider $provider): bool => $provider->findModel($model)->isDefined(),
+            static fn (AccountProvider $provider): bool => $provider->models()->find($model)->isDefined(),
         ));
 
         if ($runners === []) {
@@ -140,6 +140,6 @@ final readonly class AgentChoice
      */
     private static function modelsOf(AccountProvider $driver): array
     {
-        return array_map(static fn (DriverModel $model): string => $model->key(), $driver->models());
+        return array_map(static fn (DriverModel $model): string => $model->key(), $driver->models()->all());
     }
 }

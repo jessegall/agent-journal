@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Automation\Http\Layouts;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
@@ -42,6 +42,9 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class AutomationsPageLayout extends ListPageLayout
 {
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $viewer;
+
     #[Hidden, FromContainer(AutomationHomePages::class)]
     public AutomationHomePages $places;
 
@@ -231,7 +234,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
             return [];
         }
 
-        $items = $this->drafts->of($this->menuViewer->actor(), Option::fromArraysValue($chosen, 'chat'));
+        $items = $this->drafts->of($this->viewer->actor(), Option::fromArraysValue($chosen, 'chat'));
 
         if ($items !== []) {
             $label = __('automation.draft.group');
@@ -283,7 +286,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
 
         $this->groups = array_values($groups);
 
-        return $this->rows->items($this->menuViewer->actor(), $records);
+        return $this->rows->items($this->viewer->actor(), $records);
     }
 
     /**
@@ -308,7 +311,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
         if (! isset($this->visiblePlaces)) {
             $places = Automation::query()->distinct()->pluck('place')->map(strval(...))->values()->all();
 
-            $this->visiblePlaces = $this->places->visiblePlaces($this->menuViewer->actor(), $places);
+            $this->visiblePlaces = $this->places->visiblePlaces($this->viewer->actor(), $places);
         }
 
         return $this->visiblePlaces;
@@ -327,7 +330,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
         $destinations = $this->visibleQuery()->whereNotNull('destination')->distinct()->toBase()
             ->pluck('destination')->map(strval(...))->values()->all();
 
-        $visible = $this->places->visiblePlaces($this->menuViewer->actor(), [...$sources, ...$destinations]);
+        $visible = $this->places->visiblePlaces($this->viewer->actor(), [...$sources, ...$destinations]);
         $references = array_keys($visible);
 
         foreach (['said_place', 'destination'] as $column) {
@@ -342,7 +345,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
             ->selectRaw("trigger->>'target' as check_target")->distinct()->toBase()
             ->pluck('check_target')->filter(is_string(?));
 
-        $viewer = $this->menuViewer->actor();
+        $viewer = $this->viewer->actor();
         $readable = [];
 
         foreach ($targets as $target) {

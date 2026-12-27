@@ -10,10 +10,10 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Events\WorkScopeClosed;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\WorkScope;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CloseWorkScopeCommand::class)]
+#[TestSubject(CloseWorkScopeCommand::class)]
 final class CloseWorkScopeTest extends EngineTestCase
 {
     public function test_a_period_of_work_closes_once(): void

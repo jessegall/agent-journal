@@ -6,10 +6,10 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\SwitchKeyMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(SwitchKeyMenu::class)]
+#[TestSubject(SwitchKeyMenu::class)]
 final class SwitchKeyMenuTest extends EngineTestCase
 {
     public function test_it_offers_each_function_key_and_off_each_setting_itself(): void

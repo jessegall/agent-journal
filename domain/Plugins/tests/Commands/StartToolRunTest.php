@@ -12,10 +12,10 @@ use Domain\Plugins\Resources\PluginCheckRunResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartToolRunCommand::class)]
+#[TestSubject(StartToolRunCommand::class)]
 final class StartToolRunTest extends EngineTestCase
 {
     use SeedsAccounts;

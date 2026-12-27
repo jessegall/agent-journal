@@ -13,10 +13,10 @@ use Domain\Core\Agents\States\ProcessLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ProcessLineState::class)]
+#[TestSubject(ProcessLineState::class)]
 final class ProcessLineStateTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -6,10 +6,10 @@ namespace Domain\Projects\Tests\Routes;
 
 use Domain\Projects\Http\Controllers\CancelLocalProjectSetupController;
 use Domain\Projects\Models\Project;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CancelLocalProjectSetupController::class)]
+#[TestSubject(CancelLocalProjectSetupController::class)]
 final class CancelLocalProjectSetupControllerTest extends EngineTestCase
 {
     public function test_cancel_withdraws_the_project_that_waits_on_its_folder_and_its_command(): void

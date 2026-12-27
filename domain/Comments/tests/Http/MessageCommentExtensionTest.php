@@ -10,10 +10,10 @@ use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MessageCommentExtension::class)]
+#[TestSubject(MessageCommentExtension::class)]
 final class MessageCommentExtensionTest extends EngineTestCase
 {
     use CommentsOnBookmark;

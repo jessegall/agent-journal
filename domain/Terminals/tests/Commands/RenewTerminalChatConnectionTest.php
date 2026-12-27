@@ -7,10 +7,10 @@ namespace Domain\Terminals\Tests\Commands;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RenewTerminalChatConnectionCommand::class)]
+#[TestSubject(RenewTerminalChatConnectionCommand::class)]
 final class RenewTerminalChatConnectionTest extends EngineTestCase
 {
     use StartsTerminalChats;

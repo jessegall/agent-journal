@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http\Pages;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
 use App\Http\Layouts\Settings\SettingsPageLayout;
 use App\Http\Middleware\OwnerGuard;
 use App\Http\Pages\Settings\SettingGroupData;

@@ -12,10 +12,10 @@ use Override;
 use Tests\Fixtures\EndpointRequests\ShelfRequest;
 use Tests\Fixtures\EndpointRequests\ShelfShowPage;
 use Tests\Fixtures\EndpointRequests\StoreShelfController;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ShareEndpointRequest::class)]
+#[TestSubject(ShareEndpointRequest::class)]
 final class ShareEndpointRequestTest extends EngineTestCase
 {
     /**

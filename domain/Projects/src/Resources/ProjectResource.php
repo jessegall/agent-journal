@@ -12,8 +12,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\ProjectSource;
+use Domain\Projects\Enums\ImportStatus;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
@@ -60,6 +60,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * @param  Option<Collection<int, ProjectStorageResource>>  $foldersAwaitingAccess
      * @param  Option<ProjectResource>  $joinedProject
      * @param  Option<ProjectBackupResource>  $lastBackup
+     * @param  Option<StorageOperationResource>  $lastFill
      * @param  Option<StorageOperationResource>  $lastOperation
      * @param  Option<ProjectLinkResource>|Optional  $link
      * @param  Option<ProjectStorageResource>|Optional  $newestVolumeStorage
@@ -110,6 +111,8 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
         public readonly Option $joinedProject,
         #[RelatedResourceOf(ProjectBackup::class)]
         public readonly Option $lastBackup,
+        #[RelatedResourceOf(StorageOperation::class)]
+        public readonly Option $lastFill,
         #[RelatedResourceOf(StorageOperation::class)]
         public readonly Option $lastOperation,
         #[RelatedResourceOf(ProjectLink::class)]
@@ -240,12 +243,13 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * {@inheritDoc}
      */
     #[Override]
-    public function importDestination(): ImportDestination
+    public function importStatusOf(string $fillId): ImportStatus
     {
-        $fill = $this->operations->getOrThrow(RelationNotSelected::named('operations'))->sole();
+        $fills = $this->operations->getOrThrow(RelationNotSelected::named('operations'));
         $storages = $this->storages->getOrThrow(RelationNotSelected::named('storages'));
+        $fill = $fills->firstOrFail('id', $fillId);
 
-        return ImportDestination::of($fill, $storages->firstOrFail('id', $fill->storageId));
+        return ImportStatus::of($fill->status, $storages->firstOrFail('id', $fill->storageId)->status);
     }
 
     /**

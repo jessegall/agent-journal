@@ -7,12 +7,18 @@ namespace Domain\Integrations\Http\Resolvers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use Domain\Integrations\Data\SetupGithubData;
 use Domain\Integrations\Data\StepLineData;
-use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Enums\StepStatus;
+use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
+use Domain\Integrations\Support\ImportStatusReader;
+use Domain\Projects\Enums\ImportStatus;
+use Domain\Projects\Events\ProjectEvent;
+use Domain\Projects\Models\Project;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -21,7 +27,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class SetupGithubAccountResolver
 {
-    public function __construct(private Request $request, private CurrentActor $current) {}
+    public function __construct(
+        private Request $request,
+        private CurrentActor $current,
+        private ImportStatusReader $statuses,
+    ) {}
 
     /**
      * The setup's account; not found before the setup made one.
@@ -91,17 +101,35 @@ final readonly class SetupGithubAccountResolver
     }
 
     /**
-     * How far the import of the chosen repository came: cloning while it waits, else its status.
+     * How far the import of the chosen repository came, in the word of the setup's page.
      */
     public function importStatus(): string
     {
-        $status = $this->import()->status;
+        return match ($this->statusOf($this->import())) {
+            ImportStatus::Preparing, ImportStatus::Filling => 'cloning',
+            ImportStatus::Filled => 'cloned',
+            ImportStatus::Failed => 'failed',
+        };
+    }
 
-        if ($status->is(RepositoryImportStatus::Waiting)) {
-            return 'cloning';
-        }
+    /**
+     * The broadcasts after which the import of the chosen repository may stand further.
+     *
+     * @return list<string>
+     */
+    public function importEvents(): array
+    {
+        $project = RecordReference::to(Project::class, $this->import()->project_id->get());
 
-        return $status->value;
+        return DataResolver::broadcastNamesAt([RepositoryImportEvent::class, ProjectEvent::class], [$project]);
+    }
+
+    /**
+     * How far the project of the import keeps that it came.
+     */
+    private function statusOf(RepositoryImport $import): ImportStatus
+    {
+        return $this->statuses->statusOf($import->project_id->get(), $import->fill_operation_id->get());
     }
 
     /**
@@ -120,6 +148,7 @@ final readonly class SetupGithubAccountResolver
     public function importSteps(): array
     {
         $import = $this->import();
+        $status = $this->statusOf($import);
         $folderLabel = __('integrations.pages.setups.github_connecting.folder_step');
 
         $cloneLabel = __('integrations.pages.setups.github_connecting.clone_step', [
@@ -129,11 +158,11 @@ final readonly class SetupGithubAccountResolver
         return [
             StepLineData::from([
                 'label' => $folderLabel,
-                'status' => self::folderStateOf($import),
+                'status' => self::folderStateOf($import, $status),
             ]),
             StepLineData::from([
                 'label' => $cloneLabel,
-                'status' => self::cloneStateOf($import),
+                'status' => self::cloneStateOf($import, $status),
             ]),
         ];
     }
@@ -141,13 +170,13 @@ final readonly class SetupGithubAccountResolver
     /**
      * Where preparing the import's folder stands: done once the clone started or the import is cloned.
      */
-    private static function folderStateOf(RepositoryImport $import): StepStatus
+    private static function folderStateOf(RepositoryImport $import, ImportStatus $status): StepStatus
     {
-        if ($import->hasStartedCloning() || $import->status->is(RepositoryImportStatus::Cloned)) {
+        if ($import->hasStartedCloning() || $status->is(ImportStatus::Filled)) {
             return StepStatus::Done;
         }
 
-        if ($import->hasFailed()) {
+        if ($status->is(ImportStatus::Failed)) {
             return StepStatus::Failed;
         }
 
@@ -157,9 +186,9 @@ final readonly class SetupGithubAccountResolver
     /**
      * Where cloning the repository stands: still to come until its folder is ready.
      */
-    private static function cloneStateOf(RepositoryImport $import): StepStatus
+    private static function cloneStateOf(RepositoryImport $import, ImportStatus $status): StepStatus
     {
-        if ($import->status->is(RepositoryImportStatus::Cloned)) {
+        if ($status->is(ImportStatus::Filled)) {
             return StepStatus::Done;
         }
 
@@ -167,7 +196,7 @@ final readonly class SetupGithubAccountResolver
             return StepStatus::Waiting;
         }
 
-        if ($import->hasFailed()) {
+        if ($status->is(ImportStatus::Failed)) {
             return StepStatus::Failed;
         }
 

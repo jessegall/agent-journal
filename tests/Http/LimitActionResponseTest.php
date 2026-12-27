@@ -15,7 +15,7 @@ use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
 use Override;
 use Symfony\Component\HttpFoundation\Response;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RoutesChildPages;
 use Tests\Support\SwitchesPages;
@@ -23,7 +23,7 @@ use Tests\Support\SwitchesPages;
 /**
  * The response to an action of a page holds what it changed.
  */
-#[EngineTest(LimitActionResponse::class)]
+#[TestSubject(LimitActionResponse::class)]
 final class LimitActionResponseTest extends EngineTestCase
 {
     use RoutesChildPages;

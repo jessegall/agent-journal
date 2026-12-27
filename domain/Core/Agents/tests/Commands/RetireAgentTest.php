@@ -9,10 +9,10 @@ use Domain\Core\Agents\Commands\RetireAgent\RetireAgentCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RetireAgentCommand::class)]
+#[TestSubject(RetireAgentCommand::class)]
 final class RetireAgentTest extends EngineTestCase
 {
     use SeedsAssignments;

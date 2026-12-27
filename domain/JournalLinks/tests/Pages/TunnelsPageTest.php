@@ -24,11 +24,11 @@ use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesUpdaterReports;
 
-#[PageTest(TunnelsPage::class)]
+#[TestSubject(TunnelsPage::class)]
 final class TunnelsPageTest extends EngineTestCase
 {
     use SeedsJournalLinks;

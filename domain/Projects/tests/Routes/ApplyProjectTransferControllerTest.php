@@ -12,10 +12,10 @@ use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ApplyProjectTransferController::class)]
+#[TestSubject(ApplyProjectTransferController::class)]
 final class ApplyProjectTransferControllerTest extends EngineTestCase
 {
     use SeedsTransfers;

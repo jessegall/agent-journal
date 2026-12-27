@@ -8,10 +8,10 @@ use App\Engine\Options\Some;
 use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordTypedSettingsCommand::class)]
+#[TestSubject(RecordTypedSettingsCommand::class)]
 final class RecordTypedSettingsTest extends EngineTestCase
 {
     use StartsTerminalChats;

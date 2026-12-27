@@ -9,10 +9,10 @@ use Domain\Chat\Commands\NotifyWhenBehind\NotifyWhenBehindCommand;
 use Domain\Chat\Events\ChatSettingsUpdated;
 use Domain\Chat\Models\ChatSettings;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(NotifyWhenBehindCommand::class)]
+#[TestSubject(NotifyWhenBehindCommand::class)]
 final class NotifyWhenBehindTest extends EngineTestCase
 {
     use SeedsInbox;

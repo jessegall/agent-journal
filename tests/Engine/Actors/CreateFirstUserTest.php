@@ -10,10 +10,10 @@ use App\Engine\Bus\Attributes\SerializedBy;
 use App\Engine\Reflection\Reflector;
 use App\Events\UserCreated;
 use App\Models\User;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateFirstUserCommand::class)]
+#[TestSubject(CreateFirstUserCommand::class)]
 final class CreateFirstUserTest extends EngineTestCase
 {
     public function test_the_user_is_made_with_their_names_and_a_hashed_password(): void

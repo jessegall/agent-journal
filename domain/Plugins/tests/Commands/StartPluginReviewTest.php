@@ -26,9 +26,9 @@ use Domain\Plugins\Tests\Support\SeedsReviews;
 use Domain\Profiles\Models\Profile;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(StartPluginReviewCommand::class)]
+#[TestSubject(StartPluginReviewCommand::class)]
 final class StartPluginReviewTest extends PluginPageTestCase
 {
     use ResolvesMessages;
@@ -56,10 +56,10 @@ final class StartPluginReviewTest extends PluginPageTestCase
 
         $this->assertSame(ReviewStatus::Running, $review->state);
         $this->assertSame(ReviewTime::Usual, $review->minutes);
-        $this->assertSame($this->account->everydayModel()->label(), $review->model);
+        $this->assertSame($this->account->provider->models()->everyday()->label(), $review->model);
 
         $this->assertSame('plugins.reviewer', $profile->key->get());
-        $this->assertSame($this->account->everydayModel()->key(), $profile->model);
+        $this->assertSame($this->account->provider->models()->everyday()->key(), $profile->model);
         $this->assertSame([ToolType::Read, ToolType::Skill], $profile->access->tools);
         $this->assertFalse($profile->access->writesFiles());
         $this->assertTrue($profile->access->dispatchRefusal(false)->isDefined());

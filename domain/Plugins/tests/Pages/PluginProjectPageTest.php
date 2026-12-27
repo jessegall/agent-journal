@@ -8,9 +8,9 @@ use Domain\Plugins\Http\Pages\PluginProjectPage;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[PageTest(PluginProjectPage::class)]
+#[TestSubject(PluginProjectPage::class)]
 final class PluginProjectPageTest extends PluginPageTestCase
 {
     public function test_a_project_the_plugin_was_never_on_for_can_only_switch_it_on(): void

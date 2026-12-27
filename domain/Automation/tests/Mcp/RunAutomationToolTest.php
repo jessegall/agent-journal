@@ -20,10 +20,10 @@ use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(RunAutomationTool::class)]
+#[TestSubject(RunAutomationTool::class)]
 final class RunAutomationToolTest extends EngineTestCase
 {
     use MakesAutomations;

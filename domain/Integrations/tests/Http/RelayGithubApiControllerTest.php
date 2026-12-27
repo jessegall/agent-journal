@@ -36,11 +36,11 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
 
-#[Tests(RelayGithubApiController::class)]
+#[TestSubject(RelayGithubApiController::class)]
 final class RelayGithubApiControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

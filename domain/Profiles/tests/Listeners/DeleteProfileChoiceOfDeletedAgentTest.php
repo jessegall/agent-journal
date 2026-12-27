@@ -7,15 +7,12 @@ namespace Domain\Profiles\Tests\Listeners;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
-use Domain\Profiles\Commands\DeleteAgentProfile\DeleteAgentProfileCommand;
 use Domain\Profiles\Listeners\DeleteProfileChoiceOfDeletedAgent;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Tests\Support\Attributes\CommandTest;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(DeleteProfileChoiceOfDeletedAgent::class)]
-#[CommandTest(DeleteAgentProfileCommand::class)]
+#[TestSubject(DeleteProfileChoiceOfDeletedAgent::class)]
 final class DeleteProfileChoiceOfDeletedAgentTest extends EngineTestCase
 {
     use SeedsProfiles;

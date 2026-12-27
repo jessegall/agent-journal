@@ -18,10 +18,10 @@ use Domain\Plugins\Tests\Support\SeedsFindings;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
 #[RequiresOptionalDomain(TasksDomain::class)]
-#[CommandTest(GiveFindingsCommand::class)]
+#[TestSubject(GiveFindingsCommand::class)]
 final class GiveFindingsTest extends PluginPageTestCase
 {
     use SeedsFindings;

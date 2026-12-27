@@ -9,10 +9,10 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
 use App\Engine\SignIns\SavedKeyReader;
 use Tests\Engine\Fixtures\HouseKeySource;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SavedKeyReader::class)]
+#[TestSubject(SavedKeyReader::class)]
 final class SavedKeyReaderTest extends EngineTestCase
 {
     public function test_a_key_is_found_for_its_owner_where_the_journal_keeps_it(): void

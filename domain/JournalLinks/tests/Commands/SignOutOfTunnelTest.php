@@ -12,14 +12,14 @@ use Domain\JournalLinks\Commands\SignOutOfTunnel\SignOutOfTunnelCommand;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FakeSecretStorage;
 
 /**
  * What becomes of a sign-in nobody uses any more, at its service and here.
  */
-#[CommandTest(SignOutOfTunnelCommand::class)]
+#[TestSubject(SignOutOfTunnelCommand::class)]
 final class SignOutOfTunnelTest extends EngineTestCase
 {
     private const string LOGOUT = 'https://tunler.example/_tunler/logout';

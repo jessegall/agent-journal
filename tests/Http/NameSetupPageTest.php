@@ -6,10 +6,10 @@ namespace Tests\Http;
 
 use App\Http\Pages\Setups\FirstAccount\NameSetupPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(NameSetupPage::class)]
+#[TestSubject(NameSetupPage::class)]
 final class NameSetupPageTest extends EngineTestCase
 {
     public function test_the_step_shows_as_designed(): void

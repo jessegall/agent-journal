@@ -19,9 +19,9 @@ use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\BoxOpened;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(RecordChangeBroadcaster::class)]
+#[TestSubject(RecordChangeBroadcaster::class)]
 final class RecordChangeBroadcasterTest extends TestDomainTestCase
 {
     public function test_a_domain_event_is_broadcast_to_every_user_by_its_group_once_the_messages_are_sent(): void

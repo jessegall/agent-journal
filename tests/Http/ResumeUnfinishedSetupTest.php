@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Http\Middleware\ResumeUnfinishedSetup;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ResumeUnfinishedSetup::class)]
+#[TestSubject(ResumeUnfinishedSetup::class)]
 final class ResumeUnfinishedSetupTest extends EngineTestCase
 {
     public function test_a_setup_that_stopped_halfway_opens_where_it_stopped(): void

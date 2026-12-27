@@ -10,10 +10,10 @@ use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use Spatie\LaravelData\Optional;
 use Tests\Engine\Fixtures\CrateData;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(OmittedValueDataPipe::class)]
+#[TestSubject(OmittedValueDataPipe::class)]
 final class OmittedValueDataPipeTest extends EngineTestCase
 {
     public function test_a_left_out_option_list_and_switch_are_filled_in(): void

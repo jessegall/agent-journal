@@ -16,10 +16,10 @@ use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Http\Controllers\Hooks\ShellLineReportController;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShellLineReportController::class)]
+#[TestSubject(ShellLineReportController::class)]
 final class ShellLineReportControllerTest extends EngineTestCase
 {
     /**

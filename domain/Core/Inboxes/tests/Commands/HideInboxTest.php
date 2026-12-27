@@ -8,10 +8,10 @@ use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Events\InboxMemberHidden;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(HideInboxCommand::class)]
+#[TestSubject(HideInboxCommand::class)]
 final class HideInboxTest extends EngineTestCase
 {
     use SeedsInbox;

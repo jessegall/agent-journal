@@ -6,10 +6,10 @@ namespace Tests\Engine;
 
 use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
 use App\Engine\Projects\Events\ScratchVolumeCreated;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReserveScratchVolumeCommand::class)]
+#[TestSubject(ReserveScratchVolumeCommand::class)]
 final class ReserveScratchVolumeTest extends EngineTestCase
 {
     public function test_an_actor_gets_one_volume_however_often_it_is_asked_for(): void

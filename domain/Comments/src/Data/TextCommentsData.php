@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderTextPartData;
 use App\Http\Data\TextWordsOfferData;
 use Domain\Comments\Http\CommentForm;

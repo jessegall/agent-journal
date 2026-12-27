@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -36,6 +37,7 @@ final readonly class StartMenuReader
         private AccountProviderRegistry $providers,
         private StartMenuTabReader $tabs,
         private InstallationName $journalName,
+        private AccountsApi $accounts,
     ) {}
 
     /**
@@ -44,8 +46,9 @@ final readonly class StartMenuReader
     public function optionsFor(ProjectContract $project, StartSelection $selection): StartOptions
     {
         $provider = $this->providerOf($selection->driver);
-        $held = Account::query()->offeredTo($provider, [$project->actorId])->get()->all();
-        $local = Account::query()->localOf($project->actorId, $provider)->option();
+        $offered = $this->accounts->findMany(AccountFilters::offeredTo($provider, $project->actorId));
+        $held = $offered->values()->all();
+        $local = $this->accounts->findFirst(AccountFilters::localOf($project->actorId, $provider));
 
         return new StartOptions($this->providers->all(), $provider, $selection, $held, $local);
     }

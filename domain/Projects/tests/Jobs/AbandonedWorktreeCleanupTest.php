@@ -11,10 +11,10 @@ use Domain\Projects\Jobs\AbandonedWorktreeCleanup;
 use Domain\Projects\Jobs\RemoveAbandonedWorktree;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AbandonedWorktreeCleanup::class)]
+#[TestSubject(AbandonedWorktreeCleanup::class)]
 final class AbandonedWorktreeCleanupTest extends EngineTestCase
 {
     use SeedsNativeHosts;

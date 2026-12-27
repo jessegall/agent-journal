@@ -159,7 +159,7 @@ final readonly class InstructionPreviewReader implements Contracts\InstructionPr
      */
     private static function byteLimitOf(AccountProvider $provider): Option
     {
-        return $provider->instructionFiles()->maxBytes;
+        return $provider->files()->instructionFiles()->maxBytes;
     }
 
     /**

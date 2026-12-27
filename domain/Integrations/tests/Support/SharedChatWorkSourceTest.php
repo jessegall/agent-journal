@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests\Support;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\JournalLinks\SharedChatWorkSource;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SharedChatWorkSource::class)]
+#[TestSubject(SharedChatWorkSource::class)]
 final class SharedChatWorkSourceTest extends EngineTestCase
 {
     use SeedsProposals;

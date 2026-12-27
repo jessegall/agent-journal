@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Enums\StateTone;
 use Domain\Chat\ChatDomain;

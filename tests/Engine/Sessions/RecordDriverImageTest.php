@@ -22,10 +22,10 @@ use App\Engine\Sessions\Exceptions\DriverImageRefused;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverImage;
 use Carbon\CarbonImmutable;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordDriverImageCommand::class)]
+#[TestSubject(RecordDriverImageCommand::class)]
 final class RecordDriverImageTest extends EngineTestCase
 {
     private const string KEY = 'a3f1c0de00000000000000000000000000000000000000000000000000000001';

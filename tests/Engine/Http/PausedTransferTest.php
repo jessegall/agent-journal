@@ -11,11 +11,11 @@ use GuzzleHttp\Psr7;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 
-#[Tests(PausedTransfer::class)]
+#[TestSubject(PausedTransfer::class)]
 final class PausedTransferTest extends EngineTestCase
 {
     public function test_the_head_is_there_before_the_body_is_read(): void

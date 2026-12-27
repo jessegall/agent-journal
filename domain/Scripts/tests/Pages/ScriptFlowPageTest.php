@@ -9,10 +9,10 @@ use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ScriptFlowPage::class)]
+#[TestSubject(ScriptFlowPage::class)]
 final class ScriptFlowPageTest extends EngineTestCase
 {
     public function test_the_page_opens_the_flow_of_the_script_beside_it(): void

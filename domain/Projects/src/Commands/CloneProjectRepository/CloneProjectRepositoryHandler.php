@@ -42,7 +42,7 @@ final readonly class CloneProjectRepositoryHandler extends CommandHandler
 
         $operation = $project->startClone($this->volumes->room(), $data, $actor, $connectedAddress);
 
-        yield from $operation->type->jobFor($command->projectId, $operation->id);
+        yield $operation->type->jobFor($command->projectId, $operation->id);
 
         return $project;
     }

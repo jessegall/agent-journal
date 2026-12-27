@@ -6,10 +6,10 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\RunningConversationsMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(RunningConversationsMenu::class)]
+#[TestSubject(RunningConversationsMenu::class)]
 final class RunningConversationsMenuTest extends EngineTestCase
 {
     public function test_the_screen_repeats_one_item_for_each_running_conversation_the_launcher_names(): void

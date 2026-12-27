@@ -33,13 +33,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What a user may not do is not offered to them, and an owner of the journal is offered all of it.
  */
-#[Tests(PageActionAccess::class)]
+#[TestSubject(PageActionAccess::class)]
 final class PageActionAccessTest extends EngineTestCase
 {
     use SeedsAgentProjects;

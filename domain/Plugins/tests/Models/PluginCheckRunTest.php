@@ -27,12 +27,12 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
 
-#[Tests(PluginCheckRun::class)]
+#[TestSubject(PluginCheckRun::class)]
 final class PluginCheckRunTest extends EngineTestCase
 {
     use PrunesRecords;

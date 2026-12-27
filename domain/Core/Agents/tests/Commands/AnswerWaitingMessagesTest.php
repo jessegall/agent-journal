@@ -12,10 +12,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AnswerWaitingMessagesCommand::class)]
+#[TestSubject(AnswerWaitingMessagesCommand::class)]
 final class AnswerWaitingMessagesTest extends EngineTestCase
 {
     use SeedsAccounts;

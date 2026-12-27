@@ -677,7 +677,6 @@ readonly describedService: DescribedServiceResource | null,
 readonly imports: RepositoryImportResource[],
 readonly newestImports: RepositoryImportResource[],
 readonly serviceIcon: ServiceIconResource | null,
-readonly waitingImports: RepositoryImportResource[],
 };
 export type IntegrationAccountStatus = 'waiting' | 'connected';
 export type IntegrationActionData = {
@@ -1329,17 +1328,14 @@ readonly projectId: string | null,
 readonly fillOperationId: string | null,
 readonly number: number,
 readonly repository: string,
-readonly status: RepositoryImportStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly branch: string,
 readonly commit: string,
 readonly attempt: number,
 readonly tokenDigest: string | null,
-readonly note: string | null,
 readonly account: IntegrationAccountResource | null,
 };
-export type RepositoryImportStatus = 'waiting' | 'cloned' | 'failed';
 export type RepositoryOptionData = {
 readonly repository: string,
 readonly label: string,
@@ -1648,10 +1644,6 @@ readonly code: string,
 readonly token: string,
 readonly approval?: string,
 };
-export type UpdateRepositoryImportData = {
-readonly status: RepositoryImportStatus,
-readonly note: string | null,
-};
 export type UpdateRepositoryPublicationData = {
 readonly status: RepositoryPublicationStatus,
 readonly repository?: string,
@@ -1701,9 +1693,6 @@ export const updateIntegrationAccountLimits = {
     "code": 100,
     "token": 255,
     "approval": 64
-}
-export const updateRepositoryImportLimits = {
-    "note": 1000
 }
 export const updateRepositoryPublicationLimits = {
     "repository": 200,

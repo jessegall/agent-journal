@@ -7,10 +7,10 @@ namespace Domain\Books\Tests\Commands;
 use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
 use Domain\Books\Events\BookPageDeleted;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteBookPageCommand::class)]
+#[TestSubject(DeleteBookPageCommand::class)]
 final class DeleteBookPageTest extends EngineTestCase
 {
     use SeedsBooks;

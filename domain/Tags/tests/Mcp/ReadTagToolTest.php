@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tags\Mcp\Tools\ReadTagTool;
 use Domain\Tags\Tests\Support\SeedsTags;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadTagTool::class)]
+#[TestSubject(ReadTagTool::class)]
 final class ReadTagToolTest extends EngineTestCase
 {
     use SeedsAccounts;

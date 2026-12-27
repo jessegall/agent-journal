@@ -11,10 +11,10 @@ use App\Engine\Sessions\Listeners\DeleteRecordsOfRetiredActor;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Events\ActorRetired;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(DeleteRecordsOfRetiredActor::class)]
+#[TestSubject(DeleteRecordsOfRetiredActor::class)]
 final class DeleteRecordsOfRetiredActorTest extends EngineTestCase
 {
     /**

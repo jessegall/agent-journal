@@ -19,10 +19,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateUploadCommand::class)]
+#[TestSubject(CreateUploadCommand::class)]
 final class CreateUploadTest extends EngineTestCase
 {
     use SeedsInbox;

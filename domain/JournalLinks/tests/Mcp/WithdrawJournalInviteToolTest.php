@@ -7,10 +7,10 @@ namespace Domain\JournalLinks\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\JournalLinks\Mcp\Tools\WithdrawJournalInviteTool;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(WithdrawJournalInviteTool::class)]
+#[TestSubject(WithdrawJournalInviteTool::class)]
 final class WithdrawJournalInviteToolTest extends EngineTestCase
 {
     use SeedsJournalLinks;

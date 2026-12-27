@@ -9,10 +9,10 @@ use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteTaskCommand::class)]
+#[TestSubject(DeleteTaskCommand::class)]
 final class DeleteTaskTest extends EngineTestCase
 {
     use SeedsTasks;

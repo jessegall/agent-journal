@@ -12,10 +12,10 @@ use App\Engine\Sessions\Hours\HookHourReader;
 use App\Engine\Sessions\Hours\HookHourSum;
 use App\Engine\Sessions\Hours\HookTiming;
 use Carbon\CarbonImmutable;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(HookHourLog::class)]
+#[TestSubject(HookHourLog::class)]
 final class HookHourLogTest extends EngineTestCase
 {
     public function test_the_hooks_of_an_hour_add_up_and_two_side_by_side_leave_no_gap(): void

@@ -10,11 +10,11 @@ use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Instructions\ProfileBriefSource;
 use Domain\Profiles\Instructions\ProfileInstructionAudience;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesOutDomains;
 
-#[Tests(ProfileBriefSource::class)]
+#[TestSubject(ProfileBriefSource::class)]
 final class ProfileBriefSourceTest extends EngineTestCase
 {
     use LeavesOutDomains;

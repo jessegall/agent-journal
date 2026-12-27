@@ -15,10 +15,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ReadServiceController::class)]
+#[TestSubject(ReadServiceController::class)]
 final class ReadServiceControllerTest extends EngineTestCase
 {
     use PlaysRemoteServer;

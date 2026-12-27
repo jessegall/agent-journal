@@ -15,10 +15,10 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ExampleRegistry::class)]
+#[TestSubject(ExampleRegistry::class)]
 final class AutomationExamplesTest extends EngineTestCase
 {
     use MakesDrafts;

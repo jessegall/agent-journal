@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Models\Process;
-use App\Http\Pages\Contracts\AddressedRecord;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

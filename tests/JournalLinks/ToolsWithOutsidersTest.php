@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\JournalLinks;
 
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Mcp\Attributes\SafeWithOutsiders;
-use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\JournalLinks\Support\OnlyTalk;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(OnlyTalk::class)]
+#[TestSubject(OnlyTalk::class)]
 final class ToolsWithOutsidersTest extends EngineTestCase
 {
     use RecordsNativeChildren;

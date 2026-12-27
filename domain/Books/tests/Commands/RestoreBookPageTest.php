@@ -9,10 +9,10 @@ use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
 use Domain\Books\Data\UpdateBookPageData;
 use Domain\Books\Events\BookPageRestored;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RestoreBookPageCommand::class)]
+#[TestSubject(RestoreBookPageCommand::class)]
 final class RestoreBookPageTest extends EngineTestCase
 {
     use SeedsBooks;

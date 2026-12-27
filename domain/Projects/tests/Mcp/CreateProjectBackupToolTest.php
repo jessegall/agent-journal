@@ -9,10 +9,10 @@ use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateProjectBackupTool::class)]
+#[TestSubject(CreateProjectBackupTool::class)]
 final class CreateProjectBackupToolTest extends EngineTestCase
 {
     use SeedsStorage;

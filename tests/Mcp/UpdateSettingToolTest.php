@@ -13,10 +13,10 @@ use App\Mcp\Tools\UpdateSettingTool;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateSettingTool::class)]
+#[TestSubject(UpdateSettingTool::class)]
 final class UpdateSettingToolTest extends EngineTestCase
 {
     public function test_an_agent_cannot_turn_on_a_setting_only_a_user_changes(): void

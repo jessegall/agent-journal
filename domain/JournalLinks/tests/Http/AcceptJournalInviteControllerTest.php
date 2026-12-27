@@ -21,11 +21,11 @@ use Domain\JournalLinks\Tests\Support\SendsContractRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AcceptJournalInviteController::class)]
+#[TestSubject(AcceptJournalInviteController::class)]
 final class AcceptJournalInviteControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

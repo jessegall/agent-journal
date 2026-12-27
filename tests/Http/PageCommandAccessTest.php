@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\PageCommand;
@@ -18,10 +17,10 @@ use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
 use Symfony\Component\Finder\Finder;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PageCommandAccess::class)]
+#[TestSubject(PageCommandAccess::class)]
 final class PageCommandAccessTest extends EngineTestCase
 {
     /**

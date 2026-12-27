@@ -24,10 +24,10 @@ use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Models\Question;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatEntriesDataResolver::class)]
+#[TestSubject(ChatEntriesDataResolver::class)]
 final class ChatEntriesDataResolverOfDomainsTest extends EngineTestCase
 {
     use SeedsAccounts;

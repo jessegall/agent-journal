@@ -28,10 +28,10 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(PlansRootState::class)]
+#[TestSubject(PlansRootState::class)]
 final class PlansRootStateTest extends EngineTestCase
 {
     use SeedsAssignments;

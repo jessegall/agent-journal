@@ -7,9 +7,9 @@ namespace Tests\Engine\States;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Models\ActorFrame;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(PushRootStatesCommand::class)]
+#[TestSubject(PushRootStatesCommand::class)]
 final class PushRootStatesTest extends TestDomainTestCase
 {
     public function test_the_root_of_the_actors_type_goes_to_the_bottom_of_its_stack(): void

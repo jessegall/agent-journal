@@ -14,10 +14,10 @@ use Domain\Books\Models\BookPage;
 use Domain\Books\Models\BookPageReading;
 use Domain\Books\Resources\BookPageResource;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateBookPageCommand::class)]
+#[TestSubject(UpdateBookPageCommand::class)]
 final class UpdateBookPageTest extends EngineTestCase
 {
     use SeedsBooks;

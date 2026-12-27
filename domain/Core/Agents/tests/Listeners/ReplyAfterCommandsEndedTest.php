@@ -24,12 +24,12 @@ use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 
-#[ListenerTest(ReplyAfterCommandsEnded::class)]
+#[TestSubject(ReplyAfterCommandsEnded::class)]
 final class ReplyAfterCommandsEndedTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

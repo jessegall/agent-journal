@@ -17,10 +17,10 @@ use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GitlabVersionControl::class)]
+#[TestSubject(GitlabVersionControl::class)]
 final class GitlabVersionControlTest extends EngineTestCase
 {
     use PlaysGitlab;

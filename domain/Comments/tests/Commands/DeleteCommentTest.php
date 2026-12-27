@@ -7,11 +7,11 @@ namespace Domain\Comments\Tests\Commands;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Events\CommentDeleted;
 use Domain\Comments\Tests\Support\SeedsComments;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[CommandTest(DeleteCommentCommand::class)]
+#[TestSubject(DeleteCommentCommand::class)]
 final class DeleteCommentTest extends EngineTestCase
 {
     use SeedsBookmarks;

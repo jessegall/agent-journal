@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 
@@ -27,7 +27,7 @@ use Tests\Support\MockServer;
  * An agent must write down what it still has to know before its context is compacted, whatever driver it works on. So the
  * hooks of each driver say how many tokens the context holds and at how many it is full, by the scripts it really runs.
  */
-#[Tests(Driver::class)]
+#[TestSubject(Driver::class)]
 final class ContextReportTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -123,10 +123,10 @@ final class ContextReportTest extends EngineTestCase
         // The size an agent without a window is started with, which its hooks find in the environment of the driver.
         $started = $isSizedByUser ? 0 : $this->app->make(CompactionWindowReader::class)->windowFor(
             $provider,
-            $provider->needsCompactWindow() ? self::SIZE : 0,
+            $provider->models()->needsCompactWindow() ? self::SIZE : 0,
         );
 
-        return $this->relayed("{$provider->resourceFolder()}/context-usage.jq", $provider->key(), $started);
+        return $this->relayed("{$provider->files()->resourceFolder()}/context-usage.jq", $provider->key(), $started);
     }
 
     /**

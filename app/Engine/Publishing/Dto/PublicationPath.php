@@ -53,7 +53,7 @@ final class PublicationPath extends JournalDto
     {
         $providers = Container::getInstance()->make(AccountProviderRegistry::class)->all();
 
-        return array_map(static fn (AccountProvider $provider): string => $provider->loginFile(), $providers);
+        return array_map(static fn (AccountProvider $provider): string => $provider->signIn()->loginFile(), $providers);
     }
 
     /**

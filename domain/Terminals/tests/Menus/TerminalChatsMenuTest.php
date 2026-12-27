@@ -7,10 +7,10 @@ namespace Domain\Terminals\Tests\Menus;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Terminals\Menus\TerminalChatsMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(TerminalChatsMenu::class)]
+#[TestSubject(TerminalChatsMenu::class)]
 final class TerminalChatsMenuTest extends EngineTestCase
 {
     public function test_the_screen_lists_the_chats_as_given_and_reads_itself_again(): void

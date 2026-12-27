@@ -14,10 +14,10 @@ use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RenewIntegrationAccountCommand::class)]
+#[TestSubject(RenewIntegrationAccountCommand::class)]
 final class RenewIntegrationAccountTest extends EngineTestCase
 {
     use SeedsIntegrations;

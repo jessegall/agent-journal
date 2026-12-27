@@ -8,10 +8,10 @@ use App\Engine\Records\Commands\HandOverRecordsOf\HandOverRecordsOfCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Tests\Support\SeedsDocuments;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(HandOverRecordsOfCommand::class)]
+#[TestSubject(HandOverRecordsOfCommand::class)]
 final class HandOverRecordsOfTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -35,11 +35,11 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RelayGitController::class)]
+#[TestSubject(RelayGitController::class)]
 final class RelayGitControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

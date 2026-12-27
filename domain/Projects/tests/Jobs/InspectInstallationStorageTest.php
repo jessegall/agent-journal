@@ -21,10 +21,10 @@ use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Collection;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InspectInstallationStorage::class)]
+#[TestSubject(InspectInstallationStorage::class)]
 final class InspectInstallationStorageTest extends EngineTestCase
 {
     use SeedsAccounts;

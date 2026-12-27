@@ -11,10 +11,10 @@ use Domain\Projects\Http\Dialogs\LocalProjectDialog;
 use Domain\Projects\Http\Dialogs\ProjectAddedDialog;
 use Domain\Projects\Models\Project;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LocalProjectDialog::class)]
+#[TestSubject(LocalProjectDialog::class)]
 final class LocalProjectDialogTest extends EngineTestCase
 {
     public function test_the_command_way_shows_its_command_in_the_dialog_and_waits_for_the_link(): void

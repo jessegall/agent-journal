@@ -10,10 +10,10 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use RuntimeException;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TurnQueue::class)]
+#[TestSubject(TurnQueue::class)]
 final class TurnQueueTest extends EngineTestCase
 {
     private const string AGENT = '01JACTORAAAAAAAAAAAAAAAAAA';

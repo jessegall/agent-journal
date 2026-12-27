@@ -10,10 +10,10 @@ use Domain\Books\Tests\Support\SeedsBooks;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(BookPageCommentsPage::class)]
+#[TestSubject(BookPageCommentsPage::class)]
 final class BookPageCommentsPageTest extends EngineTestCase
 {
     use SeedsBooks;

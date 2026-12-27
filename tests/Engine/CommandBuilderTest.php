@@ -14,10 +14,10 @@ use Override;
 use Spatie\LaravelData\Data;
 use Tests\Fixtures\CommandBuilder\PaintColour;
 use Tests\Fixtures\CommandBuilder\PaintCommand;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(CommandBuilder::class)]
+#[TestSubject(CommandBuilder::class)]
 final class CommandBuilderTest extends EngineTestCase
 {
     /**

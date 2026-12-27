@@ -6,10 +6,10 @@ namespace Domain\Projects\Tests\Dto;
 
 use Domain\Projects\Dto\ProjectSource;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectSource::class)]
+#[TestSubject(ProjectSource::class)]
 final class ProjectSourceTest extends EngineTestCase
 {
     #[TestWith(['https://git.example.com/acme/shop.git'])]

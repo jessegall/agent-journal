@@ -9,10 +9,10 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\ProfileMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(ProfileMenu::class)]
+#[TestSubject(ProfileMenu::class)]
 final class ProfileMenuTest extends EngineTestCase
 {
     public function test_the_tab_shows_a_paged_list_of_the_profiles_under_the_tabs(): void

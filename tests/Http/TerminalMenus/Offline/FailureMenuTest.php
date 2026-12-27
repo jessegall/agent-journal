@@ -7,10 +7,10 @@ namespace Tests\Http\TerminalMenus\Offline;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Offline\FailureMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(FailureMenu::class)]
+#[TestSubject(FailureMenu::class)]
 final class FailureMenuTest extends EngineTestCase
 {
     public function test_the_reason_stands_in_danger_under_the_title_and_esc_goes_back(): void

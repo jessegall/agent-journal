@@ -13,10 +13,10 @@ use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\ChatPlanPage;
 use Domain\Plans\Models\Plan;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatPlanPage::class)]
+#[TestSubject(ChatPlanPage::class)]
 final class ChatPlanPageTest extends EngineTestCase
 {
     use SeedsInbox;

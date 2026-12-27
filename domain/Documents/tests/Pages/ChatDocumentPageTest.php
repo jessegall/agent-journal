@@ -16,10 +16,10 @@ use Domain\Documents\Http\Pages\ChatDocumentPage;
 use Domain\Documents\Models\Document;
 use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatDocumentPage::class)]
+#[TestSubject(ChatDocumentPage::class)]
 final class ChatDocumentPageTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -11,10 +11,10 @@ use App\Engine\Shell\Contracts\ShellLineReader;
 use Domain\Core\Agents\Support\FolderReach;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FolderReach::class)]
+#[TestSubject(FolderReach::class)]
 final class FolderReachTest extends EngineTestCase
 {
     private const string FOLDER = '/Users/ada/.local/share/journal/worktrees/ada-builder/project';

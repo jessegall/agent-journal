@@ -13,10 +13,10 @@ use App\Http\Middleware\RecordActorSign;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RecordActorSign::class)]
+#[TestSubject(RecordActorSign::class)]
 final class RecordActorSignTest extends EngineTestCase
 {
     use RecordsNativeChildren;

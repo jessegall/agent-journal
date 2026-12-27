@@ -9,10 +9,10 @@ use Domain\Projects\Mcp\Tools\FolderStopTool;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Support\FolderWorkQueue;
 use Domain\Projects\Tests\Support\PlaysFolderMachine;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(FolderStopTool::class)]
+#[TestSubject(FolderStopTool::class)]
 final class FolderStopToolTest extends EngineTestCase
 {
     use PlaysFolderMachine;

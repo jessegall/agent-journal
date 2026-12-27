@@ -17,11 +17,11 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Resources\TaskResource;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CopiesRecords;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TaskOverviewSection::class)]
+#[TestSubject(TaskOverviewSection::class)]
 final class TaskOverviewSectionTest extends EngineTestCase
 {
     use CopiesRecords;

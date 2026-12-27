@@ -7,10 +7,10 @@ namespace Domain\Core\Agents\Tests\Messages;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\OutsideText;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(OutsideText::class)]
+#[TestSubject(OutsideText::class)]
 final class OutsideTextTest extends EngineTestCase
 {
     /**

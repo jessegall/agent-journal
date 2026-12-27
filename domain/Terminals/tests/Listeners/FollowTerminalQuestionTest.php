@@ -11,10 +11,10 @@ use Domain\Terminals\Listeners\FollowTerminalQuestion;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\AsksInTerminals;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(FollowTerminalQuestion::class)]
+#[TestSubject(FollowTerminalQuestion::class)]
 final class FollowTerminalQuestionTest extends EngineTestCase
 {
     use AsksInTerminals;

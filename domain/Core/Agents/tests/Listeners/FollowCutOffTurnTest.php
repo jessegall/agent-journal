@@ -11,10 +11,10 @@ use Domain\Core\Agents\Listeners\FollowCutOffTurn;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(FollowCutOffTurn::class)]
+#[TestSubject(FollowCutOffTurn::class)]
 final class FollowCutOffTurnTest extends EngineTestCase
 {
     use ResolvesMessages;

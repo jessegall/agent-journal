@@ -10,8 +10,8 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Events\ToolRefused;
 use App\Http\Data\DialogReferenceData;
-use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Enums\MarkDetailType;
@@ -25,10 +25,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MarkToolRefusal::class)]
+#[TestSubject(MarkToolRefusal::class)]
 final class MarkToolRefusalTest extends EngineTestCase
 {
     use SeedsInbox;

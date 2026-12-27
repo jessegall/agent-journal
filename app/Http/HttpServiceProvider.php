@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\MessagesSent;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Drivers;
 use App\Engine\Health\Events\HealthEvent;
 use App\Engine\Health\Events\HealthMeasured;
 use App\Engine\Reflection\Reflector;
@@ -29,7 +30,6 @@ use App\Http\Support\AgentFilesDeletionReader;
 use App\Http\Support\Contracts;
 use App\Http\Support\RouteClass;
 use App\Http\TerminalMenus\Console\TerminalFileWriter;
-use App\Mcp;
 use App\Mcp\ToolIndex;
 use App\Mcp\ToolSnapshotRegistry;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -75,7 +75,7 @@ final class HttpServiceProvider extends ServiceProvider
 
         $this->app->scoped(ToolIndex::class);
 
-        $this->app->bind(Mcp\Contracts\ToolIndex::class, ToolIndex::class);
+        $this->app->bind(Drivers\Contracts\ToolIndex::class, ToolIndex::class);
 
         $this->app->singleton(ToolSnapshotRegistry::class);
 

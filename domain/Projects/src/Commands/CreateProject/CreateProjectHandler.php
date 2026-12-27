@@ -47,7 +47,7 @@ final readonly class CreateProjectHandler extends CommandHandler
         if ($data->makesVolume()) {
             $operation = $project->startRepository($this->volumes->room(), $actor);
 
-            yield from $operation->type->jobFor($project->id, $operation->id);
+            yield $operation->type->jobFor($project->id, $operation->id);
         }
 
         return $project;

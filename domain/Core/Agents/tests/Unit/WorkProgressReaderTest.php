@@ -50,10 +50,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(WorkProgressReader::class)]
+#[TestSubject(WorkProgressReader::class)]
 final class WorkProgressReaderTest extends EngineTestCase
 {
     use SeedsAssignments;

@@ -8,10 +8,10 @@ use App\Events\ActorLeft;
 use Domain\Chat\Listeners\GiveChatsToHeir;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GiveChatsToHeir::class)]
+#[TestSubject(GiveChatsToHeir::class)]
 final class GiveChatsToHeirTest extends EngineTestCase
 {
     public function test_the_heir_of_an_actor_that_left_owns_its_chats_also_one_it_was_in_and_no_other(): void

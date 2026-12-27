@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Drivers\Attributes\SensitiveTool;
 use App\Engine\Options\Option;
-use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Dto\IntegrationItem;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;

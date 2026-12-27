@@ -12,10 +12,10 @@ use Domain\Chat\Http\Menus\OpenChatMenuExtension;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(OpenChatMenuExtension::class)]
+#[TestSubject(OpenChatMenuExtension::class)]
 final class OpenChatMenuExtensionTest extends EngineTestCase
 {
     use SeedsInbox;

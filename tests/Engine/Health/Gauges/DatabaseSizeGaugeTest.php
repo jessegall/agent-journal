@@ -6,10 +6,10 @@ namespace Tests\Engine\Health\Gauges;
 
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Gauges\DatabaseSizeGauge;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DatabaseSizeGauge::class)]
+#[TestSubject(DatabaseSizeGauge::class)]
 final class DatabaseSizeGaugeTest extends EngineTestCase
 {
     public function test_it_reads_what_the_database_takes(): void

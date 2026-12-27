@@ -17,14 +17,14 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
 use ReflectionClass;
 use ReflectionNamedType;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WalkerTest;
 use Tests\Support\EngineTestCase;
 
 /**
  * Every address that changes something names who may use it: with a policy, a guard or a request that decides. The few
  * that ask nothing stand here with the reason.
  */
-#[Tests(AuthorizeRequest::class)]
+#[WalkerTest]
 final class ChangingRouteAccessTest extends EngineTestCase
 {
     /**

@@ -10,11 +10,11 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ApprovePluginReleaseCommand::class)]
+#[TestSubject(ApprovePluginReleaseCommand::class)]
 final class ApprovePluginReleaseTest extends EngineTestCase
 {
     use SeedsAccounts;

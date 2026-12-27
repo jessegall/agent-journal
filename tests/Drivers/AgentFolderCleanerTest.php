@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
-use App\Drivers\AgentContainer;
 use App\Drivers\AgentFolderCleaner;
 use App\Drivers\DockerDriverLauncher;
+use App\Engine\Drivers\AgentContainer;
 use App\Engine\Shell\Commands\PruneProcesses\PruneProcessesCommand;
 use Illuminate\Support\Facades\File;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(AgentFolderCleaner::class)]
+#[TestSubject(AgentFolderCleaner::class)]
 final class AgentFolderCleanerTest extends AgentContainerTestCase
 {
     public function test_the_folder_of_a_turn_goes_at_the_next_one_and_that_of_an_open_driver_stays(): void

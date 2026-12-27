@@ -17,10 +17,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ForgetChatMembership::class)]
+#[TestSubject(ForgetChatMembership::class)]
 final class ForgetChatMembershipTest extends EngineTestCase
 {
     use SeedsInbox;

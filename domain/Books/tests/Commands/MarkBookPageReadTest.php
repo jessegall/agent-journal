@@ -8,10 +8,10 @@ use Domain\Books\Commands\MarkBookPageRead\MarkBookPageReadCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
 use Domain\Books\Data\UpdateBookPageData;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MarkBookPageReadCommand::class)]
+#[TestSubject(MarkBookPageReadCommand::class)]
 final class MarkBookPageReadTest extends EngineTestCase
 {
     use SeedsBooks;

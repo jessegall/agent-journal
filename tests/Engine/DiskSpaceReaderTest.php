@@ -8,10 +8,10 @@ use App\Engine\Docker\DiskSpaceReader;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DiskSpaceReader::class)]
+#[TestSubject(DiskSpaceReader::class)]
 final class DiskSpaceReaderTest extends EngineTestCase
 {
     /**

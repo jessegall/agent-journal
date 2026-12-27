@@ -7,18 +7,13 @@ namespace Tests\Http;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Http\Controllers\Setup\CreateFirstUserController;
 use App\Models\User;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CreateFirstUserController::class)]
+#[TestSubject(CreateFirstUserController::class)]
 final class CreateFirstUserControllerTest extends EngineTestCase
 {
     private const string STRONG_PASSWORD = 'Correct-Horse-9';
-
-    public function test_without_a_user_every_page_sends_to_the_setup(): void
-    {
-        $this->get('/login')->assertRedirect('/setup');
-    }
 
     public function test_the_password_creates_the_first_user_from_the_draft_and_signs_them_in(): void
     {

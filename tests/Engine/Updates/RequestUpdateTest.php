@@ -6,10 +6,10 @@ namespace Tests\Engine\Updates;
 
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
 use App\Engine\Updates\Events\UpdateChanged;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RequestUpdateCommand::class)]
+#[TestSubject(RequestUpdateCommand::class)]
 final class RequestUpdateTest extends EngineTestCase
 {
     public function test_a_request_is_written_for_the_updater_and_raised_for_the_open_pages_at_once(): void

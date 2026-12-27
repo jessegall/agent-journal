@@ -83,9 +83,22 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
      */
     protected static function codeWithTests(): array
     {
-        $tests = array_filter(self::pathsMatching('tests/*'), static fn (string $path): bool => basename(rtrim($path, '/')) !== 'Fixtures');
+        return [base_path('app'), ...self::domainCode(), ...self::testFolders()];
+    }
 
-        return [base_path('app'), ...self::domainCode(), ...array_values($tests), ...self::domainFolders('tests')];
+    /**
+     * The tests of the app and of every domain, fixtures left out: what a rule about tests names in paths().
+     *
+     * @return list<string>
+     */
+    protected static function testFolders(): array
+    {
+        $tests = array_filter(
+            self::pathsMatching(base_path('tests/*')),
+            static fn (string $path): bool => basename(rtrim($path, '/')) !== 'Fixtures',
+        );
+
+        return [...array_values($tests), ...self::domainFolders('tests')];
     }
 
     /**

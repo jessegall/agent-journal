@@ -12,10 +12,10 @@ use App\Http\Live\LiveGroup;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\RecordsHealth;
 
-#[Tests(AppContextData::class)]
+#[TestSubject(AppContextData::class)]
 final class AppContextTest extends TestDomainTestCase
 {
     use RecordsHealth;

@@ -19,10 +19,10 @@ use Domain\Projects\Resources\StorageOperationResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RestoreProjectBackupCommand::class)]
+#[TestSubject(RestoreProjectBackupCommand::class)]
 final class RestoreProjectBackupTest extends EngineTestCase
 {
     use SeedsStorage;

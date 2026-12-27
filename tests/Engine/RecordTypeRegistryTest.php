@@ -18,10 +18,10 @@ use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(RecordTypeRegistry::class)]
+#[TestSubject(RecordTypeRegistry::class)]
 final class RecordTypeRegistryTest extends EngineTestCase
 {
     use SeedsInbox;

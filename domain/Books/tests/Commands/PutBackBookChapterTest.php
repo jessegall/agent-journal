@@ -9,10 +9,10 @@ use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
 use Domain\Books\Commands\PutBackBookChapter\PutBackBookChapterCommand;
 use Domain\Books\Events\BookChapterPutBack;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(PutBackBookChapterCommand::class)]
+#[TestSubject(PutBackBookChapterCommand::class)]
 final class PutBackBookChapterTest extends EngineTestCase
 {
     use SeedsBooks;

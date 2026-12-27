@@ -6,10 +6,10 @@ namespace Tests\Http;
 
 use App\Http\Middleware\ActAsSignedInUser;
 use Domain\Tasks\Models\Task;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ActAsSignedInUser::class)]
+#[TestSubject(ActAsSignedInUser::class)]
 final class ActAsSignedInUserTest extends EngineTestCase
 {
     private const string ADDRESS = '/mcp';

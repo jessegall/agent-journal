@@ -7,7 +7,8 @@ namespace Domain\Notes\Overview;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
 use App\Engine\Overview\ShortList;
-use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\Dto\OwnerChoice;
+use App\Engine\Records\Enums\OwnerGroup;
 use App\Engine\Records\RecordOwnerFilter;
 use Domain\Notes\Models\Note;
 use Domain\Projects\Contracts\WorkingProjectReader;
@@ -58,7 +59,7 @@ final readonly class NoteOverviewSection implements OverviewSection
     {
         $notes = Note::query()->forProject($projectId)->lastChangedFirst();
 
-        $this->owners->limit($notes, Whose::Own, $actorId);
+        $this->owners->limit($notes, OwnerChoice::ofGroup(OwnerGroup::Mine), $actorId);
 
         return ShortList::ofQuery($notes, self::lineOf(...), 'notes.overview.left_out');
     }

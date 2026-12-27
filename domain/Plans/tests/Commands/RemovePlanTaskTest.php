@@ -17,10 +17,10 @@ use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RemovePlanTaskCommand::class)]
+#[TestSubject(RemovePlanTaskCommand::class)]
 final class RemovePlanTaskTest extends EngineTestCase
 {
     use SeedsPlans;

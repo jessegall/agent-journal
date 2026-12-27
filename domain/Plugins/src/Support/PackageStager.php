@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
-use App\Mcp\Contracts\ToolIndex;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginToolDescription;

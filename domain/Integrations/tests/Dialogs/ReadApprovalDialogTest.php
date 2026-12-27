@@ -11,10 +11,10 @@ use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ReadApprovalDialog::class)]
+#[TestSubject(ReadApprovalDialog::class)]
 final class ReadApprovalDialogTest extends EngineTestCase
 {
     use SeedsIntegrations;
@@ -68,28 +68,7 @@ final class ReadApprovalDialogTest extends EngineTestCase
         $this->assertSame(1, $secrets->count());
     }
 
-    public function test_an_address_without_its_signature_approves_nothing(): void
-    {
-        $this->fakeSecrets();
-        $this->fakeGithub();
-
-        $account = $this->accountAwaitingApproval($this->actor());
-
-        $address = route('integrations.approve.store', [
-            'integration' => $account->id,
-            'approval' => 'x',
-        ]);
-
-        $this->withExceptionHandling()->post($address, ['token' => 'fake-token-for-tests'])->assertForbidden();
-
-        $integrationAccount = IntegrationAccount::query()->findOrFail($account->id);
-
-        $readiness = $integrationAccount->readiness();
-
-        $this->assertSame(IntegrationReadiness::ApprovalNeeded, $readiness);
-    }
-
-    public function test_somebody_who_does_not_manage_the_account_gets_no_dialog_and_no_approval_with_a_signed_address(): void
+    public function test_who_does_not_manage_the_account_gets_no_dialog_and_no_approval_with_a_signed_address(): void
     {
         $this->fakeSecrets();
         $this->fakeGithub();

@@ -8,9 +8,9 @@ use Domain\Toolkits\Commands\FinishToolkitAttempt\FinishToolkitAttemptCommand;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Tests\Support\ToolkitAttemptTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(FinishToolkitAttemptCommand::class)]
+#[TestSubject(FinishToolkitAttemptCommand::class)]
 final class FinishToolkitAttemptTest extends ToolkitAttemptTestCase
 {
     public function test_a_build_where_fd_failed_and_rg_passed_ends_partial_with_only_rg_offered(): void

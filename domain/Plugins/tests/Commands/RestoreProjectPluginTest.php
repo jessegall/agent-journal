@@ -22,10 +22,10 @@ use Domain\Plugins\Support\PluginReleaseDisk;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RestoreProjectPluginCommand::class)]
+#[TestSubject(RestoreProjectPluginCommand::class)]
 final class RestoreProjectPluginTest extends EngineTestCase
 {
     use SeedsImportedReleases;

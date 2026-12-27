@@ -9,10 +9,10 @@ use App\Mcp\JournalServer;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationProposalTool;
 use Domain\Integrations\Tests\Support\SeedsProposals;
 use Laravel\Mcp\Server\Testing\TestResponse;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadIntegrationProposalTool::class)]
+#[TestSubject(ReadIntegrationProposalTool::class)]
 final class ReadIntegrationProposalToolTest extends EngineTestCase
 {
     use SeedsProposals;

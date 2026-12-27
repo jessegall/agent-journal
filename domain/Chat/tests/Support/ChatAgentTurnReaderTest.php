@@ -16,10 +16,10 @@ use Domain\Chat\Data\ChatAgentTurnData;
 use Domain\Chat\Support\ChatAgentTurnReader;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatAgentTurnReader::class)]
+#[TestSubject(ChatAgentTurnReader::class)]
 final class ChatAgentTurnReaderTest extends EngineTestCase
 {
     use SeedsInbox;

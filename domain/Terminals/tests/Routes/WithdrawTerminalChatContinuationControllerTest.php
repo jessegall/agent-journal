@@ -8,10 +8,10 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Terminals\Http\Controllers\WithdrawTerminalChatContinuationController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(WithdrawTerminalChatContinuationController::class)]
+#[TestSubject(WithdrawTerminalChatContinuationController::class)]
 final class WithdrawTerminalChatContinuationControllerTest extends EngineTestCase
 {
     use LinksFolders;

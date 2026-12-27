@@ -9,10 +9,10 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
 use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Support\WorktreeLayout;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(WorktreeLayout::class)]
+#[TestSubject(WorktreeLayout::class)]
 final class WorktreeLayoutTest extends EngineTestCase
 {
     public function test_a_project_in_a_volume_shares_the_git_folder_of_its_volume(): void

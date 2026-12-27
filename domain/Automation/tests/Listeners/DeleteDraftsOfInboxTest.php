@@ -12,10 +12,10 @@ use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Models\Inbox;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(DeleteDraftsOfInbox::class)]
+#[TestSubject(DeleteDraftsOfInbox::class)]
 final class DeleteDraftsOfInboxTest extends EngineTestCase
 {
     use MakesAutomations;

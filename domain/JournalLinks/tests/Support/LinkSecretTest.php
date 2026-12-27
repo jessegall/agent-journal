@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Support;
 
 use Domain\JournalLinks\Support\LinkSecret;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LinkSecret::class)]
+#[TestSubject(LinkSecret::class)]
 final class LinkSecretTest extends EngineTestCase
 {
     public function test_a_secret_holds_256_random_bits_in_letters_an_address_may_hold(): void

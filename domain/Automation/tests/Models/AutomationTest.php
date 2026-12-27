@@ -17,11 +17,11 @@ use Domain\Automation\Tests\Support\PicksOccurrences;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(Automation::class)]
-#[Tests(Automation::class)]
+#[TestSubject(Automation::class)]
 final class AutomationTest extends EngineTestCase
 {
     use MakesAutomations;

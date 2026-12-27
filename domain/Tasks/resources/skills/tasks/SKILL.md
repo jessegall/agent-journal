@@ -11,7 +11,7 @@ required: true
 - When you finish one, the journal starts your next task for you, the highest priority first, and names it in one
   line. Read a task with `task_overview` before you work on it: it gives the brief, the next step, and every message,
   comment and log line on it.
-- Find others with `tasks_index`: it lists your own, and with `whose` those of your subagents or of others.
+- Find others with `tasks_index`: it lists your own, and with `owner` those of your subagents or of others.
 - Change only your own tasks, those of your subagents, and those you made that nobody has. Start an open task nobody has
   to make it yours, and write to the agent that has a task when you want it changed.
 - Give a task to another agent or to anyone with `tasks_assign`, and several at once with `tasks_assign_many`; the agent

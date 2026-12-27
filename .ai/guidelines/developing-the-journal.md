@@ -63,6 +63,8 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 
 `app` must work without the domains. Keep domain names and knowledge out of it. Agents and Inboxes in `domain/Core` always run and may require only core domains. `DomainRegistry` loads them and the enabled domains in `config/journal.php`. A lower layer is the one that must still work when the other is gone. Keep each domain’s code, pages, texts and tests in its folder.
 
+Inside `app` a layer uses only what stands below it: `Engine` at the bottom, then `Drivers`, `Mcp` and `Http`. When a lower one needs something of a higher one, move that small type down, or let the lower one define a contract the higher one fills in, as `ToolIndex` does. `AppLayerValidator` refuses the rest.
+
 **Choice for each reference.** Read both domains’ `dependencies()`. Decide for the smallest class that actually needs the subject. Trace both required and optional links back to the caller. Neither kind may form a cycle.
 
 1. **Are you identifying who acts, owns or holds a record?** Use `Actor` or the actor id. Ask `CurrentActor`, `ActorResolver` or `JournalOwners` in `app/Engine/Actors`. Check journal ownership with `JournalOwners::includes`. Store a single owner with `BelongsToOneActor` and a holder with an assignment. Never use the `User` model in a domain.
@@ -94,6 +96,10 @@ Inject the other domain’s `Contracts/*Api`. An Api is a way in. Each of its me
 5. **Is a general find missing for this kind of record?** Is it a second kind of record of the domain? Give it filters of its own and one find that takes them with a `ResultFormat`, as `InboxesApi::findMessages` does. The question of one caller is never a method: it is a filter, a fact, or work of that caller.
 6. **Does one registered command of this domain perform the whole requested action?** Dispatch that command alone and return its result. Leave internal steps private. `InboxesApi::archive` dispatches `ArchiveInboxCommand`.
 
+The engine has front doors too. A domain reads accounts through `AccountsApi`, runs through `DriverRunStore` and processes
+through `ProcessReader`, never with a query on a model of `app`. `EngineQueryValidator` refuses one; its list of what is
+left only gets shorter.
+
 Otherwise leave the Api alone. Never call a third domain inside it. Return record contracts or values. Never expose models, relations, queries or commands. `ApiMethodValidator` refuses every other method, whatever its name. One that has to stay stands in its `EXCEPTIONS` with the reason, as `InboxesApi::send` does. `DeadCodeValidator` refuses a method that no other domain calls. A test opens an inbox with `SeedsInbox::openInbox`, never through a method kept for it.
 
 | For rung 4 | What to add |
@@ -112,7 +118,7 @@ Otherwise leave the Api alone. Never call a third domain inside it. Return recor
 4. Treat an unreadable record as missing. Select the viewer’s rows before searching, counting or paging. Prove allowed and refused cases, as in `ChangeProjectDockerToolTest`.
 5. Mark a command that a button or form runs with `#[PageCommand]`, and name the policy of its record on it with `#[Policy]`. Use `PageAccess::Everyone` only for work all users share. Say with `PageOutcome` where the user is once it is done: on the page of the new record, on that of the changed one, or on the list after a delete. An unmarked command is not found from a page.
 6. Let a tool that only reads say who may use it too. One that reads a record declares `#[Policy(…, Authorize::Read)]`, as `ReadPluginReleaseTool` does. A list has no record to ask about: its query selects the rows its actor may see, and counts only those. A summary that leaves out what the actor may not see is itself readable, as in `ReadAutomationTool`.
-7. A record belongs to the agent that made it: that agent, the agents above it and, for a record of a user, the agents of that user change and delete it. Every other agent reads it, and is told whose it is.
+7. A record belongs to the agent that made it: that agent, the agents above it and, for a record of a user, the agents of that user change and delete it. The agents below it find and change it as their own, and never delete it. Every other agent reads it, and is told whose it is. Memories, tasks and profiles are not passed down like that: a memory is personal, a task is given, and a profile says what an agent may do.
 8. Give the policy of such a record `OwnedRecordPolicy` as its base, as `DocumentPolicy` does. A model with a tool and no policy says why with `#[WithoutPolicy('…')]`.
 
 ## 5. Add and name a class
@@ -142,7 +148,7 @@ Otherwise leave the Api alone. Never call a third domain inside it. Return recor
 
 ## 6. Give an agent a tool
 
-Create a class with `#[Name('<subject>_<verb>')]` in the domain’s `Mcp/Tools`. List it under `tools` in `#[Registers]`. Choose its base, then update every instruction and skill naming it and add a `#[ToolTest]` in the same change.
+Create a class with `#[Name('<subject>_<verb>')]` in the domain’s `Mcp/Tools`. List it under `tools` in `#[Registers]`. Choose its base, then update every instruction and skill naming it and add its test, with the tool as its `#[TestSubject]`, in the same change.
 
 **Choice of base**
 
@@ -464,7 +470,7 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 
 **Do all of these**
 
-1. List the behaviours and refusals you will prove before running tests. Give each command, page, tool, state, listener and terminal menu a test class under its owner’s `tests` folder. Mark it for its subject. Check the result as well as the change it made.
+1. List the behaviours and refusals you will prove before running tests. Give each command, page, tool, state, listener and terminal menu a test class under its owner’s `tests` folder. Name what it tests with `#[TestSubject(ArchiveInboxCommand::class)]`; a script or a migration goes by its path. A subject has one test class for the domains that are on: one alone in its domain, one with each optional domain, and one in `tests`, where every domain is on. A second one, or a feature test without a subject, stops the run before its first test. A test that walks many subjects carries `#[WalkerTest]`. Check the result as well as the change it made.
    Every page has a test that opens it and checks it with `assertInertia`, and every endpoint of a controller has a test that
    calls it: `assertInertia` when it answers with a page, otherwise where it leads or the file it gives. Check a value that
    loads later with `reloadOnly`, never with an Inertia header written by hand.

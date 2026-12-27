@@ -14,13 +14,13 @@ use Domain\Books\Models\BookPage;
 use Domain\Books\Tests\Support\SeedsBooks;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Laravel\Mcp\Server\Testing\TestResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * A page of a book is found, shared and handed over with its book, and takes comments on its words.
  */
-#[Tests(BookPage::class)]
+#[TestSubject(BookPage::class)]
 final class BookPageTest extends EngineTestCase
 {
     use SeedsAccounts;

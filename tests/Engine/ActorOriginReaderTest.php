@@ -9,10 +9,10 @@ use App\Engine\Actors\Dto\ActorOrigin;
 use Override;
 use Tests\Engine\Fixtures\KnownOrigins;
 use Tests\Engine\Fixtures\OutsidersDomain;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ActorOriginReader::class)]
+#[TestSubject(ActorOriginReader::class)]
 final class ActorOriginReaderTest extends EngineTestCase
 {
     /**

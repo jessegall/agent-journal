@@ -7,10 +7,10 @@ namespace Domain\Profiles\Tests\Pages;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Domain\Profiles\Tests\Support\SeedsOwnProfiles;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ProfilesIndexPage::class)]
+#[TestSubject(ProfilesIndexPage::class)]
 final class ProfilesIndexPageTest extends EngineTestCase
 {
     use SeedsOwnProfiles;

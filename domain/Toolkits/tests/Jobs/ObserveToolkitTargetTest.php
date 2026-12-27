@@ -8,10 +8,10 @@ use App\Engine\Sessions\Events\DriverImageBuildFailed;
 use Domain\Toolkits\Jobs\ObserveToolkitTarget;
 use Illuminate\Support\Facades\Event;
 use RuntimeException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ObserveToolkitTarget::class)]
+#[TestSubject(ObserveToolkitTarget::class)]
 final class ObserveToolkitTargetTest extends EngineTestCase
 {
     public function test_a_driver_image_that_cannot_be_made_fails_the_starts_that_wait_for_it(): void

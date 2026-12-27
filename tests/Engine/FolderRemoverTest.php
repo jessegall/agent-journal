@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Shell\Support\FolderRemover;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(FolderRemover::class)]
+#[TestSubject(FolderRemover::class)]
 final class FolderRemoverTest extends EngineTestCase
 {
     private const string RELATIVE_COPY = 'cp src/A.php "B.php" && ls .';

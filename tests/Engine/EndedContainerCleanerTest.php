@@ -10,10 +10,10 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\EndedContainerCleaner;
 use App\Engine\Domains\Contracts\Journal;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(EndedContainerCleaner::class)]
+#[TestSubject(EndedContainerCleaner::class)]
 final class EndedContainerCleanerTest extends EngineTestCase
 {
     public function test_a_container_whose_work_broke_off_goes_once_it_is_ended_for_a_while(): void

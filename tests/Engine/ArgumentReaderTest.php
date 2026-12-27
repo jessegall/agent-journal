@@ -6,10 +6,10 @@ namespace Tests\Engine;
 
 use App\Engine\Domains\ArgumentReader;
 use InvalidArgumentException;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ArgumentReader::class)]
+#[TestSubject(ArgumentReader::class)]
 final class ArgumentReaderTest extends EngineTestCase
 {
     public function test_single_items_and_lists_become_one_list(): void

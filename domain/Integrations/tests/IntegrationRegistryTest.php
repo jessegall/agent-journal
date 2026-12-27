@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(IntegrationRegistry::class)]
+#[TestSubject(IntegrationRegistry::class)]
 final class IntegrationRegistryTest extends EngineTestCase
 {
     /**

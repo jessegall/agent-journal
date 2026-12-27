@@ -11,10 +11,10 @@ use Domain\Notes\Commands\MoveNotesOfProject\MoveNotesOfProjectCommand;
 use Domain\Notes\Http\Filters\NoteListFilter;
 use Domain\Notes\Mcp\Tools\IndexNotesTool;
 use Domain\Notes\Tests\Support\SeedsNotes;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexNotesTool::class)]
+#[TestSubject(IndexNotesTool::class)]
 final class IndexNotesToolTest extends EngineTestCase
 {
     use SeedsNotes;

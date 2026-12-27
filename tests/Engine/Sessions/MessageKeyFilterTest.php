@@ -6,10 +6,10 @@ namespace Tests\Engine\Sessions;
 
 use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Utils\SensitiveTextMasker;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(MessageKeyFilter::class)]
+#[TestSubject(MessageKeyFilter::class)]
 final class MessageKeyFilterTest extends EngineTestCase
 {
     public function test_a_text_with_the_key_of_a_known_service_is_not_allowed_and_one_about_keys_is(): void

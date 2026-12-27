@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\ScanCache;
 
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ScanCache\FactCache;
 use Tests\Support\ScanCache\FileFingerprint;
@@ -14,7 +14,7 @@ use Tests\Support\ScanCache\ParsedTreeCache;
 /**
  * A file is parsed once while its tree is kept, and again after a full store let go of the tree.
  */
-#[EngineTest(ParsedTreeCache::class)]
+#[TestSubject(ParsedTreeCache::class)]
 final class ParsedTreeCacheTest extends EngineTestCase
 {
     private const string PATH = 'app/Greeting.php';

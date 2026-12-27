@@ -11,13 +11,13 @@ use Spatie\TypeScriptTransformer\References\ClassStringReference;
 use Spatie\TypeScriptTransformer\Transformed\Transformed;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptString;
 use Tests\Fixtures\FieldLimits\LimitedNoteData;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * A form stops typing where the server refuses: both read the limit on the field of the Data.
  */
-#[Tests(FieldLimitReader::class)]
+#[TestSubject(FieldLimitReader::class)]
 final class FieldLimitReaderTest extends EngineTestCase
 {
     public function test_a_data_has_the_limits_of_its_fields_as_a_constant(): void

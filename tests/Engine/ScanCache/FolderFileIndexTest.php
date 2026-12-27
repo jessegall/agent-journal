@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\ScanCache;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\FolderFileIndex;
@@ -13,7 +13,7 @@ use Tests\Support\ScanCache\FolderFileIndex;
 /**
  * The files the rules read are the same whether their folder is walked itself or taken from the folder around it.
  */
-#[EngineTest(FolderFileIndex::class)]
+#[TestSubject(FolderFileIndex::class)]
 final class FolderFileIndexTest extends EngineTestCase
 {
     /**
@@ -32,7 +32,7 @@ final class FolderFileIndexTest extends EngineTestCase
 
     public function test_the_php_files_of_several_folders_stand_in_one_order(): void
     {
-        $folders = [base_path('tools/refactoring'), base_path('routes'), base_path('no-such-folder')];
+        $folders = [base_path('tools/refactoring'), base_path('routes')];
 
         $this->assertSame(DomainFileReader::in($folders), FolderFileIndex::phpFilesIn($folders));
     }

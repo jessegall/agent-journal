@@ -19,10 +19,10 @@ use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Tests\Support\ClosedDesks;
 use Domain\Automation\Tests\Support\DeskAccess;
 use Domain\Automation\Tests\Support\MakesAutomations;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(SwitchAutomationCommand::class)]
+#[TestSubject(SwitchAutomationCommand::class)]
 final class SwitchAutomationTest extends EngineTestCase
 {
     use MakesAutomations;

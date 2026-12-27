@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Settings;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Health\Events\HealthEvent;
 use App\Engine\Health\Events\HealthMeasured;
 use App\Engine\Options\Option;
@@ -12,7 +13,6 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\DiffersPerPage;
 use App\Http\Data\Health\HealthData;
-use App\Http\Data\PageComponentData;
 use App\Http\Pages\Settings\HealthDataResolver;
 use App\Http\Pages\Settings\HealthSettingsPage;
 use App\Http\Pages\Settings\SettingGroupData;

@@ -11,10 +11,10 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(UpdateFilesAtStart::class)]
+#[TestSubject(UpdateFilesAtStart::class)]
 final class UpdateFilesAtStartTest extends EngineTestCase
 {
     public function test_only_an_agent_that_starts_in_a_terminal_gets_an_update_of_its_files(): void

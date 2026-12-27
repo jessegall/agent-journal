@@ -61,7 +61,7 @@ final class DispatchAgentTool extends CommandTool
         $models = [];
 
         foreach ($this->providers->all() as $provider) {
-            $keys = array_map(static fn (DriverModel $model): string => $model->key(), $provider->models());
+            $keys = array_map(static fn (DriverModel $model): string => $model->key(), $provider->models()->all());
             $models = [...$models, ...$keys];
         }
 

@@ -11,10 +11,10 @@ use Domain\Core\Inboxes\Mcp\Tools\DeleteMessageTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteMessageTool::class)]
+#[TestSubject(DeleteMessageTool::class)]
 final class DeleteMessageToolTest extends EngineTestCase
 {
     use SeedsInbox;

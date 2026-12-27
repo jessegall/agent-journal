@@ -10,10 +10,10 @@ use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionUpdated;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Tests\Support\SeedsQuestions;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateQuestionCommand::class)]
+#[TestSubject(UpdateQuestionCommand::class)]
 final class UpdateQuestionTest extends EngineTestCase
 {
     use SeedsQuestions;

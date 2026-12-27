@@ -17,10 +17,10 @@ use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Support\SeedsTasks;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateTaskCommand::class)]
+#[TestSubject(UpdateTaskCommand::class)]
 final class UpdateTaskTest extends EngineTestCase
 {
     use SeedsTasks;

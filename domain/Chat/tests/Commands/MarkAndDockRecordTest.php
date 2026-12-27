@@ -10,10 +10,10 @@ use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MarkAndDockRecordCommand::class)]
+#[TestSubject(MarkAndDockRecordCommand::class)]
 final class MarkAndDockRecordTest extends EngineTestCase
 {
     use SeedsDockItems;

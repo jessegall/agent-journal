@@ -8,10 +8,10 @@ use App\Http\Data\CreationFieldData;
 use App\Http\Enums\CreationFieldType;
 use App\Http\TerminalMenus\Exceptions\MenuSectionRefused;
 use App\Http\TerminalMenus\Menu;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(Menu::class)]
+#[TestSubject(Menu::class)]
 final class MenuTest extends EngineTestCase
 {
     public function test_a_field_keeps_the_error_of_its_last_value(): void

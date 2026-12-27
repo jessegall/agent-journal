@@ -9,14 +9,14 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tools\PageReloads\PageReloadTree;
 
 /**
  * The command that prints which events have each piece of a page read again.
  */
-#[Tests(PageReloadTree::class)]
+#[TestSubject(PageReloadTree::class)]
 final class PageReloadTreeTest extends EngineTestCase
 {
     use SeedsInbox;

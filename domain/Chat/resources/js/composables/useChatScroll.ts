@@ -28,7 +28,7 @@ export function useChatScroll(options: ChatScrollOptions) {
     const entriesName = useConversationHost().nameOf("entries");
     const hasNews = ref(false);
     const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownText, { followsWhenAway: false });
-    const { positionBefore } = useGlidingTurns(messageLog, shownText);
+    const { positionBefore } = useGlidingTurns(messageLog, shownText, isFollowing);
     const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(chatKey, scrollToMessage);
 
     const toNewestLabel = computed(() =>
@@ -43,7 +43,6 @@ export function useChatScroll(options: ChatScrollOptions) {
     useKeptPlace(messageLog, {
         rows: "[data-turn]",
         content: () => [entries(), joinedIds.value],
-        firstKey: () => entries()[0]?.id,
         isFollowing,
     });
 

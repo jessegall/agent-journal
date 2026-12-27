@@ -8,22 +8,19 @@ use App\Engine\Actors\Commands\DeleteUser\DeleteUserCommand;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Options\Some;
-use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
-use Domain\Core\Agents\Messages\OutsiderTurnLimit;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
-#[Tests(ReplyTriggerResolver::class)]
-#[Tests(OutsiderTurnLimit::class)]
+#[TestSubject(ReplyTriggerResolver::class)]
 final class ReplyTriggerResolverTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -124,36 +121,6 @@ final class ReplyTriggerResolverTest extends EngineTestCase
         $thanksId = $this->asActor($outsider, $thanks);
 
         $this->assertFalse($this->app->make(ReplyTriggerResolver::class)->isTrigger($thanksId, $reader));
-    }
-
-    public function test_messages_from_another_journal_above_the_limit_wait_for_a_user(): void
-    {
-        $this->dispatch(new UpdateSettingCommand(OutsiderTurnLimit::TURNS_PER_HOUR, 2));
-
-        $reader = $this->agentOn($this->codexAccount('Reader'));
-        $outsider = $this->outsider();
-        $user = $this->actor();
-        $inbox = $this->sharedInbox($outsider, $user, $reader);
-        $triggers = $this->app->make(ReplyTriggerResolver::class);
-
-        $firstIds = [
-            $this->writeAs($outsider, $inbox->id, 'One'),
-            $this->writeAs($outsider, $inbox->id, 'Two'),
-        ];
-
-        $this->assertTrue($triggers->heldFor($reader, $inbox->id)->isEmpty());
-
-        $heldId = $this->writeAs($outsider, $inbox->id, 'Three');
-        $ofUserId = $this->writeAs($user, $inbox->id, 'And mine');
-
-        $this->assertTrue($triggers->isTrigger($firstIds[1], $reader));
-        $this->assertFalse($triggers->isTrigger($heldId, $reader));
-        $this->assertTrue($triggers->isTrigger($ofUserId, $reader));
-        $this->assertSame($heldId, $triggers->heldFor($reader, $inbox->id)->get()->id);
-
-        $this->travel(61)->minutes();
-
-        $this->assertTrue($triggers->isTrigger($this->writeAs($outsider, $inbox->id, 'Later'), $reader));
     }
 
     /**

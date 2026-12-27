@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
-use App\Http\Data\PageComponentData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\RecordMomentData;
 use Domain\Comments\Models\Comment;

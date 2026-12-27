@@ -60,10 +60,10 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ProjectShowPage::class)]
+#[TestSubject(ProjectShowPage::class)]
 final class ProjectShowPageTest extends EngineTestCase
 {
     use AllowsFolderAgents;

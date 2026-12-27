@@ -9,10 +9,10 @@ use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\SystemLog\Enums\LogSeverity;
 use App\Engine\SystemLog\Events\SystemLogEntryRecorded;
 use App\Engine\SystemLog\Models\SystemLogEntry;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordSystemLogEntryCommand::class)]
+#[TestSubject(RecordSystemLogEntryCommand::class)]
 final class RecordSystemLogEntryTest extends EngineTestCase
 {
     public function test_the_same_entry_logged_again_counts_up_and_keeps_its_newest_data(): void

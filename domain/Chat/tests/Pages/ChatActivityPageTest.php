@@ -6,17 +6,17 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Mcp\Events\ToolRefused;
+use App\Engine\Sessions\Events\ToolRefused;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatActivityPage::class)]
+#[TestSubject(ChatActivityPage::class)]
 final class ChatActivityPageTest extends EngineTestCase
 {
     use SeedsInbox;

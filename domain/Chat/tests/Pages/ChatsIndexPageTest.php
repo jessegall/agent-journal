@@ -15,10 +15,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatsIndexPage::class)]
+#[TestSubject(ChatsIndexPage::class)]
 final class ChatsIndexPageTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -7,10 +7,10 @@ namespace Tests\Engine\Domains;
 use App\Engine\Domains\TextFileLoader;
 use Illuminate\Filesystem\Filesystem;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TextFileLoader::class)]
+#[TestSubject(TextFileLoader::class)]
 final class TextFileLoaderTest extends EngineTestCase
 {
     /**

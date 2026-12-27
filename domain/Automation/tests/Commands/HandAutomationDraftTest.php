@@ -15,10 +15,10 @@ use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(HandAutomationDraftCommand::class)]
+#[TestSubject(HandAutomationDraftCommand::class)]
 final class HandAutomationDraftTest extends EngineTestCase
 {
     use MakesDrafts;

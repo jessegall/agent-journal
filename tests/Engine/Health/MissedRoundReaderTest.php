@@ -10,13 +10,13 @@ use App\Engine\Health\Enums\HealthStatus;
 use App\Engine\Health\HealthStateReader;
 use App\Engine\Health\Support\MissedRoundReader;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsHealth;
 use Tests\Support\WritesMachineFiles;
 use Tests\Support\WritesUpdaterReports;
 
-#[EngineTest(MissedRoundReader::class)]
+#[TestSubject(MissedRoundReader::class)]
 final class MissedRoundReaderTest extends EngineTestCase
 {
     use RecordsHealth;

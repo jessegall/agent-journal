@@ -10,14 +10,14 @@ use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\Terminal\RunsContainerCommands;
 
 /**
  * The memory the programs of a command hold, here and in the containers it reached, read of real programs.
  */
-#[ScriptTest('resources/terminal/lib/command-memory.sh')]
+#[TestSubject('resources/terminal/lib/command-memory.sh')]
 final class CommandMemoryScriptTest extends EngineTestCase
 {
     use RunsContainerCommands;

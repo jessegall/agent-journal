@@ -10,10 +10,10 @@ use App\Engine\Publishing\Models\AgentPublication;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InstallAgentPublication::class)]
+#[TestSubject(InstallAgentPublication::class)]
 final class InstallAgentPublicationTest extends EngineTestCase
 {
     public function test_a_failed_delivery_keeps_the_version_in_use_and_trying_again_delivers_it(): void

@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 use Tests\Support\RecordedDocker;
@@ -19,7 +19,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * The one-line installer, run for real as a shell script against a docker that answers from a recording, with the
  * branch's tarball served from a local folder.
  */
-#[ScriptTest('install.sh')]
+#[TestSubject('install.sh')]
 final class InstallScriptTest extends EngineTestCase
 {
     /**

@@ -8,10 +8,10 @@ use App\Engine\Updates\SharedFileReader;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
 use RuntimeException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SharedFileReader::class)]
+#[TestSubject(SharedFileReader::class)]
 final class SharedFileReaderTest extends EngineTestCase
 {
     public function test_a_file_that_goes_between_the_look_and_the_read_gives_none(): void

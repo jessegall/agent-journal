@@ -10,10 +10,10 @@ use App\Engine\Publishing\AgentEditReader;
 use App\Engine\Publishing\Commands\CreateRemovedText\CreateRemovedTextCommand;
 use App\Engine\Publishing\Dto\EditedText;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(AgentEditReader::class)]
+#[TestSubject(AgentEditReader::class)]
 final class AgentEditReaderTest extends EngineTestCase
 {
     use SeedsAccounts;

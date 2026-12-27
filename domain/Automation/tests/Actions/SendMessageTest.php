@@ -26,11 +26,13 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(SendMessage::class)]
 #[CoversClass(AutomatedMessageData::class)]
 #[CoversClass(AutomatedMessageWriter::class)]
+#[TestSubject(SendMessage::class)]
 final class SendMessageTest extends EngineTestCase
 {
     use AutomatesChats;

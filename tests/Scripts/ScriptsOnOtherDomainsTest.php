@@ -28,10 +28,10 @@ use Domain\Scripts\States\ScriptsRootState;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ScriptsRootState::class)]
+#[TestSubject(ScriptsRootState::class)]
 final class ScriptsOnOtherDomainsTest extends EngineTestCase
 {
     use ResolvesMessages;

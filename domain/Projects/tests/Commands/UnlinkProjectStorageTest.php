@@ -11,10 +11,10 @@ use Domain\Projects\Jobs\UnlinkProjectFolder;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UnlinkProjectStorageCommand::class)]
+#[TestSubject(UnlinkProjectStorageCommand::class)]
 final class UnlinkProjectStorageTest extends EngineTestCase
 {
     use SeedsLinks;

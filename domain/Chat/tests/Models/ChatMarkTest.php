@@ -18,12 +18,12 @@ use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
 
-#[Tests(ChatMark::class)]
+#[TestSubject(ChatMark::class)]
 final class ChatMarkTest extends EngineTestCase
 {
     use PrunesRecords;

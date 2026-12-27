@@ -12,10 +12,10 @@ use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartWithNoticeCommand::class)]
+#[TestSubject(StartWithNoticeCommand::class)]
 final class StartWithNoticeTest extends EngineTestCase
 {
     use SeedsAccounts;

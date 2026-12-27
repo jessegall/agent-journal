@@ -6,7 +6,7 @@ namespace Tests\Install;
 
 use Illuminate\Filesystem\Filesystem;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ShellRun;
@@ -15,7 +15,7 @@ use Tests\Support\ShellRun;
  * The script that divides the memory of the machine: it gives Docker the memory a user chose, with everything that ran
  * started again, and the old amount back when the journal does not answer after it.
  */
-#[ScriptTest('scripts/machine.sh')]
+#[TestSubject('scripts/machine.sh')]
 final class MachineScriptTest extends EngineTestCase
 {
     private RecordedDocker $docker;

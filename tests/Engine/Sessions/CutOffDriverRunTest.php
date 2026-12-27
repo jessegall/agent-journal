@@ -25,10 +25,10 @@ use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CutOffDriverRunCommand::class)]
+#[TestSubject(CutOffDriverRunCommand::class)]
 final class CutOffDriverRunTest extends EngineTestCase
 {
     use RecordsNativeChildren;

@@ -11,10 +11,10 @@ use Domain\Scripts\Data\OpenScriptPageData;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use RuntimeException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(OpenScriptPageCommand::class)]
+#[TestSubject(OpenScriptPageCommand::class)]
 final class OpenScriptPageTest extends EngineTestCase
 {
     use SeedsAccounts;

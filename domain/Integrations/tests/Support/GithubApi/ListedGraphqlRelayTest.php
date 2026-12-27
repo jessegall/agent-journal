@@ -13,10 +13,10 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ListedGraphqlRelay::class)]
+#[TestSubject(ListedGraphqlRelay::class)]
 final class ListedGraphqlRelayTest extends EngineTestCase
 {
     use CallsGithubApi;

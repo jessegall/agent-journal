@@ -13,10 +13,10 @@ use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MoveAgentsWithoutAccount::class)]
+#[TestSubject(MoveAgentsWithoutAccount::class)]
 final class MoveAgentsWithoutAccountTest extends EngineTestCase
 {
     use SeedsAccounts;

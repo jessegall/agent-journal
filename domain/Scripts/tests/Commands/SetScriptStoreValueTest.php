@@ -11,10 +11,10 @@ use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(SetScriptStoreValueCommand::class)]
+#[TestSubject(SetScriptStoreValueCommand::class)]
 final class SetScriptStoreValueTest extends EngineTestCase
 {
     public function test_a_store_gets_its_first_value_and_then_a_new_one(): void

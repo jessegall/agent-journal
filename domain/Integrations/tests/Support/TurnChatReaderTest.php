@@ -12,10 +12,10 @@ use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Support\TurnChatReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TurnChatReader::class)]
+#[TestSubject(TurnChatReader::class)]
 final class TurnChatReaderTest extends EngineTestCase
 {
     use SeedsAccounts;

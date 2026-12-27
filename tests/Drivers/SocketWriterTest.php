@@ -10,10 +10,10 @@ use App\Drivers\SocketTerminal;
 use App\Drivers\SocketWriter;
 use Closure;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SocketWriter::class)]
+#[TestSubject(SocketWriter::class)]
 final class SocketWriterTest extends EngineTestCase
 {
     /**

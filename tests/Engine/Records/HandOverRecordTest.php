@@ -9,10 +9,10 @@ use App\Engine\Records\Models\RecordShare;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Tests\Support\SeedsDocuments;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(HandOverRecordCommand::class)]
+#[TestSubject(HandOverRecordCommand::class)]
 final class HandOverRecordTest extends EngineTestCase
 {
     use SeedsAccounts;

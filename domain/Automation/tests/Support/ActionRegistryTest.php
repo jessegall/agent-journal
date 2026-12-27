@@ -17,10 +17,10 @@ use Domain\Automation\Support\Reach;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ActionRegistry::class)]
+#[TestSubject(ActionRegistry::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class ActionRegistryTest extends EngineTestCase
 {

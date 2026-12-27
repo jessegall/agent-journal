@@ -14,10 +14,10 @@ use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Support\ChatAccountReader;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use RuntimeException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(SetChatAccountCommand::class)]
+#[TestSubject(SetChatAccountCommand::class)]
 final class SetChatAccountTest extends EngineTestCase
 {
     use SeedsChatAccounts;

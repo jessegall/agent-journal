@@ -13,10 +13,10 @@ use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
 use Domain\Questions\Tests\Support\SeedsChatQuestions;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(WriteQuestionAnswer::class)]
+#[TestSubject(WriteQuestionAnswer::class)]
 final class WriteQuestionAnswerTest extends EngineTestCase
 {
     use SeedsAccounts;

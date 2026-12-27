@@ -6,10 +6,10 @@ namespace Domain\Skills\Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use Domain\Skills\Mcp\Tools\CreateSkillTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateSkillTool::class)]
+#[TestSubject(CreateSkillTool::class)]
 final class CreateSkillToolTest extends EngineTestCase
 {
     public function test_a_skill_is_created(): void

@@ -27,10 +27,10 @@ use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StoredProjectChoiceSource::class)]
+#[TestSubject(StoredProjectChoiceSource::class)]
 final class StoredProjectChoiceSourceTest extends EngineTestCase
 {
     use AllowsFolderAgents;

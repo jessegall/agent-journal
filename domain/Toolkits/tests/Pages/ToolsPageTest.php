@@ -15,10 +15,10 @@ use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ToolsPage::class)]
+#[TestSubject(ToolsPage::class)]
 final class ToolsPageTest extends EngineTestCase
 {
     use SeedsToolkitEntries;

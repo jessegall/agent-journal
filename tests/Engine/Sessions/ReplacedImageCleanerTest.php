@@ -30,11 +30,11 @@ use Illuminate\Support\Facades\Cache;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ReplacedImageCleaner::class)]
+#[TestSubject(ReplacedImageCleaner::class)]
 final class ReplacedImageCleanerTest extends EngineTestCase
 {
     private SeenDocker $docker;

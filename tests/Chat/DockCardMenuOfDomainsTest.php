@@ -15,10 +15,10 @@ use Domain\Chat\Http\Menus\DockCardMenu;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Tests\Chat\Support\DocksTasks;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DockCardMenu::class)]
+#[TestSubject(DockCardMenu::class)]
 final class DockCardMenuOfDomainsTest extends EngineTestCase
 {
     use DocksTasks;

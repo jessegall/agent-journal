@@ -37,13 +37,13 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 
-#[PageTest(ProcessesSettingsPage::class)]
+#[TestSubject(ProcessesSettingsPage::class)]
 final class ProcessesSettingsPageTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

@@ -8,10 +8,10 @@ use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Events\LinkCreated;
 use App\Engine\Records\Exceptions\LinkRefused;
 use App\Engine\Records\Models\Link;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateLinkCommand::class)]
+#[TestSubject(CreateLinkCommand::class)]
 final class CreateLinkTest extends EngineTestCase
 {
     public function test_two_records_are_linked_once_either_way(): void

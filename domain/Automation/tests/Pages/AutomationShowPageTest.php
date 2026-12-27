@@ -20,10 +20,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(AutomationShowPage::class)]
+#[TestSubject(AutomationShowPage::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class AutomationShowPageTest extends EngineTestCase
 {

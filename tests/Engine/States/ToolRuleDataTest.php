@@ -9,10 +9,10 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolRuleData;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ToolRuleData::class)]
+#[TestSubject(ToolRuleData::class)]
 final class ToolRuleDataTest extends EngineTestCase
 {
     public function test_the_text_names_the_tool_and_the_file_of_the_call(): void

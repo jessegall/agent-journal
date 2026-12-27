@@ -12,10 +12,10 @@ use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\RemoveFolderOfDeletedAccount;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RemoveFolderOfDeletedAccount::class)]
+#[TestSubject(RemoveFolderOfDeletedAccount::class)]
 final class RemoveFolderOfDeletedAccountTest extends EngineTestCase
 {
     use SeedsAccounts;

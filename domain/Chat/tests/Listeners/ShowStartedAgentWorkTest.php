@@ -15,10 +15,10 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShowStartedAgentWork::class)]
+#[TestSubject(ShowStartedAgentWork::class)]
 final class ShowStartedAgentWorkTest extends EngineTestCase
 {
     use SeedsAssignments;

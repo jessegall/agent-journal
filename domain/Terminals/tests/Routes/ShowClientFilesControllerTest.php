@@ -9,10 +9,10 @@ use Domain\Terminals\Http\Controllers\ShowClientFilesController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\File;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowClientFilesController::class)]
+#[TestSubject(ShowClientFilesController::class)]
 final class ShowClientFilesControllerTest extends EngineTestCase
 {
     use LinksFolders;

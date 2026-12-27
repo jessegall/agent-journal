@@ -11,10 +11,10 @@ use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Http\Controllers\ClearUserStoreController;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ClearUserStoreController::class)]
+#[TestSubject(ClearUserStoreController::class)]
 final class ClearUserStoreControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

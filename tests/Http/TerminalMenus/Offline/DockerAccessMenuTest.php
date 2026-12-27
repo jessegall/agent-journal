@@ -7,10 +7,10 @@ namespace Tests\Http\TerminalMenus\Offline;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Offline\DockerAccessMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(DockerAccessMenu::class)]
+#[TestSubject(DockerAccessMenu::class)]
 final class DockerAccessMenuTest extends EngineTestCase
 {
     public function test_the_refusal_stands_as_a_warning_above_the_command_and_close_is_the_way_on(): void

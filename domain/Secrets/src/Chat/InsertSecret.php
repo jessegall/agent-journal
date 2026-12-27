@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Secrets\Chat;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Http\Data\PageComponentData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ComposerInsertion;
 use Domain\Secrets\Models\Secret;

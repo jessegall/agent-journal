@@ -23,10 +23,10 @@ use Domain\Core\Agents\States\StopTurnState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(StopTurnState::class)]
+#[TestSubject(StopTurnState::class)]
 final class StopTurnStateTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -8,16 +8,13 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Jobs\EraseAccountToken;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\UnfinishedCloneEnder;
 use Generator;
 
 #[Handles(DeleteAccountsOfUserCommand::class)]
 final readonly class DeleteAccountsOfUserHandler extends CommandHandler
 {
-    public function __construct(private UnfinishedCloneEnder $clones) {}
-
     /**
-     * Deletes each account after ending its unfinished clones, and erases the token it held.
+     * Deletes each account and erases the token it held.
      *
      * @param  DeleteAccountsOfUserCommand  $command
      * @return Generator<mixed, EraseAccountToken>
@@ -25,7 +22,6 @@ final readonly class DeleteAccountsOfUserHandler extends CommandHandler
     public function handle(DeleteAccountsOfUserCommand $command): Generator
     {
         foreach (IntegrationAccount::query()->forOwners([$command->ownerActorId])->get() as $account) {
-            $this->clones->endFor($account);
 
             $account->delete();
 

@@ -131,8 +131,6 @@ use Override;
  * @property-read string $recipient_name
  * @property-read ServiceIcon|null $serviceIcon
  * @property-read string $service_name
- * @property-read Collection<int, RepositoryImport> $waitingImports
- * @property-read int|null $waiting_imports_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> approvedFor(\Domain\Integrations\Data\IntegrationManifestData $service)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingIcon()
@@ -188,11 +186,6 @@ final class IntegrationAccount extends RootModel implements
      * The unique key that keeps one account per actor and service, of every service but GitHub.
      */
     private const string ONE_PER_SERVICE = 'integration_accounts_actor_id_provider_unique';
-
-    /**
-     * The most imports an account's page shows.
-     */
-    private const int RECENT_IMPORT_LIMIT = 10;
 
     /**
      * What the key of a described service starts with; the id of its account follows.
@@ -775,16 +768,6 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The imports of the account whose clone has not ended yet.
-     *
-     * @return HasMany<RepositoryImport, $this>
-     */
-    public function waitingImports(): HasMany
-    {
-        return $this->imports()->waiting();
-    }
-
-    /**
      * The service its owner described that signs in with this account, when it is of one.
      *
      * @return HasOne<DescribedService, $this>
@@ -1254,7 +1237,7 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The account with its login, the line that connects it while it waits, and its imports.
+     * The account with its login and the line that connects it while it waits.
      */
     #[Override]
     public function toRecordReader(): RecordReaderData
@@ -1269,16 +1252,6 @@ final class IntegrationAccount extends RootModel implements
     public function toListItem(): ListPageItemData
     {
         return IntegrationAccountListItemData::from($this);
-    }
-
-    /**
-     * The account's imports as reader lines, newest first.
-     *
-     * @return list<ReaderLineData>
-     */
-    public function importLines(): array
-    {
-        return $this->getRecentImports(self::RECENT_IMPORT_LIMIT)->map(self::lineOf(...))->values()->all();
     }
 
     /**
@@ -1619,17 +1592,6 @@ final class IntegrationAccount extends RootModel implements
         $address = Container::getInstance()->make(InstallationAddress::class);
 
         return self::scriptCommand($address->route('integrations.script', ['code' => $code]));
-    }
-
-    /**
-     * One import as a reader line: its repository and its status.
-     */
-    private static function lineOf(RepositoryImport $import): ReaderLineData
-    {
-        return ReaderLineData::from([
-            'text' => $import->repository,
-            'note' => $import->status->value,
-        ]);
     }
 
     /**

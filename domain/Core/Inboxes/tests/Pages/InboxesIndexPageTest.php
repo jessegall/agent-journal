@@ -7,10 +7,10 @@ namespace Domain\Core\Inboxes\Tests\Pages;
 use Domain\Core\Inboxes\Http\Pages\InboxesIndexPage;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(InboxesIndexPage::class)]
+#[TestSubject(InboxesIndexPage::class)]
 final class InboxesIndexPageTest extends EngineTestCase
 {
     use SeedsInbox;

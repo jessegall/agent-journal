@@ -11,10 +11,10 @@ use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(DeletedProjectsPage::class)]
+#[TestSubject(DeletedProjectsPage::class)]
 final class DeletedProjectsPageTest extends EngineTestCase
 {
     use SeedsStorage;

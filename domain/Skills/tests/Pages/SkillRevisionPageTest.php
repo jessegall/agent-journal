@@ -7,10 +7,10 @@ namespace Domain\Skills\Tests\Pages;
 use Domain\Skills\Http\Pages\SkillRevisionPage;
 use Domain\Skills\Tests\Support\SeedsSkills;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(SkillRevisionPage::class)]
+#[TestSubject(SkillRevisionPage::class)]
 final class SkillRevisionPageTest extends EngineTestCase
 {
     use SeedsSkills;

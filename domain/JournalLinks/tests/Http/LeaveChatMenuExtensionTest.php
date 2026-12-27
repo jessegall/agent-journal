@@ -14,10 +14,10 @@ use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Http\Menus\LeaveChatMenuExtension;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LeaveChatMenuExtension::class)]
+#[TestSubject(LeaveChatMenuExtension::class)]
 final class LeaveChatMenuExtensionTest extends EngineTestCase
 {
     use SeedsJournalLinks;

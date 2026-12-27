@@ -10,10 +10,10 @@ use Domain\Books\Mcp\Tools\CreateBookTool;
 use Domain\Books\Mcp\Tools\ReadBookTool;
 use Domain\Books\Models\Book;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateBookTool::class)]
+#[TestSubject(CreateBookTool::class)]
 final class CreateBookToolTest extends EngineTestCase
 {
     use SeedsBooks;

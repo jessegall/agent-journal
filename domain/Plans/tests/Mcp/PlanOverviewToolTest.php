@@ -16,10 +16,10 @@ use Domain\Plans\Mcp\Tools\PlanOverviewTool;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(PlanOverviewTool::class)]
+#[TestSubject(PlanOverviewTool::class)]
 final class PlanOverviewToolTest extends EngineTestCase
 {
     use SeedsInbox;

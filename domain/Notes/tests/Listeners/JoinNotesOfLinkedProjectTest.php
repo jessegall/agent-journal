@@ -9,11 +9,11 @@ use Domain\Notes\Models\Note;
 use Domain\Notes\Tests\Support\SeedsNotes;
 use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\Models\Project;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(JoinNotesOfLinkedProject::class)]
+#[TestSubject(JoinNotesOfLinkedProject::class)]
 final class JoinNotesOfLinkedProjectTest extends EngineTestCase
 {
     use SeedsNotes;

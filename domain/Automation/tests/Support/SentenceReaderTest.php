@@ -12,10 +12,10 @@ use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SentenceReader::class)]
+#[TestSubject(SentenceReader::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class SentenceReaderTest extends EngineTestCase
 {

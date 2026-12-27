@@ -10,10 +10,10 @@ use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Accounts\Events\AccountUsageLimitsRecorded;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordUsageLimitsCommand::class)]
+#[TestSubject(RecordUsageLimitsCommand::class)]
 final class RecordUsageLimitsTest extends EngineTestCase
 {
     use SeedsAccounts;

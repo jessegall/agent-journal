@@ -8,10 +8,10 @@ use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(EndNativeCheckoutCommand::class)]
+#[TestSubject(EndNativeCheckoutCommand::class)]
 final class EndNativeCheckoutTest extends EngineTestCase
 {
     use SeedsNativeHosts;

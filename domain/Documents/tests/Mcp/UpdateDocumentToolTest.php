@@ -10,10 +10,10 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
 use Domain\Documents\Resources\DocumentResource;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateDocumentTool::class)]
+#[TestSubject(UpdateDocumentTool::class)]
 final class UpdateDocumentToolTest extends EngineTestCase
 {
     use AssertsRecordOwners;
@@ -35,9 +35,9 @@ final class UpdateDocumentToolTest extends EngineTestCase
         ]);
     }
 
-    public function test_only_its_owner_the_agents_above_it_and_users_may_use_it(): void
+    public function test_its_owner_the_agents_above_and_below_it_and_users_may_use_it(): void
     {
-        $this->assertOnlyForOwners(UpdateDocumentTool::class, fn (): array => [
+        $this->assertPassedDown(UpdateDocumentTool::class, fn (): array => [
             'document' => $this->newDocument()->id,
             'body' => self::NEW_BODY,
         ]);

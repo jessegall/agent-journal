@@ -15,10 +15,10 @@ use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Http\Menus\TaskPriorityMenu;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TaskPriorityMenu::class)]
+#[TestSubject(TaskPriorityMenu::class)]
 final class TaskPriorityMenuTest extends EngineTestCase
 {
     public function test_a_task_offers_every_priority_each_giving_it_that_one(): void

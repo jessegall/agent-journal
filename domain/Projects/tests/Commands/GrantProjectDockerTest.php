@@ -9,10 +9,10 @@ use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Events\ProjectDockerChanged;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(GrantProjectDockerCommand::class)]
+#[TestSubject(GrantProjectDockerCommand::class)]
 final class GrantProjectDockerTest extends EngineTestCase
 {
     use SeedsDockerWriters;

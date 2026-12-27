@@ -14,10 +14,10 @@ use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Images\ToolkitProbeRunner;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolkitProbeRunner::class)]
+#[TestSubject(ToolkitProbeRunner::class)]
 final class ToolkitProbeRunnerTest extends EngineTestCase
 {
     private SeenDocker $docker;

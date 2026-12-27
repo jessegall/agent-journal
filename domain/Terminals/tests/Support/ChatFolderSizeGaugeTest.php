@@ -7,10 +7,10 @@ namespace Domain\Terminals\Tests\Support;
 use App\Engine\Health\Enums\HealthMeasure;
 use Domain\Terminals\Support\ChatFolderSizeGauge;
 use Domain\Terminals\Support\MachineSizeCache;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatFolderSizeGauge::class)]
+#[TestSubject(ChatFolderSizeGauge::class)]
 final class ChatFolderSizeGaugeTest extends EngineTestCase
 {
     public function test_it_adds_up_the_projects_that_reported_in_the_last_day(): void

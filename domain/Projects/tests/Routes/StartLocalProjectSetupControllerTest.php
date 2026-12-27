@@ -6,10 +6,10 @@ namespace Domain\Projects\Tests\Routes;
 
 use Domain\Projects\Http\Controllers\StartLocalProjectSetupController;
 use Domain\Projects\Models\Project;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StartLocalProjectSetupController::class)]
+#[TestSubject(StartLocalProjectSetupController::class)]
 final class StartLocalProjectSetupControllerTest extends EngineTestCase
 {
     public function test_the_folder_card_makes_a_project_waiting_on_its_link_and_shows_its_command(): void

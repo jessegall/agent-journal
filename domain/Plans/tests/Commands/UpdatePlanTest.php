@@ -32,10 +32,10 @@ use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Tests\Support\SeedsTasks;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdatePlanCommand::class)]
+#[TestSubject(UpdatePlanCommand::class)]
 final class UpdatePlanTest extends EngineTestCase
 {
     use SeedsAssignments;

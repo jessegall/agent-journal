@@ -11,10 +11,10 @@ use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Tests\Support\ShowsTurnTexts;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ForgetStoppedText::class)]
+#[TestSubject(ForgetStoppedText::class)]
 final class ForgetStoppedTextTest extends EngineTestCase
 {
     use ShowsTurnTexts;

@@ -6,13 +6,13 @@ namespace Tests\Install;
 
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Process\Process;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The checks the install menu does of a machine: each says itself whether it failed, apart from its words.
  */
-#[ScriptTest('installer/lib/machine-inspection.sh')]
+#[TestSubject('installer/lib/machine-inspection.sh')]
 final class InstallRequirementsScriptTest extends EngineTestCase
 {
     /**

@@ -17,10 +17,10 @@ use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(AccountsIndexPage::class)]
+#[TestSubject(AccountsIndexPage::class)]
 final class AccountsIndexPageTest extends EngineTestCase
 {
     use SeedsAccounts;

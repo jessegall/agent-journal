@@ -28,10 +28,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(LogAgentShellSegment::class)]
+#[TestSubject(LogAgentShellSegment::class)]
 final class LogAgentShellSegmentTest extends EngineTestCase
 {
     use SeedsInbox;

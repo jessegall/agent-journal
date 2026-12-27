@@ -8,10 +8,10 @@ use App\Engine\Options\None;
 use Domain\Integrations\Support\GithubApi\GithubPath;
 use Domain\Integrations\Support\GithubApi\RepositoryPath;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RepositoryPath::class)]
+#[TestSubject(RepositoryPath::class)]
 final class RepositoryPathTest extends EngineTestCase
 {
     #[TestWith(['repos/Acme/Site', ''])]

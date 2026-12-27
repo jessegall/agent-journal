@@ -9,10 +9,10 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Dialogs\DialogRegistry;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DialogRegistry::class)]
+#[TestSubject(DialogRegistry::class)]
 final class DialogRegistryTest extends EngineTestCase
 {
     public function test_every_dialog_is_named_by_a_class_the_registry_reads(): void

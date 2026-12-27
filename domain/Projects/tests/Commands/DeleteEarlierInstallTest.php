@@ -10,10 +10,10 @@ use Domain\Projects\Events\UnusedVolumesDeleted;
 use Domain\Projects\Models\UnusedVolume;
 use Domain\Projects\Tests\Support\SeedsEarlierInstalls;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteEarlierInstallCommand::class)]
+#[TestSubject(DeleteEarlierInstallCommand::class)]
 final class DeleteEarlierInstallTest extends EngineTestCase
 {
     use SeedsEarlierInstalls;

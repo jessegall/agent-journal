@@ -37,10 +37,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(AutomationsIndexPage::class)]
+#[TestSubject(AutomationsIndexPage::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class AutomationsIndexPageTest extends EngineTestCase
 {

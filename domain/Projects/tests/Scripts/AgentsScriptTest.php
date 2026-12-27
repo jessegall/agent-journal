@@ -9,13 +9,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The agents command run for real without a terminal: nobody can say yes there, and stopping works without the journal.
  */
-#[ScriptTest('domain/Projects/resources/terminal/agents.sh')]
+#[TestSubject('domain/Projects/resources/terminal/agents.sh')]
 final class AgentsScriptTest extends EngineTestCase
 {
     /**

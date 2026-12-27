@@ -6,12 +6,12 @@ namespace Tests\Engine\Health\Gauges;
 
 use App\Engine\Health\Gauges\ProcessorGauge;
 use Illuminate\Support\Facades\File;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesMachineFiles;
 use Tests\Support\WritesUpdaterReports;
 
-#[EngineTest(ProcessorGauge::class)]
+#[TestSubject(ProcessorGauge::class)]
 final class ProcessorGaugeTest extends EngineTestCase
 {
     use WritesMachineFiles;

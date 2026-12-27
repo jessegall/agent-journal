@@ -20,10 +20,10 @@ use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Resources\AutomationRunResource;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(TryAutomationRunAgainCommand::class)]
+#[TestSubject(TryAutomationRunAgainCommand::class)]
 final class TryAutomationRunAgainTest extends EngineTestCase
 {
     use MakesAutomations;

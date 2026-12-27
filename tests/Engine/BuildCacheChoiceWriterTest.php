@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(BuildCacheChoiceWriter::class)]
+#[TestSubject(BuildCacheChoiceWriter::class)]
 final class BuildCacheChoiceWriterTest extends EngineTestCase
 {
     public function test_the_choice_made_at_the_end_of_an_install_reaches_the_host_updater(): void

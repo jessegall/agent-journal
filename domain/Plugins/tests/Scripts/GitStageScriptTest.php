@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The Git staging script for real on a repository in a temporary folder, reached through a Git that answers the https
  * address from that folder: the files of a tagged commit, a moved tag, a link and an address that is not https.
  */
-#[ScriptTest('domain/Plugins/resources/git-stage/fetch.sh')]
+#[TestSubject('domain/Plugins/resources/git-stage/fetch.sh')]
 final class GitStageScriptTest extends EngineTestCase
 {
     private const string SCRIPT = 'domain/Plugins/resources/git-stage/fetch.sh';

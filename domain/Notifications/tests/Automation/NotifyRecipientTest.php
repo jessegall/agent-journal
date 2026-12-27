@@ -15,12 +15,12 @@ use Domain\Notifications\Models\Notification;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(NotifyRecipient::class)]
 #[CoversClass(AutomatedNoticeData::class)]
-#[Tests(NotifyRecipient::class)]
+#[TestSubject(NotifyRecipient::class)]
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final class NotifyRecipientTest extends EngineTestCase
 {

@@ -13,11 +13,11 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Notes\Commands\DeleteNote\DeleteNoteCommand;
 use Domain\Notes\Models\Note;
 use Domain\Notes\Tests\Support\SeedsNotes;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[CommandTest(DeleteNoteCommand::class)]
+#[TestSubject(DeleteNoteCommand::class)]
 final class DeleteNoteTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -10,15 +10,14 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\ExecDriver;
-use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateAgentTool::class)]
+#[TestSubject(CreateAgentTool::class)]
 final class CreateAgentToolTest extends EngineTestCase
 {
     public function test_an_agent_is_created_on_the_account(): void

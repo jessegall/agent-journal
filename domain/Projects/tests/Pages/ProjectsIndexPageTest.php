@@ -18,10 +18,10 @@ use Domain\Projects\Tests\Support\SeedsProjects;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ProjectsIndexPage::class)]
+#[TestSubject(ProjectsIndexPage::class)]
 final class ProjectsIndexPageTest extends EngineTestCase
 {
     use SeedsLinks;

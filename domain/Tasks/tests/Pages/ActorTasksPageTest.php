@@ -18,12 +18,12 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
 use Domain\Tasks\Resources\TaskResource;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ActorTasksPage::class)]
+#[TestSubject(ActorTasksPage::class)]
 final class ActorTasksPageTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

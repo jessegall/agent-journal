@@ -6,6 +6,8 @@ namespace Domain\Terminals\Files;
 
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ProviderFiles;
 use App\Engine\Machine\Contracts\MachineFileSource;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -113,7 +115,12 @@ final readonly class TerminalBundle
     {
         $domains = $this->journal->extensions()->implementing(MachineFileSource::class)->make();
 
-        return [...$domains, ...$this->providers->all()];
+        $drivers = array_map(
+            static fn (AccountProvider $provider): ProviderFiles => $provider->files(),
+            $this->providers->all(),
+        );
+
+        return [...$domains, ...$drivers];
     }
 
     /**

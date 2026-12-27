@@ -19,10 +19,10 @@ use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteProjectCommand::class)]
+#[TestSubject(DeleteProjectCommand::class)]
 final class DeleteProjectTest extends EngineTestCase
 {
     use SeedsDockerWriters;

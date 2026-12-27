@@ -21,10 +21,10 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StartLine::class)]
+#[TestSubject(StartLine::class)]
 final class StartLineOfDomainsTest extends EngineTestCase
 {
     use SeedsAssignments;

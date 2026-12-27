@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ListenerTest(NameChatByFirstMessage::class)]
+#[TestSubject(NameChatByFirstMessage::class)]
 final class NameChatByFirstMessageTest extends AgentContainerTestCase
 {
     use SeedsAccounts;

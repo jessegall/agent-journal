@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadIntegrationTool::class)]
+#[TestSubject(ReadIntegrationTool::class)]
 final class ReadIntegrationToolTest extends EngineTestCase
 {
     use SeedsIntegrations;

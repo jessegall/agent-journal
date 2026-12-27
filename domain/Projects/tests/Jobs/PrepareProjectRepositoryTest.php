@@ -16,10 +16,10 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PrepareProjectRepository::class)]
+#[TestSubject(PrepareProjectRepository::class)]
 final class PrepareProjectRepositoryTest extends EngineTestCase
 {
     use SeedsStorage;

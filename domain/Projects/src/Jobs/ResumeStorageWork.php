@@ -31,9 +31,7 @@ final class ResumeStorageWork implements BusMessage, ShouldQueue
 
         foreach ($projects->load('runningOperations') as $project) {
             foreach ($project->runningOperations as $operation) {
-                foreach ($operation->type->jobFor($project->id, $operation->id) as $job) {
-                    $jobs->dispatch($job);
-                }
+                $jobs->dispatch($operation->jobOf($project));
             }
         }
 

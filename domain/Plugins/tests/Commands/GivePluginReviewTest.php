@@ -13,9 +13,9 @@ use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsReviews;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(GivePluginReviewCommand::class)]
+#[TestSubject(GivePluginReviewCommand::class)]
 final class GivePluginReviewTest extends PluginPageTestCase
 {
     use SeedsReviews;

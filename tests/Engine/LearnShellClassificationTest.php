@@ -11,10 +11,10 @@ use App\Engine\Shell\Events\ShellClassificationCreated;
 use App\Engine\Shell\Lines\Enums\Action;
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(LearnShellClassificationCommand::class)]
+#[TestSubject(LearnShellClassificationCommand::class)]
 final class LearnShellClassificationTest extends EngineTestCase
 {
     private const string SHAPE = 'zork --fast <path>';

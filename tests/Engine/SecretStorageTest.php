@@ -14,10 +14,10 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SecretStorage::class)]
+#[TestSubject(SecretStorage::class)]
 final class SecretStorageTest extends EngineTestCase
 {
     private const string OWNER = 'actor-one|github';

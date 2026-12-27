@@ -10,10 +10,10 @@ use App\Engine\Actors\Exceptions\ActorRefused;
 use App\Engine\Actors\JournalActor;
 use Illuminate\Log\Context\Repository;
 use RuntimeException;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(CurrentActor::class)]
+#[TestSubject(CurrentActor::class)]
 final class CurrentActorTest extends EngineTestCase
 {
     public function test_another_actor_acts_for_the_length_of_the_work_only(): void

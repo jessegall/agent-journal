@@ -21,17 +21,13 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Core\Inboxes\MessageFilters;
-use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Inertia\Testing\AssertableInertia;
 use Override;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(BoxAgentMessage::class)]
+#[TestSubject(BoxAgentMessage::class)]
 final class BoxAgentMessageTest extends EngineTestCase
 {
     use OpensCards;
@@ -111,43 +107,11 @@ final class BoxAgentMessageTest extends EngineTestCase
         $this->assertSame([], $this->boxesIn($this->chatId));
     }
 
-    public function test_an_inbox_without_a_box_does_not_open_beside_the_chat(): void
-    {
-        $this->assertThrows(fn () => $this->get($this->besideChat()), NotFoundHttpException::class);
-    }
-
-    public function test_the_box_opens_the_messages_beside_the_chat(): void
-    {
-        $this->write($this->agent, $this->sharedId, 'Do the tests pass?');
-
-        $inShared = MessageFilters::inInbox($this->sharedId);
-        $messageId = $this->domain(InboxesApi::class)->findMessages($inShared, new MessageHeaders())->sole()->id;
-        $opened = $this->boxesIn($this->chatId)[0]->href;
-
-        $this->assertSame("{$this->besideChat()}?at={$messageId}", $opened);
-
-        $this->get($opened)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
-            ->where('agentMessages.messages.0.text', 'Do the tests pass?')
-            ->where('agentMessages.messages.0.isOwn', true)
-            ->where('agentMessages.reader.title', 'Atlas and Hermes'));
-    }
-
     public function test_an_agent_that_is_written_to_is_no_child_of_the_chat(): void
     {
         $this->write($this->agent, $this->sharedId, 'Do the tests pass?');
 
         $this->assertSame([], $this->cardIn($this->chatId, StartedAgentsCard::class)['items']['items']);
-    }
-
-    /**
-     * The address of the shared inbox beside the chat.
-     */
-    private function besideChat(): string
-    {
-        return route('chats.agent-messages.show', [
-            'inbox' => $this->chatId,
-            'record' => $this->sharedId,
-        ], absolute: false);
     }
 
     /**

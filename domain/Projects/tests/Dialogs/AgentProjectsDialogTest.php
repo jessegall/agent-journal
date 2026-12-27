@@ -9,10 +9,10 @@ use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Http\Dialogs\AgentProjectsDialog;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgentProjectsDialog::class)]
+#[TestSubject(AgentProjectsDialog::class)]
 final class AgentProjectsDialogTest extends EngineTestCase
 {
     use SeedsAgentProjects;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\ToolAnswers;
 
 use App\Mcp\CallJournalTool;
+use App\Mcp\JournalTool;
 use Illuminate\Foundation\Application;
 use Laravel\Mcp\Server\Contracts\Method;
 use Laravel\Mcp\Server\ServerContext;
@@ -12,7 +13,7 @@ use Laravel\Mcp\Transport\JsonRpcRequest;
 use Laravel\Mcp\Transport\JsonRpcResponse;
 use Override;
 use ReflectionClass;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 
 /**
  * Calls a tool as the journal does, and hands each good answer of the tool under test to the recorded answers.
@@ -22,15 +23,19 @@ final readonly class ListeningToolCaller implements Method
     public function __construct(private Method $caller, private RecordedAnswers $answers) {}
 
     /**
-     * Lets the tests of the class that name a tool go through one of these.
+     * Lets the tests of a class whose subject is a tool go through one of these.
      *
      * @param  Application  $app
      * @param  class-string  $test
      */
     public static function listenTo(Application $app, string $test): void
     {
-        foreach (new ReflectionClass($test)->getAttributes(ToolTest::class) as $attribute) {
+        foreach (new ReflectionClass($test)->getAttributes(TestSubject::class) as $attribute) {
             $tool = $attribute->newInstance()->subject;
+
+            if (! is_a($tool, JournalTool::class, true) || new ReflectionClass($tool)->isAbstract()) {
+                continue;
+            }
 
             $app->extend(CallJournalTool::class, static fn (Method $caller): self => new self(
                 $caller,

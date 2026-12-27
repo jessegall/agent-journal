@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Mcp\Tools\IndexProjectsTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexProjectsTool::class)]
+#[TestSubject(IndexProjectsTool::class)]
 final class IndexProjectsToolTest extends EngineTestCase
 {
     public function test_the_projects_come_a_page_at_a_time_and_the_ready_filter_leaves_those_without_files(): void

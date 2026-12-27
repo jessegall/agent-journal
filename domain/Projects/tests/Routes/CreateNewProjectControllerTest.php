@@ -12,10 +12,10 @@ use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CreateNewProjectController::class)]
+#[TestSubject(CreateNewProjectController::class)]
 final class CreateNewProjectControllerTest extends EngineTestCase
 {
     use SeedsStorage;

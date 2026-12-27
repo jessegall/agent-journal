@@ -17,6 +17,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  * Renames class members and their references, or variables, by the rules in tools/refactoring/naming/renaming-members.md.
  * A rename is `method|property|constant <class> <old> <new>`, `variable <folder|file[:line]> <old> <new>` or
  * `argument <file:line> <old> <new>`, as words or lines of a --list file; `with=<class>,<class>` renames those classes' too.
+ * A new name such as `models()->find` has every call of a method go through another one, and leaves the method itself.
  */
 final class RenameMember extends RefactorTool implements ArgumentReceiver
 {
@@ -151,6 +152,17 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
                         [
                             'tests/Fixtures/RefactorTools/RenameMade/Harbour.php',
                             'tests/Fixtures/RefactorTools/RenameMade/Lantern.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'a method gets its calls through another method of its class, also one named without calling it; the method itself and one of the name on another class stay',
+                        new RenameMember([
+                            ['method', 'Tests\\Fixtures\\RefactorTools\\RenameThrough\\Boat', 'hoist', 'rigging()->hoist'],
+                        ], []),
+                        [
+                            'tests/Fixtures/RefactorTools/RenameThrough/Boat.php',
+                            'tests/Fixtures/RefactorTools/RenameThrough/Crew.php',
+                            'tests/Fixtures/RefactorTools/RenameThrough/Flagpole.php',
                         ],
                     ),
                 ];

@@ -9,10 +9,10 @@ use App\Engine\Help\HelpGuideReader;
 use App\Engine\Help\HelpPage;
 use App\Engine\Help\HelpReader;
 use Illuminate\Support\Facades\File;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(HelpGuideReader::class)]
+#[TestSubject(HelpGuideReader::class)]
 final class HelpGuideReaderTest extends EngineTestCase
 {
     public function test_every_file_of_the_guide_is_a_page_in_a_chapter_the_readme_names(): void

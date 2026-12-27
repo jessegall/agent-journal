@@ -8,10 +8,11 @@ use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Events\FavoriteChatAdded;
 use Domain\Chat\Exceptions\ChatPreferenceRefused;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AddFavoriteChatCommand::class)]
+#[TestSubject(AddFavoriteChatCommand::class)]
 final class AddFavoriteChatTest extends EngineTestCase
 {
     use SeedsInbox;

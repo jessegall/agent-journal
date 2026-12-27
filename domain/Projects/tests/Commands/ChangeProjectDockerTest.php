@@ -14,10 +14,10 @@ use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChangeProjectDockerCommand::class)]
+#[TestSubject(ChangeProjectDockerCommand::class)]
 final class ChangeProjectDockerTest extends EngineTestCase
 {
     use SeedsDockerWriters;

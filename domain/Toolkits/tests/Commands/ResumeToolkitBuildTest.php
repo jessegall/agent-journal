@@ -14,10 +14,10 @@ use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ResumeToolkitBuildCommand::class)]
+#[TestSubject(ResumeToolkitBuildCommand::class)]
 final class ResumeToolkitBuildTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;

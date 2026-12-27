@@ -19,11 +19,11 @@ use Domain\Documents\Mcp\Tools\ReadDocumentTool;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resources\DocumentResource;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatDocumentsPage::class)]
+#[TestSubject(ChatDocumentsPage::class)]
 final class ChatDocumentsPageTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

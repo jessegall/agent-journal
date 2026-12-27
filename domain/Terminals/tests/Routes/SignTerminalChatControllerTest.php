@@ -18,11 +18,11 @@ use Domain\Terminals\Support\TerminalUpdateOffer;
 use Domain\Terminals\Tests\Concerns\AsksInTerminals;
 use Domain\Terminals\Tests\Concerns\SignsTerminals;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SignTerminalChatController::class)]
+#[TestSubject(SignTerminalChatController::class)]
 final class SignTerminalChatControllerTest extends EngineTestCase
 {
     use AsksInTerminals;

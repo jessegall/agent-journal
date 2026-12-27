@@ -7,10 +7,10 @@ namespace Domain\Memory\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
 use Domain\Memory\Tests\Support\SeedsMemories;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteMemoryTool::class)]
+#[TestSubject(DeleteMemoryTool::class)]
 final class DeleteMemoryToolTest extends EngineTestCase
 {
     use SeedsMemories;

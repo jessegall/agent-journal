@@ -22,10 +22,10 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Resources\DocumentResource;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DraftDocumentCommand::class)]
+#[TestSubject(DraftDocumentCommand::class)]
 final class DraftDocumentTest extends EngineTestCase
 {
     private const string TITLE = 'Harbour';

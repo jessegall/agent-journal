@@ -15,10 +15,10 @@ use Domain\Scripts\Runs\CachedBlock;
 use Domain\Scripts\Runs\CompiledScriptCache;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CompiledScriptCache::class)]
+#[TestSubject(CompiledScriptCache::class)]
 final class CompiledScriptCacheTest extends EngineTestCase
 {
     private const string TRIGGER = 'Journal.Agents.Hooks.StopRequested';

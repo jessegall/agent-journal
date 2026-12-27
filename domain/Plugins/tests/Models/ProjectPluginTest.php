@@ -12,10 +12,10 @@ use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectPlugin::class)]
+#[TestSubject(ProjectPlugin::class)]
 final class ProjectPluginTest extends EngineTestCase
 {
     use SeedsImportedReleases;

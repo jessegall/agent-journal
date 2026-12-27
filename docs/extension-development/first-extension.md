@@ -636,10 +636,10 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\BoxLabels\Commands\CreateBoxLabel\CreateBoxLabelCommand;
 use Domain\BoxLabels\Http\Pages\BoxLabelsIndexPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(BoxLabelsIndexPage::class)]
+#[TestSubject(BoxLabelsIndexPage::class)]
 final class BoxLabelsIndexPageTest extends EngineTestCase
 {
     public function test_a_label_made_with_the_form_shows_on_the_page(): void

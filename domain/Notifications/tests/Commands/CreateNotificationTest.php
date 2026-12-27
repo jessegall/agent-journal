@@ -8,10 +8,10 @@ use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Events\NotificationCreated;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateNotificationCommand::class)]
+#[TestSubject(CreateNotificationCommand::class)]
 final class CreateNotificationTest extends EngineTestCase
 {
     private const string TITLE = 'Task 12 is done';

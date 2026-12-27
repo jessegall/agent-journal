@@ -23,11 +23,10 @@ use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateProjectPluginCommand::class)]
-#[CommandTest(ChangeProjectPluginAccessCommand::class)]
+#[TestSubject(UpdateProjectPluginCommand::class)]
 final class UpdateProjectPluginTest extends EngineTestCase
 {
     use SeedsImportedReleases;
@@ -100,31 +99,6 @@ final class UpdateProjectPluginTest extends EngineTestCase
 
         $this->assertRefused($this->owner, $choice, $third, $third->digest, $revision);
         $this->assertSame($second->id, $this->stored($choice)->release_id);
-    }
-
-    public function test_an_allowed_project_owner_applies_an_update_within_the_access_the_project_holds_only(): void
-    {
-        $first = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run']);
-        $narrower = $this->approvedImport($this->owner, '2.0.0', ['project.read']);
-        $wider = $this->approvedImport($this->owner, '3.0.0', ['project.read', 'checks.run', 'skills.publish']);
-        $choice = $this->switchedOn($this->owner, $first, self::PROJECT);
-
-        $this->assertRefused($this->manager, $choice, $narrower, $narrower->digest, $choice->grantRevision);
-
-        $allowed = $this->asActor($this->owner, fn (): ProjectPluginResource => $this->dispatch(
-            new ChangeProjectPluginAccessCommand(
-                $choice->pluginId,
-                $choice->id,
-                ProjectPluginAccessData::new(true, $choice->grantRevision),
-            ),
-        ));
-
-        $this->assertRefused($this->manager, $allowed, $wider, $wider->digest, $allowed->grantRevision);
-
-        $updated = $this->update($this->manager, $allowed, $narrower, $narrower->digest, $allowed->grantRevision);
-
-        $this->assertSame($narrower->id, $updated->releaseId);
-        $this->assertSame(['project.read'], $updated->permissions);
     }
 
     public function test_an_unknown_check_protocol_or_wider_check_paths_for_a_project_owner_are_refused(): void

@@ -12,10 +12,10 @@ use Domain\Terminals\Dto\WaiterReply;
 use Domain\Terminals\Enums\WaiterAction;
 use Domain\Terminals\Enums\WaiterHeader;
 use Illuminate\Http\JsonResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(WaiterReply::class)]
+#[TestSubject(WaiterReply::class)]
 final class WaiterReplyTest extends EngineTestCase
 {
     public function test_without_work_and_line_it_has_only_its_headers(): void

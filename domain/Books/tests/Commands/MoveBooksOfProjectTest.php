@@ -10,10 +10,10 @@ use Domain\Books\Data\CreateBookData;
 use Domain\Books\Events\BookMoved;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MoveBooksOfProjectCommand::class)]
+#[TestSubject(MoveBooksOfProjectCommand::class)]
 final class MoveBooksOfProjectTest extends EngineTestCase
 {
     public function test_only_the_books_about_the_project_go_to_the_other_one(): void

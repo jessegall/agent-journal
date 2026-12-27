@@ -9,10 +9,10 @@ use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Http\Controllers\Setup\EnableTwoStepController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(EnableTwoStepController::class)]
+#[TestSubject(EnableTwoStepController::class)]
 final class EnableTwoStepControllerTest extends EngineTestCase
 {
     public function test_turning_two_step_on_makes_a_secret_and_shows_the_code_to_scan(): void

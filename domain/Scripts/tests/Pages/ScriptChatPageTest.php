@@ -11,10 +11,10 @@ use Domain\Scripts\Http\Pages\ScriptChatPage;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ScriptChatPage::class)]
+#[TestSubject(ScriptChatPage::class)]
 final class ScriptChatPageTest extends EngineTestCase
 {
     use SeedsAccounts;

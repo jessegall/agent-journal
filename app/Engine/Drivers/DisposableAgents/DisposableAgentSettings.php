@@ -90,9 +90,9 @@ final readonly class DisposableAgentSettings
         $preferred = $this->settings->textOf(self::MODEL);
 
         return array_find(
-            $provider->models(),
+            $provider->models()->all(),
             static fn (DriverModel $model): bool => $model->key() === $preferred,
-        ) ?? $provider->cheapestModel();
+        ) ?? $provider->models()->cheapest();
     }
 
     /**
@@ -103,9 +103,9 @@ final readonly class DisposableAgentSettings
         $preferred = $this->settings->textOf(self::EFFORT);
 
         return array_find(
-            $provider->efforts(),
+            $provider->models()->efforts(),
             static fn (DriverEffort $effort): bool => $effort->key() === $preferred,
-        ) ?? $provider->lowestEffort();
+        ) ?? $provider->models()->lowestEffort();
     }
 
     /**
@@ -153,7 +153,7 @@ final readonly class DisposableAgentSettings
         $choices = [self::automatic()];
 
         foreach (self::providers() as $provider) {
-            foreach ($provider->models() as $model) {
+            foreach ($provider->models()->all() as $model) {
                 $choices[] = SettingChoiceData::of($model->key(), "{$model->label()} · {$provider->label()}");
             }
         }
@@ -171,7 +171,7 @@ final readonly class DisposableAgentSettings
         $choices = [];
 
         foreach (self::providers() as $provider) {
-            foreach ($provider->efforts() as $effort) {
+            foreach ($provider->models()->efforts() as $effort) {
                 $choices[$effort->key()] = SettingChoiceData::of($effort->key(), $effort->label());
             }
         }

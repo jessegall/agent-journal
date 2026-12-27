@@ -12,10 +12,10 @@ use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteAutomationDraftCommand::class)]
+#[TestSubject(DeleteAutomationDraftCommand::class)]
 final class DeleteAutomationDraftTest extends EngineTestCase
 {
     use MakesAutomations;

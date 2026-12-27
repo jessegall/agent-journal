@@ -6,8 +6,10 @@ namespace Domain\Tasks\Tests;
 
 use Domain\Tasks\Enums\TaskPriority;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
+#[TestSubject(TaskPriority::class)]
 final class TaskPriorityTest extends EngineTestCase
 {
     #[TestWith([0, TaskPriority::Low])]

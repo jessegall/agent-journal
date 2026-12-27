@@ -12,9 +12,9 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(StagePluginReleaseController::class)]
+#[TestSubject(StagePluginReleaseController::class)]
 final class StagePluginReleaseControllerTest extends PluginPageTestCase
 {
     use StagesPluginReleases;

@@ -6,7 +6,7 @@ namespace Tests\Engine\ScanCache;
 
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\RedisStore;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ScanCache\FactCache;
 use Tests\Support\ScanCache\FileFingerprint;
@@ -14,7 +14,7 @@ use Tests\Support\ScanCache\FileFingerprint;
 /**
  * Two checkouts that read the shared facts of one rule, each with its own version of a file.
  */
-#[EngineTest(FactCache::class)]
+#[TestSubject(FactCache::class)]
 final class FactCacheTest extends EngineTestCase
 {
     /**

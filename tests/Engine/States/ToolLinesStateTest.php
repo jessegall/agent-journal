@@ -12,10 +12,10 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StackWalk;
 use App\Engine\States\ToolLinesState;
 use App\Engine\States\WalkResult;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ToolLinesState::class)]
+#[TestSubject(ToolLinesState::class)]
 final class ToolLinesStateTest extends EngineTestCase
 {
     public function test_the_next_tool_gives_the_lines_and_the_state_is_finished(): void

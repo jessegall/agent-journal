@@ -6,12 +6,12 @@ namespace Tests\PageSwitches;
 
 use LogicException;
 use Override;
-use Tests\Support\Attributes\EveryPageTest;
+use Tests\Support\Attributes\WalkerTest;
 
 /**
  * Every step that makes the first account of a journal, opened from the others.
  */
-#[EveryPageTest]
+#[WalkerTest]
 final class FirstAccountPageSwitchTest extends PageSwitchTestCase
 {
     /**

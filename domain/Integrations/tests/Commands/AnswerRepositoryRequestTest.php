@@ -21,11 +21,11 @@ use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Support\ChatAccountReader;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Illuminate\Testing\TestResponse;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[CommandTest(AnswerRepositoryRequestCommand::class)]
+#[TestSubject(AnswerRepositoryRequestCommand::class)]
 final class AnswerRepositoryRequestTest extends EngineTestCase
 {
     use SeedsChatAccounts;

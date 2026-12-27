@@ -9,10 +9,10 @@ use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Events\ToolkitImageCreated;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateToolkitImageCommand::class)]
+#[TestSubject(CreateToolkitImageCommand::class)]
 final class CreateToolkitImageTest extends EngineTestCase
 {
     use SeedsToolkitImages;

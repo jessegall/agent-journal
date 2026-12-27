@@ -13,11 +13,11 @@ use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 
-#[ScriptTest('app/Drivers/resources/journal-hook.sh')]
+#[TestSubject('app/Drivers/resources/journal-hook.sh')]
 final class JournalHookScriptTest extends EngineTestCase
 {
     /**

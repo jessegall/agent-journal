@@ -9,10 +9,10 @@ use App\Http\Data\Reading\ReadingBlockData;
 use App\Http\Data\Reading\ReadingCodeData;
 use App\Http\Support\ReadingText;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ReadingText::class)]
+#[TestSubject(ReadingText::class)]
 final class ReadingTextTest extends EngineTestCase
 {
     public function test_the_title_is_left_out_and_the_paragraph_below_it_is_the_line_that_sums_it_up(): void

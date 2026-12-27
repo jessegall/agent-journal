@@ -9,10 +9,10 @@ use Domain\Chat\Commands\UnpinChat\UnpinChatCommand;
 use Domain\Chat\Events\ChatUnpinned;
 use Domain\Chat\Exceptions\ChatPreferenceRefused;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UnpinChatCommand::class)]
+#[TestSubject(UnpinChatCommand::class)]
 final class UnpinChatTest extends EngineTestCase
 {
     use SeedsInbox;

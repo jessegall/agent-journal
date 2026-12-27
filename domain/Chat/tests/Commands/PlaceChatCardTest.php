@@ -7,10 +7,10 @@ namespace Domain\Chat\Tests\Commands;
 use App\Http\Enums\CardPlace;
 use Domain\Chat\Commands\PlaceChatCard\PlaceChatCardCommand;
 use Domain\Chat\Events\ChatCardPlaced;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(PlaceChatCardCommand::class)]
+#[TestSubject(PlaceChatCardCommand::class)]
 final class PlaceChatCardTest extends EngineTestCase
 {
     public function test_the_place_is_kept_for_the_actor_alone_and_once(): void

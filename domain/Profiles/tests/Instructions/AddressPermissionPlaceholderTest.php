@@ -6,10 +6,10 @@ namespace Domain\Profiles\Tests\Instructions;
 
 use Domain\Profiles\Instructions\AddressPermissionPlaceholder;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AddressPermissionPlaceholder::class)]
+#[TestSubject(AddressPermissionPlaceholder::class)]
 final class AddressPermissionPlaceholderTest extends EngineTestCase
 {
     use SeedsAddressRequests;

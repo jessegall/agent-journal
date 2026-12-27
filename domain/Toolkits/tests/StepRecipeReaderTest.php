@@ -11,10 +11,10 @@ use Domain\Toolkits\Dto\ReleaseFile;
 use Domain\Toolkits\Dto\StagedFile;
 use Domain\Toolkits\Images\StepRecipeReader;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StepRecipeReader::class)]
+#[TestSubject(StepRecipeReader::class)]
 final class StepRecipeReaderTest extends EngineTestCase
 {
     #[TestWith(['search-tools'])]

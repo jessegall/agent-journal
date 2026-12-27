@@ -8,8 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ShortLivedContainer;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Options\Some;
-use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Mcp\PluginToolExtension;
@@ -21,10 +21,10 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Tool;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PluginToolExtension::class)]
+#[TestSubject(PluginToolExtension::class)]
 final class PluginToolExtensionTest extends EngineTestCase
 {
     use SeedsAccounts;

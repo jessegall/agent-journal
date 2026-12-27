@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Books\Mcp\Tools;
 
-use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\Enums\OwnerGroup;
 use App\Mcp\IndexTool;
 use Domain\Books\Http\Filters\BookListFilter;
 use Domain\Books\Models\Book;
@@ -33,9 +33,9 @@ final class IndexBooksTool extends IndexTool
      * {@inheritDoc}
      */
     #[Override]
-    protected function whoseChoices(): array
+    protected function ownerGroups(): array
     {
-        return Whose::WITHOUT_PROJECT;
+        return OwnerGroup::WITHOUT_PROJECT;
     }
 
     /**

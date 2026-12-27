@@ -7,9 +7,9 @@ namespace Tests\Engine\States;
 use App\Engine\States\Listeners\RootStatePusher;
 use App\Engine\States\Models\ActorFrame;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ListenerTest(RootStatePusher::class)]
+#[TestSubject(RootStatePusher::class)]
 final class RootStatePusherTest extends TestDomainTestCase
 {
     public function test_a_new_actor_gets_the_root_state_of_its_type_on_its_stack(): void

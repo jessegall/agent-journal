@@ -6,10 +6,10 @@ namespace Domain\Questions\Tests\Pages;
 
 use Domain\Questions\Http\Menus\QuestionChatMenuExtension;
 use Domain\Questions\Tests\Support\SeedsChatQuestions;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(QuestionChatMenuExtension::class)]
+#[TestSubject(QuestionChatMenuExtension::class)]
 final class QuestionChatMenuExtensionTest extends EngineTestCase
 {
     use SeedsChatQuestions;

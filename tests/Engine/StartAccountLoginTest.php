@@ -12,10 +12,10 @@ use App\Engine\Drivers\Accounts\Jobs\RunAccountLogin;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartAccountLoginCommand::class)]
+#[TestSubject(StartAccountLoginCommand::class)]
 final class StartAccountLoginTest extends EngineTestCase
 {
     public function test_a_login_starts_and_its_driver_is_run(): void

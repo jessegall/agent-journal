@@ -9,10 +9,10 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Scripts\Http\Pages\ProfileScriptsPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ProfileScriptsPage::class)]
+#[TestSubject(ProfileScriptsPage::class)]
 final class ProfileScriptsPageTest extends EngineTestCase
 {
     use SeedsProfiles;

@@ -12,10 +12,10 @@ use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteScriptStoreValuesCommand::class)]
+#[TestSubject(DeleteScriptStoreValuesCommand::class)]
 final class DeleteScriptStoreValuesTest extends EngineTestCase
 {
     public function test_clear_store_empties_the_script_while_another_script_keeps_its_values(): void

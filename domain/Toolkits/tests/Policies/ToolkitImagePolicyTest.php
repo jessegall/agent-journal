@@ -11,19 +11,19 @@ use Domain\Toolkits\Mcp\Tools\UpdateToolkitImageTool;
 use Domain\Toolkits\Policies\ToolkitImagePolicy;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolkitImagePolicy::class)]
+#[TestSubject(ToolkitImagePolicy::class)]
 final class ToolkitImagePolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;
     use SeedsToolkitImages;
     use UsesTestCatalogues;
 
-    public function test_an_image_is_changed_by_its_owners_alone(): void
+    public function test_an_image_is_changed_by_its_owners_and_the_agents_below_them(): void
     {
-        $this->assertOnlyForOwners(UpdateToolkitImageTool::class, fn (): array => [
+        $this->assertPassedDown(UpdateToolkitImageTool::class, fn (): array => [
             'image' => $this->createImage('Web tools')->id,
             'name' => 'More web tools',
         ]);

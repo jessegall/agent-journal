@@ -12,13 +12,13 @@ use App\Http\Help\HelpToolBuilder;
 use App\Mcp\ToolGroupCollector;
 use App\Mcp\ToolSchema;
 use Domain\Automation\Actions\SendMessage;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Every tool has a page made from the tool itself.
  */
-#[Tests(HelpToolBuilder::class)]
+#[TestSubject(HelpToolBuilder::class)]
 final class HelpToolBuilderTest extends EngineTestCase
 {
     public function test_every_tool_has_a_page_with_what_it_does_and_every_field_of_its_schema(): void

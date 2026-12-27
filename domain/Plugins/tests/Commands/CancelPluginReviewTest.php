@@ -10,9 +10,9 @@ use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsReviews;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(CancelPluginReviewCommand::class)]
+#[TestSubject(CancelPluginReviewCommand::class)]
 final class CancelPluginReviewTest extends PluginPageTestCase
 {
     use SeedsReviews;

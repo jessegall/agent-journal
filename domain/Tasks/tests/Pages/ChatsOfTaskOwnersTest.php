@@ -13,13 +13,13 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FillsListPages;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[PageTest(TasksIndexPage::class)]
+#[TestSubject(TasksIndexPage::class)]
 final class ChatsOfTaskOwnersTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

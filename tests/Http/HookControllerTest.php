@@ -41,10 +41,10 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(HookController::class)]
+#[TestSubject(HookController::class)]
 final class HookControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

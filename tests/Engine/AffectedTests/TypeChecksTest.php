@@ -6,10 +6,10 @@ namespace Tests\Engine\AffectedTests;
 
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\AffectedTests\TypeChecks;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TypeChecks::class)]
+#[TestSubject(TypeChecks::class)]
 final class TypeChecksTest extends EngineTestCase
 {
     /**

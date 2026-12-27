@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Screens\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Enums\Icon;
-use App\Http\Data\PageComponentData;
 use App\Http\Enums\CardPlace;
 use App\Http\Screens\Attributes\ChildCard;
 use App\Http\Screens\Attributes\PanelComponent;

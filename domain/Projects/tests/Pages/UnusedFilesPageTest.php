@@ -31,11 +31,11 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(UnusedFilesPage::class)]
+#[TestSubject(UnusedFilesPage::class)]
 final class UnusedFilesPageTest extends EngineTestCase
 {
     use SeedsEarlierInstalls;

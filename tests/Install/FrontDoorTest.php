@@ -7,13 +7,13 @@ namespace Tests\Install;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Where everybody reaches the journal, nobody holds a request of the app by sending it slowly.
  */
-#[ScriptTest('.docker/web/Caddyfile')]
+#[TestSubject('.docker/web/Caddyfile')]
 final class FrontDoorTest extends EngineTestCase
 {
     private const string CUSTOM_SERVER = '.docker/web/Caddyfile';

@@ -11,10 +11,10 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\ChatPinMenu;
 use Domain\Chat\Tests\Support\SeedsChatPins;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatPinMenu::class)]
+#[TestSubject(ChatPinMenu::class)]
 final class ChatPinMenuTest extends EngineTestCase
 {
     use SeedsChatPins;

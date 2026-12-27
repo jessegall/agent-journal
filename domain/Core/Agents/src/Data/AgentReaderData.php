@@ -133,8 +133,8 @@ final class AgentReaderData extends RecordReaderData
         $provider = new ($agent->driver::provider())();
 
         return [
-            self::settingOf(__('agents.reader_model'), $agent->id, 'model', $agent->model, $provider->models()),
-            self::settingOf(__('agents.reader_effort'), $agent->id, 'effort', $agent->effort, $provider->efforts()),
+            self::settingOf(__('agents.reader_model'), $agent->id, 'model', $agent->model, $provider->models()->all()),
+            self::settingOf(__('agents.reader_effort'), $agent->id, 'effort', $agent->effort, $provider->models()->efforts()),
         ];
     }
 

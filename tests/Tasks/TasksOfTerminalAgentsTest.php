@@ -13,10 +13,10 @@ use Domain\Tasks\Tests\Support\SeedsOldTasks;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChooseTaskProjectsCommand::class)]
+#[TestSubject(ChooseTaskProjectsCommand::class)]
 final class TasksOfTerminalAgentsTest extends EngineTestCase
 {
     use SeedsNativeHosts;

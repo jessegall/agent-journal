@@ -11,10 +11,10 @@ use Domain\JournalLinks\Dto\InviteLink;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DropJoiningCommand::class)]
+#[TestSubject(DropJoiningCommand::class)]
 final class DropJoiningTest extends EngineTestCase
 {
     use SeedsJournalLinks;

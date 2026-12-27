@@ -10,10 +10,10 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\ShortLivedContainerRunner;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ShortLivedContainerRunner::class)]
+#[TestSubject(ShortLivedContainerRunner::class)]
 final class ShortLivedContainerRunnerTest extends EngineTestCase
 {
     private const string DOCKERFILE = 'domain/Projects/resources/folder-copy/Dockerfile';

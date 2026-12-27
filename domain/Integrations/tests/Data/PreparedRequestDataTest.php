@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests\Data;
 use Domain\Integrations\Data\PreparedRequestData;
 use Domain\Integrations\Enums\ActionMethod;
 use Domain\Integrations\Enums\BodyFormat;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PreparedRequestData::class)]
+#[TestSubject(PreparedRequestData::class)]
 final class PreparedRequestDataTest extends EngineTestCase
 {
     public function test_a_text_of_several_lines_stands_below_its_name_and_cannot_pass_for_another(): void

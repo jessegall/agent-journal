@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Domain\Projects\Jobs\BackUpProjectStorage;
+use Domain\Projects\Jobs\BringProjectFiles;
 use Domain\Projects\Jobs\CopyFilesIntoVolume;
 use Domain\Projects\Jobs\DeleteProjectVolume;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
@@ -39,26 +37,22 @@ enum StorageOperationType: string
     case FirstTransfer = 'first-transfer';
 
     /**
-     * The job that does the work of the operation; none for one another domain does, such as filling a volume.
-     *
-     * @param  string  $projectId
-     * @param  string  $operationId
-     * @return Option<StorageJob>
+     * The job that does the work of the operation.
      */
-    public function jobFor(string $projectId, string $operationId): Option
+    public function jobFor(string $projectId, string $operationId): StorageJob
     {
         return match ($this) {
-            self::PrepareVolume => new Some(new PrepareProjectVolume($projectId, $operationId)),
-            self::PrepareCheckout => new Some(new PrepareProjectCheckout($projectId, $operationId)),
-            self::PrepareRepository => new Some(new PrepareProjectRepository($projectId, $operationId)),
-            self::Unlink => new Some(new UnlinkProjectFolder($projectId, $operationId)),
-            self::Fill => None::create(),
-            self::Backup => new Some(new BackUpProjectStorage($projectId, $operationId)),
-            self::Restore => new Some(new RestoreBackupIntoVolume($projectId, $operationId)),
-            self::Delete => new Some(new DeleteProjectVolume($projectId, $operationId)),
-            self::Copy => new Some(new CopyFilesIntoVolume($projectId, $operationId)),
-            self::Transfer => new Some(new SendProjectTransfer($projectId, $operationId)),
-            self::FirstTransfer => new Some(new SendFirstProjectTransfer($projectId, $operationId)),
+            self::PrepareVolume => new PrepareProjectVolume($projectId, $operationId),
+            self::PrepareCheckout => new PrepareProjectCheckout($projectId, $operationId),
+            self::PrepareRepository => new PrepareProjectRepository($projectId, $operationId),
+            self::Unlink => new UnlinkProjectFolder($projectId, $operationId),
+            self::Fill => new BringProjectFiles($projectId, $operationId),
+            self::Backup => new BackUpProjectStorage($projectId, $operationId),
+            self::Restore => new RestoreBackupIntoVolume($projectId, $operationId),
+            self::Delete => new DeleteProjectVolume($projectId, $operationId),
+            self::Copy => new CopyFilesIntoVolume($projectId, $operationId),
+            self::Transfer => new SendProjectTransfer($projectId, $operationId),
+            self::FirstTransfer => new SendFirstProjectTransfer($projectId, $operationId),
         };
     }
 

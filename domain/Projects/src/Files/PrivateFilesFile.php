@@ -34,7 +34,7 @@ final readonly class PrivateFilesFile implements PregeneratedFile
         $names = [];
 
         foreach ($this->providers->all() as $provider) {
-            $names = [...$names, ...$provider->instructionFiles()->privateFiles];
+            $names = [...$names, ...$provider->files()->instructionFiles()->privateFiles];
         }
 
         sort($names);

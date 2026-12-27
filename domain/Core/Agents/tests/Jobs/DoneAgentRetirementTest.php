@@ -15,10 +15,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DoneAgentRetirement::class)]
+#[TestSubject(DoneAgentRetirement::class)]
 final class DoneAgentRetirementTest extends EngineTestCase
 {
     use SeedsAssignments;

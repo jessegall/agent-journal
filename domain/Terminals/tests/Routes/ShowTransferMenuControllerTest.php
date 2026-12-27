@@ -7,10 +7,10 @@ namespace Domain\Terminals\Tests\Routes;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Domain\Terminals\Http\Controllers\ShowTransferMenuController;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowTransferMenuController::class)]
+#[TestSubject(ShowTransferMenuController::class)]
 final class ShowTransferMenuControllerTest extends EngineTestCase
 {
     use SeedsTransfers;

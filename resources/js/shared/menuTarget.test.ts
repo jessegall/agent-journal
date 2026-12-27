@@ -26,6 +26,15 @@ describe("which element opens the menu", () => {
         expect(pointerTargetOf(event).mark).toBe("record/project:1");
     });
 
+    it("opens the menu of the element a control stands in when the control says so", () => {
+        const event = rightClickOn(
+            '<div data-context-menu="record/process:1"><button data-parent-menu><i class="in"></i></button></div>',
+            ".in",
+        );
+
+        expect(pointerTargetOf(event).mark).toBe("record/process:1");
+    });
+
     it.each([
         [
             "an unmarked button inside a row",

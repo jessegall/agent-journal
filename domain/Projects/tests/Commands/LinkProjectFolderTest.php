@@ -12,10 +12,10 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectFilters;
 use Domain\Projects\Tests\Support\SeedsLinks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(LinkProjectFolderCommand::class)]
+#[TestSubject(LinkProjectFolderCommand::class)]
 final class LinkProjectFolderTest extends EngineTestCase
 {
     use SeedsLinks;

@@ -13,10 +13,10 @@ use Illuminate\Database\Eloquent\Model;
 use Override;
 use PhpOption;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(Option::class)]
+#[TestSubject(Option::class)]
 final class OptionTest extends EngineTestCase
 {
     public function test_the_makers_give_the_engine_s_some_and_none(): void

@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The script that reports a whole shell line, started by the commands of real lines beside mock commands. Each request goes
  * into a pipe, so it waits until the test reads it; what waits between two looks takes no time.
  */
-#[ScriptTest('app/Drivers/resources/journal-line-reporter.sh')]
+#[TestSubject('app/Drivers/resources/journal-line-reporter.sh')]
 final class LineReporterScriptTest extends EngineTestCase
 {
     use RunsAgentScripts;

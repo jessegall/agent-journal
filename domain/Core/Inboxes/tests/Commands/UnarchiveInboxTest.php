@@ -11,10 +11,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxUnarchived;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UnarchiveInboxCommand::class)]
+#[TestSubject(UnarchiveInboxCommand::class)]
 final class UnarchiveInboxTest extends EngineTestCase
 {
     use SeedsInbox;

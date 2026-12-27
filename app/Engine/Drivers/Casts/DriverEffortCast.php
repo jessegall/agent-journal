@@ -18,6 +18,6 @@ final readonly class DriverEffortCast extends DriverOptionCast
     #[Override]
     protected function optionOf(AccountProvider $provider, string $name): DriverEffort
     {
-        return $provider->effortOf($name);
+        return $provider->models()->effortOf($name);
     }
 }

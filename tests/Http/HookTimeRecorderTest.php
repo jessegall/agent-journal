@@ -19,10 +19,10 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(HookTimeRecorder::class)]
+#[TestSubject(HookTimeRecorder::class)]
 final class HookTimeRecorderTest extends EngineTestCase
 {
     use SeedsAccounts;

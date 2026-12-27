@@ -7,7 +7,7 @@ namespace Domain\Integrations\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Mcp\Attributes\SensitiveTool;
+use App\Engine\Drivers\Attributes\SensitiveTool;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Models\IntegrationChange;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

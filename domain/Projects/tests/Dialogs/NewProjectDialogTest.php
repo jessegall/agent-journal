@@ -10,10 +10,10 @@ use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Domain\Projects\Http\Dialogs\ProjectAddedDialog;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(NewProjectDialog::class)]
+#[TestSubject(NewProjectDialog::class)]
 final class NewProjectDialogTest extends EngineTestCase
 {
     private const string REMOTE = 'https://github.com/octo-test/atlas.git';

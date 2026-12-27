@@ -24,11 +24,11 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolMarkReader::class)]
+#[TestSubject(ToolMarkReader::class)]
 final class MarkRegistryTest extends EngineTestCase
 {
     use OpensMarks;

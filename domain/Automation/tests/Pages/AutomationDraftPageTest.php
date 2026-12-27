@@ -11,10 +11,10 @@ use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(AutomationDraftPage::class)]
+#[TestSubject(AutomationDraftPage::class)]
 final class AutomationDraftPageTest extends EngineTestCase
 {
     use MakesAutomations;

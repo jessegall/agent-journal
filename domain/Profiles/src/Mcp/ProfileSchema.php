@@ -29,9 +29,9 @@ final class ProfileSchema
         $efforts = [];
 
         foreach ($providers->all() as $provider) {
-            $models[] = "{$provider->key()}: ".implode(', ', $provider->modelKeys());
+            $models[] = "{$provider->key()}: ".implode(', ', $provider->models()->keys());
 
-            $efforts[] = "{$provider->key()}: ".implode(', ', $provider->effortKeys());
+            $efforts[] = "{$provider->key()}: ".implode(', ', $provider->models()->effortKeys());
         }
 
         $modelText = __('profiles.mcp.schema.start.model_text', ['value' => implode('. ', $models)]);

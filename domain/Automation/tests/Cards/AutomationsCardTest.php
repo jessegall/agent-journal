@@ -26,10 +26,10 @@ use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(AutomationsCard::class)]
+#[TestSubject(AutomationsCard::class)]
 final class AutomationsCardTest extends EngineTestCase
 {
     use AutomatesChats;

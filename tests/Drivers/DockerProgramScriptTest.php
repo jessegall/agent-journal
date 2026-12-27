@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The program that stands before docker for the commands of an agent: the line it gives the real docker, and the record
  * by which the journal reaches the container again.
  */
-#[ScriptTest('resources/terminal/programs/docker')]
+#[TestSubject('resources/terminal/programs/docker')]
 final class DockerProgramScriptTest extends EngineTestCase
 {
     /**

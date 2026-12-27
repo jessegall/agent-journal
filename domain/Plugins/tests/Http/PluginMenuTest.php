@@ -10,9 +10,9 @@ use App\Http\Menus\Data\MenuReplyData;
 use Domain\Plugins\Http\Menus\PluginMenu;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\StagesPluginReleases;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(PluginMenu::class)]
+#[TestSubject(PluginMenu::class)]
 final class PluginMenuTest extends PluginPageTestCase
 {
     use StagesPluginReleases;

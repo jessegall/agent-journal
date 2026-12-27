@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Data;
 
 use Domain\Integrations\Data\IntegrationActionData;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(IntegrationActionData::class)]
+#[TestSubject(IntegrationActionData::class)]
 final class IntegrationActionDataTest extends EngineTestCase
 {
     public function test_an_action_read_back_from_a_jsonb_column_with_its_keys_reordered_is_still_the_same_action(): void

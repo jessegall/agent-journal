@@ -12,10 +12,10 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MarkCutOffRun::class)]
+#[TestSubject(MarkCutOffRun::class)]
 final class MarkCutOffRunTest extends EngineTestCase
 {
     use SeedsInbox;

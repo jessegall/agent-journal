@@ -7,10 +7,10 @@ namespace Domain\Integrations\Tests\Jobs;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Tests\Support\SeedsChanges;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DeleteOldIntegrationChange::class)]
+#[TestSubject(DeleteOldIntegrationChange::class)]
 final class DeleteOldIntegrationChangeTest extends EngineTestCase
 {
     use SeedsChanges;

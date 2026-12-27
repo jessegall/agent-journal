@@ -9,11 +9,11 @@ use App\Engine\Health\Enums\HealthMeasure;
 use App\Http\Health\HealthActionAddress;
 use App\Http\Pages\Settings\HealthMeasurePage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsHealth;
 
-#[PageTest(HealthMeasurePage::class)]
+#[TestSubject(HealthMeasurePage::class)]
 final class HealthMeasurePageTest extends EngineTestCase
 {
     use RecordsHealth;

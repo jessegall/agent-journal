@@ -8,10 +8,10 @@ use Domain\Core\Agents\Enums\WorkMessageType;
 use Domain\Core\Agents\Listeners\RecordNativeAgentMessage;
 use Domain\Core\Agents\Models\WorkMessage;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(RecordNativeAgentMessage::class)]
+#[TestSubject(RecordNativeAgentMessage::class)]
 final class RecordNativeAgentMessageTest extends EngineTestCase
 {
     use RecordsNativeChildren;

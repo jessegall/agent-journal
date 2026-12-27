@@ -751,9 +751,9 @@ final class Profile extends RootModel implements
      */
     private function assertStarts(): void
     {
-        $this->driver->modelOf($this->model);
+        $this->driver->models()->modelOf($this->model);
 
-        $this->driver->effortOf($this->effort);
+        $this->driver->models()->effortOf($this->effort);
     }
 
     // ----------[ Internals ]----------
@@ -844,7 +844,7 @@ final class Profile extends RootModel implements
     private function saveWhenValid(): void
     {
         if (! $this->hasAttribute('effort')) {
-            $this->effort = $this->driver->defaultEffort()->key();
+            $this->effort = $this->driver->models()->defaultEffort()->key();
         }
 
         $this->validateChangedStart();
@@ -862,11 +862,11 @@ final class Profile extends RootModel implements
         }
 
         if ($data->model instanceof Optional) {
-            $this->model = $this->driver->modelKeys()[0];
+            $this->model = $this->driver->models()->keys()[0];
         }
 
         if ($data->effort instanceof Optional) {
-            $this->effort = $this->driver->defaultEffort()->key();
+            $this->effort = $this->driver->models()->defaultEffort()->key();
         }
     }
 

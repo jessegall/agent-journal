@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\Terminal\RunsContainerCommands;
 
 /**
  * The processor time a command used on a machine without ps and in the containers it reached, read of real programs.
  */
-#[ScriptTest('resources/terminal/lib/command-times.sh')]
+#[TestSubject('resources/terminal/lib/command-times.sh')]
 final class CommandTimesScriptTest extends EngineTestCase
 {
     use RunsContainerCommands;

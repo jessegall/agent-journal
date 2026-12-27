@@ -6,21 +6,19 @@ namespace Domain\Integrations\Tests\Http;
 
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
+use Domain\Integrations\Commands\EndCloneAttempt\EndCloneAttemptCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
-use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\StartCloneAttemptData;
-use Domain\Integrations\Data\UpdateRepositoryImportData;
-use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Support\ServiceSwitchReader;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Testing\TestResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowCloneCredentialsController::class)]
+#[TestSubject(ShowCloneCredentialsController::class)]
 final class ShowCloneCredentialsControllerTest extends EngineTestCase
 {
     use SeedsIntegrations;
@@ -49,12 +47,7 @@ final class ShowCloneCredentialsControllerTest extends EngineTestCase
         $this->loginResponseFor(self::CLONE_TOKEN, 'someone/else')->assertNotFound();
         $this->loginResponseFor('another-token', self::READABLE_REPOSITORY)->assertNotFound();
 
-        $this->dispatch(
-            new UpdateRepositoryImportCommand(
-                $import->id,
-                UpdateRepositoryImportData::fromRepositoryImportStatus(RepositoryImportStatus::Cloned),
-            ),
-        );
+        $this->dispatch(new EndCloneAttemptCommand($import->id));
 
         $this->loginResponseFor(self::CLONE_TOKEN, self::READABLE_REPOSITORY)->assertNotFound();
     }

@@ -12,9 +12,9 @@ use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Support\Facades\Schema;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(CreateJournalProcessCommand::class)]
+#[TestSubject(CreateJournalProcessCommand::class)]
 final class CreateJournalProcessTest extends AgentContainerTestCase
 {
     public function test_work_gets_one_process_without_a_run_for_who_set_it_off(): void

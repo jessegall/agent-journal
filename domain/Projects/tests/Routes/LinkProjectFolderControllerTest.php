@@ -9,10 +9,10 @@ use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\LinkProjectFolderController;
 use Domain\Projects\Models\Project;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LinkProjectFolderController::class)]
+#[TestSubject(LinkProjectFolderController::class)]
 final class LinkProjectFolderControllerTest extends EngineTestCase
 {
     public function test_the_report_links_the_folder_and_answers_with_its_key(): void

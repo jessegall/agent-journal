@@ -12,10 +12,10 @@ use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposals;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ApproveServiceController::class)]
+#[TestSubject(ApproveServiceController::class)]
 final class ApproveServiceControllerTest extends EngineTestCase
 {
     use SeedsProposals;

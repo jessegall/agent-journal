@@ -110,7 +110,7 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
 
         $path = $this->loginPathOf($accountId, $provider);
 
-        return $provider->setupTokenIn($this->files->get($path));
+        return $provider->signIn()->setupTokenIn($this->files->get($path));
     }
 
     /**
@@ -285,7 +285,7 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
     #[Override]
     public function loginPathOf(string $accountId, AccountProvider $provider): string
     {
-        return "{$this->root}/{$accountId}/{$provider->loginFile()}";
+        return "{$this->root}/{$accountId}/{$provider->signIn()->loginFile()}";
     }
 
     /**

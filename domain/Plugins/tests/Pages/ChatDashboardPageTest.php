@@ -8,9 +8,9 @@ use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
 use Domain\Plugins\Http\Pages\ChatDashboardPage;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[PageTest(ChatDashboardPage::class)]
+#[TestSubject(ChatDashboardPage::class)]
 final class ChatDashboardPageTest extends PluginPageTestCase
 {
     use SeedsDashboards;

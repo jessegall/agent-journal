@@ -15,11 +15,11 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[PageTest(CommentShowPage::class)]
+#[TestSubject(CommentShowPage::class)]
 final class CommentShowPageTest extends EngineTestCase
 {
     use SeedsBookmarks;

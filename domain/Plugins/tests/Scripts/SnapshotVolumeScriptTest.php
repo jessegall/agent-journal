@@ -7,10 +7,10 @@ namespace Domain\Plugins\Tests\Scripts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ScriptTest('domain/Plugins/resources/kept/folders.sh')]
+#[TestSubject('domain/Plugins/resources/kept/folders.sh')]
 final class SnapshotVolumeScriptTest extends EngineTestCase
 {
     public function test_the_named_snapshots_go_and_nothing_outside_them_does(): void

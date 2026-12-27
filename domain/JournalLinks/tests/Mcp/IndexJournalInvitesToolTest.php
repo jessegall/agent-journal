@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\JournalLinks\Mcp\Tools\IndexJournalInvitesTool;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexJournalInvitesTool::class)]
+#[TestSubject(IndexJournalInvitesTool::class)]
 final class IndexJournalInvitesToolTest extends EngineTestCase
 {
     use SeedsJournalLinks;

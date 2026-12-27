@@ -8,10 +8,10 @@ use Domain\Chat\Commands\MarkWorkMessage\MarkWorkMessageCommand;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MarkWorkMessageCommand::class)]
+#[TestSubject(MarkWorkMessageCommand::class)]
 final class MarkWorkMessageTest extends EngineTestCase
 {
     use SeedsInbox;

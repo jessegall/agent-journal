@@ -13,10 +13,10 @@ use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Tests\Support\SeedsDocuments;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(RevisionTimeMigration::class)]
+#[TestSubject(RevisionTimeMigration::class)]
 final class RevisionTimeMigrationTest extends EngineTestCase
 {
     use SeedsDocuments;

@@ -7,11 +7,11 @@ namespace Tests\Engine\Actors;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(Actor::class)]
+#[TestSubject(Actor::class)]
 final class ActorTest extends EngineTestCase
 {
     public function test_a_user_is_created_with_an_actor_of_the_same_id_and_name(): void

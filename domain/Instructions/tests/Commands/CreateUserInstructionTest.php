@@ -7,10 +7,10 @@ namespace Domain\Instructions\Tests\Commands;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateUserInstructionCommand::class)]
+#[TestSubject(CreateUserInstructionCommand::class)]
 final class CreateUserInstructionTest extends EngineTestCase
 {
     use SeedsInstructions;

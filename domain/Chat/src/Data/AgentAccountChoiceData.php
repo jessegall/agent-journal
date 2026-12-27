@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -43,13 +43,13 @@ final class AgentAccountChoiceData extends JournalData
     /**
      * The choice of an account, with its provider's models and efforts.
      */
-    public static function fromAccount(Account $account): self
+    public static function fromAccount(AccountContract $account): self
     {
         $provider = $account->provider;
         $mark = $provider->mark();
-        $models = array_values(AgentChoiceData::collect($provider->models()));
-        $efforts = array_values(AgentChoiceData::collect($provider->efforts()));
-        $defaultEffort = $provider->defaultEffort()->key();
+        $models = array_values(AgentChoiceData::collect($provider->models()->all()));
+        $efforts = array_values(AgentChoiceData::collect($provider->models()->efforts()));
+        $defaultEffort = $provider->models()->defaultEffort()->key();
 
         return new self(
             $account->id,

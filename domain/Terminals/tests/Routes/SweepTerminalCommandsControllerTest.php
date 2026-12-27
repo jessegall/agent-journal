@@ -32,12 +32,12 @@ use Illuminate\Support\Str;
 use Mockery;
 use Override;
 use Psr\Log\LoggerInterface;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 
-#[Tests(SweepTerminalCommandsController::class)]
+#[TestSubject(SweepTerminalCommandsController::class)]
 final class SweepTerminalCommandsControllerTest extends EngineTestCase
 {
     use DispatchesLocalAgents;

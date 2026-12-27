@@ -40,11 +40,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectPageReader::class)]
+#[TestSubject(ProjectPageReader::class)]
 final class ProjectPageReaderTest extends EngineTestCase
 {
     use AllowsFolderAgents;

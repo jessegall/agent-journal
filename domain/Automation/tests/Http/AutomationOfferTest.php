@@ -6,10 +6,10 @@ namespace Domain\Automation\Tests\Http;
 
 use Domain\Automation\Http\AutomationOffer;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AutomationOffer::class)]
+#[TestSubject(AutomationOffer::class)]
 final class AutomationOfferTest extends EngineTestCase
 {
     use SeedsInbox;

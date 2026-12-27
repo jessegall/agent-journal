@@ -35,10 +35,10 @@ use Domain\JournalLinks\Support\LinkSecret;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(HostExchanger::class)]
+#[TestSubject(HostExchanger::class)]
 final class HostExchangerTest extends EngineTestCase
 {
     use JournalPair;

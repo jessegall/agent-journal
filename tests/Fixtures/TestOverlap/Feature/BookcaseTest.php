@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\TestOverlap\Feature;
 
 /**
- * Tests of the overlap fixture: two that rest on the same facts, and one that a command test covers.
+ * Tests of the overlap fixture: two that do the same, and one that a command test covers.
  */
 final class BookcaseTest
 {
@@ -20,11 +20,11 @@ final class BookcaseTest
 
     public function test_a_stacked_book_is_the_only_one(): void
     {
-        $this->bus->run(new StackBookCommand('book-2'));
+        $this->bus->run(new StackBookCommand('book-1'));
         $bookcase = Bookcase::query()->sole();
 
         $this->assertCount(1, $bookcase->books);
-        $this->assertSame('book-2', $bookcase->books[0]->id);
+        $this->assertSame('book-1', $bookcase->books[0]->id);
     }
 
     public function test_a_lent_book_leaves_the_bookcase(): void

@@ -25,11 +25,11 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
-#[Tests(ReplyToNotice::class)]
+#[TestSubject(ReplyToNotice::class)]
 final class ReplyToNoticeTest extends EngineTestCase
 {
     use ResolvesMessages;

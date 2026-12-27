@@ -6,9 +6,9 @@ namespace Domain\Plugins\Tests\Pages;
 
 use Domain\Plugins\Http\Pages\PluginAddIncludedPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[PageTest(PluginAddIncludedPage::class)]
+#[TestSubject(PluginAddIncludedPage::class)]
 final class PluginAddIncludedPageTest extends PluginPageTestCase
 {
     public function test_it_lists_the_shipped_packages_and_the_releases_to_review(): void

@@ -9,10 +9,10 @@ use Domain\Integrations\Http\Dialogs\GithubCommandDialog;
 use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubCommandDialog::class)]
+#[TestSubject(GithubCommandDialog::class)]
 final class GithubCommandDialogTest extends EngineTestCase
 {
     use SeedsIntegrations;

@@ -11,10 +11,10 @@ use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ProfileNewPage::class)]
+#[TestSubject(ProfileNewPage::class)]
 final class ProfileNewPageTest extends EngineTestCase
 {
     use SeedsProfiles;
@@ -31,8 +31,8 @@ final class ProfileNewPageTest extends EngineTestCase
             ->where('detail.component.path', 'components/reader/NewProfile')
             ->where('newProfile.createHref', route('profiles.store'))
             ->where('newProfile.agent.driver', $driver->key())
-            ->where('newProfile.agent.model', $driver->models()[0]->key())
-            ->where('newProfile.agent.effort', $driver->defaultEffort()->key())
+            ->where('newProfile.agent.model', $driver->models()->all()[0]->key())
+            ->where('newProfile.agent.effort', $driver->models()->defaultEffort()->key())
             ->where('newProfile.access.tools', [])
             ->where('newProfile.access.journalTools', [])
             ->where('newProfile.access.folders', [])

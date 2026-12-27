@@ -19,10 +19,10 @@ use Domain\Skills\Resources\SkillResource;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(SkillsIndexPage::class)]
+#[TestSubject(SkillsIndexPage::class)]
 final class SkillsIndexPageTest extends EngineTestCase
 {
     public function test_the_skills_show_newest_number_first(): void

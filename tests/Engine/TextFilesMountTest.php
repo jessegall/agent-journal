@@ -11,10 +11,10 @@ use App\Engine\Texts\TextFilesMount;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TextFilesMount::class)]
+#[TestSubject(TextFilesMount::class)]
 final class TextFilesMountTest extends EngineTestCase
 {
     public function test_a_container_finds_the_files_at_the_address_the_text_names_and_cannot_change_them(): void

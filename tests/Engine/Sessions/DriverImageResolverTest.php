@@ -21,10 +21,10 @@ use Illuminate\Support\Facades\Cache;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DriverImageResolver::class)]
+#[TestSubject(DriverImageResolver::class)]
 final class DriverImageResolverTest extends EngineTestCase
 {
     private SeenDocker $docker;

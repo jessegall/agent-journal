@@ -12,10 +12,10 @@ use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DockerFilePublisher::class)]
+#[TestSubject(DockerFilePublisher::class)]
 final class DockerFilePublisherTest extends EngineTestCase
 {
     public function test_a_written_version_is_read_only_once_it_is_selected_and_the_one_before_stays(): void

@@ -43,11 +43,11 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProfileToolkitChoiceSource::class)]
+#[TestSubject(ProfileToolkitChoiceSource::class)]
 final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 {
     use PicksImages;

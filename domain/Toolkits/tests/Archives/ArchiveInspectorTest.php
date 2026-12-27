@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Archives;
 
 use Domain\Toolkits\Archives\ArchiveInspector;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesTemporaryFolders;
 
-#[Tests(ArchiveInspector::class)]
+#[TestSubject(ArchiveInspector::class)]
 final class ArchiveInspectorTest extends EngineTestCase
 {
     use LeavesTemporaryFolders;

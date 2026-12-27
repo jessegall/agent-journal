@@ -12,10 +12,10 @@ use Domain\Plans\Overview\PlanOverviewSection;
 use Domain\Plans\Overview\WorkedPlanSection;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Plans\Tests\Support\StartsPlans;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(WorkedPlanSection::class)]
+#[TestSubject(WorkedPlanSection::class)]
 final class WorkedPlanSectionTest extends EngineTestCase
 {
     use SeedsAccounts;

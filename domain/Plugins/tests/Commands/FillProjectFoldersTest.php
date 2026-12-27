@@ -15,10 +15,10 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Tests\Support\RunsPluginChecks;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(FillProjectFoldersCommand::class)]
+#[TestSubject(FillProjectFoldersCommand::class)]
 final class FillProjectFoldersTest extends EngineTestCase
 {
     use RunsPluginChecks;

@@ -8,10 +8,10 @@ use Domain\Projects\Commands\KeepLinkedFiles\KeepLinkedFilesCommand;
 use Domain\Projects\Data\ShownLinkData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Tests\Support\SeedsLinks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(KeepLinkedFilesCommand::class)]
+#[TestSubject(KeepLinkedFilesCommand::class)]
 final class KeepLinkedFilesTest extends EngineTestCase
 {
     use SeedsLinks;

@@ -15,10 +15,10 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChooseTransferMenuController::class)]
+#[TestSubject(ChooseTransferMenuController::class)]
 final class ChooseTransferMenuControllerTest extends EngineTestCase
 {
     use SeedsTransfers;

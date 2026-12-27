@@ -22,10 +22,10 @@ use Domain\Scripts\Nodes\IfNode;
 use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Domain\Scripts\Tests\Fixtures\StartsWithout;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ScriptParser::class)]
+#[TestSubject(ScriptParser::class)]
 final class ScriptParserTest extends EngineTestCase
 {
     public function test_every_script_of_the_example_library_reads_as_before(): void

@@ -7,10 +7,10 @@ namespace Domain\Skills\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Skills\Mcp\Tools\DeleteSkillTool;
 use Domain\Skills\Tests\Support\SeedsOwnSkills;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteSkillTool::class)]
+#[TestSubject(DeleteSkillTool::class)]
 final class DeleteSkillToolTest extends EngineTestCase
 {
     use SeedsOwnSkills;

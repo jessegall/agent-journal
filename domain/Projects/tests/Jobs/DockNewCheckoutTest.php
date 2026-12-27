@@ -15,10 +15,10 @@ use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Jobs\DockNewCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DockNewCheckout::class)]
+#[TestSubject(DockNewCheckout::class)]
 final class DockNewCheckoutTest extends EngineTestCase
 {
     use SeedsDockItems;

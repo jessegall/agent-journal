@@ -9,10 +9,10 @@ use Domain\Tags\Http\Dialogs\JoinTagDialog;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Tests\Support\SeedsTags;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(JoinTagDialog::class)]
+#[TestSubject(JoinTagDialog::class)]
 final class JoinTagDialogTest extends EngineTestCase
 {
     use SeedsTags;

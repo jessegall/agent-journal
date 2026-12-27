@@ -12,10 +12,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(WriteShownTextCommand::class)]
+#[TestSubject(WriteShownTextCommand::class)]
 final class WriteShownTextTest extends EngineTestCase
 {
     use SeedsAccounts;

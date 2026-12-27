@@ -13,10 +13,10 @@ use App\Engine\States\ToolCardBuilder;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CardResponse;
 
-#[EngineTest(ToolCardBuilder::class)]
+#[TestSubject(ToolCardBuilder::class)]
 final class ToolCardBuilderTest extends TestDomainTestCase
 {
     public function test_a_state_that_answers_tools_without_saying_so_beforehand_has_to_see_every_call(): void

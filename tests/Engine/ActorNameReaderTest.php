@@ -9,10 +9,10 @@ use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ActorNameReader::class)]
+#[TestSubject(ActorNameReader::class)]
 final class ActorNameReaderTest extends EngineTestCase
 {
     public function test_users_and_agents_are_named_and_an_unknown_actor_is_left_out(): void

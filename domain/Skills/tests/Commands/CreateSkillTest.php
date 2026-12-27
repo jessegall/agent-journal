@@ -9,10 +9,10 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Exceptions\SkillRefused;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateSkillCommand::class)]
+#[TestSubject(CreateSkillCommand::class)]
 final class CreateSkillTest extends EngineTestCase
 {
     public function test_a_skill_gets_the_sequence_number(): void

@@ -12,11 +12,11 @@ use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Projects\StorageFormat;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ScratchVolumeResolver::class)]
+#[TestSubject(ScratchVolumeResolver::class)]
 final class ScratchVolumeResolverTest extends EngineTestCase
 {
     /**

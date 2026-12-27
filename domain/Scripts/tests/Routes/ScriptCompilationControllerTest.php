@@ -8,10 +8,10 @@ use App\Engine\Options\None;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Controllers\ScriptCompilationController;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ScriptCompilationController::class)]
+#[TestSubject(ScriptCompilationController::class)]
 final class ScriptCompilationControllerTest extends EngineTestCase
 {
     public function test_a_typed_text_with_a_mistake_comes_back_with_its_line_and_nothing_is_saved(): void

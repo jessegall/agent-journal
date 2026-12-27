@@ -26,10 +26,10 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(BackUpProjectStorage::class)]
+#[TestSubject(BackUpProjectStorage::class)]
 final class BackUpProjectStorageTest extends EngineTestCase
 {
     use SeedsStorage;

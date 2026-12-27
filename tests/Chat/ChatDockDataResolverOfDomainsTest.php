@@ -14,11 +14,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Chat\Support\DocksTasks;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatDockDataResolver::class)]
+#[TestSubject(ChatDockDataResolver::class)]
 final class ChatDockDataResolverOfDomainsTest extends EngineTestCase
 {
     use DocksTasks;

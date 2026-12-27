@@ -18,10 +18,10 @@ use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Policies\IntegrationAccountPolicy;
 use Domain\Integrations\Support\ChatOwnerAccountReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatOwnerAccountReader::class)]
+#[TestSubject(ChatOwnerAccountReader::class)]
 final class ChatOwnerAccountReaderTest extends EngineTestCase
 {
     use SeedsInbox;

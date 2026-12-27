@@ -15,11 +15,11 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\MovesCommandsToBackground;
 
-#[EngineTest]
+#[TestSubject(ProcessSource::class)]
 final class ProcessSourceTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;

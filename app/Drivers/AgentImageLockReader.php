@@ -62,7 +62,7 @@ final readonly class AgentImageLockReader
             return $this->lock->get();
         }
 
-        $folder = $this->npmFolder($provider->resourceFolder(), self::LOCK_PLATFORM);
+        $folder = $this->npmFolder($provider->files()->resourceFolder(), self::LOCK_PLATFORM);
 
         $shipped = DriverLock::of(
             $this->files->get("{$folder}/package.json"),

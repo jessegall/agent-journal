@@ -6,10 +6,10 @@ namespace Domain\Integrations\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\SignIns\SavedKeyReader;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\PageComponentData;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Models\DescribedService;
 use Illuminate\Container\Container;

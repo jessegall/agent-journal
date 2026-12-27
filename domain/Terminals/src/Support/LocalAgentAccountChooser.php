@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Drivers\Accounts\AccountFilters;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
@@ -27,6 +28,7 @@ final readonly class LocalAgentAccountChooser
         private LocalAccounts $localAccounts,
         private LoginFileWriter $logins,
         private DriverRunStore $runs,
+        private AccountsApi $accounts,
     ) {}
 
     /**
@@ -35,7 +37,7 @@ final readonly class LocalAgentAccountChooser
      */
     public function idFor(string $ownerId, AccountProvider $provider): string
     {
-        $held = Account::query()->offeredTo($provider, [$ownerId])->get();
+        $held = $this->accounts->findMany(AccountFilters::offeredTo($provider, $ownerId));
 
         foreach ($held as $account) {
             if ($this->logins->setupTokenOf($account->id, $provider)->isDefined()) {
@@ -62,9 +64,9 @@ final readonly class LocalAgentAccountChooser
     private function moveChatToLocal(TerminalChat $chat): void
     {
         $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
-        $account = Account::query()->findOrFail($agent->accountId);
+        $account = $this->accounts->findOrFailById($agent->accountId);
 
-        if ($account->isLocal()) {
+        if ($account->isLocal) {
             return;
         }
 

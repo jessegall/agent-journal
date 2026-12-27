@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ShellRun;
@@ -17,7 +17,7 @@ use Tests\Support\ShellRun;
  * update.sh, run for real as a shell script in an installation that install.sh made, against a docker that answers
  * from recordings, with the branch's tarball served from a local repository folder.
  */
-#[ScriptTest('update.sh')]
+#[TestSubject('update.sh')]
 final class UpdateScriptTest extends EngineTestCase
 {
     /**

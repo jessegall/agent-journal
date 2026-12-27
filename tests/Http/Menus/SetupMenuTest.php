@@ -13,10 +13,10 @@ use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\SetupMenu;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SetupMenu::class)]
+#[TestSubject(SetupMenu::class)]
 final class SetupMenuTest extends EngineTestCase
 {
     public function test_a_setup_never_started_offers_start(): void

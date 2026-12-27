@@ -44,10 +44,10 @@ use Domain\BoxLabels\Commands\CreateBoxLabel\CreateBoxLabelCommand;
 use Domain\BoxLabels\Data\CreateBoxLabelData;
 use Domain\BoxLabels\Events\BoxLabelCreated;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateBoxLabelCommand::class)]
+#[TestSubject(CreateBoxLabelCommand::class)]
 final class CreateBoxLabelTest extends EngineTestCase
 {
     public function test_a_label_belongs_to_who_made_it(): void
@@ -93,10 +93,10 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\BoxLabels\Commands\CreateBoxLabel\CreateBoxLabelCommand;
 use Domain\BoxLabels\Http\Pages\BoxLabelsIndexPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(BoxLabelsIndexPage::class)]
+#[TestSubject(BoxLabelsIndexPage::class)]
 final class BoxLabelsIndexPageTest extends EngineTestCase
 {
     public function test_a_label_made_with_the_form_shows_on_the_page(): void
@@ -138,10 +138,10 @@ use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use Domain\BoxLabels\BoxLabelsDomain;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(BoxLabelsDomain::class)]
+#[TestSubject(BoxLabelsDomain::class)]
 final class BoxLabelsDomainTest extends EngineTestCase
 {
     public function test_the_domain_stops_when_it_is_switched_off(): void
@@ -183,8 +183,8 @@ $this->withExceptionHandling();
 $this->get('/box-labels/unknown')->assertNotFound();
 ```
 
-There are five attributes for the subject of a test, all in `Tests\Support\Attributes`: `CommandTest`, `PageTest`,
-`ToolTest`, `ListenerTest` and `StateTest`. For anything else there is `Tests`.
+`#[TestSubject(…::class)]` in `Tests\Support\Attributes` names the one class a test class tests. A subject has one test
+class, so a second one with the same subject stops the tests before they start. A script goes by its path.
 
 ## Check the style and the types
 

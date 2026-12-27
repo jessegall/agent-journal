@@ -9,10 +9,10 @@ use Domain\Toolkits\Archives\Dto\ArchiveMember;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Tests\Support\MakesArchives;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ArchiveReaderResolver::class)]
+#[TestSubject(ArchiveReaderResolver::class)]
 final class ArchiveReaderResolverTest extends EngineTestCase
 {
     use MakesArchives;

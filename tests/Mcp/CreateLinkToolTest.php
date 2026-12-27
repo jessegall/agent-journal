@@ -8,10 +8,10 @@ use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateLinkTool::class)]
+#[TestSubject(CreateLinkTool::class)]
 final class CreateLinkToolTest extends EngineTestCase
 {
     public function test_two_records_are_linked_and_unlinked(): void

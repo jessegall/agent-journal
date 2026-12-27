@@ -6,10 +6,10 @@ namespace Domain\Integrations\Tests\Dto;
 
 use Domain\Integrations\Dto\GithubJson;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubJson::class)]
+#[TestSubject(GithubJson::class)]
 final class GithubJsonTest extends EngineTestCase
 {
     #[TestWith(['{"a":{},"b":[],"c":"x/é"}'])]

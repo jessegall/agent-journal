@@ -7,10 +7,10 @@ namespace Domain\Projects\Tests\Listeners;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Listeners\ShareNativeCheckout;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShareNativeCheckout::class)]
+#[TestSubject(ShareNativeCheckout::class)]
 final class ShareNativeCheckoutTest extends EngineTestCase
 {
     use SeedsNativeHosts;

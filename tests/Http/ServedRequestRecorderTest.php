@@ -13,10 +13,10 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ServedRequestRecorder::class)]
+#[TestSubject(ServedRequestRecorder::class)]
 final class ServedRequestRecorderTest extends EngineTestCase
 {
     public function test_a_request_to_a_page_is_recorded_with_its_method_path_status_and_duration(): void

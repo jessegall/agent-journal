@@ -7,10 +7,10 @@ namespace Domain\Memory\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\Tests\Support\SeedsMemories;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateMemoryTool::class)]
+#[TestSubject(UpdateMemoryTool::class)]
 final class UpdateMemoryToolTest extends EngineTestCase
 {
     use SeedsMemories;

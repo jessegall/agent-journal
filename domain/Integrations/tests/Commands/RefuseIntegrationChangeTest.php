@@ -14,11 +14,11 @@ use Domain\Integrations\Enums\IntegrationChangeStatus;
 use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[CommandTest(RefuseIntegrationChangeCommand::class)]
+#[TestSubject(RefuseIntegrationChangeCommand::class)]
 final class RefuseIntegrationChangeTest extends EngineTestCase
 {
     use SeedsChanges;

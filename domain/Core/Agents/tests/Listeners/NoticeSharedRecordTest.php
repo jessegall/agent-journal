@@ -12,11 +12,11 @@ use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Core\Agents\Listeners\NoticeSharedRecord;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[ListenerTest(NoticeSharedRecord::class)]
+#[TestSubject(NoticeSharedRecord::class)]
 final class NoticeSharedRecordTest extends EngineTestCase
 {
     use SeedsAccounts;

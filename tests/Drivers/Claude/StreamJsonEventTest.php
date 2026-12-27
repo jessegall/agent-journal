@@ -6,10 +6,10 @@ namespace Tests\Drivers\Claude;
 
 use App\Drivers\Claude\StreamJsonEvent;
 use App\Drivers\JsonLine;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StreamJsonEvent::class)]
+#[TestSubject(StreamJsonEvent::class)]
 final class StreamJsonEventTest extends EngineTestCase
 {
     public function test_context_usage_preserves_zero_but_omits_a_missing_count(): void

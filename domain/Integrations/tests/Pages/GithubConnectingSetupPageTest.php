@@ -6,19 +6,16 @@ namespace Domain\Integrations\Tests\Pages;
 
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
-use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\StartCloneAttemptData;
-use Domain\Integrations\Data\UpdateRepositoryImportData;
-use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Enums\StepStatus;
 use Domain\Integrations\Http\Pages\Setups\GithubConnectingSetupPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(GithubConnectingSetupPage::class)]
+#[TestSubject(GithubConnectingSetupPage::class)]
 final class GithubConnectingSetupPageTest extends EngineTestCase
 {
     use SeedsIntegrations;
@@ -76,9 +73,7 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
                 ->where('importSteps.0.status', StepStatus::Done->value)
                 ->where('importSteps.1.status', StepStatus::Current->value));
 
-        $clonedData = UpdateRepositoryImportData::fromRepositoryImportStatus(RepositoryImportStatus::Cloned);
-
-        $this->dispatch(new UpdateRepositoryImportCommand($import->id, $clonedData));
+        $this->completeImport($import);
 
         $this->withSession($session)->get(route('setup.connect.github.connecting'))
             ->assertInertia(fn (AssertableInertia $page) => $page
@@ -98,9 +93,8 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $dataData = $this->importData();
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $dataData));
-        $failedData = UpdateRepositoryImportData::fromRepositoryImportStatus(RepositoryImportStatus::Failed);
 
-        $this->dispatch(new UpdateRepositoryImportCommand($import->id, $failedData));
+        $this->failImport($import);
 
         $this->withSession(['setup.github' => [
             'accountId' => $account->id,
@@ -108,7 +102,7 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         ]])
             ->get(route('setup.connect.github.connecting'))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('importStatus', RepositoryImportStatus::Failed->value)
+                ->where('importStatus', 'failed')
                 ->where('importSteps.0.status', StepStatus::Failed->value)
                 ->where('retryStep.href', route('setup.connect.github.repositories')));
     }

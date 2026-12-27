@@ -25,10 +25,10 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(EndedTransferCleanup::class)]
+#[TestSubject(EndedTransferCleanup::class)]
 final class EndedTransferCleanupTest extends EngineTestCase
 {
     use SeedsTransfers;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Engine\Sessions\Events\ToolRefused;
 use App\Mcp\CallJournalTool;
-use App\Mcp\Events\ToolRefused;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadHelpTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -17,10 +17,10 @@ use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Illuminate\Support\Facades\DB;
 use Mockery;
 use Psr\Log\LoggerInterface;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CallJournalTool::class)]
+#[TestSubject(CallJournalTool::class)]
 final class CallJournalToolTest extends EngineTestCase
 {
     use SeedsInbox;

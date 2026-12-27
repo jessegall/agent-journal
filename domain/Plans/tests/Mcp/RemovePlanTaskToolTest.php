@@ -9,10 +9,10 @@ use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Mcp\Tools\RemovePlanTaskTool;
 use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(RemovePlanTaskTool::class)]
+#[TestSubject(RemovePlanTaskTool::class)]
 final class RemovePlanTaskToolTest extends EngineTestCase
 {
     use SeedsPlans;

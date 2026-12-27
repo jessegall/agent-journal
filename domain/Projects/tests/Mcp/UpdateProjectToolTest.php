@@ -11,10 +11,10 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\SeedsProjects;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateProjectTool::class)]
+#[TestSubject(UpdateProjectTool::class)]
 final class UpdateProjectToolTest extends EngineTestCase
 {
     use SeedsAccounts;

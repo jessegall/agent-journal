@@ -8,7 +8,7 @@ use Domain\Terminals\Files\TerminalBundle;
 use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 
@@ -16,7 +16,7 @@ use Tests\Support\RecordedDocker;
  * A terminal fetches the client files of its journal once for the whole machine, and takes nothing its user did not
  * allow, or that is not whole.
  */
-#[ScriptTest('domain/Terminals/resources/terminal/lib/journal-updates.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/lib/journal-updates.sh')]
 final class JournalUpdatesScriptTest extends EngineTestCase
 {
     private const string ORIGIN = 'https://journal.example';

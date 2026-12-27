@@ -10,10 +10,10 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Instructions\ProjectFolderPlaceholder;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectFolderPlaceholder::class)]
+#[TestSubject(ProjectFolderPlaceholder::class)]
 final class ProjectFolderPlaceholderTest extends EngineTestCase
 {
     /**

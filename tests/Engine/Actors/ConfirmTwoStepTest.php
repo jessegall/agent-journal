@@ -8,10 +8,10 @@ use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Events\UserTwoStepConfirmed;
 use App\Models\User;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ConfirmTwoStepCommand::class)]
+#[TestSubject(ConfirmTwoStepCommand::class)]
 final class ConfirmTwoStepTest extends EngineTestCase
 {
     public function test_the_signed_in_user_gets_two_step_turned_on(): void

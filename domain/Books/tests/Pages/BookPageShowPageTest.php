@@ -13,10 +13,10 @@ use Domain\Books\Http\Pages\BookPageShowPage;
 use Domain\Books\Models\BookPage;
 use Domain\Books\Tests\Support\SeedsBooks;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(BookPageShowPage::class)]
+#[TestSubject(BookPageShowPage::class)]
 final class BookPageShowPageTest extends EngineTestCase
 {
     use SeedsBooks;

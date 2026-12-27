@@ -16,10 +16,10 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(Search::class)]
+#[TestSubject(Search::class)]
 final class SearchTest extends EngineTestCase
 {
     public function test_words_are_found_across_domains(): void

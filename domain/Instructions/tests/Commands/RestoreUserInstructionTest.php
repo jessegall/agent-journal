@@ -8,10 +8,10 @@ use Domain\Instructions\Commands\RestoreUserInstruction\RestoreUserInstructionCo
 use Domain\Instructions\Events\UserInstructionRestored;
 use Domain\Instructions\Models\UserInstruction;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RestoreUserInstructionCommand::class)]
+#[TestSubject(RestoreUserInstructionCommand::class)]
 final class RestoreUserInstructionTest extends EngineTestCase
 {
     use SeedsInstructions;

@@ -10,10 +10,10 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CloneRepositoryDialog::class)]
+#[TestSubject(CloneRepositoryDialog::class)]
 final class CloneRepositoryDialogTest extends EngineTestCase
 {
     use SeedsLinks;

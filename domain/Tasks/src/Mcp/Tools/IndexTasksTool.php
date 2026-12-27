@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\Enums\OwnerGroup;
 use App\Mcp\IndexTool;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Http\Filters\TaskListFilter;
@@ -33,9 +33,9 @@ final class IndexTasksTool extends IndexTool
      * {@inheritDoc}
      */
     #[Override]
-    protected function whoseChoices(): array
+    protected function ownerGroups(): array
     {
-        return Whose::cases();
+        return OwnerGroup::cases();
     }
 
     #[Override]
@@ -43,7 +43,9 @@ final class IndexTasksTool extends IndexTool
     {
         $tasks = Task::query()->asListed();
 
-        if ($request->enum('whose', Whose::class, Whose::Own)->is(Whose::Project) && ! $request->has('number')) {
+        $isOfProject = $request->string('owner')->exactly(OwnerGroup::Project->value);
+
+        if ($isOfProject && ! $request->has('number')) {
             $tasks->whereIn('project_id', [...$this->projects->projectOf($this->current->actor()->actorId())]);
         }
 

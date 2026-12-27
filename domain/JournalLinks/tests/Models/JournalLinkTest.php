@@ -11,10 +11,10 @@ use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(JournalLink::class)]
+#[TestSubject(JournalLink::class)]
 final class JournalLinkTest extends EngineTestCase
 {
     use SeedsJournalLinks;

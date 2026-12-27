@@ -34,12 +34,12 @@ use App\Engine\SystemLog\Enums\LogSeverity;
 use App\Engine\SystemLog\Models\SystemLogEntry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
 
-#[EngineTest(RecordPruner::class)]
+#[TestSubject(RecordPruner::class)]
 final class RecordPrunerTest extends EngineTestCase
 {
     use PrunesRecords;

@@ -84,12 +84,12 @@ final readonly class ProjectFilters extends ResourceFilters
     }
 
     /**
-     * Gives each project with one try of its import: the work of filling and the volumes it may fill.
+     * Gives each project with the tries of its import and the volumes they fill.
      */
-    public function withImport(string $fillId): self
+    public function withImports(): self
     {
         return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with([
-            'operations' => self::selectOperation(?, $fillId),
+            'operations' => self::selectFills(...),
             'storages',
         ]));
     }
@@ -118,13 +118,12 @@ final readonly class ProjectFilters extends ResourceFilters
     }
 
     /**
-     * Keeps the one piece of work of the project.
+     * Keeps the tries to fill the project from the source of its import.
      *
      * @param  HasMany<StorageOperation, Project>  $operations
-     * @param  string  $operationId
      */
-    private static function selectOperation(HasMany $operations, string $operationId): void
+    private static function selectFills(HasMany $operations): void
     {
-        $operations->whereKey($operationId);
+        $operations->filling();
     }
 }

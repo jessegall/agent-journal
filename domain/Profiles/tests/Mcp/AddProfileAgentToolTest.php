@@ -7,10 +7,10 @@ namespace Domain\Profiles\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(AddProfileAgentTool::class)]
+#[TestSubject(AddProfileAgentTool::class)]
 final class AddProfileAgentToolTest extends EngineTestCase
 {
     use SeedsProfiles;

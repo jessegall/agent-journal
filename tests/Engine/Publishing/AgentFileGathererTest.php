@@ -15,10 +15,10 @@ use App\Engine\Publishing\Exceptions\PublicationRefused;
 use Tests\Fixtures\Publishing\OtherPluginFixtureSource;
 use Tests\Fixtures\Publishing\PluginSkillFixtureSource;
 use Tests\Fixtures\Publishing\ProjectSkillFixtureSource;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(AgentFileGatherer::class)]
+#[TestSubject(AgentFileGatherer::class)]
 final class AgentFileGathererTest extends EngineTestCase
 {
     public function test_an_agent_gets_the_journals_text_once_as_agents_md(): void

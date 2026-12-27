@@ -23,10 +23,10 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SendProjectTransfer::class)]
+#[TestSubject(SendProjectTransfer::class)]
 final class SendProjectTransferTest extends EngineTestCase
 {
     use BreaksGitLog;

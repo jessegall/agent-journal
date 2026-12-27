@@ -8,10 +8,10 @@ use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AddChatRepositoryCommand::class)]
+#[TestSubject(AddChatRepositoryCommand::class)]
 final class AddChatRepositoryTest extends EngineTestCase
 {
     use SeedsChatAccounts;

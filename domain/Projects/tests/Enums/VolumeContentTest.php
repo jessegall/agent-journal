@@ -8,10 +8,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Projects\Enums\VolumeContent;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(VolumeContent::class)]
+#[TestSubject(VolumeContent::class)]
 final class VolumeContentTest extends EngineTestCase
 {
     #[TestWith(['repository', VolumeContent::ProjectFolder])]

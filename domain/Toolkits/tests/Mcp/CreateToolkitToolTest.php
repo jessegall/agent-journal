@@ -10,10 +10,10 @@ use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Override;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateToolkitTool::class)]
+#[TestSubject(CreateToolkitTool::class)]
 final class CreateToolkitToolTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;

@@ -19,10 +19,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(LostCopyState::class)]
+#[TestSubject(LostCopyState::class)]
 final class LostCopyStateTest extends EngineTestCase
 {
     use SeedsAssignments;

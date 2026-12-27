@@ -25,10 +25,10 @@ use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Integrations\Tests\Support\SeedsProposedChanges;
 use Illuminate\Database\Migrations\Migration;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DescribedService::class)]
+#[TestSubject(DescribedService::class)]
 final class RenamedIntegrationTest extends EngineTestCase
 {
     use AutomatesChats;

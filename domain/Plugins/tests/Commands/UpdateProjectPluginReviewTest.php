@@ -13,9 +13,9 @@ use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsReviews;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(UpdateProjectPluginReviewCommand::class)]
+#[TestSubject(UpdateProjectPluginReviewCommand::class)]
 final class UpdateProjectPluginReviewTest extends PluginPageTestCase
 {
     use SeedsReviews;
@@ -47,7 +47,7 @@ final class UpdateProjectPluginReviewTest extends PluginPageTestCase
     public function test_only_an_owner_approves_and_only_what_one_of_their_accounts_offers(): void
     {
         $revision = $this->storedChoice($this->choice)->grant_revision;
-        $model = $this->account->everydayModel()->key();
+        $model = $this->account->provider->models()->everyday()->key();
 
         $approve = fn (string $account, string $chosen): mixed => $this->dispatch(new UpdateProjectPluginReviewCommand(
             $this->choice->pluginId,
@@ -56,7 +56,7 @@ final class UpdateProjectPluginReviewTest extends PluginPageTestCase
                 true,
                 $account,
                 $chosen,
-                $this->account->defaultEffortKey(),
+                $this->account->provider->models()->defaultEffort()->key(),
                 ReviewTime::Usual,
                 $revision,
             ),

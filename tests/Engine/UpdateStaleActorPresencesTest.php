@@ -12,10 +12,10 @@ use App\Engine\Presence\Events\ActorPresenceWentOffline;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateStaleActorPresencesCommand::class)]
+#[TestSubject(UpdateStaleActorPresencesCommand::class)]
 final class UpdateStaleActorPresencesTest extends EngineTestCase
 {
     public function test_an_actor_without_a_sign_for_the_minutes_goes_offline_and_a_recent_one_stays(): void

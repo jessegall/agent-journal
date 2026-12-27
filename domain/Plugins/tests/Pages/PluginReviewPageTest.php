@@ -8,10 +8,10 @@ use Domain\Plugins\Http\Pages\PluginReviewPage;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 
-#[PageTest(PluginReviewPage::class)]
+#[TestSubject(PluginReviewPage::class)]
 final class PluginReviewPageTest extends PluginPageTestCase
 {
     public function test_it_shows_what_the_release_brings_and_what_an_approval_is_sent_with(): void

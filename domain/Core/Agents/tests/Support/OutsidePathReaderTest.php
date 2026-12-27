@@ -10,10 +10,10 @@ use Domain\Core\Agents\Support\OutsidePathReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(OutsidePathReader::class)]
+#[TestSubject(OutsidePathReader::class)]
 final class OutsidePathReaderTest extends EngineTestCase
 {
     use SeedsAccounts;

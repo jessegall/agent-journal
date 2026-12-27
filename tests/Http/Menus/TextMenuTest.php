@@ -8,10 +8,10 @@ use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Enums\TextEdit;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\TextMenu;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TextMenu::class)]
+#[TestSubject(TextMenu::class)]
 final class TextMenuTest extends EngineTestCase
 {
     public function test_a_text_field_offers_cut_copy_paste_and_select_all(): void

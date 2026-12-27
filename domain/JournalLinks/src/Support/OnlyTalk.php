@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Support;
 
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolRuleData;
 use App\Mcp\Attributes\SafeWithOutsiders;
-use App\Mcp\Contracts\ToolIndex;
 use Domain\JournalLinks\Models\JournalLink;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
@@ -34,8 +34,8 @@ final readonly class StartOptions
      * @param  list<AccountProvider>  $providers  every driver the journal offers
      * @param  AccountProvider  $provider  the chosen driver
      * @param  StartSelection  $given  what was chosen, as the screen sent it
-     * @param  array<int, Account>  $held  the accounts of the driver the journal holds
-     * @param  Option<Account>  $local  the owner's account of the driver on the machine
+     * @param  list<AccountContract>  $held  the accounts of the driver the journal holds
+     * @param  Option<AccountContract>  $local  the owner's account of the driver on the machine
      */
     public function __construct(
         private array $providers,
@@ -114,7 +114,7 @@ final readonly class StartOptions
      */
     public function deliveryMethod(): DeliveryMethod
     {
-        $kept = $this->local->flatMap(static fn (Account $account): Option => $account->delivery_method);
+        $kept = $this->local->flatMap(static fn (AccountContract $account): Option => $account->deliveryMethod);
         $keptKey = $kept->map(static fn (DeliveryMethod $method): string => $method->value);
         $offered = array_map(static fn (DeliveryMethod $method): string => $method->value, $this->deliveryMethods());
 
@@ -164,7 +164,7 @@ final readonly class StartOptions
         return match ($item) {
             StartItem::Driver => array_map(self::driverOption(...), $this->providers),
             StartItem::Account => array_map(self::accountOption(...), $this->accounts()),
-            StartItem::Model => array_map(self::modelOption(...), $this->provider->models()),
+            StartItem::Model => array_map(self::modelOption(...), $this->provider->models()->all()),
             StartItem::Wake => array_map(
                 self::deliveryMethodOption(...),
                 $this->deliveryMethods(),
@@ -174,7 +174,7 @@ final readonly class StartOptions
                 self::folderOption(...),
                 StartFolder::offeredIn($this->given->isGitRepository),
             ),
-            StartItem::Effort => array_map(self::effortOption(...), $this->provider->efforts()),
+            StartItem::Effort => array_map(self::effortOption(...), $this->provider->models()->efforts()),
         };
     }
 
@@ -195,15 +195,15 @@ final readonly class StartOptions
     private function offeredSelection(): StartSelection
     {
         $accounts = array_column($this->accounts(), 'key');
-        $models = array_map(static fn (DriverModel $model): string => $model->key(), $this->provider->models());
-        $efforts = array_map(static fn (DriverEffort $effort): string => $effort->key(), $this->provider->efforts());
+        $models = array_map(static fn (DriverModel $model): string => $model->key(), $this->provider->models()->all());
+        $efforts = array_map(static fn (DriverEffort $effort): string => $effort->key(), $this->provider->models()->efforts());
         $folders = array_column(StartFolder::offeredIn($this->given->isGitRepository), 'value');
 
         return StartSelection::builder()
             ->driver($this->provider->key())
             ->account(self::offeredOrFirst($accounts, $this->given->account))
             ->model(self::offeredOrFirst($models, $this->given->model))
-            ->effort(self::offeredOr($efforts, $this->provider->defaultEffort()->key(), $this->given->effort))
+            ->effort(self::offeredOr($efforts, $this->provider->models()->defaultEffort()->key(), $this->given->effort))
             ->wake($this->deliveryMethod()->value)
             ->tabChoices($this->given->tabChoices)
             ->canType($this->given->canType)
@@ -271,13 +271,13 @@ final readonly class StartOptions
     /**
      * An account as a key and a name.
      *
-     * @param  Account  $account
+     * @param  AccountContract  $account
      * @return array{key: string, label: string}
      */
-    private static function accountOptionOf(Account $account): array
+    private static function accountOptionOf(AccountContract $account): array
     {
         return [
-            'key' => (string) $account->getKey(),
+            'key' => $account->id,
             'label' => $account->label,
         ];
     }

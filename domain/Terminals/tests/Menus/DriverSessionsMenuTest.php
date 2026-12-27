@@ -6,10 +6,10 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\DriverSessionsMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(DriverSessionsMenu::class)]
+#[TestSubject(DriverSessionsMenu::class)]
 final class DriverSessionsMenuTest extends EngineTestCase
 {
     public function test_the_screen_repeats_one_item_for_each_resumable_session_the_launcher_names(): void

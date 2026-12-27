@@ -13,10 +13,10 @@ use Domain\JournalLinks\Data\Contract\JournalNameData;
 use Domain\JournalLinks\Data\Contract\MemberData;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReceiveExchangeCommand::class)]
+#[TestSubject(ReceiveExchangeCommand::class)]
 final class ReceiveExchangeTest extends EngineTestCase
 {
     use SeedsJournalLinks;

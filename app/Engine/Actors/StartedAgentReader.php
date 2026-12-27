@@ -26,4 +26,17 @@ final readonly class StartedAgentReader
             ->implementing(StartedAgentSource::class)
             ->gather(static fn (StartedAgentSource $source): array => $source->actorIdsBelow($actorId));
     }
+
+    /**
+     * The actor ids of every agent above the actor, up to the one no agent started.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function idsAbove(string $actorId): array
+    {
+        return $this->journal->extensions()
+            ->implementing(StartedAgentSource::class)
+            ->gather(static fn (StartedAgentSource $source): array => $source->actorIdsAbove($actorId));
+    }
 }

@@ -39,15 +39,14 @@ use Domain\Terminals\Commands\StartLocalAgentAgain\StartLocalAgentAgainCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\LocalAgentStarter;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
-use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LocalAgentStarter::class)]
+#[TestSubject(LocalAgentStarter::class)]
 final class LocalAgentStarterTest extends EngineTestCase
 {
     use DispatchesLocalAgents;
@@ -55,7 +54,6 @@ final class LocalAgentStarterTest extends EngineTestCase
     use RecordsNativeChildren;
     use ResolvesMessages;
     use SeedsInbox;
-    use SeedsToolkitImages;
 
     /**
      * The migration that gives a child agent on the user's machine its own driver.
@@ -126,22 +124,6 @@ final class LocalAgentStarterTest extends EngineTestCase
         $this->assertSame(RelayDriver::class, Agent::query()->findOrFail($receipt->agentId)->driver);
     }
 
-    public function test_a_child_started_again_stays_on_its_headless_driver(): void
-    {
-        $parent = $this->startedParent();
-        $receipt = $this->dispatchedBy($parent);
-        $chat = TerminalChat::query()->forAgent(Agent::query()->findOrFail($receipt->agentId)->actor_id)->sole();
-
-        $this->startsOf($parent);
-
-        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
-        $this->dispatch(new StartLocalAgentAgainCommand($chat->id));
-
-        $run = DriverRun::query()->withToken($this->startsOf($parent)[0]->token)->sole();
-
-        $this->assertSame([RelayDriver::class, DriverRunType::Terminal], [$run->driver, $run->type]);
-    }
-
     #[WritesRecords('an agent of an older version, on the driver it had then')]
     public function test_a_child_from_before_its_own_driver_moves_to_it_with_its_runs_and_its_parent_stays(): void
     {
@@ -193,21 +175,6 @@ final class LocalAgentStarterTest extends EngineTestCase
         $run = DriverRun::query()->withToken($this->startsOf($parent)[0]->token)->sole();
 
         $this->assertSame(RelayDriver::class, $run->driver);
-    }
-
-    public function test_a_child_that_may_change_files_gets_a_branch_of_its_own_and_keeps_it(): void
-    {
-        $parent = $this->startedParent();
-        $receipt = $this->dispatchedBy($parent, ['write']);
-        $chat = TerminalChat::query()->forAgent(Agent::query()->findOrFail($receipt->agentId)->actor_id)->sole();
-        $first = $this->startsOf($parent)[0]->branch;
-
-        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
-        $this->dispatch(new StartLocalAgentAgainCommand($chat->id));
-
-        $this->assertTrue($chat->is_in_copy);
-        $this->assertStringStartsWith('journal/ada-', $first);
-        $this->assertSame($first, $this->startsOf($parent)[0]->branch);
     }
 
     public function test_the_run_of_a_child_in_a_copy_gets_its_folder_from_its_driver_and_not_from_the_project(): void

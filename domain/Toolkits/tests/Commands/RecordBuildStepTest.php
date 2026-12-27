@@ -8,9 +8,9 @@ use Domain\Toolkits\Commands\RecordBuildStep\RecordBuildStepCommand;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Events\ToolkitBuildStepFinished;
 use Domain\Toolkits\Tests\Support\ToolkitAttemptTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(RecordBuildStepCommand::class)]
+#[TestSubject(RecordBuildStepCommand::class)]
 final class RecordBuildStepTest extends ToolkitAttemptTestCase
 {
     public function test_a_finished_install_step_is_kept_and_told_while_the_build_goes_on(): void

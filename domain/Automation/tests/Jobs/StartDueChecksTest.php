@@ -22,10 +22,10 @@ use Domain\Automation\Tests\Support\MakesAutomations;
 use Illuminate\Queue\Attributes\FailOnTimeout;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StartDueChecks::class)]
+#[TestSubject(StartDueChecks::class)]
 final class StartDueChecksTest extends EngineTestCase
 {
     use MakesAutomations;

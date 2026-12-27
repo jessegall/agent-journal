@@ -16,10 +16,10 @@ use App\Engine\States\PreparedStates;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\Fixtures\StockBoxCommand;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 
-#[CommandTest(ListenHookCommand::class)]
+#[TestSubject(ListenHookCommand::class)]
 final class ListenHookTest extends TestDomainTestCase
 {
     use CountsDatabaseQueries;

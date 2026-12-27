@@ -27,10 +27,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ScriptPromptState::class)]
+#[TestSubject(ScriptPromptState::class)]
 final class ScriptPromptStateTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -22,17 +22,17 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PlanPolicy::class)]
+#[TestSubject(PlanPolicy::class)]
 final class PlanPolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;
 
-    public function test_a_plan_with_its_phases_and_tasks_is_changed_by_its_owners_alone(): void
+    public function test_a_plan_with_its_phases_and_tasks_is_changed_by_its_owners_and_the_agents_below_them(): void
     {
-        $this->assertOnlyForOwners(
+        $this->assertPassedDown(
             UpdatePlanTool::class,
             fn (): array => Arr::only($this->plannedTask(), ['plan', 'title']),
         );

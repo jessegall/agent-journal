@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Http\Data\Builders\ListFrameDataBuilder;
 use App\Http\Menus\Data\MenuData;

@@ -13,10 +13,10 @@ use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Enums\TransferChangeType;
 use Domain\Projects\Http\Controllers\ShowProjectTransferController;
 use Domain\Projects\Tests\Support\SeedsTransfers;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowProjectTransferController::class)]
+#[TestSubject(ShowProjectTransferController::class)]
 final class ShowProjectTransferControllerTest extends EngineTestCase
 {
     use SeedsTransfers;

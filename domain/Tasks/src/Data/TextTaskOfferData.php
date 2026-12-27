@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\TextWordsOfferData;
 use Domain\Tasks\Http\Dialogs\NewTaskDialog;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

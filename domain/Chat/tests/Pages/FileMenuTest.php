@@ -21,10 +21,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Core\Inboxes\UploadFilters;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FileMenu::class)]
+#[TestSubject(FileMenu::class)]
 final class FileMenuTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -8,10 +8,10 @@ use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Events\MemoryUpdated;
 use Domain\Memory\Tests\Support\SeedsMemories;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateMemoryCommand::class)]
+#[TestSubject(UpdateMemoryCommand::class)]
 final class UpdateMemoryTest extends EngineTestCase
 {
     use SeedsMemories;

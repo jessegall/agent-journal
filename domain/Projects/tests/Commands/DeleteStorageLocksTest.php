@@ -8,10 +8,10 @@ use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteStorageLocksCommand::class)]
+#[TestSubject(DeleteStorageLocksCommand::class)]
 final class DeleteStorageLocksTest extends EngineTestCase
 {
     use SeedsStorage;

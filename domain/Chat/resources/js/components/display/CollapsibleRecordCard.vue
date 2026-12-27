@@ -105,6 +105,7 @@ function wash(): void {
                     :aria-expanded="isOpen"
                     :aria-controls="bodyId"
                     :aria-label="toggleLabel"
+                    data-parent-menu
                     data-record-card-toggle
                     @click="toggle"
                 />
@@ -131,6 +132,7 @@ function wash(): void {
                         :title="shown(card.title)"
                         preserve-scroll
                         preserve-state
+                        data-parent-menu
                         data-record-card-line-title
                     >
                         {{ shown(card.title) }}

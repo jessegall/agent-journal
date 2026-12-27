@@ -8,10 +8,10 @@ use Domain\Books\Http\Pages\BookPageEditPage;
 use Domain\Books\Models\BookPage;
 use Domain\Books\Tests\Support\SeedsBooks;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(BookPageEditPage::class)]
+#[TestSubject(BookPageEditPage::class)]
 final class BookPageEditPageTest extends EngineTestCase
 {
     use SeedsBooks;

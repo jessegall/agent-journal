@@ -23,10 +23,10 @@ use Domain\Integrations\Models\RepositoryGrant;
 use Domain\Integrations\Support\GitAccountReader;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GitAccountReader::class)]
+#[TestSubject(GitAccountReader::class)]
 final class GitAccountReaderTest extends EngineTestCase
 {
     use SeedsAccounts;

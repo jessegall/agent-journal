@@ -8,10 +8,10 @@ use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Jobs\WorktreeMeasurement;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(WorktreeMeasurement::class)]
+#[TestSubject(WorktreeMeasurement::class)]
 final class WorktreeMeasurementTest extends EngineTestCase
 {
     use SeedsNativeHosts;

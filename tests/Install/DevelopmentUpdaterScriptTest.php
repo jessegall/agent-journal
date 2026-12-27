@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ScriptTest('.docker/dev/updater.sh')]
+#[TestSubject('.docker/dev/updater.sh')]
 final class DevelopmentUpdaterScriptTest extends EngineTestCase
 {
     /**

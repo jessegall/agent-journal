@@ -6,10 +6,10 @@ namespace Tests\Engine\Health\Gauges;
 
 use App\Engine\Health\Gauges\TerminalRequestGauge;
 use App\Engine\Health\TerminalRequestCounter;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TerminalRequestGauge::class)]
+#[TestSubject(TerminalRequestGauge::class)]
 final class TerminalRequestGaugeTest extends EngineTestCase
 {
     public function test_it_reads_the_terminal_that_calls_most_and_names_its_agent(): void

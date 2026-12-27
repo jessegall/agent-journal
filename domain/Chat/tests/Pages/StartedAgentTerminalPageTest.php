@@ -11,10 +11,11 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\PageTest;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(StartedAgentTerminalPage::class)]
+#[TestSubject(StartedAgentTerminalPage::class)]
 final class StartedAgentTerminalPageTest extends EngineTestCase
 {
     use RecordsNativeChildren;
@@ -33,10 +34,15 @@ final class StartedAgentTerminalPageTest extends EngineTestCase
         $this->play($runId, 'claude', 'shell command', changes: ['agent_id' => 'agent-redacted']);
 
         $child = $this->newestChildIn($chatId);
-        $page = $this->get(route('chats.subagents.terminal', [$chatId, $child->id]))->assertOk()->viewData('page');
+        $shown = $this->get(route('chats.subagents.terminal', [$chatId, $child->id]));
         $hostActor = RecordReference::toActor($host->actorId)->toText();
 
-        $this->assertCount(1, $page['props']['childCommands']);
-        $this->assertSame([".DriverRunEvent@{$hostActor}"], $page['liveProps']['childCommands']['listeners'][0]['events']);
+        $shown->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('childTab', 'terminal')
+            ->has('childCommands', 1));
+
+        $live = $shown->viewData('page')['liveProps']['childCommands'];
+
+        $this->assertSame([".DriverRunEvent@{$hostActor}"], $live['listeners'][0]['events']);
     }
 }

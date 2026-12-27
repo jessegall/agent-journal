@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 
@@ -17,7 +17,7 @@ use Tests\Support\RecordedDocker;
  * The journal command's launcher, run for real: the chat's driver folder, the flags typed after journal, the name and
  * separate copy of a start, and the start screen's reads, leaving and refused or unreachable starts.
  */
-#[ScriptTest('domain/Terminals/resources/terminal/launcher.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/launcher.sh')]
 final class LauncherScriptTest extends EngineTestCase
 {
     /**
@@ -221,7 +221,7 @@ final class LauncherScriptTest extends EngineTestCase
 
         $reader = trim((string) file_get_contents("{$this->docker->home}/reader"));
 
-        $sharedFiles = $this->app->make(AccountProviderRegistry::class)->of($driver)->sharedTerminalFiles();
+        $sharedFiles = $this->app->make(AccountProviderRegistry::class)->of($driver)->files()->sharedTerminalFiles();
 
         $this->assertArrayHasKey(basename($reader), $sharedFiles);
     }

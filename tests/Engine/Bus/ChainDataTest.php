@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine\Bus;
 
 use App\Engine\Bus\Data\ChainData;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ChainData::class)]
+#[TestSubject(ChainData::class)]
 final class ChainDataTest extends EngineTestCase
 {
     public function test_a_chain_holds_who_took_part_in_it_and_ends_at_ten_steps(): void

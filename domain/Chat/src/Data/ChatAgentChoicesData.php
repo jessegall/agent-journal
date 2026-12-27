@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -36,7 +36,7 @@ final class ChatAgentChoicesData extends JournalData
      *
      * @param  AgentContract  $agent
      * @param  string  $inboxId
-     * @param  Collection<int, Account>  $accounts
+     * @param  Collection<string, covariant AccountContract>  $accounts
      * @return self
      */
     public static function of(AgentContract $agent, string $inboxId, Collection $accounts): self

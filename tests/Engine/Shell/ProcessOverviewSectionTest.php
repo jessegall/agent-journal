@@ -10,11 +10,11 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CopiesRecords;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ProcessOverviewSection::class)]
+#[TestSubject(ProcessOverviewSection::class)]
 final class ProcessOverviewSectionTest extends EngineTestCase
 {
     use CopiesRecords;

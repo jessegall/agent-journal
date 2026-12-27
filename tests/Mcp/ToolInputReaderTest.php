@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Mcp\ToolInputReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolInputReader::class)]
+#[TestSubject(ToolInputReader::class)]
 final class ToolInputReaderTest extends EngineTestCase
 {
     public function test_each_input_says_its_type_whether_it_is_required_its_limits_and_what_it_is_for(): void

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Screens\Attributes;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
-use App\Http\Data\PageComponentData;
 use Attribute;
 
 /**

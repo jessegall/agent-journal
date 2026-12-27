@@ -9,10 +9,10 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Jobs\DockNewDocument;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DockNewDocument::class)]
+#[TestSubject(DockNewDocument::class)]
 final class DockNewDocumentTest extends EngineTestCase
 {
     use SeedsDockItems;

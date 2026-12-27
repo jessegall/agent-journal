@@ -38,10 +38,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShowWorkMessage::class)]
+#[TestSubject(ShowWorkMessage::class)]
 final class ShowWorkMessageTest extends EngineTestCase
 {
     use OpensCards;

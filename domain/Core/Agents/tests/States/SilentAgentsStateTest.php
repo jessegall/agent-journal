@@ -25,12 +25,12 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(SilentAgentsState::class)]
+#[TestSubject(SilentAgentsState::class)]
 final class SilentAgentsStateTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

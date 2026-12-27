@@ -21,11 +21,11 @@ use Domain\Questions\Jobs\WriteQuestionAnswer;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\Tests\Support\SeedsChatQuestions;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[Tests(WriteQuestionAnswer::class)]
+#[TestSubject(WriteQuestionAnswer::class)]
 final class AnswersInChatTest extends EngineTestCase
 {
     use SeedsAccounts;

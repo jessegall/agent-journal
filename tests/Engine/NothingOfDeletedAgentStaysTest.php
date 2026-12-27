@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Drivers\AgentContainer;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\AgentContainer;
 use App\Engine\Options\None;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Publishing\AgentFileInstaller;
@@ -25,10 +25,10 @@ use Domain\Memory\Data\CreateMemoryData;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Support\Facades\File;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteAgentCommand::class)]
+#[TestSubject(DeleteAgentCommand::class)]
 final class NothingOfDeletedAgentStaysTest extends EngineTestCase
 {
     use RecordsNativeChildren;

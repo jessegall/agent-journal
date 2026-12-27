@@ -6,7 +6,7 @@ namespace Tests\Install;
 
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ShellRun;
@@ -15,7 +15,7 @@ use Tests\Support\ShellRun;
  * The folder access script against the Docker mock: it gives the agents' Docker one folder, takes it away again, and never
  * restarts that Docker while an agent runs.
  */
-#[ScriptTest('scripts/folder-access.sh')]
+#[TestSubject('scripts/folder-access.sh')]
 final class FolderAccessScriptTest extends EngineTestCase
 {
     private const string KEEPS_HOST_PATH = 'create_host_path: false';

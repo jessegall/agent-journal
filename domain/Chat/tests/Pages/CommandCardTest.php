@@ -31,10 +31,10 @@ use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CommandCard::class)]
+#[TestSubject(CommandCard::class)]
 final class CommandCardTest extends EngineTestCase
 {
     use SeedsDockItems;

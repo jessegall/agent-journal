@@ -9,10 +9,10 @@ use Domain\Projects\Models\UnusedVolume;
 use Domain\Projects\Tests\Support\SeedsEarlierInstalls;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MeasureUnusedVolumes::class)]
+#[TestSubject(MeasureUnusedVolumes::class)]
 final class MeasureUnusedVolumesTest extends EngineTestCase
 {
     use SeedsEarlierInstalls;

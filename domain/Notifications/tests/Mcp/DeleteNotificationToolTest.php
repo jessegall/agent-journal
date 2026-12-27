@@ -7,10 +7,10 @@ namespace Domain\Notifications\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteNotificationTool::class)]
+#[TestSubject(DeleteNotificationTool::class)]
 final class DeleteNotificationToolTest extends EngineTestCase
 {
     use SeedsNotifications;

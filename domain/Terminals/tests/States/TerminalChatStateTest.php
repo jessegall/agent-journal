@@ -31,10 +31,10 @@ use Domain\Terminals\States\TerminalChatState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(TerminalChatState::class)]
+#[TestSubject(TerminalChatState::class)]
 final class TerminalChatStateTest extends EngineTestCase
 {
     use StartsTerminalChats;

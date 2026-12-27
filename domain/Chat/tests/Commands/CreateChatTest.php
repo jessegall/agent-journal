@@ -20,10 +20,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateChatCommand::class)]
+#[TestSubject(CreateChatCommand::class)]
 final class CreateChatTest extends EngineTestCase
 {
     use SeedsAccounts;

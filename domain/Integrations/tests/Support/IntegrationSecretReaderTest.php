@@ -9,10 +9,10 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\IntegrationSecretReader;
 use Domain\Integrations\Support\UserAccess;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(IntegrationSecretReader::class)]
+#[TestSubject(IntegrationSecretReader::class)]
 final class IntegrationSecretReaderTest extends EngineTestCase
 {
     use SeedsIntegrations;

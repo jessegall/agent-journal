@@ -10,8 +10,8 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tests\Architecture\Validators\Tests\TestedSubjectsValidator;
 use Tests\Architecture\Validators\Tests\TestNameValidator;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Support\ClassNameText;
@@ -115,7 +115,7 @@ final class TestNameRenamer extends RefactorTool
         $attributeName = CodebaseTree::resolvedNameOf($attribute->name);
         $subject = $attribute->args[0]->value ?? null;
 
-        if (! in_array($attributeName, TestedSubjectsValidator::testAttributes(), true)) {
+        if ($attributeName !== TestSubject::class) {
             return null;
         }
 

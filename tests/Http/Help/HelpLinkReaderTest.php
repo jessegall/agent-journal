@@ -21,14 +21,14 @@ use App\Http\Help\HelpLinkReader;
 use App\Http\Support\SafeMarkdown;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Every help page the journal ships leads where it says: its links open, and the tools, settings and pages it names are
  * there.
  */
-#[Tests(HelpLinkReader::class)]
+#[TestSubject(HelpLinkReader::class)]
 final class HelpLinkReaderTest extends EngineTestCase
 {
     /**

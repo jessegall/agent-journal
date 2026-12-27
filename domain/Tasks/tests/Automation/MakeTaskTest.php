@@ -30,10 +30,12 @@ use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[CoversClass(MakeTask::class)]
+#[TestSubject(MakeTask::class)]
 final class MakeTaskTest extends EngineTestCase
 {
     use SeedsInbox;

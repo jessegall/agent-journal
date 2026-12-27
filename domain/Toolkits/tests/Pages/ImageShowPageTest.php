@@ -11,6 +11,7 @@ use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueComman
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Commands\SaveCustomTool\SaveCustomToolCommand;
 use Domain\Toolkits\Commands\TestCustomTool\TestCustomToolCommand;
+use Domain\Toolkits\Commands\UpdateToolkitImage\UpdateToolkitImageCommand;
 use Domain\Toolkits\Http\Pages\ImageShowPage;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Resources\ToolkitImageResource;
@@ -20,10 +21,10 @@ use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ImageShowPage::class)]
+#[TestSubject(ImageShowPage::class)]
 final class ImageShowPageTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;

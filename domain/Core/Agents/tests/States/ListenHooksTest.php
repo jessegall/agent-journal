@@ -14,10 +14,10 @@ use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ListenHooksCommand::class)]
+#[TestSubject(ListenHooksCommand::class)]
 final class ListenHooksTest extends EngineTestCase
 {
     use ReadsOverview;

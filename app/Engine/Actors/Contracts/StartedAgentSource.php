@@ -18,6 +18,14 @@ interface StartedAgentSource
     public function actorIdsBelow(string $actorId): array;
 
     /**
+     * The actor ids of every agent above the actor, up to the one no agent started.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function actorIdsAbove(string $actorId): array;
+
+    /**
      * Which of the actors are agents another agent started.
      *
      * @param  list<string>  $actorIds

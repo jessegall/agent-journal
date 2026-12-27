@@ -11,11 +11,11 @@ use App\Engine\Publishing\Jobs\CompareAgentPublication;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CompareAgentPublication::class)]
+#[TestSubject(CompareAgentPublication::class)]
 final class CompareAgentPublicationTest extends EngineTestCase
 {
     use SeedsAccounts;

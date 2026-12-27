@@ -22,11 +22,11 @@ use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\States\ReadSkillsState;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsStateEventDelivery;
 
-#[StateTest(ReadSkillsState::class)]
+#[TestSubject(ReadSkillsState::class)]
 final class ReadSkillsStateTest extends EngineTestCase
 {
     use ReadsOverview;

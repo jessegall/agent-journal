@@ -11,10 +11,10 @@ use Domain\Books\Data\UpdateBookPageData;
 use Domain\Books\Http\Support\BookNewsReader;
 use Domain\Books\Models\Book;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(BookNewsReader::class)]
+#[TestSubject(BookNewsReader::class)]
 final class BookNewsReaderTest extends EngineTestCase
 {
     use SeedsBooks;

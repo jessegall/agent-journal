@@ -12,10 +12,10 @@ use Domain\Projects\Data\RecordUnusedVolumesData;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\UnusedVolume;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteUnusedVolumeCommand::class)]
+#[TestSubject(DeleteUnusedVolumeCommand::class)]
 final class DeleteUnusedVolumeTest extends EngineTestCase
 {
     use SeedsStorage;

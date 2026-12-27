@@ -12,10 +12,10 @@ use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(WeighMemoriesCommand::class)]
+#[TestSubject(WeighMemoriesCommand::class)]
 final class WeighMemoriesTest extends EngineTestCase
 {
     public function test_every_memory_gets_its_weight_and_one_event_names_them_all(): void

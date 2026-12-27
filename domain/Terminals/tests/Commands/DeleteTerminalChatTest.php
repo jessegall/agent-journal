@@ -15,10 +15,10 @@ use Domain\Terminals\Events\TerminalChatDeleted;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteTerminalChatCommand::class)]
+#[TestSubject(DeleteTerminalChatCommand::class)]
 final class DeleteTerminalChatTest extends EngineTestCase
 {
     use SeedsAccounts;

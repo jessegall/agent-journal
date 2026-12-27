@@ -14,10 +14,10 @@ use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Jobs\UndockEndedCheckout;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UndockEndedCheckout::class)]
+#[TestSubject(UndockEndedCheckout::class)]
 final class UndockEndedCheckoutTest extends EngineTestCase
 {
     use SeedsDockItems;

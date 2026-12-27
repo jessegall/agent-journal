@@ -23,11 +23,11 @@ use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Throwable;
 
-#[Tests(ResumeCutOffTurn::class)]
+#[TestSubject(ResumeCutOffTurn::class)]
 final class ResumeCutOffTurnTest extends EngineTestCase
 {
     use PlaysRecordedReplies;

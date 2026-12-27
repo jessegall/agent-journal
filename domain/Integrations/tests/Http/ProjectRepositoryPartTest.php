@@ -9,18 +9,19 @@ use App\Http\Enums\StateTone;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
-use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
-use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
-use Domain\Integrations\Data\UpdateRepositoryImportData;
+use Domain\Integrations\Http\ProjectRepositoryPart;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\RetryProjectImport\RetryProjectImportCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
+#[TestSubject(ProjectRepositoryPart::class)]
 final class ProjectRepositoryPartTest extends EngineTestCase
 {
     use SeedsIntegrations;
@@ -30,11 +31,11 @@ final class ProjectRepositoryPartTest extends EngineTestCase
         $failed = $this->failedImport();
 
         $this->showsPageOf($failed, fn (AssertableInertia $page) => $page
-            ->where('sections.state.label', __('integrations.project_page.state.failed'))
+            ->where('sections.state.label', __('projects.page.import.state.failed'))
             ->has('sections.notices', 1)
             ->where('sections.notices.0.tone', StateTone::Danger->value)
             ->where('sections.notices.0.text', __('integrations.clone.commit_gone'))
-            ->where('sections.notices.0.actions.0.label', __('integrations.reclone_menu.clone_again'))
+            ->where('sections.notices.0.actions.0.label', __('projects.page.import.again'))
             ->where('sections.ways', [])
             ->where('sections.removal.rows.0.line', __('projects.page.removal.nothing_lost')));
     }
@@ -43,10 +44,10 @@ final class ProjectRepositoryPartTest extends EngineTestCase
     {
         $failed = $this->failedImport();
 
-        $this->dispatch(new StartRepositoryReimportCommand($failed->id));
+        $this->dispatch(new RetryProjectImportCommand($failed->projectId->get()));
 
         $this->showsPageOf($failed, fn (AssertableInertia $page) => $page
-            ->where('sections.state.label', __('integrations.project_page.state.coming'))
+            ->where('sections.state.label', __('projects.page.import.state.coming'))
             ->has('sections.notices', 1)
             ->where('sections.notices.0.tone', StateTone::Busy->value)
             ->where('sections.notices.0.text', str_contains(?, self::READABLE_BRANCH))
@@ -58,11 +59,12 @@ final class ProjectRepositoryPartTest extends EngineTestCase
     public function test_a_cloned_project_shows_the_repository_with_the_branch_and_commit_it_came_from(): void
     {
         $failed = $this->failedImport();
-        $again = $this->dispatch(new StartRepositoryReimportCommand($failed->id));
+        $fill = $this->dispatch(new RetryProjectImportCommand($failed->projectId->get()));
 
-        $this->dispatch(new UpdateRepositoryImportCommand($again->id, UpdateRepositoryImportData::cloned()));
+        $again = RepositoryImport::query()->forFill($fill->id)->firstOrFail();
+        $commit = $again->shortCommit();
 
-        $commit = RepositoryImport::query()->findOrFail($again->id)->shortCommit();
+        $this->completeImport($again->asResource());
 
         $this->showsPageOf($failed, fn (AssertableInertia $page) => $page
             ->where('sections.notices', [])

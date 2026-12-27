@@ -16,10 +16,10 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(Ids::class)]
+#[TestSubject(Ids::class)]
 final class ResultFormatsTest extends EngineTestCase
 {
     use SeedsAccounts;

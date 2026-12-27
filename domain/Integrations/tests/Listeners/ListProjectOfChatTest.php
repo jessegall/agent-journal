@@ -14,10 +14,10 @@ use Domain\Integrations\Models\ChatRepository;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Events\ProjectGivenToChat;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ListProjectOfChat::class)]
+#[TestSubject(ListProjectOfChat::class)]
 final class ListProjectOfChatTest extends EngineTestCase
 {
     public function test_a_project_puts_its_repository_on_the_list_and_one_without_is_remembered(): void

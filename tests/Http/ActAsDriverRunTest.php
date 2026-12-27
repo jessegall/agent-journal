@@ -10,10 +10,10 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Middleware\ActAsDriverRun;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ActAsDriverRun::class)]
+#[TestSubject(ActAsDriverRun::class)]
 final class ActAsDriverRunTest extends EngineTestCase
 {
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';

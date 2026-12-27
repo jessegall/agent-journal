@@ -8,10 +8,10 @@ use App\Http\Pages\Settings\RequestLogEntryPage;
 use App\Http\Pages\Settings\RequestLogSettingsPage;
 use App\Http\Screens\PageAddressReader;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(PageAddressReader::class)]
+#[TestSubject(PageAddressReader::class)]
 final class PageAddressReaderTest extends EngineTestCase
 {
     public function test_an_address_names_its_page_its_route_values_and_its_query(): void

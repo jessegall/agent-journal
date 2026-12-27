@@ -7,10 +7,10 @@ namespace Tests\Engine\Health\Gauges;
 use App\Engine\Health\Gauges\LeftCommandGauge;
 use App\Engine\Shell\Dto\LeftCommand;
 use App\Engine\Shell\LeftCommandLog;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(LeftCommandGauge::class)]
+#[TestSubject(LeftCommandGauge::class)]
 final class LeftCommandGaugeTest extends EngineTestCase
 {
     public function test_it_counts_what_was_left_in_containers_in_the_last_hour_with_its_agent_and_container(): void

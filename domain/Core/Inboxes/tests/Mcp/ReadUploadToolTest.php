@@ -11,10 +11,10 @@ use Domain\Core\Inboxes\Mcp\Tools\ReadUploadTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadUploadTool::class)]
+#[TestSubject(ReadUploadTool::class)]
 final class ReadUploadToolTest extends EngineTestCase
 {
     use SeedsInbox;

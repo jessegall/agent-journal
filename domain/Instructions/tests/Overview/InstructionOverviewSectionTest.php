@@ -11,10 +11,10 @@ use Domain\Instructions\Commands\ApproveUserInstruction\ApproveUserInstructionCo
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Instructions\Overview\InstructionOverviewSection;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InstructionOverviewSection::class)]
+#[TestSubject(InstructionOverviewSection::class)]
 final class InstructionOverviewSectionTest extends EngineTestCase
 {
     use SeedsAccounts;

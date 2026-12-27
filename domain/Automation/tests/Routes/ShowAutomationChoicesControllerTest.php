@@ -12,10 +12,10 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Auth\AuthenticationException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowAutomationChoicesController::class)]
+#[TestSubject(ShowAutomationChoicesController::class)]
 final class ShowAutomationChoicesControllerTest extends EngineTestCase
 {
     use SeedsInbox;

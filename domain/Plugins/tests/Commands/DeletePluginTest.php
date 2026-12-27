@@ -38,9 +38,9 @@ use Domain\Tasks\TasksDomain;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(DeletePluginCommand::class)]
+#[TestSubject(DeletePluginCommand::class)]
 #[RequiresOptionalDomain(TasksDomain::class)]
 final class DeletePluginTest extends PluginPageTestCase
 {

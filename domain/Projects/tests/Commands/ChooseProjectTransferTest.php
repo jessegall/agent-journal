@@ -9,10 +9,10 @@ use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChooseProjectTransferCommand::class)]
+#[TestSubject(ChooseProjectTransferCommand::class)]
 final class ChooseProjectTransferTest extends EngineTestCase
 {
     use SeedsTransfers;

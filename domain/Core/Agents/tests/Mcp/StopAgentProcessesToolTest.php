@@ -13,10 +13,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(StopAgentProcessesTool::class)]
+#[TestSubject(StopAgentProcessesTool::class)]
 final class StopAgentProcessesToolTest extends EngineTestCase
 {
     use SeedsAssignments;

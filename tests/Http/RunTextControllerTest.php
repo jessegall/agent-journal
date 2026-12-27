@@ -20,10 +20,10 @@ use Illuminate\Http\Response;
 use Illuminate\Testing\TestResponse;
 use Override;
 use RuntimeException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RunTextController::class)]
+#[TestSubject(RunTextController::class)]
 final class RunTextControllerTest extends EngineTestCase
 {
     use SeedsInbox;

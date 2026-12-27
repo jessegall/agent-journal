@@ -10,10 +10,10 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Sessions\Models\DriverImage;
 use Illuminate\Support\Facades;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(BuildEveryAgentImage::class)]
+#[TestSubject(BuildEveryAgentImage::class)]
 final class BuildEveryAgentImageTest extends EngineTestCase
 {
     public function test_the_job_builds_the_agent_image_of_every_provider(): void

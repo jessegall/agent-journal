@@ -7,13 +7,13 @@ namespace Domain\Terminals\Tests\Scripts;
 use Domain\Terminals\Tests\Concerns\SweepsCopies;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The folders of chats that hold the first part of a session another folder goes on with.
  */
-#[ScriptTest('resources/terminal/lib/share-sessions.sh')]
+#[TestSubject('resources/terminal/lib/share-sessions.sh')]
 final class ShareSessionsScriptTest extends EngineTestCase
 {
     use SweepsCopies;

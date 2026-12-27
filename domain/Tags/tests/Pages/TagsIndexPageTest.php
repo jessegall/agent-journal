@@ -7,10 +7,10 @@ namespace Domain\Tags\Tests\Pages;
 use Domain\Tags\Http\Pages\TagsIndexPage;
 use Domain\Tags\Tests\Support\SeedsTags;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(TagsIndexPage::class)]
+#[TestSubject(TagsIndexPage::class)]
 final class TagsIndexPageTest extends EngineTestCase
 {
     use SeedsTags;

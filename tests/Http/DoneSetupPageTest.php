@@ -7,10 +7,10 @@ namespace Tests\Http;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Http\Pages\Setups\FirstAccount\DoneSetupPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(DoneSetupPage::class)]
+#[TestSubject(DoneSetupPage::class)]
 final class DoneSetupPageTest extends EngineTestCase
 {
     public function test_the_last_step_greets_the_user_by_first_name(): void

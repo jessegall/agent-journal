@@ -25,10 +25,10 @@ use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Support\Header;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(NewestChatEntriesDataResolver::class)]
+#[TestSubject(NewestChatEntriesDataResolver::class)]
 final class NewestChatEntriesDataResolverTest extends EngineTestCase
 {
     use SeedsInbox;

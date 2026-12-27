@@ -26,10 +26,10 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Support\SeedsTasks;
 use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(TaskShowPage::class)]
+#[TestSubject(TaskShowPage::class)]
 final class TaskShowPageTest extends EngineTestCase
 {
     use SeedsInbox;

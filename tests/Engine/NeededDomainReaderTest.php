@@ -26,14 +26,14 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Toolkits\ToolkitsDomain;
 use Illuminate\Support\Facades\Schema;
 use LogicException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NeededDomainReader;
 
 /**
  * Proves the domain selection of both isolated and shared suites.
  */
-#[Tests(NeededDomainReader::class)]
+#[TestSubject(NeededDomainReader::class)]
 final class NeededDomainReaderTest extends EngineTestCase
 {
     public function test_a_domain_test_selects_its_owner_and_required_domains_in_boot_order(): void
@@ -81,7 +81,7 @@ final class NeededDomainReaderTest extends EngineTestCase
 
     public function test_a_test_that_names_a_class_which_does_not_exist_is_refused(): void
     {
-        $test = new #[Tests('Tests\\Forgotten\\Import')] class {};
+        $test = new #[TestSubject('Tests\\Forgotten\\Import')] class {};
 
         $this->expectException(LogicException::class);
 

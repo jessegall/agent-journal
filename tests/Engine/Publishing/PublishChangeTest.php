@@ -19,10 +19,10 @@ use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Resources\SkillResource;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(PublishChange::class)]
+#[TestSubject(PublishChange::class)]
 final class PublishChangeTest extends EngineTestCase
 {
     public function test_a_changed_skill_is_published_to_the_agents_only_while_the_switch_is_on(): void

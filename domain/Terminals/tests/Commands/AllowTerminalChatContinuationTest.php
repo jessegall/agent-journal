@@ -16,10 +16,10 @@ use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AllowTerminalChatContinuationCommand::class)]
+#[TestSubject(AllowTerminalChatContinuationCommand::class)]
 final class AllowTerminalChatContinuationTest extends EngineTestCase
 {
     use StartsTerminalChats;

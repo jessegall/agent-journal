@@ -6,10 +6,10 @@ namespace Domain\Integrations\Tests\Support;
 
 use Domain\Integrations\Support\ServiceSites;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ServiceSites::class)]
+#[TestSubject(ServiceSites::class)]
 final class ServiceSitesTest extends EngineTestCase
 {
     /**

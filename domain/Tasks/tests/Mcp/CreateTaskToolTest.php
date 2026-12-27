@@ -7,10 +7,10 @@ namespace Domain\Tasks\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateTaskTool::class)]
+#[TestSubject(CreateTaskTool::class)]
 final class CreateTaskToolTest extends EngineTestCase
 {
     use SeedsInbox;

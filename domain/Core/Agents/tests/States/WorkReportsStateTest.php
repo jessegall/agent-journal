@@ -16,13 +16,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ReplacesTestTranslations;
 use Tests\Support\TimeLimits\TimeLimit;
 
-#[StateTest(WorkReportsState::class)]
+#[TestSubject(WorkReportsState::class)]
 final class WorkReportsStateTest extends EngineTestCase
 {
     use ReplacesTestTranslations;

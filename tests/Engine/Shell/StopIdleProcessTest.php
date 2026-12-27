@@ -13,9 +13,9 @@ use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(StopIdleProcessCommand::class)]
+#[TestSubject(StopIdleProcessCommand::class)]
 final class StopIdleProcessTest extends AgentContainerTestCase
 {
     public function test_the_process_is_asked_to_end_and_keeps_for_how_long_it_did_nothing(): void

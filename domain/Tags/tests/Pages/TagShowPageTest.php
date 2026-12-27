@@ -9,10 +9,10 @@ use Domain\Tags\Models\Tag;
 use Domain\Tags\Tests\Support\SeedsTags;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(TagShowPage::class)]
+#[TestSubject(TagShowPage::class)]
 final class TagShowPageTest extends EngineTestCase
 {
     use SeedsTags;

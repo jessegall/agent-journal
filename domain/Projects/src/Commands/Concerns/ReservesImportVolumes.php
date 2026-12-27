@@ -25,7 +25,7 @@ trait ReservesImportVolumes
         $fill = $project->reserveImportDestination($this->volumes->room());
         $preparing = $project->getStorage($fill->storage_id)->firstVolumePreparation()->get();
 
-        yield from $preparing->type->jobFor($project->id, $preparing->id);
+        yield $preparing->type->jobFor($project->id, $preparing->id);
 
         return $fill;
     }

@@ -11,10 +11,11 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\PageTest;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(StartedAgentActivityPage::class)]
+#[TestSubject(StartedAgentActivityPage::class)]
 final class StartedAgentActivityPageTest extends EngineTestCase
 {
     use RecordsNativeChildren;
@@ -33,10 +34,15 @@ final class StartedAgentActivityPageTest extends EngineTestCase
         $this->play($runId, 'claude', 'subagent tool call');
 
         $child = $this->newestChildIn($chatId);
-        $page = $this->get(route('chats.subagents.activity', [$chatId, $child->id]))->assertOk()->viewData('page');
+        $shown = $this->get(route('chats.subagents.activity', [$chatId, $child->id]));
         $hostActor = RecordReference::toActor($host->actorId)->toText();
 
-        $this->assertCount(1, $page['props']['childActivity']);
-        $this->assertSame([".DriverRunEvent@{$hostActor}"], $page['liveProps']['childActivity']['listeners'][0]['events']);
+        $shown->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('childTab', 'activity')
+            ->has('childActivity', 1));
+
+        $live = $shown->viewData('page')['liveProps']['childActivity'];
+
+        $this->assertSame([".DriverRunEvent@{$hostActor}"], $live['listeners'][0]['events']);
     }
 }

@@ -10,9 +10,9 @@ use Domain\Plugins\Jobs\StartDueDashboards;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(StartDueDashboards::class)]
+#[TestSubject(StartDueDashboards::class)]
 final class StartDueDashboardsTest extends PluginPageTestCase
 {
     use SeedsDashboards;

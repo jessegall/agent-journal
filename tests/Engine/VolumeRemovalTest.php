@@ -10,10 +10,10 @@ use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(VolumeRemoval::class)]
+#[TestSubject(VolumeRemoval::class)]
 final class VolumeRemovalTest extends EngineTestCase
 {
     /**

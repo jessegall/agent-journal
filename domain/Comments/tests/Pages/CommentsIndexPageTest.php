@@ -9,11 +9,11 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
 use Domain\Comments\Resources\CommentResource;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[PageTest(CommentsIndexPage::class)]
+#[TestSubject(CommentsIndexPage::class)]
 final class CommentsIndexPageTest extends EngineTestCase
 {
     use SeedsBookmarks;

@@ -16,10 +16,10 @@ use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Jobs\UpdatePlanDock;
 use Domain\Plans\Tests\Support\StartsPlans;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UpdatePlanDock::class)]
+#[TestSubject(UpdatePlanDock::class)]
 final class UpdatePlanDockTest extends EngineTestCase
 {
     use SeedsDockItems;

@@ -15,11 +15,11 @@ use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChooseProjectGithubAccountCommand::class)]
+#[TestSubject(ChooseProjectGithubAccountCommand::class)]
 final class ChooseProjectGithubAccountTest extends EngineTestCase
 {
     use SeedsIntegrations;

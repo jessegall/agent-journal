@@ -8,14 +8,14 @@ use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Validators\Architecture\RawSqlScan;
 use Tests\Architecture\Validators\CodeStyle\TernaryReturnValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A change is judged by reading the changed files and no other file of the project.
  */
-#[EngineTest(CodeValidatorRegistry::class)]
+#[TestSubject(CodeValidatorRegistry::class)]
 final class ChangedFileRulesTest extends EngineTestCase
 {
     public function test_only_a_rule_that_needs_no_other_file_judges_a_change(): void

@@ -14,10 +14,10 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 
-#[CommandTest(MeasureProcessLineCommand::class)]
+#[TestSubject(MeasureProcessLineCommand::class)]
 final class MeasureProcessLineTest extends AgentContainerTestCase
 {
     public function test_each_agent_counts_once_from_its_oldest_process_in_line_and_a_native_child_is_one_of_its_own(): void

@@ -6,10 +6,10 @@ namespace Tests\Install;
 
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Finder\Finder;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ScriptTest('.docker/app/Dockerfile')]
+#[TestSubject('.docker/app/Dockerfile')]
 final class ImageSourcesTest extends EngineTestCase
 {
     public function test_every_file_the_vite_config_imports_from_the_project_reaches_the_image_build(): void

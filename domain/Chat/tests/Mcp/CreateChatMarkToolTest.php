@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateChatMarkTool::class)]
+#[TestSubject(CreateChatMarkTool::class)]
 final class CreateChatMarkToolTest extends EngineTestCase
 {
     use SeedsInbox;

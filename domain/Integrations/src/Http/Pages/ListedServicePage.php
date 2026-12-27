@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\SelectsRecord;
 use App\Http\Pages\Contracts\ListedServiceSource;

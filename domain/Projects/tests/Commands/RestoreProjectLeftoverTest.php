@@ -17,11 +17,11 @@ use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FakeSecretStorage;
 
-#[CommandTest(RestoreProjectLeftoverCommand::class)]
+#[TestSubject(RestoreProjectLeftoverCommand::class)]
 final class RestoreProjectLeftoverTest extends EngineTestCase
 {
     use SeedsStorage;

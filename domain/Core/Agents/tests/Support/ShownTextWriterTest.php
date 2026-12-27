@@ -45,10 +45,10 @@ use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShownTextWriter::class)]
+#[TestSubject(ShownTextWriter::class)]
 final class ShownTextWriterTest extends EngineTestCase
 {
     use SeedsAccounts;

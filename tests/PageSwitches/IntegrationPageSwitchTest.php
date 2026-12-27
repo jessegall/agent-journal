@@ -10,12 +10,12 @@ use Domain\Integrations\Tests\Support\SeedsChanges;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Integrations\Tests\Support\SeedsProposals;
 use Override;
-use Tests\Support\Attributes\EveryPageTest;
+use Tests\Support\Attributes\WalkerTest;
 
 /**
  * Every page of the integrations, opened from the others.
  */
-#[EveryPageTest]
+#[WalkerTest]
 final class IntegrationPageSwitchTest extends PageSwitchTestCase
 {
     use OpensSecondRecords;

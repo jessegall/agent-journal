@@ -14,9 +14,9 @@ use Tests\Engine\Fixtures\FindBookCommand;
 use Tests\Engine\Fixtures\NameReadersCommand;
 use Tests\Engine\Fixtures\ShelveBookCommand;
 use Tests\Engine\Fixtures\StockBoxCommand;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[EngineTest(ResolveBindingsMiddleware::class)]
+#[TestSubject(ResolveBindingsMiddleware::class)]
 final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
 {
     public function test_a_root_target_is_loaded_and_a_child_found_through_it(): void

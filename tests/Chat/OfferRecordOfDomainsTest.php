@@ -12,10 +12,10 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Models\Question;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DockRecordCommand::class)]
+#[TestSubject(DockRecordCommand::class)]
 final class OfferRecordOfDomainsTest extends EngineTestCase
 {
     use SeedsDockItems;

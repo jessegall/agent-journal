@@ -12,10 +12,10 @@ use Domain\Projects\Http\Dialogs\ProjectAddedDialog;
 use Domain\Projects\Jobs\InspectFolder;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectAddedDialog::class)]
+#[TestSubject(ProjectAddedDialog::class)]
 final class ProjectAddedDialogTest extends EngineTestCase
 {
     public function test_the_last_step_shows_the_project_that_was_added_also_when_a_newer_one_stands_beside_it_with_add_another_and_done_and_closes_with_it_chosen(): void

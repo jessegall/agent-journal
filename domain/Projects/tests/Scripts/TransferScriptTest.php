@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Scripts;
 
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 
 /**
  * The transfer's step behind its screen, run for real in a shell: Esc stops the step and waits for its end.
  */
-#[ScriptTest('domain/Projects/resources/terminal/lib/transfer-files.sh')]
+#[TestSubject('domain/Projects/resources/terminal/lib/transfer-files.sh')]
 final class TransferScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;

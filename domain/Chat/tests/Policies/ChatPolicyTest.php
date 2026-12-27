@@ -29,10 +29,10 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatPolicy::class)]
+#[TestSubject(ChatPolicy::class)]
 final class ChatPolicyTest extends EngineTestCase
 {
     use SeedsAccounts;

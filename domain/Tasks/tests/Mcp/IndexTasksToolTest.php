@@ -17,10 +17,10 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexTasksTool::class)]
+#[TestSubject(IndexTasksTool::class)]
 final class IndexTasksToolTest extends EngineTestCase
 {
     use SeedsAssignments;
@@ -39,9 +39,9 @@ final class IndexTasksToolTest extends EngineTestCase
             ->assertHasNoErrors()
             ->assertSee(['Of the parent', 'Of the child'])
             ->assertDontSee('Of the user');
-        $this->assertListed($parent, ['whose' => 'subagents'], 'Of the child');
-        $this->assertListed($parent, ['whose' => 'others'], 'Of the user');
-        $this->assertListed($child, ['whose' => 'subagents'], '"total":0');
+        $this->assertListed($parent, ['owner' => 'subagents'], 'Of the child');
+        $this->assertListed($parent, ['owner' => 'other'], 'Of the user');
+        $this->assertListed($child, ['owner' => 'subagents'], '"total":0');
         $this->assertListed($child, ['number' => $numbers[0]], 'Of the user');
     }
 

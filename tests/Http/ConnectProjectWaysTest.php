@@ -6,10 +6,10 @@ namespace Tests\Http;
 
 use Domain\Projects\Http\Pages\Setups\ConnectProjectSetupPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ConnectProjectSetupPage::class)]
+#[TestSubject(ConnectProjectSetupPage::class)]
 final class ConnectProjectWaysTest extends EngineTestCase
 {
     public function test_the_step_shows_as_designed(): void

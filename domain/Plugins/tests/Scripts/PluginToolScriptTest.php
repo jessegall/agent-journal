@@ -9,13 +9,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The script that runs a tool of a plugin, for real in a temporary folder.
  */
-#[ScriptTest('domain/Plugins/resources/checker/tool.sh')]
+#[TestSubject('domain/Plugins/resources/checker/tool.sh')]
 final class PluginToolScriptTest extends EngineTestCase
 {
     private const string SCRIPT = 'domain/Plugins/resources/checker/tool.sh';

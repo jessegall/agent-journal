@@ -12,10 +12,10 @@ use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Jobs\MarkNewPlan;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MarkNewPlan::class)]
+#[TestSubject(MarkNewPlan::class)]
 final class MarkNewPlanTest extends EngineTestCase
 {
     use SeedsInbox;

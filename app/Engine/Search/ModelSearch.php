@@ -96,7 +96,9 @@ final readonly class ModelSearch
         }
 
         foreach ($query->viewer as $viewer) {
-            $this->owners->limit($found, $query->whose, $viewer->actorId());
+            foreach ($query->owner as $owner) {
+                $this->owners->limit($found, $owner, $viewer->actorId());
+            }
         }
 
         $sections = $matches->loadedSections();

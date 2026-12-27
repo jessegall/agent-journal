@@ -17,10 +17,10 @@ use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MarkSessionStart::class)]
+#[TestSubject(MarkSessionStart::class)]
 final class MarkSessionStartTest extends EngineTestCase
 {
     use OpensMarks;

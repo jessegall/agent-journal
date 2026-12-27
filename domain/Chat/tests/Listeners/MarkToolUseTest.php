@@ -28,12 +28,12 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedToolAnswer;
 
-#[ListenerTest(MarkToolUse::class)]
+#[TestSubject(MarkToolUse::class)]
 final class MarkToolUseTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

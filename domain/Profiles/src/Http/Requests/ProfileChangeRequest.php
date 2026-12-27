@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Requests;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Mcp\Contracts\ToolIndex;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Http\Requests\Concerns\ValidatesProfileSettings;
 use Domain\Profiles\Support\ProfileGrantRegistry;

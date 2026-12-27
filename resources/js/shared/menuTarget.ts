@@ -4,6 +4,7 @@ export const PAGE = "page";
 const TEXT = "text";
 const MARKED = "[data-context-menu]";
 const EDITABLE = 'input, textarea, select, [contenteditable="true"], [contenteditable=""], [data-native-menu]';
+const PARENT_MENU = "[data-parent-menu]";
 const INTERACTIVE = 'button, a, input, select, textarea, [role="button"], [role="link"], [tabindex]';
 
 /**
@@ -49,12 +50,15 @@ function pageTargetOf(opener: HTMLElement): MenuTarget {
     return { mark: pageMarkOf(window.location.pathname), element: document.body, opener };
 }
 
-/** The nearest marked element from the start up; none past an unmarked control, such as a link in a text. */
+/**
+ * The nearest marked element from the start up; none past an unmarked control, such as a link in a text. A control with
+ * data-parent-menu opens the menu of the element it stands in.
+ */
 export function markedElementOf(start: Element): HTMLElement | null {
     let element: Element | null = start;
 
     while (element !== null && !element.matches(MARKED)) {
-        if (element.matches(INTERACTIVE)) return null;
+        if (element.matches(INTERACTIVE) && !element.matches(PARENT_MENU)) return null;
 
         element = element.parentElement;
     }

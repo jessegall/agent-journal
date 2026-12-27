@@ -10,10 +10,10 @@ use Domain\Books\Events\BookPageMoved;
 use Domain\Books\Exceptions\BookRefused;
 use Domain\Books\Models\Book;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(MoveBookPageCommand::class)]
+#[TestSubject(MoveBookPageCommand::class)]
 final class MoveBookPageTest extends EngineTestCase
 {
     use SeedsBooks;

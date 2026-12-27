@@ -25,10 +25,10 @@ use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(WorkingFolderReader::class)]
+#[TestSubject(WorkingFolderReader::class)]
 final class WorkingFolderReaderTest extends EngineTestCase
 {
     use EndsStorageWork;

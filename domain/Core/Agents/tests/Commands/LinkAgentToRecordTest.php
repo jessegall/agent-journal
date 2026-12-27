@@ -12,10 +12,10 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(LinkAgentToRecordCommand::class)]
+#[TestSubject(LinkAgentToRecordCommand::class)]
 final class LinkAgentToRecordTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -9,10 +9,10 @@ use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Http\Controllers\UpdateNotificationController;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UpdateNotificationController::class)]
+#[TestSubject(UpdateNotificationController::class)]
 final class UpdateNotificationControllerTest extends EngineTestCase
 {
     use SeedsNotifications;

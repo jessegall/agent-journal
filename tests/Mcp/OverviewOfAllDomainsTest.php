@@ -25,12 +25,12 @@ use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CopiesRecords;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadOverviewTool::class)]
+#[TestSubject(ReadOverviewTool::class)]
 final class OverviewOfAllDomainsTest extends EngineTestCase
 {
     use CopiesRecords;

@@ -33,10 +33,10 @@ use Tests\Engine\Fixtures\QuietDomain;
 use Tests\Engine\Fixtures\SelfOptionalDomain;
 use Tests\Engine\Fixtures\SelfRequiringDomain;
 use Tests\Engine\Fixtures\TestDomain;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DomainRegistry::class)]
+#[TestSubject(DomainRegistry::class)]
 final class DomainRegistryTest extends EngineTestCase
 {
     /**

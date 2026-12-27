@@ -11,10 +11,10 @@ use Domain\Core\Agents\Tests\Support\ShowsTurnTexts;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(KeepRefusedText::class)]
+#[TestSubject(KeepRefusedText::class)]
 final class KeepRefusedTextTest extends EngineTestCase
 {
     use ShowsTurnTexts;

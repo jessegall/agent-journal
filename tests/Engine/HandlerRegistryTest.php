@@ -15,10 +15,10 @@ use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\SameName;
 use Tests\Engine\Fixtures\SameName\SameNameDomain;
 use Tests\Engine\Fixtures\TestDomain;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(HandlerRegistry::class)]
+#[TestSubject(HandlerRegistry::class)]
 final class HandlerRegistryTest extends EngineTestCase
 {
     private const string NO_CORE_DOMAINS = __DIR__.'/Fixtures/NoCoreDomains';

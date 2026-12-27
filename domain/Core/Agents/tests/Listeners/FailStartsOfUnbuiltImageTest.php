@@ -14,10 +14,10 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(FailStartsOfUnbuiltImage::class)]
+#[TestSubject(FailStartsOfUnbuiltImage::class)]
 final class FailStartsOfUnbuiltImageTest extends EngineTestCase
 {
     use SeedsStarts;

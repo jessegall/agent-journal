@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Instructions\Mcp\Tools\IndexInstructionsTool;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Domain\Instructions\Tests\Support\SeedsProposals;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexInstructionsTool::class)]
+#[TestSubject(IndexInstructionsTool::class)]
 final class IndexInstructionsToolTest extends EngineTestCase
 {
     use SeedsInstructions;

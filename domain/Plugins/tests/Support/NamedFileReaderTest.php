@@ -10,9 +10,9 @@ use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Support\NamedFileReader;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(NamedFileReader::class)]
+#[TestSubject(NamedFileReader::class)]
 final class NamedFileReaderTest extends PluginPageTestCase
 {
     use SeedsFindings;

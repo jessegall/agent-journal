@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Override;
 use Symfony\Component\HttpFoundation\Response;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RunsSignInLines;
 
-#[Tests(TakeTunnelSignInController::class)]
+#[TestSubject(TakeTunnelSignInController::class)]
 final class TakeTunnelSignInControllerTest extends EngineTestCase
 {
     use RunsSignInLines;

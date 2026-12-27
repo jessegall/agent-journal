@@ -12,10 +12,10 @@ use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatActivityPage::class)]
+#[TestSubject(ChatActivityPage::class)]
 final class ChatActivityPageOfDomainsTest extends EngineTestCase
 {
     use SeedsInbox;

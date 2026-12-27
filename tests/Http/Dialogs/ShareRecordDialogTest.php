@@ -26,13 +26,13 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Sharing a record and handing it over from a page: who each dialog offers, and what choosing them does.
  */
-#[EngineTest(ShareRecordDialog::class)]
+#[TestSubject(ShareRecordDialog::class)]
 final class ShareRecordDialogTest extends EngineTestCase
 {
     use SeedsAssignments;

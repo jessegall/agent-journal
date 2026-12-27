@@ -8,10 +8,10 @@ use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Events\AutomationDeleted;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\PicksOccurrences;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteAutomationCommand::class)]
+#[TestSubject(DeleteAutomationCommand::class)]
 final class DeleteAutomationTest extends EngineTestCase
 {
     use MakesAutomations;

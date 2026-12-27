@@ -10,10 +10,10 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Options\Some;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\SnapshotFileReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SnapshotFileReader::class)]
+#[TestSubject(SnapshotFileReader::class)]
 final class SnapshotFileReaderTest extends EngineTestCase
 {
     public function test_a_file_is_read_once_and_then_comes_from_the_cache(): void

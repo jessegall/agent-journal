@@ -17,10 +17,10 @@ use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Support\TaskFocusReader;
 use Domain\Tasks\Tests\Support\CallsHooksWithTasks;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(TasksRootState::class)]
+#[TestSubject(TasksRootState::class)]
 final class TasksRootStateTest extends EngineTestCase
 {
     use CallsHooksWithTasks;

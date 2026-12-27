@@ -6,10 +6,10 @@ namespace Domain\Core\Agents\Tests\Support;
 
 use App\Engine\Projects\PrivatePathRule;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PrivatePathRule::class)]
+#[TestSubject(PrivatePathRule::class)]
 final class PrivatePathRuleTest extends EngineTestCase
 {
     #[TestWith(['~/.ssh/config'])]

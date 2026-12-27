@@ -14,10 +14,10 @@ use Domain\Integrations\Tests\Support\OffersActions;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ActionSender::class)]
+#[TestSubject(ActionSender::class)]
 final class ActionSenderTest extends EngineTestCase
 {
     use OffersActions;

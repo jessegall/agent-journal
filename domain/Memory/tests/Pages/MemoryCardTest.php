@@ -14,10 +14,10 @@ use Domain\Memory\Data\MemoryCardData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Http\MemoryCard;
 use Domain\Memory\Models\Memory;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MemoryCard::class)]
+#[TestSubject(MemoryCard::class)]
 final class MemoryCardTest extends EngineTestCase
 {
     private const string TEXT = 'Run only the domain tests.';

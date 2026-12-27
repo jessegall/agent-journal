@@ -9,11 +9,11 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tags\Mcp\TagsOverviewExtension;
 use Domain\Tasks\Mcp\Tools\TaskOverviewTool;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Tags\SeedsTagExamples;
 
-#[Tests(TagsOverviewExtension::class)]
+#[TestSubject(TagsOverviewExtension::class)]
 final class TagsOverviewExtensionTest extends EngineTestCase
 {
     use SeedsAccounts;

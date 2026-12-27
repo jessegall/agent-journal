@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Engine\Overview;
 
 use App\Engine\Overview\RecordLines;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * @internal
  */
-#[EngineTest(RecordLines::class)]
+#[TestSubject(RecordLines::class)]
 final class RecordLinesTest extends EngineTestCase
 {
     public function test_a_record_reads_as_lines_with_its_lists_under_their_names(): void

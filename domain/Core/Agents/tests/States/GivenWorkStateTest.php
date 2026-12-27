@@ -39,10 +39,10 @@ use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(GivenWorkState::class)]
+#[TestSubject(GivenWorkState::class)]
 final class GivenWorkStateTest extends EngineTestCase
 {
     use SeedsAssignments;

@@ -8,11 +8,11 @@ use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[ToolTest(CreateCommentTool::class)]
+#[TestSubject(CreateCommentTool::class)]
 final class CreateCommentToolTest extends EngineTestCase
 {
     use SeedsBookmarks;

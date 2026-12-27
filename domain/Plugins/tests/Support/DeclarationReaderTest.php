@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Support;
 
 use Domain\Plugins\Support\DeclarationReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DeclarationReader::class)]
+#[TestSubject(DeclarationReader::class)]
 final class DeclarationReaderTest extends EngineTestCase
 {
     /**

@@ -104,7 +104,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
-use App\Http\Pages\Contracts\AddressedRecord;
+use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\BoxLabels\Data\BoxLabelActionsData;

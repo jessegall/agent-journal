@@ -24,7 +24,7 @@ final class ScriptStoreItemData extends JournalData
     /**
      * @param  string  $key
      * @param  string  $name
-     * @param  string  $whose  the actor's name, or every script for a shared value
+     * @param  string  $owner  the actor's name, or every script for a shared value
      * @param  string  $value
      * @param  string  $changed
      * @param  PageActionData|Optional  $clear  Clear for a shared value, which asks first; left out for a value of this script
@@ -32,7 +32,7 @@ final class ScriptStoreItemData extends JournalData
     public function __construct(
         public readonly string $key,
         public readonly string $name,
-        public readonly string $whose,
+        public readonly string $owner,
         public readonly string $value,
         public readonly string $changed,
         public readonly PageActionData|Optional $clear = new Optional(),
@@ -41,25 +41,25 @@ final class ScriptStoreItemData extends JournalData
     /**
      * The kept value as the panel shows it, with whose it is.
      */
-    public static function ofValue(ScriptStoreValue $value, string $whose): self
+    public static function ofValue(ScriptStoreValue $value, string $owner): self
     {
         $resource = $value->asResource();
         $changed = $resource->updatedAt->format(self::CHANGED_FORMAT);
 
-        return new self($value->id, $value->name, $whose, (string) json_encode($resource->value->value), $changed);
+        return new self($value->id, $value->name, $owner, (string) json_encode($resource->value->value), $changed);
     }
 
     /**
      * A shared value as the panel shows it, with its own Clear.
      */
-    public static function ofSharedValue(ScriptStoreValue $value, string $whose, PageActionData $clear): self
+    public static function ofSharedValue(ScriptStoreValue $value, string $owner, PageActionData $clear): self
     {
-        $item = self::ofValue($value, $whose);
+        $item = self::ofValue($value, $owner);
 
         return new self(
             $item->key,
             $item->name,
-            $item->whose,
+            $item->owner,
             $item->value,
             $item->changed,
             $clear,

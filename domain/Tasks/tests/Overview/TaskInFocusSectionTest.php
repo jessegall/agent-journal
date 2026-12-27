@@ -16,10 +16,10 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Overview\TaskInFocusSection;
 use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Resources\TaskResource;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TaskInFocusSection::class)]
+#[TestSubject(TaskInFocusSection::class)]
 final class TaskInFocusSectionTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ToolAnswers\AnswerChoices;
 use Tests\Support\ToolAnswers\AnswerShape;
 
-#[Tests(AnswerShape::class)]
+#[TestSubject(AnswerShape::class)]
 final class AnswerShapeTest extends EngineTestCase
 {
     public function test_a_field_that_is_absent_or_empty_in_one_answer_is_not_required(): void

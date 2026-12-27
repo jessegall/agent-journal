@@ -6,10 +6,10 @@ namespace Domain\Integrations\Tests\Policies;
 
 use Domain\Integrations\Policies\IntegrationProposalPolicy;
 use Domain\Integrations\Tests\Support\SeedsProposals;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(IntegrationProposalPolicy::class)]
+#[TestSubject(IntegrationProposalPolicy::class)]
 final class IntegrationProposalPolicyTest extends EngineTestCase
 {
     use SeedsProposals;

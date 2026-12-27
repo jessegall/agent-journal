@@ -13,10 +13,10 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\ProposesPlugins;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[Tests(PluginProposalCard::class)]
+#[TestSubject(PluginProposalCard::class)]
 final class PluginProposalCardTest extends PluginPageTestCase
 {
     use ProposesPlugins;

@@ -9,10 +9,10 @@ use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Events\ProjectCheckoutChosen;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChooseProjectCheckoutCommand::class)]
+#[TestSubject(ChooseProjectCheckoutCommand::class)]
 final class ChooseProjectCheckoutTest extends EngineTestCase
 {
     use SeedsAgentProjects;

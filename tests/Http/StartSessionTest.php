@@ -9,11 +9,11 @@ use Illuminate\Testing\TestResponse;
 use Inertia\Inertia;
 use Override;
 use Symfony\Component\HttpFoundation\Response;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SwitchesPages;
 
-#[Tests(StartSession::class)]
+#[TestSubject(StartSession::class)]
 final class StartSessionTest extends EngineTestCase
 {
     use SwitchesPages;

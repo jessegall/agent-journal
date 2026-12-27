@@ -8,10 +8,10 @@ use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use App\Engine\Updates\UpdateFolder;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(WriteUpdateSwitch::class)]
+#[TestSubject(WriteUpdateSwitch::class)]
 final class WriteUpdateSwitchTest extends EngineTestCase
 {
     public function test_switching_automatic_updates_on_and_back_writes_the_switch_for_the_host_updater(): void

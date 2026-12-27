@@ -24,11 +24,11 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateStorageOperationCommand::class)]
+#[TestSubject(UpdateStorageOperationCommand::class)]
 final class UpdateStorageOperationTest extends EngineTestCase
 {
     use SeedsStorage;

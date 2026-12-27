@@ -7,23 +7,24 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Http\Contracts\DnsHostResolver;
+use App\Engine\Options\Some;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
-use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
-use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\Request;
@@ -297,9 +298,38 @@ trait SeedsIntegrations
 
         $account = $this->connectedAccount($this->actor());
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData($branch)));
-        $data = UpdateRepositoryImportData::failed(__('integrations.clone.commit_gone'));
 
-        return $this->dispatch(new UpdateRepositoryImportCommand($import->id, $data));
+        $this->failImport($import);
+
+        return $import;
+    }
+
+    /**
+     * Ends the work that fills the project of the import, as its files did not come.
+     */
+    protected function failImport(RepositoryImportResource $import): void
+    {
+        $data = UpdateStorageOperationData::failedWith(new Some(__('integrations.clone.commit_gone')));
+
+        $this->endImport($import, $data);
+    }
+
+    /**
+     * Ends the work that fills the project of the import, whose files are there.
+     */
+    protected function completeImport(RepositoryImportResource $import): void
+    {
+        $this->endImport($import, UpdateStorageOperationData::filled());
+    }
+
+    /**
+     * Ends the work that fills the project of the import in that way.
+     */
+    private function endImport(RepositoryImportResource $import, UpdateStorageOperationData $data): void
+    {
+        $command = new UpdateStorageOperationCommand($import->projectId->get(), $import->fillOperationId->get(), $data);
+
+        $this->dispatch($command);
     }
 
     /**

@@ -8,11 +8,11 @@ use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Shell\Commands\CreateNativeProcess\CreateNativeProcessCommand;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 
-#[CommandTest(CreateNativeProcessCommand::class)]
+#[TestSubject(CreateNativeProcessCommand::class)]
 final class CreateNativeProcessTest extends EngineTestCase
 {
     use MovesCommandsToBackground;

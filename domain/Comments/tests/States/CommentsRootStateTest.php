@@ -18,10 +18,10 @@ use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(CommentsRootState::class)]
+#[TestSubject(CommentsRootState::class)]
 final class CommentsRootStateTest extends EngineTestCase
 {
     use CommentsOnBookmark;

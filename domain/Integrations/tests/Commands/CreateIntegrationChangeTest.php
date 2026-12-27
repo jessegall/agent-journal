@@ -12,10 +12,10 @@ use Domain\Integrations\Enums\BodyFormat;
 use Domain\Integrations\Events\IntegrationChangeCreated;
 use Domain\Integrations\Exceptions\IntegrationChangeRefused;
 use Domain\Integrations\Tests\Support\SeedsChanges;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateIntegrationChangeCommand::class)]
+#[TestSubject(CreateIntegrationChangeCommand::class)]
 final class CreateIntegrationChangeTest extends EngineTestCase
 {
     use SeedsChanges;

@@ -10,10 +10,10 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FinishedAgentStateCleanup::class)]
+#[TestSubject(FinishedAgentStateCleanup::class)]
 final class FinishedAgentStateCleanupTest extends EngineTestCase
 {
     use SeedsAssignments;

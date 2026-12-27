@@ -19,13 +19,13 @@ use Domain\Terminals\Http\Extensions\TypedChoice;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\SettingsLineWriter;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What the chat says of a choice that was typed in a terminal before the driver there reports it.
  */
-#[Tests(TypedChoice::class)]
+#[TestSubject(TypedChoice::class)]
 final class TypedChoiceTest extends EngineTestCase
 {
     use StartsTerminalChats;

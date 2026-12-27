@@ -14,10 +14,10 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Jobs\MarkNewTask;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MarkNewTask::class)]
+#[TestSubject(MarkNewTask::class)]
 final class MarkNewTaskTest extends EngineTestCase
 {
     use SeedsInbox;

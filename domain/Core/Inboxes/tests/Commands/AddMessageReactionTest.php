@@ -10,10 +10,10 @@ use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AddMessageReactionCommand::class)]
+#[TestSubject(AddMessageReactionCommand::class)]
 final class AddMessageReactionTest extends EngineTestCase
 {
     use SeedsInbox;

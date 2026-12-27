@@ -8,7 +8,8 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\Option;
-use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\Enums\OwnerGroup;
+use App\Engine\Records\OwnerChoiceReader;
 use App\Engine\Records\RecordOwnerFilter;
 use App\Http\Filters\Contracts\ListFilter;
 use BackedEnum;
@@ -59,17 +60,20 @@ abstract class IndexTool extends JournalTool
     final public function handle(
         Request $request,
         RecordOwnerFilter $owners,
+        OwnerChoiceReader $choices,
         CurrentActor $current,
         ActorNameReader $names,
     ): Response {
         try {
             $query = $this->query($request);
+
+            if ($this->ownerGroups() !== [] && $this->numberIn($request)->isEmpty()) {
+                $owner = $choices->read($request->string('owner')->toString(), $this->ownerGroups());
+
+                $owners->limit($query, $owner, $current->actor()->actorId());
+            }
         } catch (DomainRefusal $refusal) {
             return Response::error($refusal->messageForAgent());
-        }
-
-        if ($this->whoseChoices() !== [] && $this->numberIn($request)->isEmpty()) {
-            $owners->limit($query, $request->enum('whose', Whose::class, Whose::Own), $current->actor()->actorId());
         }
 
         $page = max(1, $request->integer('page', 1));
@@ -150,7 +154,7 @@ abstract class IndexTool extends JournalTool
         $filters = array_map(self::valueOf(...), ($this->filterType())::cases());
 
         return [
-            ...$this->whoseArgument($schema),
+            ...$this->ownerArgument($schema),
             ...$this->arguments($schema),
             ...$this->numberArgument($schema),
             'filter' => $schema->string()->enum($filters)->description(__('core.mcp.index_tool.filter')),
@@ -193,34 +197,34 @@ abstract class IndexTool extends JournalTool
     }
 
     /**
-     * Whose records an agent may request; none for records that belong to nobody, such as projects.
+     * The groups of owners an agent lists the records of; none for records that belong to nobody, such as projects.
      *
-     * @return list<Whose>
+     * @return list<OwnerGroup>
      */
-    protected function whoseChoices(): array
+    protected function ownerGroups(): array
     {
         return [];
     }
 
     /**
-     * The argument that says whose records to list; none for records that belong to nobody.
+     * The argument that names the owner of the records to list; none for records that belong to nobody.
      *
      * @param  JsonSchema  $schema
      * @return array<string, mixed>
      */
-    private function whoseArgument(JsonSchema $schema): array
+    private function ownerArgument(JsonSchema $schema): array
     {
-        $choices = array_map(self::valueOf(...), $this->whoseChoices());
+        $choices = array_map(self::valueOf(...), $this->ownerGroups());
 
         if ($choices === []) {
             return [];
         }
 
-        $description = in_array(Whose::Project->value, $choices, true)
-            ? __('core.mcp.index_tool.whose')
-            : __('core.mcp.index_tool.whose_without_project');
+        $description = in_array(OwnerGroup::Project->value, $choices, true)
+            ? __('core.mcp.index_tool.owner')
+            : __('core.mcp.index_tool.owner_without_project');
 
-        return ['whose' => $schema->string()->enum($choices)->description($description)];
+        return ['owner' => $schema->string()->description($description)];
     }
 
     /**

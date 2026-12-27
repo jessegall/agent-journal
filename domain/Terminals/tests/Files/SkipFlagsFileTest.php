@@ -6,10 +6,10 @@ namespace Domain\Terminals\Tests\Files;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Domain\Terminals\Files\SkipFlagsFile;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SkipFlagsFile::class)]
+#[TestSubject(SkipFlagsFile::class)]
 final class SkipFlagsFileTest extends EngineTestCase
 {
     public function test_the_file_holds_the_skip_flag_of_every_provider_that_has_one(): void

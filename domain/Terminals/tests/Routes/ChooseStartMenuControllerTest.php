@@ -7,10 +7,10 @@ namespace Domain\Terminals\Tests\Routes;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChooseStartMenuController::class)]
+#[TestSubject(ChooseStartMenuController::class)]
 final class ChooseStartMenuControllerTest extends EngineTestCase
 {
     /**

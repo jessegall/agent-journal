@@ -8,11 +8,11 @@ use App\Engine\States\CurrentWalk;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Support\WalkedAgentReader;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(WalkedAgentReader::class)]
+#[TestSubject(WalkedAgentReader::class)]
 final class WalkedAgentReaderTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

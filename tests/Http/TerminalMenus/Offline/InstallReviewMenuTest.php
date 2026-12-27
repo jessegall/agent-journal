@@ -6,10 +6,10 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallReviewMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(InstallReviewMenu::class)]
+#[TestSubject(InstallReviewMenu::class)]
 final class InstallReviewMenuTest extends EngineTestCase
 {
     public function test_the_screen_is_known_by_its_key(): void

@@ -8,10 +8,10 @@ use App\Engine\Options\None;
 use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Listeners\ObserveNativeAgent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ObserveNativeAgent::class)]
+#[TestSubject(ObserveNativeAgent::class)]
 final class ObserveNativeAgentTest extends EngineTestCase
 {
     use RecordsNativeChildren;

@@ -16,11 +16,11 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
 use PharData;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesTemporaryFolders;
 
-#[Tests(ReleaseFileDownloader::class)]
+#[TestSubject(ReleaseFileDownloader::class)]
 final class ReleaseFileDownloaderTest extends EngineTestCase
 {
     use LeavesTemporaryFolders;

@@ -9,9 +9,9 @@ use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\CreatePluginProposalTool;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\ProposesPlugins;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[ToolTest(CreatePluginProposalTool::class)]
+#[TestSubject(CreatePluginProposalTool::class)]
 final class CreatePluginProposalToolTest extends PluginPageTestCase
 {
     use ProposesPlugins;

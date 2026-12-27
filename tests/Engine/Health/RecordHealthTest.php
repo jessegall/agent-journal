@@ -13,11 +13,11 @@ use App\Engine\Health\Events\HealthMeasured;
 use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Health\Models\HealthPoint;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsHealth;
 
-#[CommandTest(RecordHealthCommand::class)]
+#[TestSubject(RecordHealthCommand::class)]
 final class RecordHealthTest extends EngineTestCase
 {
     use RecordsHealth;

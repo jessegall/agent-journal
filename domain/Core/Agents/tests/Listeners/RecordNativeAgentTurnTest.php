@@ -10,9 +10,11 @@ use Domain\Core\Agents\Jobs\RecordNativeAgentTurn;
 use Domain\Core\Agents\Models\WorkMessage;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(RecordNativeAgentTurn::class)]
+#[TestSubject(RecordNativeAgentTurn::class)]
 final class RecordNativeAgentTurnTest extends EngineTestCase
 {
     use RecordsNativeChildren;

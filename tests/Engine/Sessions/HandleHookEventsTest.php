@@ -7,6 +7,7 @@ namespace Tests\Engine\Sessions;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ToolUseReader;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -16,16 +17,15 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
-use App\Mcp\ToolUseReader;
 use Domain\Chat\Models\ChatMark;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Hooks\AgentCrowd;
 use Tests\Hooks\PlayedAgent;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(HandleHookEventsCommand::class)]
+#[TestSubject(HandleHookEventsCommand::class)]
 final class HandleHookEventsTest extends EngineTestCase
 {
     /**

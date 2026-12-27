@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\TerminalMenus\Actions\MenuAction;
@@ -24,6 +25,7 @@ final readonly class ConnectionMenuReader
         private StartMenuTabReader $tabs,
         private AccountProviderRegistry $providers,
         private SetupOptionReader $options,
+        private AccountsApi $accounts,
     ) {}
 
     /**
@@ -51,7 +53,7 @@ final readonly class ConnectionMenuReader
             __('terminals.menus.connection.folder'),
         );
 
-        $driverItems = array_map(self::driverItemOf(?, $project->actorId), $this->providers->all());
+        $driverItems = array_map($this->driverItemOf(?, $project->actorId), $this->providers->all());
 
         foreach ($project->linkedFolder() as $location) {
             $folder = $folder->withLine($location);
@@ -63,9 +65,9 @@ final readonly class ConnectionMenuReader
     /**
      * A driver and how it signs in: with an account the journal holds, or as it is signed in on the machine.
      */
-    private static function driverItemOf(AccountProvider $provider, string $actorId): TerminalMenuItemData
+    private function driverItemOf(AccountProvider $provider, string $actorId): TerminalMenuItemData
     {
-        $isHeld = Account::query()->heldFor($provider)->allowedFor($actorId)->exists();
+        $isHeld = $this->accounts->exists(AccountFilters::offeredTo($provider, $actorId));
 
         $driverItem = TerminalMenuItemData::of(
             "driver-{$provider->key()}",

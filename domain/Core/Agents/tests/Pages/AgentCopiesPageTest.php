@@ -12,10 +12,10 @@ use Domain\Core\Agents\Http\Menus\StartedAgentMenu;
 use Domain\Core\Agents\Http\Pages\AgentCopiesPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(AgentCopiesPage::class)]
+#[TestSubject(AgentCopiesPage::class)]
 final class AgentCopiesPageTest extends EngineTestCase
 {
     use SeedsAccounts;

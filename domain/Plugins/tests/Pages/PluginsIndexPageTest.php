@@ -8,9 +8,9 @@ use Domain\Plugins\Http\Pages\PluginsIndexPage;
 use Domain\Plugins\Support\ShippedPackages;
 use Illuminate\Filesystem\Filesystem;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[PageTest(PluginsIndexPage::class)]
+#[TestSubject(PluginsIndexPage::class)]
 final class PluginsIndexPageTest extends PluginPageTestCase
 {
     public function test_a_journal_without_plugins_offers_what_it_ships(): void

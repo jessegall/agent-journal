@@ -8,10 +8,10 @@ use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Controllers\Accounts\UpdateAccountController;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UpdateAccountController::class)]
+#[TestSubject(UpdateAccountController::class)]
 final class UpdateAccountControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

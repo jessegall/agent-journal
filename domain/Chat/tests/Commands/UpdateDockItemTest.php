@@ -9,10 +9,10 @@ use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateDockItemCommand::class)]
+#[TestSubject(UpdateDockItemCommand::class)]
 final class UpdateDockItemTest extends EngineTestCase
 {
     use SeedsDockItems;

@@ -87,9 +87,9 @@ final class AccountCardData extends JournalData implements Contextual
             ->mark($mark)
             ->line(self::lineOf($account))
             ->state(self::stateOf($account))
-            ->accountLimits(AccountLimitsData::ofAccount($account))
+            ->accountLimits(AccountLimitsData::ofLimits($account->asResource()->usageLimits))
             ->agents($agents)
-            ->models($account->provider->modelLine())
+            ->models($account->provider->models()->line())
             ->weeklyTokens(self::weeklyTokensOf($account))
             ->audience($audience)
             ->contextMenu(Option::when(

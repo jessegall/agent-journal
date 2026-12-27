@@ -10,10 +10,10 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\MoveTaskTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(MoveTaskTool::class)]
+#[TestSubject(MoveTaskTool::class)]
 final class MoveTaskToolTest extends EngineTestCase
 {
     public function test_the_task_goes_to_the_named_project(): void

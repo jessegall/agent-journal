@@ -15,10 +15,10 @@ use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateRepositoryPublicationCommand::class)]
+#[TestSubject(CreateRepositoryPublicationCommand::class)]
 final class CreateRepositoryPublicationTest extends EngineTestCase
 {
     use SeedsIntegrations;

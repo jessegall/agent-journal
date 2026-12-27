@@ -6,10 +6,10 @@ namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use Illuminate\Support\Facades\File;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CodexAccountProvider::class)]
+#[TestSubject(CodexAccountProvider::class)]
 final class CodexAccountProviderTest extends EngineTestCase
 {
     private const string ADDRESS = 'https://auth.openai.com/codex/device';
@@ -18,7 +18,7 @@ final class CodexAccountProviderTest extends EngineTestCase
 
     public function test_the_address_and_the_code_are_found_in_a_coloured_prompt(): void
     {
-        $challenge = new CodexAccountProvider()->loginChallengeIn("\e[94m".self::ADDRESS."\e[0m\n\n\e[94m".self::CODE."\e[0m\n");
+        $challenge = new CodexAccountProvider()->signIn()->challengeIn("\e[94m".self::ADDRESS."\e[0m\n\n\e[94m".self::CODE."\e[0m\n");
 
         $this->assertSame(self::ADDRESS, $challenge->get()->url);
         $this->assertSame(self::CODE, $challenge->get()->code->get());
@@ -26,12 +26,12 @@ final class CodexAccountProviderTest extends EngineTestCase
 
     public function test_an_address_without_its_code_gives_no_challenge(): void
     {
-        $this->assertTrue(new CodexAccountProvider()->loginChallengeIn(self::ADDRESS)->isEmpty());
+        $this->assertTrue(new CodexAccountProvider()->signIn()->challengeIn(self::ADDRESS)->isEmpty());
     }
 
     public function test_it_names_the_instruction_files_its_driver_reads(): void
     {
-        $files = new CodexAccountProvider()->instructionFiles();
+        $files = new CodexAccountProvider()->files()->instructionFiles();
 
         $this->assertSame(['AGENTS.override.md', 'AGENTS.md'], $files->files);
         $this->assertFalse($files->readsEveryFile);
@@ -40,7 +40,7 @@ final class CodexAccountProviderTest extends EngineTestCase
 
     public function test_its_driver_is_set_to_read_as_much_as_it_says(): void
     {
-        $setting = 'project_doc_max_bytes = '.new CodexAccountProvider()->instructionFiles()->maxBytes->get();
+        $setting = 'project_doc_max_bytes = '.new CodexAccountProvider()->files()->instructionFiles()->maxBytes->get();
 
         $this->assertStringContainsString($setting, File::get(app_path('Drivers/Codex/resources/config.toml')));
         $this->assertStringContainsString($setting, File::get(resource_path('terminal-drivers/codex/codex-config.toml')));

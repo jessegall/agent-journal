@@ -13,10 +13,10 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Jobs\TaskMentionLinker;
 use Domain\Tasks\Models\Task;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TaskMentionLinker::class)]
+#[TestSubject(TaskMentionLinker::class)]
 final class TaskMentionLinkerTest extends EngineTestCase
 {
     use SeedsInbox;

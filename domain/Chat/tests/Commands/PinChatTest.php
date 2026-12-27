@@ -9,10 +9,11 @@ use Domain\Chat\Events\ChatPinned;
 use Domain\Chat\Exceptions\ChatPreferenceRefused;
 use Domain\Chat\Models\ChatPreference;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(PinChatCommand::class)]
+#[TestSubject(PinChatCommand::class)]
 final class PinChatTest extends EngineTestCase
 {
     use SeedsInbox;

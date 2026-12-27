@@ -19,10 +19,10 @@ use Domain\JournalLinks\Jobs\ExchangeWithHost;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkSecret;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(EndJournalLinkCommand::class)]
+#[TestSubject(EndJournalLinkCommand::class)]
 final class EndJournalLinkTest extends EngineTestCase
 {
     public function test_the_end_takes_the_key_along_and_keeps_who_left_first(): void

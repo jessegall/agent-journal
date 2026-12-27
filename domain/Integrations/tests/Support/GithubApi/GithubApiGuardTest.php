@@ -8,10 +8,10 @@ use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
 use Domain\Integrations\Support\GithubApi\GithubApiGuard;
 use Illuminate\Routing\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubApiGuard::class)]
+#[TestSubject(GithubApiGuard::class)]
 final class GithubApiGuardTest extends EngineTestCase
 {
     /**

@@ -10,10 +10,10 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\StorageLockResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateStorageLockCommand::class)]
+#[TestSubject(CreateStorageLockCommand::class)]
 final class CreateStorageLockTest extends EngineTestCase
 {
     use SeedsStorage;

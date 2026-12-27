@@ -6,10 +6,10 @@ namespace Domain\Integrations\Tests\Dto;
 
 use Domain\Integrations\Dto\RepositoryAddress;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RepositoryAddress::class)]
+#[TestSubject(RepositoryAddress::class)]
 final class RepositoryAddressTest extends EngineTestCase
 {
     #[TestWith(['https://github.com/Acme/Site.git'])]

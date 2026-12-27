@@ -154,7 +154,7 @@ final class JournalCommandScreensTest extends EngineTestCase
 
         $chat = TerminalChat::query()->firstOrFail();
         $agent = Agent::query()->forActorIds([$chat->agent_actor_id])->firstOrFail();
-        $models = $this->app->make(AccountProviderRegistry::class)->all()[0]->models();
+        $models = $this->app->make(AccountProviderRegistry::class)->all()[0]->models()->all();
 
         $this->assertSame('Ada at work', $chat->inbox->label);
         $this->assertSame($models[1], $agent->model);

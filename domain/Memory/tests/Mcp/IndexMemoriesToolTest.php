@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\IndexMemoriesTool;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexMemoriesTool::class)]
+#[TestSubject(IndexMemoriesTool::class)]
 final class IndexMemoriesToolTest extends EngineTestCase
 {
     public function test_your_active_memories_come_heaviest_first_a_page_at_a_time(): void

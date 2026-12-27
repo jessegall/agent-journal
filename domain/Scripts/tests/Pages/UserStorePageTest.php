@@ -14,10 +14,10 @@ use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Http\Pages\UserStorePage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(UserStorePage::class)]
+#[TestSubject(UserStorePage::class)]
 final class UserStorePageTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -51,7 +51,7 @@ final class UserStorePageTest extends EngineTestCase
             ->component('settings/Index')
             ->where('panel.openKey', 'store')
             ->has('store.items', 1)
-            ->where('store.items.0.whose', 'Counter')
+            ->where('store.items.0.owner', 'Counter')
             ->where('store.clear.href', route('settings.store.clear'))
             ->where('store.clear.method', 'post')
             ->where('store.clear.isDangerous', true)

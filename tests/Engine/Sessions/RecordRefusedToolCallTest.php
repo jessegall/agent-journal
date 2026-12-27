@@ -13,14 +13,14 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Events\ToolRefused;
 use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Mcp\Events\ToolRefused;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(RecordRefusedToolCall::class)]
+#[TestSubject(RecordRefusedToolCall::class)]
 final class RecordRefusedToolCallTest extends EngineTestCase
 {
     public function test_a_refused_journal_tool_call_keeps_its_reason_on_the_runs_request(): void

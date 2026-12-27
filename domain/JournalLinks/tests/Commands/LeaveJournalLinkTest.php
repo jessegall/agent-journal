@@ -12,10 +12,10 @@ use Domain\JournalLinks\Events\JournalLinkEnded;
 use Domain\JournalLinks\Jobs\ExchangeWithHost;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(LeaveJournalLinkCommand::class)]
+#[TestSubject(LeaveJournalLinkCommand::class)]
 final class LeaveJournalLinkTest extends EngineTestCase
 {
     use SeedsJournalLinks;

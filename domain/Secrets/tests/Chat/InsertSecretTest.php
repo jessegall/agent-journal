@@ -12,11 +12,11 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Secrets\Chat\InsertSecret;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[Tests(InsertSecret::class)]
+#[TestSubject(InsertSecret::class)]
 final class InsertSecretTest extends EngineTestCase
 {
     use SeedsAccounts;

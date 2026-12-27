@@ -27,11 +27,11 @@ use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
-#[Tests(NotificationSender::class)]
+#[TestSubject(NotificationSender::class)]
 final class NotificationSenderTest extends EngineTestCase
 {
     use ResolvesMessages;

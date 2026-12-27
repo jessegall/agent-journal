@@ -8,10 +8,10 @@ use Domain\Tags\Commands\UntagRecords\UntagRecordsCommand;
 use Domain\Tags\Data\UntagRecordsData;
 use Domain\Tags\Tests\Support\SeedsTags;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UntagRecordsCommand::class)]
+#[TestSubject(UntagRecordsCommand::class)]
 final class UntagRecordsTest extends EngineTestCase
 {
     use SeedsTags;

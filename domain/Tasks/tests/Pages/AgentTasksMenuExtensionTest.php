@@ -12,10 +12,10 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Http\Menus\AgentTasksMenuExtension;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgentTasksMenuExtension::class)]
+#[TestSubject(AgentTasksMenuExtension::class)]
 final class AgentTasksMenuExtensionTest extends EngineTestCase
 {
     use SeedsAccounts;

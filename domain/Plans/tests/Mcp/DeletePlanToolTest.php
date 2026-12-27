@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Plans\Mcp\Tools\DeletePlanTool;
 use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeletePlanTool::class)]
+#[TestSubject(DeletePlanTool::class)]
 final class DeletePlanToolTest extends EngineTestCase
 {
     use SeedsPlans;

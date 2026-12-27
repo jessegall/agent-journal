@@ -19,11 +19,11 @@ use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TerminalAgentRunner::class)]
+#[TestSubject(TerminalAgentRunner::class)]
 final class InstructionsReachTerminalsTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

@@ -25,10 +25,10 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateAutomationTool::class)]
+#[TestSubject(CreateAutomationTool::class)]
 final class CreateAutomationToolTest extends EngineTestCase
 {
     use MakesAutomations;

@@ -7,10 +7,10 @@ namespace Domain\Profiles\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
 use Domain\Profiles\Tests\Support\SeedsOwnProfiles;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(DeleteProfileTool::class)]
+#[TestSubject(DeleteProfileTool::class)]
 final class DeleteProfileToolTest extends EngineTestCase
 {
     use SeedsOwnProfiles;

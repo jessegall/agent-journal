@@ -9,10 +9,10 @@ use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\Models\RecordShare;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Documents\Tests\Support\SeedsDocuments;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ShareRecordWithOnlyCommand::class)]
+#[TestSubject(ShareRecordWithOnlyCommand::class)]
 final class ShareRecordWithOnlyTest extends EngineTestCase
 {
     use SeedsAccounts;

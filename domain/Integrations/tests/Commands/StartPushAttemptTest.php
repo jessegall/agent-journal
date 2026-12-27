@@ -16,10 +16,10 @@ use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StartPushAttemptCommand::class)]
+#[TestSubject(StartPushAttemptCommand::class)]
 final class StartPushAttemptTest extends EngineTestCase
 {
     use SeedsIntegrations;

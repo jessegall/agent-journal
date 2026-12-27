@@ -9,10 +9,10 @@ use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
 use App\Engine\Shell\Events\ProcessKept;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\MovesCommandsToBackground;
 
-#[CommandTest(KeepProcessCommand::class)]
+#[TestSubject(KeepProcessCommand::class)]
 final class KeepProcessTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;

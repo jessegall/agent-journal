@@ -10,11 +10,11 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UserInstruction::class)]
+#[TestSubject(UserInstruction::class)]
 final class UserInstructionTest extends EngineTestCase
 {
     use SeedsInstructions;

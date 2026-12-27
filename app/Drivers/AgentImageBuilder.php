@@ -174,7 +174,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
     private function contentsFor(AccountProvider $provider, string $platform): array
     {
         $base = __DIR__.'/resources';
-        $providerFolder = $provider->resourceFolder();
+        $providerFolder = $provider->files()->resourceFolder();
         $baseFiles = $this->filesIn($base);
         $localFiles = $this->filesIn($providerFolder);
 
@@ -202,7 +202,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
      */
     private function stayingProgramsOf(AccountProvider $provider): string
     {
-        $path = "{$provider->terminalFolder()}/lib/staying/{$provider->key()}.txt";
+        $path = "{$provider->files()->terminalFolder()}/lib/staying/{$provider->key()}.txt";
 
         if ($this->files->exists($path)) {
             return $this->files->get($path);

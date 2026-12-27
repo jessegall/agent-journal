@@ -10,10 +10,10 @@ use App\Enums\Icon;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Support\SingleWayRedirection;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(SingleWayRedirection::class)]
+#[TestSubject(SingleWayRedirection::class)]
 final class SingleWayRedirectionTest extends EngineTestCase
 {
     private const string FOLDER_ADDRESS = '/setup/folder';

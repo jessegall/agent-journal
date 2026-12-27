@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Concerns;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
-use App\Http\Data\PageComponentData;
 
 /**
  * A list page that shows the record its request names beside the list, drawn by the library's record reader from the

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Mcp\Tools;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Mcp\Attributes\SensitiveTool;
+use App\Engine\Drivers\Attributes\SensitiveTool;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Domain\JournalLinks\Data\JoinJournalData;

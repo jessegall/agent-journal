@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\DockCards\Bookmark;
 use Tests\Fixtures\DockCards\BookmarkResource;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
-#[Tests(MentionReader::class)]
+#[TestSubject(MentionReader::class)]
 final class MentionReaderTest extends EngineTestCase
 {
     use SeedsBookmarks;

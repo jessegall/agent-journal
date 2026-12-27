@@ -6,11 +6,11 @@ namespace Tests\Engine\Health\Gauges;
 
 use App\Engine\Health\Dto\HealthReading;
 use App\Engine\Health\Gauges\SecondJournalGauge;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesUpdaterReports;
 
-#[EngineTest(SecondJournalGauge::class)]
+#[TestSubject(SecondJournalGauge::class)]
 final class SecondJournalGaugeTest extends EngineTestCase
 {
     use WritesUpdaterReports;

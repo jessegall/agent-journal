@@ -13,10 +13,10 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AddProfileAgentCommand::class)]
+#[TestSubject(AddProfileAgentCommand::class)]
 final class AddProfileAgentTest extends EngineTestCase
 {
     use SeedsProfiles;

@@ -15,10 +15,10 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(BreakOffStorageOperationCommand::class)]
+#[TestSubject(BreakOffStorageOperationCommand::class)]
 final class BreakOffStorageOperationTest extends EngineTestCase
 {
     use SeedsStorage;

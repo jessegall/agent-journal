@@ -15,10 +15,10 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateProjectCommand::class)]
+#[TestSubject(CreateProjectCommand::class)]
 final class CreateProjectTest extends EngineTestCase
 {
     use SeedsStorage;

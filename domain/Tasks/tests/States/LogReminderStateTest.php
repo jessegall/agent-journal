@@ -18,10 +18,10 @@ use Domain\Tasks\States\LogReminderState;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Tests\Support\CallsHooksWithTasks;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(LogReminderState::class)]
+#[TestSubject(LogReminderState::class)]
 final class LogReminderStateTest extends EngineTestCase
 {
     use CallsHooksWithTasks;

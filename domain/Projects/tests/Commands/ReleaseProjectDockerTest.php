@@ -10,10 +10,10 @@ use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Illuminate\Support\Facades\DB;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReleaseProjectDockerCommand::class)]
+#[TestSubject(ReleaseProjectDockerCommand::class)]
 final class ReleaseProjectDockerTest extends EngineTestCase
 {
     use SeedsDockerWriters;

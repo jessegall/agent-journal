@@ -15,10 +15,10 @@ use App\Engine\Sessions\Commands\RecordToolFailure\RecordToolFailureCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordToolFailureCommand::class)]
+#[TestSubject(RecordToolFailureCommand::class)]
 final class RecordToolFailureTest extends EngineTestCase
 {
     private const string TOOL = 'mcp__shelf__find_box';

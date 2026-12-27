@@ -55,14 +55,14 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 use Tests\Support\RecordedDelegation;
 use Tests\Support\ReplacesTestTranslations;
 
-#[StateTest(AgentsRootState::class)]
+#[TestSubject(AgentsRootState::class)]
 final class AgentsRootStateTest extends EngineTestCase
 {
     use MovesCommandsToBackground;

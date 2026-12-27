@@ -24,10 +24,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MessageTextWriter::class)]
+#[TestSubject(MessageTextWriter::class)]
 final class MessageTextWriterTest extends EngineTestCase
 {
     use SeedsInbox;

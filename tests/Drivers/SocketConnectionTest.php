@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
-use App\Drivers\AgentContainer;
 use App\Drivers\DockerDriverLauncher;
 use App\Drivers\SocketConnection;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\VolumeRemoval;
+use App\Engine\Drivers\AgentContainer;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Options\None;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Settings\Contracts\InstallationId;
 use PHPUnit\Framework\Attributes\Group;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The life of an agent's container on the real Docker of this installation, run on demand with composer test:docker.
  */
 #[Group('end-to-end')]
-#[Tests(SocketConnection::class)]
+#[TestSubject(SocketConnection::class)]
 final class SocketConnectionTest extends EngineTestCase
 {
     /**

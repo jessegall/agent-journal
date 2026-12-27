@@ -12,17 +12,17 @@ use Domain\Skills\Mcp\Tools\UpdateSkillTool;
 use Domain\Skills\Policies\SkillPolicy;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SkillPolicy::class)]
+#[TestSubject(SkillPolicy::class)]
 final class SkillPolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;
 
-    public function test_a_skill_is_changed_by_its_owners_alone(): void
+    public function test_a_skill_is_changed_by_its_owners_and_the_agents_below_them(): void
     {
-        $this->assertOnlyForOwners(
+        $this->assertPassedDown(
             UpdateSkillTool::class,
             fn (): array => Arr::only($this->newSkill(), ['skill', 'body']),
         );

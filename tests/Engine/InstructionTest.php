@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Options\None;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(Instruction::class)]
+#[TestSubject(Instruction::class)]
 final class InstructionTest extends EngineTestCase
 {
     public function test_a_piece_is_called_by_the_title_of_its_text_and_by_its_key_without_one(): void

@@ -6,17 +6,17 @@ namespace Tests\Drivers\Claude;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ClaudeAccountProvider::class)]
+#[TestSubject(ClaudeAccountProvider::class)]
 final class ClaudeAccountProviderTest extends EngineTestCase
 {
     private const string ADDRESS = 'https://claude.ai/oauth/authorize?code=true&client_id=fake';
 
     public function test_the_address_is_found_in_a_coloured_prompt(): void
     {
-        $challenge = new ClaudeAccountProvider()->loginChallengeIn("\e[2K\e[1mOpen:\e[0m\r\n\e[34m".self::ADDRESS."\e[0m\r\n");
+        $challenge = new ClaudeAccountProvider()->signIn()->challengeIn("\e[2K\e[1mOpen:\e[0m\r\n\e[34m".self::ADDRESS."\e[0m\r\n");
 
         $this->assertSame(self::ADDRESS, $challenge->get()->url);
         $this->assertTrue($challenge->get()->code->isEmpty());
@@ -24,7 +24,7 @@ final class ClaudeAccountProviderTest extends EngineTestCase
 
     public function test_a_prompt_without_the_address_gives_no_challenge(): void
     {
-        $this->assertTrue(new ClaudeAccountProvider()->loginChallengeIn("\e[1mStarting\e[0m")->isEmpty());
+        $this->assertTrue(new ClaudeAccountProvider()->signIn()->challengeIn("\e[1mStarting\e[0m")->isEmpty());
     }
 
     #[TestWith(['sk-ant-oat01-FAKE_fake-1', null, 'sk-ant-oat01-FAKE_fake-1'], 'a setup token')]
@@ -41,7 +41,7 @@ final class ClaudeAccountProviderTest extends EngineTestCase
             'refreshToken' => $refreshToken,
         ]]);
 
-        $this->assertSame($expected, new ClaudeAccountProvider()->setupTokenIn((string) $login)->getOrElse(''));
+        $this->assertSame($expected, new ClaudeAccountProvider()->signIn()->setupTokenIn((string) $login)->getOrElse(''));
     }
 
     #[TestWith([''])]
@@ -49,12 +49,12 @@ final class ClaudeAccountProviderTest extends EngineTestCase
     #[TestWith(['{"token":"a-fake-login"}'])]
     public function test_a_login_of_another_shape_has_no_long_lived_token(string $login): void
     {
-        $this->assertTrue(new ClaudeAccountProvider()->setupTokenIn($login)->isEmpty());
+        $this->assertTrue(new ClaudeAccountProvider()->signIn()->setupTokenIn($login)->isEmpty());
     }
 
     public function test_it_names_the_instruction_files_its_driver_reads(): void
     {
-        $files = new ClaudeAccountProvider()->instructionFiles();
+        $files = new ClaudeAccountProvider()->files()->instructionFiles();
 
         $this->assertSame(['CLAUDE.md', '.claude/CLAUDE.md'], $files->files);
         $this->assertTrue($files->readsEveryFile);

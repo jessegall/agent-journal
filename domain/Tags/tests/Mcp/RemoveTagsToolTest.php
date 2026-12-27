@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Tags\Mcp\Tools\RemoveTagsTool;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Tests\Support\SeedsTags;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(RemoveTagsTool::class)]
+#[TestSubject(RemoveTagsTool::class)]
 final class RemoveTagsToolTest extends EngineTestCase
 {
     use SeedsTags;

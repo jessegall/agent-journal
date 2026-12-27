@@ -37,10 +37,10 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(TurnMessagesState::class)]
+#[TestSubject(TurnMessagesState::class)]
 final class TurnMessagesStateTest extends EngineTestCase
 {
     use ResolvesMessages;

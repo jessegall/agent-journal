@@ -20,11 +20,11 @@ use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CardResponse;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolCardReader::class)]
+#[TestSubject(ToolCardReader::class)]
 final class ToolCardReaderTest extends EngineTestCase
 {
     use DrivesProfiledAgent;

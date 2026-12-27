@@ -9,10 +9,10 @@ use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\NoPendingMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(RenewHookDatabaseUser::class)]
+#[TestSubject(RenewHookDatabaseUser::class)]
 final class RenewHookDatabaseUserTest extends EngineTestCase
 {
     public function test_the_rights_of_the_user_are_given_anew_after_every_update_of_the_tables(): void

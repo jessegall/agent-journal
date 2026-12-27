@@ -14,13 +14,13 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Support\CopyLagPrompt;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * What the parent of an agent gets when files changed both in the agent's copy and on the branch it was made from.
  */
-#[Tests(CopyLagPrompt::class)]
+#[TestSubject(CopyLagPrompt::class)]
 final class CopyLagPromptTest extends EngineTestCase
 {
     use SeedsAssignments;

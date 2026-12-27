@@ -8,10 +8,10 @@ use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChange
 use Domain\Integrations\Data\FinishIntegrationChangeData;
 use Domain\Integrations\Enums\IntegrationChangeStatus;
 use Domain\Integrations\Tests\Support\SeedsChanges;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(FinishIntegrationChangeCommand::class)]
+#[TestSubject(FinishIntegrationChangeCommand::class)]
 final class FinishIntegrationChangeTest extends EngineTestCase
 {
     use SeedsChanges;

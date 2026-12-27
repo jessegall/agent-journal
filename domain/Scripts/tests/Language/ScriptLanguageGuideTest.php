@@ -11,10 +11,10 @@ use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Tests\Fixtures\EchoKeyword;
 use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ScriptLanguageGuide::class)]
+#[TestSubject(ScriptLanguageGuide::class)]
 final class ScriptLanguageGuideTest extends EngineTestCase
 {
     public function test_the_example_in_the_guide_is_a_script_that_runs(): void

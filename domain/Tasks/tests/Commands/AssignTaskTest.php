@@ -28,10 +28,10 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AssignTaskCommand::class)]
+#[TestSubject(AssignTaskCommand::class)]
 final class AssignTaskTest extends EngineTestCase
 {
     use RecordsNativeChildren;

@@ -14,7 +14,7 @@ use App\Engine\States\Data\ToolFrameData;
 use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Enums\ToolRuleType;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CardResponse;
 use Tests\Support\EngineTestCase;
 
@@ -22,7 +22,7 @@ use Tests\Support\EngineTestCase;
  * Keeps the answers of PHP to many cards and tools in one file, which the program in Rust has to answer the same
  * (rust/hooks/tests/card.rs).
  */
-#[Tests(ToolFrameData::class)]
+#[TestSubject(ToolFrameData::class)]
 final class ToolFrameDataTest extends EngineTestCase
 {
     private const string FILE = __DIR__.'/../../Fixtures/ToolCards/cases.json';

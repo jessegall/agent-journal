@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Settings;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\ServicesData;
 use App\Http\Pages\Settings\ServicesDataResolver;
 use App\Http\Pages\Settings\ServicesSettingsPage;

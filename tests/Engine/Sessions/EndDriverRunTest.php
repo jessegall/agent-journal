@@ -10,10 +10,10 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Models\DriverRun;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(EndDriverRunCommand::class)]
+#[TestSubject(EndDriverRunCommand::class)]
 final class EndDriverRunTest extends EngineTestCase
 {
     public function test_an_ended_run_is_marked_ended_and_raises_its_end(): void

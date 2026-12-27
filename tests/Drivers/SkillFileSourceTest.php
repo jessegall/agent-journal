@@ -36,10 +36,10 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Symfony\Component\Yaml\Yaml;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SkillFileSource::class)]
+#[TestSubject(SkillFileSource::class)]
 final class SkillFileSourceTest extends EngineTestCase
 {
     use EndsStorageWork;

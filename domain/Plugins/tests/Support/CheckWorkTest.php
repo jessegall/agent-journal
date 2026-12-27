@@ -37,15 +37,14 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 
 /**
  * Tests that a check of a plugin waits in the line of processes beside those of agents, and ends together with its
  * process.
  */
-#[Tests(CheckWork::class)]
-#[Tests(CheckLine::class)]
+#[TestSubject(CheckWork::class)]
 final class CheckWorkTest extends AgentContainerTestCase
 {
     use RunsPluginChecks;

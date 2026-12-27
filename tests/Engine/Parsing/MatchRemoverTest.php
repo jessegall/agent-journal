@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine\Parsing;
 
 use App\Engine\Parsing\MatchRemover;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(MatchRemover::class)]
+#[TestSubject(MatchRemover::class)]
 final class MatchRemoverTest extends EngineTestCase
 {
     public function test_every_match_is_removed_as_a_replacement_with_nothing_would(): void

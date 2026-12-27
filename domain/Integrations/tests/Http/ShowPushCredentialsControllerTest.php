@@ -16,10 +16,10 @@ use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowPushCredentialsController::class)]
+#[TestSubject(ShowPushCredentialsController::class)]
 final class ShowPushCredentialsControllerTest extends EngineTestCase
 {
     use SeedsIntegrations;

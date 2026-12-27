@@ -13,10 +13,10 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectFilters;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectsApi::class)]
+#[TestSubject(ProjectsApi::class)]
 final class ProjectsApiTest extends EngineTestCase
 {
     use SeedsStorage;

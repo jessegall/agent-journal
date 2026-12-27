@@ -16,10 +16,10 @@ use App\Engine\Shell\Events\ProcessReviewRequested;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\ProcessorTimeCache;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\MovesCommandsToBackground;
 
-#[CommandTest(RequestProcessReviewCommand::class)]
+#[TestSubject(RequestProcessReviewCommand::class)]
 final class RequestProcessReviewTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;

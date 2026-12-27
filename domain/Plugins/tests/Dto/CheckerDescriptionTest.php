@@ -7,10 +7,10 @@ namespace Domain\Plugins\Tests\Dto;
 use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Exceptions\PluginRefused;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CheckerDescription::class)]
+#[TestSubject(CheckerDescription::class)]
 final class CheckerDescriptionTest extends EngineTestCase
 {
     private const array CHECKER = [

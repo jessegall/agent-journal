@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Http\Data\ListLandingData;
-use App\Http\Data\PageComponentData;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

@@ -8,14 +8,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The checkout script for real on a repository in a temporary folder: each agent gets Git settings of its own, which start
  * no program another agent named.
  */
-#[ScriptTest('domain/Projects/resources/checkout/lib/git-settings.sh')]
+#[TestSubject('domain/Projects/resources/checkout/lib/git-settings.sh')]
 final class GitSettingsScriptTest extends EngineTestCase
 {
     private string $folder;

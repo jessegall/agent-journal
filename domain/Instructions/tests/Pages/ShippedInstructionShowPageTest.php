@@ -6,10 +6,10 @@ namespace Domain\Instructions\Tests\Pages;
 
 use Domain\Instructions\Http\Pages\ShippedInstructionShowPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ShippedInstructionShowPage::class)]
+#[TestSubject(ShippedInstructionShowPage::class)]
 final class ShippedInstructionShowPageTest extends EngineTestCase
 {
     public function test_a_shipped_piece_is_only_read_on_its_full_page(): void

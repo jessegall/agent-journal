@@ -14,10 +14,10 @@ use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Http\Pages\AgentStorePage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(AgentStorePage::class)]
+#[TestSubject(AgentStorePage::class)]
 final class AgentStorePageTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -53,7 +53,7 @@ final class AgentStorePageTest extends EngineTestCase
         $this->get(route('agents.store', ['agent' => $agent->id]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', 'store')
             ->has('store.items', 3)
-            ->where('store.items.0.whose', 'First')
+            ->where('store.items.0.owner', 'First')
             ->etc());
     }
 

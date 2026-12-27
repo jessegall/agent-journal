@@ -12,10 +12,10 @@ use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(AddReadChatToRun::class)]
+#[TestSubject(AddReadChatToRun::class)]
 final class AddReadChatToRunTest extends EngineTestCase
 {
     use SeedsAccounts;

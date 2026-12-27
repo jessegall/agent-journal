@@ -9,10 +9,10 @@ use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Core\Inboxes\Models\Inbox;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DraftGapFinder::class)]
+#[TestSubject(DraftGapFinder::class)]
 final class DraftGapFinderTest extends EngineTestCase
 {
     use MakesDrafts;

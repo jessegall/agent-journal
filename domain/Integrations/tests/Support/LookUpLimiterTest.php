@@ -6,10 +6,10 @@ namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Options\Option;
 use Domain\Integrations\Support\LookUpLimiter;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LookUpLimiter::class)]
+#[TestSubject(LookUpLimiter::class)]
 final class LookUpLimiterTest extends EngineTestCase
 {
     public function test_a_user_looks_up_one_repository_at_a_time(): void

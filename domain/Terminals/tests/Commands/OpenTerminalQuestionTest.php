@@ -8,10 +8,10 @@ use Domain\Terminals\Commands\OpenTerminalQuestion\OpenTerminalQuestionCommand;
 use Domain\Terminals\Events\TerminalQuestionOpened;
 use Domain\Terminals\Tests\Concerns\AsksInTerminals;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(OpenTerminalQuestionCommand::class)]
+#[TestSubject(OpenTerminalQuestionCommand::class)]
 final class OpenTerminalQuestionTest extends EngineTestCase
 {
     use AsksInTerminals;

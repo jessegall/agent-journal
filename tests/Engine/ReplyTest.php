@@ -6,10 +6,10 @@ namespace Tests\Engine;
 
 use App\Engine\Drivers\DisposableAgents\Reply;
 use Tests\Drivers\NamedReply;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(Reply::class)]
+#[TestSubject(Reply::class)]
 final class ReplyTest extends EngineTestCase
 {
     public function test_the_properties_make_the_schema(): void

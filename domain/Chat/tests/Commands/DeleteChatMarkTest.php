@@ -13,10 +13,10 @@ use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteChatMarkCommand::class)]
+#[TestSubject(DeleteChatMarkCommand::class)]
 final class DeleteChatMarkTest extends EngineTestCase
 {
     use SeedsInbox;

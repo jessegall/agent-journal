@@ -134,7 +134,9 @@
                     "type": "string"
                 },
                 "waitsFor": [],
-                "reason": [],
+                "reason": {
+                    "type": "string"
+                },
                 "project": {
                     "type": "string",
                     "examples": [
@@ -159,9 +161,7 @@
                         "isComplete": {
                             "type": "boolean"
                         },
-                        "reason": {
-                            "type": "string"
-                        },
+                        "reason": [],
                         "filesChecked": {
                             "type": "integer"
                         },
@@ -183,7 +183,6 @@
                     },
                     "required": [
                         "isComplete",
-                        "reason",
                         "filesChecked",
                         "languages",
                         "filesNotChecked",
@@ -202,10 +201,40 @@
                             "type": "integer"
                         },
                         "byRule": {
-                            "type": "array"
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "rule": {
+                                        "type": "string"
+                                    },
+                                    "count": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "rule",
+                                    "count"
+                                ]
+                            }
                         },
                         "byFolder": {
-                            "type": "array"
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "folder": {
+                                        "type": "string"
+                                    },
+                                    "count": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "folder",
+                                    "count"
+                                ]
+                            }
                         },
                         "page": {
                             "type": "integer"
@@ -214,7 +243,30 @@
                             "type": "integer"
                         },
                         "items": {
-                            "type": "array"
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "path": {
+                                        "type": "string"
+                                    },
+                                    "line": {
+                                        "type": "integer"
+                                    },
+                                    "rule": {
+                                        "type": "string"
+                                    },
+                                    "text": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "path",
+                                    "line",
+                                    "rule",
+                                    "text"
+                                ]
+                            }
                         },
                         "more": []
                     },
@@ -234,8 +286,6 @@
                 "project",
                 "checkout",
                 "checkoutLabel",
-                "baseline",
-                "snapshot",
                 "coverage",
                 "findings"
             ]
@@ -479,12 +529,8 @@
                         "location": {
                             "type": "string"
                         },
-                        "revision": {
-                            "type": "string"
-                        },
-                        "commit": {
-                            "type": "string"
-                        }
+                        "revision": [],
+                        "commit": []
                     },
                     "required": [
                         "type",

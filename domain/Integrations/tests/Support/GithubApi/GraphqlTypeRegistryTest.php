@@ -13,13 +13,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Sends again the requests each command of the built-in GitHub command line made when it was recorded for acme/site.
  */
-#[Tests(GraphqlTypeRegistry::class)]
+#[TestSubject(GraphqlTypeRegistry::class)]
 final class GraphqlTypeRegistryTest extends EngineTestCase
 {
     use CallsGithubApi;

@@ -13,10 +13,10 @@ use Domain\Chat\Mcp\Tools\UndockItemTool;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UndockItemTool::class)]
+#[TestSubject(UndockItemTool::class)]
 final class UndockItemToolTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -11,10 +11,10 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Overview\ImageCommandsSection;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ImageCommandsSection::class)]
+#[TestSubject(ImageCommandsSection::class)]
 final class ImageCommandsSectionTest extends EngineTestCase
 {
     #[TestWith([['rg', 'python3'], 'python3, rg'])]

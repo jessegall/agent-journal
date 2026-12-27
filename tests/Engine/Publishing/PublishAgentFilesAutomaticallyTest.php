@@ -12,10 +12,10 @@ use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(PublishAgentFilesAutomatically::class)]
+#[TestSubject(PublishAgentFilesAutomatically::class)]
 final class PublishAgentFilesAutomaticallyTest extends EngineTestCase
 {
     use SeedsAccounts;

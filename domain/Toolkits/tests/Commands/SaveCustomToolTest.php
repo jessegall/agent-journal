@@ -16,10 +16,10 @@ use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(SaveCustomToolCommand::class)]
+#[TestSubject(SaveCustomToolCommand::class)]
 final class SaveCustomToolTest extends EngineTestCase
 {
     use SeedsToolkitImages;

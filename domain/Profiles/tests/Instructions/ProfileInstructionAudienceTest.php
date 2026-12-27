@@ -11,14 +11,14 @@ use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Domain\Profiles\Instructions\ProfileInstructionAudience;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * Proves which profiles receive an instruction from its details page.
  */
 #[RequiresOptionalDomain(InstructionsDomain::class)]
-#[Tests(ProfileInstructionAudience::class)]
+#[TestSubject(ProfileInstructionAudience::class)]
 final class ProfileInstructionAudienceTest extends EngineTestCase
 {
     use SeedsInstructions;

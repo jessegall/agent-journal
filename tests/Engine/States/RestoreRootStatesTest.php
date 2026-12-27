@@ -9,9 +9,9 @@ use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
 use App\Engine\States\Models\ActorFrame;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(RestoreRootStatesCommand::class)]
+#[TestSubject(RestoreRootStatesCommand::class)]
 final class RestoreRootStatesTest extends TestDomainTestCase
 {
     public function test_a_cleared_stack_has_the_roots_again_and_no_sign_that_it_was_cleared(): void

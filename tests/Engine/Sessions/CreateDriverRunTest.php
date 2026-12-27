@@ -18,10 +18,10 @@ use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateDriverRunCommand::class)]
+#[TestSubject(CreateDriverRunCommand::class)]
 final class CreateDriverRunTest extends EngineTestCase
 {
     /**

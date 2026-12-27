@@ -10,10 +10,10 @@ use Domain\Automation\Tests\Support\DesksDomain;
 use Override;
 use Tests\Engine\Bus\Fixtures\UnreadEvent;
 use Tests\Fixtures\DockCards\BookmarksDomain;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(EventSourceRegistry::class)]
+#[TestSubject(EventSourceRegistry::class)]
 final class EventSourceRegistryTest extends EngineTestCase
 {
     public function test_an_event_is_read_from_the_domain_that_gives_its_facts(): void

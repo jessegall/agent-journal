@@ -10,10 +10,10 @@ use Domain\Scripts\Enums\ScriptTestOutcome;
 use Domain\Scripts\Events\ScriptTestRunCreated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Tests\Support\SeedsScripts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateScriptTestRunCommand::class)]
+#[TestSubject(CreateScriptTestRunCommand::class)]
 final class CreateScriptTestRunTest extends EngineTestCase
 {
     use SeedsScripts;

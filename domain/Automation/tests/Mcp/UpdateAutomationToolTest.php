@@ -8,10 +8,10 @@ use App\Mcp\JournalServer;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Mcp\Tools\UpdateAutomationTool;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateAutomationTool::class)]
+#[TestSubject(UpdateAutomationTool::class)]
 final class UpdateAutomationToolTest extends EngineTestCase
 {
     use UsesAutomationTools;

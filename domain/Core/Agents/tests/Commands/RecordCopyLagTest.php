@@ -9,10 +9,10 @@ use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
 use Domain\Core\Agents\Events\AgentCopyLagChanged;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordCopyLagCommand::class)]
+#[TestSubject(RecordCopyLagCommand::class)]
 final class RecordCopyLagTest extends EngineTestCase
 {
     use SeedsAccounts;

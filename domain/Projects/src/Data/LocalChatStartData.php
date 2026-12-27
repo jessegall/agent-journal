@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\PageActionData;
-use App\Http\Data\PageComponentData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\NewChatStartSectionData;
 use Spatie\LaravelData\Attributes\Computed;

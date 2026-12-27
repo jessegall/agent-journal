@@ -15,10 +15,10 @@ use Domain\Notifications\Models\Notification;
 use Domain\Profiles\States\ValidateChangesState;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
 use Override;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ValidateChangesState::class)]
+#[TestSubject(ValidateChangesState::class)]
 final class ValidateChangesStateTest extends EngineTestCase
 {
     use DrivesProfiledAgent;

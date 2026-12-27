@@ -11,15 +11,14 @@ use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Jobs\InspectFolder;
-use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectShowPage::class)]
+#[TestSubject(ProjectShowPage::class)]
 final class ProjectMenuOfDomainsTest extends EngineTestCase
 {
     public function test_the_project_shows_beside_the_list(): void

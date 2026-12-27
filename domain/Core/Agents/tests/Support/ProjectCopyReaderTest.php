@@ -7,10 +7,10 @@ namespace Domain\Core\Agents\Tests\Support;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Support\ProjectCopyReader;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProjectCopyReader::class)]
+#[TestSubject(ProjectCopyReader::class)]
 final class ProjectCopyReaderTest extends EngineTestCase
 {
     #[TestWith(['/home/ada/.copies/ada-builder/project/domain/Plugins', '/home/ada/.copies/ada-builder/project'])]

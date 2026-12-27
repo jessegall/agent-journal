@@ -14,10 +14,10 @@ use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(MarkPanic::class)]
+#[TestSubject(MarkPanic::class)]
 final class MarkPanicTest extends EngineTestCase
 {
     use SeedsInbox;

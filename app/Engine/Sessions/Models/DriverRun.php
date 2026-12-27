@@ -754,6 +754,14 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     // ----------[ Getters ]----------
 
     /**
+     * The name of the file whose change has the waiter of the run look for work. It cannot sign a request in.
+     */
+    public function workSignal(): string
+    {
+        return self::hashOf("{$this->id}:{$this->token_hash}");
+    }
+
+    /**
      * Everything the turn counts for: what the run works on, first, and what else reached it.
      *
      * @return list<string>

@@ -15,10 +15,10 @@ use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Illuminate\Support\Facades\DB;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateToolkitEntryCommand::class)]
+#[TestSubject(CreateToolkitEntryCommand::class)]
 final class CreateToolkitEntryTest extends EngineTestCase
 {
     use SeedsToolkitEntries;

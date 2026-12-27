@@ -10,9 +10,9 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\ProposesPlugins;
 use Domain\Plugins\Tests\Support\StagesPluginReleases;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(LoadPluginProposalCommand::class)]
+#[TestSubject(LoadPluginProposalCommand::class)]
 final class LoadPluginProposalTest extends PluginPageTestCase
 {
     use ProposesPlugins;

@@ -7,10 +7,10 @@ namespace Domain\Scripts\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
 use Domain\Scripts\Tests\Support\SeedsOwnScripts;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateScriptTool::class)]
+#[TestSubject(UpdateScriptTool::class)]
 final class UpdateScriptToolTest extends EngineTestCase
 {
     use SeedsOwnScripts;

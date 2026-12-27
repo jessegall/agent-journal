@@ -11,10 +11,10 @@ use Domain\Automation\Jobs\PerformCheck;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RunCheckCommand::class)]
+#[TestSubject(RunCheckCommand::class)]
 final class RunCheckTest extends EngineTestCase
 {
     use MakesAutomations;

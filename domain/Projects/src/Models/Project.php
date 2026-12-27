@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Domains\TransactionLock;
@@ -26,7 +27,6 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
-use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Comments\Attributes\TakesComments;
@@ -89,6 +89,7 @@ use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
 use Domain\Projects\Http\Dialogs\GetFilesDialog;
 use Domain\Projects\Http\Dialogs\ProjectDockerDialog;
 use Domain\Projects\Http\Dialogs\SendFilesDialog;
+use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Models\Concerns\Api\ProjectRelationApi;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Support\ProjectLetters;
@@ -134,6 +135,7 @@ use Override;
  * @property-read int|null $folders_awaiting_access_count
  * @property-read Project|null $joinedProject
  * @property-read ProjectBackup|null $lastBackup
+ * @property-read StorageOperation|null $lastFill
  * @property-read StorageOperation|null $lastOperation
  * @property-read ProjectLink|null $link
  * @property-read ProjectStorage|null $newestVolumeStorage
@@ -1170,6 +1172,16 @@ final class Project extends RootModel implements
     }
 
     /**
+     * The newest try to fill the project from the source of its import.
+     *
+     * @return HasOne<StorageOperation, $this>
+     */
+    public function lastFill(): HasOne
+    {
+        return $this->hasOne(StorageOperation::class, 'project_id')->filling()->latest('id');
+    }
+
+    /**
      * The newest moves of files to or from the user's machine that finished, as many as the page shows.
      *
      * @return HasMany<ProjectTransfer, $this>
@@ -1300,6 +1312,35 @@ final class Project extends RootModel implements
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The newest try of its import, which failed.
+     *
+     * @throws ProjectRefused when it did not fail
+     */
+    public function failedImport(): StorageOperation
+    {
+        return Option::fromValue($this->lastFill)
+            ->filter(static fn (StorageOperation $fill): bool => $fill->hasFailed())
+            ->getOrThrow(ProjectRefused::importNotFailed());
+    }
+
+    /**
+     * The jobs that bring files into the volume the work just made; none after other work.
+     *
+     * @param  StorageOperation  $made
+     * @return list<StorageJob>
+     */
+    public function fillJobsAfter(StorageOperation $made): array
+    {
+        if (! $made->hasMadeVolume()) {
+            return [];
+        }
+
+        $fills = $this->getStorage($made->storage_id)->allRunningFills();
+
+        return array_values($fills->map(fn (StorageOperation $fill): StorageJob => $fill->jobOf($this))->all());
+    }
 
     /**
      * Makes the moved or restored volume the project's current files; the files it used before stay, and agents that

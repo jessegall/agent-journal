@@ -8,10 +8,10 @@ use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
 use Domain\JournalLinks\Data\ChangeLinkWorkData;
 use Domain\JournalLinks\Events\LinkWorkChanged;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChangeLinkWorkCommand::class)]
+#[TestSubject(ChangeLinkWorkCommand::class)]
 final class ChangeLinkWorkTest extends EngineTestCase
 {
     use SeedsJournalLinks;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Skills;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
@@ -13,7 +14,6 @@ use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\Attributes\RequiresSkill;
-use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
@@ -23,10 +23,10 @@ use Domain\Skills\Models\Skill;
 use Domain\Skills\Shipping\ShippedSkillReader;
 use Domain\Skills\Shipping\ShippedSkillWriter;
 use Domain\Skills\Support\ToolSkillReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolSkillReader::class)]
+#[TestSubject(ToolSkillReader::class)]
 final class ToolSkillReaderTest extends EngineTestCase
 {
     use ReadsOverview;

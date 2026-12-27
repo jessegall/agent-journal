@@ -11,10 +11,10 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ToolShowPage::class)]
+#[TestSubject(ToolShowPage::class)]
 final class ToolShowPageTest extends EngineTestCase
 {
     use SeedsToolkitEntries;

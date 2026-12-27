@@ -14,10 +14,10 @@ use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Mcp\Server\Tool;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ToolListNotice::class)]
+#[TestSubject(ToolListNotice::class)]
 final class ToolListNoticeTest extends EngineTestCase
 {
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';

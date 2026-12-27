@@ -12,13 +12,13 @@ use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Process;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * A tunnel an extension brings is signed in to and opened as one of the journal's own, without a change to a page.
  */
-#[Tests(Harbor::class)]
+#[TestSubject(Harbor::class)]
 final class HarborTest extends EngineTestCase
 {
     protected function setUp(): void

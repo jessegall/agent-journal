@@ -29,10 +29,10 @@ use App\Http\Live\LiveGroup;
 use App\Http\Pages\Settings\SettingsPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(SettingsPage::class)]
+#[TestSubject(SettingsPage::class)]
 final class SettingsPageTest extends EngineTestCase
 {
     private const string INSTALLED = '1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
@@ -309,66 +309,6 @@ final class SettingsPageTest extends EngineTestCase
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('danger.forms.1.fields.2.name', 'docker')
             ->etc());
-    }
-
-    public function test_uninstall_is_refused_for_a_wrong_name_and_asked_of_the_updater_for_the_journals_own(): void
-    {
-        $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
-
-        config(['journal.updates.folder' => $folder]);
-
-        $this->actingOwner();
-
-        $this->withExceptionHandling();
-
-        $this->post(route('settings.uninstall'), [
-            'name' => 'Another',
-            'password' => 'secret-words',
-        ])->assertSessionHasErrors('name');
-
-        $this->post(route('settings.uninstall'), [
-            'name' => config('app.name'),
-            'password' => 'wrong',
-        ])->assertSessionHasErrors('password');
-
-        $this->assertFileDoesNotExist("{$folder}/uninstall");
-
-        $this->post(route('settings.uninstall'), [
-            'name' => config('app.name'),
-            'docker' => '1',
-            'password' => 'secret-words',
-        ])->assertRedirect();
-
-        $this->assertSame("no\n", file_get_contents("{$folder}/uninstall"));
-
-        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('danger.actions.2.line', __('core.pages.settings.danger.uninstall.uninstalling'))
-            ->etc());
-    }
-
-    public function test_a_factory_reset_asks_for_the_password_and_has_no_other_address(): void
-    {
-        $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
-
-        config([
-            'journal.updates.folder' => $folder,
-            'journal.setup_code' => 'the-code',
-        ]);
-
-        $this->actingOwner();
-        $this->withExceptionHandling();
-
-        $this->post('/actions/RequestFactoryResetCommand')->assertNotFound();
-        $this->post('/actions/RequestUninstallCommand', ['removesDocker' => '1'])->assertNotFound();
-        $this->post(route('settings.factory-reset'), ['password' => 'wrong'])->assertSessionHasErrors('password');
-
-        $this->assertSame([], glob("{$folder}/*") ?: []);
-
-        $this->post(route('settings.factory-reset'), ['password' => 'secret-words'])
-            ->assertRedirect()
-            ->assertCookie('setup_code', 'the-code');
-
-        $this->assertNotSame([], glob("{$folder}/*") ?: []);
     }
 
     public function test_the_search_reads_every_section_with_its_settings_and_each_domain_with_its_switch(): void

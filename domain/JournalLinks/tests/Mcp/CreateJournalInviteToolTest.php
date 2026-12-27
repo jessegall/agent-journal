@@ -7,10 +7,10 @@ namespace Domain\JournalLinks\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\JournalLinks\Mcp\Tools\CreateJournalInviteTool;
 use Domain\JournalLinks\Models\JournalInvite;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateJournalInviteTool::class)]
+#[TestSubject(CreateJournalInviteTool::class)]
 final class CreateJournalInviteToolTest extends EngineTestCase
 {
     public function test_an_agent_gets_the_link_of_the_invite_it_makes(): void

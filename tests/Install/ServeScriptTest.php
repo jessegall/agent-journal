@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Drivers\RunsAgentScripts;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The start of the web server, beside a mock php that prints how it is started on a machine with so many processors.
  */
-#[ScriptTest('.docker/app/serve.sh')]
+#[TestSubject('.docker/app/serve.sh')]
 final class ServeScriptTest extends EngineTestCase
 {
     use RunsAgentScripts;

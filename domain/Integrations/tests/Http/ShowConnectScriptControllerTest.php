@@ -7,11 +7,11 @@ namespace Domain\Integrations\Tests\Http;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RunsSignInLines;
 
-#[Tests(ShowConnectScriptController::class)]
+#[TestSubject(ShowConnectScriptController::class)]
 final class ShowConnectScriptControllerTest extends EngineTestCase
 {
     /**

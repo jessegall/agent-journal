@@ -15,10 +15,10 @@ use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowTerminalChatsMenuController::class)]
+#[TestSubject(ShowTerminalChatsMenuController::class)]
 final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
 {
     use LinksFolders;

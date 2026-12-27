@@ -13,10 +13,10 @@ use Domain\Integrations\Services\GitlabVersionControl;
 use Domain\Integrations\Support\ServerRepositoryList;
 use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ServerRepositoryList::class)]
+#[TestSubject(ServerRepositoryList::class)]
 final class ServerRepositoryListTest extends EngineTestCase
 {
     use PlaysGitlab;

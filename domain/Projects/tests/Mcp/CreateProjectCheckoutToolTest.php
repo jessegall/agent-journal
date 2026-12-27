@@ -10,10 +10,10 @@ use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(CreateProjectCheckoutTool::class)]
+#[TestSubject(CreateProjectCheckoutTool::class)]
 final class CreateProjectCheckoutToolTest extends EngineTestCase
 {
     use SeedsStorage;

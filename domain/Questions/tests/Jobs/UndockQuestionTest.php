@@ -14,10 +14,10 @@ use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Jobs\UndockQuestion;
 use Domain\Questions\Tests\Support\SeedsChatQuestions;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UndockQuestion::class)]
+#[TestSubject(UndockQuestion::class)]
 final class UndockQuestionTest extends EngineTestCase
 {
     use ResolvesMessages;

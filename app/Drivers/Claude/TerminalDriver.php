@@ -6,7 +6,7 @@ namespace App\Drivers\Claude;
 
 use App\Drivers\Concerns\CleansUpCopy;
 use App\Drivers\TerminalProcessLauncher;
-use App\Engine\Drivers\Accounts\Resources\AccountResource;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
@@ -93,7 +93,7 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     }
 
     #[Override]
-    public static function driverOn(AccountResource $account): Option
+    public static function driverOn(AccountContract $account): Option
     {
         return Option::when($account->isLocal, $account->provider->terminalDriver());
     }

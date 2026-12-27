@@ -11,10 +11,10 @@ use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Http\Controllers\Accounts\CancelAccountLoginController;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CancelAccountLoginController::class)]
+#[TestSubject(CancelAccountLoginController::class)]
 final class CancelAccountLoginControllerTest extends EngineTestCase
 {
     public function test_a_running_sign_in_the_user_left_ends_as_cancelled(): void

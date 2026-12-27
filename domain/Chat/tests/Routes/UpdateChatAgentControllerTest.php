@@ -13,10 +13,10 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UpdateChatAgentController::class)]
+#[TestSubject(UpdateChatAgentController::class)]
 final class UpdateChatAgentControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

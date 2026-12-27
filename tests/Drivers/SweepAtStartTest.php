@@ -10,10 +10,10 @@ use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Support\Facades\Queue;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(SweepAtStart::class)]
+#[TestSubject(SweepAtStart::class)]
 final class SweepAtStartTest extends EngineTestCase
 {
     public function test_a_start_of_the_scheduler_has_the_containers_swept_and_another_command_has_not(): void

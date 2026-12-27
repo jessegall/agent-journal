@@ -21,10 +21,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\WorkMessageContents;
 use Domain\Core\Agents\WorkMessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AssignAgentCommand::class)]
+#[TestSubject(AssignAgentCommand::class)]
 final class AssignAgentTest extends EngineTestCase
 {
     use SeedsAccounts;

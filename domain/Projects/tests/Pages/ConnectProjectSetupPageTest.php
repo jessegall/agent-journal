@@ -12,10 +12,10 @@ use Domain\Projects\ProjectsDomain;
 use Illuminate\Filesystem\Filesystem;
 use Inertia\Testing\AssertableInertia;
 use Psr\Log\NullLogger;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ConnectProjectSetupPage::class)]
+#[TestSubject(ConnectProjectSetupPage::class)]
 final class ConnectProjectSetupPageTest extends EngineTestCase
 {
     public function test_without_integrations_the_folder_and_a_new_project_are_offered(): void

@@ -15,7 +15,7 @@ final readonly class ListedByOwner
 {
     /**
      * @param  literal-string  $column  the column with the actor the record belongs to
-     * @param  bool  $withUsers  whether what a user wrote is found by every agent
+     * @param  bool  $isPassedDown  whether an agent also finds what the agents above it and users have
      */
-    public function __construct(public string $column = 'actor_id', public bool $withUsers = true) {}
+    public function __construct(public string $column = 'actor_id', public bool $isPassedDown = true) {}
 }

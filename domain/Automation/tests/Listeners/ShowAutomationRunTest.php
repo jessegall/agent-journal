@@ -19,10 +19,10 @@ use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShowAutomationRun::class)]
+#[TestSubject(ShowAutomationRun::class)]
 #[CoversClass(AutomationRunMomentReader::class)]
 final class ShowAutomationRunTest extends EngineTestCase
 {

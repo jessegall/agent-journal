@@ -9,10 +9,10 @@ use Domain\JournalLinks\Commands\RecordLinkChange\RecordLinkChangeCommand;
 use Domain\JournalLinks\Dto\NewLinkChange;
 use Domain\JournalLinks\Enums\LinkChangeType;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RecordLinkChangeCommand::class)]
+#[TestSubject(RecordLinkChangeCommand::class)]
 final class RecordLinkChangeTest extends EngineTestCase
 {
     use SeedsJournalLinks;

@@ -14,10 +14,10 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ActorDriverReader::class)]
+#[TestSubject(ActorDriverReader::class)]
 final class ActorDriverReaderTest extends EngineTestCase
 {
     public function test_an_agent_runs_on_the_driver_of_its_driver_and_a_user_on_none(): void

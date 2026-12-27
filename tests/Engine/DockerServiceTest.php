@@ -13,10 +13,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(DockerService::class)]
+#[TestSubject(DockerService::class)]
 final class DockerServiceTest extends EngineTestCase
 {
     /**

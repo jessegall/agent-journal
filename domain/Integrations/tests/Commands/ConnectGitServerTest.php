@@ -11,10 +11,10 @@ use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Jobs\EraseAccountToken;
 use Domain\Integrations\Tests\Support\PlaysGitServer;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ConnectGitServerCommand::class)]
+#[TestSubject(ConnectGitServerCommand::class)]
 final class ConnectGitServerTest extends EngineTestCase
 {
     use PlaysGitServer;

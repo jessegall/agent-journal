@@ -14,10 +14,10 @@ use Domain\Projects\Jobs\CopyFilesIntoVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CopyProjectStorageCommand::class)]
+#[TestSubject(CopyProjectStorageCommand::class)]
 final class CopyProjectStorageTest extends EngineTestCase
 {
     use SeedsStorage;

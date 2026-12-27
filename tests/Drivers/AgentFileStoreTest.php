@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
-use App\Drivers\AgentContainer;
 use App\Drivers\AgentFileStore;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
+use App\Engine\Drivers\AgentContainer;
 use App\Engine\Options\None;
 use App\Engine\Presence\Models\ActorPresence;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use Mockery;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 
-#[Tests(AgentFileStore::class)]
+#[TestSubject(AgentFileStore::class)]
 final class AgentFileStoreTest extends AgentContainerTestCase
 {
     private const string SESSION_ID = '0f9c2d1e-6a55-4a7f-9a55-0c1d2e3f4a5b';

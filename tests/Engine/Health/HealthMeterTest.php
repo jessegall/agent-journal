@@ -11,11 +11,11 @@ use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Process;
 use RuntimeException;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesMachineFiles;
 
-#[EngineTest(HealthMeter::class)]
+#[TestSubject(HealthMeter::class)]
 final class HealthMeterTest extends EngineTestCase
 {
     use WritesMachineFiles;

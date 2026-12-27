@@ -16,12 +16,12 @@ use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsStateEventDelivery;
 
 #[RequiresOptionalDomain(ProfilesDomain::class)]
-#[Tests(PluginCheckState::class)]
+#[TestSubject(PluginCheckState::class)]
 final class ProfileBesideCheckTest extends EngineTestCase
 {
     use DrivesEditingAgent;

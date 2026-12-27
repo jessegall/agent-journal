@@ -12,10 +12,10 @@ use Domain\Integrations\Http\Dialogs\GitlabDialog;
 use Domain\Integrations\Http\Dialogs\GitServerDialog;
 use Domain\Integrations\Http\Dialogs\SentryDialog;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AddIntegrationDialog::class)]
+#[TestSubject(AddIntegrationDialog::class)]
 final class AddIntegrationDialogTest extends EngineTestCase
 {
     public function test_each_service_is_a_card_that_starts_connecting_it(): void

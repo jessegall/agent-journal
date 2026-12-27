@@ -9,10 +9,10 @@ use Domain\Integrations\Commands\RemoveChatRepository\RemoveChatRepositoryComman
 use Domain\Integrations\Commands\RestoreChatRepository\RestoreChatRepositoryCommand;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RestoreChatRepositoryCommand::class)]
+#[TestSubject(RestoreChatRepositoryCommand::class)]
 final class RestoreChatRepositoryTest extends EngineTestCase
 {
     use SeedsChatAccounts;

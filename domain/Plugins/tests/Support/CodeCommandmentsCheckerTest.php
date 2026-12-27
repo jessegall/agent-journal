@@ -18,10 +18,10 @@ use Domain\Plugins\Support\WholeProjectChecker;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CodeCommandmentsChecker::class)]
+#[TestSubject(CodeCommandmentsChecker::class)]
 final class CodeCommandmentsCheckerTest extends EngineTestCase
 {
     /**

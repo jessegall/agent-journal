@@ -13,10 +13,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Support\RemoteActorReader;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RemoteActorReader::class)]
+#[TestSubject(RemoteActorReader::class)]
 final class RemoteActorReaderTest extends EngineTestCase
 {
     use SeedsJournalLinks;

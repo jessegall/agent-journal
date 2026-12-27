@@ -8,10 +8,10 @@ use App\Engine\Health\Gauges\AgentStepGauge;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Enums\ServedRequestType;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(AgentStepGauge::class)]
+#[TestSubject(AgentStepGauge::class)]
 final class AgentStepGaugeTest extends EngineTestCase
 {
     public function test_it_reads_the_middle_time_of_the_steps_of_agents(): void

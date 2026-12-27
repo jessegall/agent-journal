@@ -6,12 +6,12 @@ namespace Tests\Engine\Health\Gauges;
 
 use App\Engine\Health\Dto\HealthReading;
 use App\Engine\Health\Gauges\MemoryGauge;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesMachineFiles;
 use Tests\Support\WritesUpdaterReports;
 
-#[EngineTest(MemoryGauge::class)]
+#[TestSubject(MemoryGauge::class)]
 final class MemoryGaugeTest extends EngineTestCase
 {
     use WritesMachineFiles;

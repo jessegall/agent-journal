@@ -21,10 +21,10 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Http\Menus\ProcessMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProcessMenuExtension::class)]
+#[TestSubject(ProcessMenuExtension::class)]
 final class ProcessMenuExtensionTest extends EngineTestCase
 {
     use SeedsDockItems;

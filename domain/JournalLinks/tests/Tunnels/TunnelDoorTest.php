@@ -10,10 +10,10 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TunnelDoor::class)]
+#[TestSubject(TunnelDoor::class)]
 final class TunnelDoorTest extends EngineTestCase
 {
     private const string CUSTOM_SERVER = '.docker/web/Caddyfile';

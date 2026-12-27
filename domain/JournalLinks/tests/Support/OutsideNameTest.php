@@ -6,10 +6,10 @@ namespace Domain\JournalLinks\Tests\Support;
 
 use Domain\JournalLinks\Support\OutsideName;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(OutsideName::class)]
+#[TestSubject(OutsideName::class)]
 final class OutsideNameTest extends EngineTestCase
 {
     #[TestWith(["Ada \xFF", 'Ada ?'])]

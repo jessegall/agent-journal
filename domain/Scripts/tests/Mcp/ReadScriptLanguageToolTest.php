@@ -10,10 +10,10 @@ use Domain\Scripts\Mcp\Tools\ReadScriptLanguageTool;
 use Domain\Scripts\Tests\Fixtures\EchoKeyword;
 use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Override;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(ReadScriptLanguageTool::class)]
+#[TestSubject(ReadScriptLanguageTool::class)]
 final class ReadScriptLanguageToolTest extends EngineTestCase
 {
     public function test_an_agent_without_a_script_reads_the_commands_with_their_values(): void

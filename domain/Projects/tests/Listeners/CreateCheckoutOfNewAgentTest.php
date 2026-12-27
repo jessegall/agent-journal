@@ -24,10 +24,10 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(CreateCheckoutOfNewAgent::class)]
+#[TestSubject(CreateCheckoutOfNewAgent::class)]
 final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 {
     use AllowsFolderAgents;

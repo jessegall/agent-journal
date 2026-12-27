@@ -8,10 +8,10 @@ use Domain\Automation\Http\Controllers\ShowNextTimesController;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowNextTimesController::class)]
+#[TestSubject(ShowNextTimesController::class)]
 final class ShowNextTimesControllerTest extends EngineTestCase
 {
     use MakesAutomations;

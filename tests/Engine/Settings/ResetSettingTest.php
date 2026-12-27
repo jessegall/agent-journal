@@ -9,9 +9,9 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Settings\Models\SettingValue;
 use Tests\Engine\TestDomainTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 
-#[CommandTest(ResetSettingCommand::class)]
+#[TestSubject(ResetSettingCommand::class)]
 final class ResetSettingTest extends TestDomainTestCase
 {
     public function test_a_reset_removes_the_value_and_raises_the_setting_change(): void

@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
-use App\Drivers\AgentContainer;
 use App\Drivers\AgentContainerSweeper;
 use App\Drivers\Jobs\SweepAgentContainers;
+use App\Engine\Drivers\AgentContainer;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\File;
 use Mockery;
 use Psr\Log\LoggerInterface;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 
 /**
  * The round of the journal along the containers of agents, which end by themselves what no command uses.
  */
-#[EngineTest(AgentContainerSweeper::class)]
+#[TestSubject(AgentContainerSweeper::class)]
 final class AgentContainerSweeperTest extends AgentContainerTestCase
 {
     public function test_every_container_of_an_agent_that_runs_gets_a_sweep(): void

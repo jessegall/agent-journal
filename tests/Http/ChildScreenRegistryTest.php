@@ -12,10 +12,10 @@ use Tests\Fixtures\Screens\BoardPage;
 use Tests\Fixtures\Screens\BoardsDomain;
 use Tests\Fixtures\Screens\BoardTasksScreen;
 use Tests\Fixtures\Screens\TwinBoardsDomain;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChildScreenRegistry::class)]
+#[TestSubject(ChildScreenRegistry::class)]
 final class ChildScreenRegistryTest extends EngineTestCase
 {
     public function test_children_of_one_position_come_out_by_their_key(): void

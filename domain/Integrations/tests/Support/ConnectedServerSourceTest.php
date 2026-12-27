@@ -15,10 +15,10 @@ use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\RepositoryGrant;
 use Domain\Integrations\Support\ConnectedServerSource;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ConnectedServerSource::class)]
+#[TestSubject(ConnectedServerSource::class)]
 final class ConnectedServerSourceTest extends EngineTestCase
 {
     use PlaysGitServer;

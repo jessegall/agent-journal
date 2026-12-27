@@ -9,10 +9,10 @@ use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateRepositoryRequestCommand::class)]
+#[TestSubject(CreateRepositoryRequestCommand::class)]
 final class CreateRepositoryRequestTest extends EngineTestCase
 {
     use SeedsChatAccounts;

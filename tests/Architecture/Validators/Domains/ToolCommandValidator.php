@@ -6,9 +6,9 @@ namespace Tests\Architecture\Validators\Domains;
 
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
+use App\Engine\Drivers\Attributes\ToolUse;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Reflection\ReflectedParameter;
-use App\Mcp\Attributes\ToolUse;
 use App\Mcp\CommandTool;
 use App\Mcp\JournalTool;
 use Override;

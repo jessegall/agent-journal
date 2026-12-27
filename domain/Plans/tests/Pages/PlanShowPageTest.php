@@ -22,10 +22,10 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Tests\Support\SeedsTasks;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(PlanShowPage::class)]
+#[TestSubject(PlanShowPage::class)]
 final class PlanShowPageTest extends EngineTestCase
 {
     use SeedsPlans;

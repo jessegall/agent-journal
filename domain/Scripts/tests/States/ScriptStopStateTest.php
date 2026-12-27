@@ -24,11 +24,11 @@ use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\States\ScriptStopState;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
-#[StateTest(ScriptStopState::class)]
+#[TestSubject(ScriptStopState::class)]
 final class ScriptStopStateTest extends EngineTestCase
 {
     use ResolvesMessages;

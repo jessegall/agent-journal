@@ -11,11 +11,11 @@ use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FindsShellSegments;
 
-#[CommandTest(RecordShellSegmentSignalCommand::class)]
+#[TestSubject(RecordShellSegmentSignalCommand::class)]
 final class RecordShellSegmentSignalTest extends EngineTestCase
 {
     use FindsShellSegments;

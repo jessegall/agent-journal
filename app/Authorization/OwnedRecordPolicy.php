@@ -11,8 +11,8 @@ use App\Engine\Records\RecordOwnerAccess;
 use Illuminate\Auth\Access\Response;
 
 /**
- * The base of the policy of a record that belongs to one actor: everyone who finds it reads it, and its owner, the agents
- * above that one and every user change and delete it.
+ * The base of the policy of a record that belongs to one actor: everyone who finds it reads it. Its owner, the agents
+ * above that one and every user change and delete it; the agents below its owner only change it.
  */
 abstract readonly class OwnedRecordPolicy
 {
@@ -31,27 +31,45 @@ abstract readonly class OwnedRecordPolicy
      */
     public function update(Actor $actor, RootModel $record): Response
     {
-        $owner = $this->ownerIdOf($record);
-
-        if ($this->access->allowsChange($actor, $owner)) {
+        if ($this->access->allowsChange($actor, $this->ownerIdOf($record))) {
             return Response::allow();
         }
 
-        foreach ($owner as $ownerId) {
+        return $this->refusal($record);
+    }
+
+    /**
+     * Whether the actor may delete the record; an agent never deletes one of an agent above it.
+     */
+    public function delete(Actor $actor, RootModel $record): Response
+    {
+        return $this->decide($actor, $record);
+    }
+
+    /**
+     * Whether the actor decides about the record: its owner, an agent above that one, or a user.
+     */
+    final protected function decide(Actor $actor, RootModel $record): Response
+    {
+        if ($this->access->decidesAbout($actor, $this->ownerIdOf($record))) {
+            return Response::allow();
+        }
+
+        return $this->refusal($record);
+    }
+
+    /**
+     * The refusal, with what an agent does instead.
+     */
+    private function refusal(RootModel $record): Response
+    {
+        foreach ($this->ownerIdOf($record) as $ownerId) {
             $reason = $this->prompt->textFor($this->wholeOf($record), $ownerId);
 
             return Response::deny($reason);
         }
 
         return Response::deny();
-    }
-
-    /**
-     * Whether the actor may delete the record.
-     */
-    public function delete(Actor $actor, RootModel $record): Response
-    {
-        return $this->update($actor, $record);
     }
 
     /**

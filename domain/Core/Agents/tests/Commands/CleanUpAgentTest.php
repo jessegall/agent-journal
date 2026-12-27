@@ -16,10 +16,10 @@ use Domain\Core\Agents\Tests\Support\AssertsRefusals;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CleanUpAgentCommand::class)]
+#[TestSubject(CleanUpAgentCommand::class)]
 final class CleanUpAgentTest extends EngineTestCase
 {
     use AssertsRefusals;

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Scripts;
 
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 
-#[ScriptTest('domain/Terminals/resources/terminal/switch-key.sh')]
+#[TestSubject('domain/Terminals/resources/terminal/switch-key.sh')]
 final class SwitchKeyScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;

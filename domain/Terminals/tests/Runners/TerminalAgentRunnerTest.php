@@ -34,11 +34,11 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TerminalAgentRunner::class)]
+#[TestSubject(TerminalAgentRunner::class)]
 final class TerminalAgentRunnerTest extends EngineTestCase
 {
     use CountsDatabaseQueries;

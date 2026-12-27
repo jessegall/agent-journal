@@ -41,10 +41,10 @@ use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Engine\Fixtures\BoxValidationState;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(HeldNoticesState::class)]
+#[TestSubject(HeldNoticesState::class)]
 final class HeldNoticesStateTest extends EngineTestCase
 {
     use RecordsNativeChildren;

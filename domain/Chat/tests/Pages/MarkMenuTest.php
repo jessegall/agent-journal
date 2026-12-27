@@ -18,10 +18,10 @@ use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MarkMenu::class)]
+#[TestSubject(MarkMenu::class)]
 final class MarkMenuTest extends EngineTestCase
 {
     use SeedsInbox;

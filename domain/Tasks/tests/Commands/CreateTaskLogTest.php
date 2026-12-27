@@ -8,10 +8,10 @@ use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Tests\Support\SeedsTasks;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateTaskLogCommand::class)]
+#[TestSubject(CreateTaskLogCommand::class)]
 final class CreateTaskLogTest extends EngineTestCase
 {
     use SeedsTasks;

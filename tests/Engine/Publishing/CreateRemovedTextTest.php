@@ -6,10 +6,10 @@ namespace Tests\Engine\Publishing;
 
 use App\Engine\Publishing\Commands\CreateRemovedText\CreateRemovedTextCommand;
 use App\Engine\Publishing\Models\RemovedText;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateRemovedTextCommand::class)]
+#[TestSubject(CreateRemovedTextCommand::class)]
 final class CreateRemovedTextTest extends EngineTestCase
 {
     public function test_the_removal_is_kept_for_the_actor_who_removed_the_text(): void

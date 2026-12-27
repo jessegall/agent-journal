@@ -18,10 +18,10 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TerminalAgentMenuExtension::class)]
+#[TestSubject(TerminalAgentMenuExtension::class)]
 final class TerminalAgentMenuExtensionTest extends EngineTestCase
 {
     use StartsTerminalChats;

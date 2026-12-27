@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\RunSubjectReader;
 use Illuminate\Log\Context\Repository;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(CurrentRun::class)]
+#[TestSubject(CurrentRun::class)]
 final class CurrentRunTest extends EngineTestCase
 {
     private const string INBOX_ID = '01JAAAAAAAAAAAAAAAAAAAAAAA';

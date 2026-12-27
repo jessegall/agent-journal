@@ -9,10 +9,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tags\Mcp\Tools\AddTagsTool;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Tests\Support\SeedsTags;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(AddTagsTool::class)]
+#[TestSubject(AddTagsTool::class)]
 final class AddTagsToolTest extends EngineTestCase
 {
     use SeedsAccounts;

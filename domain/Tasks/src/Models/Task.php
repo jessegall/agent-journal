@@ -12,6 +12,7 @@ use App\Engine\Bus\Data\EventOrigin;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
@@ -27,7 +28,6 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
-use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Comments\Attributes\TakesComments;
@@ -156,7 +156,7 @@ use ValueError;
 #[Table('tasks')]
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskEvent::class)]
-#[ListedByOwner('holder_actor_id', withUsers: false)]
+#[ListedByOwner('holder_actor_id', isPassedDown: false)]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
 #[TakesTags('tasks.index', 'tasks.title', 'tasks.landing.count')]
 #[Mentionable(['task'], [

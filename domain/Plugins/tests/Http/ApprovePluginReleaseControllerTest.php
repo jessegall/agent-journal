@@ -9,9 +9,9 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 
-#[Tests(ApprovePluginReleaseController::class)]
+#[TestSubject(ApprovePluginReleaseController::class)]
 final class ApprovePluginReleaseControllerTest extends PluginPageTestCase
 {
     public function test_an_owner_approves_the_copy_on_the_page_and_goes_to_the_plugin(): void

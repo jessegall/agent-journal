@@ -6,9 +6,10 @@ namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Support\Str;
 
@@ -17,14 +18,18 @@ use Illuminate\Support\Str;
  */
 final readonly class LocalAccounts
 {
-    public function __construct(private CommandBus $commands, private CurrentActor $current) {}
+    public function __construct(
+        private CommandBus $commands,
+        private CurrentActor $current,
+        private AccountsApi $accounts,
+    ) {}
 
     /**
      * The id of the user's account for the driver's login, made when they have none yet.
      */
     public function idFor(string $ownerId, AccountProvider $provider): string
     {
-        foreach (Account::query()->localOf($ownerId, $provider)->option() as $account) {
+        foreach ($this->accounts->findFirst(AccountFilters::localOf($ownerId, $provider)) as $account) {
             return $account->id;
         }
 

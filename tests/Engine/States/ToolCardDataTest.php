@@ -11,11 +11,11 @@ use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolFrameData;
 use App\Engine\States\Data\ToolRuleData;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CardResponse;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(ToolCardData::class)]
+#[TestSubject(ToolCardData::class)]
 final class ToolCardDataTest extends EngineTestCase
 {
     public function test_a_card_without_rules_lets_a_tool_through_and_says_nothing(): void

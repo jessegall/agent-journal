@@ -22,10 +22,10 @@ use App\Mcp\Tools\LearnShellClassificationTool;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ClassifyCommandsState::class)]
+#[TestSubject(ClassifyCommandsState::class)]
 final class ClassifyCommandsStateTest extends EngineTestCase
 {
     use SeedsAccounts;

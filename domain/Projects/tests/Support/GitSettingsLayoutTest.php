@@ -7,10 +7,10 @@ namespace Domain\Projects\Tests\Support;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
 use Domain\Projects\Support\GitSettingsLayout;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GitSettingsLayout::class)]
+#[TestSubject(GitSettingsLayout::class)]
 final class GitSettingsLayoutTest extends EngineTestCase
 {
     public function test_an_agent_in_the_project_folder_writes_only_settings_of_its_own(): void

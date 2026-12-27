@@ -12,10 +12,10 @@ use App\Engine\Shell\Events\ProcessStopFailed;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use Tests\Drivers\AgentContainerTestCase;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\MovesCommandsToBackground;
 
-#[CommandTest(RecordFailedStopCommand::class)]
+#[TestSubject(RecordFailedStopCommand::class)]
 final class RecordFailedStopTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;

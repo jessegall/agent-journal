@@ -10,10 +10,10 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Engine\Sessions\TurnTextStream;
 use Override;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TurnTextStream::class)]
+#[TestSubject(TurnTextStream::class)]
 final class TurnTextStreamTest extends EngineTestCase
 {
     public function test_words_are_gathered_and_passed_on_after_a_moment(): void

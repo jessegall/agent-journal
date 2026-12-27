@@ -89,11 +89,11 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Drivers\SeenDocker;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ChatShowPage::class)]
+#[TestSubject(ChatShowPage::class)]
 final class ChatShowPageTest extends EngineTestCase
 {
     use SeedsAccounts;

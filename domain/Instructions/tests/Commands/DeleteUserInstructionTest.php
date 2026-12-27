@@ -9,10 +9,10 @@ use Domain\Instructions\Events\UserInstructionDeleted;
 use Domain\Instructions\Exceptions\InstructionRefused;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Domain\Instructions\Tests\Support\SeedsProposals;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteUserInstructionCommand::class)]
+#[TestSubject(DeleteUserInstructionCommand::class)]
 final class DeleteUserInstructionTest extends EngineTestCase
 {
     use SeedsInstructions;

@@ -9,10 +9,10 @@ use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Data\RenameInboxData;
 use Domain\Core\Inboxes\Events\InboxRenamed;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RenameInboxCommand::class)]
+#[TestSubject(RenameInboxCommand::class)]
 final class RenameInboxTest extends EngineTestCase
 {
     use SeedsInbox;

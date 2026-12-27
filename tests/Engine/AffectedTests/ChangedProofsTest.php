@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\AffectedTests;
 
 use Tests\Support\AffectedTests\ChangedProofs;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -13,7 +13,7 @@ use Tests\Support\EngineTestCase;
  *
  * @internal
  */
-#[EngineTest(ChangedProofs::class)]
+#[TestSubject(ChangedProofs::class)]
 final class ChangedProofsTest extends EngineTestCase
 {
     public function test_a_changed_rule_proves_itself_alone(): void

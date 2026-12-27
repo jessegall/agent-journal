@@ -7,10 +7,10 @@ namespace Domain\Terminals\Tests\Menus;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Terminals\Menus\SettingsMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(SettingsMenu::class)]
+#[TestSubject(SettingsMenu::class)]
 final class SettingsMenuTest extends EngineTestCase
 {
     public function test_the_screen_lists_its_items_and_sends_the_chosen_values_back(): void

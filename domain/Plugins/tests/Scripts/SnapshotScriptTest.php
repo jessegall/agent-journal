@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
  * The snapshot script for real on a repository in a temporary folder: what changed, what was copied and what was
  * left out, and a refusal for a folder that is no repository.
  */
-#[ScriptTest('domain/Plugins/resources/snapshot/capture.sh')]
+#[TestSubject('domain/Plugins/resources/snapshot/capture.sh')]
 final class SnapshotScriptTest extends EngineTestCase
 {
     private const string SCRIPT = 'domain/Plugins/resources/snapshot/capture.sh';

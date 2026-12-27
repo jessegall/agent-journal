@@ -13,10 +13,10 @@ use Domain\Profiles\Models\AddressRequest;
 use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProfilePolicy::class)]
+#[TestSubject(ProfilePolicy::class)]
 final class ProfilePolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;
@@ -27,7 +27,7 @@ final class ProfilePolicyTest extends EngineTestCase
      */
     private const array ADDRESS = ['address' => '203.0.113.7', 'port' => 22];
 
-    public function test_a_profile_is_changed_by_its_owners_alone(): void
+    public function test_a_profile_is_changed_by_its_owners_and_not_by_the_agents_below_them(): void
     {
         $this->assertOnlyForOwners(UpdateProfileTool::class, fn (): array => [
             'profile' => $this->profile()->id,

@@ -8,10 +8,10 @@ use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RemoveInboxMemberCommand::class)]
+#[TestSubject(RemoveInboxMemberCommand::class)]
 final class RemoveInboxMemberTest extends EngineTestCase
 {
     use SeedsInbox;

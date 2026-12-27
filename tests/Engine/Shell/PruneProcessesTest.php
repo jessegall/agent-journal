@@ -10,10 +10,10 @@ use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Events\ProcessesPruned;
 use App\Engine\Shell\Models\Process;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(PruneProcessesCommand::class)]
+#[TestSubject(PruneProcessesCommand::class)]
 final class PruneProcessesTest extends EngineTestCase
 {
     use SeedsDockItems;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
@@ -14,7 +15,6 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use App\Http\Pages\Contracts\AddressedRecord;
 use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Http\Menus\Actions\ShowInWindowMenuActionData;
 use Domain\Chat\Http\Resolvers\DockItemCardReader;

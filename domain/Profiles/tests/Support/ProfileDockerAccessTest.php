@@ -10,10 +10,10 @@ use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Support\ProfileDockerAccess;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ProfileDockerAccess::class)]
+#[TestSubject(ProfileDockerAccess::class)]
 final class ProfileDockerAccessTest extends EngineTestCase
 {
     use SeedsProfiles;

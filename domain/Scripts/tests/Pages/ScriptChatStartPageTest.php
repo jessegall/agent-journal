@@ -8,10 +8,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\Http\Pages\ScriptChatStartPage;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ScriptChatStartPage::class)]
+#[TestSubject(ScriptChatStartPage::class)]
 final class ScriptChatStartPageTest extends EngineTestCase
 {
     use SeedsAccounts;

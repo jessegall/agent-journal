@@ -15,10 +15,10 @@ use Domain\Projects\Events\UnusedVolumesDeleted;
 use Domain\Projects\Jobs\RemakeableVolumeCleanup;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(DeleteUnusedVolumesCommand::class)]
+#[TestSubject(DeleteUnusedVolumesCommand::class)]
 final class DeleteUnusedVolumesTest extends EngineTestCase
 {
     use SeedsStorage;

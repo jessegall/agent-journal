@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Symfony\Component\Yaml\Yaml;
-use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ScriptTest('installer/helm/journal/values.yaml')]
+#[TestSubject('installer/helm/journal/values.yaml')]
 final class ClusterResourcesTest extends EngineTestCase
 {
     /**

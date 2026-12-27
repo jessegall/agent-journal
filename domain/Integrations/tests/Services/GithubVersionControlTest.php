@@ -16,10 +16,10 @@ use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubVersionControl::class)]
+#[TestSubject(GithubVersionControl::class)]
 final class GithubVersionControlTest extends EngineTestCase
 {
     use SeedsIntegrations;

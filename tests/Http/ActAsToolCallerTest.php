@@ -13,11 +13,11 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDelegation;
 
-#[Tests(ActAsToolCaller::class)]
+#[TestSubject(ActAsToolCaller::class)]
 final class ActAsToolCallerTest extends EngineTestCase
 {
     use RecordsNativeChildren;

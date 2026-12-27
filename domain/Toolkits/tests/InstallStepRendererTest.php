@@ -9,10 +9,10 @@ use Carbon\CarbonImmutable;
 use Domain\Toolkits\Dto\BuildWork;
 use Domain\Toolkits\Images\InstallStepRenderer;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InstallStepRenderer::class)]
+#[TestSubject(InstallStepRenderer::class)]
 final class InstallStepRendererTest extends EngineTestCase
 {
     public function test_the_steps_of_an_agent_image_count_by_key_not_by_their_order(): void

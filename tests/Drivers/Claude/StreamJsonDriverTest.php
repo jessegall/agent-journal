@@ -19,11 +19,11 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
-#[Tests(StreamJsonDriver::class)]
+#[TestSubject(StreamJsonDriver::class)]
 final class StreamJsonDriverTest extends EngineTestCase
 {
     use SeedsAccounts;

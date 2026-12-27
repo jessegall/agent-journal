@@ -22,11 +22,11 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\EventRecorder;
 use Tests\Drivers\SecondPromptSender;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
-#[Tests(TerminalDriver::class)]
+#[TestSubject(TerminalDriver::class)]
 final class TerminalDriverTest extends EngineTestCase
 {
     use SeedsAccounts;

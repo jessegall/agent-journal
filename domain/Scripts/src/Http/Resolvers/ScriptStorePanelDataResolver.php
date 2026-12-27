@@ -75,13 +75,13 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
         $actorIds = array_merge(...array_map(self::actorIdsOf(...), $scriptValues));
         $actorNames = $this->names->namesOf($actorIds);
 
-        $forAll = __('scripts.store_panel.whose_script');
+        $forAll = __('scripts.store_panel.owner_script');
         $items = [];
 
         foreach ($scriptValues as $value) {
-            $whose = $value->actor_id->flatMap(Option::fromArraysValue($actorNames, ?))->getOrElse($forAll);
+            $owner = $value->actor_id->flatMap(Option::fromArraysValue($actorNames, ?))->getOrElse($forAll);
 
-            $items[] = ScriptStoreItemData::ofValue($value, $whose);
+            $items[] = ScriptStoreItemData::ofValue($value, $owner);
         }
 
         return [...$items, ...$this->sharedItemsOf($script)];
@@ -183,6 +183,6 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
 
         $action = $clear->withConfirm($question)->asDangerous()->reading(['store']);
 
-        return ScriptStoreItemData::ofSharedValue($value, __('scripts.store_panel.whose_shared'), $action);
+        return ScriptStoreItemData::ofSharedValue($value, __('scripts.store_panel.owner_shared'), $action);
     }
 }

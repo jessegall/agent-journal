@@ -9,10 +9,10 @@ use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccou
 use Domain\Integrations\Data\RenameIntegrationAccountData;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(RenameIntegrationAccountCommand::class)]
+#[TestSubject(RenameIntegrationAccountCommand::class)]
 final class RenameIntegrationAccountTest extends EngineTestCase
 {
     use SeedsIntegrations;

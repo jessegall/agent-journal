@@ -6,10 +6,10 @@ namespace Tests\Http;
 
 use App\Engine\Updates\Exceptions\UpdateRefused;
 use App\Http\Controllers\Settings\RequestUpdateController;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(RequestUpdateController::class)]
+#[TestSubject(RequestUpdateController::class)]
 final class RequestUpdateControllerTest extends EngineTestCase
 {
     public function test_update_now_writes_a_request_for_the_host_updater_and_goes_back_to_the_page(): void

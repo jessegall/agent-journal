@@ -28,10 +28,10 @@ use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(HandsTaskOver::class)]
+#[TestSubject(HandsTaskOver::class)]
 #[RequiresOptionalDomain(CommentsDomain::class)]
 final class HandsTaskOverTest extends EngineTestCase
 {

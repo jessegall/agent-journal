@@ -9,10 +9,10 @@ use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Tests\Support\SeedsOwnSkills;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(UpdateSkillCommand::class)]
+#[TestSubject(UpdateSkillCommand::class)]
 final class UpdateSkillTest extends EngineTestCase
 {
     use SeedsOwnSkills;

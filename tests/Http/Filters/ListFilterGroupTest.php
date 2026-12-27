@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Http\Filters;
 
 use App\Http\Filters\ListFilterGroup;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ListFilterGroup::class)]
+#[TestSubject(ListFilterGroup::class)]
 final class ListFilterGroupTest extends EngineTestCase
 {
     public function test_a_long_group_gets_a_list_of_its_own_with_a_search_and_a_short_one_stands_in_the_menu(): void

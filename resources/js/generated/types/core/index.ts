@@ -2047,6 +2047,7 @@ readonly priority: number,
 readonly heading: string,
 readonly lines: string[],
 };
+export type OwnerGroup = 'mine' | 'subagents' | 'project' | 'other' | 'all';
 export type OwnerGroupRank = 0 | 1 | 2 | 3 | 4;
 export type PageActionData = {
 key: string | null,
@@ -3010,7 +3011,7 @@ readonly type: string | null,
 readonly attribute: string | null,
 readonly recordId: string | null,
 readonly viewer: undefined | null,
-readonly whose: Whose,
+readonly owner: undefined | null,
 };
 export type SearchResultData = {
 readonly key: string,
@@ -3891,7 +3892,6 @@ layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type Whose = 'own' | 'subagents' | 'project' | 'others' | 'all';
 export type WireType = 0 | 1 | 2 | 5;
 export type WorkScopeResource = {
 readonly id: string,

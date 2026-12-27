@@ -11,10 +11,10 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Mcp\Tools\UpdateSkillTool;
 use Domain\Skills\Resources\SkillResource;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(UpdateSkillTool::class)]
+#[TestSubject(UpdateSkillTool::class)]
 final class UpdateSkillToolTest extends EngineTestCase
 {
     use SeedsAccounts;

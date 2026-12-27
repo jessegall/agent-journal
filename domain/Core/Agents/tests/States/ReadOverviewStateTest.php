@@ -11,10 +11,10 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\States\ReadOverviewState;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\StateTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(ReadOverviewState::class)]
+#[TestSubject(ReadOverviewState::class)]
 final class ReadOverviewStateTest extends EngineTestCase
 {
     #[DataProvider('tools')]

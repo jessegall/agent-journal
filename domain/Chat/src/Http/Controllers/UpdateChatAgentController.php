@@ -30,7 +30,7 @@ final readonly class UpdateChatAgentController
     public function __invoke(UpdateChatAgentRequest $request): RedirectResponse
     {
         $agent = $this->chatAgents->agentOf($request->record())->getOrCall(static fn (): never => abort(404));
-        $offered = Option::fromValue($this->accounts->accountsFor($agent)->firstWhere('id', $request->accountId()));
+        $offered = Option::fromValue($this->accounts->accountsFor($agent)->get($request->accountId()));
         $account = $offered->getOrCall(static fn (): never => abort(404));
 
         $this->agents->switchAccount($agent->id, $account->id, $request->modelKey(), $request->effortKey());

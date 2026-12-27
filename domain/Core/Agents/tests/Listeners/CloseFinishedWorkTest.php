@@ -15,10 +15,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(CloseFinishedWork::class)]
+#[TestSubject(CloseFinishedWork::class)]
 final class CloseFinishedWorkTest extends EngineTestCase
 {
     use SeedsAssignments;

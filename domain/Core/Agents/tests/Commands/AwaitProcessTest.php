@@ -13,10 +13,10 @@ use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(AwaitProcessCommand::class)]
+#[TestSubject(AwaitProcessCommand::class)]
 final class AwaitProcessTest extends EngineTestCase
 {
     use RecordsNativeChildren;

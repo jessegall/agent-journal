@@ -31,13 +31,13 @@ use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(AutomationPolicy::class)]
 #[CoversClass(PlaceAccessRegistry::class)]
 #[CoversClass(AutomationCommandGuard::class)]
-#[Tests(AutomationPolicy::class)]
+#[TestSubject(AutomationPolicy::class)]
 final class AutomationPolicyTest extends EngineTestCase
 {
     use MakesAutomations;

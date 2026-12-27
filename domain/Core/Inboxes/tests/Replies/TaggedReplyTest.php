@@ -7,10 +7,10 @@ namespace Domain\Core\Inboxes\Tests\Replies;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Replies\TaggedReply;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TaggedReply::class)]
+#[TestSubject(TaggedReply::class)]
 final class TaggedReplyTest extends EngineTestCase
 {
     /**

@@ -9,10 +9,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tags\Http\Filters\TagListFilter;
 use Domain\Tags\Mcp\Tools\IndexTagsTool;
 use Domain\Tags\Tests\Support\SeedsTags;
-use Tests\Support\Attributes\ToolTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(IndexTagsTool::class)]
+#[TestSubject(IndexTagsTool::class)]
 final class IndexTagsToolTest extends EngineTestCase
 {
     use SeedsAccounts;

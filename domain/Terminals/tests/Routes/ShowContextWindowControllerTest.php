@@ -19,10 +19,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\ShowContextWindowController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShowContextWindowController::class)]
+#[TestSubject(ShowContextWindowController::class)]
 final class ShowContextWindowControllerTest extends EngineTestCase
 {
     use DispatchesLocalAgents;

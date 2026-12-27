@@ -6,10 +6,10 @@ namespace Domain\Projects\Tests;
 
 use Domain\Projects\Support\KnownProjectFolders;
 use Domain\Projects\Tests\Support\SeedsTransfers;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(KnownProjectFolders::class)]
+#[TestSubject(KnownProjectFolders::class)]
 final class KnownProjectFoldersTest extends EngineTestCase
 {
     use SeedsTransfers;

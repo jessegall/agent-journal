@@ -19,10 +19,10 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedAgent;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ReturnTasksOfEndedAgent::class)]
+#[TestSubject(ReturnTasksOfEndedAgent::class)]
 final class ReturnTasksOfEndedAgentTest extends EngineTestCase
 {
     use RecordsNativeChildren;

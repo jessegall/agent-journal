@@ -15,10 +15,10 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DriverUpdater::class)]
+#[TestSubject(DriverUpdater::class)]
 final class DriverUpdaterTest extends EngineTestCase
 {
     private const string NEWEST = '99.1.0';

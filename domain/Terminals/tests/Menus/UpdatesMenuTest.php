@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Menus;
 
 use Domain\Terminals\Menus\UpdatesMenu;
-use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TerminalMenuTest(UpdatesMenu::class)]
+#[TestSubject(UpdatesMenu::class)]
 final class UpdatesMenuTest extends EngineTestCase
 {
     public function test_an_enter_meant_for_the_driver_never_gives_the_yes(): void

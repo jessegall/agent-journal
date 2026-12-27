@@ -20,10 +20,10 @@ use Domain\Terminals\Jobs\ResumeAgents;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ReconnectTerminalChatCommand::class)]
+#[TestSubject(ReconnectTerminalChatCommand::class)]
 final class ReconnectTerminalChatTest extends EngineTestCase
 {
     use StartsTerminalChats;

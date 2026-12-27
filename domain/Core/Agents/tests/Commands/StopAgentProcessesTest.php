@@ -18,10 +18,10 @@ use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(StopAgentProcessesCommand::class)]
+#[TestSubject(StopAgentProcessesCommand::class)]
 final class StopAgentProcessesTest extends EngineTestCase
 {
     use SeedsAssignments;

@@ -10,10 +10,10 @@ use Domain\Chat\Data\ChatSearchHitData;
 use Domain\Chat\Support\SearchHitReader;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SearchHitReader::class)]
+#[TestSubject(SearchHitReader::class)]
 final class SearchHitReaderTest extends EngineTestCase
 {
     use SeedsInbox;

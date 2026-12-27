@@ -7,10 +7,10 @@ namespace Tests\Engine\Data;
 use App\Engine\Data\Pipes\FillMethodValueDataPipe;
 use Tests\Engine\Fixtures\Lantern;
 use Tests\Engine\Fixtures\LanternResource;
-use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(FillMethodValueDataPipe::class)]
+#[TestSubject(FillMethodValueDataPipe::class)]
 final class FillMethodValueDataPipeTest extends EngineTestCase
 {
     public function test_a_resource_reads_the_answer_of_its_model_s_question(): void

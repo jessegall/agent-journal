@@ -9,10 +9,10 @@ use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Events\InboxMemberUpdated;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(ChangeInboxAccessCommand::class)]
+#[TestSubject(ChangeInboxAccessCommand::class)]
 final class ChangeInboxAccessTest extends EngineTestCase
 {
     use SeedsInbox;

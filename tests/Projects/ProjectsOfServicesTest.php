@@ -15,10 +15,10 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ProjectsIndexPage::class)]
+#[TestSubject(ProjectsIndexPage::class)]
 final class ProjectsOfServicesTest extends EngineTestCase
 {
     use SeedsLinks;

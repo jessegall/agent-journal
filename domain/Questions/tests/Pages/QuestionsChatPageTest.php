@@ -15,10 +15,10 @@ use Domain\Questions\Http\Pages\QuestionsChatPage;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Tests\Support\SeedsChatQuestions;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(QuestionsChatPage::class)]
+#[TestSubject(QuestionsChatPage::class)]
 final class QuestionsChatPageTest extends EngineTestCase
 {
     use SeedsChatQuestions;

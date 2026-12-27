@@ -12,10 +12,10 @@ use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Events\AccountLoginChanged;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CancelAccountLoginCommand::class)]
+#[TestSubject(CancelAccountLoginCommand::class)]
 final class CancelAccountLoginTest extends EngineTestCase
 {
     public function test_a_running_sign_in_ends_as_cancelled(): void

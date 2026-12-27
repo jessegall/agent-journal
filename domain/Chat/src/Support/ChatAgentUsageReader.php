@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -19,7 +20,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
  */
 final readonly class ChatAgentUsageReader
 {
-    public function __construct(private DriverRunStore $runs) {}
+    public function __construct(private DriverRunStore $runs, private AccountsApi $accounts) {}
 
     /**
      * What the agent has in use as last reported; none while nothing was.
@@ -30,7 +31,11 @@ final readonly class ChatAgentUsageReader
     public function usageOf(AgentContract $agent): Option
     {
         $context = $this->contextPercentOf($agent)->map(UsageData::ofContext(...));
-        $accountLimits = Account::findById($agent->accountId)->flatMap(AccountLimitsData::ofAccount(...));
+
+        $accountLimits = $this->accounts->findById($agent->accountId)->flatMap(
+            static fn (AccountContract $account): Option => AccountLimitsData::ofLimits($account->usageLimits),
+        );
+
         $usage = ChatAgentUsageData::from([
             'context' => $context,
             'accountLimits' => $accountLimits,
