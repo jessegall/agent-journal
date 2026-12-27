@@ -34,7 +34,7 @@ reading() {
     if [ -f "$state/update-requested" ] || [ "$(cat "$state/update-answer" 2> /dev/null)" = always ]; then
         wants=true
     fi
-    [ "$mode" = --once ] || wait=true
+    [ "$mode" = --once ] || wait=$is_waiting
     set -- $(machine_memory values)
     jq -nc --arg machine "$machine" --arg workerId "$worker" --argjson drivers "$drivers" --arg started "$started" \
         --argjson memory "$(( ${1:-0} / 1048576 ))" --argjson free "$(( ${2:-0} / 1048576 ))" \
@@ -141,7 +141,7 @@ main() {
     local file=$1 mode=${2:-} window=${3:-} machine worker body
     local folder=${file%/*}
     local key address code status name offline last_status='' started='' state="$folder/state" asked_at
-    local worker_lock="$folder/worker" worker_digest
+    local worker_lock="$folder/worker" worker_digest is_waiting=false
     umask 077
 
     key=$(jq -er '.key | select(test("^[a-f0-9]{64}$"))' "$file")
@@ -191,6 +191,12 @@ main() {
             last_status=$status
         fi
         [ "$mode" != --once ] || exit 0
+        # The first question is answered at once, so the window knows it is online; the next ones wait for work.
+        if [ "$code" = 200 ] && [ "$is_waiting" = false ]; then
+            is_waiting=true
+            continue
+        fi
+        [ "$code" = 200 ] || is_waiting=false
         [ "$code" != 200 ] || [ "$(($(date +%s) - asked_at))" -lt 20 ] || continue
         sleep 10 &
         wait "$!" || :

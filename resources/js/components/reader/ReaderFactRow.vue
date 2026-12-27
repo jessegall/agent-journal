@@ -100,7 +100,11 @@ function iconOf(index: number): IconName | undefined {
                         <Icon name="caret" :size="12" class="text-text-3" />
                     </template>
                     <template v-for="entry in reader.outline.entries" :key="entry.anchor">
-                        <MenuItem radio :checked="entry.anchor === current" @click="goTo(entry.anchor)">
+                        <MenuItem
+                            :active="entry.anchor === current"
+                            :aria-current="entry.anchor === current ? 'location' : undefined"
+                            @click="goTo(entry.anchor)"
+                        >
                             <span :class="INDENTS[Math.min(entry.level, INDENTS.length) - 1]">{{ entry.text }}</span>
                         </MenuItem>
                     </template>

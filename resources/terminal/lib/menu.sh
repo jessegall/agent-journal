@@ -9,6 +9,9 @@ JOURNAL_MENU_OWNER=${JOURNAL_MENU_OWNER:-$$}
 JOURNAL_MENU_FOLDER=${JOURNAL_MENU_FOLDER:-${TMPDIR:-/tmp}}
 export JOURNAL_MENU_OWNER JOURNAL_MENU_FOLDER
 
+# After this many looks without a key a screen that shows no progress rests: it looks each second in place of ten times.
+REST_AFTER=30
+
 has_menu_terminal() (
     [ -t 0 ] && [ -t 2 ] && (stty -g < /dev/tty) > /dev/null 2>&1
 )
@@ -135,12 +138,16 @@ spin_chosen() {
         # without its exit trap unless it is caught.
         # shellcheck disable=SC2064
         trap "rm -rf -- '$spin'" 0
-        trap 'exit 143' TERM HUP INT
+        # Its pause ends with it, so nothing runs on once the screen is gone.
+        pause=
+        trap 'kill "$pause" 2> /dev/null; exit 143' TERM HUP INT
         # A script that ended without stopping its spinner takes it along.
         while kill -0 "$JOURNAL_MENU_OWNER" 2> /dev/null; do
             tick=$((tick + 1))
             draw_changed_lines "$pending" "$2" "$3" "$4" "$spin" "$tick" || exit 0
-            sleep 0.1
+            sleep 0.1 &
+            pause=$!
+            wait "$pause"
         done
     ) > /dev/null 2>&1 &
     printf '%s\n%s\n' "$!" "$spin" > "$(print_spinner_file)"
@@ -296,18 +303,19 @@ is_work_finished() {
     jq -ce 'select(.finished == "yes") | {action: "finished"}' "$1"
 }
 
-# Whether a spinner on the screen turns: a step whose end is not known, one with a known end not reached yet, a check
-# that is running, or a step of a row of steps that runs.
-is_spinner_turning() {
-    printf '%s\n' "$1" | jq -r 'any(.screen.sections[];
+# How the spinner of the screen turns: yes for a step whose end is not known, one with a known end not reached yet or a
+# step of a row of steps that runs, slowly for a row that runs beside others, and no.
+print_spinner_turning() {
+    printf '%s\n' "$1" | jq -r 'if any(.screen.sections[];
         (.type == "progress" and (.total == null or ((.done | tonumber? // 0) < (.total | tonumber? // 0))))
-        or (.type == "list" and any(.items[]?; .mark == "running"))
-        or (.type == "steps" and any(.steps[]?; .state == "Running")))'
+        or (.type == "steps" and any(.steps[]?; .state == "Running"))) then "yes"
+        elif any(.screen.sections[]; .type == "list" and any(.items[]?; .mark == "running")) then "slowly"
+        else "no" end'
 }
 
 run_screen_loop() {
     local screen=$1 scratch=$2 values=$3 state key size drawn_size= dirty=yes colors theme result tick=0 turning glyphs
-    local filled= seen=
+    local filled= seen= quiet=0
     colors=$(print_colours)
     glyphs=$(print_glyphs)
     theme=$(print_theme)
@@ -319,7 +327,7 @@ run_screen_loop() {
     else
         state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$screen") || return 1
     fi
-    turning=$(is_spinner_turning "$state")
+    turning=$(print_spinner_turning "$state")
     printf '\033[?2004h' > /dev/tty
     while :; do
         size=$(stty size < /dev/tty) || return 130
@@ -340,7 +348,9 @@ run_screen_loop() {
                 printf '\033[m' 2> /dev/null > /dev/tty || return 130
                 # A spinner turns a frame each tenth of a second the keyboard is quiet.
                 tick=$((tick + 1))
-                [ "$turning" = true ] && dirty=yes
+                quiet=$((quiet + 1))
+                [ "$turning" = no ] || dirty=yes
+                [ "$quiet" -ne "$REST_AFTER" ] || [ "$turning" = yes ] || wait_for_key 10
                 # Values another process writes, such as the checks of an installer, show as they change.
                 if [ -n "$values" ] && [ "$(print_screen_values "$values")" != "$seen" ]; then
                     seen=$(print_screen_values "$values")
@@ -348,13 +358,17 @@ run_screen_loop() {
                     filled=$(fill_screen "$screen" "$values" "$scratch") || return 1
                     state=$(printf '%s\n' "$state" | jq -c --arg key reload --argjson screen "$(cat "$filled")" \
                         -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
-                    turning=$(is_spinner_turning "$state")
+                    turning=$(print_spinner_turning "$state")
                     dirty=yes
+                    quiet=0
+                    wait_for_key 1
                 fi
                 continue
                 ;;
         esac
 
+        [ "$quiet" -lt "$REST_AFTER" ] || wait_for_key 1
+        quiet=0
         dirty=yes
         state=$(printf '%s\n' "$state" | jq -c --arg key "$key" -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
         result=$(printf '%s\n' "$state" | jq -c '.result // empty')
@@ -558,8 +572,13 @@ print_theme() {
     esac
 }
 
+# How many tenths of a second a look at the keyboard lasts; a key ends it at once.
+wait_for_key() {
+    stty min 0 time "$1" < /dev/tty
+}
+
 # Names the key pressed, and only names it: what it does comes from the screen's bindings. Ctrl+C is the interrupt, which
-# stops the script; idle is a tenth of a second without a key.
+# stops the script; idle is a tenth of a second without a key, or a whole one while the screen rests.
 read_key() {
     local byte
     byte=$(dd bs=1 count=1 < /dev/tty 2>/dev/null && printf '.') || return 1

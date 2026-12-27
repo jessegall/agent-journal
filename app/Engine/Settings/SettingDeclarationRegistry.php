@@ -27,6 +27,7 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\SystemLog\Models\SystemLogEntry;
+use App\Engine\Updates\NetworkAddress;
 use App\Engine\Updates\UpdateFolder;
 use Illuminate\Container\Attributes\Config;
 
@@ -51,6 +52,7 @@ final class SettingDeclarationRegistry
         #[Config('app.name')]
         private readonly string $installedName,
         private readonly AppEnvironment $environment,
+        private readonly NetworkAddress $network,
     ) {}
 
     /**
@@ -168,6 +170,7 @@ final class SettingDeclarationRegistry
                 __('core.engine.settings.declaration_registry.engine_settings.publish_automatically_description'),
                 SettingGroup::System,
             ),
+            ...$this->network->declarations(),
             new SettingDeclaration(
                 DriverRunHookCall::KEPT,
                 __('core.engine.settings.declaration_registry.engine_settings.hook_calls_kept'),

@@ -115,4 +115,21 @@ describe("RecordCardValue", () => {
 
         expect(running.text()).toBe("Step 2 · 1 min 14 s 10%");
     });
+
+    it("names the memory of a process only where it is shown whole", () => {
+        const value = {
+            text: null,
+            elapsedMs: 74_000,
+            isCounting: true,
+            phrase: "Running · :time",
+            tone: "busy" as const,
+            progress: { percentage: 10, step: 2 },
+            processId: null,
+            isWaitingForViewer: false,
+            memory: { words: "340 MB", source: "Most at one moment" },
+        };
+
+        expect(mount(RecordCardValue, { props: { value } }).text()).not.toContain("340 MB");
+        expect(mount(RecordCardValue, { props: { value, isWhole: true } }).text()).toContain("340 MB");
+    });
 });

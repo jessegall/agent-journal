@@ -12,6 +12,8 @@ set -eu
 . "$(dirname "$0")/lib/docker-memory.sh"
 . "$(dirname "$0")/lib/service-report.sh"
 . "$(dirname "$0")/lib/found-sign-ins.sh"
+. "$(dirname "$0")/lib/machine-network.sh"
+. "$(dirname "$0")/lib/network-address.sh"
 . "$(dirname "$0")/../installer/lib/cluster.sh"
 
 main() {
@@ -52,7 +54,12 @@ run_round() {
     divide_memory "$folder" "$updates"
     write_docker_alone "$folder" "$updates"
     write_sign_ins "$folder" "$updates"
-    ! runs_in_cluster "$folder" || share_updates_folder "$folder" "$updates"
+    if runs_in_cluster "$folder"; then
+        share_updates_folder "$folder" "$updates"
+    else
+        update_machine_network "$folder" "$updates" || :
+        update_network_address "$folder" "$updates" || :
+    fi
     if [ -f "$updates/uninstall" ]; then
         run_uninstall "$folder" "$updates"
     fi

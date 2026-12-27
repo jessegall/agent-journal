@@ -23,7 +23,7 @@ main() {
         stopped) run_held_menu stop_between_screens ;;
         handed) hand_over_a_spinner ;;
         chosen) draw_chosen_row ;;
-        turns) is_spinner_turning "$STATE_JSON" > "$HOME/result" ;;
+        turns) print_spinner_turning "$STATE_JSON" > "$HOME/result" ;;
         details) printf '%s' "$LOG_TEXT" > "$HOME/steps.log"
             # shellcheck disable=SC1091
             . "$RELEASE/installer/lib/install-progress.sh"

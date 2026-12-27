@@ -51,16 +51,8 @@ final class MachineWorkerScriptTest extends EngineTestCase
 
     public function test_a_verified_update_takes_over_under_the_same_process_id(): void
     {
-        $folder = sys_get_temp_dir().'/connect-worker-update-'.Str::random(8);
-        File::ensureDirectoryExists($folder.'/state');
-        $this->beforeApplicationDestroyed(static fn (): bool => File::deleteDirectory($folder));
+        $folder = $this->connectedMachine();
         File::put($folder.'/state/update-requested', 'yes');
-        File::put($folder.'/connect-worker.sh', $this->domain(MachineWorkerFile::class)->contents());
-        File::put($folder.'/machine.json', json_encode([
-            'id' => (string) Str::ulid(),
-            'address' => 'https://host.local:54719',
-            'key' => str_repeat('b', 64),
-        ], JSON_THROW_ON_ERROR));
         $script = <<<'SH'
             #!/bin/sh
             sed -n 1p worker/pid > before
@@ -83,6 +75,58 @@ final class MachineWorkerScriptTest extends EngineTestCase
 
         $this->assertSame(0, $result->exitCode(), $result->errorOutput());
         $this->assertSame(File::get($folder.'/before'), File::get($folder.'/after'));
+    }
+
+    public function test_the_first_question_after_a_start_or_a_lost_connection_is_answered_at_once(): void
+    {
+        $folder = $this->connectedMachine();
+        File::put($folder.'/codes', "200\n000\n200\n401\n");
+        $this->addProgram($folder, 'sleep', 'exit 0');
+        $this->addProgram($folder, 'curl', <<<'SH'
+            cat > /dev/null
+            while [ "$#" -gt 0 ]; do
+                case "$1" in
+                    --output) printf '%s\n' '{"name":"Laptop 2","status":"online","label":"Online"}' > "$2" ;;
+                    --data-binary) printf '%s\n' "$2" | jq .wait >> asked ;;
+                esac
+                shift
+            done
+            sed -n 1p codes | tr -d '\n'
+            sed 1d codes > codes.next
+            mv codes.next codes
+            SH);
+
+        Process::path($folder)->env(['PATH' => $folder.':'.getenv('PATH')])
+            ->run(['sh', $folder.'/connect-worker.sh', $folder.'/machine.json']);
+
+        $this->assertSame("false\ntrue\nfalse\ntrue\n", File::get($folder.'/asked'));
+    }
+
+    /**
+     * A folder as a connected machine keeps it, with the worker and the key it reports with.
+     */
+    private function connectedMachine(): string
+    {
+        $folder = sys_get_temp_dir().'/connect-worker-'.Str::random(8);
+        File::ensureDirectoryExists($folder.'/state');
+        $this->beforeApplicationDestroyed(static fn (): bool => File::deleteDirectory($folder));
+        File::put($folder.'/connect-worker.sh', $this->domain(MachineWorkerFile::class)->contents());
+        File::put($folder.'/machine.json', json_encode([
+            'id' => (string) Str::ulid(),
+            'address' => 'https://host.local:54719',
+            'key' => str_repeat('b', 64),
+        ], JSON_THROW_ON_ERROR));
+
+        return $folder;
+    }
+
+    /**
+     * Puts a program of these lines before the machine's own.
+     */
+    private function addProgram(string $folder, string $name, string $lines): void
+    {
+        File::put($folder.'/'.$name, "#!/bin/sh\n{$lines}\n");
+        File::chmod($folder.'/'.$name, 0755);
     }
 
     /**

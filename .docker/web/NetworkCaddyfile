@@ -1,0 +1,42 @@
+# The journal's pages for the other machines on the home network, at https://journal.local. Everybody signs in there.
+{
+	admin off
+	auto_https disable_redirects
+	servers {
+		timeouts {
+			read_header 10s
+		}
+	}
+}
+
+http:// {
+	redir https://{host}{uri}
+}
+
+https:// {
+	tls /certificate/certificate.pem /certificate/key.pem
+
+	# The switch in Settings closes the pages at once; the host stops this service a moment later.
+	@closed not vars {file./network/switch} on
+	respond @closed 404
+
+	@outside not remote_ip private_ranges
+	respond @outside 404
+
+	# Under the name of its own machine a journal in development fills in its sign-in, so no other name passes here.
+	@strange not header_regexp Host ^journal(-[2-9])?\.local$
+	respond @strange 404
+
+	# What programs, agents and the first setup use stays on the machine of the journal.
+	@programs path /agent/* /file-changes /file-edits /folder-work/* /git/* /hooks/* /line-tokens/* /machine-tunnel/* /machines/connect /machines/network/* /machines/next /machines/snapshots /mcp /projects/bundles/* /projects/link /projects/link/* /run-texts /secret-values/* /setup /setup/* /shell-segments/* /terminal/*
+	respond @programs 404
+
+	reverse_proxy web:54700 {
+		# A journal in development shows its code with an error, which is for its own machine alone.
+		@broken status 500
+		handle_response @broken {
+			header Content-Type "text/plain; charset=utf-8"
+			respond "Something went wrong" 500
+		}
+	}
+}

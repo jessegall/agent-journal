@@ -37,6 +37,11 @@ interface UpdateFolder
     public function writeHotReload(): void;
 
     /**
+     * Writes whether the host opens the pages on the home network, as the setting says now.
+     */
+    public function writeNetworkAddress(): void;
+
+    /**
      * The status the updater last wrote; before it wrote one, only the commit the installer wrote down.
      */
     public function status(): UpdateStatus;

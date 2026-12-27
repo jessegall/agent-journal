@@ -295,7 +295,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/>.*\[ Send 1 file \]/', $drawn);
     }
 
-    public function test_a_running_step_keeps_its_spinner_turning_and_finished_steps_do_not(): void
+    public function test_the_spinner_of_a_running_row_turns_slowly_and_that_of_a_finished_one_not(): void
     {
         $turns = fn (string $mark): string => $this->spinnerTurns([
             'screen' => [
@@ -314,8 +314,8 @@ final class MenuScreenScriptTest extends EngineTestCase
             ],
         ]);
 
-        $this->assertSame('true', $turns('running'));
-        $this->assertSame('false', $turns('done'));
+        $this->assertSame('slowly', $turns('running'));
+        $this->assertSame('no', $turns('done'));
     }
 
     public function test_a_row_of_steps_keeps_its_spinner_turning_while_one_of_them_runs(): void
@@ -340,8 +340,8 @@ final class MenuScreenScriptTest extends EngineTestCase
             ],
         ]);
 
-        $this->assertSame('true', $turns('Running'));
-        $this->assertSame('false', $turns('Waiting'));
+        $this->assertSame('yes', $turns('Running'));
+        $this->assertSame('no', $turns('Waiting'));
     }
 
     public function test_in_16_colours_on_a_light_background_the_text_is_black_and_on_dark_white(): void
@@ -1152,7 +1152,7 @@ final class MenuScreenScriptTest extends EngineTestCase
     }
 
     /**
-     * Whether the menu library keeps the screen turning for its spinners.
+     * How the menu library turns the spinners of the screen.
      *
      * @param  array<string, mixed>  $state
      * @return string

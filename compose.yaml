@@ -147,6 +147,24 @@ services:
         depends_on:
             - web
 
+    # Opens the pages on the home network with a certificate of its own, once an owner switched that on.
+    network-door:
+        profiles: [network-door]
+        labels:
+            journal.role: Home network
+        image: ${COMPOSE_PROJECT_NAME}-web
+        restart: unless-stopped
+        command: [caddy, run, --config, /etc/caddy/NetworkCaddyfile, --adapter, caddyfile]
+        ports:
+            - "${NETWORK_ADDRESS_IPV4:-127.0.0.1}:80:80"
+            - "${NETWORK_ADDRESS_IPV4:-127.0.0.1}:443:443"
+        volumes:
+            - ./.docker/web/NetworkCaddyfile:/etc/caddy/NetworkCaddyfile:ro
+            - ./storage/network-address:/certificate:ro
+            - ./storage/installation/updates/network:/network:ro
+        depends_on:
+            - web
+
     # Answers the hooks around the tools of agents (rust/hooks). The front door reaches it at hooks:54711. It reads what
     # agents send, so it gets as little as can be: no setting but the ones named here, no file to write, no right of the
     # system, and no way out of its network, which only the front door, the app and the database are on.

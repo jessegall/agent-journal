@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Updates\Listeners;
 
 use App\Engine\Settings\Events\SettingUpdated;
+use App\Engine\Updates\NetworkAddress;
 use App\Engine\Updates\UpdateFolder;
 
 /**
  * Writes for the host updater whether the journal updates by itself and whether it clears the build cache after an
- * update, and for the development stack whether it reloads on each change, each time one of those settings changes.
+ * update, for the development stack whether it reloads on each change, and for the host whether the pages open on the
+ * home network, each time one of those settings changes.
  */
 final readonly class WriteUpdateSwitch
 {
@@ -24,6 +26,7 @@ final readonly class WriteUpdateSwitch
             UpdateFolder::AUTOMATIC => $this->folder->writeAutomatic(),
             UpdateFolder::CLEAR_BUILD_CACHE => $this->folder->writeBuildCache(),
             UpdateFolder::HOT_RELOAD => $this->folder->writeHotReload(),
+            NetworkAddress::SETTING => $this->folder->writeNetworkAddress(),
             default => null,
         };
     }

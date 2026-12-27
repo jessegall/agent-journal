@@ -7,6 +7,7 @@ namespace Tests\Engine;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
+use App\Engine\Updates\NetworkAddress;
 use App\Engine\Updates\UpdateFolder;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -55,5 +56,22 @@ final class WriteUpdateSwitchTest extends EngineTestCase
         $this->dispatch(new UpdateSettingCommand(UpdateFolder::HOT_RELOAD, true));
 
         $this->assertSame('on', trim((string) file_get_contents("{$folder}/hot-reload")));
+    }
+
+    public function test_opening_the_pages_on_the_home_network_writes_it_for_the_host(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
+
+        config(['journal.updates.folder' => $folder]);
+
+        $this->actor();
+
+        $this->dispatch(new UpdateSettingCommand(NetworkAddress::SETTING, true));
+
+        $this->assertSame('on', trim((string) file_get_contents("{$folder}/network/switch")));
+
+        $this->dispatch(new ResetSettingCommand(NetworkAddress::SETTING));
+
+        $this->assertSame('off', trim((string) file_get_contents("{$folder}/network/switch")));
     }
 }

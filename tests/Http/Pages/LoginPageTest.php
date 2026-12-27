@@ -6,6 +6,7 @@ namespace Tests\Http\Pages;
 
 use App\Http\Pages\Login\LoginPage;
 use Inertia\Testing\AssertableInertia;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -39,5 +40,23 @@ final class LoginPageTest extends EngineTestCase
     public function test_a_visit_without_any_user_is_sent_to_the_setup(): void
     {
         $this->get('/login')->assertRedirect('/setup');
+    }
+
+    #[TestWith(['http://localhost/login', 'ada@example.com'])]
+    #[TestWith(['https://journal.local/login', null])]
+    public function test_a_journal_in_development_fills_in_its_sign_in_on_its_own_machine_alone(
+        string $address,
+        ?string $email,
+    ): void {
+        $this->newActor();
+        $this->app->detectEnvironment(static fn (): string => 'local');
+        config([
+            'journal.web.local_sign_in.email' => 'ada@example.com',
+            'journal.web.local_sign_in.password' => 'a password',
+        ]);
+
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.email', $email)
+            ->where('form.password', $email === null ? null : 'a password'));
     }
 }

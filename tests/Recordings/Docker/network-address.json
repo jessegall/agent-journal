@@ -1,0 +1,20 @@
+[
+    {
+        "arguments": ["compose", "up", "-d", "--no-deps", "--force-recreate", "network-door"],
+        "output": "",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": ["compose", "ps", "--status", "running", "-q", "network-door"],
+        "output": "0123456789ab\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": ["compose", "--profile", "network-door", "stop", "network-door"],
+        "output": "",
+        "error": "",
+        "exit": 0
+    }
+]

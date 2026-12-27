@@ -20,6 +20,27 @@ final class FrontDoorTest extends EngineTestCase
 
     private const string CLUSTER = 'installer/helm/journal/files/Caddyfile';
 
+    private const string HOME_NETWORK = '.docker/web/NetworkCaddyfile';
+
+    /**
+     * What programs and agents call with a key of their own, which no page needs.
+     *
+     * @var list<string>
+     */
+    private const array PROGRAM_PATHS = [
+        '/agent/*',
+        '/git/*',
+        '/hooks/*',
+        '/line-tokens/*',
+        '/machines/connect',
+        '/machines/next',
+        '/secret-values/*',
+        '/setup',
+        '/setup/*',
+        '/shell-segments/*',
+        '/terminal/*',
+    ];
+
     #[TestWith([self::CUSTOM_SERVER, [':54700', ':54707', '{$JOURNAL_SITE}']])]
     #[TestWith([self::CLUSTER, [':54708', ':54707']])]
     public function test_each_public_port_cuts_off_who_sends_a_form_or_a_file_too_slowly(
@@ -145,6 +166,36 @@ final class FrontDoorTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/request_body \/file-edits \{\s+max_size 16MiB\s+\}/', $settings);
         $this->assertMatchesRegularExpression('/@(other not|callback) path [^\n]* \/file-edits /', $settings);
         $this->assertStringNotContainsString('/file-changes', $settings);
+    }
+
+    public function test_the_home_network_gets_the_pages_alone_and_only_while_the_switch_is_on(): void
+    {
+        $door = self::blockOf('https://', File::get(base_path(self::HOME_NETWORK)));
+
+        $this->assertStringContainsString("@closed not vars {file./network/switch} on\n\trespond @closed 404", $door);
+        $this->assertStringContainsString('respond @programs 404', $door);
+
+        foreach (self::PROGRAM_PATHS as $path) {
+            $this->assertMatchesRegularExpression('~^\t@programs path .*'.preg_quote($path, '~').'( |$)~m', $door);
+        }
+    }
+
+    public function test_the_home_network_reaches_the_journal_under_its_own_names_alone(): void
+    {
+        $door = self::blockOf('https://', File::get(base_path(self::HOME_NETWORK)));
+        $names = Str::match('/^\t@strange not header_regexp Host (\S+)$/m', $door);
+
+        $this->assertStringContainsString('respond @strange 404', $door);
+        $this->assertSame(1, preg_match("/{$names}/", 'journal.local'));
+        $this->assertSame(1, preg_match("/{$names}/", 'journal-2.local'));
+        $this->assertSame(0, preg_match("/{$names}/", 'localhost'));
+    }
+
+    public function test_the_home_network_never_sees_the_code_an_error_shows(): void
+    {
+        $door = self::blockOf('https://', File::get(base_path(self::HOME_NETWORK)));
+
+        $this->assertMatchesRegularExpression('/@broken status 500\s+handle_response @broken \{/', $door);
     }
 
     /**

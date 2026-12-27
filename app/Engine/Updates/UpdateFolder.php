@@ -85,15 +85,26 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function writeNetworkAddress(): void
+    {
+        $this->writeSwitch(NetworkAddress::SETTING, 'network/switch', 'on', 'off');
+    }
+
+    /**
      * Writes the word for the switch setting as it is now to the updater's file of that name.
      */
     private function writeSwitch(string $setting, string $file, string $onWord, string $offWord): void
     {
-        $this->files->ensureDirectoryExists($this->folder);
+        $path = "{$this->folder}/{$file}";
+
+        $this->files->ensureDirectoryExists(dirname($path));
 
         $word = $this->settings->switchOf($setting) ? $onWord : $offWord;
 
-        $this->files->put("{$this->folder}/{$file}", $word.PHP_EOL);
+        $this->files->put($path, $word.PHP_EOL);
     }
 
     /**

@@ -1,0 +1,142 @@
+# Opens the journal's pages on the home network as journal.local, only while an owner has that switched on.
+
+# What stays on the host stands in storage/network-address: the certificate, who announces the name and what is open.
+update_network_address() {
+    local folder=$1 network=$2/network kept=$1/storage/network-address mode=off ip name opened
+    [ ! -r "$network/switch" ] || IFS= read -r mode < "$network/switch" || mode=off
+    ip=$(machine_network_ip "$folder")
+
+    if [ "$mode" != on ] || [ -z "$ip" ]; then
+        close_network_address "$folder" "$network" "$kept"
+        return
+    fi
+
+    mkdir -p "$kept"
+    name=$(choose_network_name "$kept" "$ip")
+    prepare_network_certificate "$kept" "$name" || return 1
+    opened=$(cat "$kept/opened" 2> /dev/null || :)
+
+    if [ "$opened" != "$ip $name" ] || ! is_network_door_running "$folder"; then
+        if ! open_network_door "$folder" "$ip"; then
+            report_network_address "$network" ports
+            return 1
+        fi
+        printf '%s\n' "$ip $name" > "$kept/opened"
+    fi
+
+    announce_network_name "$kept" "$name" "$ip" || return 1
+    report_network_address "$network" "https://$name"
+}
+
+# The first of journal.local, journal-2.local and so on that no other machine answers to; the one announced now stays.
+choose_network_name() {
+    local kept=$1 ip=$2 name number=1 holder
+    name=$(announced_network_name "$kept" "$ip")
+    if [ -n "$name" ]; then
+        printf '%s\n' "$name"
+        return
+    fi
+
+    name=journal.local
+    while [ "$number" -lt 9 ]; do
+        holder=$(find_network_name "$name")
+        [ -n "$holder" ] && [ "$holder" != "$ip" ] || break
+        number=$((number + 1))
+        name=journal-$number.local
+    done
+    printf '%s\n' "$name"
+}
+
+# The address on the network a name leads to; nothing when nobody answers to it.
+find_network_name() {
+    if command -v dscacheutil > /dev/null 2>&1; then
+        dscacheutil -q host -a name "$1" | sed -n 's/^ip_address: //p' | sed -n 1p
+    elif command -v avahi-resolve-host-name > /dev/null 2>&1; then
+        avahi-resolve-host-name -4 "$1" 2> /dev/null | cut -f2
+    fi
+}
+
+# Keeps a program running that answers for the name, as a name on the network lasts only as long as somebody does.
+announce_network_name() {
+    local kept=$1 name=$2 ip=$3
+    [ "$(announced_network_name "$kept" "$ip")" != "$name" ] || return 0
+    stop_announcing "$kept"
+
+    if command -v dns-sd > /dev/null 2>&1; then
+        dns-sd -P Journal _https._tcp local 443 "$name" "$ip" > /dev/null 2>&1 &
+    elif command -v avahi-publish > /dev/null 2>&1; then
+        avahi-publish -a -R "$name" "$ip" > /dev/null 2>&1 &
+    else
+        return 1
+    fi
+    printf '%s %s %s\n' "$!" "$name" "$ip" > "$kept/announcer"
+}
+
+# The name announced now for the address; nothing when its program ended.
+announced_network_name() {
+    local pid name ip
+    [ -r "$1/announcer" ] && read -r pid name ip < "$1/announcer" || return 0
+    if [ "$ip" = "$2" ] && is_announcing "$pid" "$name"; then
+        printf '%s\n' "$name"
+    fi
+}
+
+# Whether the process is the one that announces the name, and no other that got its number since.
+is_announcing() {
+    case "$(ps -p "$1" -o args= 2> /dev/null)" in
+        *dns-sd*" $2 "* | *avahi-publish*" $2 "*) return 0 ;;
+    esac
+    return 1
+}
+
+stop_announcing() {
+    local pid name ip
+    [ -r "$1/announcer" ] && read -r pid name ip < "$1/announcer" || return 0
+    ! is_announcing "$pid" "$name" || kill "$pid"
+    rm -f "$1/announcer"
+}
+
+# A certificate for the name, which a browser asks about once. It is made anew for another name and before it ends.
+prepare_network_certificate() {
+    local kept=$1 name=$2
+    if [ "$(cat "$kept/certified" 2> /dev/null)" = "$name" ] &&
+        openssl x509 -in "$kept/certificate.pem" -noout -checkend 604800 > /dev/null 2>&1; then
+        return 0
+    fi
+
+    (
+        umask 077
+        openssl ecparam -name prime256v1 -genkey -noout -out "$kept/key.new" || exit 1
+        openssl req -new -x509 -key "$kept/key.new" -days 800 -subj "/CN=$name" \
+            -addext "subjectAltName=DNS:$name" -out "$kept/certificate.new" || exit 1
+        mv -f "$kept/key.new" "$kept/key.pem"
+        mv -f "$kept/certificate.new" "$kept/certificate.pem"
+    ) || return 1
+    rm -f "$kept/opened"
+    printf '%s\n' "$name" > "$kept/certified"
+}
+
+open_network_door() {
+    (cd "$1" && NETWORK_ADDRESS_IPV4="$2" docker compose up -d --no-deps --force-recreate network-door)
+}
+
+is_network_door_running() {
+    local container
+    container=$(cd "$1" && docker compose ps --status running -q network-door) || return 1
+    [ -n "$container" ]
+}
+
+# Leaves the address, or the word for what is in its way, where the journal reads it.
+report_network_address() {
+    printf '%s\n' "$2" > "$1/address.new"
+    mv -f "$1/address.new" "$1/address"
+}
+
+close_network_address() {
+    local folder=$1 network=$2 kept=$3
+    stop_announcing "$kept"
+    rm -f "$network/address"
+    [ -f "$kept/opened" ] || return 0
+    (cd "$folder" && docker compose --profile network-door stop network-door) || return 1
+    rm -f "$kept/opened"
+}
