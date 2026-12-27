@@ -207,11 +207,11 @@
 	}
 	@machine_read {
 		method GET
-		path /install/* /hooks/journal/client-files /projects/bundles/work /projects/bundles/*/parts/*
+		path /install/* /hooks/journal/client-files /projects/bundles/work /projects/bundles/*/*/parts/*
 	}
 	@machine_write {
 		method POST
-		path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/wake /hooks/journal/processes /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /agent/mcp/v1 /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/parts/* /projects/bundles/*/finish /projects/bundles/*/published
+		path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/wake /hooks/journal/processes /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /agent/mcp/v1 /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/*/parts/* /projects/bundles/*/*/finish /projects/bundles/*/*/published
 	}
 	handle @machine_read {
 		import machine_tunnel
