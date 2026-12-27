@@ -207,7 +207,7 @@
 	}
 	@machine_read {
 		method GET
-		path /install/* /hooks/journal/client-files /projects/bundles/work /projects/bundles/*/*/parts/*
+		path /up /install/* /hooks/journal/client-files /projects/bundles/work /projects/bundles/*/*/parts/*
 	}
 	@machine_write {
 		method POST

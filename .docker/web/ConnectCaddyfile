@@ -31,7 +31,7 @@ https://:54719 {
 	@client {
 		remote_ip private_ranges
 		method GET
-		path /hooks/journal/client-files /projects/bundles/work /projects/bundles/*/*/parts/*
+		path /up /hooks/journal/client-files /projects/bundles/work /projects/bundles/*/*/parts/*
 	}
 	handle @bootstrap {
 		import machine_routes

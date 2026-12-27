@@ -148,13 +148,13 @@ stop_screen() {
 }
 
 is_journal_reachable() {
-    curl -q --silent --fail --max-time 10 --output /dev/null "$1/up"
+    ask_curl --fail --max-time 10 --output /dev/null "$1/up" < /dev/null
 }
 
 # Why the journal did not answer: the HTTP status it gave, or the error number of curl.
 reach_failure() {
     local status code=0
-    status=$(curl -q --silent --max-time 10 --output /dev/null --write-out '%{http_code}' "$1/up") || code=$?
+    status=$(ask_curl --max-time 10 --output /dev/null --write-out '%{http_code}' "$1/up" < /dev/null) || code=$?
     if [ "$code" -ne 0 ]; then
         printf 'curl error %s' "$code"
     else
