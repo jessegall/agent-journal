@@ -389,6 +389,8 @@ return [
     'engine.settings.declaration_registry.engine_settings.image_builds_kept_description' => 'The newest builds of each agent image. Older ones are deleted, but never one an agent uses.',
     'engine.settings.declaration_registry.engine_settings.journal_name' => 'Name',
     'engine.settings.declaration_registry.engine_settings.journal_name_description' => 'Shown in the sidebar, terminals and shared chats',
+    'engine.settings.declaration_registry.engine_settings.limit_query_records' => 'At most 500 records per query',
+    'engine.settings.declaration_registry.engine_settings.limit_query_records_description' => 'A query that reads more fails, and names the code that asked',
     'engine.settings.declaration_registry.engine_settings.megabytes' => 'MB',
     'engine.settings.declaration_registry.engine_settings.minutes' => 'minutes',
     'engine.settings.declaration_registry.engine_settings.newest_drivers' => 'Newest Claude Code and Codex',

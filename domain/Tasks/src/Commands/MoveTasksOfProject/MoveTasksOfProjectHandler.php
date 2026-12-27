@@ -10,7 +10,6 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Enums\TaskNews;
-use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
@@ -34,13 +33,9 @@ final readonly class MoveTasksOfProjectHandler extends CommandHandler
      */
     public function handle(MoveTasksOfProjectCommand $command, Actor $actor): Generator
     {
-        $destination = $this->projects->named($command->destination);
+        $destination = $this->projects->besides($command->destination, $command->projectId);
 
-        if ($destination->select($command->projectId)->isDefined()) {
-            throw TaskRefused::projectGone();
-        }
-
-        foreach (Task::query()->ofProject($command->projectId)->lowestNumberFirst()->lockForUpdate()->get() as $task) {
+        foreach (Task::query()->ofProject($command->projectId)->inPartsForChange() as $task) {
             $wasInHand = $task->status->isWorkedOn();
 
             if ($task->moveTo($destination)) {

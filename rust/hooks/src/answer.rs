@@ -89,7 +89,7 @@ enum LeftToPhp {
     ReusedKey,
     /// A state has to see the tool itself, or its shell line is not wholly clear.
     ForStates,
-    /// PHP was not done with the tools before it, for longer than a hook can wait.
+    /// PHP is not done with the tools before it, so the hook waits for that first.
     Behind,
 }
 
@@ -149,13 +149,18 @@ async fn ready_answer(request: &Request, provider: &str, body: &[u8]) -> laravel
         came_at: came_at(request),
     };
 
-    loop {
-        let ready = db::transaction(async |_| sending.answer_for(&run).await).await?;
+    let mut waits_for_php = true;
 
-        // While PHP handles what the agent did before, the answer may still change.
-        if !matches!(ready, Err(LeftToPhp::Behind)) || !until_handled(&run.actor_id).await {
+    loop {
+        let ready = db::transaction(async |_| sending.answer_for(&run, waits_for_php).await).await?;
+
+        if !matches!(ready, Err(LeftToPhp::Behind)) {
             return Ok(ready);
         }
+
+        // While PHP handles what the agent did before, the answer may still change. When that takes too long the rules
+        // as they stand decide: PHP has too much to do then, and gets nothing more.
+        waits_for_php = until_handled(&run.actor_id).await;
     }
 }
 
@@ -203,9 +208,9 @@ async fn run_of(token_hash: &str) -> laravel::Result<Option<Run>> {
 impl Sending<'_> {
     /// Answers for the run, and writes down what PHP has to handle; in one transaction, and without a lock: the card is
     /// only read, and PHP writes it together with letting go of the tools it handled.
-    async fn answer_for(&self, run: &Run) -> laravel::Result<Ready> {
+    async fn answer_for(&self, run: &Run, waits_for_php: bool) -> laravel::Result<Ready> {
         // Asked before the card is read, so a card read after it holds all PHP was done with.
-        let is_behind = is_behind(run).await?;
+        let is_behind = waits_for_php && is_behind(run).await?;
         let Some((card, digest)) = card_of(run).await? else {
             return Ok(Err(LeftToPhp::NoCard));
         };

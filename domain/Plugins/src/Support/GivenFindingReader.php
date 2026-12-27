@@ -40,7 +40,7 @@ final readonly class GivenFindingReader
             $query->picked($data->paths, $data->findings);
         }
 
-        $findings = $query->byPlace()->limit(self::FINDINGS_LIMIT)->get(['rule', 'path', 'line'])->toBase();
+        $findings = $query->byPlace()->limit(self::FINDINGS_LIMIT)->select(['rule', 'path', 'line'])->inParts()->collect();
 
         if ($findings->isEmpty()) {
             throw PluginRefused::noFindings();

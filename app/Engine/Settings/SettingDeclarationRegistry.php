@@ -6,6 +6,7 @@ namespace App\Engine\Settings;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\DriverReleaseLog;
@@ -49,6 +50,7 @@ final class SettingDeclarationRegistry
         private readonly StoredSettingValues $chosen,
         #[Config('app.name')]
         private readonly string $installedName,
+        private readonly AppEnvironment $environment,
     ) {}
 
     /**
@@ -322,6 +324,15 @@ final class SettingDeclarationRegistry
                 SettingGroup::Developer,
                 SettingType::Switch,
                 default: $this->isHotReloadOn,
+                isForUsers: true,
+            ),
+            new SettingDeclaration(
+                QueryLimit::SWITCH,
+                __('core.engine.settings.declaration_registry.engine_settings.limit_query_records'),
+                __('core.engine.settings.declaration_registry.engine_settings.limit_query_records_description'),
+                SettingGroup::Developer,
+                SettingType::Switch,
+                default: $this->environment->isDevelopment(),
                 isForUsers: true,
             ),
             SettingDeclaration::switch(

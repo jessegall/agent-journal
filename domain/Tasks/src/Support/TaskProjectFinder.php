@@ -32,4 +32,23 @@ final readonly class TaskProjectFinder
 
         return new Some($this->projects->idNamed($name)->getOrThrow(TaskRefused::projectGone()));
     }
+
+    /**
+     * The id of the named project to move the tasks of another one to; none for no project, and refused when it is the
+     * one they leave.
+     *
+     * @param  string  $name
+     * @param  string  $leftProjectId
+     * @return Option<string>
+     */
+    public function besides(string $name, string $leftProjectId): Option
+    {
+        $project = $this->named($name);
+
+        if ($project->select($leftProjectId)->isDefined()) {
+            throw TaskRefused::projectGone();
+        }
+
+        return $project;
+    }
 }

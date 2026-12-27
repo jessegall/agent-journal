@@ -58,7 +58,14 @@ final readonly class DeliverEventToStateStack
         $actorIds = [];
 
         if ($unbound !== []) {
-            $actorIds = ActorFrame::query()->forTypes($unbound)->distinct()->pluck('actor_id')->all();
+            $actorIds = ActorFrame::query()
+                ->forTypes($unbound)
+                ->distinct()
+                ->select('actor_id')
+                ->orderBy('actor_id')
+                ->inParts()
+                ->pluck('actor_id')
+                ->all();
         }
 
         $namedIds = array_filter(array_map(self::actorIdsNamedIn($event, ?), $named));

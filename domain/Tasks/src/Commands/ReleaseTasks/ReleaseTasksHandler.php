@@ -16,7 +16,7 @@ final readonly class ReleaseTasksHandler extends CommandHandler
      */
     public function handle(ReleaseTasksCommand $command): void
     {
-        foreach (Task::query()->heldBy($command->actorId)->lowestNumberFirst()->lockForUpdate()->get() as $task) {
+        foreach (Task::query()->heldBy($command->actorId)->inPartsForChange() as $task) {
             $task->loseHolder();
         }
     }

@@ -6,6 +6,7 @@ namespace App\Engine\Pruning;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Pruning\Contracts\PrunedByCommand;
@@ -19,12 +20,12 @@ final readonly class RecordPruner
     /**
      * How many records are deleted at once, so no table is held for long.
      */
-    private const int BATCH_SIZE = 500;
+    private const int BATCH_SIZE = QueryLimit::MOST_RECORDS;
 
     /**
-     * The most records deleted from one table in one run; the next run deletes the rest.
+     * How often records are deleted from one table in one run; the next run deletes the rest.
      */
-    private const int RUN_LIMIT = 20_000;
+    private const int MOST_BATCHES = 40;
 
     public function __construct(
         private Journal $journal,
@@ -52,10 +53,16 @@ final readonly class RecordPruner
      */
     private function prune(Prunable $model, int $kept): void
     {
-        $ids = $model->prunable()->offset(max(1, $kept))->limit(self::RUN_LIMIT)->pluck('id');
+        $beyond = $model->prunable()->offset(max(1, $kept))->limit(self::BATCH_SIZE);
 
-        foreach ($ids->chunk(self::BATCH_SIZE) as $batch) {
-            $this->pruneBatch($model, $batch->values()->all());
+        for ($batch = 0; $batch < self::MOST_BATCHES; $batch++) {
+            $ids = (clone $beyond)->pluck('id')->values()->all();
+
+            if ($ids === []) {
+                return;
+            }
+
+            $this->pruneBatch($model, $ids);
         }
     }
 

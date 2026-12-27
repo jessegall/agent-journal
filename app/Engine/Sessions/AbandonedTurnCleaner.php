@@ -35,7 +35,7 @@ final readonly class AbandonedTurnCleaner
     {
         $started = now()->subSeconds(self::SECONDS_OLD);
 
-        foreach (DriverRun::query()->openTurnsStartedBefore($started)->lazy() as $run) {
+        foreach (DriverRun::query()->openTurnsStartedBefore($started)->inParts() as $run) {
             if (! $this->lock->hasTaken($run->actor_id)) {
                 continue;
             }

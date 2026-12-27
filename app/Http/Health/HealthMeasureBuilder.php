@@ -9,7 +9,7 @@ use App\Engine\Health\Models\HealthPoint;
 use App\Http\Data\Health\HealthMeasureData;
 use App\Http\Requests\SettingHealthRequest;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * Builds what the Health section shows of a measure, with its line of the last hours. All lines are read at once.

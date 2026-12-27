@@ -34,10 +34,17 @@ final readonly class StartedAgentTaskSource implements StartedAgentWorkSource
     #[Override]
     public function recordIdsOf(string $actorId): array
     {
-        $held = Task::query()->heldBy($actorId)->pluck('id');
-        $logged = TaskLog::queryUnder(Task::query())->writtenBy($actorId)->distinct()->pluck('task_id');
+        $held = Task::query()->heldBy($actorId)->select('id')->inParts()->pluck('id');
 
-        return $held->merge($logged)->unique()->values()->all();
+        $logged = TaskLog::queryUnder(Task::query())
+            ->writtenBy($actorId)
+            ->distinct()
+            ->select('task_id')
+            ->orderBy('task_id')
+            ->inParts()
+            ->pluck('task_id');
+
+        return $held->concat($logged)->unique()->values()->all();
     }
 
     /**

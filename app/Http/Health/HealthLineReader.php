@@ -6,7 +6,7 @@ namespace App\Http\Health;
 
 use App\Engine\Health\Models\HealthPoint;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * Reads how the measures went in the last hours, as a value for each five minutes, the newest last. The hours before the
@@ -26,7 +26,7 @@ final readonly class HealthLineReader
      */
     public function read(): array
     {
-        return HealthPoint::query()->startedSince(self::start())->inOrder()->get()
+        return HealthPoint::query()->startedSince(self::start())->inOrder()->orderBy('id')->inParts()->collect()
             ->groupBy(static fn (HealthPoint $point): string => $point->measure->value)
             ->all();
     }

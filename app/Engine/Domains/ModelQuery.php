@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query;
+use Illuminate\Support\LazyCollection;
 
 /**
  * The query of a domain model: Eloquent's builder with reads that give back an Option.
@@ -44,6 +45,26 @@ final class ModelQuery extends Builder
     public function lockForChange(): static
     {
         return $this->lock('for no key update');
+    }
+
+    /**
+     * The records in their order, read in parts, so no query gives back more than the journal allows.
+     *
+     * @return LazyCollection<int, TModel>
+     */
+    public function inParts(): LazyCollection
+    {
+        return $this->lazy(QueryLimit::MOST_RECORDS);
+    }
+
+    /**
+     * The records by their id, read in parts and held for a change, also for one that takes them out of the query.
+     *
+     * @return LazyCollection<int, TModel>
+     */
+    public function inPartsForChange(): LazyCollection
+    {
+        return $this->lockForUpdate()->lazyById(QueryLimit::MOST_RECORDS);
     }
 
     /**

@@ -113,6 +113,24 @@ async fn a_tool_waits_until_php_is_done_with_the_one_before(app: Application) ->
 
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
+async fn a_tool_is_answered_from_the_card_when_php_does_not_get_done(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+
+    agent.prepare(rule("deny", Some("not now")), false).await;
+    agent.send(&app, "PreToolUse", "one").await.assert_ok();
+
+    let next: Value = agent.send(&app, "PreToolUse", "two").await.assert_ok().json();
+
+    assert_ne!(next["stdout"], "PHP");
+    assert_eq!(agent.waiting().await.len(), 2);
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
 async fn php_answers_without_a_card_that_holds(app: Application) -> laravel::Result<()> {
     let php = php_answers();
     let (without, stale, left) = (Agent::open().await, Agent::open().await, Agent::open().await);

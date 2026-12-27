@@ -48,9 +48,10 @@ final readonly class ServedTimeReader
             ->ofType($type)
             ->toPathsUnder($start)
             ->withTimesOnly()
-            ->get();
+            ->inParts()
+            ->collect();
 
-        return self::timesOf($entries->toBase());
+        return self::timesOf($entries);
     }
 
     /**

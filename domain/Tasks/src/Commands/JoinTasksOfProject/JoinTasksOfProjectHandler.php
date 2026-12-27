@@ -22,7 +22,7 @@ final readonly class JoinTasksOfProjectHandler extends CommandHandler
      */
     public function handle(JoinTasksOfProjectCommand $command): Generator
     {
-        foreach (Task::query()->ofProject($command->projectId)->lowestNumberFirst()->lockForUpdate()->get() as $task) {
+        foreach (Task::query()->ofProject($command->projectId)->inPartsForChange() as $task) {
             $task->chooseProject(new Some($command->holdingProjectId));
 
             yield from WithdrawTaskNotice::whenStarted($task);

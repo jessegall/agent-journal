@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\Option;
 use Domain\Plugins\Dto\FindingFile;
 use Domain\Plugins\Dto\FindingFilter;
@@ -217,7 +218,8 @@ final readonly class FindingReader
             ->groupBy('path', 'rule')
             ->orderByDesc('findings')
             ->orderBy('rule')
-            ->get();
+            ->orderBy('path')
+            ->lazy(QueryLimit::MOST_RECORDS);
 
         $rules = [];
 

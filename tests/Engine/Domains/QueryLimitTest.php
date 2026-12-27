@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Domains;
+
+use App\Engine\Domains\Exceptions\TooManyRecords;
+use App\Engine\Domains\QueryLimit;
+use App\Engine\Health\Models\HealthPoint;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Settings\SettingDeclarationRegistry;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\EngineTestCase;
+
+#[TestSubject(QueryLimit::class)]
+final class QueryLimitTest extends EngineTestCase
+{
+    public function test_a_query_with_as_many_records_as_allowed_passes_and_one_more_fails(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+
+        $this->assertCount(QueryLimit::MOST_RECORDS, $this->records(QueryLimit::MOST_RECORDS));
+
+        $this->expectException(TooManyRecords::class);
+
+        $this->records(QueryLimit::MOST_RECORDS + 1);
+    }
+
+    public function test_a_large_result_passes_while_the_switch_is_off_and_is_logged_once(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, false));
+
+        Log::shouldReceive('warning')->once();
+
+        $this->assertCount(QueryLimit::MOST_RECORDS + 1, $this->records(QueryLimit::MOST_RECORDS + 1));
+        $this->assertCount(QueryLimit::MOST_RECORDS + 1, $this->records(QueryLimit::MOST_RECORDS + 1));
+    }
+
+    #[WritesRecords('More migrations than ran here, as the journal has after some months.')]
+    public function test_the_list_of_migrations_that_ran_is_left_alone(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+
+        $names = array_map(
+            static fn (int $number): array => ['migration' => "made_up_{$number}", 'batch' => 1],
+            range(1, QueryLimit::MOST_RECORDS + 1),
+        );
+
+        DB::table('migrations')->insert($names);
+
+        $this->assertGreaterThan(QueryLimit::MOST_RECORDS, count($this->app->make('migration.repository')->getRan()));
+    }
+
+    public function test_a_query_read_in_parts_gives_every_record_and_stays_under_the_limit(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+
+        $count = QueryLimit::MOST_RECORDS + 1;
+        $numbers = DB::table(DB::raw("generate_series(1, {$count}) as id"))->select('id');
+
+        $records = HealthPoint::query()->fromSub($numbers, 'health_points')->orderBy('id')->inParts();
+
+        $this->assertSame(range(1, $count), $records->pluck('id')->map(intval(...))->all());
+    }
+
+    public function test_the_switch_is_on_by_default_only_in_a_local_environment(): void
+    {
+        $this->assertFalse($this->defaultIn('production'));
+        $this->assertTrue($this->defaultIn('local'));
+    }
+
+    /**
+     * As many records as asked for, read with one query.
+     *
+     * @return list<object>
+     */
+    private function records(int $count): array
+    {
+        return DB::select('select * from generate_series(1, ?)', [$count]);
+    }
+
+    /**
+     * The default of the switch in the environment.
+     */
+    private function defaultIn(string $environment): bool
+    {
+        config(['app.env' => $environment]);
+        $this->app->forgetScopedInstances();
+
+        return $this->app->make(SettingDeclarationRegistry::class)->find(QueryLimit::SWITCH)->get()->default;
+    }
+}

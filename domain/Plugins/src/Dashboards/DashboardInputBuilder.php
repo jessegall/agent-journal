@@ -52,7 +52,7 @@ final readonly class DashboardInputBuilder
      */
     private static function resultOf(PluginCheckRun $run): array
     {
-        $findings = $run->findings()->orderBy('position')->limit(self::FINDINGS_LIMIT)->get();
+        $findings = $run->findings()->orderBy('position')->limit(self::FINDINGS_LIMIT)->inParts();
 
         return [
             'endedAt' => $run->ended_at?->toIso8601String(),

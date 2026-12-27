@@ -94,10 +94,12 @@ use App\Engine\Updates\Listeners\DivideMemory;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use App\Events\ActorLeft;
 use App\Events\ActorRetired;
+use Closure;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\NoPendingMigrations;
@@ -108,6 +110,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\FileLoader;
 use Laravel\Mcp\Client\OAuth\AuthServerDiscovery;
 use Override;
+use PDO;
 
 /**
  * Boots the engine and the domains built on it: the bus and its parts, the reflection cache, and each registered
@@ -184,6 +187,26 @@ final class EngineServiceProvider extends ServiceProvider
         $this->registerReflection();
         $this->registerTexts();
         $this->registerBus();
+
+        Connection::resolverFor('pgsql', self::connectionOf(...));
+    }
+
+    /**
+     * The connection to a Postgres database, which holds its queries to the limit on records.
+     *
+     * @param  PDO|Closure  $pdo
+     * @param  string  $database
+     * @param  string  $prefix
+     * @param  array<string, mixed>  $config
+     * @return LimitedConnection
+     */
+    private static function connectionOf(
+        PDO|Closure $pdo,
+        string $database,
+        string $prefix,
+        array $config,
+    ): LimitedConnection {
+        return new LimitedConnection($pdo, $database, $prefix, $config);
     }
 
     /**
@@ -270,6 +293,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->make(StateEventListener::class)->registerOn($events);
 
         $this->app->make(QueryRecorder::class)->registerOn($events);
+        $this->app->make(QueryLimit::class)->registerOn($events);
 
         $this->listenForPublishedChanges($events);
 

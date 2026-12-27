@@ -27,6 +27,9 @@ final readonly class RunFiles
 
     private function __construct(private DriverRun $run) {}
 
+    /**
+     * The files of the run.
+     */
     public static function of(DriverRun $run): self
     {
         return new self($run);
@@ -88,24 +91,27 @@ final readonly class RunFiles
      */
     public function withoutChangesOfOthers(
         RecordFileChangesData $data,
-        Option $nativeKey,
+        Option $nativeKey = new None(),
     ): RecordFileChangesData {
         $request = $data->call->flatMap(fn (string $id): Option => $this->run->toolCallsWithDriverIds([$id])->option());
 
         foreach ($request as $call) {
             $others = DriverRunFileChange::queryUnder(DriverRun::query()->inHostRun($this->run->machineRun()->id))
                 ->where('created_at', '>=', $call->created_at)
-                ->whereRaw("coalesce(native_key, '') <> ?", [$nativeKey->getOrElse('')])
+                ->whereRaw('native_key is distinct from ?', [$nativeKey->getOrElse(null)])
+                ->distinct()
+                ->select('path')
+                ->orderBy('path')
+                ->inParts()
                 ->pluck('path')
                 ->map($this->pathInProject(...))
                 ->all();
 
-            $changes = array_filter(
-                $data->changes,
-                fn (FileChangeData $change): bool => ! in_array($this->pathInProject($change->path), $others, true),
+            $changes = collect($data->changes)->reject(
+                fn (FileChangeData $change): bool => in_array($this->pathInProject($change->path), $others, true),
             );
 
-            return RecordFileChangesData::new(array_values($changes), $data->call);
+            return RecordFileChangesData::new($changes->values()->all(), $data->call);
         }
 
         return $data;
