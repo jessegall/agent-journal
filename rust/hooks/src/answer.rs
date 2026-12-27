@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use shell::Dialect;
 
-use crate::card::{Card, Decision, Response};
+use crate::card::{Card, Decision, Findings, Response};
 use crate::digest::hash_of;
 use crate::given::without_given;
 use crate::hook::{Event, Hook, Program};
@@ -227,8 +227,12 @@ impl Sending<'_> {
             return Ok(earlier);
         }
 
-        let is_line_refused = self.line.as_ref().map(|line| matches!(line, LineAnswer::Refused));
-        let Some(response) = card.response_to(&hook.tool, hook.event, is_line_refused) else {
+        let refused_paths = self.refused_paths(run, &hook, &card).await?;
+        let findings = Findings {
+            is_line_refused: self.line.as_ref().map(|line| matches!(line, LineAnswer::Refused)),
+            refused_paths: refused_paths.as_deref(),
+        };
+        let Some(response) = card.response_to(&hook.tool, hook.event, findings) else {
             return Ok(Err(LeftToPhp::ForStates));
         };
         // After a tool nobody waits for a word of the journal: what its states say comes with the next tool.
@@ -247,6 +251,26 @@ impl Sending<'_> {
         let reply = if card.shows_lines { reply.shown_to_user(&hook, &response) } else { reply };
 
         Ok(Ok(if line.is_some_and(|line| line.is_read_only) { reply.of_read_only() } else { reply }))
+    }
+
+    /// The paths outside the folder of the agent for which the tool is refused, empty for one that may run; none when it
+    /// cannot be told what the tool reaches.
+    async fn refused_paths(&self, run: &Run, hook: &Hook, card: &Card) -> laravel::Result<Option<Vec<String>>> {
+        let Some(reach) = card.reach_for(&hook.tool).filter(|_| hook.event == Event::ToolRequested) else {
+            return Ok(Some(Vec::new()));
+        };
+        let is_read_only = self.running_line().is_some_and(|line| line.is_read_only);
+        let Some(mut outside) = reach.outside_of(&hook.tool, is_read_only) else {
+            return Ok(None);
+        };
+
+        for (name, output_run) in std::mem::take(&mut outside.outputs) {
+            if !is_run_of(&output_run, &run.actor_id).await? {
+                outside.named.push(name);
+            }
+        }
+
+        Ok(Some(if reach.refuses(&outside) { outside.named } else { Vec::new() }))
     }
 
     /// The line as it runs; none for a refused one, or a tool without a line.
@@ -366,6 +390,15 @@ async fn card_of(run: &Run) -> laravel::Result<Option<(Card, String)>> {
     });
 
     Ok(card.filter(|(card, _)| card.run_id == run.id))
+}
+
+/// Whether the run is one of the agent, so what its tools gave is open to it.
+async fn is_run_of(run_id: &str, actor_id: &str) -> laravel::Result<bool> {
+    let is_own = db::query!("SELECT EXISTS (SELECT 1 FROM driver_runs WHERE id = {run_id} AND actor_id = {actor_id})")
+        .select_one_as::<bool>()
+        .await?;
+
+    Ok(is_own == Some(true))
 }
 
 /// Whether PHP is not done yet with the tools the agent used before.

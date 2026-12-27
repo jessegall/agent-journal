@@ -16,7 +16,9 @@ use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\StaleAfter;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Contracts\ToolRuleSource;
@@ -30,12 +32,14 @@ use App\Engine\States\ShellLineRewrite;
 use App\Engine\States\StartWithHook;
 use App\Engine\States\StateResponse;
 use App\Mcp\Attributes\RunsShellCommand;
+use Domain\Core\Agents\Contracts\OutsideReachEvent;
 use Domain\Core\Agents\ShellLines\FolderGuard;
 use Domain\Core\Agents\ShellLines\ProcessGuard;
 use Domain\Core\Agents\ShellLines\SecretGuard;
 use Domain\Core\Agents\ShellLines\ShellLineRewriter;
 use Domain\Core\Agents\ShellLines\UnknownCommandReader;
 use Domain\Core\Agents\Support\ShellLineRefusal;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Generator;
 use Override;
 
@@ -44,10 +48,18 @@ use Override;
  * journal, and pushes the classification state for the segments without a rule. Keeps a child agent's files in its
  * folder.
  */
+#[StaleAfter(OutsideReachEvent::class)]
 #[State(Actor::class, 'agents.shell_line')]
 final class ShellLineState extends ActorState implements ToolRuleSource
 {
     public const string TOOL_USES_BEFORE_CLASSIFYING = 'agents.tool_uses_before_classifying';
+
+    /**
+     * What others named to the agent outside its folder, which it may read.
+     *
+     * @var list<string>
+     */
+    public array $namedFolders = [];
 
     public function __construct(
         private readonly ShellLineReader $reader,
@@ -84,6 +96,34 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     // ----------[ Hooks ]----------
 
     /**
+     * Keeps what was named to the agent so far.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::SessionStarted)]
+    public function onSessionStarted(HookCall $call): array
+    {
+        $this->keepNamedFolders();
+
+        return [];
+    }
+
+    /**
+     * Keeps what was named to the agent, as a turn often begins with new work.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::PromptSubmitted)]
+    public function onPromptSubmitted(HookCall $call): array
+    {
+        $this->keepNamedFolders();
+
+        return [];
+    }
+
+    /**
      * Refuses a shell line or a process that may not run, and rewrites any other line so its commands run inside the
      * wrapper.
      *
@@ -110,6 +150,24 @@ final class ShellLineState extends ActorState implements ToolRuleSource
         }
     }
 
+    // ----------[ Events ]----------
+
+    /**
+     * Keeps what a message names to the agent while it works.
+     *
+     * @param  MessageCreated  $event
+     * @return list<never>
+     */
+    #[ForActor('memberActorIds')]
+    public function onMessageCreated(MessageCreated $event): array
+    {
+        if ($event->writerId !== $this->actorId) {
+            $this->keepNamedFolders();
+        }
+
+        return [];
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -125,13 +183,18 @@ final class ShellLineState extends ActorState implements ToolRuleSource
             return [$line];
         }
 
-        $reaching = ToolConditionData::ofTypes(ToolType::Shell, ToolType::Read, ToolType::Write);
+        $refusal = __('agents.prompts.outside_own_folder', [
+            'folder' => ToolRuleData::FOLDER,
+            'paths' => ToolRuleData::PATHS,
+        ]);
 
-        $leaving = $this->folderGuard->folderOf($this->actorId)
-            ->map($reaching->leaving(...))
-            ->getOrElse($reaching);
+        $stays = $this->folderGuard->reachDataOf($this->actorId, $this->namedFolders)
+            ->map(ToolRuleData::staysInFolder(?, $refusal))
+            ->getOrCall(static fn (): ToolRuleData => ToolRuleData::leaveToStates(
+                ToolConditionData::ofTypes(ToolType::Shell, ToolType::Read, ToolType::Write),
+            ));
 
-        return [ToolRuleData::leaveToStates($leaving), $line];
+        return [$stays, $line];
     }
 
     /**
@@ -266,6 +329,14 @@ final class ShellLineState extends ActorState implements ToolRuleSource
         }
 
         return ShellLineRefusal::reasonFor($line);
+    }
+
+    /**
+     * Reads what others named to the agent outside its folder.
+     */
+    private function keepNamedFolders(): void
+    {
+        $this->namedFolders = $this->folderGuard->foldersNamedTo($this->actorId);
     }
 
     /**

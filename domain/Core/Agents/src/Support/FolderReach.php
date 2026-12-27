@@ -14,7 +14,7 @@ use Closure;
 
 /**
  * The paths of a shell line that reach outside a local child agent's own folder, such as a search from the home folder.
- * It is a fence for an agent that means well, not a lock: a path known only when the line runs is not seen.
+ * It helps an agent that means well and stops no other: a path known only when the line runs is not seen.
  */
 final readonly class FolderReach
 {
@@ -132,7 +132,8 @@ final readonly class FolderReach
     {
         return array_values(array_filter($files, function (string $file) use ($isOpen): bool {
             $isWhole = str_starts_with($file, '/') || self::isFromHome($file);
-            $path = $this->wholeOf($isWhole ? $file : "{$this->currentFolder}/{$file}");
+            $named = $isWhole ? $file : "{$this->currentFolder}/{$file}";
+            $path = $this->wholeOf($named);
 
             return ! $this->mayReach($path) && ! $isOpen($path);
         }));
@@ -252,16 +253,24 @@ final readonly class FolderReach
      */
     private function mayReach(string $path): bool
     {
-        $folders = [...self::HOME_CACHES, ...$this->driverCaches];
-        $caches = array_map(fn (string $cache): string => "{$this->home()}/{$cache}", $folders);
+        return array_any([$this->folder, ...$this->openFolders()], self::contains(?, $path));
+    }
 
-        foreach ([rtrim($this->folder, '/'), ...self::SHARED_FOLDERS, ...$caches] as $allowed) {
-            if ($path === $allowed || str_starts_with($path, "{$allowed}/")) {
-                return true;
-            }
-        }
+    /**
+     * The folders outside its own that the child agent may use as well: those everybody shares and the caches of its tools.
+     *
+     * @return list<string>
+     */
+    public function openFolders(): array
+    {
+        $home = $this->home();
 
-        return false;
+        $caches = array_map(
+            static fn (string $cache): string => "{$home}/{$cache}",
+            [...self::HOME_CACHES, ...$this->driverCaches],
+        );
+
+        return [...self::SHARED_FOLDERS, ...$caches];
     }
 
     /**

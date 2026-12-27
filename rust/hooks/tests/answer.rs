@@ -299,13 +299,13 @@ async fn an_agent_that_stays_in_its_folder_is_answered_here(app: Application) ->
 
     assert_eq!(finished, json!({ "exitCode": 0 }));
 
-    php.assert_nothing_sent();
-
     agent.handle().await;
 
-    assert_eq!(agent.run(&app, "three", "cat /etc/hosts").await["stdout"], "PHP");
+    let outside = agent.run(&app, "three", "V=/etc; cat $V/hosts").await.to_string();
 
-    php.assert_sent_count(1);
+    assert!(outside.contains("Stay in /work/app, not /etc/hosts."), "{outside}");
+
+    php.assert_nothing_sent();
 
     Ok(())
 }
@@ -340,12 +340,21 @@ async fn tools_of_one_moment_wait_for_no_lock_and_bring_a_text_once(app: Applica
 
 /// The rules for the shell of an agent that stays in its folder.
 fn folder_rules() -> Value {
-    let mut left = rule("leave_to_states", None);
+    let mut stays = rule("stays_in_folder", Some("Stay in <<folder>>, not <<paths>>."));
 
-    left[0]["condition"]["types"] = json!(["shell"]);
-    left[0]["condition"]["ownFolder"] = json!("/work/app");
+    stays[0]["condition"]["types"] = json!(["shell", "read", "write"]);
+    stays[0]["reach"] = json!({
+        "folder": "/work/app",
+        "copiesFolder": "copies",
+        "home": "/Users/ada",
+        "openFolders": ["/tmp"],
+        "namedFolders": ["/Users/ada/shared"],
+        "readsOutside": false,
+        "outputFolders": ["output"],
+        "driverFolders": [".tool"],
+    });
 
-    let rules = [left, shell_rule()].iter().flat_map(|rules| rules.as_array().cloned().unwrap()).collect::<Vec<_>>();
+    let rules = [stays, shell_rule()].iter().flat_map(|rules| rules.as_array().cloned().unwrap()).collect::<Vec<_>>();
 
     json!(rules)
 }

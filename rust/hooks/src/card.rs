@@ -4,8 +4,8 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Deserializer, Serialize};
 
-use crate::folder::may_leave;
 use crate::hook::Event;
+use crate::reach::Reach;
 use crate::tool::{ToolType, ToolUse};
 
 /// Where the name of the tool comes in a text.
@@ -13,6 +13,12 @@ const TOOL_NAME: &str = "<<tool>>";
 
 /// Where the file outside the folders comes in a text.
 const FILE: &str = "<<file>>";
+
+/// Where the folder an agent stays in comes in a text.
+const FOLDER: &str = "<<folder>>";
+
+/// Where the paths outside that folder come in a text.
+const PATHS: &str = "<<paths>>";
 
 /// The rules for the next tool of a run, those of the top state first.
 ///
@@ -48,6 +54,9 @@ struct Rule {
     condition: Condition,
     text: Option<String>,
     key: Option<String>,
+    /// Where the agent may go, for a rule that keeps it in its folder.
+    #[serde(default)]
+    reach: Option<Reach>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
@@ -58,6 +67,7 @@ enum Effect {
     Stop,
     Text,
     ShellLine,
+    StaysInFolder,
     LeaveToStates,
 }
 
@@ -73,9 +83,6 @@ struct Condition {
     is_tool_search_left_out: bool,
     except_tools_given: Vec<String>,
     given_value: Option<String>,
-    /// The folder the agent stays in: the rule is about a tool that may leave it.
-    #[serde(default)]
-    own_folder: Option<String>,
     /// Whether the rule is about a tool whose command may end programs.
     #[serde(default)]
     is_of_ending: bool,
@@ -126,6 +133,15 @@ struct Gathered {
     text_keys: Vec<String>,
 }
 
+/// What was found out about a tool before the rules decide.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Findings<'found> {
+    /// Whether its shell line is refused; none for a line PHP has to look at.
+    pub is_line_refused: Option<bool>,
+    /// The paths outside its folder for which it is refused; none when that could not be told.
+    pub refused_paths: Option<&'found [String]>,
+}
+
 /// What one state says about the tool.
 #[derive(Default)]
 struct FrameAnswer {
@@ -140,10 +156,8 @@ impl Card {
     /// Every state is asked. The topmost one that decides says whether the tool goes on, and a refusal brings those of
     /// the states below it along.
     ///
-    /// The verdict is that on its shell line: whether it is refused. It is none for a line PHP has to look at.
-    ///
     /// Once a tool is done nothing is left to decide about it, so only a state that sees every tool still looks itself.
-    pub fn response_to(&self, tool: &ToolUse, event: Event, is_line_refused: Option<bool>) -> Option<Response> {
+    pub fn response_to(&self, tool: &ToolUse, event: Event, findings: Findings<'_>) -> Option<Response> {
         let mut gathered = Gathered::default();
 
         for frame in &self.frames {
@@ -156,13 +170,20 @@ impl Card {
             let mut answer = FrameAnswer::default();
 
             for rule in rules.into_iter().filter(|rule| rule.effect != Effect::LeaveToStates) {
-                rule.apply(tool, is_line_refused, &mut answer, &mut gathered)?;
+                rule.apply(tool, event, findings, &mut answer, &mut gathered)?;
             }
 
             gathered.add(answer);
         }
 
         Some(gathered.into_response(&self.refusals_title))
+    }
+
+    /// Where the agent may go with the tool; none for an agent that may go anywhere.
+    pub fn reach_for(&self, tool: &ToolUse) -> Option<&Reach> {
+        let rules = self.frames.iter().flat_map(|frame| &frame.rules);
+
+        rules.filter(|rule| rule.condition.holds_for(tool)).find_map(|rule| rule.reach.as_ref())
     }
 }
 
@@ -225,12 +246,26 @@ impl Rule {
     fn apply(
         &self,
         tool: &ToolUse,
-        is_line_refused: Option<bool>,
+        event: Event,
+        findings: Findings<'_>,
         answer: &mut FrameAnswer,
         gathered: &mut Gathered,
     ) -> Option<()> {
         match self.effect {
-            Effect::ShellLine if !is_line_refused? => {}
+            Effect::ShellLine if !findings.is_line_refused? => {}
+            // Once it is done, where it went was decided before.
+            Effect::StaysInFolder if event == Event::ToolFinished => {}
+            Effect::StaysInFolder => {
+                let paths = findings.refused_paths?;
+
+                if !paths.is_empty() {
+                    let folder = self.reach.as_ref().map(|reach| reach.folder.as_str())?;
+                    let text = self.text_for(tool)?.replace(FOLDER, folder).replace(PATHS, &paths.join(", "));
+
+                    answer.decision = Decision::Deny;
+                    answer.refusals.push(text);
+                }
+            }
             Effect::Text => {
                 gathered.lines.push(self.text_for(tool)?);
                 gathered.text_keys.extend(self.key.clone());
@@ -275,7 +310,6 @@ impl Condition {
             && (self.journal_tools.is_empty() || is_named_in(tool, &self.journal_tools))
             && !self.leaves_out(tool)
             && (self.folders.is_empty() || self.is_unsure_of(tool) || self.file_outside(tool).is_some())
-            && self.own_folder.as_deref().is_none_or(|folder| may_leave(folder, tool))
             && (!self.is_of_ending || tool.may_end_programs())
     }
 

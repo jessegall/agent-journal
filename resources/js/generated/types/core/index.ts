@@ -1011,6 +1011,16 @@ export type FolderEntry = {
 readonly name: string,
 readonly bytes: number,
 };
+export type FolderReachData = {
+readonly folder: string,
+readonly copiesFolder: string,
+readonly home: string,
+readonly openFolders: string[],
+readonly namedFolders: string[],
+readonly readsOutside: boolean,
+readonly outputFolders: string[],
+readonly driverFolders: string[],
+};
 export type FolderSnapshot = {
 readonly entries: FolderEntry[],
 readonly digest: string,
@@ -3671,7 +3681,6 @@ readonly folders: string[],
 readonly isToolSearchLeftOut: boolean,
 readonly exceptToolsGiven: string[],
 readonly givenValue: string | null,
-readonly ownFolder: string | null,
 readonly isOfEnding: boolean,
 };
 export type ToolDescriptionData = {
@@ -3714,8 +3723,9 @@ readonly type: ToolRuleType,
 readonly condition: ToolConditionData,
 readonly text: string | null,
 readonly key: string | null,
+readonly reach: FolderReachData | null,
 };
-export type ToolRuleType = 'allow' | 'deny' | 'stop' | 'text' | 'shell_line' | 'leave_to_states';
+export type ToolRuleType = 'allow' | 'deny' | 'stop' | 'text' | 'shell_line' | 'stays_in_folder' | 'leave_to_states';
 export type ToolSnapshotData = {
 readonly version: string,
 readonly toolVersions: Record<string, string>,

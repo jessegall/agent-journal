@@ -19,7 +19,7 @@ final readonly class ProjectCopyReader
      */
     public function __construct(
         #[Config('journal.copies_folder')]
-        private string $copiesFolder,
+        public string $copiesFolder,
     ) {}
 
     /**

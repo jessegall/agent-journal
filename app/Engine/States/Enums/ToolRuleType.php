@@ -24,5 +24,7 @@ enum ToolRuleType: string
 
     case ShellLine = 'shell_line';
 
+    case StaysInFolder = 'stays_in_folder';
+
     case LeaveToStates = 'leave_to_states';
 }

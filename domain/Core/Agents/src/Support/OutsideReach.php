@@ -29,16 +29,17 @@ final readonly class OutsideReach
      */
     public function letsRead(string $actorId, array $paths): bool
     {
-        if (array_any($paths, $this->private->matches(...))) {
-            return false;
-        }
+        return ! array_any($paths, $this->private->matches(...)) && $this->letsReadAll($actorId);
+    }
 
+    /**
+     * Whether the child agent may read everything outside its folder that is not private.
+     */
+    public function letsReadAll(string $actorId): bool
+    {
         $mainActorId = $this->mainAgents->mainActorIdOf($actorId)->getOrElse($actorId);
         $rules = $this->journal->extensions()->implementing(OutsideReachRule::class)->make();
 
-        return array_any(
-            $rules,
-            static fn (OutsideReachRule $rule): bool => $rule->letsReadOutside($mainActorId),
-        );
+        return array_any($rules, static fn (OutsideReachRule $rule): bool => $rule->letsReadOutside($mainActorId));
     }
 }

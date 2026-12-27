@@ -8,6 +8,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Option;
+use App\Engine\States\Data\FolderReachData;
 use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolFrameData;
@@ -98,6 +99,10 @@ final class ToolFrameDataTest extends EngineTestCase
                 [ToolRuleData::leaveToStates($shell)],
                 [ToolRuleData::text('one', 'A message waits.')],
             ),
+            'an agent that stays in its folder' => self::cardOf(
+                [ToolRuleData::staysInFolder(self::reach(), 'Stay in <<folder>>, not <<paths>>.')],
+                [ToolRuleData::text('one', 'A message waits.')],
+            ),
             'only some tools of the journal' => self::cardOf([ToolRuleData::deny($tasks, '<<tool>> is not yours.')]),
             'every tool of the journal but some' => self::cardOf([
                 ToolRuleData::deny(ToolConditionData::everyJournalTool()->exceptJournalTools(['messages_read']), 'Only talk.'),
@@ -141,6 +146,23 @@ final class ToolFrameDataTest extends EngineTestCase
             'a tool of another server' => self::callOf('mcp__other__tasks_index', ToolType::Other, []),
             'a tool without a name' => new HookCall(HookType::ToolRequested->value, ['tool_input' => []], ToolType::Other),
         ];
+    }
+
+    /**
+     * Where an agent may go that has to stay in its folder.
+     */
+    private static function reach(): FolderReachData
+    {
+        return FolderReachData::from([
+            'folder' => '/work/app',
+            'copiesFolder' => 'copies',
+            'home' => '/home/ada',
+            'openFolders' => ['/tmp'],
+            'namedFolders' => ['/home/ada/plans'],
+            'readsOutside' => false,
+            'outputFolders' => ['output'],
+            'driverFolders' => ['.tool'],
+        ]);
     }
 
     /**

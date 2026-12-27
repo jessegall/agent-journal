@@ -13,6 +13,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\Shell\Lines\Enums\LineOutcome;
+use App\Engine\States\Data\FolderReachData;
 use Closure;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\FolderReach;
@@ -43,16 +44,54 @@ final readonly class FolderGuard
     }
 
     /**
-     * The folder the agent has to stay in; none for an agent that may go anywhere, or whose folder is not known yet.
+     * Where the agent may go; none for an agent that may go anywhere, or whose folder is not known yet.
      *
      * @param  string  $actorId
-     * @return Option<string>
+     * @param  list<string>  $namedFolders  what was named to it outside its folder
+     * @return Option<FolderReachData>
      */
-    public function folderOf(string $actorId): Option
+    public function reachDataOf(string $actorId, array $namedFolders): Option
+    {
+        return $this->ownReachOf($actorId)->map(
+            fn (FolderReach $reach): FolderReachData => FolderReachData::from([
+                'folder' => $reach->folder,
+                'copiesFolder' => $this->copies->copiesFolder,
+                'home' => $reach->home(),
+                'openFolders' => $reach->openFolders(),
+                'namedFolders' => $namedFolders,
+                'readsOutside' => $this->outsideReach->letsReadAll($actorId),
+                'outputFolders' => $this->providers->openRunFolders(),
+                'driverFolders' => $this->providers->homeCacheFolders(),
+            ]),
+        );
+    }
+
+    /**
+     * The paths outside its folder that others named to the agent; empty for an agent that may go anywhere.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function foldersNamedTo(string $actorId): array
+    {
+        $machineActorId = $this->machineActorIdOf($actorId);
+
+        return $this->ownReachOf($actorId)
+            ->map($this->outsidePaths->foldersNamedTo($machineActorId, ?))
+            ->getOrElse([]);
+    }
+
+    /**
+     * What the agent may reach from the folder it started in.
+     *
+     * @param  string  $actorId
+     * @return Option<FolderReach>
+     */
+    private function ownReachOf(string $actorId): Option
     {
         return $this->guardedAgentOf($actorId)
             ->flatMap(fn (): Option => $this->startFolderOf($actorId))
-            ->map(fn (string $folder): string => $this->reachFrom($folder, $actorId)->folder);
+            ->map($this->reachFrom(?, $actorId));
     }
 
     /**

@@ -3,7 +3,7 @@
 
 #![allow(clippy::unwrap_used)]
 
-use hooks::card::{Card, Decision};
+use hooks::card::{Card, Decision, Findings};
 use hooks::hook::Event;
 use hooks::tool::ToolUse;
 use serde::Deserialize;
@@ -35,7 +35,7 @@ fn a_card_gives_the_answer_php_gives() {
 
     for case in cases {
         let card: Card = serde_json::from_value(case.card).unwrap();
-        let given = card.response_to(&case.tool, Event::ToolRequested, None);
+        let given = card.response_to(&case.tool, Event::ToolRequested, Findings::default());
 
         assert_eq!(given.is_some(), case.response.is_some(), "{}", case.name);
 

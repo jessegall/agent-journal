@@ -1,0 +1,178 @@
+//! The words of a line as a shell reads them: with the variables the line sets itself filled in, and with the folder each
+//! command runs in. The same as PHP finds (Domain\Core\Agents\Support\LineVariableResolver and LineFolderReader).
+
+use std::collections::HashMap;
+
+use shell::{Argument, Segment, ShellLine, Value, ValueType};
+
+use crate::places::from_folder;
+
+/// The commands that give a variable a value in their arguments.
+const DECLARATIONS: [&str; 5] = ["export", "readonly", "local", "declare", "typeset"];
+
+/// The command that moves the shell to another folder.
+const CHANGE_FOLDER: &str = "cd";
+
+/// One command of a line with everything known filled in. A word that is only known once the line runs is none.
+#[derive(Debug, Default)]
+pub struct Command {
+    /// The program it runs.
+    pub program: Option<String>,
+    /// The words after the program.
+    pub arguments: Vec<Option<String>>,
+    /// The files it reads from and writes to.
+    pub targets: Vec<Option<String>>,
+    /// The folder it runs in.
+    pub folder: String,
+}
+
+/// The value of each variable so far, by its name.
+struct Variables<'line> {
+    source: &'line [u8],
+    values: HashMap<String, String>,
+}
+
+/// The folder the shell stands in while the line runs, with those it returns to at the end of a parenthesis.
+struct Place {
+    folder: String,
+    outside: Vec<String>,
+}
+
+/// The commands of the line, begun in the folder.
+pub fn commands_of(line: &ShellLine<'_>, start: &str) -> Vec<Command> {
+    let source = line.source.as_bytes();
+    // The home folder and the current one are written the short way.
+    let short = [("HOME", "~"), ("PWD", ".")].map(|(name, value)| (name.to_owned(), value.to_owned()));
+    let mut variables = Variables { source, values: HashMap::from(short) };
+    let mut place = Place { folder: start.to_owned(), outside: Vec::new() };
+    let mut before: Option<&Segment<'_>> = None;
+
+    let mut commands = Vec::with_capacity(line.segments.len());
+
+    for segment in &line.segments {
+        place.follow_parentheses(source, before, segment);
+
+        let command = Command { folder: place.folder.clone(), ..variables.resolve(segment) };
+
+        place.follow(&command);
+        commands.push(command);
+        before = Some(segment);
+    }
+
+    commands
+}
+
+impl Variables<'_> {
+    /// The command with the values known before it, after which its own assignments count for the commands behind it.
+    fn resolve(&mut self, segment: &Segment<'_>) -> Command {
+        let assigned: Vec<_> = segment.assignments.iter().map(|argument| self.text_of(argument)).collect();
+        let command = Command {
+            program: segment.program.as_ref().and_then(|program| self.text_of(program)),
+            arguments: segment.arguments.iter().flat_map(|argument| self.words_of(argument)).collect(),
+            targets: segment.redirects.iter().map(|redirect| self.text_of(&redirect.target)).collect(),
+            folder: String::new(),
+        };
+
+        if segment.program.is_none() {
+            self.assign(&segment.assignments, assigned);
+        } else if command.program.as_deref().is_some_and(|name| DECLARATIONS.contains(&name)) {
+            let declared = segment.arguments.iter().map(|argument| self.text_of(argument)).collect();
+
+            self.assign(&segment.arguments, declared);
+        }
+
+        command
+    }
+
+    /// Keeps the value of each assignment, and forgets that of a variable whose new value is not written out.
+    fn assign(&mut self, written: &[Argument<'_>], values: Vec<Option<String>>) {
+        for (argument, value) in written.iter().zip(values) {
+            let text = String::from_utf8_lossy(argument.span.slice(self.source));
+            let Some((name, _)) = text.split_once('=') else {
+                continue;
+            };
+
+            match value.as_deref().and_then(|value| value.split_once('=')) {
+                Some((_, value)) => self.values.insert(name.to_owned(), value.to_owned()),
+                None => self.values.remove(name),
+            };
+        }
+    }
+
+    /// The words the argument stands for: a variable without quotes is split at its spaces, as a shell does.
+    fn words_of(&self, argument: &Argument<'_>) -> Vec<Option<String>> {
+        let text = self.text_of(argument);
+        let is_variable_alone = matches!(&*argument.values, [value] if value.value_type == ValueType::Parameter);
+
+        match text {
+            Some(text) if is_variable_alone && !text.trim().is_empty() => {
+                text.split_whitespace().map(|word| Some(word.to_owned())).collect()
+            }
+            text => vec![text],
+        }
+    }
+
+    /// The text of the argument; none when a piece of it is only known once the line runs.
+    fn text_of(&self, argument: &Argument<'_>) -> Option<String> {
+        let mut text = Vec::new();
+
+        self.push(&argument.values, &mut text)?;
+
+        Some(String::from_utf8_lossy(&text).into_owned())
+    }
+
+    fn push(&self, values: &[Value<'_>], text: &mut Vec<u8>) -> Option<()> {
+        for value in values {
+            match value.value_type {
+                ValueType::DoubleQuoted => self.push(&value.values, text)?,
+                ValueType::Parameter => {
+                    let written = String::from_utf8_lossy(value.span.slice(self.source));
+                    let name = written.trim_matches(['$', '{', '}']);
+
+                    text.extend_from_slice(self.values.get(name)?.as_bytes());
+                }
+                ValueType::Literal | ValueType::Escape | ValueType::SingleQuoted => {
+                    text.extend_from_slice(value.text.as_deref().unwrap_or_default());
+                }
+                _ => return None,
+            }
+        }
+
+        Some(())
+    }
+}
+
+impl Place {
+    /// Keeps the folder at each parenthesis that opens before the command, and returns to it where that one closes. A
+    /// command inside another, as between `$(` and `)`, counts from the start of the outer one.
+    fn follow_parentheses(&mut self, source: &[u8], before: Option<&Segment<'_>>, segment: &Segment<'_>) {
+        let start = segment.span.start;
+        let from = before.map_or(0, |other| if other.span.end > start { other.span.start } else { other.span.end });
+
+        for sign in source.get(from..start).unwrap_or_default() {
+            match sign {
+                b'(' => self.outside.push(self.folder.clone()),
+                b')' => {
+                    if let Some(folder) = self.outside.pop() {
+                        self.folder = folder;
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// Moves to the folder a `cd` names; any other command leaves the shell where it stands.
+    fn follow(&mut self, command: &Command) {
+        if command.program.as_deref() != Some(CHANGE_FOLDER) {
+            return;
+        }
+
+        let is_option = |word: &&Option<String>| word.as_deref().is_some_and(|word| word.starts_with('-'));
+
+        // One without a folder, or with one that is only known when it runs, moves nowhere that can be told here.
+        if let Some(Some(target)) = command.arguments.iter().find(|word| !is_option(word)) {
+            self.folder = from_folder(target, &self.folder);
+        }
+    }
+}

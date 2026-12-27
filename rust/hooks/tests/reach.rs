@@ -1,0 +1,147 @@
+//! What a tool reaches outside the folder of its agent is what PHP finds
+//! (Domain\Core\Agents\Tests\ShellLines\FolderReachPathsTest).
+
+#![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+
+use std::collections::BTreeMap;
+use std::fs;
+
+use hooks::reach::Reach;
+use hooks::tool::ToolUse;
+use serde_json::{Value, json};
+use shell::{Dialect, LearnedShapes, Outcome, Rules, ShellLine};
+
+const COMMANDS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/Engine/Fixtures/ShellCorpus/cases.jsonl");
+const PATHS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/Fixtures/ToolCards/paths.json");
+const RULES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../resources/shell/classification-rules.json");
+const FOLDER: &str = "/Users/ada/copies/builder/project";
+
+/// Where the agent of the kept paths may go.
+fn reach(reads_outside: bool) -> Reach {
+    let caches = [".cache", ".npm", ".composer", ".config", ".local/share/journal/tmp", ".tool"];
+    let shared =
+        ["/tmp", "/private/tmp", "/var/folders", "/private/var/folders", "/usr", "/bin", "/opt/homebrew", "/dev"];
+    let open = shared.map(str::to_owned).into_iter().chain(caches.map(|cache| format!("/Users/ada/{cache}")));
+
+    serde_json::from_value(json!({
+        "folder": FOLDER,
+        "copiesFolder": "copies",
+        "home": "/Users/ada",
+        "openFolders": open.collect::<Vec<_>>(),
+        "namedFolders": ["/Users/ada/shared"],
+        "readsOutside": reads_outside,
+        "outputFolders": ["output"],
+        "driverFolders": [".tool"],
+    }))
+    .unwrap()
+}
+
+/// The paths outside in the line.
+fn paths_in(rules: &Rules, source: &str) -> Vec<String> {
+    let line = ShellLine::read(source, Dialect::Bash);
+    let does = LearnedShapes::default().complete(&line, rules.classify(&line));
+    let only_reads = line.outcome != Outcome::Complete || does.is_read_only();
+    let outside = reach(false).outside_of_line(&line, FOLDER, only_reads);
+
+    assert!(outside.outputs.is_empty(), "{source}");
+
+    outside.named
+}
+
+#[test]
+fn every_line_reaches_what_php_finds() {
+    let rules = Rules::from_json(&fs::read_to_string(RULES).unwrap()).unwrap();
+    let kept: BTreeMap<String, BTreeMap<String, Vec<String>>> =
+        serde_json::from_str(&fs::read_to_string(PATHS).unwrap()).unwrap();
+    let commands = fs::read_to_string(COMMANDS).unwrap();
+    let sources = commands.lines().map(|case| serde_json::from_str::<Value>(case).unwrap());
+    let sources: BTreeMap<_, _> = sources
+        .map(|case| (case["id"].as_str().unwrap().to_owned(), case["source"].as_str().unwrap().to_owned()))
+        .collect();
+
+    let written = kept["written"].iter();
+    let of_commands = kept["kept"].iter().map(|(id, paths)| (&sources[id], paths));
+    let differences: Vec<_> = written
+        .chain(of_commands)
+        .filter_map(|(line, paths)| {
+            let found = paths_in(&rules, line);
+
+            (found != *paths).then(|| format!("{line}\n  PHP {paths:?}\n  here {found:?}"))
+        })
+        .collect();
+
+    assert!(differences.is_empty(), "{} differ:\n{}", differences.len(), differences.join("\n"));
+}
+
+/// The paths for which the tool is refused, used where the agent works.
+fn refused(reads_outside: bool, sort: &str, input: Value) -> Vec<String> {
+    let tool: ToolUse =
+        serde_json::from_value(json!({ "name": "Tool", "type": sort, "folder": FOLDER, "input": input })).unwrap();
+    let reach = reach(reads_outside);
+    let outside = reach.outside_of(&tool, false).unwrap();
+
+    if reach.refuses(&outside) { outside.named } else { Vec::new() }
+}
+
+#[test]
+fn a_tool_that_reads_or_changes_files_reaches_the_files_it_names() {
+    let inside = format!("{FOLDER}/app/a.php");
+
+    assert!(refused(false, "read", json!({ "file_path": inside })).is_empty());
+    assert!(refused(false, "read", json!({ "pattern": "**/*.vue", "path": "app" })).is_empty());
+    assert!(refused(false, "read", json!({ "file_path": "/Users/ada/shared/a.md" })).is_empty());
+    assert!(
+        refused(false, "write", json!({ "file_path": inside, "old_string": "/etc", "new_string": "../.." })).is_empty()
+    );
+    assert!(refused(false, "write", json!({ "command": "*** Update File: app/a.php\n+*** ~/a" })).is_empty());
+
+    assert_eq!(refused(false, "read", json!({ "file_path": "/Users/ada/a.md" })), ["/Users/ada/a.md"]);
+    assert_eq!(refused(false, "read", json!({ "path": "~/plans", "pattern": "a" })), ["~/plans"]);
+    assert_eq!(refused(false, "write", json!({ "file_path": "/Users/ada/shared/a.md" })), ["/Users/ada/shared/a.md"]);
+    assert_eq!(refused(false, "write", json!({ "file_path": "app/../../a.md" })), ["app/../../a.md"]);
+    assert_eq!(
+        refused(false, "write", json!({ "command": "*** Update File: a.md\n*** Move to: /Users/ada/a.md" })),
+        ["/Users/ada/a.md"],
+    );
+}
+
+#[test]
+fn an_agent_that_may_read_outside_reads_all_but_what_is_private() {
+    assert!(refused(true, "read", json!({ "file_path": "/Users/ada/a.md" })).is_empty());
+    assert_eq!(refused(true, "read", json!({ "file_path": "/Users/ada/.ssh/config" })), ["/Users/ada/.ssh/config"]);
+    assert_eq!(refused(true, "read", json!({ "file_path": "~/.tool/login.json" })), Vec::<String>::new());
+    assert_eq!(refused(true, "write", json!({ "file_path": "/Users/ada/a.md" })), ["/Users/ada/a.md"]);
+}
+
+#[test]
+fn an_agent_that_stands_in_another_copy_may_use_that_copy_alone() {
+    let named_from = |folder: &str, path: &str| {
+        let tool: ToolUse = serde_json::from_value(
+            json!({ "name": "Edit", "type": "write", "folder": folder, "input": { "path": path } }),
+        )
+        .unwrap();
+
+        reach(false).outside_of(&tool, false).unwrap().named
+    };
+    let copy = "/Users/ada/copies/other/project";
+
+    assert!(named_from(&format!("{copy}/domain"), &format!("{copy}/app/User.php")).is_empty());
+    assert_eq!(
+        named_from(&format!("{copy}/domain"), "/Users/ada/copies/third/a.php"),
+        ["/Users/ada/copies/third/a.php"]
+    );
+    assert_eq!(named_from("/Users/ada/notes", "/Users/ada/a.md"), ["/Users/ada/a.md"]);
+}
+
+#[test]
+fn the_saved_output_of_a_run_is_told_apart() {
+    let path = "/Users/ada/app/.journal/localhost/chats/01mas77avnvekewp2ap3tvqpt7/output/1.log";
+    let tool: ToolUse = serde_json::from_value(
+        json!({ "name": "Read", "type": "read", "folder": FOLDER, "input": { "file_path": path } }),
+    )
+    .unwrap();
+    let outside = reach(false).outside_of(&tool, true).unwrap();
+
+    assert_eq!(outside.outputs, [(path.to_owned(), "01mas77avnvekewp2ap3tvqpt7".to_owned())]);
+    assert!(outside.named.is_empty());
+}

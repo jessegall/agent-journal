@@ -79,17 +79,34 @@ final readonly class OutsidePathReader
             return false;
         }
 
+        return array_any($this->foldersNamedTo($actorId, $reach), FolderReach::contains(?, $path));
+    }
+
+    /**
+     * The full paths outside its folder that others named to the agent, each once. One that holds the whole home folder is
+     * left out.
+     *
+     * @param  string  $actorId
+     * @param  FolderReach  $reach
+     * @return list<string>
+     */
+    public function foldersNamedTo(string $actorId, FolderReach $reach): array
+    {
+        $folders = [];
+
         foreach ($this->textsTo($actorId) as $text) {
             preg_match_all(self::NAMED_PATH, $text, $found);
 
-            foreach (array_map($reach->wholeOf(...), $found[0]) as $folder) {
-                if (! FolderReach::contains($folder, $reach->home()) && FolderReach::contains($folder, $path)) {
-                    return true;
-                }
-            }
+            array_push($folders, ...array_map($reach->wholeOf(...), $found[0]));
         }
 
-        return false;
+        $outside = array_filter(
+            array_unique($folders),
+            static fn (string $folder): bool => ! FolderReach::contains($folder, $reach->home())
+                && ! FolderReach::contains($reach->folder, $folder),
+        );
+
+        return array_values($outside);
     }
 
     /**

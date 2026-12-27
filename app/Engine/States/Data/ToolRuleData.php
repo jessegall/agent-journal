@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -12,6 +13,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\ToolRuleType;
+use Spatie\LaravelData\Attributes\WithCast;
 
 /**
  * A rule of a state for the next tool of its agent, given before the agent requests one.
@@ -29,16 +31,29 @@ final class ToolRuleData extends JournalData
     public const string FILE = '<<file>>';
 
     /**
+     * Stands in the text of a rule for the folder the agent stays in.
+     */
+    public const string FOLDER = '<<folder>>';
+
+    /**
+     * Stands in the text of a rule for the paths outside that folder.
+     */
+    public const string PATHS = '<<paths>>';
+
+    /**
      * @param  ToolRuleType  $type
      * @param  ToolConditionData  $condition
      * @param  Option<string>  $text  why the tool is refused, or what the agent reads with it; none for a rule that says nothing
      * @param  Option<string>  $key  the name by which the state knows a text again once the agent has it
+     * @param  Option<FolderReachData>  $reach  where the agent may go, for a rule that keeps it in its folder
      */
     public function __construct(
         public readonly ToolRuleType $type,
         public readonly ToolConditionData $condition,
         public readonly Option $text = new None(),
         public readonly Option $key = new None(),
+        #[WithCast(OptionCast::class, FolderReachData::class)]
+        public readonly Option $reach = new None(),
     ) {}
 
     // ----------[ Constructors ]----------
@@ -98,6 +113,17 @@ final class ToolRuleData extends JournalData
     public static function shellLine(string $refusal): self
     {
         return new self(ToolRuleType::ShellLine, ToolConditionData::ofTypes(ToolType::Shell), new Some($refusal));
+    }
+
+    /**
+     * The rule that keeps the agent in its folder: a tool that reaches something outside that is not open to it is refused
+     * with the text. The program in Rust finds out what a tool reaches; here the state does that itself.
+     */
+    public static function staysInFolder(FolderReachData $reach, string $refusal): self
+    {
+        $reaching = ToolConditionData::ofTypes(ToolType::Shell, ToolType::Read, ToolType::Write);
+
+        return new self(ToolRuleType::StaysInFolder, $reaching, new Some($refusal), reach: new Some($reach));
     }
 
     /**

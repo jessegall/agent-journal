@@ -53,6 +53,6 @@ final readonly class CardResponse
      */
     private static function needsStates(ToolRuleData $rule): bool
     {
-        return $rule->type->isOneOf(ToolRuleType::LeaveToStates, ToolRuleType::ShellLine);
+        return $rule->type->isOneOf(ToolRuleType::LeaveToStates, ToolRuleType::ShellLine, ToolRuleType::StaysInFolder);
     }
 }

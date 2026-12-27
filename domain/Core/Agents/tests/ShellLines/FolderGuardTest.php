@@ -7,16 +7,10 @@ namespace Domain\Core\Agents\Tests\ShellLines;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ShellLineReader;
-use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
-use Domain\Core\Agents\Data\AssignmentReceiptData;
-use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\ShellLines\FolderGuard;
-use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Support\FolderReach;
+use Domain\Core\Agents\Tests\Support\StartsFolderChildren;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -25,12 +19,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(FolderGuard::class)]
 final class FolderGuardTest extends EngineTestCase
 {
-    use RecordsNativeChildren;
-
-    /**
-     * The copy of the project the child agent works in.
-     */
-    private const string FOLDER = '/Users/ada/.local/share/journal/worktrees/ada-builder/project';
+    use StartsFolderChildren;
 
     #[TestWith(['cat /Users/ada/notes.md'])]
     #[TestWith(['V=/Users/ada; cat $V/notes.md'])]
@@ -43,14 +32,20 @@ final class FolderGuardTest extends EngineTestCase
         $this->assertFalse($this->isRefused($this->terminalAgent(), $command));
     }
 
-    public function test_the_card_of_a_child_names_the_copy_it_stays_in(): void
+    public function test_the_card_of_a_child_says_where_it_may_go(): void
     {
         [$child] = $this->childWithRun();
 
         $guard = $this->app->make(FolderGuard::class);
+        $named = $guard->foldersNamedTo($child->actorId());
+        $reach = $guard->reachDataOf($child->actorId(), $named)->get();
 
-        $this->assertSame(self::FOLDER, $guard->folderOf($child->actorId())->get());
-        $this->assertTrue($guard->folderOf($this->terminalAgent()->actorId())->isEmpty());
+        $this->assertSame(self::FOLDER, $reach->folder);
+        $this->assertSame('/Users/ada', $reach->home);
+        $this->assertContains('/Users/ada/.npm', $reach->openFolders);
+        $this->assertSame($named, $reach->namedFolders);
+        $this->assertTrue(array_any($named, FolderReach::contains(?, '/Users/ada/plans/day.md')));
+        $this->assertTrue($guard->reachDataOf($this->terminalAgent()->actorId(), [])->isEmpty());
     }
 
     public function test_what_the_driver_of_an_agent_splits_off_stays_where_that_agent_has_to_stay(): void
@@ -70,8 +65,8 @@ final class FolderGuardTest extends EngineTestCase
     }
 
     #[TestWith(['cat %s'])]
-    #[TestWith(['F=%s; head -3 $F > /tmp/found.txt'])]
     #[TestWith(['for f in %s; do cat $f; done'])]
+    #[TestWith(['F=%s; head -3 $F > /tmp/found.txt'])]
     public function test_a_child_reads_what_its_own_run_saved_and_not_what_another_saved(string $command): void
     {
         [$child, $runId] = $this->childWithRun();
@@ -88,10 +83,10 @@ final class FolderGuardTest extends EngineTestCase
         $this->assertTrue($this->isRefused($child, 'cat /Users/ada/plans/day.md > /Users/ada/plans/copy.md'));
     }
 
-    #[TestWith([ToolType::Read, '/Users/ada/notes.md'])]
     #[TestWith([ToolType::Read, '../../notes.md'])]
-    #[TestWith([ToolType::Write, '/Users/ada/project/app/User.php'])]
+    #[TestWith([ToolType::Read, '/Users/ada/notes.md'])]
     #[TestWith([ToolType::Write, '/Users/ada/plans/day.md'])]
+    #[TestWith([ToolType::Write, '/Users/ada/project/app/User.php'])]
     public function test_a_file_tool_of_a_child_stays_in_its_copy(ToolType $type, string $path): void
     {
         [$child] = $this->childWithRun();
@@ -100,11 +95,11 @@ final class FolderGuardTest extends EngineTestCase
         $this->assertFalse($this->isFileRefused($this->terminalAgent(), $type, $path));
     }
 
-    #[TestWith([ToolType::Read, self::FOLDER.'/app/User.php'])]
     #[TestWith([ToolType::Read, 'app'])]
-    #[TestWith([ToolType::Read, '/Users/ada/plans/day.md'])]
-    #[TestWith([ToolType::Write, self::FOLDER.'/app/User.php'])]
     #[TestWith([ToolType::Write, '/tmp/found.txt'])]
+    #[TestWith([ToolType::Read, '/Users/ada/plans/day.md'])]
+    #[TestWith([ToolType::Read, self::FOLDER.'/app/User.php'])]
+    #[TestWith([ToolType::Write, self::FOLDER.'/app/User.php'])]
     public function test_a_file_tool_opens_its_copy_and_reads_what_the_brief_names(ToolType $type, string $path): void
     {
         [$child] = $this->childWithRun();
@@ -140,35 +135,6 @@ final class FolderGuardTest extends EngineTestCase
         $this->assertTrue($this->isFileRefused($child, ToolType::Read, "{$folder}/token"));
     }
 
-    /**
-     * A child agent on the user's machine whose brief names a folder, with the id of its run.
-     *
-     * @return array{AgentResource, string}
-     */
-    private function childWithRun(): array
-    {
-        $parent = $this->terminalAgent();
-        $child = $this->terminalAgent();
-        $inbox = $this->openInbox('Plans', [$parent, $child]);
-
-        $digest = hash('sha256', $child->id);
-        $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
-        $work = 'Read /Users/ada/plans.';
-
-        $this->asActor($parent, fn () => $this->dispatch(
-            new AssignAgentCommand($parent->id, $child->id, $inbox->id, $work, $data),
-        ));
-
-        $this->dispatch(new CreateDriverRunCommand(
-            $child->actorId(),
-            $inbox->id,
-            DriverRun::hashOf('token'),
-            $child->driver,
-            workingFolder: new Some(self::FOLDER),
-        ));
-
-        return [$child, DriverRun::query()->where('actor_id', $child->actorId())->sole()->id];
-    }
 
     /**
      * Whether the guard refuses the command in the copy of the project.

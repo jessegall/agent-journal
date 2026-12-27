@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -13,12 +14,19 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Models\ToolCard;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\StartsFolderChildren;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -30,6 +38,7 @@ final class ShellLineStateTest extends EngineTestCase
 {
     use FindsShellSegments;
     use SeedsAccounts;
+    use StartsFolderChildren;
 
     private const string WRAPPED_PIPELINE = '/^cd src && JOURNAL_LINE=(\w+)\.\$\$ journal-command-executor (\w+) npm start '
         .'\| JOURNAL_LINE=\1\.\$\$ journal-command-executor (\w+) tee log\.txt$/';
@@ -182,6 +191,24 @@ final class ShellLineStateTest extends EngineTestCase
 
         $this->assertStringContainsString($token, $left->reason->get());
         $this->assertTrue($filled->reason->isEmpty());
+    }
+
+    public function test_the_card_of_a_child_opens_what_a_message_named_to_it_while_it_works(): void
+    {
+        [$child, $runId] = $this->childWithRun();
+
+        $this->dispatch(new ReceiveHookCallCommand($runId, new HookCall('SessionStart', [], ToolType::Other)));
+
+        $this->assertSame(['/Users/ada/plans'], $this->foldersNamedTo($child));
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxId = $inboxes->openDirect($this->actingOwner(), $child)->id;
+
+        Queue::fake([ReplyToMessage::class]);
+
+        $inboxes->send($inboxId, 'Look in ~/drawings too.');
+
+        $this->assertSame(['/Users/ada/plans', '/Users/ada/drawings'], $this->foldersNamedTo($child));
     }
 
     public function test_a_line_with_a_secret_is_refused_for_a_child(): void
@@ -458,5 +485,20 @@ final class ShellLineStateTest extends EngineTestCase
         );
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
+    }
+
+    /**
+     * What the card of the agent opens to it outside its folder.
+     *
+     * @param  Actor  $agent
+     * @return list<string>
+     */
+    private function foldersNamedTo(Actor $agent): array
+    {
+        $frames = ToolCard::query()->forActor($agent)->sole()->card->frames;
+        $rules = array_merge(...array_column($frames, 'rules'));
+        $stays = array_find($rules, static fn (ToolRuleData $rule): bool => $rule->reach->isDefined());
+
+        return $stays->reach->get()->namedFolders;
     }
 }

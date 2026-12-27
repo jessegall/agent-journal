@@ -210,16 +210,10 @@ final class WalkResult
     {
         $decision = $this->combined->decision();
         $reason = $this->combined->reason();
-        $command = $this->shellCommand->filter(static fn (): bool => ! $decision->isRefusal());
+        $shellCommand = $this->shellCommand->filter(static fn (): bool => ! $decision->isRefusal());
         $context = Option::fromValue($this->context)->map(self::joinedLines(...));
 
-        return new HookResponse(
-            $decision,
-            $reason,
-            $command,
-            $context,
-            isReadOnly: $this->isReadOnly,
-        );
+        return new HookResponse($decision, $reason, $shellCommand, $context, isReadOnly: $this->isReadOnly);
     }
 
     /**
@@ -235,7 +229,7 @@ final class WalkResult
             ToolRuleType::Deny => $this->addResponse(StateResponse::deny($text->get())),
             ToolRuleType::Stop => $this->addResponse(StateResponse::stop($text->get())),
             ToolRuleType::Text => $this->addContext($text->get()),
-            ToolRuleType::ShellLine, ToolRuleType::LeaveToStates => null,
+            ToolRuleType::ShellLine, ToolRuleType::StaysInFolder, ToolRuleType::LeaveToStates => null,
         };
     }
 

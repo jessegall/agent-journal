@@ -1,0 +1,355 @@
+//! What a tool reaches outside the folder its agent stays in, the same as PHP finds
+//! (Domain\Core\Agents\Support\FolderReach and PathWordReader).
+
+use serde::Deserialize;
+use shell::{Dialect, Outcome, ShellLine};
+
+use crate::places::{from_root, is_in};
+use crate::private::is_private;
+use crate::tool::{ToolType, ToolUse};
+use crate::words::{Command, commands_of};
+
+/// The first folders of a path on the machine. An argument that starts elsewhere, such as a search pattern like
+/// /hooks/journal, is no path.
+const MACHINE_ROOTS: [&str; 12] =
+    ["Users", "home", "private", "tmp", "var", "etc", "opt", "Volumes", "usr", "System", "Library", "Applications"];
+
+/// The commands whose first word is the text they look for.
+const SEARCHES: [&str; 6] = ["grep", "egrep", "fgrep", "rg", "ag", "ack"];
+
+/// The options of a search that names its text elsewhere or looks for none.
+const OPTIONS_WITHOUT_TEXT: [&str; 3] = ["-f", "--file", "--files"];
+
+/// The commands, next to the searches, that take a whole folder.
+const FOLDER_COMMANDS: [&str; 15] =
+    ["cd", "pushd", "ls", "tree", "find", "fd", "du", "rm", "cp", "mv", "ln", "rsync", "tar", "chmod", "chown"];
+
+/// The commands that run the command after them.
+const CARRIERS: [&str; 9] = ["sudo", "env", "command", "time", "timeout", "nice", "nohup", "xargs", "git"];
+
+/// The fields in which a tool that reads or changes files names them.
+const FILE_FIELDS: [&str; 3] = ["file_path", "notebook_path", "path"];
+
+/// What opens the line of a patch that names a file.
+const PATCH_FILES: [&str; 4] = ["*** Add File: ", "*** Update File: ", "*** Delete File: ", "*** Move to: "];
+
+/// What ends a path in a line that is not split.
+const PATH_ENDS: [char; 13] = [' ', '\t', '\n', '\r', '\'', '"', '`', ';', '|', '&', '<', '>', '('];
+
+/// What may stand right before a path in a line that is not split.
+const BEFORE_PATH: [char; 14] = [' ', '\t', '\n', '\r', '\'', '"', '=', ':', ';', '|', '&', '<', '>', '('];
+
+/// Where an agent that has to stay in its folder may go.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Reach {
+    /// The folder it stays in.
+    pub folder: String,
+    /// Where the copies of projects stand on a machine, each in a folder of its branch and of its project.
+    copies_folder: String,
+    /// The home folder of its user.
+    home: String,
+    /// The folders outside its own that it may use as well, such as those of the caches of its tools.
+    open_folders: Vec<String>,
+    /// What was named to it outside its folder, which it may read.
+    named_folders: Vec<String>,
+    /// Whether it may read everything outside that is not private.
+    reads_outside: bool,
+    /// The folders in which a run saves what its tools gave.
+    output_folders: Vec<String>,
+    /// The folders in a home folder that a program of an agent keeps its own things in.
+    driver_folders: Vec<String>,
+}
+
+/// What a tool reaches outside.
+#[derive(Debug, Default, Eq, PartialEq)]
+pub struct Outside {
+    /// Whether the tool only reads.
+    pub only_reads: bool,
+    /// Each path as it was named.
+    pub named: Vec<String>,
+    /// The runs whose saved output the tool uses, by the name that stands for it: it is open when the run is the agent's.
+    pub outputs: Vec<(String, String)>,
+}
+
+/// How a tool may use a place outside.
+#[derive(Clone, Copy)]
+struct Use<'reach> {
+    reach: &'reach Reach,
+    only_reads: bool,
+}
+
+impl Reach {
+    /// What the tool reaches outside the folder; none for a tool this cannot tell of.
+    pub fn outside_of(&self, tool: &ToolUse, is_read_only: bool) -> Option<Outside> {
+        let current = tool.folder.as_deref()?;
+
+        // One that stands outside its folder may use the copy of a project it stands in, or else only that place.
+        if !is_in(&self.folder, current) {
+            let folder = self.copy_around(current).unwrap_or_else(|| current.to_owned());
+
+            return Self { folder, ..self.clone() }.outside_of(tool, is_read_only);
+        }
+
+        match tool.sort {
+            ToolType::Shell => {
+                let line = ShellLine::read(field_of(tool, "command")?, Dialect::Bash);
+                let only_reads = line.outcome != Outcome::Complete || is_read_only;
+
+                Some(self.outside_of_line(&line, current, only_reads))
+            }
+            ToolType::Read | ToolType::Write => {
+                let only_reads = tool.sort == ToolType::Read;
+
+                Some(self.outside_of_files(&files_of(tool), current, only_reads))
+            }
+            _ => None,
+        }
+    }
+
+    /// The paths of the line outside, as the line wrote them. Of a command that runs in such a folder outside, each word
+    /// is read as a path in it.
+    pub fn outside_of_line(&self, line: &ShellLine<'_>, current: &str, only_reads: bool) -> Outside {
+        let using = Use { reach: self, only_reads };
+        let mut outside = Outside { only_reads, ..Outside::default() };
+
+        if line.outcome == Outcome::Unsupported {
+            for path in self.written_in(line.source) {
+                using.add(&mut outside, path, &self.whole_of(path));
+            }
+
+            return outside;
+        }
+
+        for command in commands_of(line, current) {
+            let folder = self.whole_of(&command.folder);
+            let runs_outside = !self.may_use(&folder) && using.may_be_open(&folder);
+
+            for word in path_words_of(&command) {
+                if let Some(path) = self.path_in(word, &command.folder, runs_outside) {
+                    using.add(&mut outside, word, &path);
+                }
+            }
+        }
+
+        outside
+    }
+
+    /// The files outside, as they were named. One without a full path is read from the folder the agent stands in.
+    pub fn outside_of_files(&self, files: &[&str], current: &str, only_reads: bool) -> Outside {
+        let using = Use { reach: self, only_reads };
+        let mut outside = Outside { only_reads, ..Outside::default() };
+
+        for file in files {
+            let is_whole = file.starts_with('/') || is_from_home(file);
+            let path = if is_whole { self.whole_of(file) } else { from_root(&format!("{current}/{file}")) };
+
+            using.add(&mut outside, file, &path);
+        }
+
+        outside
+    }
+
+    /// Whether the tool is refused: it reaches something outside, and does more than read what is not private there.
+    pub fn refuses(&self, outside: &Outside) -> bool {
+        let is_private = |name: &String| is_private(name, &self.driver_folders);
+        let may_read = outside.only_reads && self.reads_outside && !outside.named.iter().any(is_private);
+
+        !outside.named.is_empty() && !may_read
+    }
+
+    /// The paths in the home folder that stand in the text of a line that is not split, such as one with a loop. A path
+    /// elsewhere often belongs to a container or to the text of a script there.
+    fn written_in<'line>(&self, source: &'line str) -> Vec<&'line str> {
+        let homes = ["~/".to_owned(), format!("{}/", self.home)];
+        let mut found = Vec::new();
+
+        for home in &homes {
+            for (start, _) in source.match_indices(home.as_str()) {
+                let (before, rest) = source.split_at(start);
+                let end =
+                    rest.find(|sign| PATH_ENDS.contains(&sign) || sign == ')' || sign == '$').unwrap_or(rest.len());
+                let path = rest.split_at(end).0;
+                let begins = before.chars().next_back().is_none_or(|sign| BEFORE_PATH.contains(&sign));
+
+                if begins && path.len() > home.len() {
+                    found.push((start, path));
+                }
+            }
+        }
+
+        found.sort_unstable();
+
+        found.into_iter().map(|(_, path)| path).collect()
+    }
+
+    /// The copy of a project the folder is or lies in; none outside the copies.
+    fn copy_around(&self, folder: &str) -> Option<String> {
+        let (home, inside) = folder.split_once(&format!("/{}/", self.copies_folder))?;
+        let (branch, rest) = inside.split_once('/')?;
+        let project = rest.split('/').next().filter(|project| !project.is_empty())?;
+
+        Some(format!("{home}/{}/{branch}/{project}", self.copies_folder))
+    }
+
+    /// The full path a word names, the value of an option such as `--cwd=/x` included; none for a word that is no path.
+    fn path_in(&self, word: &str, folder: &str, runs_outside: bool) -> Option<String> {
+        let value = if word.starts_with('-') { word.split_once('=').map_or(word, |(_, value)| value) } else { word };
+
+        if is_from_home(value) || is_on_machine(value) {
+            return Some(self.whole_of(value));
+        }
+
+        (runs_outside || goes_up(value)).then(|| self.whole_of(&format!("{folder}/{value}")))
+    }
+
+    /// The path with its home folder and its steps up worked out.
+    fn whole_of(&self, path: &str) -> String {
+        match path.strip_prefix('~') {
+            Some(rest) if is_from_home(path) => from_root(&format!("{}{rest}", self.home)),
+            _ => from_root(path),
+        }
+    }
+
+    /// Whether the agent may use the path as its own.
+    fn may_use(&self, path: &str) -> bool {
+        is_in(&self.folder, path) || self.open_folders.iter().any(|folder| is_in(folder, path))
+    }
+
+    /// The run that saved the path as its output; none for any other path.
+    fn run_of(&self, path: &str) -> Option<String> {
+        let (_, inside) = path.split_once("/.journal/")?;
+        let mut steps = inside.split('/').skip(1);
+        let (chats, run, folder) = (steps.next()?, steps.next()?, steps.next()?);
+        let is_id = run.len() == 26 && run.bytes().all(|sign| sign.is_ascii_digit() || sign.is_ascii_lowercase());
+
+        (chats == "chats" && is_id && self.output_folders.iter().any(|name| name == folder)).then(|| run.to_owned())
+    }
+}
+
+impl Use<'_> {
+    /// Adds the path under its name when it lies outside and is not open.
+    fn add(self, outside: &mut Outside, name: &str, path: &str) {
+        if self.reach.may_use(path) || self.is_named(path) {
+            return;
+        }
+
+        if let Some(run) = self.reach.run_of(path) {
+            outside.outputs.push((name.to_owned(), run));
+        } else if !outside.named.iter().any(|known| known == name) {
+            outside.named.push(name.to_owned());
+        }
+    }
+
+    /// Whether the agent may read the path, as somebody named it or a folder around it.
+    fn is_named(self, path: &str) -> bool {
+        self.only_reads
+            && !is_private(path, &self.reach.driver_folders)
+            && self.reach.named_folders.iter().any(|folder| is_in(folder, path))
+    }
+
+    /// Whether the path is open, or would be when the run that saved it is one of the agent.
+    fn may_be_open(self, path: &str) -> bool {
+        self.is_named(path) || self.reach.run_of(path).is_some()
+    }
+}
+
+/// The files the tool names: in its fields, or in the patch it was given. Of a search also its pattern, when that says
+/// where it begins.
+fn files_of(tool: &ToolUse) -> Vec<&str> {
+    let patch = field_of(tool, "command").into_iter().flat_map(str::lines);
+    let patched = patch.filter_map(|line| PATCH_FILES.iter().find_map(|header| line.strip_prefix(header)));
+    let pattern =
+        field_of(tool, "pattern").filter(|text| ["/", "~/", "../"].iter().any(|start| text.starts_with(start)));
+
+    FILE_FIELDS
+        .iter()
+        .filter_map(|field| field_of(tool, field))
+        .chain(patched)
+        .chain(pattern.filter(|_| tool.sort == ToolType::Read))
+        .map(str::trim)
+        .collect()
+}
+
+fn field_of<'tool>(tool: &'tool ToolUse, field: &str) -> Option<&'tool str> {
+    tool.input.get(field)?.as_str()
+}
+
+/// The words of the command that can name a path, the files it reads from and writes to included.
+fn path_words_of(command: &Command) -> Vec<&str> {
+    let words: Vec<_> = command.arguments.iter().map(Option::as_deref).collect();
+    let carried = place_of_carried(command, &words);
+    let program = carried.and_then(|place| words.get(place).copied().flatten()).or(command.program.as_deref());
+
+    let named = if is_among(&SEARCHES, program) {
+        without_searched_text(words, carried)
+    } else if is_among(&FOLDER_COMMANDS, program) {
+        words
+    } else {
+        words.into_iter().filter(|word| word.is_none_or(is_more_than_root)).collect()
+    };
+
+    named.into_iter().chain(command.targets.iter().map(Option::as_deref)).flatten().collect()
+}
+
+/// The place among the words of the command another one runs, such as the grep after xargs; none for one that runs no other.
+fn place_of_carried(command: &Command, words: &[Option<&str>]) -> Option<usize> {
+    if !is_among(&CARRIERS, command.program.as_deref()) {
+        return None;
+    }
+
+    words.iter().position(|word| is_among(&SEARCHES, *word) || is_among(&FOLDER_COMMANDS, *word))
+}
+
+/// The words without the text the search looks for: the first after it that is no option and no number of one. A text
+/// known only when the line runs counts as one.
+fn without_searched_text(mut words: Vec<Option<&str>>, search: Option<usize>) -> Vec<Option<&str>> {
+    if words.iter().flatten().any(|word| OPTIONS_WITHOUT_TEXT.contains(word)) {
+        return words;
+    }
+
+    let start = search.map_or(0, |place| place + 1);
+    let text = words.iter().skip(start).position(|word| !word.is_some_and(is_option_or_number));
+
+    if let Some(place) = text {
+        words.remove(start + place);
+    }
+
+    words
+}
+
+fn is_option_or_number(word: &str) -> bool {
+    word.starts_with('-') || (!word.is_empty() && word.bytes().all(|sign| sign.is_ascii_digit()))
+}
+
+/// Whether the word is more than the root folder alone, also as the value of an option.
+fn is_more_than_root(word: &str) -> bool {
+    word != "/" && !word.ends_with("=/")
+}
+
+/// Whether the command, written with its folder or without it, is one of the names.
+fn is_among(names: &[&str], command: Option<&str>) -> bool {
+    command.is_some_and(|command| {
+        let name = command.trim_end_matches('/').rsplit('/').next().unwrap_or_default();
+
+        names.contains(&name)
+    })
+}
+
+fn is_from_home(path: &str) -> bool {
+    path == "~" || path.starts_with("~/")
+}
+
+/// Whether the path starts at the root of the machine, in one of the folders that stand there.
+fn is_on_machine(path: &str) -> bool {
+    path == "/"
+        || path.strip_prefix('/').is_some_and(|rest| {
+            let first = rest.trim_start_matches('/').split('/').next().unwrap_or_default();
+
+            MACHINE_ROOTS.contains(&first)
+        })
+}
+
+fn goes_up(path: &str) -> bool {
+    path == ".." || path.starts_with("../") || path.contains("/../")
+}
