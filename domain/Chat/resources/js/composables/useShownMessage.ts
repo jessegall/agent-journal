@@ -1,7 +1,7 @@
 import { router } from "@inertiajs/vue3";
 import { nextTick, onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 import { reloadProps } from "@shared/partialReloads";
-import { PHONE_WIDTH } from "@/composables/useSidebar";
+import { PHONE_WIDTH } from "@shared/useMediaMatch";
 import { show as chatPage } from "@generated/routes/chats";
 import { useConversationHost } from "../conversationHost";
 

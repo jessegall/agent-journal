@@ -1678,3 +1678,63 @@ readonly accountId: string,
 readonly version: number,
 readonly allowedBy: string,
 };
+export const addChatRepositoryLimits = {
+    "repository": 300
+}
+export const createIntegrationAccountLimits = {
+    "approval": 64,
+    "name": 60
+}
+export const createIntegrationProposalLimits = {
+    "reason": 300,
+    "integration": 26,
+    "name": 80,
+    "address": 500,
+    "openapiUrl": 500,
+    "mcpUrl": 500
+}
+export const createRepositoryImportLimits = {
+    "repository": 200,
+    "branch": 255
+}
+export const createRepositoryPublicationLimits = {
+    "name": 100
+}
+export const describedServiceLimits = {
+    "name": 80
+}
+export const integrationManifestLimits = {
+    "name": 60,
+    "host": 253,
+    "tools": 16
+}
+export const integrationPagesLimits = {
+    "lists": 16
+}
+export const integrationSignInLimits = {
+    "identity": 200
+}
+export const integrationToolLimits = {
+    "purpose": 100,
+    "source": 200
+}
+export const renameIntegrationAccountLimits = {
+    "name": 60
+}
+export const renewIntegrationAccountLimits = {
+    "token": 255,
+    "approval": 64,
+    "previous": 64
+}
+export const updateIntegrationAccountLimits = {
+    "code": 100,
+    "token": 255,
+    "approval": 64
+}
+export const updateRepositoryImportLimits = {
+    "note": 1000
+}
+export const updateRepositoryPublicationLimits = {
+    "repository": 200,
+    "note": 1000
+}

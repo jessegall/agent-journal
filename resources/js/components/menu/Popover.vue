@@ -3,7 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch
 import { positionNearAnchor, WINDOW_EDGE, ANCHOR_GAP } from "@shared/fixedPosition";
 import { hideFromTopLayer, showInTopLayer } from "@shared/overlayLayer";
 import { useDismissal } from "@shared/useDismissal";
-import { PHONE_WIDTH } from "@/composables/useSidebar";
+import { PHONE_WIDTH } from "@shared/useMediaMatch";
 
 /**
  * The one panel that opens from a button or a point, kept inside the window. It closes on Escape, which gives the focus

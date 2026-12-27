@@ -436,7 +436,7 @@ refresh_details() {
     label=$(print_text menu.hide_details)
     while :; do
         # The settings appear only once a step writes them, so the project's name is read again each time.
-        project=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$2/.env" 2> /dev/null || :)
+        project=$(read_setting COMPOSE_PROJECT_NAME "$2")
         lines=$(print_detail_lines "${DETAILS_LOG:-$1.log}" "$project")
         write_findings "$1.more" "$(jq -n -c --argjson lines "${lines:-[]}" --arg label "$label" '{details_label: $label, details: $lines}')"
         sleep 1

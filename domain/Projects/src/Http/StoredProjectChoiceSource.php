@@ -16,6 +16,7 @@ use Domain\Chat\Contracts\ProjectChoiceSource;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
 use Domain\Projects\Contracts\SetupOptionReader;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\LocalChatStartData;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Enums\FolderMode;
@@ -143,7 +144,12 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 
         foreach ($this->setupOptions->projectListWays() as $way) {
             foreach ($way->projectListOption() as $option) {
-                $choices[] = ProjectChoiceData::connecting($option, $way->createHref(), $way->menu());
+                $choices[] = ProjectChoiceData::connecting(
+                    $option,
+                    $way->createHref(),
+                    CreateProjectData::NAME_LIMIT,
+                    $way->menu(),
+                );
             }
         }
 

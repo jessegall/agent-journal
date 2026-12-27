@@ -62,14 +62,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
-        $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
         $command = new StartTerminalSessionCommand(
             $project->id,
             $data,
             $tokenHash,
             new CodexAccountProvider(),
-            $localAccountId,
             $chatData,
         );
 
@@ -119,14 +117,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
-        $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
         $command = new StartTerminalSessionCommand(
             $project->id,
             $data,
             $tokenHash,
             new CodexAccountProvider(),
-            $localAccountId,
             $chatData,
         );
 
@@ -161,14 +157,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
-        $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
         $command = new StartTerminalSessionCommand(
             $project->id,
             $data,
             $tokenHash,
             new CodexAccountProvider(),
-            $localAccountId,
             $chatData,
         );
 
@@ -224,14 +218,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
-        $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
         $command = new StartTerminalSessionCommand(
             $project->id,
             $data,
             $tokenHash,
             new CodexAccountProvider(),
-            $localAccountId,
             $chatData,
         );
 
@@ -271,14 +263,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
-        $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
         $command = new StartTerminalSessionCommand(
             $project->id,
             $data,
             $tokenHash,
             new CodexAccountProvider(),
-            $localAccountId,
             $chatData,
         );
 

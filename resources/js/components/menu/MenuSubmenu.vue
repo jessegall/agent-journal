@@ -5,8 +5,8 @@ import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuItemIcon from "@components/menu/MenuItemIcon.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
-import { PHONE_WIDTH } from "@/composables/useSidebar";
 import type { Icon as IconName } from "@/generated/types/core";
+import { PHONE_WIDTH } from "@shared/useMediaMatch";
 
 /**
  * A menu item that opens more items in a panel beside it, with a click, Enter, the right arrow or a pointer that rests on it; the left arrow and

@@ -1,12 +1,11 @@
 import { onMounted, ref } from "vue";
 import { keepStored, readStored } from "@shared/browserStorage";
+import { PHONE_WIDTH } from "@shared/useMediaMatch";
 
 const STORAGE_KEY = "sidebar-mini";
 /**
  * The width up to which the shell lays itself out for a phone.
  */
-export const PHONE_WIDTH = "(max-width: 760px)";
-
 const isMini = ref(false);
 const isOpenOnPhone = ref(false);
 

@@ -10,6 +10,7 @@ import PageBar from "@components/layout/PageBar.vue";
 import PagesButton from "@components/layout/PagesButton.vue";
 import Breadcrumbs from "@components/navigation/Breadcrumbs.vue";
 import { translate } from "@shared/translate";
+import { createBookLimits } from "@generated/types/books";
 import type { BookNewPage, BookType } from "@generated/types/books";
 import BookTypeField from "../../components/BookTypeField.vue";
 import NewBookChapters from "../../components/NewBookChapters.vue";
@@ -108,7 +109,7 @@ function create(): void {
                         v-model="form.title"
                         :invalid="invalid"
                         :placeholder="translate('books.frontend.new.untitled')"
-                        maxlength="200"
+                        :maxlength="createBookLimits.title"
                         class="h-11 rounded-card px-3.5 text-title font-semibold"
                     />
                 </Field>
@@ -122,7 +123,7 @@ function create(): void {
                         v-model="form.summary"
                         :invalid="invalid"
                         :placeholder="translate('books.frontend.new.about_placeholder')"
-                        maxlength="400"
+                        :maxlength="createBookLimits.summary"
                         class="min-h-23 rounded-card px-3.5 py-3 text-empty"
                     />
                 </Field>

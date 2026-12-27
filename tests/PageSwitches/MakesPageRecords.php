@@ -315,7 +315,6 @@ trait MakesPageRecords
             TerminalAgentData::new("Host {$this->made}", TerminalDriver::class, 'haiku', 'low'),
             DriverRun::hashOf(Str::random()),
             new ClaudeAccountProvider(),
-            (string) Str::ulid(),
             CreateTerminalChatData::new(Str::lower(Str::random())),
         ));
 

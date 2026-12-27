@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
-use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -17,7 +14,6 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Data\TerminalAgentStartData;
 use Domain\Terminals\Models\TerminalChat;
-use Illuminate\Support\Str;
 
 /**
  * Chooses the account a child agent on the user's machine works on: one the journal holds whose token signs in
@@ -27,8 +23,8 @@ final readonly class LocalAgentAccountChooser
 {
     public function __construct(
         private AgentsApi $agents,
-        private CommandBus $commands,
         private CurrentActor $current,
+        private LocalAccounts $localAccounts,
         private LoginFileWriter $logins,
         private DriverRunStore $runs,
     ) {}
@@ -47,7 +43,7 @@ final readonly class LocalAgentAccountChooser
             }
         }
 
-        return $this->localIdOf($ownerId, $provider);
+        return $this->localAccounts->idFor($ownerId, $provider);
     }
 
     /**
@@ -72,7 +68,7 @@ final readonly class LocalAgentAccountChooser
             return;
         }
 
-        $localId = $this->localIdOf($chat->owner_id, $account->provider);
+        $localId = $this->localAccounts->idFor($chat->owner_id, $account->provider);
         $model = $agent->model->key();
         $effort = $agent->effort->key();
 
@@ -80,23 +76,5 @@ final readonly class LocalAgentAccountChooser
             $chat->owner_id,
             fn () => $this->agents->switchAccount($agent->id, $localId, $model, $effort),
         );
-    }
-
-    /**
-     * The user's account of the driver's login on this machine, made when they have none yet.
-     */
-    private function localIdOf(string $ownerId, AccountProvider $provider): string
-    {
-        foreach (Account::query()->localOf($ownerId, $provider)->option() as $account) {
-            return $account->id;
-        }
-
-        $accountId = (string) Str::ulid();
-
-        $this->current->actingAs($ownerId, fn (): mixed => $this->commands->dispatch(
-            new CreateLocalAccountCommand($accountId, CreateLocalAccountData::new($provider)),
-        ));
-
-        return $accountId;
     }
 }

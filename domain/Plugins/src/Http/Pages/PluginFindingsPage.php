@@ -23,6 +23,7 @@ use Domain\Plugins\Http\Support\FindingAgentReader;
 use Domain\Plugins\Http\Support\FindingListReader;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\FindingTaskReader;
+use Domain\Plugins\Support\GivenFindingReader;
 use Inertia\DeferProp;
 use Inertia\Inertia;
 use Inertia\LiveProp;
@@ -86,6 +87,14 @@ final class PluginFindingsPage extends PluginsPageLayout
     #[Computed]
     public ClosureLazy|bool $canGive {
         get => Lazy::closure($this->canViewerGive(...));
+    }
+
+    /**
+     * The most tasks findings are given as at once, one for each file.
+     */
+    #[Computed]
+    public ClosureLazy|int $tasksLimit {
+        get => Lazy::closure(static fn (): int => GivenFindingReader::TASKS_LIMIT);
     }
 
     /**

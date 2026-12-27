@@ -10,6 +10,7 @@ import Field from "@components/form/Field.vue";
 import Select from "@components/form/Select.vue";
 import { useHostedActions } from "@shared/usePageActions";
 import { translate } from "@shared/translate";
+import { verifyToolkitArchiveLimits } from "@generated/types/toolkits";
 import type { ArchiveDialog, ToolkitArchiveFormData } from "@generated/types/toolkits";
 
 /**
@@ -153,7 +154,7 @@ function save(): void {
                     v-model="form.name"
                     :label="translate('toolkits.frontend.archive.name')"
                     :error="errors.name"
-                    :maxlength="120"
+                    :maxlength="verifyToolkitArchiveLimits.name"
                     :placeholder="translate('toolkits.frontend.archive.name_placeholder')"
                     data-archive-name
                 />
@@ -166,7 +167,7 @@ function save(): void {
                 :label="translate('toolkits.frontend.archive.url')"
                 :hint="translate('toolkits.frontend.archive.url_hint')"
                 :error="errors.url"
-                :maxlength="2048"
+                :maxlength="verifyToolkitArchiveLimits.url"
                 data-archive-url
             />
             <Field

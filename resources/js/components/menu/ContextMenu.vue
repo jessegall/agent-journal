@@ -7,12 +7,12 @@ import ContextMenuContent from "@components/menu/ContextMenuContent.vue";
 import Menu from "@components/menu/Menu.vue";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { useHostedPageActions } from "@shared/usePageActions";
-import { PHONE_WIDTH } from "@/composables/useSidebar";
 import type { MenuItemData } from "@/generated/types/core";
 import { listenForLongPress, type LongPress } from "@shared/longPress";
 import { useShortcuts } from "@shared/shortcuts";
 import { focusedTargetOf, isTargetGone, menuTargetOf, pointerTargetOf, useMenuHost } from "@shared/useContextMenu";
 import { translate } from "@shared/translate";
+import { PHONE_WIDTH } from "@shared/useMediaMatch";
 
 /**
  * The shell's one context menu: a right click, a long press, Shift+F10 or the Menu key anywhere opens the menu the

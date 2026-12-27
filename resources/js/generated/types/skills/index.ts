@@ -218,3 +218,11 @@ readonly body?: string,
 readonly isRequired?: boolean,
 readonly textVersion?: number,
 };
+export const createSkillLimits = {
+    "name": 120,
+    "description": 400
+}
+export const updateSkillLimits = {
+    "name": 120,
+    "description": 400
+}

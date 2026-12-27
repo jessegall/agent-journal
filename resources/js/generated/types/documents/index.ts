@@ -345,3 +345,11 @@ readonly body?: string,
 readonly status?: DocumentStatus,
 readonly textVersion?: number,
 };
+export const createDocumentLimits = {
+    "title": 200,
+    "abstract": 400
+}
+export const updateDocumentLimits = {
+    "title": 200,
+    "abstract": 400
+}

@@ -248,3 +248,17 @@ readonly title?: string,
 readonly context?: string,
 readonly status?: QuestionStatus,
 };
+export const answerQuestionLimits = {
+    "answer": 20000
+}
+export const createQuestionLimits = {
+    "title": 60,
+    "choices": 20
+}
+export const questionChoiceLimits = {
+    "label": 200,
+    "note": 500
+}
+export const updateQuestionLimits = {
+    "title": 60
+}

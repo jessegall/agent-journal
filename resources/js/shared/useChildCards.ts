@@ -6,7 +6,7 @@ import { opensPage } from "@shared/childPage";
 import { keepOpenTab, takeOpenTab } from "@shared/openTabs";
 import { pathOf } from "@shared/pathOf";
 import { useCardWindows } from "@shared/useCardWindows";
-import { PHONE_BAR, useMediaMatch } from "@shared/useMediaMatch";
+import { PHONE_WIDTH, useMediaMatch } from "@shared/useMediaMatch";
 
 /** Which cards of a page are open over it, and where each opens on this screen. */
 type OpenCards = {
@@ -25,7 +25,7 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
     const page = usePage();
     const openKey = ref<string | null>(null);
     const windows = useCardWindows();
-    const isPhone = useMediaMatch(PHONE_BAR);
+    const isPhone = useMediaMatch(PHONE_WIDTH);
 
     const stopListening = router.on("before", (event) => {
         const { visit } = event.detail;

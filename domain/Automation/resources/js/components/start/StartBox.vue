@@ -6,7 +6,7 @@ import MessageBox from "@domain/chat/exports/MessageBox.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import type { AutomationStartData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
-import { PHONE_BAR, useMediaMatch } from "@shared/useMediaMatch";
+import { PHONE_WIDTH, useMediaMatch } from "@shared/useMediaMatch";
 import { useStartPlace } from "../../composables/useStartPlace";
 import { viewerZone } from "../../timeZones";
 import PlaceMenu from "./PlaceMenu.vue";
@@ -30,7 +30,7 @@ const form = useForm({
 
 // ----------[ Composables ]----------
 
-const isPhone = useMediaMatch(PHONE_BAR);
+const isPhone = useMediaMatch(PHONE_WIDTH);
 const { place, choose } = useStartPlace(() => props.start.places);
 
 // ----------[ Computed ]----------

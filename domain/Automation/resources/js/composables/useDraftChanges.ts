@@ -1,6 +1,7 @@
 import { computed, onBeforeUnmount, ref } from "vue";
 import type { AutomationDraftData } from "@generated/types/automation";
 import { createChangeQueue, TYPING_PAUSE, useSaveStatus, type SaveStatus } from "@shared/savedChange";
+import { useDelayedWork } from "@shared/useDelayedWork";
 import { fieldsOf, joined, merged, type DraftChange } from "./draftFields";
 
 const RELOADED_PROPS = ["draft", "results", "errors"];
@@ -17,7 +18,7 @@ export function useDraftChanges(draft: () => AutomationDraftData) {
     const refusals = ref<Record<string, string>>({});
     const hasFailed = ref(false);
     let isQueued = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    const saving = useDelayedWork(save, TYPING_PAUSE);
 
     const fields = computed(() => merged(merged(fieldsOf(draft()), sent.value), typed.value));
 
@@ -34,12 +35,11 @@ export function useDraftChanges(draft: () => AutomationDraftData) {
     function type(changed: DraftChange): void {
         typed.value = joined(typed.value, changed);
         show("saving");
-        clearTimeout(timer);
-        timer = setTimeout(save, TYPING_PAUSE);
+        saving.askFor();
     }
 
     function save(): void {
-        clearTimeout(timer);
+        saving.drop();
 
         if (isQueued || Object.keys(typed.value).length === 0) return;
 

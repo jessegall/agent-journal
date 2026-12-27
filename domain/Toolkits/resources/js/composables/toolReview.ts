@@ -1,5 +1,6 @@
-import { computed, onScopeDispose, watch, type ComputedRef, type Ref } from "vue";
+import { computed, watch, type ComputedRef, type Ref } from "vue";
 import { useDialog } from "@shared/useDialog";
+import { useDelayedWork } from "@shared/useDelayedWork";
 import { toolValues, type ToolDraft } from "./toolDraft";
 import type { ToolReviewData } from "@generated/types/toolkits";
 
@@ -23,15 +24,14 @@ export function useToolReview(
     const requested = computed(() => (draft.value ? JSON.stringify(draft.value) : ""));
     const review = computed(() => received() ?? null);
     const isReady = computed(() => review.value?.isReady === true && review.value.requested === requested.value);
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    const reviewing = useDelayedWork(request, REVIEW_DELAY);
 
     watch(requested, requestSoon, { immediate: true });
-    onScopeDispose(() => clearTimeout(timer));
 
     function requestSoon(): void {
-        clearTimeout(timer);
+        reviewing.drop();
 
-        if (requested.value !== "") timer = setTimeout(request, REVIEW_DELAY);
+        if (requested.value !== "") reviewing.askFor();
     }
 
     function request(): void {

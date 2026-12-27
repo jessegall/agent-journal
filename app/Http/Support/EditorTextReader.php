@@ -18,6 +18,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\EditorTextData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\RecordMenu;
+use App\Http\Types\FieldLimitReader;
 
 /**
  * Makes a written text ready for the page it is read and written on: as it is now, or as it was in one of its versions.
@@ -28,6 +29,7 @@ final readonly class EditorTextReader
         private ActorNameReader $names,
         private CurrentActor $current,
         private RecordNumberWriter $numbers,
+        private FieldLimitReader $limits,
     ) {}
 
     /**
@@ -59,12 +61,14 @@ final readonly class EditorTextReader
             ->map(static fn (TextRevision $revision): string => $revision->updated_at->toIso8601String());
 
         $saveHref = $saveCommand->map(ReaderActionAddress::of(?, $text->id, ReaderActionAddress::QUIET));
+        $titleName = TextColumns::of($text)->title;
 
         return EditorTextData::builder()
             ->key($text->id)
             ->title($text->writtenTitle())
             ->shownTitle($text->shownTitle())
-            ->titleName(TextColumns::of($text)->title)
+            ->titleName($titleName)
+            ->titleLimit($saveCommand->flatMap($this->limits->limitIn(?, $titleName)))
             ->body($text->writtenBody())
             ->textVersion($text->textVersion())
             ->authorName($this->writerNameOf($text, $writerId))

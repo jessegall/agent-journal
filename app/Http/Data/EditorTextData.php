@@ -45,6 +45,7 @@ final class EditorTextData extends JournalData implements Contextual
      * @param  string  $title
      * @param  string  $shownTitle  the title, or what stands for it while there is none
      * @param  string  $titleName  the name the title is saved under, such as name for a skill
+     * @param  Option<int>  $titleLimit  the most characters a title that can be saved holds
      * @param  string  $body
      * @param  int  $textVersion
      * @param  string  $authorName
@@ -63,6 +64,7 @@ final class EditorTextData extends JournalData implements Contextual
         public readonly string $title,
         public readonly string $shownTitle,
         public readonly string $titleName,
+        public readonly Option $titleLimit,
         public readonly string $body,
         public readonly int $textVersion,
         public readonly string $authorName,

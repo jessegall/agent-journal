@@ -650,3 +650,36 @@ readonly version: number,
 readonly limit: Limit,
 readonly integrations: Record<string, Record<string, any> | null>,
 };
+export const automatedMessageLimits = {
+    "text": 20000
+}
+export const checkTriggerLimits = {
+    "command": 4000,
+    "everyMinutes": 525600,
+    "explanation": 600
+}
+export const chosenActionLimits = {
+    "key": 100
+}
+export const createAutomationDraftLimits = {
+    "requestKey": 100,
+    "example": 40
+}
+export const createAutomationLimits = {
+    "title": 120,
+    "requestKey": 100
+}
+export const eventTriggerLimits = {
+    "key": 80,
+    "subject": 100
+}
+export const runNowLimits = {
+    "requestKey": 100
+}
+export const saidTriggerLimits = {
+    "phrase": 80,
+    "actorId": 64
+}
+export const updateAutomationLimits = {
+    "title": 120
+}

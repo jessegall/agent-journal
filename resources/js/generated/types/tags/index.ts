@@ -171,3 +171,14 @@ export type UntagRecordsData = {
 readonly records: string[],
 readonly names: string[],
 };
+export const createTagLimits = {
+    "name": 40
+}
+export const tagRecordsLimits = {
+    "records": 100,
+    "names": 10
+}
+export const untagRecordsLimits = {
+    "records": 100,
+    "names": 10
+}

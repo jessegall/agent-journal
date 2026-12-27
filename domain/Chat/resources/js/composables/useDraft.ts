@@ -1,4 +1,5 @@
 import { watch, type Ref } from "vue";
+import { forgetStored, keepStored, readStored } from "@shared/browserStorage";
 import { PRIVATE } from "@shared/privateStorage";
 
 const KEY = `${PRIVATE}chat-draft:`;
@@ -27,18 +28,10 @@ export function offerDraft(chatKey: string, words: string): void {
 }
 
 function read(chatKey: string): string {
-    try {
-        return window.localStorage.getItem(KEY + chatKey) ?? "";
-    } catch {
-        return "";
-    }
+    return readStored("local", KEY + chatKey) ?? "";
 }
 
 function write(chatKey: string, words: string): void {
-    try {
-        if (words === "") window.localStorage.removeItem(KEY + chatKey);
-        else window.localStorage.setItem(KEY + chatKey, words);
-    } catch {
-        // A browser that keeps nothing still sends messages.
-    }
+    if (words === "") forgetStored("local", KEY + chatKey);
+    else keepStored("local", KEY + chatKey, words);
 }

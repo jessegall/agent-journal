@@ -373,3 +373,21 @@ readonly outcome?: string,
 readonly priority?: number,
 readonly complexity?: number,
 };
+export const assignTaskLimits = {
+    "holder": 191
+}
+export const chooseTaskProjectsLimits = {
+    "project": 191
+}
+export const createTaskLimits = {
+    "title": 200,
+    "messages": 20,
+    "holder": 191,
+    "project": 191
+}
+export const moveTaskLimits = {
+    "project": 191
+}
+export const updateTaskLimits = {
+    "title": 200
+}

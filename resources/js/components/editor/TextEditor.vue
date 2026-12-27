@@ -29,6 +29,7 @@ import { useTextFiles } from "./useTextFiles";
 
 const props = defineProps<{
     titlePlaceholder: string;
+    titleLimit?: number | null;
     bodyPlaceholder: string;
     isReadonly?: boolean;
     quoteLabel?: string;
@@ -160,7 +161,7 @@ defineExpose({
             ref="heading"
             v-model="title"
             rows="1"
-            maxlength="200"
+            :maxlength="titleLimit ?? undefined"
             :readonly="isReadonly"
             :placeholder="titlePlaceholder"
             :aria-label="titlePlaceholder"

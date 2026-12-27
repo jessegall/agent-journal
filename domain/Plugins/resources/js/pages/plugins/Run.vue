@@ -188,7 +188,14 @@ function finishGiving(): void {
         </FindingTabs>
         <template v-if="hasDetails"><FindingDetails :run="props.run" @close="hasDetails = false" /></template>
         <template v-if="given">
-            <GiveFindingsDialog :run="run" :given="given" :agents="agents" @close="given = null" @done="finishGiving" />
+            <GiveFindingsDialog
+                :run="run"
+                :given="given"
+                :tasks-limit="tasksLimit"
+                :agents="agents"
+                @close="given = null"
+                @done="finishGiving"
+            />
         </template>
     </PluginPage>
 </template>

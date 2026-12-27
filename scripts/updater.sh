@@ -5,6 +5,7 @@
 set -eu
 
 . "$(dirname "$0")/lib/update-status.sh"
+. "$(dirname "$0")/lib/settings.sh"
 . "$(dirname "$0")/lib/cluster-journal.sh"
 . "$(dirname "$0")/lib/cluster-updates.sh"
 . "$(dirname "$0")/lib/github-key.sh"
@@ -209,7 +210,7 @@ write_sign_ins() {
 # After an update, clears what the build left when the journal's setting says so; the next update then builds anew.
 clear_build_cache() {
     [ "$(cat "$2/build-cache" 2> /dev/null)" = clear ] || return 0
-    clear_image_cache "$1" "$(sed -n 's/^JOURNAL_CLUSTER=//p' "$1/.env" 2> /dev/null)"
+    clear_image_cache "$1" "$(read_setting JOURNAL_CLUSTER "$1")"
 }
 
 # The phase update.sh marked last, such as "build <commit>"; nothing before it marks one.

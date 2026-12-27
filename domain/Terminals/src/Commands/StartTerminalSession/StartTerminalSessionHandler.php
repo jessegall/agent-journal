@@ -8,19 +8,11 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
-use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Projects\Contracts\ProjectContract;
@@ -28,6 +20,8 @@ use Domain\Projects\Models\Project;
 use Domain\Terminals\Exceptions\TerminalAccountRefused;
 use Domain\Terminals\Jobs\AddAgentToChosenProfile;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\LocalAccounts;
+use Domain\Terminals\Support\TerminalRunStarter;
 use Generator;
 
 #[Handles(StartTerminalSessionCommand::class)]
@@ -36,7 +30,8 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
     public function __construct(
         private ActorResolver $actors,
         private ChatApi $chats,
-        private CommandBus $commands,
+        private LocalAccounts $localAccounts,
+        private TerminalRunStarter $runs,
     ) {}
 
     /**
@@ -46,7 +41,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      * @param  StartTerminalSessionCommand  $command
      * @param  ProjectContract  $project
      * @param  Actor  $actor
-     * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRun|DriverRunResource>
+     * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRun>
      */
     public function handle(StartTerminalSessionCommand $command, ProjectContract $project, Actor $actor): Generator
     {
@@ -56,38 +51,27 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             return $startedChat->get()->getDriverRun();
         }
 
-        $local = Account::query()->localOf($command->authenticatedActorId, $command->provider)->option();
-        $chosen = $command->accountId->map(self::usableAccount($command, ?));
+        $accountId = $this->accountIdOf($command);
 
-        return yield from $this->startChat($command, $project, $actor, $local, $chosen);
+        return yield from $this->startChat($command, $project, $actor, $accountId);
     }
 
     /**
-     * Creates the user's local account when they have none, the chat about the project with its agent on the chosen account
-     * or else the local one, the driver run of that agent working in the project, and the terminal chat that holds them.
+     * Creates the chat about the project with its agent on the account, the driver run of that agent working in the
+     * project, and the terminal chat that holds them.
      *
      * @param  StartTerminalSessionCommand  $command
      * @param  ProjectContract  $project
      * @param  Actor  $actor
-     * @param  Option<Account>  $local
-     * @param  Option<Account>  $chosen
-     * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRunResource>
+     * @param  string  $accountId
+     * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRun>
      */
     private function startChat(
         StartTerminalSessionCommand $command,
         ProjectContract $project,
         Actor $actor,
-        Option $local = new None(),
-        Option $chosen = new None(),
+        string $accountId,
     ): Generator {
-        if ($local->isEmpty()) {
-            $data = CreateLocalAccountData::new($command->provider);
-
-            $this->commands->dispatch(new CreateLocalAccountCommand($command->localAccountId, $data));
-        }
-
-        $localId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
-        $accountId = $chosen->map(self::idOf(...))->getOrElse($localId);
         $subject = RecordReference::to(Project::class, $command->projectId);
         $chat = CreateChatData::new(
             $command->data->name,
@@ -100,24 +84,38 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
 
         $agentActorId = $conversation->agentActorId;
 
-        $createdRun = $this->commands->dispatch(new CreateDriverRunCommand(
+        $run = $this->runs->start(
             $agentActorId,
             $conversation->inbox->id,
             $command->tokenHash,
             $command->data->driver,
-            DriverRunType::Terminal,
-            workingFolder: $project->folderLocation->filterNot(static fn (): bool => $command->chat->isInCopy),
-        ));
+            $project,
+            $command->chat->isInCopy,
+        );
 
         $agent = $this->actors->actorOf($agentActorId);
-        $run = DriverRun::query()->whereKey($createdRun->id)->firstOrFail();
 
         TerminalChat::create($actor, $project, $agent, $conversation->inbox, $run, $command->chat);
 
         yield new AddAgentToChosenProfile($agentActorId, $command->chat->tabChoices);
         yield new PublishAgentFilesCommand([$agentActorId]);
 
-        return $createdRun;
+        return $run;
+    }
+
+    /**
+     * The id of the account the driver runs on: the one chosen, when the user may use it, or else their local one, which
+     * every user of the driver in a terminal has.
+     */
+    private function accountIdOf(StartTerminalSessionCommand $command): string
+    {
+        $localId = $this->localAccounts->idFor($command->authenticatedActorId, $command->provider);
+
+        foreach ($command->accountId as $accountId) {
+            return self::usableAccount($command, $accountId)->id;
+        }
+
+        return $localId;
     }
 
     /**
@@ -131,13 +129,5 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             ->whereKey($id)
             ->option()
             ->getOrThrow(TerminalAccountRefused::notUsable());
-    }
-
-    /**
-     * The account's id.
-     */
-    private static function idOf(Account $account): string
-    {
-        return $account->id;
     }
 }

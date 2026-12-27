@@ -2,6 +2,7 @@ import { router, useHttp } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
 import type { EditorTextData } from "@generated/types/core";
 import { reloadProps } from "@shared/partialReloads";
+import { useDelayedWork } from "@shared/useDelayedWork";
 
 export type SavingState = "saved" | "unsaved" | "failed" | "changed";
 
@@ -27,7 +28,7 @@ export function useTextSaving(text: () => EditorTextData) {
     const leaving = useHttp<Record<string, string | number>>({});
 
     let version = text().textVersion;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    const saving = useDelayedWork(save, PAUSE);
 
     const isTyped = computed(() => title.value !== sent.value.title || body.value !== sent.value.body);
 
@@ -48,12 +49,11 @@ export function useTextSaving(text: () => EditorTextData) {
         if (!isTyped.value || state.value === "changed") return;
 
         state.value = "unsaved";
-        clearTimeout(timer);
-        timer = setTimeout(save, PAUSE);
+        saving.askFor();
     }
 
     function save(): void {
-        clearTimeout(timer);
+        saving.drop();
 
         const href = text().saveHref;
 
@@ -81,7 +81,7 @@ export function useTextSaving(text: () => EditorTextData) {
                 onFinish: () => {
                     isSaving.value = false;
 
-                    if (state.value === "unsaved") timer = setTimeout(save, PAUSE);
+                    if (state.value === "unsaved") saving.askFor();
                 },
             },
         );
@@ -114,12 +114,12 @@ export function useTextSaving(text: () => EditorTextData) {
 
         if (!isTyped.value) return takeOver();
 
-        clearTimeout(timer);
+        saving.drop();
         settle(typedText());
     }
 
     function takeOver(): void {
-        clearTimeout(timer);
+        saving.drop();
 
         title.value = text().title;
         body.value = text().body;
@@ -176,7 +176,7 @@ export function useTextSaving(text: () => EditorTextData) {
     }
 
     function leave(): void {
-        clearTimeout(timer);
+        saving.drop();
 
         const href = text().saveHref;
 

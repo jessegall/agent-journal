@@ -117,3 +117,9 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export const createSecretLimits = {
+    "name": 80
+}
+export const secretValueLimits = {
+    "value": 1000
+}

@@ -6,6 +6,14 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\JournalTool;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Contracts\ToolMark;
@@ -16,8 +24,8 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 /**
- * Writes Request refused in the chat of the run for a refused tool whose request shows no line of its own, such as
- * saving a memory, so the refusal is not lost.
+ * Writes a refused step in the chat of the run for a refused tool whose request shows no line of its own, such as saving
+ * a memory, so the refusal is not lost.
  */
 #[DisplayOnly]
 final readonly class MarkToolRefusal
@@ -26,6 +34,7 @@ final readonly class MarkToolRefusal
         private CommandBus $commands,
         private ToolMarkRegistry $toolMarks,
         private InboxesApi $inboxes,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -42,10 +51,29 @@ final readonly class MarkToolRefusal
         $inboxId = InboxSubject::inboxIdOf($refused->origin->subject);
 
         foreach ($inboxId->flatMap($this->inboxes->findById(...)) as $inbox) {
-            $data = CreateChatMarkData::refusalOf($refused->toolName);
+            $toolName = JournalTool::hookNameOf($refused->toolName);
+            $data = CreateChatMarkData::refusalOf($toolName);
+            $runId = new Some($refused->origin->runId);
+            $toolCallId = $this->requestOf($refused->origin, $toolName);
 
-            $this->commands->dispatch(new CreateChatMarkCommand($inbox->id, $data));
+            $this->commands->dispatch(new CreateChatMarkCommand($inbox->id, $data, $runId, $toolCallId));
         }
+    }
+
+    /**
+     * The id of the run's newest request of the tool; none when it is not among its last.
+     *
+     * @param  RunOrigin  $origin
+     * @param  string  $toolName
+     * @return Option<string>
+     */
+    private function requestOf(RunOrigin $origin, string $toolName): Option
+    {
+        $calls = $this->runs->toolCallsOf(DriverRunFilters::ofOrigin($origin), ToolType::cases());
+        $request = array_find($calls, static fn (DriverRunToolCall $call): bool => $call->toolName() === $toolName);
+
+        return Option::fromValue($request)
+            ->map(static fn (DriverRunToolCall $call): string => $call->request->id);
     }
 
     /**

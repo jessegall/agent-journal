@@ -10,6 +10,7 @@ import SetupStepBody from "@components/form/SetupStepBody.vue";
 import type { NewProjectFormData, RemoteBranchesData, RepositoryChoicesData } from "@generated/types/projects";
 import { provideSetupSubmission } from "@shared/setupSubmission";
 import { useHostValues } from "@shared/useHostValues";
+import { useDelayedWork } from "@shared/useDelayedWork";
 
 /**
  * The step that names a new project, in the setup and in the add project dialog: Create project makes it with its own
@@ -34,7 +35,6 @@ const BRANCHES_DELAY = 500;
 // ----------[ State ]----------
 
 const chosen = ref<string | null>(null);
-let branchesTimer: ReturnType<typeof setTimeout> | undefined;
 let cancelBranchesRead: (() => void) | null = null;
 
 const project = useForm({
@@ -45,6 +45,7 @@ const project = useForm({
 
 // ----------[ Composables ]----------
 
+const readingBranches = useDelayedWork(readBranches, BRANCHES_DELAY);
 const host = useHostValues();
 
 // ----------[ Computed ]----------
@@ -93,12 +94,12 @@ function takeChoice(address: string | null): void {
 }
 
 function readBranchesSoon(typed: string): void {
-    clearTimeout(branchesTimer);
+    readingBranches.drop();
     cancelBranchesRead?.();
 
     if (typed === "") return;
 
-    branchesTimer = setTimeout(() => readBranches(typed), BRANCHES_DELAY);
+    readingBranches.askFor(typed);
 }
 
 function readBranches(typed: string): void {

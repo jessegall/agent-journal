@@ -34,7 +34,6 @@ final readonly class StartTerminalSessionCommand extends TerminalCommand impleme
      * @param  TerminalAgentData  $data
      * @param  string  $tokenHash
      * @param  AccountProvider  $provider
-     * @param  string  $localAccountId
      * @param  CreateTerminalChatData  $chat
      * @param  Option<string>  $accountId
      */
@@ -44,7 +43,6 @@ final readonly class StartTerminalSessionCommand extends TerminalCommand impleme
         public TerminalAgentData $data,
         public string $tokenHash,
         public AccountProvider $provider,
-        public string $localAccountId,
         public CreateTerminalChatData $chat,
         public Option $accountId = new None(),
     ) {}

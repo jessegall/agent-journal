@@ -133,6 +133,24 @@ final class ProjectShowPageTest extends EngineTestCase
             ->reloadOnly('folderListing', fn (AssertableInertia $reload) => $reload->has('folderListing.path')));
     }
 
+    public function test_the_letters_of_its_tasks_are_changed_on_the_page_itself(): void
+    {
+        $this->actor();
+
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Harbour')));
+        $address = route('projects.show', $project->id);
+
+        $this->withExceptionHandling();
+
+        $fields = collect($this->get($address)->assertOk()->inertiaProps('sections.fields'));
+        $change = $fields->firstWhere('value', $project->shortName)['change'];
+
+        $this->from($address)->post($change['href'], [$change['name'] => 'no'])->assertSessionHasErrors($change['name']);
+        $this->from($address)->post($change['href'], [$change['name'] => 'PORT'])->assertSessionHasNoErrors();
+
+        $this->assertSame('PORT', Project::query()->findOrFail($project->id)->short_name);
+    }
+
     public function test_an_unknown_project_is_not_found(): void
     {
         $this->actor();

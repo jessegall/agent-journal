@@ -436,3 +436,25 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export const acceptRequestLimits = {
+    "members": 20
+}
+export const acceptResponseLimits = {
+    "members": 20
+}
+export const changeLimits = {
+    "type": 32
+}
+export const createJournalInviteLimits = {
+    "label": 120
+}
+export const exchangeLimits = {
+    "members": 20,
+    "changes": 20
+}
+export const joinJournalLimits = {
+    "link": 500
+}
+export const previewResponseLimits = {
+    "label": 200
+}

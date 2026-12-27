@@ -78,6 +78,17 @@ final class EditorTextDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the title limit set.
+     *
+     * @param  Option<int>|int  $titleLimit
+     * @return self
+     */
+    public function titleLimit(mixed $titleLimit): self
+    {
+        return $this->with('titleLimit', $titleLimit);
+    }
+
+    /**
      * The builder with the body set.
      *
      * @param  string  $body

@@ -28,4 +28,12 @@ final class JournalTool
     {
         return Str::chopStart($toolName, self::PREFIX);
     }
+
+    /**
+     * The name a hook gives the journal's tool with this name of its own.
+     */
+    public static function hookNameOf(string $name): string
+    {
+        return Str::start($name, self::PREFIX);
+    }
 }

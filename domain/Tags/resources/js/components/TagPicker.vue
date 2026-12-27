@@ -6,6 +6,7 @@ import Icon from "@components/icon/Icon.vue";
 import ListBox from "@components/list/ListBox.vue";
 import MenuLoadingItems from "@components/menu/MenuLoadingItems.vue";
 import Popover from "@components/menu/Popover.vue";
+import { createTagLimits } from "@generated/types/tags";
 import type { TagChoiceData, TagLineData } from "@generated/types/tags";
 import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
@@ -158,7 +159,7 @@ function failed(): false {
                 v-model="words"
                 :label="translate('tags.frontend.picker.search')"
                 autofocus
-                maxlength="40"
+                :maxlength="createTagLimits.name"
                 :aria-controls="LIST_ID"
                 :aria-activedescendant="activeId ?? undefined"
                 @keydown="list?.controlKeys($event)"

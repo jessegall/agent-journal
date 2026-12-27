@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { PHONE_BAR, useMediaMatch } from "@shared/useMediaMatch";
+import { PHONE_WIDTH, useMediaMatch } from "@shared/useMediaMatch";
 import { rightOfTabs } from "../components/open/windowPositions";
 import { useOpenChatReads } from "./useOpenChatReads";
 import { useOpenChats } from "./useOpenChats";
@@ -16,7 +16,7 @@ const PHONE_TABS_HEIGHT = "68px";
 export function useChatWindows() {
     const { windows, justOpened, minimise, close } = useOpenChats();
     const shownChat = useShownChat();
-    const isPhone = useMediaMatch(PHONE_BAR);
+    const isPhone = useMediaMatch(PHONE_WIDTH);
     const isMounted = ref(false);
 
     const others = computed(() => (isMounted.value ? windows.value.filter(({ key }) => key !== shownChat.value) : []));

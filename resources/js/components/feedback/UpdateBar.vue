@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed } from "vue";
 import CloseButton from "@components/button/CloseButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -7,6 +7,7 @@ import type { IconName } from "@components/icon/Icon.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import { runTime } from "@shared/format";
+import { useNow } from "@shared/useNow";
 import type { UpdateBarData } from "@/generated/types/core";
 
 /**
@@ -35,10 +36,9 @@ const TONES = {
 
 const TICK_MILLISECONDS = 1000;
 
-// ----------[ State ]----------
+// ----------[ Composables ]----------
 
-const now = ref(Date.now());
-const timer = ref<number | null>(null);
+const now = useNow(TICK_MILLISECONDS);
 
 // ----------[ Computed ]----------
 
@@ -55,28 +55,14 @@ const isWorking = computed(() => props.bar.status === "working");
 const elapsed = computed(() => {
     if (!props.bar.startedAt) return "";
 
-    const milliseconds = Math.max(0, now.value - new Date(props.bar.startedAt).getTime());
+    const milliseconds = Math.max(0, now.value.getTime() - new Date(props.bar.startedAt).getTime());
 
     return runTime(milliseconds);
 });
 
 const isReloadOffered = computed(() => props.bar.status === "done" && props.isPageOlder);
 
-// ----------[ Lifecycle ]----------
-
-onMounted(() => {
-    timer.value = window.setInterval(tick, TICK_MILLISECONDS);
-});
-
-onBeforeUnmount(() => {
-    if (timer.value !== null) window.clearInterval(timer.value);
-});
-
 // ----------[ Methods ]----------
-
-function tick(): void {
-    now.value = Date.now();
-}
 
 function barClass(number: number): string {
     if (number < props.bar.stepNumber) return "bg-current";

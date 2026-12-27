@@ -525,3 +525,23 @@ readonly inboxId: string,
 readonly name: string,
 readonly mark: DriverMarkData | null,
 };
+export const bookChapterLimits = {
+    "title": 200
+}
+export const createBookLimits = {
+    "title": 200,
+    "summary": 400,
+    "project": 191,
+    "chapters": 100,
+    "writer": 191
+}
+export const createBookPageLimits = {
+    "title": 200
+}
+export const updateBookLimits = {
+    "title": 200,
+    "summary": 400
+}
+export const updateBookPageLimits = {
+    "title": 200
+}

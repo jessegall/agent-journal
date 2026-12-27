@@ -16,11 +16,11 @@ import type {
 } from "@/generated/types/core";
 import { chooseAppearance, isAppearanceChosen, type Appearance } from "./useAppearance";
 import { useShellOverlays } from "@/composables/useShellOverlays";
-import { PHONE_WIDTH } from "@/composables/useSidebar";
 import { editText } from "@shared/textEdits";
 import { chooseStored } from "@shared/useStoredChoice";
 import { useCopy } from "@shared/useCopy";
 import { domainOwnerOf } from "@shared/domainOwner";
+import { PHONE_WIDTH } from "@shared/useMediaMatch";
 
 /** A capability a mounted component lends to its menu, such as a text field; T is what it lends. */
 export type MenuCapability<T> = { readonly name: string; readonly lent?: T };

@@ -86,6 +86,7 @@ function create(name: string): void {
                     v-model="creation.name"
                     :label="translate('chat.frontend.project_menu.name')"
                     :action="translate('chat.frontend.project_menu.create')"
+                    :maxlength="way.nameLimit ?? undefined"
                     :refusal="creation.errors.name"
                     :pending="creation.processing"
                     @submit="create(creation.name)"

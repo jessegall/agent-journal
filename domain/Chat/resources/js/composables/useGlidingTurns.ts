@@ -1,4 +1,5 @@
 import { watch, type Ref } from "vue";
+import { prefersReducedMotion } from "@shared/reducedMotion";
 
 const GLIDE_MILLISECONDS = 320;
 const GLIDE_EASING = "cubic-bezier(0.22, 0.7, 0.3, 1)";
@@ -25,7 +26,7 @@ export function useGlidingTurns(
     function glide(): void {
         const turns = turnsOf(list.value);
 
-        if (turns[0] !== first || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (turns[0] !== first || prefersReducedMotion()) return;
 
         for (const turn of turns) glideFrom(turn, positions.get(turn));
     }

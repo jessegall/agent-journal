@@ -1,6 +1,7 @@
 import { router, usePage } from "@inertiajs/vue3";
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import type { SearchResultData } from "@/generated/types/all";
+import { useDelayedWork } from "@shared/useDelayedWork";
 
 /**
  * The milliseconds the search waits after the last keystroke before it reads.
@@ -30,7 +31,7 @@ export function useSearchResults() {
     const shownResults = ref<SearchResultData[]>(NO_RESULTS);
     let current = 0;
     let cancelRead: (() => void) | null = null;
-    let timer: ReturnType<typeof setTimeout> | null = null;
+    const reading = useDelayedWork(read, SEARCH_DEBOUNCE_MS);
 
     const typed = computed(() => words.value.trim());
     const isTooShort = computed(() => typed.value.length < MINIMUM_CHARACTERS);
@@ -40,13 +41,6 @@ export function useSearchResults() {
         current += 1;
         cancelRead?.();
         cancelRead = null;
-    }
-
-    function stopWaiting(): void {
-        if (timer !== null) {
-            clearTimeout(timer);
-            timer = null;
-        }
     }
 
     function read(searched: string): void {
@@ -80,7 +74,7 @@ export function useSearchResults() {
      * Forgets the words and the answer, and drops a read still waiting to start.
      */
     function reset(): void {
-        stopWaiting();
+        reading.drop();
         supersede();
         words.value = "";
         replied.value = "";
@@ -89,7 +83,7 @@ export function useSearchResults() {
     }
 
     watch(typed, (searched) => {
-        stopWaiting();
+        reading.drop();
 
         supersede();
 
@@ -100,10 +94,8 @@ export function useSearchResults() {
         }
 
         isLoading.value = true;
-        timer = setTimeout(() => read(searched), SEARCH_DEBOUNCE_MS);
+        reading.askFor(searched);
     });
-
-    onBeforeUnmount(stopWaiting);
 
     return { words, results, isLoading, isTooShort, reset };
 }

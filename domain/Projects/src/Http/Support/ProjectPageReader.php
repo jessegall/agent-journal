@@ -11,10 +11,12 @@ use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Actions\PageActionAccess;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\FieldChangeData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderFieldData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\WayData;
+use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Contracts\PlacedProjectPagePart;
 use Domain\Projects\Contracts\ProjectPagePart;
 use Domain\Projects\Data\ProjectActionsData;
@@ -394,6 +396,7 @@ final readonly class ProjectPageReader
             ReaderFieldData::from([
                 'label' => __('projects.page.about.letters'),
                 'value' => $project->short_name,
+                'change' => FieldChangeData::ofCommand(UpdateProjectCommand::class, $project->id, 'shortName'),
             ]),
             ...Option::fromValue(
                 $project->created_at,

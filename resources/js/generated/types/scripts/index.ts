@@ -805,3 +805,24 @@ readonly value: OperandNode,
 readonly line: number,
 type: string,
 };
+export const createScriptLimits = {
+    "name": 120,
+    "source": 20000
+}
+export const createScriptTestRunLimits = {
+    "cases": 50,
+    "text": 20000
+}
+export const scriptTestCaseLimits = {
+    "trigger": 200,
+    "situation": 200,
+    "actorType": 60,
+    "expectedText": 500
+}
+export const setScriptStoreValueLimits = {
+    "name": 120
+}
+export const updateScriptLimits = {
+    "name": 120,
+    "source": 20000
+}

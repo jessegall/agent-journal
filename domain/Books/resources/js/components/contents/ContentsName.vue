@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from "vue";
 import Input from "@components/form/Input.vue";
+import { bookChapterLimits } from "@generated/types/books";
 
 /**
  * The name of a chapter or a page while somebody types it: Enter or leaving the field keeps it, Escape does not.
@@ -49,7 +50,7 @@ function finish(isKept: boolean): void {
         <Input
             :model-value="props.value"
             :aria-label="label"
-            maxlength="200"
+            :maxlength="bookChapterLimits.title"
             autofocus
             class="w-full px-1.5! text-body! max-[760px]:h-11.5 max-[760px]:text-[15px]!"
             data-contents-name

@@ -507,6 +507,7 @@ export type PluginFindingsPage = {
 list: FindingListData,
 code?: FindingCodeData | null,
 canGive: boolean,
+tasksLimit: number,
 agents?: FindingAgentData[],
 title: string,
 breadcrumbs: BreadcrumbData[],
@@ -790,6 +791,7 @@ run: PluginRunPageData,
 findings: FindingOverviewData | null,
 review: PluginRunReviewData | null,
 opened?: OpenedFindingFileData | null,
+tasksLimit: number,
 agents?: FindingAgentData[],
 title: string,
 breadcrumbs: BreadcrumbData[],
@@ -1149,3 +1151,45 @@ readonly wholeRuns: RunSchedule,
 readonly leftOutPaths: string[],
 };
 export type WaitReason = 'no-machine' | 'files-requested';
+export const createPluginProposalLimits = {
+    "location": 380,
+    "reason": 500,
+    "revision": 120
+}
+export const giveFindingsLimits = {
+    "title": 200,
+    "agent": 191,
+    "rules": 250,
+    "paths": 500,
+    "findings": 500
+}
+export const givePluginReviewLimits = {
+    "summary": 2000,
+    "remarks": 100
+}
+export const projectPluginReviewLimits = {
+    "account": 26,
+    "model": 64,
+    "effort": 16
+}
+export const reviewRemarkLimits = {
+    "path": 500,
+    "text": 1000
+}
+export const scheduleAdvisoryCheckLimits = {
+    "projectId": 26,
+    "checkKey": 64,
+    "checkoutId": 26
+}
+export const stagePluginReleaseLimits = {
+    "location": 380,
+    "revision": 120
+}
+export const updateProjectPluginLimits = {
+    "reviewedDigest": 80
+}
+export const updateProjectPluginSettingsLimits = {
+    "settings": 50,
+    "eligiblePaths": 50,
+    "leftOutPaths": 50
+}

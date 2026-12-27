@@ -8,6 +8,7 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\CurrentRun;
@@ -43,8 +44,6 @@ final class StartTerminalSessionTest extends EngineTestCase
 
     private const string TOKEN = 'a-terminal-token';
 
-    private const string LOCAL_ACCOUNT = '01JAAAAAAAAAAAAAAAAAAAAAAA';
-
     private const string START = 'a1b2c3';
 
     public function test_the_terminal_gets_an_agent_and_a_run_that_works_in_the_project(): void
@@ -60,7 +59,6 @@ final class StartTerminalSessionTest extends EngineTestCase
             TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low'),
             DriverRun::hashOf(self::TOKEN),
             new CodexAccountProvider(),
-            self::LOCAL_ACCOUNT,
             self::chat(),
         );
 
@@ -97,13 +95,9 @@ final class StartTerminalSessionTest extends EngineTestCase
             Model::Luna,
         ], [Inbox::query()->findOrFail($chat->inbox_id)->label, $created->driver, $created->model]);
 
-        $this->assertSame(self::LOCAL_ACCOUNT, $created->accountId);
+        $local = Account::query()->localOf($owner->actorId(), new CodexAccountProvider())->sole();
 
-        $this->assertDatabaseHas('accounts', [
-            'id' => self::LOCAL_ACCOUNT,
-            'actor_id' => $owner->actorId(),
-            'provider' => 'codex',
-        ]);
+        $this->assertSame($local->id, $created->accountId);
     }
 
     public function test_the_agent_of_the_terminal_chat_finds_its_chat_from_its_run(): void
@@ -119,7 +113,6 @@ final class StartTerminalSessionTest extends EngineTestCase
             TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low'),
             DriverRun::hashOf(self::TOKEN),
             new CodexAccountProvider(),
-            self::LOCAL_ACCOUNT,
             self::chat(),
         );
 
@@ -146,7 +139,6 @@ final class StartTerminalSessionTest extends EngineTestCase
             TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low'),
             DriverRun::hashOf(self::TOKEN),
             new CodexAccountProvider(),
-            self::LOCAL_ACCOUNT,
             self::chat(),
         );
 
@@ -182,7 +174,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
     public function test_the_chat_runs_on_the_account_chosen_of_two_and_the_owner_still_gets_a_local_account(): void
     {
-        $this->actor();
+        $owner = $this->actor();
 
         $chosen = $this->codexAccount('Work');
 
@@ -197,7 +189,6 @@ final class StartTerminalSessionTest extends EngineTestCase
             self::agentData(),
             DriverRun::hashOf(self::TOKEN),
             new CodexAccountProvider(),
-            self::LOCAL_ACCOUNT,
             self::chat(),
             new Some($chosen),
         );
@@ -209,7 +200,10 @@ final class StartTerminalSessionTest extends EngineTestCase
             ->sole();
 
         $this->assertSame($chosen, $agent->accountId);
-        $this->assertDatabaseHas('accounts', ['id' => self::LOCAL_ACCOUNT]);
+
+        $hasLocal = Account::query()->localOf($owner->actorId(), new CodexAccountProvider())->exists();
+
+        $this->assertTrue($hasLocal);
     }
 
     public function test_an_account_of_another_driver_is_refused(): void
@@ -227,7 +221,6 @@ final class StartTerminalSessionTest extends EngineTestCase
             self::agentData(),
             DriverRun::hashOf(self::TOKEN),
             new ClaudeAccountProvider(),
-            self::LOCAL_ACCOUNT,
             self::chat(),
             new Some($codex),
         );
@@ -289,7 +282,6 @@ final class StartTerminalSessionTest extends EngineTestCase
             TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low'),
             DriverRun::hashOf(self::TOKEN),
             new CodexAccountProvider(),
-            self::LOCAL_ACCOUNT,
             $chat,
         );
     }

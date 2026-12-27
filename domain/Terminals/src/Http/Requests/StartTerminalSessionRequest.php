@@ -15,7 +15,6 @@ use Domain\Terminals\Enums\PermissionSkip;
 use Domain\Terminals\Enums\StartFolder;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -85,14 +84,6 @@ final class StartTerminalSessionRequest extends TerminalRequest
             $this->canType(),
             isInCopy: $this->string('folder')->toString() === StartFolder::Copy->value,
         );
-    }
-
-    /**
-     * A new id for the user's local account, used only when they have none yet.
-     */
-    public function newLocalAccountId(): string
-    {
-        return (string) Str::ulid();
     }
 
     /**

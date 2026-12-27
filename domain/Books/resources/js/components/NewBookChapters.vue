@@ -5,6 +5,7 @@ import IconButton from "@components/button/IconButton.vue";
 import Input from "@components/form/Input.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
+import { bookChapterLimits } from "@generated/types/books";
 
 /**
  * The chapters a new book starts with, each named in place, with a way to leave one out and to add one.
@@ -46,7 +47,7 @@ async function add(): Promise<void> {
                         bare
                         :aria-label="translate('books.frontend.new.chapter', { number: index + 1 })"
                         class="min-w-0 flex-1 text-body"
-                        maxlength="200"
+                        :maxlength="bookChapterLimits.title"
                         @update:model-value="rename(index, $event)"
                         @keydown.enter.prevent="add"
                     />

@@ -558,6 +558,19 @@ final class Inbox extends RootModel implements
     }
 
     /**
+     * Whether the actor has read a message of somebody else that is newer than the given one.
+     */
+    public function hasNewerReadBy(Actor $actor, Message $message): bool
+    {
+        return $this->newestMessages()
+            ->writtenByOthersThan($actor)
+            ->readBy($actor)
+            ->option()
+            ->filter(static fn (Message $newest): bool => $newest->number > $message->number)
+            ->isDefined();
+    }
+
+    /**
      * Whether the actor takes part in the inbox and does not only read along.
      */
     public function mayWrite(string $actorId): bool

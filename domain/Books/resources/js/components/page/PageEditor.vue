@@ -63,6 +63,7 @@ function nameOnPage(shown: string | null): void {
                 class="mx-0!"
                 is-reading
                 :title-placeholder="text.titlePlaceholder"
+                :title-limit="text.titleLimit"
                 :body-placeholder="text.bodyPlaceholder"
                 :record-names="text.recordNames"
                 :files-href="text.filesHref"

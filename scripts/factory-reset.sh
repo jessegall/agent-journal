@@ -21,6 +21,8 @@ main() {
 
 load_libraries() {
     # shellcheck disable=SC1091
+    . scripts/lib/settings.sh
+    # shellcheck disable=SC1091
     . scripts/lib/installation.sh
     # shellcheck disable=SC1091
     . scripts/lib/cluster-journal.sh

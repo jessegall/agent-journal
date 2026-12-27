@@ -10,6 +10,7 @@ import FieldNote from "@components/form/FieldNote.vue";
 import Select from "@components/form/Select.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
+import { giveFindingsLimits } from "@generated/types/plugins";
 import type { FindingAgentData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import { give } from "@generated/routes/plugins/findings";
@@ -32,6 +33,7 @@ type Split = "one" | "file";
 const props = defineProps<{
     run: FindingRun;
     given: GivenFindings;
+    tasksLimit: number;
     agents: readonly FindingAgentData[] | undefined;
 }>();
 
@@ -39,8 +41,6 @@ const emit = defineEmits<{
     close: [];
     done: [];
 }>();
-
-const TASK_MAXIMUM = 20;
 
 // ----------[ State ]----------
 
@@ -71,7 +71,7 @@ const splits = computed(() => [
     {
         value: "file" as const,
         label: translate("plugins.frontend.findings.per_file", { count: numberText(props.given.files) }),
-        disabled: props.given.files > TASK_MAXIMUM,
+        disabled: props.given.files > props.tasksLimit,
     },
 ]);
 
@@ -125,7 +125,7 @@ function finish(refusal: string | null): void {
                 v-model="form.title"
                 :label="translate('plugins.frontend.findings.task')"
                 :error="form.errors.title"
-                :maxlength="200"
+                :maxlength="giveFindingsLimits.title"
                 @submit="send"
             />
             <div class="flex flex-col gap-1.5">

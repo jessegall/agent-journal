@@ -5,6 +5,7 @@ import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import type { DialogReferenceData } from "@generated/types/core";
 import { useDialog, type DialogValues } from "@shared/useDialog";
+import { pathOf } from "@shared/pathOf";
 
 /**
  * Draws the dialog open over the page with its own component, also when the page it was opened from is not its own. It
@@ -24,7 +25,7 @@ const { opened, content, open, close, take } = useDialog();
 
 const brought = computed(() => page.props.dialog);
 const flashed = computed(() => page.flash?.dialog as FlashedDialog | undefined);
-const path = computed(() => new URL(page.url, window.location.origin).pathname);
+const path = computed(() => pathOf(page.url));
 const named = computed(() => opened.value?.reference.component ?? null);
 const component = computed(() => (named.value ? pageComponent(named.value) : OpenedDialog));
 

@@ -77,7 +77,10 @@ final readonly class CreateMessageHandler extends CommandHandler
             $message->keepSendKey($key, $command->sendRevision);
         }
 
-        foreach ($command->deliveryRequestId as $requestId) {
+        $delivery = $command->deliveryRequestId
+            ->filterNot(static fn (): bool => self::leavesNewestOpen($inbox, $actor, $repliesToMessage));
+
+        foreach ($delivery as $requestId) {
             $subject = RecordReference::to(Inbox::class, $command->inboxId)->toText();
 
             $this->deliveries->record($requestId, $subject);
@@ -86,6 +89,20 @@ final readonly class CreateMessageHandler extends CommandHandler
         yield new MentionLinker($command->inboxId, $message->id);
 
         return $message;
+    }
+
+    /**
+     * Whether the message answers an earlier one than the newest its writer has read, so what the writer says next may
+     * answer that one.
+     *
+     * @param  Inbox  $inbox
+     * @param  Actor  $writer
+     * @param  Option<Message>  $answered
+     * @return bool
+     */
+    private static function leavesNewestOpen(Inbox $inbox, Actor $writer, Option $answered = new None()): bool
+    {
+        return $answered->filter($inbox->hasNewerReadBy($writer, ?))->isDefined();
     }
 
     /**

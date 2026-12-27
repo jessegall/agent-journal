@@ -10,6 +10,7 @@ import Select from "@components/form/Select.vue";
 import ToolCommandRow from "./ToolCommandItem.vue";
 import { unusedPrograms, withStep, type ToolDraft } from "../../composables/toolDraft";
 import { translate } from "@shared/translate";
+import { customToolLimits } from "@generated/types/toolkits";
 import type { ToolEditorData, ToolReviewData } from "@generated/types/toolkits";
 
 /**
@@ -87,7 +88,7 @@ function addCommand(): void {
             :label="translate('toolkits.frontend.tool.name')"
             :placeholder="translate('toolkits.frontend.tool.name_placeholder')"
             :error="review?.nameProblem ?? undefined"
-            :maxlength="120"
+            :maxlength="customToolLimits.name"
             data-tool-name
         />
         <Field :label="translate('toolkits.frontend.tool.step')" :hint="translate('toolkits.frontend.tool.step_hint')">

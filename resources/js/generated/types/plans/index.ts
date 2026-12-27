@@ -295,3 +295,13 @@ readonly title?: string,
 readonly brief?: string,
 readonly status?: PlanStatus,
 };
+export const createPhaseLimits = {
+    "title": 200
+}
+export const createPlanLimits = {
+    "title": 200,
+    "messages": 20
+}
+export const updatePlanLimits = {
+    "title": 200
+}

@@ -190,6 +190,7 @@ function finishGiving(): void {
             <GiveFindingsDialog
                 :run="list"
                 :given="given"
+                :tasks-limit="tasksLimit"
                 :agents="agents"
                 @close="given = null"
                 @done="finishGiving"

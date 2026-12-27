@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import { onBeforeUnmount, ref, useId, watch } from "vue";
+import { ref, useId, watch } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import FieldNote from "@components/form/FieldNote.vue";
@@ -8,6 +8,7 @@ import Input from "@components/form/Input.vue";
 import type { InvitePreviewData, JoinJournalContentData } from "@generated/types/journallinks";
 import { preview, store } from "@generated/routes/journal-links";
 import { translate } from "@shared/translate";
+import { useDelayedWork } from "@shared/useDelayedWork";
 import { readInviteIn } from "../../composables/flashedInvites";
 import PastedInvite from "../invite/PastedInvite.vue";
 
@@ -33,7 +34,6 @@ const TYPING_MILLISECONDS = 300;
 
 const link = ref("");
 const invite = ref<InvitePreviewData | null>(null);
-let typing: number | undefined;
 
 const reading = useForm({
     link: "",
@@ -45,6 +45,7 @@ const joining = useForm({
 
 // ----------[ Composables ]----------
 
+const waiting = useDelayedWork(read, TYPING_MILLISECONDS);
 const inputId = useId();
 const errorId = useId();
 
@@ -52,20 +53,16 @@ const errorId = useId();
 
 watch(link, readSoon);
 
-// ----------[ Lifecycle ]----------
-
-onBeforeUnmount(() => window.clearTimeout(typing));
-
 // ----------[ Methods ]----------
 
 function readSoon(): void {
-    window.clearTimeout(typing);
+    waiting.drop();
     reading.cancel();
     reading.clearErrors();
     joining.clearErrors();
     invite.value = null;
 
-    if (link.value.trim() !== "") typing = window.setTimeout(read, TYPING_MILLISECONDS);
+    if (link.value.trim() !== "") waiting.askFor();
 }
 
 function read(): void {

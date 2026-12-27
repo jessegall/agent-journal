@@ -6,6 +6,7 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import Input from "@components/form/Input.vue";
+import { createTagLimits } from "@generated/types/tags";
 import type { JoinChoiceData, TagDialogData } from "@generated/types/tags";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
@@ -25,7 +26,6 @@ const props = defineProps<{
 
 const FORM_ID = `rename-${useId()}`;
 const MESSAGE_ID = `rename-message-${useId()}`;
-const NAME_LIMIT = 40;
 
 // ----------[ State ]----------
 
@@ -95,7 +95,7 @@ function send(): void {
                 <Input
                     :id="`${FORM_ID}-name`"
                     v-model="form.name"
-                    :maxlength="NAME_LIMIT"
+                    :maxlength="createTagLimits.name"
                     :invalid="note !== undefined || undefined"
                     :aria-describedby="MESSAGE_ID"
                     data-tag-name

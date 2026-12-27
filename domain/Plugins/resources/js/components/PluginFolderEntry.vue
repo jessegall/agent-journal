@@ -4,7 +4,7 @@ import IconButton from "@components/button/IconButton.vue";
 import Input from "@components/form/Input.vue";
 import type { FolderList } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import { PHONE_BAR, useMediaMatch } from "@shared/useMediaMatch";
+import { PHONE_WIDTH, useMediaMatch } from "@shared/useMediaMatch";
 import { useFolderOffers } from "../composables/folderOffers";
 import type { SaveAnswer } from "../composables/projectSaves";
 import PluginFolderNote from "./PluginFolderNote.vue";
@@ -46,7 +46,7 @@ const isEntered = ref(false);
 // ----------[ Composables ]----------
 
 const OFFERS_ID = useId();
-const isPhone = useMediaMatch(PHONE_BAR);
+const isPhone = useMediaMatch(PHONE_WIDTH);
 const { offers, isLoading, isRead } = useFolderOffers(() => props.side, words);
 
 // ----------[ Computed ]----------

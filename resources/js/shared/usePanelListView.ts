@@ -1,10 +1,10 @@
 import { computed, onMounted, reactive, watch, type ComputedRef, type Ref } from "vue";
 import type { PanelItemData } from "@/generated/types/core";
-import { PHONE_WIDTH } from "@/composables/useSidebar";
 import { keepStored, readStored } from "@shared/browserStorage";
 import { translate } from "@shared/translate";
 import type { ViewOption } from "@shared/useViewOption";
 import { useStoredChoice } from "@shared/useStoredChoice";
+import { PHONE_WIDTH } from "@shared/useMediaMatch";
 
 /** How large the lists beside a page are drawn, the same for every list. */
 export type PanelListSize = "compact" | "normal" | "large";

@@ -5,7 +5,7 @@ import GhostButton from "@components/button/GhostButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { FolderList, PluginFolderData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import { PHONE_BAR, useMediaMatch } from "@shared/useMediaMatch";
+import { PHONE_WIDTH, useMediaMatch } from "@shared/useMediaMatch";
 import { useFolderLines } from "../composables/folderLines";
 import PluginFolderEntry from "./PluginFolderEntry.vue";
 import PluginFolderGroup from "./PluginFolderGroup.vue";
@@ -37,7 +37,7 @@ const isWhole = ref(false);
 
 // ----------[ Composables ]----------
 
-const isPhone = useMediaMatch(PHONE_BAR);
+const isPhone = useMediaMatch(PHONE_WIDTH);
 const { lines, add, remove, undo } = useFolderLines(props.side, () => props.folders);
 
 // ----------[ Computed ]----------

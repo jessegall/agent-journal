@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import TitledSection from "@components/display/TitledSection.vue";
-import FactItem from "@components/list/FactItem.vue";
 import FactList from "@components/list/FactList.vue";
-import { dateTime } from "@shared/format";
+import ReaderField from "@components/reader/ReaderField.vue";
 import type { ReaderFieldData } from "@generated/types/core";
 
 /**
- * What a project is: its number, and when and by whom it was added.
+ * What a project is: its number, the letters of its tasks, which are changed here, and when and by whom it was added.
  */
 
 // ----------[ Setup ]----------
@@ -22,9 +21,7 @@ defineProps<{
         <TitledSection :title="title" :level="3" compact>
             <FactList>
                 <template v-for="field in fields" :key="field.label">
-                    <FactItem :term="field.label">
-                        {{ field.isTime ? dateTime(field.value) : field.value }}
-                    </FactItem>
+                    <ReaderField :field="field" />
                 </template>
             </FactList>
         </TitledSection>

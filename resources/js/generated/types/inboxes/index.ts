@@ -239,3 +239,15 @@ readonly createdAt: string,
 readonly message: MessageResource | null,
 readonly root: InboxResource | null,
 };
+export const createInboxLimits = {
+    "label": 120
+}
+export const createMessageLimits = {
+    "body": 20000
+}
+export const renameInboxLimits = {
+    "label": 120
+}
+export const updateMessageLimits = {
+    "body": 20000
+}

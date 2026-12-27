@@ -33,3 +33,13 @@ readonly profile: string,
 readonly role: string,
 readonly work: string,
 };
+export const dispatchAgentLimits = {
+    "role": 120,
+    "work": 20000,
+    "model": 64,
+    "effort": 32,
+    "requestKey": 120,
+    "task": 120,
+    "image": 120,
+    "provider": 32
+}

@@ -2,6 +2,7 @@ import { useHttp } from "@inertiajs/vue3";
 import { onBeforeUnmount, ref, watch } from "vue";
 import { show as nextTimesRoute } from "@generated/routes/automation_times";
 import type { NextTimeData, NextTimesData, TimeTriggerData } from "@generated/types/automation";
+import { useDelayedWork } from "@shared/useDelayedWork";
 
 /**
  * The milliseconds a form stands still before its next times are read.
@@ -15,7 +16,7 @@ export const PREVIEW_PAUSE = 250;
 export function useNextTimes(trigger: () => TimeTriggerData) {
     const times = ref<NextTimeData[] | null>(null);
     const request = useHttp<Record<string, never>, NextTimesData>({});
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    const reading = useDelayedWork(read, PREVIEW_PAUSE);
     let newest = 0;
 
     async function read(): Promise<void> {
@@ -31,17 +32,9 @@ export function useNextTimes(trigger: () => TimeTriggerData) {
         if (requestNumber === newest) times.value = output?.times ?? null;
     }
 
-    function readSoon(): void {
-        clearTimeout(timer);
-        timer = setTimeout(read, PREVIEW_PAUSE);
-    }
+    watch(trigger, () => reading.askFor(), { deep: true, immediate: true });
 
-    watch(trigger, readSoon, { deep: true, immediate: true });
-
-    onBeforeUnmount(() => {
-        clearTimeout(timer);
-        request.cancel();
-    });
+    onBeforeUnmount(() => request.cancel());
 
     return { times };
 }

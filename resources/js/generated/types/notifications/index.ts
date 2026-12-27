@@ -131,3 +131,14 @@ readonly text?: string,
 readonly recipient?: string,
 readonly status?: NotificationStatus,
 };
+export const automatedNoticeLimits = {
+    "text": 2000
+}
+export const createNotificationLimits = {
+    "title": 200,
+    "recipient": 64
+}
+export const updateNotificationLimits = {
+    "title": 200,
+    "recipient": 64
+}

@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
-import { PHONE_WIDTH } from "@/composables/useSidebar";
 import ListBox from "@components/list/ListBox.vue";
 import MenuBody from "@components/menu/MenuBody.vue";
 import MenuSearchField from "@components/menu/MenuSearchField.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import Popover from "@components/menu/Popover.vue";
 import { translate } from "@shared/translate";
-import { useMediaMatch } from "@shared/useMediaMatch";
+import { PHONE_WIDTH, useMediaMatch } from "@shared/useMediaMatch";
 import type { ChatTabData } from "@generated/types/chat";
 import { useChatSwitcher } from "../../composables/useChatSwitcher";
 import ChatSwitcherAction from "./ChatSwitcherAction.vue";

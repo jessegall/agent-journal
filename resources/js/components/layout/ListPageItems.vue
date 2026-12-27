@@ -7,6 +7,7 @@ import { translate } from "@shared/translate";
 import { useGroupFolds } from "@shared/useGroupFolds";
 import { useListPages } from "@shared/useListPages";
 import { useSectionMotion } from "@shared/useSectionMotion";
+import { pathOf } from "@shared/pathOf";
 import { computed, type Component } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import { CORNER_MARKS } from "@components/icon/cornerMarks";
@@ -70,7 +71,7 @@ const props = defineProps<{
 
 const RESULTS = "results";
 const HEADING = { role: "heading", "aria-level": 2 };
-const LIST_PATH = props.listHref.split("?")[0];
+const LIST_PATH = pathOf(props.listHref);
 
 // ----------[ Composables ]----------
 

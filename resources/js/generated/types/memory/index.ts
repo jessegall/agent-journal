@@ -230,3 +230,9 @@ readonly status?: MemoryStatus,
 export type WeighMemoriesData = {
 readonly weights: Record<string, number>,
 };
+export const createMemoryLimits = {
+    "text": 1000
+}
+export const updateMemoryLimits = {
+    "text": 1000
+}

@@ -1,5 +1,6 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
+import { pathOf } from "@shared/pathOf";
 
 /** The prop that holds what each open card of a page shows, by the key of the card. */
 const CONTENTS = "cardContents";
@@ -63,8 +64,4 @@ export function useCardContent(
     }
 
     return { hasFailed, read };
-}
-
-function pathOf(address: string): string {
-    return address.split("?")[0];
 }

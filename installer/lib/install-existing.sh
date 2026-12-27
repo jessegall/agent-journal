@@ -48,7 +48,7 @@ is_journal_folder() {
 # The port the journal in the folder answers at, finished or not; nothing without a journal there.
 find_journal_port() {
     is_journal_folder "$1" || is_unfinished_journal "$1" || return 0
-    sed -n 's/^APP_PORT=//p' "$1/.env" | tail -n 1
+    read_setting APP_PORT "$1"
 }
 
 # Whether something else than the journal in the folder listens on the port: that journal gives it back when replaced.
@@ -107,7 +107,7 @@ remove_unfinished_journal() {
 # hold before the install began; then the build cache no image uses any more. An image that was there before stays.
 remove_built_images() {
     local project image
-    project=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$1/.env" 2> /dev/null | tail -n 1)
+    project=$(read_setting COMPOSE_PROJECT_NAME "$1")
     [ -n "$project" ] || return 0
     docker image rm -f "$project-app" "$project-credentials" "$project-web" > /dev/null 2>&1 || :
     for image in $(list_added_images "$1"); do

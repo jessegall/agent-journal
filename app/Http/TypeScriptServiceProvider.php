@@ -63,7 +63,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
             ->transformer(EnumTransformer::class)
             ->transformDirectories(...$sources)
             ->outputDirectory(resource_path('js'))
-            ->writer(new OwnerModuleWriter());
+            ->writer($this->app->make(OwnerModuleWriter::class));
     }
 
     /**

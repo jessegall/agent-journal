@@ -1043,3 +1043,37 @@ readonly digest: string,
 readonly keyReference: string,
 readonly disk: BackupDisk,
 };
+export const cloneProjectRepositoryLimits = {
+    "branch": 250
+}
+export const connectProjectFolderLimits = {
+    "folder": 1000
+}
+export const createProjectLimits = {
+    "name": 120,
+    "remote": 1000,
+    "folder": 400,
+    "branch": 250
+}
+export const createProjectTransferLimits = {
+    "machineList": 16777216
+}
+export const linkProjectFolderLimits = {
+    "machine": 255,
+    "folder": 1000,
+    "remote": 1000
+}
+export const preparedCheckoutLimits = {
+    "branch": 250
+}
+export const reconnectProjectStorageLimits = {
+    "folder": 1000
+}
+export const requestFolderAccessLimits = {
+    "folder": 1000
+}
+export const updateProjectLimits = {
+    "name": 120,
+    "folder": 400,
+    "remote": 1000
+}

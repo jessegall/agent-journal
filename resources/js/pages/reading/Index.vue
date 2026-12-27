@@ -24,7 +24,7 @@ import { home } from "@/routes";
 import { pageBefore } from "@shared/pageBefore";
 import { pathOf } from "@shared/pathOf";
 import { translate } from "@shared/translate";
-import { useMediaMatch } from "@shared/useMediaMatch";
+import { PHONE_WIDTH, useMediaMatch } from "@shared/useMediaMatch";
 import { useSearchReload } from "@shared/useSearchReload";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import { pressedJournalLink } from "@shared/writtenLinks";
@@ -63,7 +63,7 @@ const pageSearch = useTemplateRef<InstanceType<typeof ReadingSearch>>("pageSearc
 const page = usePage();
 const { installation } = useAppContext();
 const HITS_ID = useId();
-const isPhone = useMediaMatch("(max-width: 760px)");
+const isPhone = useMediaMatch(PHONE_WIDTH);
 const contentsChoice = useStoredChoice("reading-contents", ["shown", "hidden"]);
 const { search, cancel } = useSearchReload("hitGroups");
 const { openGroup, shownGroups, activeHref, move, run } = useReadingHits(() => props.hitGroups ?? []);

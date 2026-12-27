@@ -2,6 +2,7 @@ import { usePage } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from "vue";
 import type { FolderList, PluginFolderOfferData, PluginProjectPage } from "@generated/types/plugins";
 import { reloadProps } from "@shared/partialReloads";
+import { useDelayedWork } from "@shared/useDelayedWork";
 
 /** The milliseconds the offers wait after the last key before they are read. */
 export const OFFERS_PAUSE = 200;
@@ -25,7 +26,7 @@ export function useFolderOffers(list: () => FolderList, words: Ref<string>): Fol
 
     let current = 0;
     let cancelRead: (() => void) | null = null;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    const reading = useDelayedWork(read, OFFERS_PAUSE);
 
     function read(): void {
         const requested = ++current;
@@ -47,15 +48,11 @@ export function useFolderOffers(list: () => FolderList, words: Ref<string>): Fol
     read();
 
     watch(words, () => {
-        clearTimeout(timer);
         isLoading.value = true;
-        timer = setTimeout(read, OFFERS_PAUSE);
+        reading.askFor();
     });
 
-    onBeforeUnmount(() => {
-        clearTimeout(timer);
-        cancelRead?.();
-    });
+    onBeforeUnmount(() => cancelRead?.());
 
     return { offers, isLoading, isRead };
 }

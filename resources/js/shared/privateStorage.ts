@@ -1,5 +1,6 @@
 import { logout } from "@/routes";
 import type { RouterHandlers, RouterMiddleware } from "@/framework/routerMiddleware";
+import { forgetStored, storedKeys } from "@shared/browserStorage";
 
 /** What stands before the key of anything a user wrote that this browser keeps, so all of it goes at the sign-out. */
 export const PRIVATE = "private:";
@@ -16,11 +17,5 @@ export class PrivateStorageMiddleware implements RouterMiddleware {
 }
 
 export function forgetPrivate(): void {
-    try {
-        for (const key of Object.keys(window.localStorage)) {
-            if (key.startsWith(PRIVATE)) window.localStorage.removeItem(key);
-        }
-    } catch {
-        // A browser that keeps nothing has nothing to forget.
-    }
+    for (const key of storedKeys("local", PRIVATE)) forgetStored("local", key);
 }

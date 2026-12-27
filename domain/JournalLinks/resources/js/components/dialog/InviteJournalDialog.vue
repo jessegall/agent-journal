@@ -7,6 +7,7 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import Field from "@components/form/Field.vue";
+import { createJournalInviteLimits } from "@generated/types/journallinks";
 import type { InviteJournalContentData, MadeInviteData } from "@generated/types/journallinks";
 import { store } from "@generated/routes/journal-invites";
 import { translate } from "@shared/translate";
@@ -30,8 +31,6 @@ const props = defineProps<{
 const emit = defineEmits<{
     close: [];
 }>();
-
-const LABEL_LENGTH = 120;
 
 // ----------[ State ]----------
 
@@ -74,7 +73,7 @@ function send(): void {
                         v-model="form.label"
                         :label="translate('journal-links.frontend.invite.label')"
                         :error="form.errors.label"
-                        :maxlength="LABEL_LENGTH"
+                        :maxlength="createJournalInviteLimits.label"
                     />
                     <template v-if="content.invites.length > 0">
                         <OpenInvites :invites="content.invites" />

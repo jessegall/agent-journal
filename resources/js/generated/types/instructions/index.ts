@@ -247,3 +247,9 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: UserInstructionResource | null,
 };
+export const createUserInstructionLimits = {
+    "name": 120
+}
+export const updateUserInstructionLimits = {
+    "name": 120
+}

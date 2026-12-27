@@ -8,6 +8,7 @@ import MenuNotice from "@components/menu/MenuNotice.vue";
 import Popover from "@components/menu/Popover.vue";
 import type { SearchResultData } from "@generated/types/core";
 import { translate } from "@shared/translate";
+import { pathOf } from "@shared/pathOf";
 import { useTypedMenu } from "./useTypedMenu";
 
 /**
@@ -49,7 +50,7 @@ function foundRecords(): SearchResultData[] {
 }
 
 function link(record: SearchResultData): void {
-    const address = new URL(record.address, window.location.origin).pathname;
+    const address = pathOf(record.address);
 
     props.editor
         .chain()

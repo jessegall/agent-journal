@@ -15,7 +15,7 @@ use Spatie\TypeScriptTransformer\Writers\ModuleWriter;
 
 /**
  * Writes one TypeScript module per owner: the app's types in generated/types/core, each domain's in
- * generated/types/<domain>, and generated/types/all re-exporting every one of them.
+ * generated/types/<domain>, each with the limits of its Data, and generated/types/all re-exporting every one of them.
  */
 final class OwnerModuleWriter extends ModuleWriter
 {
@@ -25,7 +25,7 @@ final class OwnerModuleWriter extends ModuleWriter
 
     private const string DOMAIN_PREFIX = 'Domain\\';
 
-    public function __construct()
+    public function __construct(private readonly FieldLimitReader $limits)
     {
         parent::__construct(self::FOLDER);
     }
@@ -40,11 +40,12 @@ final class OwnerModuleWriter extends ModuleWriter
     #[Override]
     public function output(array $transformed, TransformedCollection $transformedCollection): array
     {
-        $owners = self::locationByOwner($transformed);
+        $exports = [...$transformed, ...$this->limits->constantsOf($transformed)];
+        $owners = self::locationByOwner($exports);
         $allText = self::allIndexOf($owners);
 
         return [
-            ...parent::output($transformed, $transformedCollection),
+            ...parent::output($exports, $transformedCollection),
             new WriteableFile(self::FOLDER.'/all.ts', $allText),
         ];
     }

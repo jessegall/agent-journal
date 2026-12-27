@@ -3,6 +3,7 @@ import { router, useHttp } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, ref } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import { translate } from "@shared/translate";
+import { useDelayedWork } from "@shared/useDelayedWork";
 
 /**
  * The star of an item in a list: filled for a favorite, and open while the item is pointed at or holds the focus. A press
@@ -25,11 +26,11 @@ const QUIETLY = { async: true, showProgress: false, preserveState: true, preserv
 
 const chosen = ref<boolean | null>(null);
 const announced = ref("");
-let timer: ReturnType<typeof setTimeout> | undefined;
 let isSending = false;
 
 // ----------[ Composables ]----------
 
+const sending = useDelayedWork(send, PAUSE);
 const leaving = useHttp({});
 
 // ----------[ Computed ]----------
@@ -61,13 +62,10 @@ function press(): void {
     announced.value = chosen.value
         ? translate("core.frontend.button.favorite_button.added")
         : translate("core.frontend.button.favorite_button.removed");
-    clearTimeout(timer);
-    timer = setTimeout(send, PAUSE);
+    sending.askFor();
 }
 
 function send(): void {
-    timer = undefined;
-
     if (isSending) return;
 
     if (!isChanged()) return finish();
@@ -82,7 +80,7 @@ async function settle(sent: boolean | null): Promise<void> {
     await nextTick();
     isSending = false;
 
-    if (timer !== undefined) return;
+    if (sending.isWaiting()) return;
     if (chosen.value !== sent) return send();
 
     finish();
@@ -98,7 +96,7 @@ function isChanged(): boolean {
 }
 
 function leave(): void {
-    clearTimeout(timer);
+    sending.drop();
 
     if (!isSending && isChanged()) void leaving.post(props.href);
 }

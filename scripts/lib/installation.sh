@@ -135,10 +135,8 @@ print_user_name() {
 # Prints the Compose name of the installation in the folder: the one it was given, or its folder's name for one older
 # than that. Two installations never share it, so their containers and volumes stay apart.
 find_installation_name() {
-    local name=
-    if [ -f "$1/.env" ]; then
-        name=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$1/.env" | tail -n 1)
-    fi
+    local name
+    name=$(read_setting COMPOSE_PROJECT_NAME "$1")
     if [ -n "$name" ]; then printf '%s\n' "$name"; else read_project_name "$1"; fi
 }
 

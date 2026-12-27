@@ -1,6 +1,7 @@
 import { useForm } from "@inertiajs/vue3";
-import { onBeforeUnmount, watch } from "vue";
+import { watch } from "vue";
 import type { ChatAgentChoicesData } from "@generated/types/chat";
+import { useDelayedWork } from "@shared/useDelayedWork";
 import { useConversationHost } from "../conversationHost";
 
 const SAVE_DELAY = 300;
@@ -11,10 +12,9 @@ const SAVE_DELAY = 300;
 export function useAgentChoices(choices: () => ChatAgentChoicesData) {
     const { nameOf } = useConversationHost();
     const values = useForm(savedValues());
-    let saving: number | undefined;
+    const saving = useDelayedWork(save, SAVE_DELAY);
 
     watch(choices, takeSaved);
-    onBeforeUnmount(() => window.clearTimeout(saving));
 
     function savedValues() {
         const { account, model, effort } = choices();
@@ -24,28 +24,21 @@ export function useAgentChoices(choices: () => ChatAgentChoicesData) {
 
     /** What the server has counts again, unless a choice is still on its way. */
     function takeSaved(): void {
-        if (saving === undefined && !values.processing) Object.assign(values, savedValues());
+        if (!saving.isWaiting() && !values.processing) Object.assign(values, savedValues());
     }
 
     function chooseModel(account: string, model: string): void {
         values.account = account;
         values.model = model;
-        saveSoon();
+        saving.askFor();
     }
 
     function chooseEffort(effort: string): void {
         values.effort = effort;
-        saveSoon();
-    }
-
-    function saveSoon(): void {
-        window.clearTimeout(saving);
-        saving = window.setTimeout(save, SAVE_DELAY);
+        saving.askFor();
     }
 
     function save(): void {
-        saving = undefined;
-
         values.post(choices().saveHref, {
             only: [nameOf("agentBar"), nameOf("agentMenu"), nameOf("agentUsage")],
             async: true,

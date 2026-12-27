@@ -5,7 +5,7 @@ import IconButton from "@components/button/IconButton.vue";
 import type { IconName } from "@components/icon/Icon.vue";
 import type { CardPlace, ChildCardData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
-import { PHONE_BAR, useMediaMatch } from "@shared/useMediaMatch";
+import { PHONE_WIDTH, useMediaMatch } from "@shared/useMediaMatch";
 
 /**
  * The buttons of a floating card that move it to another place: a window, a tab, or back under its button. A phone has no
@@ -34,7 +34,7 @@ const PLACES: CardPlace[] = ["window", "tabs", "button"];
 
 // ----------[ Composables ]----------
 
-const isPhone = useMediaMatch(PHONE_BAR);
+const isPhone = useMediaMatch(PHONE_WIDTH);
 
 // ----------[ Computed ]----------
 

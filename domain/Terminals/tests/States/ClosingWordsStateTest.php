@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -27,6 +28,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
@@ -427,6 +429,24 @@ final class ClosingWordsStateTest extends EngineTestCase
         $bodies = array_column($this->messagesOf($chat), 'body');
 
         $this->assertSame(['A report.', 'A report.', self::SAMPLE_CLOSING_WORDS], $bodies);
+    }
+
+    public function test_words_after_an_answer_to_an_earlier_message_are_written_as_the_answer_to_the_newest(): void
+    {
+        $chat = $this->chat();
+        $earlier = $this->askIn($chat, 'Write a story.');
+        $newest = $this->askIn($chat, 'Is the harbour open?');
+
+        $this->sendAnswer($chat->driver_run_id, $chat, $chat->inbox_id, repliesToMessageId: new Some($earlier->id));
+        $this->hook($chat, 'Stop', ['last_assistant_message' => 'It is open.']);
+
+        $this->assertSame(['A report.', 'It is open.'], $this->bodiesOfAgentIn($chat));
+
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => '']);
+        $this->sendAnswer($chat->driver_run_id, $chat, $chat->inbox_id, repliesToMessageId: new Some($newest->id));
+        $this->hook($chat, 'Stop', ['last_assistant_message' => 'I replied in the journal.']);
+
+        $this->assertSame(['A report.', 'It is open.', 'A report.'], $this->bodiesOfAgentIn($chat));
     }
 
     public function test_words_of_a_refused_stop_that_only_closed_an_answer_are_not_written(): void
@@ -1090,10 +1110,37 @@ final class ClosingWordsStateTest extends EngineTestCase
     }
 
     /**
-     * The agent sends a report between the tool's request and finish.
+     * A message of the owner in the chat that the agent has read.
      */
-    private function sendAnswer(string $runId, TerminalChat $chat, string $to, bool $isRefused = false): void
+    private function askIn(TerminalChat $chat, string $words): MessageHeader
     {
+        $inboxes = $this->domain(InboxesApi::class);
+        $question = $this->asActor($chat->owner_id, static fn () => $inboxes->send($chat->inbox_id, $words));
+
+        $this->asActor(
+            $chat->agent_actor_id,
+            static fn () => $inboxes->read([$chat->inbox_id], [$question->id => $question->version]),
+        );
+
+        return $question;
+    }
+
+    /**
+     * The agent sends a report between the tool's request and finish.
+     *
+     * @param  string  $runId
+     * @param  TerminalChat  $chat
+     * @param  string  $to
+     * @param  bool  $isRefused
+     * @param  Option<string>  $repliesToMessageId
+     */
+    private function sendAnswer(
+        string $runId,
+        TerminalChat $chat,
+        string $to,
+        bool $isRefused = false,
+        Option $repliesToMessageId = new None(),
+    ): void {
         $payload = [
             'tool_name' => 'mcp__journal__messages_create',
             'tool_use_id' => (string) Str::ulid(),
@@ -1102,10 +1149,15 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $this->receivedHook($runId, $chat, 'PreToolUse', $payload, ToolType::Journal);
 
-        $this->asActor($chat->agent_actor_id, static function () use ($to, $isRefused): void {
+        $answered = $repliesToMessageId
+            ->map(static fn (string $id): array => ['repliesToMessage' => $id])
+            ->getOrElse([]);
+
+        $this->asActor($chat->agent_actor_id, static function () use ($to, $isRefused, $answered): void {
             $response = JournalServer::tool(CreateMessageTool::class, [
                 'to' => $to,
                 'body' => 'A report.',
+                ...$answered,
             ]);
 
             if ($isRefused) {

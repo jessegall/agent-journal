@@ -1,5 +1,6 @@
 import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 import type { ReaderOutlineData } from "@/generated/types/core";
+import { prefersReducedMotion } from "@shared/reducedMotion";
 
 /** How far below the top of its reader a heading may stand and still be the one being read. */
 const READING_LINE = 96;
@@ -29,7 +30,7 @@ export function useCurrentHeading(outline: () => ReaderOutlineData | undefined):
 
         if (heading === null) return;
 
-        const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const isStill = prefersReducedMotion();
 
         heading.style.scrollMarginTop = "4rem";
         heading.scrollIntoView({ behavior: isStill ? "auto" : "smooth", block: "start" });

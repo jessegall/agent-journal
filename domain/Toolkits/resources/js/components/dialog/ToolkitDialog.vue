@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm, usePage } from "@inertiajs/vue3";
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
@@ -9,10 +9,12 @@ import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import Field from "@components/form/Field.vue";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
+import { useDelayedWork } from "@shared/useDelayedWork";
 import ToolkitPickList from "../list/ToolkitPickList.vue";
 import ToolForm from "../tool/ToolForm.vue";
 import { emptyTool, toolValues, type ToolDraft } from "../../composables/toolDraft";
 import { useToolReview } from "../../composables/toolReview";
+import { createToolkitEntryLimits } from "@generated/types/toolkits";
 import type { CreateToolkitDialog, ToolkitEditorData } from "@generated/types/toolkits";
 
 /**
@@ -67,10 +69,10 @@ const tool = ref<ToolDraft | null>(null);
 const madePins = ref<string[]>([]);
 const madeTool = ref<MadeTool | null>(null);
 const isSaving = ref(false);
-let timer: ReturnType<typeof setTimeout> | undefined;
 
 // ----------[ Composables ]----------
 
+const reviewing = useDelayedWork(requestReview, REVIEW_DELAY);
 const page = usePage();
 const { reload } = useDialog();
 const { review: toolReview, isReady: isToolReady } = useToolReview(tool, () => props.content?.toolReview, "toolReview");
@@ -117,11 +119,7 @@ const isLineBad = computed(() => {
 
 watch(editor, fill, { once: true });
 watch(editor, takeMadeTool);
-watch(requested, requestReviewSoon);
-
-// ----------[ Lifecycle ]----------
-
-onBeforeUnmount(() => clearTimeout(timer));
+watch(requested, () => reviewing.askFor());
 
 // ----------[ Methods ]----------
 
@@ -134,11 +132,6 @@ function titleOfStep(): string | undefined {
 function fill(editor: ToolkitEditorData | undefined): void {
     name.value = editor?.name ?? "";
     chosen.value = [...(editor?.held ?? [])];
-}
-
-function requestReviewSoon(): void {
-    clearTimeout(timer);
-    timer = setTimeout(requestReview, REVIEW_DELAY);
 }
 
 function requestReview(): void {
@@ -241,7 +234,7 @@ function save(): void {
                         v-model="name"
                         :label="translate('toolkits.frontend.editor.name')"
                         :hint="editor.note || undefined"
-                        :maxlength="120"
+                        :maxlength="createToolkitEntryLimits.name"
                         data-toolkit-name
                         @submit="save"
                     />

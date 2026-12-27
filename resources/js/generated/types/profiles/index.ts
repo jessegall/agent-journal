@@ -306,3 +306,25 @@ readonly requirements?: ProfileRequirementData[],
 readonly excludedInstructions?: string[],
 readonly toolkitImageId?: string,
 };
+export const createProfileLimits = {
+    "name": 120,
+    "model": 64,
+    "effort": 32,
+    "toolkitImageId": 26
+}
+export const profileRequirementLimits = {
+    "name": 60,
+    "command": 500
+}
+export const requestAddressesLimits = {
+    "reason": 500
+}
+export const switchProfileInstructionLimits = {
+    "instructionKey": 200
+}
+export const updateProfileLimits = {
+    "name": 120,
+    "model": 64,
+    "effort": 32,
+    "toolkitImageId": 26
+}

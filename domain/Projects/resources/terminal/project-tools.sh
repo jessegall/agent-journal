@@ -5,15 +5,15 @@ set -eu
 . "$JOURNAL_BUNDLE/lib/texts.sh"
 . "$JOURNAL_BUNDLE/lib/private-paths.sh"
 . "$JOURNAL_BUNDLE/lib/signed-request.sh"
+. "$JOURNAL_BUNDLE/lib/digest.sh"
 
 fail() {
     printf 'journal: %s\n' "$1" >&2
     exit 2
 }
 
-# Makes the folder all temporary files stand in, which goes however the script ends.
-make_work_folder() {
-    WORK=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
+# Removes the folder all temporary files stand in, however the script ends.
+remove_work_at_end() {
     trap 'rm -rf -- "$WORK"' EXIT
     trap 'exit 143' HUP INT TERM
 }
@@ -136,14 +136,6 @@ refuse_unsafe_path() {
 
 refuse_path() {
     fail "$(print_text tools.path_outside path "$1")"
-}
-
-sha256_of() {
-    if command -v sha256sum > /dev/null 2>&1; then
-        sha256sum | cut -c1-64
-    else
-        shasum -a 256 | cut -c1-64
-    fi
 }
 
 # An archive of the chosen files the machine still has; a deleted one is sent by its name alone. A Mac's tar leaves its
@@ -294,7 +286,8 @@ replace_file() {
 }
 
 main() {
-    make_work_folder
+    WORK=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
+    remove_work_at_end
     case "${1:-}" in
         get)
             [ "$#" -ge 2 ] || fail "$(print_text tools.usage_journal_tools_get)"

@@ -11,6 +11,7 @@ import { useHealth, useHealthBroadcasts, useSolvedAlert } from "@shared/health";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
 import { useQuietPost } from "@shared/useQuietPost";
+import { pathOf } from "@shared/pathOf";
 
 /**
  * The red bar above every page while a measure of the journal is over its limit: the heaviest alert with its value, since
@@ -43,7 +44,7 @@ const since = computed(() => {
 const isAlertOpen = computed(() => {
     if (alert.value === null) return false;
 
-    return page.url.split("?")[0] === new URL(alert.value.href, window.location.origin).pathname;
+    return pathOf(page.url) === pathOf(alert.value.href);
 });
 
 // ----------[ Lifecycle ]----------

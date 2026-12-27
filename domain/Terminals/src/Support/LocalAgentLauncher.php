@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -40,14 +37,13 @@ final readonly class LocalAgentLauncher
 
     public function __construct(
         private AgentsApi $agents,
-        private CommandBus $commands,
+        private TerminalRunStarter $runs,
         private LocalAgentQueue $queue,
         private AgentLoginKey $loginKeys,
     ) {}
 
     /**
-     * Opens the run the child agent's hooks and tools report to, on the provider's headless driver. Of one that works
-     * in a copy of the project the folder is known once its driver starts there.
+     * Opens the run the child agent's hooks and tools report to, on the provider's headless driver.
      */
     public function openRun(
         string $agentActorId,
@@ -58,18 +54,9 @@ final readonly class LocalAgentLauncher
     ): OpenedLocalRun {
         $token = Str::random(self::TOKEN_LENGTH);
         $tokenHash = DriverRun::hashOf($token);
-        $workingFolder = $project->folderLocation->filterNot(static fn (): bool => $isInCopy);
+        $driver = $provider->relayDriver();
 
-        $created = $this->commands->dispatch(new CreateDriverRunCommand(
-            $agentActorId,
-            $inboxId,
-            $tokenHash,
-            $provider->relayDriver(),
-            DriverRunType::Terminal,
-            workingFolder: $workingFolder,
-        ));
-
-        $run = DriverRun::query()->whereKey($created->id)->firstOrFail();
+        $run = $this->runs->start($agentActorId, $inboxId, $tokenHash, $driver, $project, $isInCopy);
 
         return new OpenedLocalRun($run, $token);
     }

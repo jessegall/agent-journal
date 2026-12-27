@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { provideRecordNavigation } from "@components/reader/recordNavigation";
 import type { PagePanelData } from "@/generated/types/core";
 import { returnFrom } from "@shared/panelReturns";
+import { pathOf } from "@shared/pathOf";
 import { usePage } from "@inertiajs/vue3";
 
 /**
@@ -42,8 +43,8 @@ provideRecordNavigation(() => ({
 // ----------[ Methods ]----------
 
 function recordPath(listHref: string): string {
-    const list = new URL(listHref, window.location.origin).pathname;
-    const path = new URL(page.url, window.location.origin).pathname;
+    const list = pathOf(listHref);
+    const path = pathOf(page.url);
     const [record = ""] = path.slice(list.length + 1).split("/");
 
     return `${list}/${record}`;

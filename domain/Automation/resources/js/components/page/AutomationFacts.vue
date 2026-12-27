@@ -6,6 +6,7 @@ import { fullDayTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
 import { useNow } from "@shared/useNow";
+import { LIMIT_CHOICES } from "../../composables/limitChoices";
 import type { AutomationValues } from "../../composables/useAutomationChange";
 import { SEND_MESSAGE } from "../chat/sentAction";
 import AutomationFact from "./AutomationFact.vue";
@@ -38,13 +39,6 @@ const props = defineProps<{
 const emit = defineEmits<{
     change: [values: Partial<AutomationValues>, onSaved?: () => void];
 }>();
-
-const LIMITS: { value: Limit; label: string }[] = [
-    { value: "none", label: translate("automation.frontend.limit.none") },
-    { value: "hourly", label: translate("automation.frontend.limit.hourly") },
-    { value: "daily", label: translate("automation.frontend.limit.daily") },
-    { value: "once", label: translate("automation.frontend.limit.once") },
-];
 
 const STATES: { value: State; label: string }[] = [
     { value: "on", label: translate("automation.frontend.page.on") },
@@ -184,11 +178,11 @@ function save(values: Partial<AutomationValues>): void {
                 <FactChoice
                     v-model="limit"
                     :label="translate('automation.frontend.limit.label')"
-                    :options="LIMITS"
+                    :options="LIMIT_CHOICES"
                     data-automation-limit
                 />
             </template>
-            <template v-else>{{ LIMITS.find(({ value }) => value === automation.limit)?.label }}</template>
+            <template v-else>{{ LIMIT_CHOICES.find(({ value }) => value === automation.limit)?.label }}</template>
         </AutomationFact>
     </dl>
 </template>

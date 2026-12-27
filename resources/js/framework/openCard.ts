@@ -2,6 +2,7 @@ import { usePage } from "@inertiajs/vue3";
 import type { PendingVisit } from "@inertiajs/core";
 import type { ChildCardData, PagePanelData } from "@generated/types/core";
 import { opensPage } from "@shared/childPage";
+import { pathOf } from "@shared/pathOf";
 import type { RouterHandlers, RouterMiddleware } from "./routerMiddleware";
 
 /** The header that names the floating card open as a tab of the page. */
@@ -34,7 +35,7 @@ export function openTabCard(): string | undefined {
 
 /** The key of the card that opens as a tab at the address. */
 function tabAt(path: string): string | undefined {
-    return tabCards().find(({ href }) => new URL(href, window.location.origin).pathname === path)?.key;
+    return tabCards().find(({ href }) => pathOf(href) === path)?.key;
 }
 
 function tabCards(): ChildCardData[] {

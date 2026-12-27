@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
-import { PRIVATE, PrivateStorageMiddleware } from "./privateStorage";
+import { keepStored, readStored } from "./browserStorage";
+import { PRIVATE, PrivateStorageMiddleware, forgetPrivate } from "./privateStorage";
 
 /** Raises the event of a visit that is about to leave, as Inertia does. */
 function visit(path: string): void {
@@ -28,4 +29,22 @@ it("forgets only what the user wrote, only at the sign-out and only while the ro
     remove();
     visit("/logout");
     expect(window.localStorage.getItem(draft)).toBe("Another thought");
+});
+
+it("forgets what the browser refused to store as well", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    const refused = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new Error("denied");
+    });
+
+    keepStored("local", `${PRIVATE}chat-draft:b`, "A thought of this visit");
+    keepStored("local", "theme", "dark");
+
+    forgetPrivate();
+
+    expect(readStored("local", `${PRIVATE}chat-draft:b`)).toBeNull();
+    expect(readStored("local", "theme")).toBe("dark");
+
+    refused.mockRestore();
 });

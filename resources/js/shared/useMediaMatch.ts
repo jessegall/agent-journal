@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 
-/** A screen where the bar of a page has room for one name: a phone, or a narrow window. */
-export const PHONE_BAR = "(max-width: 760px)";
+/** A phone, or a window of its width. */
+export const PHONE_WIDTH = "(max-width: 760px)";
 
 /**
  * Whether the screen matches the media query now, following it as the screen turns or resizes.

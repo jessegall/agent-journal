@@ -13,6 +13,7 @@ import { useAppContext } from "@/framework/appContext";
 import { useHealth } from "@shared/health";
 import { MenuBinding, type MenuPageActions } from "@shared/menuActions";
 import { useMenuHost } from "@shared/useContextMenu";
+import { pathOf } from "@shared/pathOf";
 import type { MenuItemData, PageMenuActionData, ShellData } from "@/generated/types/all";
 
 /**
@@ -75,7 +76,7 @@ function holdsHealth(item: MenuItemData): boolean {
 
     const { href } = (item.action as PageMenuActionData).page;
 
-    return href !== null && new URL(health.value.href, window.location.origin).pathname.startsWith(`${href}/`);
+    return href !== null && pathOf(health.value.href).startsWith(`${href}/`);
 }
 </script>
 

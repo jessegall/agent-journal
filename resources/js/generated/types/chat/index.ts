@@ -1332,6 +1332,7 @@ readonly option: CreationOptionData,
 readonly startCommand: string | null,
 readonly folders: CreationOptionData[],
 readonly createHref: string | null,
+readonly nameLimit: number | null,
 readonly menu: MenuReferenceData | null,
 };
 export type ProjectLocationData = {
@@ -1923,3 +1924,32 @@ readonly position: number,
 readonly words: string,
 readonly previousReplies: string[],
 };
+export const createChatLimits = {
+    "label": 120,
+    "model": 64,
+    "effort": 16
+}
+export const createChatMarkLimits = {
+    "subject": 200
+}
+export const createChatPinLimits = {
+    "text": 120,
+    "destination": 2000
+}
+export const firstMessageLimits = {
+    "body": 20000
+}
+export const replyToChatMarkLimits = {
+    "body": 20000
+}
+export const startChatLimits = {
+    "title": 120,
+    "message": 20000,
+    "model": 64,
+    "effort": 16,
+    "profile": 26
+}
+export const updateChatMarkLimits = {
+    "label": 60,
+    "value": 400
+}

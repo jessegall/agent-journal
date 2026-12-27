@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, useAttrs, useSlots, useTemplateRef } from "vue";
+import { computed, useAttrs, useSlots, useTemplateRef } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import Input from "@components/form/Input.vue";
+import { useDelayedWork } from "@shared/useDelayedWork";
 
 /**
  * The one search bar: a faint search icon inside the field, and in an inset field one trailing control, such as a
@@ -40,9 +41,13 @@ const value = defineModel<string>({ default: "" });
 
 const anchor = useTemplateRef<HTMLElement>("anchor");
 const input = useTemplateRef<InstanceType<typeof Input>>("input");
-let timer: number | undefined;
 
 // ----------[ Composables ]----------
+
+const searching = useDelayedWork(
+    () => emit("search", value.value),
+    () => props.searchDelay ?? 0,
+);
 
 const slots = useSlots();
 const attrs = useAttrs();
@@ -60,10 +65,6 @@ const fieldLook = computed(() => {
     return slots.end ? "w-full pl-7 pr-[30px]" : "w-full pl-7";
 });
 
-// ----------[ Lifecycle ]----------
-
-onBeforeUnmount(() => window.clearTimeout(timer));
-
 // ----------[ Methods ]----------
 
 function isInputAttribute([name]: [string, unknown]): boolean {
@@ -75,8 +76,7 @@ function notifySearch(): void {
         return;
     }
 
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => emit("search", value.value), props.searchDelay);
+    searching.askFor();
 }
 
 function press(event: KeyboardEvent): void {

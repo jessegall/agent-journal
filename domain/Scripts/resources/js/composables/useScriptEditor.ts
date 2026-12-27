@@ -3,7 +3,7 @@ import { syntaxHighlighting } from "@codemirror/language";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView, type ViewUpdate } from "@codemirror/view";
 import { basicSetup } from "codemirror";
-import { computed, onBeforeUnmount, onMounted, ref, watch, type ComputedRef } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { ScriptCompilationData } from "@generated/types/scripts";
 import { editorKeys } from "@shared/editorKeys";
 import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../scriptLanguage";
@@ -14,7 +14,7 @@ export type ChangedLines = { from: number; to: number };
 type ScriptEditorOptions = {
     startText: string;
     vocabulary: ScriptVocabulary;
-    problems: ComputedRef<ScriptCompilationData["problems"]>;
+    problems: () => ScriptCompilationData["problems"];
     onSave: () => boolean;
     onChange: () => void;
 };
@@ -82,7 +82,7 @@ export function useScriptEditor({ startText, vocabulary, problems, onSave, onCha
     }
 
     function markProblems(): void {
-        view?.dispatch({ effects: showProblems.of(problems.value) });
+        view?.dispatch({ effects: showProblems.of(problems()) });
     }
 
     function hasLine(line: number): boolean {

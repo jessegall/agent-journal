@@ -125,7 +125,7 @@ keep_cluster_installation() {
     folder=$(print_cluster_folder)
     if [ ! -e "$folder" ]; then
         move_release "$release" "$folder"
-    elif [ "$(sed -n 's/^JOURNAL_PLACE=//p' "$folder/.env" 2> /dev/null)" = cluster ]; then
+    elif [ "$(read_setting JOURNAL_PLACE "$folder")" = cluster ]; then
         replace_release_files "$release" "$folder"
     else
         keep_warning "$(print_text install.cluster_folder_taken folder "$folder")"

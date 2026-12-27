@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from "vue";
+import { ref, watch } from "vue";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
 import ProfileTextField from "./ProfileTextField.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
 import { TYPING_PAUSE } from "@shared/savedChange";
+import { useDelayedWork } from "@shared/useDelayedWork";
 
 /**
  * One text of a profile, such as its name, that reads as plain words until it is pointed at or written in. What is
@@ -24,10 +25,10 @@ const props = defineProps<{
 // ----------[ State ]----------
 
 const words = ref(props.value);
-let timer: ReturnType<typeof setTimeout> | undefined;
 
 // ----------[ Composables ]----------
 
+const giving = useDelayedWork(give, TYPING_PAUSE);
 const { status, error, save } = useProfileSave(props.name);
 
 // ----------[ Watchers ]----------
@@ -37,19 +38,14 @@ watch(
     (value) => (words.value = value),
 );
 
-// ----------[ Lifecycle ]----------
-
-onBeforeUnmount(() => clearTimeout(timer));
-
 // ----------[ Methods ]----------
 
 function type(): void {
-    clearTimeout(timer);
-    timer = setTimeout(give, TYPING_PAUSE);
+    giving.askFor();
 }
 
 function give(): void {
-    clearTimeout(timer);
+    giving.drop();
     const text = words.value.trim();
 
     if (text !== "" && text !== props.value) save({ [props.name]: text });

@@ -731,3 +731,46 @@ readonly sha256: string,
 readonly platform: string,
 readonly programs: ArchiveFileData[],
 };
+export const archiveFileLimits = {
+    "member": 500,
+    "arguments": 200
+}
+export const copyToolkitEntryLimits = {
+    "name": 120
+}
+export const createToolkitEntryLimits = {
+    "name": 120,
+    "contents": 1000
+}
+export const createToolkitImageLimits = {
+    "name": 120,
+    "toolkits": 100
+}
+export const customToolLimits = {
+    "name": 120,
+    "lines": 4000,
+    "check": 200,
+    "toolkit": 120
+}
+export const newToolLimits = {
+    "step": 120,
+    "commands": 16,
+    "arguments": 16
+}
+export const toolDefinitionLimits = {
+    "programs": 16,
+    "arguments": 16
+}
+export const updateToolkitEntryLimits = {
+    "contents": 1000,
+    "name": 120
+}
+export const updateToolkitImageLimits = {
+    "name": 120,
+    "toolkits": 100
+}
+export const verifyToolkitArchiveLimits = {
+    "name": 120,
+    "url": 2048,
+    "programs": 32
+}

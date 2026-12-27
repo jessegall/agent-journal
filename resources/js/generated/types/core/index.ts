@@ -863,6 +863,7 @@ readonly key: string,
 readonly title: string,
 readonly shownTitle: string,
 readonly titleName: string,
+readonly titleLimit: number | null,
 readonly body: string,
 readonly textVersion: number,
 readonly authorName: string,
@@ -959,6 +960,10 @@ readonly failure: string | null,
 };
 export type FailedJobPayload = {
 readonly displayName: string | null,
+};
+export type FieldChangeData = {
+readonly name: string,
+readonly href: string,
 };
 export type FileChangeData = {
 readonly path: string,
@@ -2388,6 +2393,7 @@ readonly value: string,
 readonly isCopyable: boolean,
 readonly isTime: boolean,
 readonly href?: string,
+readonly change?: FieldChangeData,
 };
 export type ReaderLineData = {
 readonly text: string,
@@ -3845,3 +3851,42 @@ export type WrappedSegmentData = {
 readonly id: string,
 readonly text: string,
 };
+export const createBackgroundProcessLimits = {
+    "name": 120,
+    "command": 4000
+}
+export const createJournalProcessLimits = {
+    "journalWork": 80,
+    "name": 120,
+    "command": 4000
+}
+export const learnShellClassificationLimits = {
+    "segment": 4000
+}
+export const recordFileChangesLimits = {
+    "call": 128,
+    "id": 64
+}
+export const recordServedRequestLimits = {
+    "method": 8,
+    "path": 512,
+    "status": 599
+}
+export const recordSetupProgressLimits = {
+    "stage": 20
+}
+export const recordSystemLogEntryLimits = {
+    "message": 2000
+}
+export const recordUsageLimitsLimits = {
+    "subscription": 64
+}
+export const runTextPieceLimits = {
+    "words": 100000
+}
+export const updateAccountLimits = {
+    "label": 120
+}
+export const usageLimitLimits = {
+    "usedPercent": 100
+}

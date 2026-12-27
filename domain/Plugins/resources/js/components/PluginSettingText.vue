@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import Input from "@components/form/Input.vue";
 import type { PluginSettingData } from "@generated/types/plugins";
 import { TYPING_PAUSE } from "@shared/savedChange";
+import { useDelayedWork } from "@shared/useDelayedWork";
 
 /**
  * A text or number of a plugin's settings. What is written is given a moment after the typing stops, or when the field
@@ -25,7 +26,10 @@ const WHOLE_NUMBER = /^-?\d+$/;
 // ----------[ State ]----------
 
 const typed = ref(String(props.field.value));
-let timer: ReturnType<typeof setTimeout> | undefined;
+
+// ----------[ Composables ]----------
+
+const giving = useDelayedWork(give, TYPING_PAUSE);
 
 // ----------[ Computed ]----------
 
@@ -39,19 +43,14 @@ watch(
     (value) => (typed.value = String(value)),
 );
 
-// ----------[ Lifecycle ]----------
-
-onBeforeUnmount(() => clearTimeout(timer));
-
 // ----------[ Methods ]----------
 
 function type(): void {
-    clearTimeout(timer);
-    timer = setTimeout(give, TYPING_PAUSE);
+    giving.askFor();
 }
 
 function give(): void {
-    clearTimeout(timer);
+    giving.drop();
     const text = typed.value.trim();
 
     if (isInvalid.value || text === String(props.field.value)) return;

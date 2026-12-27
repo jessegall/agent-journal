@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import { computed, nextTick, onBeforeUnmount, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Select from "@components/form/Select.vue";
@@ -12,12 +12,12 @@ import type { ScriptCompilationData, ScriptCompilationPage } from "@generated/ty
 import { pageComponent } from "@layouts/pageComponents";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import { COLOR_SCHEME_CHOICE, colorSchemes } from "@shared/colorSchemes";
-import { useHistoryScope } from "@shared/scopedHistoryKey";
 import { translate } from "@shared/translate";
 import { useStoredChoice } from "@shared/useStoredChoice";
+import { useDelayedWork } from "@shared/useDelayedWork";
 import { useScriptEditor } from "../../composables/useScriptEditor";
 import { useScriptWorkingCopy } from "../../composables/useScriptWorkingCopy";
-import { startingCopyOf } from "../../scriptDrafts";
+import { useStartingCopy } from "../../composables/useStartingCopy";
 import ScriptNotice from "../feedback/ScriptNotice.vue";
 import EmptyScript from "./EmptyScript.vue";
 
@@ -28,11 +28,11 @@ import EmptyScript from "./EmptyScript.vue";
 
 // ----------[ Setup ]----------
 
+const props = defineProps<Pick<ScriptCompilationPage, "reader" | "vocabulary" | "script" | "compilation" | "panel">>();
+
 defineOptions({
     inheritAttrs: false,
 });
-
-const props = defineProps<Pick<ScriptCompilationPage, "reader" | "vocabulary" | "script" | "compilation" | "panel">>();
 
 const COMPILE_AFTER_MS = 600;
 
@@ -53,15 +53,10 @@ const SCHEME_CHOICES = colorSchemes.map((choice) => ({ value: choice.key, label:
 
 const isFormatting = ref(false);
 const checked = ref<ScriptCompilationData | null>(null);
-let compileTimer: ReturnType<typeof setTimeout> | null = null;
-
-// ----------[ Computed ]----------
-
-const shownCompilation = computed(() => checked.value ?? props.compilation);
-const problems = computed(() => shownCompilation.value.problems);
-const problemCount = computed(() => problems.value.length);
 
 // ----------[ Composables ]----------
+
+const compiling = useDelayedWork(() => compileText(), COMPILE_AFTER_MS);
 
 const schemeKey = useStoredChoice(
     COLOR_SCHEME_CHOICE,
@@ -69,23 +64,25 @@ const schemeKey = useStoredChoice(
 );
 
 const flowPosition = useStoredChoice("script-flow-position", ["beside", "large"]);
-
-const start = startingCopyOf(useHistoryScope().value, props.script.id, props.script.source);
+const start = useStartingCopy(props.script);
 
 const editor = useScriptEditor({
     startText: start.text,
     vocabulary: props.vocabulary,
-    problems,
+    problems: shownProblems,
     onSave: save,
     onChange: checkTyped,
 });
 
 const copy = useScriptWorkingCopy(() => props.script, start, editor);
-
 const { host, cursor, isEmpty } = editor;
 const { isSaving, isChanged, offeredText, taken, takeOver } = copy;
 
-// ----------[ Shown ]----------
+// ----------[ Computed ]----------
+
+const shownCompilation = computed(() => checked.value ?? props.compilation);
+const problems = computed(shownProblems);
+const problemCount = computed(() => problems.value.length);
 
 const status = computed(() => {
     if (problemCount.value > 0) return { text: problemCountText(), look: "text-danger" };
@@ -112,26 +109,20 @@ const takenLines = computed(() => {
         : translate("scripts.frontend.reader.lines_to_were_just", { from, to });
 });
 
-// ----------[ Lifecycle ]----------
-
-onBeforeUnmount(stopWaiting);
-
 // ----------[ Methods ]----------
+
+function shownProblems(): ScriptCompilationData["problems"] {
+    return (checked.value ?? props.compilation).problems;
+}
 
 function checkTyped(): void {
     if (!copy.keepTyped()) return;
 
-    stopWaiting();
-    compileTimer = setTimeout(() => compileText(), COMPILE_AFTER_MS);
-}
-
-function stopWaiting(): void {
-    if (compileTimer !== null) clearTimeout(compileTimer);
-    compileTimer = null;
+    compiling.askFor();
 }
 
 function compileText(onSuccess: () => void = () => {}): void {
-    stopWaiting();
+    compiling.drop();
     copy.keep();
 
     useForm({ text: editor.text.value }).post(compile.url(), {
@@ -165,7 +156,7 @@ function save(): boolean {
         return true;
     }
 
-    if (compileTimer !== null) {
+    if (compiling.isWaiting()) {
         compileText(store);
 
         return true;

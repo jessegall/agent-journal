@@ -1,10 +1,12 @@
 #!/bin/sh
-# Shared by the project's shell scripts: reading and writing the settings of the .env in the folder a script runs in.
+# Shared by the project's shell scripts: reading the settings of an installation, and writing those of the .env in the
+# folder a script runs in.
 #   . scripts/lib/settings.sh
 
-# The value .env gives a setting, or nothing.
+# The value .env gives a setting, or nothing; of the installation in the folder, or in the folder a script runs in.
+#   read_setting <name> [<folder>]
 read_setting() {
-    sed -n "s/^$1=//p" .env | tail -n 1
+    sed -n "s/^$1=//p" "${2:-.}/.env" 2> /dev/null | tail -n 1
 }
 
 # Writes a setting into .env, replacing the line that sets it or adding one; the value never shows in a program's

@@ -1,4 +1,5 @@
 import type { ChatReplyData } from "@generated/types/chat";
+import { forgetStored, keepStoredJson, readStoredJson } from "@shared/browserStorage";
 import { PRIVATE } from "@shared/privateStorage";
 
 const KEY = `${PRIVATE}chat-outbox:`;
@@ -19,11 +20,7 @@ export function newMessageKey(): string {
 
 /** The messages of the chat this browser did not hear back about, the first written first. */
 export function unsentMessages(chat: string): UnsentMessage[] {
-    try {
-        return JSON.parse(window.localStorage.getItem(KEY + chat) ?? "[]") as UnsentMessage[];
-    } catch {
-        return [];
-    }
+    return readStoredJson("local", KEY + chat, listIn) ?? [];
 }
 
 /** Keeps the message until it is sent, so a reload in between does not lose it. */
@@ -44,10 +41,11 @@ export function forgetUnsent({ key, chat }: Pick<UnsentMessage, "key" | "chat">)
 }
 
 function write(chat: string, messages: UnsentMessage[]): void {
-    try {
-        if (messages.length === 0) window.localStorage.removeItem(KEY + chat);
-        else window.localStorage.setItem(KEY + chat, JSON.stringify(messages));
-    } catch {
-        // A browser that keeps nothing still sends the message now.
-    }
+    if (messages.length === 0) forgetStored("local", KEY + chat);
+    else keepStoredJson("local", KEY + chat, messages);
+}
+
+/** The messages in what was stored, or null when it holds something else. */
+function listIn(decoded: unknown): UnsentMessage[] | null {
+    return Array.isArray(decoded) ? decoded : null;
 }

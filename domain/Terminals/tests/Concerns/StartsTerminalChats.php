@@ -15,7 +15,6 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
-use Illuminate\Support\Str;
 
 /**
  * Starts terminal chats the way the journal command on the user's machine does.
@@ -78,14 +77,12 @@ trait StartsTerminalChats
 
         $chat = CreateTerminalChatData::new($startCode);
         $tokenHash = DriverRun::hashOf($token);
-        $localAccountId = (string) Str::ulid();
 
         return $this->dispatch(new StartTerminalSessionCommand(
             $project->id,
             $data,
             $tokenHash,
             $provider,
-            $localAccountId,
             $chat,
         ));
     }

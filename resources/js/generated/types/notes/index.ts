@@ -217,3 +217,13 @@ readonly title?: string,
 readonly text?: string,
 readonly project: string | null,
 };
+export const createNoteLimits = {
+    "title": 200,
+    "text": 5000,
+    "project": 191
+}
+export const updateNoteLimits = {
+    "title": 200,
+    "text": 5000,
+    "project": 191
+}

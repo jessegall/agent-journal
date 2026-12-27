@@ -7,7 +7,7 @@ import type { TextCommentsData } from "@generated/types/comments";
 import { addressedWordsKey, findQuote, quoteBetween, type QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
 import { useChosenWords } from "@shared/useChosenWords";
-import { useMediaMatch } from "@shared/useMediaMatch";
+import { PHONE_WIDTH, useMediaMatch } from "@shared/useMediaMatch";
 import { quotedWordsOf } from "../../commentQuotes";
 import { talksOf, type CommentTalk } from "../../commentTalks";
 import { useCardPlace } from "../../composables/useCardPlace";
@@ -45,7 +45,6 @@ const props = defineProps<{
 const written = defineModel<QuotedWords | null>("written", { default: null });
 
 const NEW = "new";
-const PHONE_SCREEN = "(max-width: 760px)";
 
 // ----------[ State ]----------
 
@@ -58,7 +57,7 @@ const form = useForm({});
 
 // ----------[ Composables ]----------
 
-const isPhone = useMediaMatch(PHONE_SCREEN);
+const isPhone = useMediaMatch(PHONE_WIDTH);
 const { chosen, words: chosenWords, letGo } = useChosenWords(() => props.text);
 const { place, roomBelow, placeCard, showWords } = useCardPlace(() => props.frame ?? props.text);
 

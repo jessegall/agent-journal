@@ -591,3 +591,26 @@ readonly body: string | null,
 readonly title: string | null,
 readonly messageId: string | null,
 };
+export const createAgentLimits = {
+    "name": 120,
+    "driver": 64,
+    "model": 64,
+    "effort": 16,
+    "role": 120
+}
+export const sendMessagesLimits = {
+    "body": 20000,
+    "requestKey": 120
+}
+export const startConversationLimits = {
+    "label": 120
+}
+export const switchAgentAccountLimits = {
+    "model": 64,
+    "effort": 16
+}
+export const updateAgentLimits = {
+    "name": 120,
+    "model": 64,
+    "effort": 16
+}

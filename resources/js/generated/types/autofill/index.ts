@@ -29,3 +29,11 @@ export type UpdateDraftData = {
 readonly status: DialogDraftStatus,
 readonly values: DraftValueData[],
 };
+export const createDraftLimits = {
+    "dialog": 120,
+    "sentence": 2000
+}
+export const draftFieldLimits = {
+    "name": 64,
+    "label": 120
+}

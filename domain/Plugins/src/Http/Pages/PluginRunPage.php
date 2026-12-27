@@ -26,6 +26,7 @@ use Domain\Plugins\Http\Support\FindingOverviewReader;
 use Domain\Plugins\Http\Support\PluginRunReader;
 use Domain\Plugins\Http\Support\PluginRunReviewReader;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Support\GivenFindingReader;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Inertia\Inertia;
@@ -36,6 +37,8 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -112,6 +115,14 @@ final class PluginRunPage extends PluginsPageLayout
         get => Inertia::optional(
             fn (): mixed => Option::plainValueOf($this->overview->openedFile($this->request->record())),
         );
+    }
+
+    /**
+     * The most tasks findings are given as at once, one for each file.
+     */
+    #[Computed]
+    public ClosureLazy|int $tasksLimit {
+        get => Lazy::closure(static fn (): int => GivenFindingReader::TASKS_LIMIT);
     }
 
     /**

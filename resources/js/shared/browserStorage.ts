@@ -85,10 +85,20 @@ export function forgetStored(area: StorageArea, key: string): void {
     changeStorage(area, key, (storage) => storage.removeItem(key));
 }
 
-/** The keys stored in the area that start with the text; none when the browser refuses the read. */
+/** The keys that start with the text, of what is stored in the area and of what is only held for this visit. */
 export function storedKeys(area: StorageArea, start: string): string[] {
+    const heldStart = heldKey(area, "");
+    const heldKeys = [...held.keys()]
+        .filter((key) => key.startsWith(heldStart))
+        .map((key) => key.slice(heldStart.length));
+
+    return [...keysIn(area), ...heldKeys].filter((key) => key.startsWith(start));
+}
+
+/** The keys stored in the area; none when the browser refuses the read. */
+function keysIn(area: StorageArea): string[] {
     try {
-        return Object.keys(storageOf(area)).filter((key) => key.startsWith(start));
+        return Object.keys(storageOf(area));
     } catch (error) {
         console.warn(`The browser refused to list its ${area} storage.`, error);
 

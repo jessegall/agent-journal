@@ -1,5 +1,6 @@
 import { router } from "@inertiajs/vue3";
 import type { RouterHandlers, RouterMiddleware } from "@/framework/routerMiddleware";
+import { pathOf } from "@shared/pathOf";
 import { forgetStaleNames, reloadAutomatically } from "./automaticRequests";
 import { belongsToTab } from "./tabProps";
 
@@ -60,7 +61,7 @@ export class LiveReloadQueue implements RouterMiddleware {
         return {
             start: ({ visit }) => this.noteLoading(visit.only),
             finish: ({ visit }) => this.readWaitingAfter(visit.only),
-            navigate: ({ page }) => this.enter(new URL(page.url, window.location.origin).pathname),
+            navigate: ({ page }) => this.enter(pathOf(page.url)),
         };
     }
 

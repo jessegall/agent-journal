@@ -211,3 +211,15 @@ readonly text?: string,
 readonly record?: string,
 readonly isResolved?: boolean,
 };
+export const createCommentLimits = {
+    "text": 4000,
+    "record": 64,
+    "quote": 1000,
+    "quoteBefore": 32,
+    "quoteAfter": 32,
+    "quoteStart": 2147483647
+}
+export const updateCommentLimits = {
+    "text": 4000,
+    "record": 64
+}

@@ -39,7 +39,6 @@ final readonly class StartTerminalSessionController
             $request->agent($provider),
             $request->tokenHash(),
             $provider,
-            $request->newLocalAccountId(),
             $request->chat(),
             $request->chosenAccountId($provider),
         );

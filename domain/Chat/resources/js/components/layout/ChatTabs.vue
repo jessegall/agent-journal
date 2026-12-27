@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useTemplateRef, watch } from "vue";
-import { PHONE_WIDTH } from "@/composables/useSidebar";
 import IconButton from "@components/button/IconButton.vue";
 import Tab from "@components/tabs/Tab.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { translate } from "@shared/translate";
+import { PHONE_WIDTH } from "@shared/useMediaMatch";
 import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
 import ChatTabLabel from "./ChatTabLabel.vue";
 import HiddenTabsButton from "./HiddenTabsButton.vue";

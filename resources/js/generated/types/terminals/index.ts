@@ -154,3 +154,24 @@ readonly unsupported: string[],
 };
 export type UpdateAnswer = 'always' | 'ask';
 export type UpdateFailure = 'unreached' | 'damaged' | 'unwritten' | 'refused' | 'unstarted';
+export const allowTerminalChatContinuationLimits = {
+    "continueCode": 16
+}
+export const createTerminalChatLimits = {
+    "startCode": 64,
+    "copyBranch": 100
+}
+export const refuseTerminalChatContinuationLimits = {
+    "continueCode": 16
+}
+export const requestTerminalChatContinuationLimits = {
+    "continueCode": 16,
+    "continueSecretDigest": 64,
+    "continueMachine": 200
+}
+export const terminalAgentLimits = {
+    "name": 120,
+    "driver": 64,
+    "model": 64,
+    "effort": 16
+}

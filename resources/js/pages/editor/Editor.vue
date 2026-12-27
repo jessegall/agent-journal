@@ -151,6 +151,7 @@ function loadSavedText(): void {
                 v-model:body="body"
                 class="px-6 pt-22 pb-15 max-[760px]:px-5 max-[760px]:pt-7"
                 :title-placeholder="text.titlePlaceholder"
+                :title-limit="text.titleLimit"
                 :body-placeholder="text.bodyPlaceholder"
                 :is-readonly="!text.saveHref"
                 :quote-label="quotePanel?.label"

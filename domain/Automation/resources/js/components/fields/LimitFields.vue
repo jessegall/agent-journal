@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import type { CatchUp, Limit, RepeatData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
 import { ONCE, type DraftFields, type DraftChange } from "../../composables/draftFields";
+import { LIMIT_CHOICES } from "../../composables/limitChoices";
 import LimitLine from "./LimitLine.vue";
 import LineChoice from "./LineChoice.vue";
 import LineInput from "./LineInput.vue";
@@ -21,11 +22,6 @@ const props = defineProps<{
 const emit = defineEmits<{
     change: [fields: DraftChange];
 }>();
-
-const LIMITS: { value: Limit; label: string }[] = (["none", "hourly", "daily", "once"] as const).map((value) => ({
-    value,
-    label: translate(`automation.frontend.limit.${value}`),
-}));
 
 const MISSED_TIMES: { value: CatchUp; label: string }[] = [
     { value: "only-last", label: translate("automation.frontend.repeat.missed_times_only_last") },
@@ -75,7 +71,7 @@ const ending = computed({
     <LimitLine :term="translate('automation.frontend.limit.label')">
         <LineChoice
             v-model="limit"
-            :options="LIMITS"
+            :options="LIMIT_CHOICES"
             :label="translate('automation.frontend.limit.label')"
             is-bare
             class="mr-2"

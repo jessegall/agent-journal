@@ -25,6 +25,7 @@ final class ProjectChoiceData extends JournalData
      *                                        machine; none for a project it starts in here
      * @param  list<CreationOptionData>  $folders  the folders an agent can work in, each with its line or why it is taken
      * @param  Option<string>  $createHref  where a name alone makes a project this way; none for any other choice
+     * @param  Option<int>  $nameLimit  the most characters that name holds; none for any other choice
      * @param  Option<MenuReferenceData>  $menu  what can be added this way at once, read when its menu opens
      */
     public function __construct(
@@ -33,6 +34,7 @@ final class ProjectChoiceData extends JournalData
         #[DataCollectionOf(CreationOptionData::class)]
         public readonly array $folders = [],
         public readonly Option $createHref = new None(),
+        public readonly Option $nameLimit = new None(),
         public readonly Option $menu = new None(),
     ) {}
 
@@ -53,15 +55,19 @@ final class ProjectChoiceData extends JournalData
      *
      * @param  CreationOptionData  $option
      * @param  Option<string>  $createHref
+     * @param  int  $nameLimit  the most characters that name holds
      * @param  Option<MenuReferenceData>  $menu
      * @return self
      */
     public static function connecting(
         CreationOptionData $option,
-        Option $createHref = new None(),
+        Option $createHref,
+        int $nameLimit,
         Option $menu = new None(),
     ): self {
-        return new self($option, new None(), createHref: $createHref, menu: $menu);
+        $limit = $createHref->map(static fn (): int => $nameLimit);
+
+        return new self($option, new None(), createHref: $createHref, nameLimit: $limit, menu: $menu);
     }
 
     /**

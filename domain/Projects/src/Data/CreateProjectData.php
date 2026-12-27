@@ -19,6 +19,11 @@ use Spatie\LaravelData\Optional;
 final class CreateProjectData extends CommandData
 {
     /**
+     * The most characters the name of a project holds.
+     */
+    public const int NAME_LIMIT = 120;
+
+    /**
      * @param  string  $name
      * @param  bool  $startsRepository
      * @param  string|Optional  $remote  the address of the Git repository the project is cloned from; left out for any other
@@ -27,7 +32,7 @@ final class CreateProjectData extends CommandData
      */
     public function __construct(
         #[Trimmed]
-        #[Max(120)]
+        #[Max(self::NAME_LIMIT)]
         public readonly string $name,
         #[ChildValue]
         public readonly bool $startsRepository = false,
