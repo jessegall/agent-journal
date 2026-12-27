@@ -40,6 +40,21 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
     private const string COPY_DOCKERFILE = 'app/Drivers/resources/session-copy/Dockerfile';
 
     /**
+     * The image of the container that copies one session.
+     */
+    private const string FETCH_IMAGE = 'journal-session-fetch';
+
+    /**
+     * The dockerfile of that image.
+     */
+    private const string FETCH_DOCKERFILE = 'app/Drivers/resources/session-fetch/Dockerfile';
+
+    /**
+     * How that container ends when no account has the session.
+     */
+    private const int NOWHERE = 3;
+
+    /**
      * How long a folder stays after it was last changed, in seconds: that of a sign-in is not of an account yet.
      */
     private const int KEPT_SECONDS_LIMIT = 86_400;
@@ -201,6 +216,46 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
             $mounts,
             self::SESSION_SECONDS_LIMIT,
         );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fetchSession(string $sessionId, array $accountIds, string $newAccountId): bool
+    {
+        $mounts = [Mount::writable($this->sessionsPathOf($newAccountId), '/target')];
+
+        foreach (array_diff($accountIds, [$newAccountId]) as $accountId) {
+            $folder = $this->sessionsFolderOf($accountId);
+
+            if ($this->files->isDirectory($folder)) {
+                $mounts[] = Mount::readOnly($folder, "/accounts/{$accountId}");
+            }
+        }
+
+        if (preg_match(self::SESSION_ID, $sessionId) !== 1) {
+            throw AccountRefused::sessionNotCopied();
+        }
+
+        // Agents write in every one of these folders, so the copy runs as their user.
+        $result = $this->containers->resultWithoutNetwork(
+            self::FETCH_IMAGE,
+            self::FETCH_DOCKERFILE,
+            new EnvironmentVariableBag()->with('SESSION_ID', $sessionId),
+            $mounts,
+            self::SESSION_SECONDS_LIMIT,
+        );
+
+        if ($result->hasExitedWith(self::NOWHERE)) {
+            return false;
+        }
+
+        if (! $result->hasExitedWith(0)) {
+            throw AccountRefused::sessionNotCopied();
+        }
+
+        return true;
     }
 
     /**

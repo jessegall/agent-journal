@@ -23,6 +23,7 @@ use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
+use App\Engine\Drivers\Exceptions\SessionNotResumed;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Drivers\WebAccessReader;
 use App\Engine\Options\None;
@@ -38,6 +39,7 @@ use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Exceptions\TurnBrokenOff;
+use App\Engine\Sessions\Exceptions\TurnFailed;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
@@ -82,6 +84,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private CompactionWindowReader $windows,
         private GitIdentityReader $gitIdentity,
         private WebAccessReader $webAccess,
+        private SessionFetcher $sessions,
     ) {}
 
     /**
@@ -130,7 +133,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     }
 
     /**
-     * Collects the requested turn, returning to the previous image if starting on the new one refused the conversation.
+     * Collects the requested turn in the agent's conversation, which is brought to the account of the turn first. When the
+     * driver refuses it all the same it is looked for once more, and the turn begins a new one when it is nowhere.
      */
     private function collectTurn(
         Actor $agent,
@@ -140,7 +144,45 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     ): TurnCollector {
         $this->launchableDriverOf($settings);
 
-        $session = AgentSession::query()->forActor($agent)->onDriver($settings->driver)->option();
+        $accountId = $settings->accountId;
+
+        $session = AgentSession::query()
+            ->forActor($agent)
+            ->onDriver($settings->driver)
+            ->option()
+            ->filter(fn (AgentSession $session): bool => $this->sessions->bring($session->asResource(), $accountId));
+
+        try {
+            return $this->collectTurnIn($agent, $settings, $prompt, $delivery, $session);
+        } catch (SessionNotResumed $refusal) {
+            $refused = $session->getOrThrow($refusal);
+            $isFound = $this->sessions->fetch($refused->asResource(), $accountId);
+            $found = $session->filter(static fn (): bool => $isFound);
+
+            return $this->collectTurnIn($agent, $settings, $prompt, $delivery, $found);
+        }
+    }
+
+    /**
+     * Collects the requested turn in the session, returning to the previous image if starting on the new one refused the
+     * conversation.
+     *
+     * @param  Actor  $agent
+     * @param  SessionSettings  $settings
+     * @param  string  $prompt
+     * @param  PromptDelivery  $delivery
+     * @param  Option<AgentSession>  $session
+     * @return TurnCollector
+     *
+     * @throws SessionNotResumed when the driver does not take up the conversation of the session
+     */
+    private function collectTurnIn(
+        Actor $agent,
+        SessionSettings $settings,
+        string $prompt,
+        PromptDelivery $delivery,
+        Option $session = new None(),
+    ): TurnCollector {
         $folder = $this->installer->folderInUseOf($agent);
         $start = $this->imagedStartOf($agent, $settings, $session)->withInstructions($folder);
         $previous = $this->previousImageOf($start, $session);
@@ -465,6 +507,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      * @param  Option<string>  $sessionId  none when the driver never got the prompt
      *
      * @throws TurnBrokenOff when the driver was gone before its turn ended
+     * @throws TurnFailed when the driver ended the turn as failed, and nobody stopped it
      */
     private function closeTurn(RunOrigin $origin, TurnCollector $collector, Option $sessionId = new None()): void
     {
@@ -472,6 +515,10 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         if ($sessionId->isDefined() && $this->isBrokenOff($endedRun, $collector)) {
             throw TurnBrokenOff::inRun($origin);
+        }
+
+        if ($endedRun->isActive() && $collector->hasFailed()) {
+            throw new TurnFailed($origin, $collector->finalWords());
         }
 
         $collector->refusedStopTexts = $endedRun->textsOfRefusedStops();
@@ -509,10 +556,12 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     ): RunningDriver {
         $running = $driver->start($start, $collector);
 
-        if ($start->isMovingSession && $start->resumedSessionId->reject($running->sessionId())->isDefined()) {
-            $running->stop();
+        foreach ($start->resumedSessionId as $resumedId) {
+            if ($running->sessionId() !== $resumedId) {
+                $running->stop();
 
-            throw DriverStartRefused::sessionResumeFailed();
+                throw SessionNotResumed::byDriver();
+            }
         }
 
         return $running;
@@ -568,7 +617,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     private function recordSession(Actor $agent, SessionSettings $settings, string $sessionId, string $runId): void
     {
         $agentId = $agent->actorId();
-        $command = new RecordAgentSessionCommand($agentId, $settings->driver, $sessionId, $runId);
+        $accountId = $settings->accountId;
+        $command = new RecordAgentSessionCommand($agentId, $settings->driver, $sessionId, $runId, $accountId);
 
         $this->commands->dispatch($command);
     }

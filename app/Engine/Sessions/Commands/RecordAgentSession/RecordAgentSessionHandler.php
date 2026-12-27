@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\TransactionLock;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RecordAgentSessionData;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
@@ -19,10 +21,10 @@ final readonly class RecordAgentSessionHandler extends CommandHandler
     public function __construct(private ConnectionInterface $database) {}
 
     /**
-     * Records the agent's session on the driver with the id the provider gave it and the image its open run ran on,
-     * one record of the agent and driver at a time.
+     * Records the agent's session on the driver with the id the provider gave it, the image its open run ran on and the
+     * account it ran on, one record of the agent and driver at a time.
      */
-    public function handle(RecordAgentSessionCommand $command, Actor $agent, DriverRun $run): AgentSession
+    public function handle(RecordAgentSessionCommand $command, Actor $agent, DriverRun $run, Account $account): AgentSession
     {
         TransactionLock::named($this->database, "session:{$command->agentId}:{$command->driver}")->acquire();
 
@@ -30,6 +32,7 @@ final readonly class RecordAgentSessionHandler extends CommandHandler
             $command->driver,
             $command->providerSessionId,
             $run->imageForSession($agent, $command->driver),
+            new Some($account->id),
         );
 
         return AgentSession::record($agent, $data);

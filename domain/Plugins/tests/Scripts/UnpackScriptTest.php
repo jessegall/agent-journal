@@ -55,6 +55,32 @@ final class UnpackScriptTest extends EngineTestCase
         $this->assertSame('one', File::get("{$this->root}/copy/src/one.php"));
     }
 
+    public function test_a_folder_whose_settings_git_ignores_arrives_whole(): void
+    {
+        $checkout = "{$this->root}/checkout";
+
+        File::ensureDirectoryExists("{$checkout}/.commandments");
+        File::put("{$checkout}/one.php", 'one');
+        File::put("{$checkout}/.commandments/config.json", '{"paths": ["app"]}');
+        File::put("{$checkout}/.commandments/.gitignore", "*\n!.gitignore\n");
+        File::deleteDirectory("{$this->root}/sent/files", preserve: true);
+
+        Process::path($checkout)->run(['git', 'init', '-q'])->throw();
+
+        $report = Process::env([
+            'FOLDER' => $checkout,
+            'TARGET' => "{$this->root}/sent/files",
+            'SETTINGS_FILE' => '.commandments/config.json',
+        ])->run(['sh', base_path('domain/Plugins/resources/snapshot/capture.sh')])->throw()->output();
+
+        File::put("{$this->root}/sent/report", $report);
+        $this->pack('tar -czf ../sent.tar.gz report files');
+
+        $this->assertSame($report, $this->unpack());
+        $this->assertStringContainsString("result\tcaptured\n", $report);
+        $this->assertSame('{"paths": ["app"]}', File::get("{$this->root}/copy/.commandments/config.json"));
+    }
+
     public function test_a_copy_that_could_not_be_made_gives_its_own_result(): void
     {
         File::put("{$this->root}/sent/report", "result\tunsupported-source\n");

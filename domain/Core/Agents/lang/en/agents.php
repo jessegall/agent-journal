@@ -411,6 +411,7 @@ return [
     'starts.failed.prompt' => 'Could not read your message',
     'starts.failure.build' => 'Program installation failed',
     'starts.failure.disk_full' => 'Disk full · Make room and try again',
+    'starts.failure.no_answer' => 'Stopped without an answer',
     'starts.failure.not_taken' => 'Not started in time',
     'starts.failure.signed_out' => 'Account signed out · Sign in and try again',
     'starts.few_minutes' => 'a few minutes',

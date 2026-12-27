@@ -13,6 +13,7 @@ use App\Engine\Drivers\ContextUsage;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Drivers\Exceptions\SessionNotResumed;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -58,6 +59,23 @@ final class AppServerDriverTest extends EngineTestCase
         $run->send('Reply with exactly the word: apple', $counted->delivery());
 
         $this->assertSame(['begin', 'taken'], $counted->moments);
+    }
+
+    public function test_a_thread_whose_conversation_is_gone_is_refused_before_the_prompt(): void
+    {
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-missing-thread.jsonl'));
+
+        $start = new DriverStartOptions(
+            '01JACTORAAAAAAAAAAAAAAAAAA',
+            Model::Luna,
+            'fake-cwd',
+            'unused',
+            resumedSessionId: new Some('0f9c2d1e-6a55-4a7f-9a55-0c1d2e3f4a5b'),
+        );
+
+        $this->expectException(SessionNotResumed::class);
+
+        new AppServerDriver($launcher)->start($start, new EventRecorder());
     }
 
     public function test_a_turn_the_driver_refuses_fails_and_its_prompt_is_not_taken(): void

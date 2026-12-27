@@ -150,8 +150,8 @@ write_cluster_key() {
     rm -f -- "$file"
 }
 
-# The AppArmor profile the journal's pods get: the one named, Unconfined where the node's own profile refuses signals
-# between the processes of one container, which hangs Postgres and every Go program, and none otherwise.
+# The AppArmor profile the journal's pods get: the one named, none where the node's own profile was seen to pass signals
+# between the processes of one container, and Unconfined otherwise. Without those signals every Go program hangs.
 find_pod_profile() {
     local namespace=$1 image=$2 seen
     if [ -n "${JOURNAL_APPARMOR:-}" ]; then
@@ -159,7 +159,7 @@ find_pod_profile() {
         return 0
     fi
     seen=$(read_signal_check "$namespace" "$image")
-    [ "$seen" != refused ] || echo Unconfined
+    [ "$seen" = passed ] || echo Unconfined
 }
 
 # Runs a pod in which one process ends another, and prints whether that passed or was refused; nothing when it never ran.

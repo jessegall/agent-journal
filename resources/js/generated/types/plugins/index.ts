@@ -1,5 +1,5 @@
 import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData } from '../chat';
-import { ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, DriverMarkData, Icon, IconStatus, MenuReferenceData, PageActionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
+import { ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, DriverMarkData, PageActionData, Icon, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
 export type ChatDashboardPage = {
 dashboard: ProjectDashboardData,
 wordsOffers: WordsOfferData[],
@@ -513,6 +513,8 @@ readonly filesCount: number | null,
 readonly isLooking: boolean,
 readonly checked: PluginFolderData[],
 readonly leftOut: PluginFolderData[],
+readonly search: PageActionData | null,
+readonly failure: string | null,
 };
 export type PluginLineData = {
 readonly name: string,

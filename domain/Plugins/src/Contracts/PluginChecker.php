@@ -43,11 +43,11 @@ interface PluginChecker
     ): CheckReport;
 
     /**
-     * The folders to check and to leave out in the snapshot; none when the plugin cannot look for them or found nothing.
+     * The folders to check and to leave out in the snapshot; none when the plugin found nothing.
      *
-     * @param  CheckerDescription  $description
+     * @param  non-empty-list<string>  $words  those of the command that looks for them
      * @param  CheckoutSnapshot  $snapshot
      * @return Option<ProjectFolders>
      */
-    public function findFolders(CheckerDescription $description, CheckoutSnapshot $snapshot): Option;
+    public function findFolders(array $words, CheckoutSnapshot $snapshot): Option;
 }

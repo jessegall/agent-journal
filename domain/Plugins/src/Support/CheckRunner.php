@@ -69,7 +69,8 @@ final readonly class CheckRunner
      */
     private function findFolders(PluginCheckRun $run, string $claim, CheckoutSnapshot $snapshot): void
     {
-        $folders = $this->checker->foldersIn(PluginManifest::of($run->release->manifest), $snapshot);
+        $manifest = PluginManifest::of($run->release->manifest);
+        $folders = $this->checker->foldersIn($manifest, $snapshot, $run->trigger);
 
         if ($folders->isEmpty()) {
             $run->failWith($claim, PluginCheckRun::NO_FOLDERS);
@@ -81,7 +82,13 @@ final readonly class CheckRunner
 
         foreach ($run->findProjectPlugin() as $choice) {
             $this->commands->dispatch(
-                new FillProjectFoldersCommand($choice->plugin_id, $choice->id, $found->checked, $found->leftOut),
+                new FillProjectFoldersCommand(
+                    $choice->plugin_id,
+                    $choice->id,
+                    $found->checked,
+                    $found->leftOut,
+                    $run->trigger,
+                ),
             );
         }
 

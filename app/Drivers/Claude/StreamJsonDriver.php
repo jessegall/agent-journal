@@ -16,7 +16,7 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\RunLifetime;
-use App\Engine\Drivers\Exceptions\DriverStartRefused;
+use App\Engine\Drivers\Exceptions\SessionNotResumed;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -66,16 +66,23 @@ final readonly class StreamJsonDriver implements LaunchableDriver
     }
 
     /**
-     * Waits for the driver to accept a conversation being moved before it can receive a prompt.
+     * Waits for the driver to take up the earlier conversation, if there is one, before it can receive a prompt.
+     *
+     * @param  StreamJsonRun  $run
+     * @param  DriverStartOptions  $start
+     * @param  string  $sessionId
+     * @return void
+     *
+     * @throws SessionNotResumed when it ended instead
      */
     private function initialize(StreamJsonRun $run, DriverStartOptions $start, string $sessionId): void
     {
         $initialized = $run->initialize($sessionId);
 
-        if ($start->isMovingSession && ! $initialized) {
+        if ($start->resumedSessionId->isDefined() && ! $initialized) {
             $run->stop();
 
-            throw DriverStartRefused::sessionResumeFailed();
+            throw SessionNotResumed::byDriver();
         }
     }
 

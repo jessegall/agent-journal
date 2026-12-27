@@ -215,6 +215,13 @@ return [
 
     'findings.title' => 'Findings',
 
+    // ----------[ Folders ]----------
+
+    'folders.not_found' => 'No folders found',
+    'folders.replace_question' => 'Replace both lists?',
+    'folders.search' => 'Find folders',
+    'folders.search_failed' => 'Couldn’t read the project',
+
     // ----------[ Sources ]----------
 
     'sources.folder' => 'Folder',

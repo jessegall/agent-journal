@@ -28,6 +28,9 @@ journal as for every check: findings, tasks for them, reviews and numbers.
 | `command` | the program and its arguments, each a text of its own; `{project}` becomes the folder of the project |
 | `key` | the name of the check, `checker` when left out |
 | `files` | patterns of the files it reads, every file when left out |
+| `detect` | the arguments that look for the folders to check, see [Finding the folders](#finding-the-folders) |
+| `detect_again` | the same for the button that looks again, `detect` when left out |
+| `detect_label` | the words on that button, at most 30 characters; “Find folders” when left out |
 
 The user sees "Run its own program" with the image before they approve the release. Another image is a new release, which
 they approve again.
@@ -37,6 +40,27 @@ they approve again.
 - The journal gets the image once, from a registry that asks for no sign-in.
 - The program sees one copy of one project, which it can only read. It can write to a small `/tmp`.
 - It has no network and no keys, one processor, 2 GB of memory and 20 minutes. The user can stop it.
+
+## Finding the folders
+
+A project has a list of folders to check and one of folders to leave out. A plugin that names `detect` fills in both the
+first time it is switched on. From then on a user changes them, or presses the button that looks again.
+
+```json
+"checker": {
+    "image": "ghcr.io/someone/words@sha256:0123…",
+    "command": ["check", "{project}"],
+    "detect": ["folders", "{project}"],
+    "detect_label": "Auto detect"
+}
+```
+
+It runs in the same image, within 5 minutes, and prints one line of JSON. Without a folder in `paths` the lists stay as
+they are.
+
+```json
+{"paths": ["app", "lib"], "exclude": ["**/tests"]}
+```
 
 ## What it prints
 

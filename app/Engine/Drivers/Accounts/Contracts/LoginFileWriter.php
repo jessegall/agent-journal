@@ -64,6 +64,19 @@ interface LoginFileWriter
     public function copySessions(string $accountId, string $newAccountId): void;
 
     /**
+     * Copies the newest transcript of the session that one of the accounts has to the new account, unless it stands there
+     * already; whether the new account has it now.
+     *
+     * @param  string  $sessionId
+     * @param  list<string>  $accountIds
+     * @param  string  $newAccountId
+     * @return bool
+     *
+     * @throws AccountRefused when it could not be copied
+     */
+    public function fetchSession(string $sessionId, array $accountIds, string $newAccountId): bool;
+
+    /**
      * Removes the transcripts of the session from the folder of every one of the accounts, as agents that moved took a copy
      * along.
      *

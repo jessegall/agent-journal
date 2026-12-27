@@ -22,7 +22,12 @@ run_cluster_update() {
     build_cluster_images "$release" "$registry" "$commit" "$context" "$key" || fail "$(print_text update.image_not_built)"
     deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
     values=$(prepare_cluster_values)
-    ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || fail "$(print_text update.work_started)"
+    # Without its database the journal runs no work and cannot say so.
+    if database_answers; then
+        ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || stop_for_work "$?"
+    else
+        repair_cluster_database
+    fi
     mark_phase "$lock" "backup $commit"
     back_up_cluster_database "$folder/backups" "$installed"
     mark_phase "$lock" "start $commit"
@@ -52,6 +57,28 @@ read_cluster_settings() {
 # The PATH with the folder of a downloaded tool before it, when there is one.
 add_tools() {
     printf '%s\n' "${1:+$1:}$PATH"
+}
+
+# Ends the update for work that goes on; when nobody knows whether any runs, that is written already.
+stop_for_work() {
+    [ "$1" -eq 1 ] || exit 1
+    fail "$(print_text update.work_started)"
+}
+
+# Whether the database lets somebody in within ten seconds; one that hangs accepts the connection and never answers.
+database_answers() {
+    kubectl -n "$namespace" exec postgres-0 -- env PGCONNECT_TIMEOUT=10 psql -U postgres -Atc 'select 1' > /dev/null 2>&1
+}
+
+# Starts the database again as the new release describes it, on the volume it has. Its pod goes, as the cluster waits for
+# a pod that never gets ready before it replaces it.
+repair_cluster_database() {
+    print_text update.database_silent
+    helm template journal "$release/installer/helm/journal" --namespace "$namespace" --values "$values" \
+        --set-string stage=update --show-only templates/data.yaml | kubectl -n "$namespace" apply -f - > /dev/null
+    kubectl -n "$namespace" delete pod postgres-0 --ignore-not-found > /dev/null
+    kubectl -n "$namespace" rollout status statefulset/postgres --timeout=10m > /dev/null && database_answers ||
+        fail "$(print_text update.database_still_silent namespace "$namespace")"
 }
 
 # A packed dump of the database as the old release left it, kept in the backups folder.

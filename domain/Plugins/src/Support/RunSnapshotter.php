@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
-use App\Engine\Options\Option;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\ProjectFolders;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
 
@@ -25,13 +25,14 @@ final readonly class RunSnapshotter
     ) {}
 
     /**
-     * The snapshot for the run, with the folders that are set for the project in the settings file of the checker.
+     * The snapshot for the run, with the folders that are set for the project in the settings file of the checker. A search
+     * for those folders gets the file as the project has it.
      */
     public function snapshotFor(PluginCheckRun $run): CheckoutSnapshot
     {
         $snapshot = $this->taken($run);
 
-        if (! $snapshot->isCaptured()) {
+        if (! $snapshot->isCaptured() || $run->reach->is(RunReach::Folders)) {
             return $snapshot;
         }
 

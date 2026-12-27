@@ -62,6 +62,14 @@ final class AccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a start whose earlier conversation could not be brought to the account it runs on.
+     */
+    public static function sessionNotCopied(): self
+    {
+        return new self('account.session_not_copied', __('core.engine.drivers.accounts.refused.session_not_copied'));
+    }
+
+    /**
      * Refuses to forget a session while files of it are still there.
      */
     public static function sessionNotRemoved(): self

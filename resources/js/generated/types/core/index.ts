@@ -2555,6 +2555,7 @@ export type RecordAgentSessionData = {
 readonly driver: string,
 readonly providerSessionId: string,
 readonly driverImage: DriverImageData | null,
+readonly accountId: string | null,
 };
 export type RecordEditorPageLayout = {
 text: EditorTextData,

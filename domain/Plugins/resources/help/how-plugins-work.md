@@ -21,6 +21,8 @@ The folders are set for each project, on the page of the plugin for that project
 
 A plugin that can look for them fills in both lists the first time you switch it on. From then on they are yours: nothing changes them but you, or an agent you ask.
 
+Such a plugin also has a button beside **Folders** that looks again, such as **Auto detect**. What it finds replaces both lists.
+
 ## A release
 
 Nothing of a plugin runs before you approved that release. You see what is in it, and an agent can review it for you. A new release waits for your approval again, and the old one works on until then.

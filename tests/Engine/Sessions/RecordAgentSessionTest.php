@@ -62,7 +62,15 @@ final class RecordAgentSessionTest extends EngineTestCase
         $runId = $this->runWith($actor, StreamJsonDriver::class);
 
         $this->dispatch(new EndDriverRunCommand($runId));
-        $this->dispatch(new RecordAgentSessionCommand($actor->actorId(), StreamJsonDriver::class, 'after-end', $runId));
+        $this->dispatch(
+            new RecordAgentSessionCommand(
+                $actor->actorId(),
+                StreamJsonDriver::class,
+                'after-end',
+                $runId,
+                $this->accountId(),
+            ),
+        );
 
         $this->assertTrue(AgentSession::query()->firstOrFail()->driver_image->isEmpty());
 

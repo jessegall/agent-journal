@@ -10,6 +10,7 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Exceptions\TurnFailed;
 use Illuminate\Support\Str;
 
 /**
@@ -22,6 +23,11 @@ final class StartFailureData extends JournalData
      * The words Docker uses on a full disk.
      */
     private const string DISK_FULL = 'no space left on device';
+
+    /**
+     * The most characters of the driver's own words the chat shows.
+     */
+    private const int WORDS_LIMIT = 300;
 
     /**
      * @param  string  $reason
@@ -48,6 +54,18 @@ final class StartFailureData extends JournalData
         }
 
         return new self($reason, isSignInNeeded: $isSignInNeeded);
+    }
+
+    /**
+     * A turn the driver ended as failed, with why in its own words when it gave any.
+     */
+    public static function ofTurn(TurnFailed $failed): self
+    {
+        $reason = $failed->words
+            ->map(Str::limit(?, self::WORDS_LIMIT))
+            ->getOrCall(static fn (): string => __('agents.starts.failure.no_answer'));
+
+        return new self($reason);
     }
 
     /**

@@ -16,6 +16,7 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\RunLifetime;
+use App\Engine\Drivers\Exceptions\SessionNotResumed;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -36,6 +37,8 @@ final readonly class AppServerDriver implements LaunchableDriver
 
     /**
      * {@inheritDoc}
+     *
+     * @throws SessionNotResumed when it did not take up the earlier conversation
      */
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
@@ -45,7 +48,11 @@ final readonly class AppServerDriver implements LaunchableDriver
         $connection = $this->launcher->start($process->stayingOpen($lasting));
         $run = new AppServerRun($connection, $events);
 
-        $run->initialize($start);
+        if (! $run->initialize($start) && $start->resumedSessionId->isDefined()) {
+            $run->stop();
+
+            throw SessionNotResumed::byDriver();
+        }
 
         return $run;
     }

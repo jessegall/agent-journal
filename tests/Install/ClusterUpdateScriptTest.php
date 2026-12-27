@@ -32,6 +32,8 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             'config current-context') echo k3s-here ;;
             *'get service kube-dns'*) echo 10.43.0.10 ;;
             *'logs journal-signal-check') echo refused ;;
+            *' exec postgres-0 '*'select 1') [ ! -f "$HOME/database-hangs" ] ;;
+            *'delete pod postgres-0'*) [ -f "$HOME/database-stays-away" ] || rm -f "$HOME/database-hangs" ;;
             *' exec postgres-0 '*) echo 'a dump of the database' ;;
             *' exec -i journal-0 '*'php artisan'*) ;;
             *' exec -i journal-0 '*)
@@ -146,6 +148,54 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertGreaterThan(strpos($calls, 'stage=beside'), strpos($calls, 'stage=update'));
         $this->assertStringNotContainsString('php artisan down', $calls);
         $this->assertStringNotContainsString('helm rollback', $calls);
+    }
+
+    public function test_an_update_starts_a_database_that_hangs_again_as_the_new_release_describes_it(): void
+    {
+        File::put("{$this->docker->home}/database-hangs", '');
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertTrue($run->hasSucceeded(), $run->output.$run->errorOutput);
+        $this->assertSame($this->commit, trim(File::get("{$this->folder}/.installed-commit")));
+
+        $calls = $this->calls();
+
+        $this->assertStringNotContainsString('journal:running-work', $calls);
+        $this->assertStringContainsString('--show-only templates/data.yaml', $calls);
+        $this->assertGreaterThan(strpos($calls, 'delete pod postgres-0'), strpos($calls, 'pg_dump'));
+    }
+
+    public function test_a_database_that_stays_away_leaves_the_running_release_as_it_is(): void
+    {
+        File::put("{$this->docker->home}/database-hangs", '');
+        File::put("{$this->docker->home}/database-stays-away", '');
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertSame(self::INSTALLED, trim(File::get("{$this->folder}/.installed-commit")));
+        $this->assertStringNotContainsString('stage=beside', $this->calls());
+        $this->assertStringNotContainsString('pg_dump', $this->calls());
+    }
+
+    public function test_a_journal_that_cannot_say_whether_work_runs_is_named_by_its_cause_alone(): void
+    {
+        $answer = '[2026-12-26 23:04:35] production.ERROR: The port is closed (Connection: pgsql) {"exception":"trace"}';
+        $asked = "*' exec -i journal-0 '*'php artisan'*) ";
+
+        $this->docker->addExecutable(
+            'kubectl',
+            str_replace("{$asked};;", "{$asked}echo '{$answer}'; exit 1 ;;", self::KUBECTL),
+        );
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString('The port is closed', $run->errorOutput);
+        $this->assertStringNotContainsString('production.ERROR', $run->errorOutput);
+        $this->assertStringNotContainsString('exception', $run->errorOutput);
+        $this->assertStringNotContainsString('Work still runs', $run->errorOutput);
     }
 
     public function test_a_machine_without_docker_builds_its_updates_and_leaves_nothing_of_them_when_the_journal_goes(): void

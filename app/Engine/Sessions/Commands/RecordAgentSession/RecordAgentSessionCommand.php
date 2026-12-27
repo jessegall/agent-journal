@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\AgentSessionResource;
@@ -25,6 +26,7 @@ final readonly class RecordAgentSessionCommand extends Command
      * @param  class-string<Driver>  $driver
      * @param  string  $providerSessionId
      * @param  string  $runId
+     * @param  string  $accountId
      */
     public function __construct(
         #[Target(Actor::class)]
@@ -33,5 +35,7 @@ final readonly class RecordAgentSessionCommand extends Command
         public string $providerSessionId,
         #[Target(DriverRun::class)]
         public string $runId,
+        #[Target(Account::class)]
+        public string $accountId,
     ) {}
 }

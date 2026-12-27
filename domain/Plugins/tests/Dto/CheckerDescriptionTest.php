@@ -46,6 +46,28 @@ final class CheckerDescriptionTest extends EngineTestCase
         $this->assertTrue(CheckerDescription::declared(self::CHECKER, [])->folderSearch->isEmpty());
     }
 
+    public function test_a_plugin_names_the_button_that_looks_anew_and_the_command_behind_it(): void
+    {
+        $words = ['detect-folders', '--fresh'];
+
+        $named = CheckerDescription::declared(
+            [...self::CHECKER, 'detect_again' => $words, 'detect_label' => 'Auto detect'],
+            [],
+        );
+
+        $this->assertSame($words, $named->newFolderSearch->get());
+        $this->assertSame('Auto detect', $named->folderSearchLabel->get());
+    }
+
+    #[TestWith(['detect_again', ['detect', '; rm']])]
+    #[TestWith(['detect_label', ' Auto detect'])]
+    public function test_a_button_that_looks_anew_with_wrong_words_is_refused(string $key, mixed $value): void
+    {
+        $this->expectException(PluginRefused::class);
+
+        CheckerDescription::declared([...self::CHECKER, $key => $value], []);
+    }
+
     #[TestWith(['detect-folders'])]
     #[TestWith([['detect folders']])]
     #[TestWith([['detect', '; rm']])]

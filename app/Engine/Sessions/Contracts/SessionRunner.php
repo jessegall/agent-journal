@@ -13,6 +13,7 @@ use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\Option;
 use App\Engine\Sessions;
 use App\Engine\Sessions\Dto\TurnReply;
+use App\Engine\Sessions\Exceptions\TurnFailed;
 use App\Engine\Sessions\SessionSettings;
 use Illuminate\Container\Attributes\Bind;
 
@@ -56,6 +57,8 @@ interface SessionRunner
      * @param  string  $prompt
      * @param  PromptDelivery  $delivery  told when the driver took the prompt
      * @return Option<TurnReply>
+     *
+     * @throws TurnFailed when the driver ended the turn as failed, and nobody stopped it
      */
     public function request(Actor $agent, SessionSettings $settings, string $prompt, PromptDelivery $delivery): Option;
 }

@@ -7,15 +7,18 @@ namespace App\Engine\Sessions\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Data\SessionVersionData;
 use App\Engine\Sessions\Dto\AgentActivity;
 use App\Engine\Sessions\Dto\RecordAgentSessionData;
 use App\Engine\Sessions\Events\AgentSessionForgotten;
+use App\Engine\Sessions\Events\AgentSessionLost;
 use App\Engine\Sessions\Resources\AgentSessionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -34,6 +37,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property ClearableOption<DriverImageData> $driver_image
  * @property int $version
+ * @property ClearableOption<string> $account_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -65,6 +69,7 @@ final class AgentSession extends RootModel
         return [
             'driver_image' => ClearableOption::asCast(DriverImageData::class),
             'driver' => DriverCast::class,
+            'account_id' => ClearableOption::class,
         ];
     }
 
@@ -126,6 +131,28 @@ final class AgentSession extends RootModel
 
         $this->raise(new AgentSessionForgotten($this->id, $this->actor_id));
     }
+
+    /**
+     * Forgets the session, as its conversation is nowhere any more.
+     */
+    public function lose(): void
+    {
+        $this->delete();
+
+        $this->raise(new AgentSessionLost($this->id, $this->actor_id));
+    }
+
+    /**
+     * Keeps that the account has the conversation from now on.
+     */
+    public function moveTo(Account $account): void
+    {
+        $this->account_id = new Some($account->id);
+
+        $this->save();
+    }
+
+    // ----------[ Predicates ]----------
 
     // ----------[ Getters ]----------
 

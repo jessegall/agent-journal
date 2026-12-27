@@ -12,6 +12,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Drivers\Exceptions\SessionNotResumed;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -143,6 +144,26 @@ final class StreamJsonDriverTest extends EngineTestCase
 
         $this->assertSame(['banana', 'banana'], $events->texts);
         $this->assertSame([DriverOutputType::TurnCompleted], $events->turnEnds);
+    }
+
+    public function test_a_session_whose_conversation_is_gone_is_refused_before_the_prompt(): void
+    {
+        $launcher = RecordedDriver::fromFile(
+            base_path('tests/Recordings/Drivers/claude-stream-json-missing-session.jsonl'),
+        );
+
+        $start = new DriverStartOptions(
+            '01JACTORAAAAAAAAAAAAAAAAAA',
+            Model::Haiku,
+            '/work',
+            'unused',
+            effort: new Some(Effort::Low),
+            resumedSessionId: new Some('0f9c2d1e-6a55-4a7f-9a55-0c1d2e3f4a5b'),
+        );
+
+        $this->expectException(SessionNotResumed::class);
+
+        new StreamJsonDriver($launcher)->start($start, new EventRecorder());
     }
 
     public function test_a_resumed_session_starts_with_resume(): void

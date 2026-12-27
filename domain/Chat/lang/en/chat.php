@@ -35,6 +35,7 @@ return [
     'agent_change.account' => 'Account',
     'agent_change.effort' => 'Effort',
     'agent_change.model' => 'Model',
+    'agent_change.new_session' => 'New session · Earlier conversation not found',
     'agent_change.not_started' => 'Not started',
     'agent_change.queued' => 'Queued',
     'agent_change.reading' => 'Reading the chat',

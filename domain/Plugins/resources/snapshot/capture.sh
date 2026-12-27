@@ -156,7 +156,8 @@ print_config() (
     print_packed_config "$name"
 )
 
-# Puts those settings in the copy too, at their own path, when Git ignores them and so they are not among its files.
+# Puts those settings in the copy too, at their own path, when Git ignores them and so they are not among its files, and
+# prints the file like the others: the copy holds nothing its report does not name.
 copy_config() {
     local packed
     [ ! -e "$1" ] || return 0
@@ -164,6 +165,7 @@ copy_config() {
     [ -n "$packed" ] || return 0
     mkdir -p "${1%/*}"
     printf '%s' "${packed#*	}" | base64 -d > "$1"
+    printf 'file\t%s\t%s\t%s\n' "$(printf '%s\n' "$1" | hash_paths | cut -c 1-64)" "$(wc -c < "$1" | tr -d ' ')" "$SETTINGS_FILE"
 }
 
 # The file packed on one line; nothing for one that is missing, too large or lies behind a link.

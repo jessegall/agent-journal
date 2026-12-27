@@ -36,6 +36,7 @@ use Domain\Plugins\Commands\RestoreProjectPlugin\RestoreProjectPluginCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\ScheduleAdvisoryCheck\ScheduleAdvisoryCheckCommand;
+use Domain\Plugins\Commands\SearchFoldersAgain\SearchFoldersAgainCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\StartFolderSearch\StartFolderSearchCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
@@ -152,6 +153,7 @@ use Override;
         StartWholeRunCommand::class,
         FillProjectFoldersCommand::class,
         StartFolderSearchCommand::class,
+        SearchFoldersAgainCommand::class,
         CancelPluginCheckCommand::class,
         RetryPluginCheckCommand::class,
         UpdateProjectPluginCommand::class,

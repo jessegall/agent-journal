@@ -14,6 +14,7 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\ProjectFolders;
+use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -63,13 +64,20 @@ final readonly class ReleaseChecker
      *
      * @param  PluginManifest  $manifest
      * @param  CheckoutSnapshot  $snapshot
+     * @param  CheckTrigger  $trigger  what started the search
      * @return Option<ProjectFolders>
      */
-    public function foldersIn(PluginManifest $manifest, CheckoutSnapshot $snapshot): Option
+    public function foldersIn(PluginManifest $manifest, CheckoutSnapshot $snapshot, CheckTrigger $trigger): Option
     {
+        $search = $manifest->folderSearchFor($trigger);
+
         foreach ($manifest->checker as $description) {
+            foreach ($description->checkImage as $checkImage) {
+                return $search->map($checkImage->withCommand(...))->flatMap($this->images->findFolders(?, $snapshot));
+            }
+
             foreach ($this->checkersOf($description) as $checker) {
-                return $checker->findFolders($description, $snapshot);
+                return $search->flatMap($checker->findFolders(?, $snapshot));
             }
         }
 

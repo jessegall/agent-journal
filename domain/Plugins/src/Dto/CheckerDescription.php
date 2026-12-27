@@ -37,7 +37,7 @@ final readonly class CheckerDescription
      */
     private const int SEARCH_WORDS_LIMIT = 10;
 
-    private const string SEARCH_WORD_SHAPE = '/^[\w.:=-]{1,100}$/D';
+    private const string SEARCH_WORD_SHAPE = '/^(?:\{project}|[\w.:=-]{1,100})$/D';
 
     /**
      * @param  string  $key
@@ -47,6 +47,8 @@ final readonly class CheckerDescription
      * @param  Option<CheckImage>  $checkImage  the one the plugin brings; none for a checker of the journal
      * @param  Option<string>  $label  the words on the button that starts it
      * @param  Option<non-empty-list<string>>  $folderSearch  the words of its command that finds the folders of a project
+     * @param  Option<non-empty-list<string>>  $newFolderSearch  those of the command a user has it look anew with
+     * @param  Option<string>  $folderSearchLabel  the words on the button for that
      */
     private function __construct(
         public string $key,
@@ -56,6 +58,8 @@ final readonly class CheckerDescription
         public Option $checkImage = new None(),
         public Option $label = new None(),
         public Option $folderSearch = new None(),
+        public Option $newFolderSearch = new None(),
+        public Option $folderSearchLabel = new None(),
     ) {}
 
     /**
@@ -88,6 +92,8 @@ final readonly class CheckerDescription
         $rulesFile = Option::fromArraysValue($fields, 'rules');
         $label = Option::fromArraysValue($fields, 'label');
         $folderSearch = Option::fromArraysValue($fields, 'detect');
+        $newFolderSearch = Option::fromArraysValue($fields, 'detect_again');
+        $folderSearchLabel = Option::fromArraysValue($fields, 'detect_label');
 
         $hasFiles = $files !== [] && array_all($files, PackagePath::isPattern(...));
 
@@ -96,6 +102,8 @@ final readonly class CheckerDescription
             ...$rulesFile->filterNot(in_array(?, $packageFiles, true)),
             ...$label->filterNot(self::isLabel(...)),
             ...$folderSearch->filterNot(self::isCommand(...)),
+            ...$newFolderSearch->filterNot(self::isCommand(...)),
+            ...$folderSearchLabel->filterNot(self::isLabel(...)),
         ];
 
         $isValid = PluginManifest::isKey($key) && $hasFiles && $misfits === [];
@@ -112,6 +120,8 @@ final readonly class CheckerDescription
             $checkImage,
             $label,
             $folderSearch,
+            $newFolderSearch,
+            $folderSearchLabel,
         );
     }
 

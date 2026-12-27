@@ -26,6 +26,7 @@ final class AgentSessionResource extends JournalResource
      * @param  string  $id
      * @param  string  $actorId
      * @param  string  $providerSessionId
+     * @param  Option<string>  $accountId
      * @param  class-string<Driver>  $driver
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
@@ -36,6 +37,7 @@ final class AgentSessionResource extends JournalResource
         public readonly string $id,
         public readonly string $actorId,
         public readonly string $providerSessionId,
+        public readonly Option $accountId,
         #[WithTransformer(DriverKeyTransformer::class)]
         public readonly string $driver,
         public readonly Carbon $createdAt,

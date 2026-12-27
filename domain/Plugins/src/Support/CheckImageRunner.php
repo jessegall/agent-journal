@@ -7,15 +7,20 @@ namespace Domain\Plugins\Support;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerLimit;
+use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\ImageFetchFailed;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Closure;
 use Domain\Plugins\Dto\CheckImage;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\FilesToCheck;
+use Domain\Plugins\Dto\ProjectFolders;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -35,6 +40,11 @@ final readonly class CheckImageRunner
     private const int FETCH_SECONDS_LIMIT = 300;
 
     private const int SECONDS_LIMIT = 1200;
+
+    /**
+     * The seconds the command that looks for the folders may take.
+     */
+    private const int SEARCH_SECONDS_LIMIT = 300;
 
     private const int MEMORY_GIGABYTES = 2;
 
@@ -71,29 +81,68 @@ final readonly class CheckImageRunner
             return CheckReport::incomplete('no-files');
         }
 
-        try {
-            $this->docker->fetchImage($checkImage->image, self::FETCH_SECONDS_LIMIT);
-        } catch (ImageFetchFailed $failure) {
-            $this->log->warning($failure->getMessage());
-
+        if (! $this->hasFetched($checkImage)) {
             return CheckReport::incomplete('image-unavailable');
         }
 
-        $mount = MountSource::of(CheckoutSnapshotter::VOLUME)
-            ->folder($snapshot->folder)
-            ->readOnlyAt(self::PROJECT_FOLDER);
-
-        $start = ContainerStart::shortLived($checkImage->image, new EnvironmentVariableBag(), [$mount])
-            ->withCommand($checkImage->commandFor(self::PROJECT_FOLDER))
-            ->isolatedWithin(ContainerLimit::of(cores: 1, memory: self::MEMORY_GIGABYTES))
-            ->withLogOf(self::LOG_MEGABYTES);
-
         $result = $this->containers->followedResultOf(
-            $start,
+            self::startOf($checkImage, $snapshot)->withLogOf(self::LOG_MEGABYTES),
             self::SECONDS_LIMIT,
             static fn (): bool => $advance(0, $total),
         );
 
         return CheckReport::ofContainer($result)->within($files);
+    }
+
+    /**
+     * The folders to check and to leave out, as the image prints them; none when it found nothing.
+     *
+     * @param  CheckImage  $checkImage  with the command that looks for them
+     * @param  CheckoutSnapshot  $snapshot
+     * @return Option<ProjectFolders>
+     */
+    public function findFolders(CheckImage $checkImage, CheckoutSnapshot $snapshot): Option
+    {
+        if (! $this->hasFetched($checkImage)) {
+            return new None();
+        }
+
+        $start = self::startOf($checkImage, $snapshot);
+        $result = $this->containers->followedResultOf($start, self::SEARCH_SECONDS_LIMIT, static fn (): bool => true);
+
+        return new Some($result)
+            ->filter(static fn (ContainerResult $result): bool => $result->hasExitedWith(0))
+            ->flatMap(static fn (ContainerResult $result): Option => ProjectFolders::fromPrinted($result->output))
+            ->filterNot(static fn (ProjectFolders $folders): bool => $folders->isEmpty());
+    }
+
+    /**
+     * Whether the image is here, after fetching it when it was not.
+     */
+    private function hasFetched(CheckImage $checkImage): bool
+    {
+        try {
+            $this->docker->fetchImage($checkImage->image, self::FETCH_SECONDS_LIMIT);
+
+            return true;
+        } catch (ImageFetchFailed $failure) {
+            $this->log->warning($failure->getMessage());
+
+            return false;
+        }
+    }
+
+    /**
+     * The start of the image's command on the copy of the project.
+     */
+    private static function startOf(CheckImage $checkImage, CheckoutSnapshot $snapshot): ContainerStart
+    {
+        $mount = MountSource::of(CheckoutSnapshotter::VOLUME)
+            ->folder($snapshot->folder)
+            ->readOnlyAt(self::PROJECT_FOLDER);
+
+        return ContainerStart::shortLived($checkImage->image, new EnvironmentVariableBag(), [$mount])
+            ->withCommand($checkImage->commandFor(self::PROJECT_FOLDER))
+            ->isolatedWithin(ContainerLimit::of(cores: 1, memory: self::MEMORY_GIGABYTES));
     }
 }

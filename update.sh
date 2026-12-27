@@ -110,16 +110,16 @@ hand_over_to_candidate() {
     exec sh "$1/candidate/update.sh"
 }
 
-# Ends the update with a reason unless no work runs within the given seconds; nothing has changed when it does.
+# Says why the update ends unless no work runs within the given seconds: 1 when work goes on, 2 when nobody knows.
 ensure_idle() {
     local response status=0
     response=$(wait_for_idle_journal "$1") || status=$?
     case $status in
         0) return 0 ;;
         1) print_text update.work_runs answer "$response" >&2 ;;
-        *) print_text update.work_unknown answer "$response" >&2 ;;
+        *) print_text "update.$(runs_in_cluster . && echo pods || echo work)_unknown" answer "$response" >&2 ;;
     esac
-    return 1
+    return "$status"
 }
 
 # Waits while an agent works or storage work runs, saying what it waits for. Prints what still runs and returns 1
@@ -127,13 +127,18 @@ ensure_idle() {
 wait_for_idle_journal() {
     local seconds=$1 waited=0 running
     while :; do
-        running=$(run_in_app php artisan journal:running-work 2>&1) || { printf '%s' "$running" | tr '\n' ' '; return 2; }
+        running=$(run_in_app php artisan journal:running-work 2>&1) || { print_cause "$running"; return 2; }
         [ -n "$running" ] || return 0
         [ "$waited" -lt "$seconds" ] || { printf '%s' "$running" | tr '\n' ';'; return 1; }
         printf 'Waiting for the work that still runs:\n%s\n' "$running" >&2
         sleep 10
         waited=$((waited + 10))
     done
+}
+
+# The cause in an error of the app: its first line, without the time before it and the query and the trace behind it.
+print_cause() {
+    printf '%s\n' "$1" | grep -m 1 . | sed -e 's/^\[[^]]*\] [a-z]*\.ERROR: //' -e 's/ (Connection: .*//' -e 's/ {"exception".*//'
 }
 
 # Starts no new work while the database is backed up and migrated: the journal takes no request and runs no queued job.

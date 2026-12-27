@@ -12,6 +12,7 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Closure;
 use Domain\Plugins\Contracts\PluginChecker;
@@ -133,10 +134,9 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
      * {@inheritDoc}
      */
     #[Override]
-    public function findFolders(CheckerDescription $description, CheckoutSnapshot $snapshot): Option
+    public function findFolders(array $words, CheckoutSnapshot $snapshot): Option
     {
-        return $description->folderSearch
-            ->map($this->searched(?, $snapshot))
+        return new Some($this->searched($words, $snapshot))
             ->filter(static fn (ContainerResult $result): bool => $result->hasExitedWith(0))
             ->flatMap(static fn (ContainerResult $result): Option => ProjectFolders::fromPrinted($result->output))
             ->filterNot(static fn (ProjectFolders $folders): bool => $folders->isEmpty());

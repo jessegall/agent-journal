@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Resources\ProjectPluginResource;
@@ -25,6 +26,7 @@ final readonly class FillProjectFoldersCommand extends Command
      * @param  string  $projectPluginId
      * @param  list<string>  $checked
      * @param  list<string>  $leftOut
+     * @param  CheckTrigger  $trigger  what started the search
      */
     public function __construct(
         #[Target(Plugin::class)]
@@ -33,5 +35,6 @@ final readonly class FillProjectFoldersCommand extends Command
         public string $projectPluginId,
         public array $checked,
         public array $leftOut,
+        public CheckTrigger $trigger,
     ) {}
 }

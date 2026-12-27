@@ -30,9 +30,9 @@ final class AppServerRun extends JsonLinesRun
     private bool $hasWords = false;
 
     /**
-     * Introduces the journal, then opens a new thread or resumes the start's one.
+     * Introduces the journal, then opens a new thread or resumes the start's one; whether the driver did.
      */
-    public function initialize(DriverStartOptions $start): void
+    public function initialize(DriverStartOptions $start): bool
     {
         $this->writeJson(AppServerRequest::initialize());
         $this->responseTo(AppServerRequest::INITIALIZE_ID);
@@ -42,6 +42,8 @@ final class AppServerRun extends JsonLinesRun
         $this->writeJson($this->threadRequestOf($start));
 
         $this->sessionId = $this->responseTo(AppServerRequest::THREAD_ID)->threadId();
+
+        return $this->sessionId->isDefined();
     }
 
     /**

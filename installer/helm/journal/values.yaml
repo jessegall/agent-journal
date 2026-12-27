@@ -21,9 +21,9 @@ images:
   postgres: postgres:18-alpine
   redis: redis:8-alpine
   dind: docker:28-dind
-# The AppArmor profile of every pod: none named leaves it to the node's runtime, which works on a node without AppArmor
-# too; Unconfined on a node whose runtime profile refuses signals between the processes of one container (k3s on Ubuntu
-# 26.04 does), which hangs Postgres and every Go program.
+# The AppArmor profile of every pod. None named leaves it to the node's runtime, except for Postgres, which then gets none.
+# Unconfined on a node whose runtime profile refuses signals between the processes of one container, as k3s on Ubuntu
+# 26.04 does: every Go program hangs there.
 appArmor: ""
 # Never for images imported into the node, as the single-node trial does; IfNotPresent for a registry.
 pullPolicy: IfNotPresent

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import type { FolderList, PluginFoldersData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import { numberText } from "../composables/findingNumbers";
@@ -8,8 +9,8 @@ import PluginFolderSkeleton from "./PluginFolderSkeleton.vue";
 import PluginSection from "./PluginSection.vue";
 
 /**
- * The folders of the project the plugin checks and those it leaves out, with how many files are left to check. Only one
- * of the two lists is added to at a time.
+ * The folders of the project the plugin checks and those it leaves out, with how many files are left to check and the
+ * button that has the plugin look for them. Only one of the two lists is added to at a time.
  */
 
 // ----------[ Setup ]----------
@@ -45,9 +46,19 @@ function openAt(side: FolderList, isOpen: boolean): void {
 
 <template>
     <PluginSection :title="translate('plugins.frontend.plugin_folders.title')">
-        <template v-if="filesLabel !== null && !folders.isLooking" #aside>
-            <span class="text-small whitespace-nowrap text-text-3 tabular-nums" data-plugin-folder-files>
-                {{ filesLabel }}
+        <template v-if="!folders.isLooking" #aside>
+            <span class="flex items-center gap-3">
+                <template v-if="folders.failure">
+                    <span class="text-small text-tone-warn" role="status" data-plugin-folder-failure>
+                        {{ folders.failure }}
+                    </span>
+                </template>
+                <template v-else-if="filesLabel !== null">
+                    <span class="text-small whitespace-nowrap text-text-3 tabular-nums" data-plugin-folder-files>
+                        {{ filesLabel }}
+                    </span>
+                </template>
+                <PageActionButton v-if="folders.search" :action="folders.search" />
             </span>
         </template>
         <div>

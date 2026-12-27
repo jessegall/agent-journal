@@ -147,6 +147,26 @@ final class TurnCollector implements DriverListener
     }
 
     /**
+     * Whether the driver took the prompt and ended its turn as failed.
+     */
+    public function hasFailed(): bool
+    {
+        return $this->hasPrompt && $this->hasEnded && ! $this->isCompleted;
+    }
+
+    /**
+     * The driver's last text of the turn; none when it wrote nothing at its end.
+     *
+     * @return Option<string>
+     */
+    public function finalWords(): Option
+    {
+        return $this->finalText
+            ->map(trim(...))
+            ->filter(static fn (string $text): bool => Option::fromValue($text)->isDefined());
+    }
+
+    /**
      * Sets the run the turn works in, and who receives what the agent writes in it.
      *
      * @param  RunOrigin  $origin
@@ -308,10 +328,7 @@ final class TurnCollector implements DriverListener
 
         $written = $this->writtenTexts();
 
-        return $this->finalText
-            ->map(trim(...))
-            ->filter(static fn (string $text): bool => Option::fromValue($text)->isDefined())
-            ->orElse(Option::fromValue(array_last($written)));
+        return $this->finalWords()->orElse(Option::fromValue(array_last($written)));
     }
 
     /**

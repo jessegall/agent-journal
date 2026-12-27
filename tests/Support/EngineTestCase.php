@@ -374,6 +374,7 @@ abstract class EngineTestCase extends TestCase
      * @param  class-string<Driver>  $driver
      * @param  string  $providerSessionId
      * @param  Option<DriverImageData>  $receipt
+     * @param  Option<string>  $accountId  the account the turn ran on; a new one when it does not matter
      * @return AgentSessionResource
      */
     protected function recordSession(
@@ -381,6 +382,7 @@ abstract class EngineTestCase extends TestCase
         string $driver,
         string $providerSessionId,
         Option $receipt = new None(),
+        Option $accountId = new None(),
     ): AgentSessionResource {
         $run = new CreateDriverRunCommand(
             $actor->actorId(),
@@ -393,7 +395,10 @@ abstract class EngineTestCase extends TestCase
 
         $runId = $this->dispatch($run)->id;
 
-        return $this->dispatch(new RecordAgentSessionCommand($actor->actorId(), $driver, $providerSessionId, $runId));
+        $accountId = $accountId->getOrCall($this->accountId(...));
+        $command = new RecordAgentSessionCommand($actor->actorId(), $driver, $providerSessionId, $runId, $accountId);
+
+        return $this->dispatch($command);
     }
 
     /**

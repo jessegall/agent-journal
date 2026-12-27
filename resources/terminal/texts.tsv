@@ -304,6 +304,8 @@ update.cluster_silent	The cluster :context does not answer, or kubectl uses anot
 update.compose_rejected	Compose does not accept the new release's compose.yaml.
 update.database_back	The database is as it was before the update again.
 update.database_not_back	The database could not be put back. Its backup is :file.
+update.database_silent	The database does not answer, so it is started again first.
+update.database_still_silent	The database still does not answer, so nothing else changed. See why with: kubectl -n :namespace logs postgres-0
 update.docker_needed	Docker is needed: install Docker Desktop or Docker Engine first.
 update.docker_silent	Docker does not answer: start Docker, then run this again.
 update.download_empty	The download holds no commit, so nothing changed.
@@ -318,6 +320,7 @@ update.no_installed_commit	This folder has no .installed-commit: it was not inst
 update.no_space	The disk has :free GB free and the new version needs :needed GB. Free some space and update again.
 update.not_stopped	The journal could not stop taking new work, so nothing changed.
 update.old_release_back	The installed commit is still :commit; the files are the old release again.
+update.pods_unknown	The journal could not say whether work runs, so nothing changed: :answer. See which part is down with: kubectl get pods -A
 update.release_refused	The new release has a fault, so nothing changed: :problems
 update.restarting	Restarting the services
 update.services_not_restarted	The old services could not be restarted: run docker compose up -d.

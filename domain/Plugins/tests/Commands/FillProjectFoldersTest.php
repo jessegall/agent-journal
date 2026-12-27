@@ -8,6 +8,7 @@ use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSetti
 use Domain\Plugins\Commands\FillProjectFolders\FillProjectFoldersCommand;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Enums\CheckRuns;
+use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Events\ProjectPluginUpdated;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
@@ -79,7 +80,13 @@ final class FillProjectFoldersTest extends EngineTestCase
     private function fill(array $checked, array $leftOut): void
     {
         $this->dispatch(
-            new FillProjectFoldersCommand($this->choice->plugin_id, $this->choice->id, $checked, $leftOut),
+            new FillProjectFoldersCommand(
+                $this->choice->plugin_id,
+                $this->choice->id,
+                $checked,
+                $leftOut,
+                CheckTrigger::Schedule,
+            ),
         );
     }
 

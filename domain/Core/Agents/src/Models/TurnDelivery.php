@@ -180,7 +180,12 @@ final class TurnDelivery extends RootModel implements Prunable
 
         $this->raise(new TurnDeliveryResumed($this->id, $this->actor_id, $this->inbox_id));
 
-        return new ReplyToMessage($this->actor_id, $this->inbox_id, (string) array_last($this->message_ids));
+        return new ReplyToMessage(
+            $this->actor_id,
+            $this->inbox_id,
+            (string) array_last($this->message_ids),
+            isOwed: true,
+        );
     }
 
     /**

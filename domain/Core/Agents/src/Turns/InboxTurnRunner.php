@@ -18,6 +18,7 @@ use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Engine\Sessions\Contracts\SessionRunner;
 use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Exceptions\TurnBrokenOff;
+use App\Engine\Sessions\Exceptions\TurnFailed;
 use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Sessions\SessionSettings;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
@@ -185,6 +186,14 @@ final readonly class InboxTurnRunner
             $this->starts->finish($actorId, $inboxId);
 
             return;
+        } catch (TurnFailed $failed) {
+            report($failed);
+
+            $this->texts->keep($failed->origin);
+
+            $this->showFailed($actorId, $inboxId, array_keys($versions), StartFailureData::ofTurn($failed));
+
+            return;
         }
 
         $this->starts->finish($actorId, $inboxId);
@@ -234,6 +243,28 @@ final readonly class InboxTurnRunner
 
             $this->texts->withdraw($reply->origin);
         }
+    }
+
+    /**
+     * Shows why the turn failed: its messages wait for Resume, and one about something else says it in the inbox.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds
+     * @param  StartFailureData  $failure
+     * @return void
+     */
+    private function showFailed(string $actorId, string $inboxId, array $messageIds, StartFailureData $failure): void
+    {
+        if ($messageIds !== []) {
+            $this->keepWaiting($actorId, $inboxId, $messageIds, $failure);
+
+            return;
+        }
+
+        $this->starts->finish($actorId, $inboxId);
+
+        $this->inboxes->send($inboxId, $failure->reason);
     }
 
     /**
@@ -319,7 +350,7 @@ final readonly class InboxTurnRunner
 
     /**
      * What of the reply goes in the inbox: all of it, or only its closing words where someone of another journal reads
-     * along, as the rest tells how the agent worked.
+     * along, as the rest is about how the agent worked.
      *
      * @param  string  $inboxId
      * @param  TurnReply  $reply

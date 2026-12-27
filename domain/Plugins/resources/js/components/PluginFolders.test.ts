@@ -2,7 +2,9 @@
 import { enableAutoUnmount, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, reactive } from "vue";
+import type { PageActionData } from "@generated/types/core";
 import type { PluginFolderData, PluginFolderOfferData, PluginFoldersData } from "@generated/types/plugins";
+import { hosted } from "@shared/testing/pageActionHost";
 import { translate } from "@shared/translate";
 
 type Save = {
@@ -29,6 +31,7 @@ vi.mock("@inertiajs/vue3", async (load) => ({
     ...(await load<object>()),
     usePage: () => page,
     router: {
+        on: () => () => undefined,
         post: (_href: string, data: Save["data"], options: Save["options"]) => saves.push({ data, options }),
         reload: (options: Read) => reads.push(options),
     },
@@ -47,8 +50,29 @@ function folder(pattern: string, count: number | null = 10, isGone = false): Plu
 const LISTS: PluginFoldersData = {
     filesCount: 10368,
     isLooking: false,
+    search: null,
+    failure: null,
     checked: [folder("app", 2465), folder("domain", 6976)],
     leftOut: [folder("**/tests", 1666), folder("**/migrations", 479), folder("**/vendor", null)],
+};
+
+/** The button that looks for the folders again, with the words of the plugin. */
+const SEARCH: PageActionData = {
+    key: "search",
+    label: "Auto detect",
+    icon: null,
+    href: "/actions/search",
+    dialog: null,
+    options: [],
+    isDrafted: false,
+    optionsLabel: null,
+    only: [],
+    confirm: "Replace the folders?",
+    isDownload: false,
+    isDangerous: false,
+    disabledReason: null,
+    method: "post",
+    adds: null,
 };
 
 const shown = reactive({ folders: LISTS, disabled: false });
@@ -57,16 +81,15 @@ function showFolders(folders: Partial<PluginFoldersData> = {}, disabled = false)
     shown.folders = { ...LISTS, ...folders };
     shown.disabled = disabled;
 
-    return mount(
-        defineComponent({
-            setup() {
-                provideProjectSaves(() => ({ href: "/settings", seenRevision: 1 }));
+    const page = defineComponent({
+        setup() {
+            provideProjectSaves(() => ({ href: "/settings", seenRevision: 1 }));
 
-                return () => h(PluginFolders, { folders: shown.folders, disabled: shown.disabled });
-            },
-        }),
-        { attachTo: document.body },
-    );
+            return () => h(PluginFolders, { folders: shown.folders, disabled: shown.disabled });
+        },
+    });
+
+    return mount(hosted(page), { attachTo: document.body });
 }
 
 function groupOf(view: VueWrapper, position: 0 | 1) {
@@ -136,6 +159,30 @@ describe("the folders of a plugin", () => {
     afterEach(() => {
         vi.useRealTimers();
         vi.unstubAllGlobals();
+    });
+
+    it("has the button of the plugin, and none for a plugin that cannot look for folders", async () => {
+        const view = showFolders({ search: SEARCH });
+
+        expect(view.findAll("button").filter((button) => button.text() === "Auto detect")).toHaveLength(1);
+
+        shown.folders = LISTS;
+        await nextTick();
+
+        expect(view.text()).not.toContain("Auto detect");
+    });
+
+    it("hides the button while the plugin looks", () => {
+        const view = showFolders({ search: SEARCH, isLooking: true });
+
+        expect(view.text()).not.toContain("Auto detect");
+    });
+
+    it("says that a search failed in place of the number of files", () => {
+        const view = showFolders({ search: SEARCH, failure: "Search failed" });
+
+        expect(view.get("[data-plugin-folder-failure]").text()).toBe("Search failed");
+        expect(view.find("[data-plugin-folder-files]").exists()).toBe(false);
     });
 
     it("shows both lists with their counts, and none for a folder without one", () => {

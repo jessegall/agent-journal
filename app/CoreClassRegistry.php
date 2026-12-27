@@ -81,6 +81,8 @@ use App\Engine\Sessions\Commands\ForgetAgentSessions\ForgetAgentSessionsCommand;
 use App\Engine\Sessions\Commands\ForgetRunSubjects\ForgetRunSubjectsCommand;
 use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
 use App\Engine\Sessions\Commands\LeaveCutOffRun\LeaveCutOffRunCommand;
+use App\Engine\Sessions\Commands\LoseAgentSession\LoseAgentSessionCommand;
+use App\Engine\Sessions\Commands\MoveAgentSession\MoveAgentSessionCommand;
 use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
@@ -327,6 +329,8 @@ final class CoreClassRegistry
         ForgetRunSubjectsCommand::class,
         StartFreshSessionCommand::class,
         ForgetAgentSessionsCommand::class,
+        MoveAgentSessionCommand::class,
+        LoseAgentSessionCommand::class,
         CreateLocalAccountCommand::class,
         DeleteAccountCommand::class,
         ShareAccountCommand::class,

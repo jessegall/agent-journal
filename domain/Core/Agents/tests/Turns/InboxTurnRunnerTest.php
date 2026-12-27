@@ -18,9 +18,12 @@ use App\Engine\Sessions\Contracts\SessionRunner;
 use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnReply;
+use App\Engine\Sessions\Exceptions\TurnFailed;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
@@ -90,6 +93,35 @@ final class InboxTurnRunnerTest extends EngineTestCase
         );
 
         $this->assertSame(['Thanks!'], $bodies);
+    }
+
+    public function test_a_turn_the_driver_ends_as_failed_says_why_and_its_messages_wait_to_be_sent_again(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inboxId = $this->sharedInbox($user, $agent)->id;
+        $messageId = $this->domain(InboxesApi::class)->send($inboxId, 'Which port?')->id;
+        $failed = new TurnFailed($this->runOf($agent, $inboxId), new Some('You are out of tokens.'));
+
+        $sessions = $this->createStub(SessionRunner::class);
+
+        $sessions->method('request')->willThrowException($failed);
+
+        $this->app->instance(SessionRunner::class, $sessions);
+
+        $runner = $this->app->make(InboxTurnRunner::class);
+        $settings = $runner->settingsOf($agent->actorId(), $inboxId);
+
+        $runner->run($agent->actorId(), $inboxId, $settings, 'Which port?', [$messageId => 1]);
+
+        $delivery = TurnDelivery::query()->forActorId($agent->actorId())->sole();
+
+        $this->assertSame([$messageId], $delivery->message_ids);
+        $this->assertSame(TurnDeliveryStatus::Waiting, $delivery->status);
+        $this->assertSame('You are out of tokens.', $delivery->reason->get());
+        $this->assertTrue($runner->hasFailedStart($agent->actorId(), $inboxId));
     }
 
     public function test_a_turn_stopped_just_as_it_was_finished_stands_in_the_chat_once(): void

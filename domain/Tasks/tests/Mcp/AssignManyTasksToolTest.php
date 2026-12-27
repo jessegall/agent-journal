@@ -28,7 +28,7 @@ final class AssignManyTasksToolTest extends EngineTestCase
         $second = $this->freeTask('Close the page');
 
         JournalServer::tool(AssignManyTasksTool::class, [
-            'tasks' => [$first->id, "task:{$second->number}"],
+            'tasks' => [$first->id, "task:{$second->id}"],
             'holder' => $agent->id,
         ])->assertHasNoErrors()->assertSee([$first->title, $second->title])->assertDontSee('Prove it with two pages.');
 

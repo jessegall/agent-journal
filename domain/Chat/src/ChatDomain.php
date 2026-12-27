@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Events\AgentSessionLost;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
@@ -124,6 +125,7 @@ use Domain\Chat\Listeners\ShowAgentChange;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Listeners\ShowAgentUsage;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
+use Domain\Chat\Listeners\ShowLostSession;
 use Domain\Chat\Listeners\ShowStartedAgentStep;
 use Domain\Chat\Listeners\ShowStartedAgentWork;
 use Domain\Chat\Listeners\ShowWorkMessage;
@@ -328,6 +330,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             TurnReplyWritten::class => [MarkTurnDone::class],
             WorkMessageCreated::class => [ShowWorkMessage::class],
             AgentChoiceTaken::class => [ShowAgentChange::class],
+            AgentSessionLost::class => [ShowLostSession::class],
             MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class, PinMessageLinks::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],

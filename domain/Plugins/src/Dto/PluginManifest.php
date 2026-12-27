@@ -6,6 +6,7 @@ namespace Domain\Plugins\Dto;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Support\PackagePath;
@@ -141,7 +142,8 @@ final readonly class PluginManifest
     public static function fromJson(string $json): self
     {
         $fields = json_decode($json, true);
-        $manifest = self::of(is_array($fields) ? $fields : []);
+        $declared = is_array($fields) ? $fields : [];
+        $manifest = self::of($declared);
 
         $manifest->assertFields();
         $manifest->assertFiles();
@@ -344,6 +346,31 @@ final readonly class PluginManifest
     public function folderSearch(): Option
     {
         return $this->checker->flatMap(static fn (CheckerDescription $checker): Option => $checker->folderSearch);
+    }
+
+    /**
+     * The words of the command that finds the folders of a project for a search that starts this way: one a user starts looks
+     * anew, when the plugin has a command for that.
+     *
+     * @param  CheckTrigger  $trigger
+     * @return Option<non-empty-list<string>>
+     */
+    public function folderSearchFor(CheckTrigger $trigger): Option
+    {
+        return $this->checker
+            ->filter(static fn (): bool => $trigger->is(CheckTrigger::Manual))
+            ->flatMap(static fn (CheckerDescription $checker): Option => $checker->newFolderSearch)
+            ->orElse($this->folderSearch());
+    }
+
+    /**
+     * The words on the button that has the plugin look for the folders; none when it names none.
+     *
+     * @return Option<string>
+     */
+    public function folderSearchLabel(): Option
+    {
+        return $this->checker->flatMap(static fn (CheckerDescription $checker): Option => $checker->folderSearchLabel);
     }
 
     /**

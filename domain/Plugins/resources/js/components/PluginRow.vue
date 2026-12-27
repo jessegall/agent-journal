@@ -27,6 +27,7 @@ defineProps<{
     >
         <Link
             :href="plugin.href!"
+            :data-context-menu="plugin.contextMenu?.mark"
             class="flex min-w-0 items-center gap-3 outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
         >
             <IconTile icon="plug" class="size-8" />

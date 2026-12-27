@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Domain\Plugins\Data\ProjectPluginAccessData;
 use Domain\Plugins\Data\ReleaseComparisonData;
 use Domain\Plugins\Data\RestoreProjectPluginData;
@@ -24,6 +25,7 @@ use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Dto\ProjectFolders;
 use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\CheckRuns;
+use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Enums\ProjectPluginState;
@@ -37,7 +39,6 @@ use Domain\Plugins\Models\Concerns\Api\ProjectPluginRelationApi;
 use Domain\Plugins\Models\Concerns\WorksInFolder;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\States\PluginCheckState;
-use Domain\Plugins\Support\FolderPatterns;
 use Domain\Plugins\Support\OwnerOnly;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -295,12 +296,20 @@ final class ProjectPlugin extends ChildModel
             return false;
         }
 
+        $this->replaceFolders($found);
+
+        return true;
+    }
+
+    /**
+     * Sets the folders the plugin found, over those that were set before.
+     */
+    public function replaceFolders(ProjectFolders $found): void
+    {
         $this->setFolders($found);
         $this->save();
 
         $this->raiseUpdated();
-
-        return true;
     }
 
     /**
@@ -309,6 +318,19 @@ final class ProjectPlugin extends ChildModel
     public function searchFolders(): PluginCheckRun
     {
         return PluginCheckRun::createFor($this, $this->root->actor_id, RunReach::Folders, CheckTrigger::Schedule);
+    }
+
+    /**
+     * Has the plugin look for them anew for a user, whose answer goes over the folders there are; the search that is under
+     * way when there is one.
+     */
+    public function searchFoldersFor(Actor $actor): PluginCheckRun
+    {
+        $started = $this->root->checkRuns()->forProject($this->project_id)->forFolderSearch()->notEnded()->option();
+
+        return $started->getOrCall(
+            fn (): PluginCheckRun => PluginCheckRun::createFor($this, $actor->actorId(), RunReach::Folders),
+        );
     }
 
     /**
@@ -522,7 +544,7 @@ final class ProjectPlugin extends ChildModel
      */
     public function isFolderSearchDue(CarbonImmutable $lastTry): bool
     {
-        if ($this->folders_set_at->isDefined() || PluginManifest::of($this->release->manifest)->folderSearch()->isEmpty()) {
+        if ($this->folders_set_at->isDefined() || ! $this->canSearchFolders()) {
             return false;
         }
 
@@ -531,6 +553,32 @@ final class ProjectPlugin extends ChildModel
             ->forFolderSearch()
             ->where('created_at', '>', $lastTry)
             ->exists();
+    }
+
+    /**
+     * Whether the plugin can look for the folders of a project.
+     */
+    public function canSearchFolders(): bool
+    {
+        return PluginManifest::of($this->release->manifest)->folderSearch()->isDefined();
+    }
+
+    /**
+     * Why the last search for the folders ended without them; none when it found them, still runs, or somebody set the
+     * folders since.
+     *
+     * @return Option<string>
+     */
+    public function folderSearchFailure(): Option
+    {
+        return $this->root->checkRuns()
+            ->forProject($this->project_id)
+            ->forFolderSearch()
+            ->newestFirst()
+            ->option()
+            ->filter(fn (PluginCheckRun $run): bool => $run->state->is(CheckRunState::Failed)
+                && ! $this->hasFoldersSetAfter($run->created_at))
+            ->flatMap(static fn (PluginCheckRun $run): Option => Option::fromValue($run->reason));
     }
 
     /**
@@ -703,6 +751,16 @@ final class ProjectPlugin extends ChildModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the folders were set after the time.
+     */
+    private function hasFoldersSetAfter(CarbonInterface $time): bool
+    {
+        return $this->folders_set_at
+            ->filter(static fn (string $setAt): bool => CarbonImmutable::parse($setAt)->isAfter($time))
+            ->isDefined();
+    }
 
     /**
      * Takes the folders over, with the time they were set; refused for one outside the project. Folders that are both empty

@@ -25,9 +25,9 @@ spec:
         runAsUser: 70
         runAsGroup: 70
         fsGroup: 70
-        {{- with .Values.appArmor }}
-        appArmorProfile: {type: {{ . }}}
-        {{- end }}
+        # Postgres stops without signals between its processes, which the profile of some nodes refuses, also of one that
+        # passed them when the journal was installed. As this user without rights it needs no profile.
+        appArmorProfile: {type: {{ .Values.appArmor | default "Unconfined" }}}
       containers:
         - name: postgres
           image: {{ .Values.images.postgres | quote }}
@@ -42,8 +42,10 @@ spec:
           volumeMounts:
             - {name: postgres-data, mountPath: /var/lib/postgresql}
           readinessProbe:
-            # Over TCP: the local socket answers already during the first-time setup, before the server listens.
-            exec: {command: ["pg_isready", "-h", "127.0.0.1", "-U", "postgres"]}
+            # Reads the server's own state, as a probe that connects can fill up its connections when sign-ins hang. Line 6
+            # is the address it listens on, empty during the first-time setup, and line 8 its state.
+            exec:
+              command: ["sh", "-c", "sed -n '6p;8p' \"$PGDATA/postmaster.pid\" | tr -d '\\n' | grep -q '^[^ ].*ready *$'"]
             periodSeconds: 5
 ---
 apiVersion: apps/v1

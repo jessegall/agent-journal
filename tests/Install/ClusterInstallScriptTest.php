@@ -181,6 +181,15 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertSame('Unconfined', $values['appArmor'] ?? null);
     }
 
+    public function test_a_node_whose_signals_were_not_seen_to_pass_gets_pods_without_its_profile(): void
+    {
+        $values = $this->valuesWith([
+            '-n agent-journal logs journal-signal-check' => '',
+        ]);
+
+        $this->assertSame('Unconfined', $values['appArmor'] ?? null);
+    }
+
     public function test_a_node_that_passes_signals_keeps_its_own_profile(): void
     {
         $values = $this->valuesWith([

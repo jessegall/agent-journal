@@ -52,7 +52,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
 
         Queue::assertPushed(
             ReplyToMessage::class,
-            static fn (ReplyToMessage $reply): bool => $reply->messageId === 'message-2',
+            static fn (ReplyToMessage $reply): bool => $reply->messageId === 'message-2' && $reply->isOwed,
         );
     }
 

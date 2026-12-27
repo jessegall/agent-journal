@@ -175,6 +175,8 @@ final class FolderSearchTest extends EngineTestCase
                 'files' => ['**'],
                 'settings' => '.commandments/config.json',
                 'detect' => ['detect-folders', '--json'],
+                'detect_again' => ['detect-folders', '--fresh'],
+                'detect_label' => 'Auto detect',
             ],
         ]);
 

@@ -6,6 +6,7 @@ import type { PluginListItemData } from "@generated/types/plugins";
 import { listPageLayout } from "@shared/testing/listPage";
 import { hosted } from "@shared/testing/pageActionHost";
 import { shell } from "@shared/testing/shellTesting";
+import { menuTargetOf } from "@shared/useContextMenu";
 
 vi.mock("@inertiajs/vue3", () => ({
     useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post: () => undefined }),
@@ -110,6 +111,14 @@ describe("The Plugins page", () => {
         ]);
         expect(view.get("[data-list-header]").find("a[href='/plugins/add']").exists()).toBe(true);
         expect(view.find("[aria-label='Search the plugins']").exists()).toBe(true);
+    });
+
+    it("opens the menu of the plugin on a right click anywhere on its row", () => {
+        const view = page([{ ...plugin("Rules", "installed"), contextMenu: { mark: "plugins.plugin/one" } }]);
+        const words = view.get("[data-plugin-row] a span span");
+
+        expect(menuTargetOf(words.element).mark).toBe("plugins.plugin/one");
+        expect(menuTargetOf(view.get("[data-plugin-row]").element).mark).toBe("plugins.plugin/one");
     });
 
     it("offers the way to add one while there is none, and no search", () => {

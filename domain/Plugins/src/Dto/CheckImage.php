@@ -44,6 +44,17 @@ final readonly class CheckImage
     }
 
     /**
+     * The same image with another command of the plugin.
+     *
+     * @param  non-empty-list<string>  $command
+     * @return self
+     */
+    public function withCommand(array $command): self
+    {
+        return new self($this->image, $command);
+    }
+
+    /**
      * The command with the folder of the project filled in.
      *
      * @param  string  $projectFolder

@@ -118,6 +118,8 @@ final class PluginProjectPageTest extends PluginPageTestCase
                 'isLooking' => false,
                 'checked' => [],
                 'leftOut' => [],
+                'search' => null,
+                'failure' => null,
             ])
             ->etc());
     }

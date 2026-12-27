@@ -29,6 +29,11 @@ final readonly class StreamJsonEvent
 
     private const string IS_ERROR = 'is_error';
 
+    /**
+     * The key of what went wrong in a result, one text each.
+     */
+    private const string ERRORS = 'errors';
+
     private const string RESULT = 'result';
 
     private const string ORIGIN = 'origin';
@@ -321,13 +326,13 @@ final readonly class StreamJsonEvent
     }
 
     /**
-     * The text of the turn's result; none for a result without one.
+     * The text of the turn's result, or the first error of one that failed without a text; none for a result without either.
      *
      * @return Option<string>
      */
     public function resultText(): Option
     {
-        return $this->line->text(self::RESULT);
+        return $this->line->text(self::RESULT)->orElse($this->line->text(self::ERRORS, '0'));
     }
 
     /**

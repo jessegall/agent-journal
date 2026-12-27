@@ -37,12 +37,13 @@ final class AssignManyTasksTest extends EngineTestCase
 
     public function test_an_agent_gets_several_tasks_nobody_has_and_is_told_once_the_first_to_do_at_the_front(): void
     {
-        $this->actor();
-
+        $user = $this->actor();
         $giver = $this->agentActor();
         $receiver = $this->agentOn($giver->accountId);
         $later = $this->taskFor('anyone', 10);
         $sooner = $this->taskFor('anyone', 40);
+
+        $this->openInbox('Work', $user, $receiver);
 
         $given = $this->giveAll($giver, $receiver, $later, $sooner);
 
