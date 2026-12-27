@@ -7,8 +7,8 @@ namespace Domain\Toolkits\Commands\CreateToolkitEntry;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Toolkits\Catalog\EntryReviewer;
-use Domain\Toolkits\Catalog\ToolkitDrafter;
+use Domain\Toolkits\Catalogue\EntryReviewer;
+use Domain\Toolkits\Catalogue\ToolkitDrafter;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
 use Domain\Toolkits\Models\ToolkitEntry;
 

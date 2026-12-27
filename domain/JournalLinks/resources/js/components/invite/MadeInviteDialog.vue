@@ -60,7 +60,7 @@ function takeBack(): void {
             <InviteDialogHeader
                 icon="link"
                 :title="invite.label"
-                :note="translate('journal-links.frontend.invite.kind')"
+                :note="translate('journal-links.frontend.invite.type')"
             />
         </template>
         <div class="px-4 pt-3.5 pb-1.5">

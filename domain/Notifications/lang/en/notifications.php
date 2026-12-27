@@ -3,11 +3,6 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Domain ]----------
-
-    'domain.description' => 'Hear about what needs you, such as a question from an agent or work that finished.',
-    'domain.title' => 'Notifications',
-
     // ----------[ Action ]----------
 
     'action.label.mark_read' => 'Mark as read',
@@ -18,31 +13,34 @@ return [
     'actions.delete_question' => 'Delete this notification?',
     'actions.deleted' => 'Notification deleted',
     'actions.label' => 'Mark all as read',
+    'actions.marked_read' => '{1} 1 notification marked read|[0,*] :count notifications marked read',
 
     // ----------[ Automation ]----------
 
     'automation.done' => 'Notified',
-    'automation.label' => 'Notify me',
-    'automation.example.blocked.name' => 'Agent is blocked',
     'automation.example.blocked.line' => 'Tells you when an agent needs help',
-    'automation.example.blocked.when' => '“blocked”',
+    'automation.example.blocked.name' => 'Agent is blocked',
     'automation.example.blocked.phrase' => 'blocked',
     'automation.example.blocked.text' => 'An agent is blocked.',
-    'automation.example.site.name' => 'Site is down',
-    'automation.example.site.line' => 'Checks every five minutes',
-    'automation.example.site.when' => 'Check fails',
+    'automation.example.blocked.when' => '“blocked”',
     'automation.example.site.explanation' => 'Opens the page. Changes nothing.',
+    'automation.example.site.line' => 'Checks every five minutes',
+    'automation.example.site.name' => 'Site is down',
     'automation.example.site.text' => 'The site is down.',
+    'automation.example.site.when' => 'Check fails',
+    'automation.label' => 'Notify me',
 
     // ----------[ Bell ]----------
 
     'bell.empty_label' => 'No notifications yet',
     'bell.label' => 'Notifications',
     'bell.see_all_label' => 'See all notifications',
+    'bell.unread_label' => 'unread',
 
-    // ----------[ Controllers ]----------
+    // ----------[ Domain ]----------
 
-    'controllers.update_unread.invoke.back_with_notice' => '{1} 1 notification marked read|[0,*] :count notifications marked read',
+    'domain.description' => 'Hear about what needs you, such as a question from an agent or work that finished.',
+    'domain.title' => 'Notifications',
 
     // ----------[ Empty Notice ]----------
 

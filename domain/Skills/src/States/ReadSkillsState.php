@@ -138,7 +138,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
             return;
         }
 
-        if ($usesLeft <= self::USES_LEFT_NOTED && $this->startsNewCount()) {
+        if ($usesLeft <= self::USES_LEFT_NOTED && $this->noteCount()) {
             yield new ContextLine(__('skills.prompts.read_uses_left', $values));
         }
     }

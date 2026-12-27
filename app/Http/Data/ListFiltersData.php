@@ -48,7 +48,7 @@ final class ListFiltersData extends JournalData
      * @param  list<PageLinkData>  $choices
      * @param  ListSearchData|Option<ListSearchData>  $search
      * @param  Option<PageNoticeData>  $noneHere
-     * @param  string|null  $clearHref  the list with no filter on; the first choice when nothing else narrows it
+     * @param  Option<string>  $clearHref  the list with no filter on; the first choice when nothing else narrows it
      * @param  list<ListFilterGroupData>  $groups
      * @param  Option<ListOwnerFilterData>  $owners
      * @return self
@@ -58,7 +58,7 @@ final class ListFiltersData extends JournalData
         array $choices,
         ListSearchData|Option $search,
         Option $noneHere = new None(),
-        string|null $clearHref = null,
+        Option $clearHref = new None(),
         array $groups = [],
         Option $owners = new None(),
     ): self {
@@ -69,7 +69,7 @@ final class ListFiltersData extends JournalData
             'noneHere' => $noneHere,
             'filterLabel' => __('core.list.filter_menu.filter'),
             'removeLabel' => __('core.list.filter_menu.remove'),
-            'clearHref' => $clearHref ?? $choices[0]->href ?? $listHref,
+            'clearHref' => $clearHref->getOrElse($choices[0]->href ?? $listHref),
             'groups' => $groups,
             'owners' => $owners,
         ]);

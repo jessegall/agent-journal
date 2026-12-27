@@ -61,7 +61,7 @@ final class AccountMenuTest extends EngineTestCase
 
         $accountId = $this->codexAccount('Work');
         $groups = $this->open($accountId, $actor)->get()->toArray()['groups'];
-        $consequence = __('agents.account.consequence_of', ['label' => 'Home']);
+        $consequence = __('agents.account.others_left', ['label' => 'Home']);
 
         $this->assertStringContainsString($consequence, end($groups)['items'][0]['action']['page']['confirm']);
     }
@@ -81,7 +81,7 @@ final class AccountMenuTest extends EngineTestCase
 
         $label = new CodexAccountProvider()->label();
         $groups = $this->open($accountId, $actor)->get()->toArray()['groups'];
-        $consequence = __('agents.account.consequence_of.get_or_else', ['label' => $label]);
+        $consequence = __('agents.account.none_left', ['label' => $label]);
 
         $this->assertStringContainsString($consequence, end($groups)['items'][0]['action']['page']['confirm']);
     }

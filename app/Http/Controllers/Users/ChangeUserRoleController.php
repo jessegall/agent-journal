@@ -22,6 +22,6 @@ final readonly class ChangeUserRoleController
     {
         $this->commands->dispatch(new ChangeUserRoleCommand($user->id, $request->boolean('owner')));
 
-        return $this->responder->backWithNotice(__('core.controllers.users.role_changed', ['name' => $user->name]));
+        return $this->responder->backWithNotice(__('core.actions.role_changed', ['name' => $user->name]));
     }
 }

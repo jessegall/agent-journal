@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Http\Requests\ApplyProjectTransferRequest;
-use Domain\Projects\Support\TransferApplier;
+use Domain\Projects\Support\TransferFiles;
 use Illuminate\Http\Response;
 
 /**
@@ -19,7 +19,7 @@ final readonly class ApplyProjectTransferController
 {
     private const string SENDING = "status=sending\n";
 
-    public function __construct(private CommandBus $commands, private TransferApplier $applier) {}
+    public function __construct(private CommandBus $commands, private TransferFiles $files) {}
 
     /**
      * Answers the script that the files are being written.
@@ -41,10 +41,10 @@ final readonly class ApplyProjectTransferController
     {
         $history = $request->history();
 
-        $this->applier->stage($transfer, $request->paths(), $request->archive());
+        $this->files->stage($transfer, $request->paths(), $request->archive());
 
         foreach ($history as $bundle) {
-            $this->applier->stageHistory($transfer, $bundle);
+            $this->files->stageHistory($transfer, $bundle);
         }
 
         return ApplyProjectTransferData::new(

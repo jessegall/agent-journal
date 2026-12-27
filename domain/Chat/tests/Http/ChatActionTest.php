@@ -21,9 +21,9 @@ use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
+use Domain\Core\Inboxes\Commands\ShareUpload\ShareUploadCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
-use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateUploadData;
@@ -233,7 +233,7 @@ final class ChatActionTest extends EngineTestCase
         $file = UploadedFile::fake()->create('plan.pdf', 3);
         $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::new($file)));
 
-        $share = $this->addressOf(UpdateUploadCommand::class, $chat->id, ['upload' => $upload->id]);
+        $share = $this->addressOf(ShareUploadCommand::class, $chat->id, ['upload' => $upload->id]);
 
         $this->from(route('files.index'))->post($share)->assertRedirect(route('files.index'));
 

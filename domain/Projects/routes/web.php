@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Middleware\SensitiveRoute;
+use App\Http\Support\SensitiveRoute;
 use Domain\Projects\Http\Controllers\AddAgentProjectController;
 use Domain\Projects\Http\Controllers\AllowFolderAgentsController;
 use Domain\Projects\Http\Controllers\ApplyProjectTransferController;

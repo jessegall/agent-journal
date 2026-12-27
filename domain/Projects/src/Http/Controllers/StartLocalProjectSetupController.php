@@ -26,7 +26,7 @@ final readonly class StartLocalProjectSetupController
      */
     public function __invoke(StartLocalProjectRequest $request): RedirectResponse
     {
-        $data = CreateProjectData::new(__('projects.controllers.start_local_setup.new_project_name'));
+        $data = CreateProjectData::new(__('projects.setup.new_project_name'));
 
         $project = $this->commands->dispatch(new CreateProjectCommand($data));
         $setupProject = SetupProjectData::from(['projectId' => $project->id]);

@@ -16,7 +16,7 @@ use Domain\Chat\Listeners\MarkSessionStart;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReactionTool;
@@ -55,7 +55,7 @@ final readonly class ChatMarkFactory
                 [CreateMessageTool::class, AddMessageReactionTool::class, RemoveMessageReactionTool::class],
             ),
             new PlainMark(
-                MarkRegistry::START,
+                ToolMarkReader::START,
                 __('chat.mark.start'),
                 Icon::Done,
                 MarkStep::Lifecycle,
@@ -63,21 +63,21 @@ final readonly class ChatMarkFactory
                 dialog: new Some(SessionDialog::class),
             ),
             new PlainMark(
-                MarkRegistry::COMPACT,
+                ToolMarkReader::COMPACT,
                 __('chat.mark.compact'),
                 Icon::Restart,
                 MarkStep::Lifecycle,
                 writer: new Some(MarkSessionCompaction::class),
             ),
             new PlainMark(
-                MarkRegistry::DONE,
+                ToolMarkReader::DONE,
                 __('chat.mark.done'),
                 Icon::Done,
                 MarkStep::Lifecycle,
                 writer: new Some(MarkTurnDone::class),
             ),
             new PlainMark(
-                MarkRegistry::STOPPED,
+                ToolMarkReader::STOPPED,
                 __('chat.mark.stopped'),
                 Icon::Stop,
                 MarkStep::Lifecycle,
@@ -85,7 +85,7 @@ final readonly class ChatMarkFactory
                 isInline: true,
             ),
             new PlainMark(
-                MarkRegistry::RESTARTED,
+                ToolMarkReader::RESTARTED,
                 __('chat.mark.restarted'),
                 Icon::Restart,
                 MarkStep::Lifecycle,
@@ -94,7 +94,7 @@ final readonly class ChatMarkFactory
             ),
             new PanicMark(),
             new PlainMark(
-                MarkRegistry::PROCESS,
+                ToolMarkReader::PROCESS,
                 __('chat.mark.process'),
                 Icon::Terminal,
                 MarkStep::Process,

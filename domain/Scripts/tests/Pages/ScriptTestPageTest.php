@@ -86,9 +86,9 @@ final class ScriptTestPageTest extends EngineTestCase
 
         $this->dispatch(new CreateScriptTestRunCommand($script->id, CreateScriptTestRunData::new([$case])));
 
-        $line = __('scripts.test_panel.line_of', [
+        $line = __('scripts.test_panel.line', [
             'name' => __('scripts.test_panel.unknown_runner'),
-            'copy' => __('scripts.test_panel.line_of.copy.the_script_as'),
+            'copy' => __('scripts.test_panel.current_script'),
         ]);
 
         $address = route('scripts.test', ['script' => $script->id]);

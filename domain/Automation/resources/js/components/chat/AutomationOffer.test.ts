@@ -1,44 +1,72 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { AutomationOfferData } from "@generated/types/automation";
 
 const post = vi.fn();
+const read = vi.fn();
 
-vi.mock("@inertiajs/vue3", () => ({ router: { post } }));
+vi.mock("@inertiajs/vue3", () => ({
+    router: { post },
+    useHttp: () => {
+        const request = { cancel: vi.fn(), transform: (values: () => unknown) => ({ post: () => read(values()) }) };
+
+        return request;
+    },
+}));
 
 const { default: AutomationOffer } = await import("./AutomationOffer.vue");
+const { READ_PAUSE } = await import("../../composables/useAskedAutomation");
 
 const offer = {
     place: "inbox:c1",
     createHref: "/drafts",
-    actions: ["chat.send_message"],
+    openings: ["every", "when"],
+    phraseLimit: 80,
     speakers: [{ value: "ada", label: "Ada" }],
 } as unknown as AutomationOfferData;
 
 beforeEach(() => {
+    vi.useFakeTimers();
     post.mockClear();
+    read.mockReset();
 });
 
-it("offers an automation only for a typed sentence that asks for one, and starts a draft of it", async () => {
-    const page = mount(AutomationOffer, {
-        props: { offer, words: "If it gets worrying, tell them later", message: null },
-    });
+afterEach(() => vi.useRealTimers());
 
+it("asks the server nothing about an ordinary message", async () => {
+    const page = mount(AutomationOffer, { props: { offer, words: "", message: null } });
+
+    await page.setProps({ words: "If it gets worrying, tell them later" });
+    await vi.advanceTimersByTimeAsync(READ_PAUSE);
+
+    expect(read).not.toHaveBeenCalled();
     expect(page.find("[data-make-automation]").exists()).toBe(false);
+});
 
-    await page.setProps({ words: "Every Friday at 16:00, tell me what we shipped" });
+it("offers an automation once the server reads one in the sentence, and sends the sentence to make it", async () => {
+    const words = "Every Friday at 16:00, tell me what we shipped";
+
+    read.mockResolvedValue({ asksForAutomation: true });
+
+    const page = mount(AutomationOffer, { props: { offer, words, message: null } });
+
+    await vi.advanceTimersByTimeAsync(READ_PAUSE);
+
+    expect(read).toHaveBeenCalledWith(expect.objectContaining({ place: "inbox:c1", sentence: words }));
+
     await page.get("[data-make-automation]").trigger("click");
 
-    const started = {
-        place: "inbox:c1",
-        fields: {
-            trigger: expect.objectContaining({ repeat: { type: "chosen_days", days: [5] } }),
-            action: { key: "chat.send_message", input: { text: "Tell me what we shipped" } },
-        },
-    };
+    expect(post).toHaveBeenCalledWith("/drafts", expect.objectContaining({ place: "inbox:c1", sentence: words }), {
+        preserveScroll: true,
+        preserveState: true,
+    });
+});
 
-    expect(post).toHaveBeenCalledWith("/drafts", started, { preserveScroll: true, preserveState: true });
+it("offers nothing for chosen words that are too long to wait for", () => {
+    const page = mount(AutomationOffer, { props: { offer, words: "a".repeat(81), message: { authorId: "ada" } } });
+
+    expect(page.find("[data-automate-selection]").exists()).toBe(false);
 });
 
 it.each([

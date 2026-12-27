@@ -35,7 +35,7 @@ final readonly class ConfirmTwoStepController
 
         if (! $this->provider->verify($secret, $request->code())) {
             throw ValidationException::withMessages([
-                'code' => __('core.controllers.setup.confirm_two_step.wrong_code'),
+                'code' => __('core.setup.wrong_code'),
             ]);
         }
 

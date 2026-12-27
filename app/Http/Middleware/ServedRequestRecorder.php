@@ -10,6 +10,8 @@ use App\Engine\Health\TerminalRequestCounter;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Enums\ServedRequestType;
+use App\Http\Support\MachineRoute;
+use App\Http\Support\SensitiveRoute;
 use App\Http\Support\ServedContentReader;
 use Closure;
 use Illuminate\Http\Request;

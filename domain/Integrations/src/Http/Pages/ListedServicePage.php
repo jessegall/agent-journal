@@ -54,7 +54,7 @@ final class ListedServicePage extends IntegrationsPageLayout
     #[Computed]
     #[LiteralTypeScriptType('Record<string, unknown>')]
     public LiveProp $service {
-        get => DataResolver::liveReadOfLate(
+        get => DataResolver::liveReadWithLateSignals(
             fn (): Option => $this->source()->map($this->contentFrom(...)),
             $this->listedServices->reloadSignals(...),
         );

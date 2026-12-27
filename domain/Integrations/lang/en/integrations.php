@@ -20,6 +20,15 @@ return [
     'account.title_with_login' => ':service · :login',
     'account.unavailable' => 'Service unavailable · You can still disconnect',
 
+    // ----------[ Account Chats ]----------
+
+    'account_chats.asked_for' => ':name · :chat',
+    'account_chats.every_chat' => 'Every chat with it on the list',
+    'account_chats.older' => ':count older chat|:count older chats',
+    'account_chats.other' => ':count other chat|:count other chats',
+    'account_chats.project_only' => 'Project only',
+    'account_chats.stop' => 'Stop',
+
     // ----------[ Account List Item ]----------
 
     'account_list_item.line' => 'For :recipient · :state',
@@ -35,28 +44,28 @@ return [
     'account_refused.needs_account' => ':repository needs the account of :name, who did not give it for this chat. Go on with other work, or ask your user to press Ask beside it, under Integrations in the chat.',
     'account_refused.no_address' => 'Give the address of a repository on the server of this account.',
     'account_refused.none_reaches' => 'No connected account reaches :repository. Ask your user to connect one that does.',
-    'account_refused.unreadable' => 'The journal could not read this GraphQL request whole, so nothing was sent. Write its changes out, without a fragment in them, and give long texts as variables, never between three quotes.',
-    'account_refused.sign_in_again' => 'GitHub no longer takes the login of :name. Your user connects that account again under Integrations.',
-    'account_refused.unplaced' => 'Your user chose which repositories this chat uses, and :field can reach past them, so nothing was sent to GitHub. Ask less, name one of those repositories, or go on with other work.',
-    'account_refused.records_not_listed' => 'GitHub has no such record in the repositories your user chose for this chat, and nothing of another one is shown. Look it up again in one of them.',
-    'account_refused.service_off' => ':service is off for the whole journal, so no key goes out to it. An owner turns it on in the settings of Integrations. An agent goes on with other work.',
-    'account_refused.not_listed' => 'This chat may not use :repository. If your user’s account reaches it, they were asked to allow it. Go on with other work.',
-    'account_refused.not_in_chat' => 'You cannot write in this chat.',
     'account_refused.not_answering' => ':provider is not answering right now. Try again in a moment.',
     'account_refused.not_chosen' => ':service is off in this chat. Go on with other work, or ask your user to turn it on under Integrations in the chat.',
     'account_refused.not_connected' => 'Integration :number is not connected.',
+    'account_refused.not_in_chat' => 'You cannot write in this chat.',
+    'account_refused.not_listed' => 'This chat may not use :repository. If your user’s account reaches it, they were asked to allow it. Go on with other work.',
     'account_refused.not_public' => 'The journal only talks to :provider at a public address, and its host leads elsewhere.',
     'account_refused.other_identity' => 'This token belongs to another :provider account. Paste a token of :login.',
     'account_refused.reconnect' => 'The saved token of this account can no longer be read. Disconnect it and connect it again.',
+    'account_refused.records_not_listed' => 'GitHub has no such record in the repositories your user chose for this chat, and nothing of another one is shown. Look it up again in one of them.',
     'account_refused.retry' => 'The journal cannot reach its store of secrets right now. Try again in a moment.',
+    'account_refused.service_off' => ':service is off for the whole journal, so no key goes out to it. An owner turns it on in the settings of Integrations. An agent goes on with other work.',
+    'account_refused.sign_in_again' => 'GitHub no longer takes the login of :name. Your user connects that account again under Integrations.',
     'account_refused.throttled' => ':provider asks the journal to wait. Try again in a few minutes.',
     'account_refused.token_refused' => ':provider does not accept the token.',
     'account_refused.unavailable' => 'This service is not offered right now, or its file changed how it signs in. Connect the account again.',
+    'account_refused.unplaced' => 'Your user chose which repositories this chat uses, and :field can reach past them, so nothing was sent to GitHub. Ask less, name one of those repositories, or go on with other work.',
+    'account_refused.unreadable' => 'The journal could not read this GraphQL request whole, so nothing was sent. Write its changes out, without a fragment in them, and give long texts as variables, never between three quotes.',
     'account_refused.wrong_answer' => ':provider answered in a way the journal cannot use. Try again later.',
 
     // ----------[ Account Repository ]----------
 
-    'account_repository.line_of' => 'Private · :updated',
+    'account_repository.line' => 'Private · :updated',
     'account_repository.listed.updated' => 'updated :ago',
 
     // ----------[ Account Resource ]----------
@@ -67,6 +76,13 @@ return [
 
     'account_status.label.connected' => 'Connected',
     'account_status.label.waiting_for_its' => 'Waiting for token',
+
+    // ----------[ Account Updates ]----------
+
+    'account_updates.no' => 'No',
+    'account_updates.off' => 'Off',
+    'account_updates.on' => 'On',
+    'account_updates.yes' => 'Yes',
 
     // ----------[ Action Change ]----------
 
@@ -90,17 +106,6 @@ return [
     'action_refused.unreachable' => 'The service did not answer in time. A read can be tried again.',
     'action_refused.unsafe_output' => 'The answer is held back: it is too large, no text, or holds something that looks like a key.',
 
-    // ----------[ Automation ]----------
-
-    'automation.connect' => 'Connect',
-    'automation.sign_in' => 'Sign in',
-    'automation.try_again' => 'Try again',
-    'automation.use_here' => 'Use here',
-    'automation.example.errors.name' => 'New errors to tasks',
-    'automation.example.errors.line' => 'Makes a task for each new error',
-    'automation.example.errors.when' => 'Weekdays',
-    'automation.example.errors.text' => "Read the errors that Sentry found since the last run.\nPut errors with the same cause together.\nLook in GitHub which change brought it in.\nMake one task for each new cause, with the error, the file and a first idea.\nSkip an error that already has a task.",
-
     // ----------[ Actions ]----------
 
     'actions.label' => 'Add integration',
@@ -118,6 +123,17 @@ return [
     // ----------[ Attributes ]----------
 
     'attributes.repository_name.validate' => 'Enter repository as owner/name',
+
+    // ----------[ Automation ]----------
+
+    'automation.connect' => 'Connect',
+    'automation.example.errors.line' => 'Makes a task for each new error',
+    'automation.example.errors.name' => 'New errors to tasks',
+    'automation.example.errors.text' => "Read the errors that Sentry found since the last run.\nPut errors with the same cause together.\nLook in GitHub which change brought it in.\nMake one task for each new cause, with the error, the file and a first idea.\nSkip an error that already has a task.",
+    'automation.example.errors.when' => 'Weekdays',
+    'automation.sign_in' => 'Sign in',
+    'automation.try_again' => 'Try again',
+    'automation.use_here' => 'Use here',
 
     // ----------[ Call Outcome ]----------
 
@@ -139,99 +155,6 @@ return [
     'change.refuse' => 'Deny',
     'change.service' => 'Service',
 
-    // ----------[ Change Review ]----------
-
-    'change_review.changed_by' => 'Changed by :name',
-    'change_review.show_new' => 'Show new',
-    'change_review.title' => 'Change :name',
-    'change_review.you_changed' => 'You changed :name',
-
-    // ----------[ Frontend ]----------
-
-    'frontend.calls.title' => 'Calls',
-    'frontend.change_review.ends_allow_all' => 'Turns off "Without asking"',
-    'frontend.exports.card_body.request' => 'Request',
-    'frontend.chat_panel.add' => 'Add',
-    'frontend.chat_panel.add_repository' => 'Add repository',
-    'frontend.chat_panel.back' => 'Back',
-    'frontend.chat_panel.clear' => 'Clear',
-    'frontend.chat_panel.connect' => 'Connect',
-    'frontend.chat_panel.cut_off' => 'Only the newest show. Search or paste an address for the rest.',
-    'frontend.chat_panel.done' => 'Done',
-    'frontend.chat_panel.empty.action' => 'Open Integrations',
-    'frontend.chat_panel.empty.text' => 'Connect one to let agents use it.',
-    'frontend.chat_panel.empty.title' => 'No integrations',
-    'frontend.chat_panel.loading' => 'Loading repositories',
-    'frontend.chat_panel.manage' => 'Manage',
-    'frontend.chat_panel.more' => 'More',
-    'frontend.chat_panel.none' => 'None',
-    'frontend.chat_panel.not_limited.title' => 'Not limited',
-    'frontend.chat_panel.not_limited.line' => 'Files here, forks',
-    'frontend.chat_panel.nothing_found' => 'Nothing found for :words',
-    'frontend.chat_panel.paste' => 'Paste the whole address',
-    'frontend.chat_panel.removed' => 'Removed',
-    'frontend.chat_panel.repositories' => 'Repositories',
-    'frontend.chat_panel.needs_you' => 'Needs you',
-    'frontend.chat_panel.not_reached' => 'Not reached by your account',
-    'frontend.chat_panel.on_list' => ':count on the list',
-    'frontend.chat_panel.shown' => ':count found',
-    'frontend.chat_panel.search' => 'Search or paste an address',
-    'frontend.chat_panel.try_again' => 'Try again',
-    'frontend.chat_panel.undo' => 'Undo',
-    'frontend.overview.actions' => 'Actions',
-    'frontend.overview.address' => 'Address',
-    'frontend.overview.all_calls' => 'All',
-    'frontend.overview.calls' => 'Calls',
-    'frontend.overview.history' => 'History',
-    'frontend.overview.sign_in' => 'Sign-in',
-    'frontend.overview.service' => 'Service',
-    'frontend.overview.state' => 'State',
-    'frontend.overview.asked_for' => 'Asked for',
-    'frontend.overview.used_by_others' => 'Used by others',
-    'frontend.overview.new_chats' => 'New chats',
-    'frontend.overview.used_in' => 'Used in',
-    'frontend.updates.journal' => 'Journal',
-    'frontend.updates.line' => 'Only to fetch new versions of the journal',
-    'frontend.updates.question' => 'Let updates use this?',
-    'frontend.updates.switch' => 'Updates use this',
-    'frontend.proposal_reading.address' => 'Address',
-    'frontend.proposal_review.address' => 'Requests go to',
-    'frontend.proposal_review.approve' => 'Approve',
-    'frontend.proposal_review.more' => 'More of :name',
-    'frontend.proposal_review.name' => 'Name',
-    'frontend.proposal_review.reach' => 'Used in',
-    'frontend.proposal_review.refuse' => 'Deny',
-    'frontend.chat_panel.no_limit' => 'No limit',
-    'frontend.chat_panel.not_limited.added_integration' => 'A GitHub integration you added',
-    'frontend.chat_panel.not_limited.added_integration_line' => 'On or off for a whole chat',
-    'frontend.chat_panel.not_limited.close' => 'Close',
-    'frontend.chat_panel.not_limited.files' => 'Files of projects here',
-    'frontend.chat_panel.not_limited.files_line' => 'Open to every chat',
-    'frontend.chat_panel.not_limited.fixes' => '“Fixes” in a pull request',
-    'frontend.chat_panel.not_limited.fixes_line' => 'Can close an issue elsewhere',
-    'frontend.chat_panel.not_limited.forks' => 'Forks',
-    'frontend.chat_panel.not_limited.forks_line' => 'Readable through their source',
-    'frontend.chat_panel.not_limited.key' => 'Limit a key at GitHub',
-    'frontend.chat_panel.not_limited.keys' => 'Keys you gave an agent',
-    'frontend.chat_panel.not_limited.keys_line' => 'No limit',
-    'frontend.chat_panel.not_limited.linked' => 'Linked issues',
-    'frontend.chat_panel.not_limited.linked_line' => 'Their titles show',
-    'frontend.chat_panel.not_limited.public' => 'Public repositories',
-    'frontend.chat_panel.not_limited.public_line' => 'Anyone can read them',
-    'frontend.chat_panel.not_limited.renamed' => 'A new repository with an old name',
-    'frontend.chat_panel.not_limited.renamed_line' => 'Counts as the old one',
-    'frontend.chat_panel.not_limited.terminals' => 'Agents in a terminal on your machine',
-    'frontend.chat_panel.not_limited.terminals_line' => 'Reach everything there',
-    'frontend.chat_panel.not_limited.workflows' => 'Workflows at GitHub',
-    'frontend.chat_panel.not_limited.workflows_line' => 'Use the secrets kept there',
-    'frontend.chat_panel.own_computer' => 'Git and GitHub',
-    'frontend.chat_panel.own_computer_line' => 'Own sign-in of your machine',
-    'frontend.limit_chats.now' => 'Now',
-    'frontend.limit_chats.now_line' => 'All repositories',
-    'frontend.limit_chats.then' => 'Then',
-    'frontend.limit_chats.then_line' => 'Only the one of its project',
-    'frontend.limit_chats.submit' => 'Limit :count',
-
     // ----------[ Change Message ]----------
 
     'change_message.not_sent' => 'I allowed ":title", but it was not sent.',
@@ -245,6 +168,13 @@ return [
     'change_refused.decided' => 'This was decided already, or waited too long. Ask the agent to prepare it again.',
     'change_refused.missing' => 'You have no change with this id. Changes are kept for a day.',
 
+    // ----------[ Change Review ]----------
+
+    'change_review.changed_by' => 'Changed by :name',
+    'change_review.show_new' => 'Show new',
+    'change_review.title' => 'Change :name',
+    'change_review.you_changed' => 'You changed :name',
+
     // ----------[ Change Status ]----------
 
     'change_status.expired' => 'Expired',
@@ -254,6 +184,40 @@ return [
     'change_status.sent' => 'Sent',
     'change_status.unknown' => 'Outcome unknown',
     'change_status.waiting' => 'Needs you',
+
+    // ----------[ Chat Access ]----------
+
+    'chat_access.all' => 'All',
+    'chat_access.at_once' => 'Without asking',
+    'chat_access.chosen' => 'Chosen',
+    'chat_access.needs_approval' => 'Needs approval',
+    'chat_access.off' => 'Off',
+
+    // ----------[ Chat Panel ]----------
+
+    'chat_panel.actions' => 'Reads :reads · Changes :changes',
+    'chat_panel.all_repositories' => 'All repositories',
+    'chat_panel.as' => 'As :account',
+    'chat_panel.ask' => 'Ask :name',
+    'chat_panel.chosen_repositories' => 'Chosen repositories',
+    'chat_panel.kept' => ':count kept for later',
+    'chat_panel.label' => 'Integrations',
+    'chat_panel.look_up_busy' => 'Still looking. Try again in a moment.',
+    'chat_panel.needs_account' => 'Needs :name’s GitHub',
+    'chat_panel.new_ones_too' => 'New ones too',
+    'chat_panel.no_repository' => 'No repository yet',
+    'chat_panel.of_owner' => 'All of :owner',
+    'chat_panel.of_user' => ':name’s',
+    'chat_panel.project' => 'Project',
+    'chat_panel.projects' => 'Projects',
+    'chat_panel.read_only' => 'Read only',
+    'chat_panel.remove' => 'Remove :repository',
+    'chat_panel.said_no' => ':name said no',
+    'chat_panel.this_chat' => 'This chat',
+    'chat_panel.turn_off' => 'Turn off',
+    'chat_panel.undo' => 'Undo',
+    'chat_panel.uses_account' => ':name’s GitHub',
+    'chat_panel.yours' => 'Yours',
 
     // ----------[ Clone ]----------
 
@@ -292,9 +256,91 @@ return [
     'form.disconnect' => 'Disconnect',
     'form.disconnect.with_confirm' => 'Disconnect :label :number for :recipient? The saved token will be deleted.',
 
-    // ----------[ Github Menu ]----------
+    // ----------[ Frontend ]----------
 
-    'github_menu.connect' => 'Connect another account',
+    'frontend.calls.title' => 'Calls',
+    'frontend.change_review.ends_allow_all' => 'Turns off "Without asking"',
+    'frontend.chat_panel.add' => 'Add',
+    'frontend.chat_panel.add_repository' => 'Add repository',
+    'frontend.chat_panel.back' => 'Back',
+    'frontend.chat_panel.clear' => 'Clear',
+    'frontend.chat_panel.connect' => 'Connect',
+    'frontend.chat_panel.cut_off' => 'Only the newest show. Search or paste an address for the rest.',
+    'frontend.chat_panel.done' => 'Done',
+    'frontend.chat_panel.empty.action' => 'Open Integrations',
+    'frontend.chat_panel.empty.text' => 'Connect one to let agents use it.',
+    'frontend.chat_panel.empty.title' => 'No integrations',
+    'frontend.chat_panel.loading' => 'Loading repositories',
+    'frontend.chat_panel.manage' => 'Manage',
+    'frontend.chat_panel.more' => 'More',
+    'frontend.chat_panel.needs_you' => 'Needs you',
+    'frontend.chat_panel.no_limit' => 'No limit',
+    'frontend.chat_panel.none' => 'None',
+    'frontend.chat_panel.not_limited.added_integration' => 'A GitHub integration you added',
+    'frontend.chat_panel.not_limited.added_integration_line' => 'On or off for a whole chat',
+    'frontend.chat_panel.not_limited.close' => 'Close',
+    'frontend.chat_panel.not_limited.files' => 'Files of projects here',
+    'frontend.chat_panel.not_limited.files_line' => 'Open to every chat',
+    'frontend.chat_panel.not_limited.fixes' => '“Fixes” in a pull request',
+    'frontend.chat_panel.not_limited.fixes_line' => 'Can close an issue elsewhere',
+    'frontend.chat_panel.not_limited.forks' => 'Forks',
+    'frontend.chat_panel.not_limited.forks_line' => 'Readable through their source',
+    'frontend.chat_panel.not_limited.key' => 'Limit a key at GitHub',
+    'frontend.chat_panel.not_limited.keys' => 'Keys you gave an agent',
+    'frontend.chat_panel.not_limited.keys_line' => 'No limit',
+    'frontend.chat_panel.not_limited.line' => 'Files here, forks',
+    'frontend.chat_panel.not_limited.linked' => 'Linked issues',
+    'frontend.chat_panel.not_limited.linked_line' => 'Their titles show',
+    'frontend.chat_panel.not_limited.public' => 'Public repositories',
+    'frontend.chat_panel.not_limited.public_line' => 'Anyone can read them',
+    'frontend.chat_panel.not_limited.renamed' => 'A new repository with an old name',
+    'frontend.chat_panel.not_limited.renamed_line' => 'Counts as the old one',
+    'frontend.chat_panel.not_limited.terminals' => 'Agents in a terminal on your machine',
+    'frontend.chat_panel.not_limited.terminals_line' => 'Reach everything there',
+    'frontend.chat_panel.not_limited.title' => 'Not limited',
+    'frontend.chat_panel.not_limited.workflows' => 'Workflows at GitHub',
+    'frontend.chat_panel.not_limited.workflows_line' => 'Use the secrets kept there',
+    'frontend.chat_panel.not_reached' => 'Not reached by your account',
+    'frontend.chat_panel.nothing_found' => 'Nothing found for :words',
+    'frontend.chat_panel.on_list' => ':count on the list',
+    'frontend.chat_panel.own_computer' => 'Git and GitHub',
+    'frontend.chat_panel.own_computer_line' => 'Own sign-in of your machine',
+    'frontend.chat_panel.paste' => 'Paste the whole address',
+    'frontend.chat_panel.removed' => 'Removed',
+    'frontend.chat_panel.repositories' => 'Repositories',
+    'frontend.chat_panel.search' => 'Search or paste an address',
+    'frontend.chat_panel.shown' => ':count found',
+    'frontend.chat_panel.try_again' => 'Try again',
+    'frontend.chat_panel.undo' => 'Undo',
+    'frontend.exports.card_body.request' => 'Request',
+    'frontend.limit_chats.now' => 'Now',
+    'frontend.limit_chats.now_line' => 'All repositories',
+    'frontend.limit_chats.submit' => 'Limit :count',
+    'frontend.limit_chats.then' => 'Then',
+    'frontend.limit_chats.then_line' => 'Only the one of its project',
+    'frontend.overview.actions' => 'Actions',
+    'frontend.overview.address' => 'Address',
+    'frontend.overview.all_calls' => 'All',
+    'frontend.overview.asked_for' => 'Asked for',
+    'frontend.overview.calls' => 'Calls',
+    'frontend.overview.history' => 'History',
+    'frontend.overview.new_chats' => 'New chats',
+    'frontend.overview.service' => 'Service',
+    'frontend.overview.sign_in' => 'Sign-in',
+    'frontend.overview.state' => 'State',
+    'frontend.overview.used_by_others' => 'Used by others',
+    'frontend.overview.used_in' => 'Used in',
+    'frontend.proposal_reading.address' => 'Address',
+    'frontend.proposal_review.address' => 'Requests go to',
+    'frontend.proposal_review.approve' => 'Approve',
+    'frontend.proposal_review.more' => 'More of :name',
+    'frontend.proposal_review.name' => 'Name',
+    'frontend.proposal_review.reach' => 'Used in',
+    'frontend.proposal_review.refuse' => 'Deny',
+    'frontend.updates.journal' => 'Journal',
+    'frontend.updates.line' => 'Only to fetch new versions of the journal',
+    'frontend.updates.question' => 'Let updates use this?',
+    'frontend.updates.switch' => 'Updates use this',
 
     // ----------[ Git Relay ]----------
 
@@ -318,6 +364,27 @@ return [
     'git_server.title' => 'Connect a Git server',
     'git_server.username' => 'User name',
 
+    // ----------[ Github Issue ]----------
+
+    'github_issue.description' => 'Creates an issue on GitHub with the account of the chat. Your user sees the exact title and text in a card first, and allows or refuses it there: do not ask in words too.',
+    'github_issue.label' => 'Create an issue',
+
+    // ----------[ Github Line ]----------
+
+    'github_line.nothing_found' => 'No GitHub sign-in here. Install gh from https://cli.github.com and run gh auth login.',
+
+    // ----------[ Github Menu ]----------
+
+    'github_menu.connect' => 'Connect another account',
+
+    // ----------[ Github Words ]----------
+
+    'github_words.a_pull_request' => 'a PullRequest',
+    'github_words.an_issue' => 'an Issue',
+    'github_words.either' => 'an issue or pull request',
+    'github_words.not_found' => 'Not Found',
+    'github_words.unresolved' => 'Could not resolve to :subject with the number of :number.',
+
     // ----------[ Gitlab ]----------
 
     'gitlab.key' => 'Access token',
@@ -331,15 +398,6 @@ return [
     'gitlab.server' => 'Server (optional)',
     'gitlab.server_note' => 'Empty for :server',
     'gitlab.title' => 'Connect GitLab',
-
-    // ----------[ Github Issue ]----------
-
-    'github_issue.description' => 'Creates an issue on GitHub with the account of the chat. Your user sees the exact title and text in a card first, and allows or refuses it there: do not ask in words too.',
-    'github_issue.label' => 'Create an issue',
-
-    // ----------[ Github Line ]----------
-
-    'github_line.nothing_found' => 'No GitHub sign-in here. Install gh from https://cli.github.com and run gh auth login.',
 
     // ----------[ Given Client ]----------
 
@@ -398,6 +456,11 @@ return [
     'landing.needs_you' => 'Needs you',
     'landing.open' => 'Open',
 
+    // ----------[ Limit Chats ]----------
+
+    'limit_chats.action' => 'Limit',
+    'limit_chats.title' => 'Limit older chats?',
+
     // ----------[ Lists ]----------
 
     'lists.account' => 'Account',
@@ -451,69 +514,6 @@ return [
     'mcp.tools.read_definition.unknown' => 'This integration has no action :keys. Leave actions out to see its keys.',
     'mcp.tools.read_proposal.description' => 'Says how far a proposal of yours is: waiting, approved, denied, expired or replaced.',
     'mcp.tools.read_proposal.proposal.description' => 'The id integration_proposals_create gave.',
-
-    // ----------[ Limit Chats ]----------
-
-    'limit_chats.title' => 'Limit older chats?',
-    'limit_chats.action' => 'Limit',
-
-    // ----------[ Account Updates ]----------
-
-    'account_updates.no' => 'No',
-    'account_updates.off' => 'Off',
-    'account_updates.on' => 'On',
-    'account_updates.yes' => 'Yes',
-
-    // ----------[ Account Chats ]----------
-
-    'account_chats.asked_for' => ':name · :chat',
-    'account_chats.every_chat' => 'Every chat with it on the list',
-    'account_chats.stop' => 'Stop',
-    'account_chats.older' => ':count older chat|:count older chats',
-    'account_chats.other' => ':count other chat|:count other chats',
-    'account_chats.project_only' => 'Project only',
-
-    // ----------[ Github Words ]----------
-
-    'github_words.a_pull_request' => 'a PullRequest',
-    'github_words.an_issue' => 'an Issue',
-    'github_words.either' => 'an issue or pull request',
-    'github_words.not_found' => 'Not Found',
-    'github_words.unresolved' => 'Could not resolve to :subject with the number of :number.',
-
-    // ----------[ Chat Access ]----------
-
-    'chat_access.all' => 'All',
-    'chat_access.at_once' => 'Without asking',
-    'chat_access.chosen' => 'Chosen',
-    'chat_access.needs_approval' => 'Needs approval',
-    'chat_access.off' => 'Off',
-
-    // ----------[ Chat Panel ]----------
-
-    'chat_panel.actions' => 'Reads :reads · Changes :changes',
-    'chat_panel.all_repositories' => 'All repositories',
-    'chat_panel.chosen_repositories' => 'Chosen repositories',
-    'chat_panel.ask' => 'Ask :name',
-    'chat_panel.said_no' => ':name said no',
-    'chat_panel.uses_account' => ':name’s GitHub',
-    'chat_panel.as' => 'As :account',
-    'chat_panel.kept' => ':count kept for later',
-    'chat_panel.label' => 'Integrations',
-    'chat_panel.needs_account' => 'Needs :name’s GitHub',
-    'chat_panel.look_up_busy' => 'Still looking. Try again in a moment.',
-    'chat_panel.new_ones_too' => 'New ones too',
-    'chat_panel.no_repository' => 'No repository yet',
-    'chat_panel.of_owner' => 'All of :owner',
-    'chat_panel.of_user' => ':name’s',
-    'chat_panel.project' => 'Project',
-    'chat_panel.projects' => 'Projects',
-    'chat_panel.read_only' => 'Read only',
-    'chat_panel.remove' => 'Remove :repository',
-    'chat_panel.this_chat' => 'This chat',
-    'chat_panel.turn_off' => 'Turn off',
-    'chat_panel.undo' => 'Undo',
-    'chat_panel.yours' => 'Yours',
 
     // ----------[ Navigation ]----------
 
@@ -601,6 +601,22 @@ return [
     'project_account.notice' => 'GitHub connection saved',
     'project_account.title' => 'GitHub connection for :repository',
 
+    // ----------[ Project Page ]----------
+
+    'project_page.coming.text' => ':repository · :branch · New chats wait for files',
+    'project_page.coming.title' => 'Getting the files from GitHub',
+    'project_page.failed.no_reason' => 'No reason provided',
+    'project_page.failed.title' => 'Clone failed',
+    'project_page.fetched' => 'Fetched :time',
+    'project_page.fetched_moment' => 'Fetched from GitHub, branch :branch',
+    'project_page.no_repository' => 'No repository',
+    'project_page.not_at_service' => 'Not on :service',
+    'project_page.publishing' => 'Publishing to :service',
+    'project_page.state.coming' => 'Cloning…',
+    'project_page.state.failed' => 'No files',
+    'project_page.way.line' => 'Get a copy of a repository, as a new project',
+    'project_page.way.title' => 'On GitHub',
+
     // ----------[ Proposal ]----------
 
     'proposal.asks_owner' => 'needs the owner\'s approval',
@@ -618,39 +634,6 @@ return [
     'proposal.sign_in' => ':ways, filled in by the user',
     'proposal.source.mcp' => 'MCP server',
     'proposal.source.openapi' => 'OpenAPI',
-
-    // ----------[ Repository Request ]----------
-
-    'repository_request.allowed' => 'I allowed :repositories.',
-    'repository_request.answer.denied' => 'Deny',
-    'repository_request.answer.one_chat' => 'Allow',
-    'repository_request.answer_all.denied' => 'Deny all',
-    'repository_request.answer_all.one_chat' => 'Allow all',
-    'repository_request.answer_for_others.denied' => 'No',
-    'repository_request.answer_for_others.every_chat' => 'Every chat',
-    'repository_request.answer_for_others.one_chat' => 'This chat',
-    'repository_request.answer_for_others_all.denied' => 'No to all',
-    'repository_request.answer_for_others_all.every_chat' => 'All, every chat',
-    'repository_request.answer_for_others_all.one_chat' => 'All, this chat',
-    'repository_request.answered' => 'Answered',
-    'repository_request.as' => 'As :account · :rights',
-    'repository_request.asked' => ':name asks for your account',
-    'repository_request.denied' => 'I did not allow :repositories. Go on without.',
-    'repository_request.for_chat' => 'For the chat :chat',
-    'repository_request.given.denied' => 'Denied',
-    'repository_request.given.every_chat' => 'Allowed in every chat',
-    'repository_request.given.one_chat' => 'Allowed',
-    'repository_request.given.waiting' => 'Waiting',
-    'repository_request.notice' => ':repositories. [Answer on the page of the account](:href)',
-    'repository_request.opens_one' => 'Opens only this repository, in this chat',
-    'repository_request.opens_these' => 'Opens only these repositories, in this chat',
-    'repository_request.read_and_write' => 'Read and write',
-    'repository_request.read_only' => 'Read only',
-    'repository_request.title' => 'Not allowed in this chat',
-    'repository_request.title_allowed' => 'Allowed in this chat',
-    'repository_request.told' => ':name answered',
-    'repository_request.waits_for' => 'Waits for :name',
-    'repository_request.works_as' => 'Agents then work there as :account',
 
     // ----------[ Proposal Message ]----------
 
@@ -768,6 +751,39 @@ return [
     'repository_publication_refused.not_allowed' => 'This GitHub connection cannot make a repository. Choose another one.',
     'repository_publication_refused.not_publishable' => 'This project has a repository already, or its files are on your machine.',
 
+    // ----------[ Repository Request ]----------
+
+    'repository_request.allowed' => 'I allowed :repositories.',
+    'repository_request.answer.denied' => 'Deny',
+    'repository_request.answer.one_chat' => 'Allow',
+    'repository_request.answer_all.denied' => 'Deny all',
+    'repository_request.answer_all.one_chat' => 'Allow all',
+    'repository_request.answer_for_others.denied' => 'No',
+    'repository_request.answer_for_others.every_chat' => 'Every chat',
+    'repository_request.answer_for_others.one_chat' => 'This chat',
+    'repository_request.answer_for_others_all.denied' => 'No to all',
+    'repository_request.answer_for_others_all.every_chat' => 'All, every chat',
+    'repository_request.answer_for_others_all.one_chat' => 'All, this chat',
+    'repository_request.answered' => 'Answered',
+    'repository_request.as' => 'As :account · :rights',
+    'repository_request.asked' => ':name asks for your account',
+    'repository_request.denied' => 'I did not allow :repositories. Go on without.',
+    'repository_request.for_chat' => 'For the chat :chat',
+    'repository_request.given.denied' => 'Denied',
+    'repository_request.given.every_chat' => 'Allowed in every chat',
+    'repository_request.given.one_chat' => 'Allowed',
+    'repository_request.given.waiting' => 'Waiting',
+    'repository_request.notice' => ':repositories. [Answer on the page of the account](:href)',
+    'repository_request.opens_one' => 'Opens only this repository, in this chat',
+    'repository_request.opens_these' => 'Opens only these repositories, in this chat',
+    'repository_request.read_and_write' => 'Read and write',
+    'repository_request.read_only' => 'Read only',
+    'repository_request.title' => 'Not allowed in this chat',
+    'repository_request.title_allowed' => 'Allowed in this chat',
+    'repository_request.told' => ':name answered',
+    'repository_request.waits_for' => 'Waits for :name',
+    'repository_request.works_as' => 'Agents then work there as :account',
+
     // ----------[ Repository Visibility ]----------
 
     'repository_visibility.private' => 'Private',
@@ -788,14 +804,19 @@ return [
 
     'running_work' => 'Clones :repository',
 
+    // ----------[ Sections ]----------
+
+    'sections.added' => 'Added',
+    'sections.built-in' => 'Built-in',
+
     // ----------[ Sentry ]----------
 
     'sentry.choice_line' => 'sentry.io or your own server · Read errors, resolve issues',
     'sentry.cloud.card' => 'sentry.io · Sign in with your browser',
     'sentry.cloud.line' => 'Add /organization or /organization/project behind it to limit it',
     'sentry.cloud.title' => 'Sentry',
-    'sentry.name' => 'Sentry',
     'sentry.line' => 'Agents and automations read its errors',
+    'sentry.name' => 'Sentry',
     'sentry.placeholder' => 'https://sentry.example.com',
     'sentry.question' => 'Which Sentry?',
     'sentry.server.card' => 'Its address and an auth token',
@@ -814,6 +835,10 @@ return [
     'service_draft_refused.sign_in_values' => 'Fill in every field, without line breaks.',
     'service_draft_refused.source' => 'Give a spec, an address or a file: one of them.',
 
+    // ----------[ Service Off ]----------
+
+    'service_off' => 'Off for the whole journal',
+
     // ----------[ Service Sign In ]----------
 
     'service_sign_in.address' => 'Address',
@@ -827,10 +852,6 @@ return [
     'service_sign_in.way' => 'Sign in with',
     'service_sign_in.without' => 'Without sign-in',
 
-    // ----------[ Service Off ]----------
-
-    'service_off' => 'Off for the whole journal',
-
     // ----------[ Settings ]----------
 
     'settings.agents_propose.description' => 'You approve each one before it works.',
@@ -838,6 +859,9 @@ return [
     'settings.calls_kept.description' => 'The newest calls agents made of integrations. Older ones are deleted.',
     'settings.calls_kept.label' => 'Integration calls kept',
     'settings.calls_kept.unit' => 'calls',
+    'settings.proposals_kept.description' => 'The newest proposals that were denied, expired or replaced. Older ones are deleted.',
+    'settings.proposals_kept.label' => 'Closed proposals kept',
+    'settings.proposals_kept.unit' => 'proposals',
     'settings.repository_refusals_kept.description' => 'The refused repositories the journal looked up once at GitHub. Older ones are deleted, and looked up again when an agent asks for them.',
     'settings.repository_refusals_kept.label' => 'Refused repositories kept',
     'settings.repository_refusals_kept.unit' => 'repositories',
@@ -851,9 +875,6 @@ return [
     'settings.uses_git_servers.label' => 'Use Git servers',
     'settings.uses_github.description' => 'Off: no key goes out to GitHub. Public repositories stay readable. The journal still updates itself, unless its own repository is private.',
     'settings.uses_github.label' => 'Use GitHub',
-    'settings.proposals_kept.description' => 'The newest proposals that were denied, expired or replaced. Older ones are deleted.',
-    'settings.proposals_kept.label' => 'Closed proposals kept',
-    'settings.proposals_kept.unit' => 'proposals',
 
     // ----------[ Setups ]----------
 
@@ -914,11 +935,6 @@ return [
     'spec_refused.unreadable' => 'Not valid JSON or YAML',
     'spec_refused.version' => 'Not an OpenAPI 3 or Swagger 2 file with actions',
 
-    // ----------[ Sections ]----------
-
-    'sections.added' => 'Added',
-    'sections.built-in' => 'Built-in',
-
     // ----------[ Title ]----------
 
     'title' => 'Integrations',
@@ -934,20 +950,4 @@ return [
     'unavailable_action.path' => 'Has a path the journal cannot fill in.',
     'unavailable_action.sign_in' => 'Needs a sign-in the journal cannot do.',
     'unavailable_action.too_large' => 'Takes too many values.',
-
-    // ----------[ Project Page ]----------
-
-    'project_page.coming.title' => 'Getting the files from GitHub',
-    'project_page.coming.text' => ':repository · :branch · New chats wait for files',
-    'project_page.failed.title' => 'Clone failed',
-    'project_page.failed.no_reason' => 'No reason provided',
-    'project_page.fetched' => 'Fetched :time',
-    'project_page.fetched_moment' => 'Fetched from GitHub, branch :branch',
-    'project_page.no_repository' => 'No repository',
-    'project_page.not_at_service' => 'Not on :service',
-    'project_page.publishing' => 'Publishing to :service',
-    'project_page.state.coming' => 'Cloning…',
-    'project_page.state.failed' => 'No files',
-    'project_page.way.title' => 'On GitHub',
-    'project_page.way.line' => 'Get a copy of a repository, as a new project',
 ];

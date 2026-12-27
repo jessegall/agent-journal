@@ -10,7 +10,7 @@ import { translate } from "@shared/translate";
 
 /**
  * The editor's Test tab: the cases of a test run, each with what the script gave and what it had to give, a choice of
- * earlier runs, and the same cases run again on the working copy as it is now.
+ * earlier runs, and the same cases run again on the script as it is now.
  */
 
 // ----------[ Setup ]----------
@@ -79,7 +79,7 @@ function repeat(): void {
     </template>
     <template v-else>
         <p class="p-4 text-small text-text-2" data-script-test-empty>
-            {{ translate("scripts.frontend.reader.test_panel.no_test_run_yet") }}
+            {{ translate("scripts.frontend.reader.test_panel.empty") }}
         </p>
     </template>
 </template>

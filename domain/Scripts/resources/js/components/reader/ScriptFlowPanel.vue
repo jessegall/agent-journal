@@ -67,7 +67,7 @@ watch(
     <div class="flex min-h-0 flex-1 flex-col" data-script-flow-panel>
         <template v-if="isKeptFlow">
             <p class="flex-none border-b border-line px-4 py-2 text-small text-text-2" role="status">
-                {{ translate("scripts.frontend.reader.flow_panel.from_before_the_problem") }}
+                {{ translate("scripts.frontend.reader.flow_panel.last_working") }}
             </p>
         </template>
         <template v-if="lastFlows.length === 0">
@@ -77,8 +77,8 @@ watch(
             >
                 {{
                     hasProblems
-                        ? translate("scripts.frontend.reader.flow_panel.the_flow_shows_once_the_problems")
-                        : translate("scripts.frontend.reader.flow_panel.the_flow_shows_once_the_script")
+                        ? translate("scripts.frontend.reader.flow_panel.has_problems")
+                        : translate("scripts.frontend.reader.flow_panel.no_handler")
                 }}
             </p>
         </template>
@@ -87,7 +87,7 @@ watch(
                 :key="isLarge ? 'large' : 'beside'"
                 :width="width"
                 :height="height"
-                :label="translate('scripts.frontend.reader.flow_panel.flow_of_the_script')"
+                :label="translate('scripts.frontend.reader.flow_panel.title')"
             >
                 <div
                     class="flex flex-col items-center"
@@ -105,7 +105,7 @@ watch(
                             size="sm"
                             :label="
                                 isLarge
-                                    ? translate('scripts.frontend.reader.flow_panel.show_beside_the_script')
+                                    ? translate('scripts.frontend.reader.flow_panel.side_by_side')
                                     : translate('scripts.frontend.reader.flow_panel.show_large')
                             "
                             data-script-flow-large

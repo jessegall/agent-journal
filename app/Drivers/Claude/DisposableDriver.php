@@ -8,7 +8,7 @@ use App\Drivers\JsonLine;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
-use App\Engine\Drivers\DisposableAgents\PromptOutcome;
+use App\Engine\Drivers\DisposableAgents\PromptAnswer;
 use App\Engine\Drivers\Enums\PromptFailure;
 use App\Engine\Options\Option;
 use Override;
@@ -76,20 +76,20 @@ final readonly class DisposableDriver implements Contracts\DisposableDriver
      * {@inheritDoc}
      */
     #[Override]
-    public function outcomeOf(string $printed): PromptOutcome
+    public function outcomeOf(string $printed): PromptAnswer
     {
         $result = Option::fromValue(array_last(JsonLine::linesOf($printed)));
         $event = $result->map(StreamJsonEvent::of(...));
         $usedTokens = $event->flatMap(static fn (StreamJsonEvent $found): Option => $found->measuredTokens());
 
         if (JsonLine::isCutOff($printed)) {
-            return PromptOutcome::failed(PromptFailure::CutOff, $usedTokens);
+            return PromptAnswer::failed(PromptFailure::CutOff, $usedTokens);
         }
 
         if ($event->filter(static fn (StreamJsonEvent $found): bool => $found->isSuccess())->isEmpty()) {
-            return PromptOutcome::failed(PromptFailure::Failed, $usedTokens);
+            return PromptAnswer::failed(PromptFailure::Failed, $usedTokens);
         }
 
-        return PromptOutcome::answered($result->get()->values('structured_output'), $usedTokens);
+        return PromptAnswer::answered($result->get()->values('structured_output'), $usedTokens);
     }
 }

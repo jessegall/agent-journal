@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Tests\Models;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\Attributes\Tests;
@@ -18,7 +18,7 @@ final class ToolkitImageTest extends EngineTestCase
 {
     use SeedsToolkitEntries;
     use SeedsToolkitImages;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     public function test_an_upgrade_gives_what_stands_there_to_the_owner_of_the_journal_and_what_is_shipped_to_nobody(): void
     {

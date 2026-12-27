@@ -10,7 +10,7 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Mcp\Tools\BuildToolkitImageTool;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Override;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
@@ -20,7 +20,7 @@ final class BuildToolkitImageToolTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;
     use SeedsToolkitImages;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     #[Override]
     protected function setUp(): void

@@ -49,7 +49,7 @@ const count = computed(() => (folder.value.count ? numberText(folder.value.count
                 <GhostButton
                     size="small"
                     class="-mr-2.5 h-7! text-text! max-[760px]:-mr-3.25 max-[760px]:h-11! max-[760px]:px-3!"
-                    :aria-label="translate('plugins.frontend.plugin_folder_line.undo_of', { folder: name })"
+                    :aria-label="translate('plugins.frontend.plugin_folder_line.undo_folder', { folder: name })"
                     data-plugin-folder-undo
                     @click="emit('undo')"
                 >

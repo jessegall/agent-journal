@@ -8,7 +8,7 @@ use App\Http\Menus\Actions\StoredChoiceMenuActionData;
 use App\Http\Menus\PageMenu;
 use Domain\Chat\Http\Pages\FilesIndexPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
-use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
+use Domain\Core\Inboxes\Commands\ShareUpload\ShareUploadCommand;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
@@ -38,7 +38,7 @@ final class FilesIndexPageTest extends EngineTestCase
             ),
         );
 
-        $this->dispatch(new UpdateUploadCommand($chat->id, $notes->id));
+        $this->dispatch(new ShareUploadCommand($chat->id, $notes->id));
 
         $this->travel(1)->minutes();
 

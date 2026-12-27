@@ -66,7 +66,6 @@ write_reach() {
     add_compose_file compose.domain.yaml
 }
 
-# The system bridge shares the home folder with the journal, read only, only when the installer is told on.
 # A journal on a server answers on the server's own addresses, takes the browser's live updates from any address it is
 # reached at, such as a domain in front of it, and says so in its settings; one on this machine answers on localhost alone.
 write_where_it_runs() {
@@ -99,6 +98,7 @@ print_setup_code_line() {
     esac
 }
 
+# The system bridge shares the home folder with the journal, read only, only when the installer is told on.
 write_system_bridge() {
     if [ "$1" = on ]; then
         set_setting JOURNAL_SYSTEM_BRIDGE on

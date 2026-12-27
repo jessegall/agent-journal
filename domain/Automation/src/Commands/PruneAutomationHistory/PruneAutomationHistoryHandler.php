@@ -7,7 +7,7 @@ namespace Domain\Automation\Commands\PruneAutomationHistory;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Models\Automation;
-use Domain\Automation\Support\HistoryPruner;
+use Domain\Automation\Support\HistoryLimit;
 
 /**
  * Applies the history setting while the automation is locked.
@@ -15,7 +15,7 @@ use Domain\Automation\Support\HistoryPruner;
 #[Handles(PruneAutomationHistoryCommand::class)]
 final readonly class PruneAutomationHistoryHandler extends CommandHandler
 {
-    public function __construct(private HistoryPruner $history) {}
+    public function __construct(private HistoryLimit $history) {}
 
     /**
      * Removes excess settled runs.

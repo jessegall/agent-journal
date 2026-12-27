@@ -65,7 +65,7 @@ final class CommentsOnChatDocumentTest extends EngineTestCase
             new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', abstract: 'Short.', body: 'Text.')),
         );
 
-        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Document::class, $document->id));
+        $this->domain(ChatApi::class)->dockRecord($chatId, RecordReference::to(Document::class, $document->id));
 
         return [$chatId, $document->id];
     }

@@ -14,7 +14,7 @@ use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
-use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
+use Domain\Core\Inboxes\Commands\ShareUpload\ShareUploadCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -52,7 +52,7 @@ final class FileMenuTest extends EngineTestCase
         $this->assertTrue($primary['items'][0]['action']['page']['isDownload']);
         $this->assertSame(route('chats.show', $chat->id), $primary['items'][1]['action']['page']['href']);
 
-        $share = ReaderActionAddress::of(UpdateUploadCommand::class, $upload->id, [
+        $share = ReaderActionAddress::of(ShareUploadCommand::class, $upload->id, [
             'inbox' => $chat->id,
             'upload' => $upload->id,
             'notice' => __('chat.file_actions.moved_to_shared'),

@@ -3,16 +3,25 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Domain ]----------
+    // ----------[ Add ]----------
 
-    'domain.description' => 'Extra checks, skills and tools for a project',
-    'domain.title' => 'Plugins',
+    'add.commit_form' => 'The full commit',
+    'add.location_needed' => 'Required',
+    'add.revision_form' => 'A tag or branch',
+    'add.revision_needed' => 'Required',
+    'add.title' => 'Add plugin',
 
     // ----------[ Checkout ]----------
 
     'checkout.linked_folder' => 'Project folder',
     'checkout.own' => 'Separate copy :checkout',
     'checkout.shared' => 'Shared copy',
+
+    // ----------[ Checkouts ]----------
+
+    'checkouts.own' => 'Separate copy',
+    'checkouts.own_named' => 'Separate copy · :name',
+    'checkouts.shared' => 'Shared · with subagents',
 
     // ----------[ Dashboard ]----------
 
@@ -32,263 +41,18 @@ return [
     'dashboard.refused.unavailable' => 'No dashboard',
     'dashboard.refused.wrong_value' => 'Wrong value in :block · :path',
 
-    // ----------[ Reach ]----------
+    // ----------[ Delete ]----------
 
-    'reach.changes' => 'Changes',
-    'reach.folders' => 'Folders',
-    'reach.project' => 'Whole project',
+    'delete.checks' => '{1} :count check|[0,*] :count checks',
+    'delete.done' => 'Plugin deleted',
+    'delete.findings' => '{1} :count finding|[0,*] :count findings',
+    'delete.projects' => '{1} :count project|[0,*] :count projects',
+    'delete.question' => 'Delete :name?',
 
-    // ----------[ Languages ]----------
+    // ----------[ Domain ]----------
 
-    'languages.partly' => ':language :files files, :unread not read',
-    'languages.read' => ':language :files files',
-
-    // ----------[ Reasons ]----------
-
-    'reasons.changing' => 'Files changed while they were copied',
-    'reasons.checker-failed' => 'Checker stopped',
-    'reasons.checker-out-of-memory' => 'Checker ran out of memory',
-    'reasons.checker-timeout' => 'Time ran out',
-    'reasons.checker-unavailable' => 'Checker could not be built',
-    'reasons.checker-unknown' => 'Checker not in this journal',
-    'reasons.config-unreadable' => 'Project settings could not be read',
-    'reasons.enqueue-failed' => 'Could not be queued',
-    'reasons.file-missing' => 'File not in the copy',
-    'reasons.file-not-php' => 'Not a PHP file',
-    'reasons.file-outside-project' => 'Outside the project',
-    'reasons.file-unreadable' => 'File could not be read',
-    'reasons.grant-changed' => 'Access changed meanwhile',
-    'reasons.files-requested' => 'Reads the project folder on your machine',
-    'reasons.image-unavailable' => 'Program could not be fetched',
-    'reasons.no-machine' => 'Waiting for your machine',
-    'reasons.no-changes' => 'No changes',
-    'reasons.no-files' => 'No files to check',
-    'reasons.no-php-files' => 'No PHP files to check',
-    'reasons.package-not-required' => 'Package not used',
-    'reasons.parser_unavailable' => 'File could not be read',
-    'reasons.reads-beyond-one-file' => 'Needs the whole project',
-    'reasons.rule-failed' => 'Rule stopped',
-    'reasons.too-many-files' => 'Too many files',
-    'reasons.too-large' => 'Project folder is too large',
-    'reasons.unavailable' => 'Checkout not available',
-    'reasons.language-unavailable' => 'The checker cannot read this language here',
-    'reasons.turned-off' => 'Off in the settings of the project',
-    'reasons.unreadable-report' => 'Report could not be read',
-    'reasons.unsupported-source' => 'Not a Git checkout',
-
-    // ----------[ Project Plugin Reader ]----------
-
-    'project_plugin_reader.scan' => 'Scan',
-
-    // ----------[ Project Plugin Settings Request ]----------
-
-    'project_plugin_settings_request.no_matches' => 'No matches',
-    'project_plugin_settings_request.outside' => 'Outside the project',
-
-    // ----------[ Refused ]----------
-
-    'refused.already_approved' => 'Release :version is approved already.',
-    'refused.button_busy' => 'Another button of this dashboard is busy.',
-    'refused.button_gone' => 'This button is not on the dashboard any more.',
-    'refused.checkout_elsewhere' => 'This project has no such checkout or linked folder.',
-    'refused.commit_missing' => 'Name a tag, a branch or a commit.',
-    'refused.digest_changed' => 'Release :version is not the copy you reviewed. Review it again.',
-    'refused.duplicate_file' => 'The package names :path twice.',
-    'refused.files_not_requested' => 'No check needs these files.',
-    'refused.files_too_large' => 'The files are too large for a check.',
-    'refused.files_unknown_key' => 'This key is not known.',
-    'refused.folder_refused' => 'There is no folder :name in the imports folder.',
-    'refused.grant_expanded' => 'This update asks for more access. An owner of the journal has to apply it.',
-    'refused.grant_moved' => 'The project\'s access changed meanwhile (now :revision). Look again.',
-    'refused.incompatible' => '{0} The journal cannot run these checks.|[1,*] Settings that do not fit: :keys.',
-    'refused.invalid_check' => 'The plugin file has a check without an id, or with a path outside the project.',
-    'refused.invalid_checker' => 'The plugin file has a checker without a key or files, with a path outside the project, or with a label that is not one line of at most 30 characters.',
-    'refused.invalid_dashboard' => 'The plugin file has an invalid dashboard.',
-    'refused.invalid_image' => 'The program of the checker needs an image with its sha256 digest, a command and the permission checks.run-image.',
-    'refused.invalid_list' => 'This list is not a list of plugins.',
-    'refused.invalid_manifest' => 'The plugin file needs a key and a version.',
-    'refused.invalid_paths' => 'Use at most 50 file patterns inside the project.',
-    'refused.invalid_setting' => 'The plugin file has an invalid setting: :key.',
-    'refused.invalid_tool' => 'The plugin file has an invalid tool: :id.',
-    'refused.missing_file' => 'The plugin names :path, but that file is missing.',
-    'refused.newer_manifest' => 'This plugin needs a newer journal. Update the journal first.',
-    'refused.no_findings' => 'No finding is left to give.',
-    'refused.not_approved' => 'Release :version is not approved yet.',
-    'refused.not_https' => 'Use a public https address without a login.',
-    'refused.not_manager' => 'Only an owner of the journal, or of the project when allowed, updates its plugin.',
-    'refused.not_owner' => 'Only an owner of the journal manages plugins and their checks.',
-    'refused.owner_only' => 'Only an owner of the journal does this. Propose an install or an update with plugin_proposals_create: your user then approves it on a card.',
-    'refused.not_plain_file' => 'The package names :path, which is a link or no plain file.',
-    'refused.nothing_to_restore' => 'This project used no other release before.',
-    'refused.nothing_to_review' => 'This check has no report to review.',
-    'refused.redirected' => 'The list moved to another address. Use that address.',
-    'refused.review_cancelled' => 'This review was stopped. Its result is not kept.',
-    'refused.review_given' => 'This review has its result already.',
-    'refused.review_goes_on' => 'An agent reviews this check already.',
-    'refused.review_late' => 'The time of this review is over. Its result is not kept.',
-    'refused.review_not_approved' => 'No owner of the journal approved a review of this check.',
-    'refused.revision_moved' => 'That tag or branch points at another commit now. Review the new commit.',
-    'refused.run_not_ended' => 'This check is still running; run it again once it ended.',
-    'refused.same_release' => 'The project uses release :version already.',
-    'refused.tasks_off' => 'The tasks of this journal are off.',
-    'refused.too_large' => 'The package has too many files or is too large.',
-    'refused.too_many_tasks' => 'At most :limit files become a task of their own.',
-    'refused.tool_too_large' => 'This is too much for one call of the tool. Give it less.',
-    'refused.unknown_field' => 'The plugin file has an unknown field: :field.',
-    'refused.unknown_package' => 'There is no built-in plugin :key.',
-    'refused.named_file' => ':path cannot be read: it is not in the copy the last check read, is too large, or may hold keys.',
-    'refused.named_files_limit' => 'Name at most :limit files.',
-    'refused.nothing_checked' => 'Run a check of this plugin first: the tool reads the files from the copy that check made.',
-    'refused.unknown_permission' => 'The package asks for :permission, which the journal does not know.',
-    'refused.unknown_reviewer' => 'This account does not offer this model or effort.',
-    'refused.unreachable' => 'The source could not be reached. Try again later.',
-    'refused.unsafe_path' => 'The package names :path, which leads outside its folder.',
-
-    // ----------[ Filters ]----------
-
-    'filters.list.label.all' => 'All',
-    'filters.list.label.in_use' => 'In use',
-    'filters.list.label.unused' => 'Not in use',
-
-    // ----------[ Navigation ]----------
-
-    'navigation.label' => 'Plugins',
-
-    // ----------[ List ]----------
-
-    'list.installed' => 'Installed',
-    'list.needs_you' => 'Needs you',
-    'list.projects' => '{1} :count project|[2,*] :count projects',
-    'list.review' => 'Review',
-    'list.update' => 'Update',
-
-    // ----------[ Add ]----------
-
-    'add.commit_form' => 'The full commit',
-    'add.location_needed' => 'Required',
-    'add.revision_form' => 'A tag or branch',
-    'add.revision_needed' => 'Required',
-    'add.title' => 'Add plugin',
-
-    // ----------[ Review ]----------
-
-    'review.title' => 'Review',
-
-    // ----------[ Review Chat ]----------
-
-    'review_chat.label' => 'Review · :project',
-
-    // ----------[ Review Time ]----------
-
-    'review_time' => ':minutes min',
-
-    // ----------[ Reviewer Profile ]----------
-
-    'reviewer_profile.brief' => "You review one ended check of a plugin on a project, for the user who asked. Your first message names the plugin, the\ncheck and the review.\n\nRead the check with plugin_checks_read, then the files it is about with plugin_files_index and plugin_files_read, and the\nskills of the plugin you have. You see only the files the check read. You change nothing.\n\nLook for what the rules cannot see: findings that point at a deeper cause, findings that are right to leave alone, and\nmistakes in the code around them. Do not repeat the findings.\n\nYour time is short, so give the result early with plugin_reviews_give, once, the most important remarks first. Then say in\na few words what matters most.",
-    'reviewer_profile.values.name' => 'Reviewer',
-
-    // ----------[ Settings ]----------
-
-    'settings.check_runs_kept.label' => 'Check runs kept',
-    'settings.check_runs_kept.description' => 'The newest check runs of all plugins together. Older ones are deleted, but never the last one of a plugin in a project.',
-    'settings.check_runs_kept.unit' => 'runs',
-
-    // ----------[ Update ]----------
-
-    'update.checks' => 'Checks',
-    'update.checks_unknown' => 'Needs a newer journal for its checks',
-    'update.files' => 'Files it reads',
-    'update.in_use' => 'In use',
-    'update.more_access' => 'More permissions',
-    'update.more_files' => 'Reads more files',
-    'update.more_rights' => 'More permissions',
-    'update.rights' => 'Permissions',
-    'update.settings' => 'Settings',
-    'update.skills' => 'Skills',
-    'update.title' => 'Update',
-
-    // ----------[ Run ]----------
-
-    'run.title' => 'Check',
-
-    // ----------[ Findings ]----------
-
-    'findings.title' => 'Findings',
-
-    // ----------[ Folders ]----------
-
-    'folders.not_found' => 'No folders found',
-    'folders.replace_question' => 'Replace both lists?',
-    'folders.search' => 'Find folders',
-    'folders.search_failed' => 'Couldn’t read the project',
-
-    // ----------[ Sources ]----------
-
-    'sources.folder' => 'Folder',
-    'sources.git' => 'Git',
-    'sources.included' => 'Built-in',
-    'sources.list' => 'List',
-
-    // ----------[ Runs ]----------
-
-    'runs.after_edits' => 'After edits',
-    'runs.on_schedule' => 'On schedule',
-    'runs.by_hand' => 'Manual',
-
-    // ----------[ Checkouts ]----------
-
-    'checkouts.own' => 'Separate copy',
-    'checkouts.own_named' => 'Separate copy · :name',
-    'checkouts.shared' => 'Shared · with subagents',
-
-    // ----------[ States ]----------
-
-    'states.approved' => 'Approved',
-    'states.cancelled' => 'Cancelled',
-    'states.failed' => 'Failed',
-    'states.findings' => '{0} No findings|{1} :count finding|[2,*] :count findings',
-    'states.given' => 'Done',
-    'states.incomplete' => 'Incomplete',
-    'states.late' => 'Time ran out',
-    'states.no_checks' => 'No checks',
-    'states.not_approved' => 'Not approved',
-    'states.passed' => 'Passed',
-    'states.queued' => 'Queued',
-    'states.revoked' => 'Revoked',
-    'states.running' => 'Running',
-    'states.unavailable' => 'Unavailable',
-
-    // ----------[ Values ]----------
-
-    'values.findings' => 'Findings',
-    'values.new' => 'New',
-    'values.no_folder' => 'No folder',
-    'values.none' => 'None',
-    'values.off' => 'Off',
-    'values.on' => 'On',
-    'values.previous' => 'Previous',
-
-    // ----------[ Notices ]----------
-
-    'notices.restored' => 'Restored :version',
-    'notices.task_created' => 'Task created',
-    'notices.updated' => 'Updated to :version',
-
-    // ----------[ Rights ]----------
-
-    'rights.check' => 'Run checks',
-    'rights.check_line' => 'On a copy of the files',
-    'rights.dashboard' => 'Show a dashboard',
-    'rights.dashboard_line' => 'On the page of the project',
-    'rights.own_image' => 'Run its own program',
-    'rights.read' => 'Read files',
-    'rights.read_line' => 'Projects where it is on',
-    'rights.read_named' => 'Read files the agent names',
-    'rights.read_named_line' => 'Its tools get only the files an agent names, from the copy a check read. Files that hold keys are refused.',
-    'rights.share' => 'Share skills',
-    'rights.share_line' => 'With agents in the project',
-    'rights.tools' => 'Add tools',
-    'rights.tools_line' => 'For agents in the project',
+    'domain.description' => 'Extra checks, skills and tools for a project',
+    'domain.title' => 'Plugins',
 
     // ----------[ Facts ]----------
 
@@ -308,31 +72,22 @@ return [
     'facts.started_by' => 'Started by',
     'facts.started_from' => 'Started from',
 
-    // ----------[ Refusals ]----------
+    // ----------[ Filters ]----------
 
-    'refusals.digest_changed' => 'Changed since review',
-    'refusals.duplicate_file' => 'File named twice',
-    'refusals.folder_refused' => 'Folder not found',
-    'refusals.grant_expanded' => 'Needs journal owner',
-    'refusals.grant_moved' => 'Access changed',
-    'refusals.invalid_list' => 'List refused',
-    'refusals.invalid_list_line' => 'Not a list of plugins',
-    'refusals.invalid_setting' => 'Setting refused',
-    'refusals.missing_file' => 'File missing',
-    'refusals.no_findings' => 'No findings',
-    'refusals.not_https' => 'Address refused',
-    'refusals.not_https_line' => 'Public https, no login',
-    'refusals.not_plain_file' => 'Link instead of a file',
-    'refusals.other' => 'Refused',
-    'refusals.redirected' => 'Address moved',
-    'refusals.revision_moved' => 'Tag or branch moved',
-    'refusals.tasks_off' => 'Tasks are off',
-    'refusals.too_large' => 'Package too large',
-    'refusals.too_many_tasks' => 'Too many files',
-    'refusals.unknown_field' => 'Unknown field',
-    'refusals.unknown_permission' => 'Unknown permission',
-    'refusals.unreachable' => 'Source not reached',
-    'refusals.unsafe_path' => 'Path outside the package',
+    'filters.list.label.all' => 'All',
+    'filters.list.label.in_use' => 'In use',
+    'filters.list.label.unused' => 'Not in use',
+
+    // ----------[ Findings ]----------
+
+    'findings.title' => 'Findings',
+
+    // ----------[ Folders ]----------
+
+    'folders.not_found' => 'No folders found',
+    'folders.replace_question' => 'Replace both lists?',
+    'folders.search' => 'Find folders',
+    'folders.search_failed' => 'Couldn’t read the project',
 
     // ----------[ Frontend ]----------
 
@@ -350,6 +105,35 @@ return [
     'frontend.add_list.address' => 'Address of the list',
     'frontend.add_list.read' => 'Read',
     'frontend.add_list.title' => 'List',
+    'frontend.dashboard.before_check' => 'Older than the last check',
+    'frontend.dashboard.button_failed' => 'Failed',
+    'frontend.dashboard.days_old' => '{1} 1 day old|[2,*] :count days old',
+    'frontend.dashboard.full_screen' => 'Full screen',
+    'frontend.dashboard.last_check' => 'Last check :time',
+    'frontend.dashboard.line' => 'Line :line',
+    'frontend.dashboard.made' => 'Made :time',
+    'frontend.dashboard.making' => 'Making dashboard',
+    'frontend.dashboard.more' => ':count more',
+    'frontend.dashboard.next' => 'Next',
+    'frontend.dashboard.no_entries' => 'No rows',
+    'frontend.dashboard.no_value' => '–',
+    'frontend.dashboard.none' => 'No dashboard yet',
+    'frontend.dashboard.not_refreshed' => 'Not refreshed',
+    'frontend.dashboard.not_supported' => 'Not supported',
+    'frontend.dashboard.others' => 'Other dashboards',
+    'frontend.dashboard.pages' => 'Pages of the project',
+    'frontend.dashboard.part_of' => 'of :total',
+    'frontend.dashboard.previous' => 'Previous',
+    'frontend.dashboard.refresh' => 'Refresh',
+    'frontend.dashboard.refreshing' => 'Refreshing',
+    'frontend.dashboard.since' => 'since :day',
+    'frontend.dashboard.sort' => 'Sort',
+    'frontend.dashboard.stop' => 'Stop',
+    'frontend.dashboard.table_position' => ':first–:last of :total',
+    'frontend.dashboard.tone.danger' => 'Bad',
+    'frontend.dashboard.tone.good' => 'Good',
+    'frontend.dashboard.tone.warn' => 'Attention',
+    'frontend.dashboard.try_again' => 'Try again',
     'frontend.findings.actions' => 'More',
     'frontend.findings.agent' => 'Agent',
     'frontend.findings.all' => 'All',
@@ -429,35 +213,6 @@ return [
     'frontend.plugin_access.owner_may_update' => 'Project owner may update',
     'frontend.plugin_access.title' => 'Access',
     'frontend.plugin_add_frame.none' => 'None',
-    'frontend.dashboard.before_check' => 'Older than the last check',
-    'frontend.dashboard.button_failed' => 'Failed',
-    'frontend.dashboard.days_old' => '{1} 1 day old|[2,*] :count days old',
-    'frontend.dashboard.full_screen' => 'Full screen',
-    'frontend.dashboard.last_check' => 'Last check :time',
-    'frontend.dashboard.line' => 'Line :line',
-    'frontend.dashboard.made' => 'Made :time',
-    'frontend.dashboard.making' => 'Making dashboard',
-    'frontend.dashboard.more' => ':count more',
-    'frontend.dashboard.next' => 'Next',
-    'frontend.dashboard.no_entries' => 'No rows',
-    'frontend.dashboard.no_value' => '–',
-    'frontend.dashboard.none' => 'No dashboard yet',
-    'frontend.dashboard.not_refreshed' => 'Not refreshed',
-    'frontend.dashboard.not_supported' => 'Not supported',
-    'frontend.dashboard.others' => 'Other dashboards',
-    'frontend.dashboard.pages' => 'Pages of the project',
-    'frontend.dashboard.part_of' => 'of :total',
-    'frontend.dashboard.previous' => 'Previous',
-    'frontend.dashboard.refresh' => 'Refresh',
-    'frontend.dashboard.refreshing' => 'Refreshing',
-    'frontend.dashboard.since' => 'since :day',
-    'frontend.dashboard.sort' => 'Sort',
-    'frontend.dashboard.stop' => 'Stop',
-    'frontend.dashboard.table_position' => ':first–:last of :total',
-    'frontend.dashboard.tone.danger' => 'Bad',
-    'frontend.dashboard.tone.good' => 'Good',
-    'frontend.dashboard.tone.warn' => 'Attention',
-    'frontend.dashboard.try_again' => 'Try again',
     'frontend.plugin_add_frame.review' => 'Review',
     'frontend.plugin_add_frame.source' => 'Source',
     'frontend.plugin_add_frame.to_review' => 'To review',
@@ -475,7 +230,7 @@ return [
     'frontend.plugin_folder_line.not_found' => 'Not found',
     'frontend.plugin_folder_line.remove' => 'Remove :folder',
     'frontend.plugin_folder_line.undo' => 'Undo',
-    'frontend.plugin_folder_line.undo_of' => 'Undo :folder',
+    'frontend.plugin_folder_line.undo_folder' => 'Undo :folder',
     'frontend.plugin_folder_list.add' => 'Add',
     'frontend.plugin_folder_list.add_to' => 'Add to :list',
     'frontend.plugin_folder_list.more' => ':count more',
@@ -525,23 +280,23 @@ return [
     'frontend.plugin_rights.title' => 'Permissions',
     'frontend.plugin_settings.title' => 'Settings',
     'frontend.plugin_skills.title' => 'Skills',
-    'frontend.plugin_tools.title' => 'Tools',
     'frontend.plugin_steps.label' => 'Steps',
     'frontend.plugin_steps.project' => 'Project',
     'frontend.plugin_steps.review' => 'Review',
     'frontend.plugin_steps.source' => 'Source',
+    'frontend.plugin_tools.title' => 'Tools',
     'frontend.project.after_edits' => 'After edits',
     'frontend.project.by_hand' => 'Manual',
-    'frontend.project.off' => 'Off',
-    'frontend.project.on' => 'On',
-    'frontend.project.on_for' => 'On for :project',
     'frontend.project.check_whole' => 'Whole project',
     'frontend.project.daily' => 'Daily',
     'frontend.project.more_checks' => 'More checks',
     'frontend.project.never' => 'Never',
+    'frontend.project.off' => 'Off',
+    'frontend.project.on' => 'On',
+    'frontend.project.on_for' => 'On for :project',
     'frontend.project.weekly' => 'Weekly',
-    'frontend.project.whole' => 'Check whole project',
     'frontend.project.when' => 'When checks run',
+    'frontend.project.whole' => 'Check whole project',
     'frontend.review.approve' => 'Approve',
     'frontend.review.origin' => 'Source',
     'frontend.review.settings' => 'Settings',
@@ -560,8 +315,8 @@ return [
     'frontend.show.review_update' => 'Review update',
     'frontend.show.turn_on' => 'Turn on for a project',
     'frontend.update.after' => 'After update',
-    'frontend.update.approve' => 'Approve and update',
     'frontend.update.apply' => 'Update',
+    'frontend.update.approve' => 'Approve and update',
     'frontend.update.clear' => 'Clear setting',
     'frontend.update.compare' => 'Compare',
     'frontend.update.misfit' => ':setting doesn\'t work with :version',
@@ -570,20 +325,18 @@ return [
     'frontend.update.stays_possible' => 'Available after the update',
     'frontend.update.this_one' => 'This one',
 
-    // ----------[ Updates ]----------
+    // ----------[ Languages ]----------
 
-    'updates.check' => 'Check for updates',
-    'updates.checking' => 'Checking…',
-    'updates.unreachable' => 'Source unavailable',
-    'updates.refused' => 'Couldn’t check for updates',
+    'languages.partly' => ':language :files files, :unread not read',
+    'languages.read' => ':language :files files',
 
-    // ----------[ Delete ]----------
+    // ----------[ List ]----------
 
-    'delete.question' => 'Delete :name?',
-    'delete.done' => 'Plugin deleted',
-    'delete.projects' => '{1} :count project|[0,*] :count projects',
-    'delete.checks' => '{1} :count check|[0,*] :count checks',
-    'delete.findings' => '{1} :count finding|[0,*] :count findings',
+    'list.installed' => 'Installed',
+    'list.needs_you' => 'Needs you',
+    'list.projects' => '{1} :count project|[2,*] :count projects',
+    'list.review' => 'Review',
+    'list.update' => 'Update',
 
     // ----------[ Mcp ]----------
 
@@ -615,6 +368,10 @@ return [
     'mcp.tools.index_files.folder' => 'Only the files in this folder, such as app/Models.',
     'mcp.tools.index_sources.description' => 'Reads a list of plugins at an https address: each entry is a Git source to stage and review. Owners only.',
     'mcp.tools.index_sources.list.description' => 'The https address of the list.',
+    'mcp.tools.propose.description' => 'Proposes to install a plugin, or to update one, in the project you work in. Your user approves or refuses it on a card in the chat; nothing of it is on before that. You are told what they decided.',
+    'mcp.tools.propose.done' => 'Proposed a plugin',
+    'mcp.tools.propose.made' => 'Your user decides about it on a card in the chat, and you are told. Go on with other work.',
+    'mcp.tools.propose.reason.description' => 'Why it is wanted, in one sentence for the user.',
     'mcp.tools.read_check.changed' => 'Set to true for only the findings in files agents changed since the check started.',
     'mcp.tools.read_check.description' => 'Reads one check run: which checkout it checked, what it left out, how many findings there are by rule and by folder, and one page of them. Ask only for what you need: mine gives the findings in files you changed, paths, rule and changed narrow them too, and page gives the next ones. For owners, and the agent that started it while it still works there.',
     'mcp.tools.read_check.mine' => 'Set to true for only the findings in files you changed.',
@@ -659,7 +416,6 @@ return [
     'mcp.tools.update_access.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.update_access.seen_revision.description' => 'The revision of the project\'s access you saw.',
     'mcp.tools.update_settings.check_runs.description' => 'When the checks run.',
-    'mcp.tools.update_settings.whole_runs.description' => 'How often the whole project is checked by itself, at night; weekly when left out.',
     'mcp.tools.update_settings.description' => 'Sets a project\'s plugin settings: its values, the folders it checks and leaves out and when its checks run.',
     'mcp.tools.update_settings.eligible_paths.description' => 'The folders that are checked, relative to the project, such as app or packages/*/src; empty for the whole project.',
     'mcp.tools.update_settings.left_out_paths.description' => 'The folders and files that are left out, such as **/tests or **/*.test.ts.',
@@ -667,23 +423,39 @@ return [
     'mcp.tools.update_settings.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.update_settings.seen_revision.description' => 'The revision of the project\'s access you saw.',
     'mcp.tools.update_settings.settings.description' => 'The value of each setting the release declares, by its key.',
-    'mcp.tools.propose.description' => 'Proposes to install a plugin, or to update one, in the project you work in. Your user approves or refuses it on a card in the chat; nothing of it is on before that. You are told what they decided.',
-    'mcp.tools.propose.done' => 'Proposed a plugin',
-    'mcp.tools.propose.made' => 'Your user decides about it on a card in the chat, and you are told. Go on with other work.',
-    'mcp.tools.propose.reason.description' => 'Why it is wanted, in one sentence for the user.',
+    'mcp.tools.update_settings.whole_runs.description' => 'How often the whole project is checked by itself, at night; weekly when left out.',
+
+    // ----------[ Navigation ]----------
+
+    'navigation.label' => 'Plugins',
+
+    // ----------[ Notices ]----------
+
+    'notices.restored' => 'Restored :version',
+    'notices.task_created' => 'Task created',
+    'notices.updated' => 'Updated to :version',
+
+    // ----------[ Project Plugin Reader ]----------
+
+    'project_plugin_reader.scan' => 'Scan',
+
+    // ----------[ Project Plugin Settings Request ]----------
+
+    'project_plugin_settings_request.no_matches' => 'No matches',
+    'project_plugin_settings_request.outside' => 'Outside the project',
 
     // ----------[ Proposal ]----------
 
     'proposal.approve' => 'Approve',
     'proposal.load' => 'Load',
-    'proposal.refuse' => 'Refuse',
-    'proposal.review' => 'Review',
     'proposal.new_address' => 'New address · Load it to see what it does',
     'proposal.other_address' => 'Another address than the one it was added from',
+    'proposal.refuse' => 'Refuse',
     'proposal.refused.decided' => 'Already decided',
     'proposal.refused.in_use' => 'The project already uses version :version. Nothing was proposed.',
     'proposal.refused.not_loaded' => 'Load it first',
     'proposal.refused.too_many' => ':limit proposals of yours still wait for your user. Wait for an answer first.',
+    'proposal.review' => 'Review',
     'proposal.status.approved' => 'Approved',
     'proposal.status.failed' => 'Couldn’t load',
     'proposal.status.refused' => 'Refused',
@@ -693,4 +465,232 @@ return [
 
     'proposal_card.install' => 'Install plugin',
     'proposal_card.update' => 'Update plugin',
+
+    // ----------[ Reach ]----------
+
+    'reach.changes' => 'Changes',
+    'reach.folders' => 'Folders',
+    'reach.project' => 'Whole project',
+
+    // ----------[ Reasons ]----------
+
+    'reasons.changing' => 'Files changed while they were copied',
+    'reasons.checker-failed' => 'Checker stopped',
+    'reasons.checker-out-of-memory' => 'Checker ran out of memory',
+    'reasons.checker-timeout' => 'Time ran out',
+    'reasons.checker-unavailable' => 'Checker could not be built',
+    'reasons.checker-unknown' => 'Checker not in this journal',
+    'reasons.config-unreadable' => 'Project settings could not be read',
+    'reasons.enqueue-failed' => 'Could not be queued',
+    'reasons.file-missing' => 'File not in the copy',
+    'reasons.file-not-php' => 'Not a PHP file',
+    'reasons.file-outside-project' => 'Outside the project',
+    'reasons.file-unreadable' => 'File could not be read',
+    'reasons.files-requested' => 'Reads the project folder on your machine',
+    'reasons.grant-changed' => 'Access changed meanwhile',
+    'reasons.image-unavailable' => 'Program could not be fetched',
+    'reasons.language-unavailable' => 'The checker cannot read this language here',
+    'reasons.no-changes' => 'No changes',
+    'reasons.no-files' => 'No files to check',
+    'reasons.no-machine' => 'Waiting for your machine',
+    'reasons.no-php-files' => 'No PHP files to check',
+    'reasons.package-not-required' => 'Package not used',
+    'reasons.parser_unavailable' => 'File could not be read',
+    'reasons.reads-beyond-one-file' => 'Needs the whole project',
+    'reasons.rule-failed' => 'Rule stopped',
+    'reasons.too-large' => 'Project folder is too large',
+    'reasons.too-many-files' => 'Too many files',
+    'reasons.turned-off' => 'Off in the settings of the project',
+    'reasons.unavailable' => 'Checkout not available',
+    'reasons.unreadable-report' => 'Report could not be read',
+    'reasons.unsupported-source' => 'Not a Git checkout',
+
+    // ----------[ Refusals ]----------
+
+    'refusals.digest_changed' => 'Changed since review',
+    'refusals.duplicate_file' => 'File named twice',
+    'refusals.folder_refused' => 'Folder not found',
+    'refusals.grant_expanded' => 'Needs journal owner',
+    'refusals.grant_moved' => 'Access changed',
+    'refusals.invalid_list' => 'List refused',
+    'refusals.invalid_list_line' => 'Not a list of plugins',
+    'refusals.invalid_setting' => 'Setting refused',
+    'refusals.missing_file' => 'File missing',
+    'refusals.no_findings' => 'No findings',
+    'refusals.not_https' => 'Address refused',
+    'refusals.not_https_line' => 'Public https, no login',
+    'refusals.not_plain_file' => 'Link instead of a file',
+    'refusals.other' => 'Refused',
+    'refusals.redirected' => 'Address moved',
+    'refusals.revision_moved' => 'Tag or branch moved',
+    'refusals.tasks_off' => 'Tasks are off',
+    'refusals.too_large' => 'Package too large',
+    'refusals.too_many_tasks' => 'Too many files',
+    'refusals.unknown_field' => 'Unknown field',
+    'refusals.unknown_permission' => 'Unknown permission',
+    'refusals.unreachable' => 'Source not reached',
+    'refusals.unsafe_path' => 'Path outside the package',
+
+    // ----------[ Refused ]----------
+
+    'refused.already_approved' => 'Release :version is approved already.',
+    'refused.button_busy' => 'Another button of this dashboard is busy.',
+    'refused.button_gone' => 'This button is not on the dashboard any more.',
+    'refused.checkout_elsewhere' => 'This project has no such checkout or linked folder.',
+    'refused.commit_missing' => 'Name a tag, a branch or a commit.',
+    'refused.digest_changed' => 'Release :version is not the copy you reviewed. Review it again.',
+    'refused.duplicate_file' => 'The package names :path twice.',
+    'refused.files_not_requested' => 'No check needs these files.',
+    'refused.files_too_large' => 'The files are too large for a check.',
+    'refused.files_unknown_key' => 'This key is not known.',
+    'refused.folder_refused' => 'There is no folder :name in the imports folder.',
+    'refused.grant_expanded' => 'This update asks for more access. An owner of the journal has to apply it.',
+    'refused.grant_moved' => 'The project\'s access changed meanwhile (now :revision). Look again.',
+    'refused.incompatible' => '{0} The journal cannot run these checks.|[1,*] Settings that do not fit: :keys.',
+    'refused.invalid_check' => 'The plugin file has a check without an id, or with a path outside the project.',
+    'refused.invalid_checker' => 'The plugin file has a checker without a key or files, with a path outside the project, or with a label that is not one line of at most 30 characters.',
+    'refused.invalid_dashboard' => 'The plugin file has an invalid dashboard.',
+    'refused.invalid_image' => 'The program of the checker needs an image with its sha256 digest, a command and the permission checks.run-image.',
+    'refused.invalid_list' => 'This list is not a list of plugins.',
+    'refused.invalid_manifest' => 'The plugin file needs a key and a version.',
+    'refused.invalid_paths' => 'Use at most 50 file patterns inside the project.',
+    'refused.invalid_setting' => 'The plugin file has an invalid setting: :key.',
+    'refused.invalid_tool' => 'The plugin file has an invalid tool: :id.',
+    'refused.missing_file' => 'The plugin names :path, but that file is missing.',
+    'refused.named_file' => ':path cannot be read: it is not in the copy the last check read, is too large, or may hold keys.',
+    'refused.named_files_limit' => 'Name at most :limit files.',
+    'refused.newer_manifest' => 'This plugin needs a newer journal. Update the journal first.',
+    'refused.no_findings' => 'No finding is left to give.',
+    'refused.not_approved' => 'Release :version is not approved yet.',
+    'refused.not_https' => 'Use a public https address without a login.',
+    'refused.not_manager' => 'Only an owner of the journal, or of the project when allowed, updates its plugin.',
+    'refused.not_owner' => 'Only an owner of the journal manages plugins and their checks.',
+    'refused.not_plain_file' => 'The package names :path, which is a link or no plain file.',
+    'refused.nothing_checked' => 'Run a check of this plugin first: the tool reads the files from the copy that check made.',
+    'refused.nothing_to_restore' => 'This project used no other release before.',
+    'refused.nothing_to_review' => 'This check has no report to review.',
+    'refused.owner_only' => 'Only an owner of the journal does this. Propose an install or an update with plugin_proposals_create: your user then approves it on a card.',
+    'refused.redirected' => 'The list moved to another address. Use that address.',
+    'refused.review_cancelled' => 'This review was stopped. Its result is not kept.',
+    'refused.review_given' => 'This review has its result already.',
+    'refused.review_goes_on' => 'An agent reviews this check already.',
+    'refused.review_late' => 'The time of this review is over. Its result is not kept.',
+    'refused.review_not_approved' => 'No owner of the journal approved a review of this check.',
+    'refused.revision_moved' => 'That tag or branch points at another commit now. Review the new commit.',
+    'refused.run_not_ended' => 'This check is still running; run it again once it ended.',
+    'refused.same_release' => 'The project uses release :version already.',
+    'refused.tasks_off' => 'The tasks of this journal are off.',
+    'refused.too_large' => 'The package has too many files or is too large.',
+    'refused.too_many_tasks' => 'At most :limit files become a task of their own.',
+    'refused.tool_too_large' => 'This is too much for one call of the tool. Give it less.',
+    'refused.unknown_field' => 'The plugin file has an unknown field: :field.',
+    'refused.unknown_package' => 'There is no built-in plugin :key.',
+    'refused.unknown_permission' => 'The package asks for :permission, which the journal does not know.',
+    'refused.unknown_reviewer' => 'This account does not offer this model or effort.',
+    'refused.unreachable' => 'The source could not be reached. Try again later.',
+    'refused.unsafe_path' => 'The package names :path, which leads outside its folder.',
+
+    // ----------[ Review ]----------
+
+    'review.title' => 'Review',
+
+    // ----------[ Review Chat ]----------
+
+    'review_chat.label' => 'Review · :project',
+
+    // ----------[ Review Time ]----------
+
+    'review_time' => ':minutes min',
+
+    // ----------[ Reviewer Profile ]----------
+
+    'reviewer_profile.brief' => "You review one ended check of a plugin on a project, for the user who asked. Your first message names the plugin, the\ncheck and the review.\n\nRead the check with plugin_checks_read, then the files it is about with plugin_files_index and plugin_files_read, and the\nskills of the plugin you have. You see only the files the check read. You change nothing.\n\nLook for what the rules cannot see: findings that point at a deeper cause, findings that are right to leave alone, and\nmistakes in the code around them. Do not repeat the findings.\n\nYour time is short, so give the result early with plugin_reviews_give, once, the most important remarks first. Then say in\na few words what matters most.",
+    'reviewer_profile.values.name' => 'Reviewer',
+
+    // ----------[ Rights ]----------
+
+    'rights.check' => 'Run checks',
+    'rights.check_line' => 'On a copy of the files',
+    'rights.dashboard' => 'Show a dashboard',
+    'rights.dashboard_line' => 'On the page of the project',
+    'rights.own_image' => 'Run its own program',
+    'rights.read' => 'Read files',
+    'rights.read_line' => 'Projects where it is on',
+    'rights.read_named' => 'Read files the agent names',
+    'rights.read_named_line' => 'Its tools get only the files an agent names, from the copy a check read. Files that hold keys are refused.',
+    'rights.share' => 'Share skills',
+    'rights.share_line' => 'With agents in the project',
+    'rights.tools' => 'Add tools',
+    'rights.tools_line' => 'For agents in the project',
+
+    // ----------[ Run ]----------
+
+    'run.title' => 'Check',
+
+    // ----------[ Runs ]----------
+
+    'runs.after_edits' => 'After edits',
+    'runs.by_hand' => 'Manual',
+    'runs.on_schedule' => 'On schedule',
+
+    // ----------[ Settings ]----------
+
+    'settings.check_runs_kept.description' => 'The newest check runs of all plugins together. Older ones are deleted, but never the last one of a plugin in a project.',
+    'settings.check_runs_kept.label' => 'Check runs kept',
+    'settings.check_runs_kept.unit' => 'runs',
+
+    // ----------[ Sources ]----------
+
+    'sources.folder' => 'Folder',
+    'sources.git' => 'Git',
+    'sources.included' => 'Built-in',
+    'sources.list' => 'List',
+
+    // ----------[ States ]----------
+
+    'states.approved' => 'Approved',
+    'states.cancelled' => 'Cancelled',
+    'states.failed' => 'Failed',
+    'states.findings' => '{0} No findings|{1} :count finding|[2,*] :count findings',
+    'states.given' => 'Done',
+    'states.incomplete' => 'Incomplete',
+    'states.late' => 'Time ran out',
+    'states.no_checks' => 'No checks',
+    'states.not_approved' => 'Not approved',
+    'states.passed' => 'Passed',
+    'states.queued' => 'Queued',
+    'states.revoked' => 'Revoked',
+    'states.running' => 'Running',
+    'states.unavailable' => 'Unavailable',
+
+    // ----------[ Update ]----------
+
+    'update.checks' => 'Checks',
+    'update.checks_unknown' => 'Needs a newer journal for its checks',
+    'update.files' => 'Files it reads',
+    'update.in_use' => 'In use',
+    'update.more_access' => 'More permissions',
+    'update.more_files' => 'Reads more files',
+    'update.more_rights' => 'More permissions',
+    'update.rights' => 'Permissions',
+    'update.settings' => 'Settings',
+    'update.skills' => 'Skills',
+    'update.title' => 'Update',
+
+    // ----------[ Updates ]----------
+
+    'updates.check' => 'Check for updates',
+    'updates.checking' => 'Checking…',
+    'updates.refused' => 'Couldn’t check for updates',
+    'updates.unreachable' => 'Source unavailable',
+
+    // ----------[ Values ]----------
+
+    'values.findings' => 'Findings',
+    'values.new' => 'New',
+    'values.no_folder' => 'No folder',
+    'values.none' => 'None',
+    'values.off' => 'Off',
+    'values.on' => 'On',
+    'values.previous' => 'Previous',
 ];

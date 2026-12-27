@@ -8,7 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
-use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
+use Domain\Core\Inboxes\Commands\ShareUpload\ShareUploadCommand;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -21,7 +21,7 @@ use Override;
 #[Policy(Inbox::class, Authorize::Use)]
 final class UpdateUploadTool extends CommandTool
 {
-    protected string $command = UpdateUploadCommand::class;
+    protected string $command = ShareUploadCommand::class;
 
     /**
      * The input the tool takes.

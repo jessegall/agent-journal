@@ -8,8 +8,8 @@ use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Sessions\Contracts\PreparedStartRegistry;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use Domain\Chat\Dto\MarkContent;
-use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\SessionMarkWriter;
+use Domain\Chat\Support\ToolMarkReader;
 
 /**
  * Marks each allowed session start in the chat of its run, with the exact reply it was sent.
@@ -28,7 +28,7 @@ final readonly class MarkSessionStart
     public function handle(SessionReplyPrepared $prepared): void
     {
         foreach ($this->starts->get($prepared->origin, $prepared->hookId) as $start) {
-            $this->marks->write($start, self::class, MarkRegistry::START, new MarkContent($start->snapshot()));
+            $this->marks->write($start, self::class, ToolMarkReader::START, new MarkContent($start->snapshot()));
         }
     }
 }

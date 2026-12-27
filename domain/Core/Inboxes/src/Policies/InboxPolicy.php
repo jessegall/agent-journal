@@ -8,8 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
- * Who may change a chat: its owner, the person it is for. A chat without an owner keeps the old rule, any member with
- * full access.
+ * Who may change a chat: its owner, the person it is for, or any member with full access when it has no owner.
  */
 final class InboxPolicy
 {

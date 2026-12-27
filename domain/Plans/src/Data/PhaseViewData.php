@@ -163,7 +163,7 @@ final class PhaseViewData extends JournalData
      */
     private static function taskLineOf(TaskContract $task): ReaderLineData
     {
-        $text = __('plans.phase.task_line_of.text', [
+        $text = __('plans.phase.task_line', [
             'number' => $task->number,
             'title' => $task->title,
         ]);

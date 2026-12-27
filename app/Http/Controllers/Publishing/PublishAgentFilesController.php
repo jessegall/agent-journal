@@ -27,6 +27,6 @@ final readonly class PublishAgentFilesController
     {
         $this->commands->dispatch(new PublishAgentFilesCommand($request->actorIds()));
 
-        return $this->responder->backWithNotice(__('core.controllers.publishing.published'));
+        return $this->responder->backWithNotice(__('core.actions.published'));
     }
 }

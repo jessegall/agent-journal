@@ -24,7 +24,7 @@ abstract class ChatRecordPanelPageLayout extends ChatPanelPageLayout
      */
     #[Computed]
     public LiveProp|RecordReaderData $record {
-        get => DataResolver::liveReadOfNamedEvents($this->recordReader->resolve(...), fn (): array => [
+        get => DataResolver::liveReadWithLateEvents($this->recordReader->resolve(...), fn (): array => [
             ...$this->recordEvents(),
             ...$this->recordReader->extensionEvents(),
         ]);

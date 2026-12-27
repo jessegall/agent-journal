@@ -10,7 +10,7 @@ use Domain\Toolkits\Mcp\Tools\CopyToolkitTool;
 use Domain\Toolkits\Mcp\Tools\UpdateToolkitTool;
 use Domain\Toolkits\Policies\ToolkitEntryPolicy;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\Tests;
@@ -21,7 +21,7 @@ final class ToolkitEntryPolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;
     use SeedsToolkitEntries;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     #[Override]
     protected function setUp(): void

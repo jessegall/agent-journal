@@ -41,7 +41,7 @@ final class ReadMessageTool extends CommandTool
                 ->description(__('inboxes.mcp.tools.read_message.inbox.description'))
                 ->required(),
             'message' => $schema->string()
-                ->description(__('inboxes.mcp.tools.read_message.description.the_id_of'))
+                ->description(__('inboxes.mcp.tools.read_message.description.message'))
                 ->required(),
         ];
     }

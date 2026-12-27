@@ -145,7 +145,7 @@ abstract class PageSwitchTestCase extends PageTestCase
         $this->assertSame(
             [],
             $this->wideReadsOf($page, $recordIds),
-            'Let the resolver say its place() (PlacedResolver), or read the data with DataResolver::liveReadAt.',
+            'Let the resolver say its place() (PlacedResolver), or read the data with DataResolver::liveReadInRecord.',
         );
     }
 

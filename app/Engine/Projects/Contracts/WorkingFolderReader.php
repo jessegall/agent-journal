@@ -37,4 +37,9 @@ interface WorkingFolderReader
      * @return Option<string>
      */
     public function projectKeyOf(Actor $actor): Option;
+
+    /**
+     * Whether the actor works on the code of the repository at the address, however either address is written.
+     */
+    public function worksOnRepository(Actor $actor, string $address): bool;
 }

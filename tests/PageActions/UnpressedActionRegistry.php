@@ -26,7 +26,8 @@ final class UnpressedActionRegistry
             'setup.connect.github.account.repository.choose', 'setup.connect.github.repositories.store',
         ],
         'It answers what is asked with JSON or a file, and shows no page.' => [
-            'chats.read', 'automation_checks.preview', 'automation_choices.show', 'automation_times.show', 'run-texts',
+            'chats.read', 'automation_checks.preview', 'automation_choices.show', 'automation_sentences.show',
+            'automation_times.show', 'run-texts',
             'scripts.compile', 'scripts.format', 'secrets.open', 'journal-links.exchange', 'journal-links.files.store',
             'plugins.checks.files', 'projects.transfers.store', 'projects.transfers.files', 'projects.transfers.done',
         ],
@@ -84,8 +85,8 @@ final class UnpressedActionRegistry
             'RestoreProjectPluginCommand', 'ChangeProjectPluginAccessCommand', 'UpdateProjectPluginReviewCommand',
             'PressDashboardButtonCommand', 'StopDashboardButtonCommand',
         ],
-        'It needs another journal, or a computer of the user that is on.' => [
-            'journal-invites.store', 'journal-invites.accept', 'journal-invites.preview', 'CancelJournalInviteCommand',
+        'It needs another journal, or a machine of the user that is on.' => [
+            'journal-invites.store', 'journal-invites.accept', 'journal-invites.preview', 'WithdrawJournalInviteCommand',
             'journal-links.store', 'journal-links.preview', 'LeaveJournalLinkCommand',
             'ChangeLinkWorkCommand', 'ChooseTunnelCommand', 'CloseTunnelCommand', 'RenewConnectCodeCommand',
             'projects.link', 'projects.link-folder', 'projects.link-agents.store', 'projects.link-agents.end',

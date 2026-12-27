@@ -61,7 +61,7 @@ final class ChatPlanPageTest extends EngineTestCase
 
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Roadmap', brief: 'All of it.')));
 
-        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Plan::class, $plan->id));
+        $this->domain(ChatApi::class)->dockRecord($chatId, RecordReference::to(Plan::class, $plan->id));
 
         return [$chatId, $plan->id];
     }

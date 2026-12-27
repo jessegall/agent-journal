@@ -269,14 +269,14 @@ can_show_menu() {
     (: </dev/tty) 2>/dev/null
 }
 
-# The screens draw on the terminal, through the library the branch shares with the local terminal, from the screens
-# written ahead of time.
 # The screens' library is loaded where the installer runs, so the screens after the first questions find it too.
 load_screen_library() {
     # shellcheck disable=SC1091
     . "$1/lib/menu.sh"
 }
 
+# The screens draw on the terminal, through the library the branch shares with the local terminal, from the screens
+# written ahead of time.
 show_install_menu() {
     install_menu_run "$1" "$2" "localhost:$3"
 }
@@ -500,12 +500,12 @@ start_progress() {
     echo $(( started * 100 / total > 99 ? 99 : started * 100 / total ))
 }
 
-# A step that begins is said on its own line, or marked on the progress screen when one shows the steps.
 # How far the step in hand is, for its bar: nothing without the progress screen.
 show_step_progress() {
     [ -z "${INSTALL_PROGRESS_FILE:-}" ] || mark_install_amount "$INSTALL_PROGRESS_FILE" "$1" "$2"
 }
 
+# A step that begins is said on its own line, or marked on the progress screen when one shows the steps.
 show_step() {
     if [ -n "${INSTALL_PROGRESS_FILE:-}" ]; then
         mark_install_step "$INSTALL_PROGRESS_FILE" "$1" "$2"

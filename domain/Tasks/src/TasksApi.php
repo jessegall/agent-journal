@@ -17,7 +17,7 @@ use Domain\Tasks\Resources\TaskResource;
 use Override;
 
 /**
- * The reads of the tasks for other domains.
+ * What other domains find of the tasks, and do with them.
  */
 final readonly class TasksApi implements Contracts\TasksApi
 {

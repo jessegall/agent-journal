@@ -36,8 +36,8 @@ const isQuestion = computed(() => props.entry.requestsAnswer);
 const spokenName = computed(() => {
     const { type, name, isByAssignee } = message.value;
 
-    if (type === "report") return translate("chat.frontend.list.started_agent.report_of", { name });
-    if (isByAssignee) return translate("chat.frontend.list.started_agent.message_of", { name });
+    if (type === "report") return translate("chat.frontend.list.started_agent.report_from", { name });
+    if (isByAssignee) return translate("chat.frontend.list.started_agent.message_from", { name });
 
     return translate("chat.frontend.list.started_agent.message_to", { name });
 });

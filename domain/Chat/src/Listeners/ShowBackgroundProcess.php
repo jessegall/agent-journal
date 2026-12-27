@@ -12,7 +12,7 @@ use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Models\Process;
-use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
+use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
 use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -58,7 +58,7 @@ final readonly class ShowBackgroundProcess
 
         $this->current->actingAs(
             $origin->actorId,
-            fn (): mixed => $this->commands->dispatch(new ShowRecordCommand($inboxId, $dockable)),
+            fn (): mixed => $this->commands->dispatch(new MarkAndDockRecordCommand($inboxId, $dockable)),
         );
     }
 }

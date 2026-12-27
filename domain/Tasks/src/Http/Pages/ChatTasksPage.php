@@ -48,7 +48,7 @@ final class ChatTasksPage extends ChatRecordsPanelPageLayout
     #[Computed]
     #[TypeScriptType(Option::class.'<'.CurrentTaskData::class.'>')]
     public LiveProp|Option $currentTask {
-        get => DataResolver::liveReadOfNamedEvents(
+        get => DataResolver::liveReadWithLateEvents(
             $this->currentTasks->resolve(...),
             $this->currentTasks->reloadEvents(...),
         );

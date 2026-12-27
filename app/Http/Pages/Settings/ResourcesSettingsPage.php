@@ -14,6 +14,8 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ResourcesData;
 use App\Http\Layouts\Settings\SettingGroupPageLayout;
+use App\Http\Requests\SettingResourcesRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -22,10 +24,11 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Resources section of the settings: how much of the computer the journal, its agents and their commands may use.
+ * The Resources section of the settings: how much of the machine the journal, its agents and their commands may use.
  */
 #[TypeScript]
 #[Route('/settings/resources', 'settings.resources', ['auth'])]
+#[PageRequest(SettingResourcesRequest::class)]
 final class ResourcesSettingsPage extends SettingGroupPageLayout
 {
     /**

@@ -7,7 +7,7 @@ const visit = vi.fn();
 const stopListening = vi.fn();
 const channels: string[] = [];
 let opened: (event: { address: string }) => void = () => undefined;
-let viewer = { type: "member", id: "user-1" };
+const viewer = { type: "member", id: "user-1" };
 
 vi.mock("@inertiajs/vue3", () => ({
     router: { visit },
@@ -55,14 +55,5 @@ describe("useScriptRedirects", () => {
         view.unmount();
 
         expect(stopListening).toHaveBeenCalled();
-    });
-
-    it("listens to nothing while nobody is signed in", () => {
-        viewer = { type: "guest", id: "" };
-        channels.length = 0;
-
-        mountRedirects().unmount();
-
-        expect(channels).toEqual([]);
     });
 });

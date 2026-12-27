@@ -48,7 +48,7 @@ final class AccountRepositoryData extends JournalData
     private static function lineOf(bool $isPrivate, string $updated): string
     {
         if ($isPrivate) {
-            return __('integrations.account_repository.line_of', ['updated' => $updated]);
+            return __('integrations.account_repository.line', ['updated' => $updated]);
         }
 
         return ucfirst($updated);

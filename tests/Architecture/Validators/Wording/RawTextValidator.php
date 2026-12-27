@@ -135,8 +135,8 @@ final readonly class RawTextValidator extends CodeValidator
                         [],
                     ),
                     new FixtureCase(
-                        'the names of the shipped catalog are left',
-                        ['tests/Fixtures/RawTexts/resources/catalog.php'],
+                        'the names of the shipped catalogue are left',
+                        ['tests/Fixtures/RawTexts/resources/catalogue.php'],
                         [],
                     ),
                     new FixtureCase(

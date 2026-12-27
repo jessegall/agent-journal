@@ -10,7 +10,7 @@ use App\Enums\Icon;
 use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Listeners\MarkPanic;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Override;
 
 /**
@@ -21,7 +21,7 @@ final class PanicMark extends ToolMark
     #[Override]
     public function key(): string
     {
-        return MarkRegistry::PANIC;
+        return ToolMarkReader::PANIC;
     }
 
     #[Override]

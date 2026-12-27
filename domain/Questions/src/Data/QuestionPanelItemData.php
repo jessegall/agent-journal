@@ -35,7 +35,7 @@ final class QuestionPanelItemData extends PanelItemData
             ->endedWhen($question->status->isEnded())
             ->withNumber($question->number);
 
-        if ($question->status->is(QuestionStatus::Revoked)) {
+        if ($question->status->is(QuestionStatus::Withdrawn)) {
             return $item->withNote($question->status->label());
         }
 

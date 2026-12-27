@@ -34,7 +34,7 @@ final readonly class UpdatePlanDock implements Job
     public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
     {
         if ($this->status->isEnded()) {
-            $chat->undock(RecordReference::to(Plan::class, $this->planId));
+            $chat->undockRecord(RecordReference::to(Plan::class, $this->planId));
 
             return;
         }
@@ -58,7 +58,7 @@ final readonly class UpdatePlanDock implements Job
     private function dockIn(ChatApi $chat, CurrentInbox $currentInbox): void
     {
         foreach ($currentInbox->shownId() as $inboxId) {
-            $chat->dock($inboxId, RecordReference::to(Plan::class, $this->planId));
+            $chat->dockRecord($inboxId, RecordReference::to(Plan::class, $this->planId));
         }
     }
 }

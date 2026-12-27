@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Http\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Toolkits\Catalog\CatalogueEntrySource;
+use Domain\Toolkits\Catalogue\CatalogueEntrySource;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitEditorData;

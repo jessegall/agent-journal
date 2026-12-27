@@ -9,7 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Toolkits\Catalog\ToolkitManifestReader;
+use Domain\Toolkits\Catalogue\ToolkitManifestReader;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Dto\BuildRequest;

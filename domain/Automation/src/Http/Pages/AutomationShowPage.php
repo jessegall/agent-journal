@@ -50,7 +50,7 @@ final class AutomationShowPage extends AutomationsPageLayout
      */
     #[Computed]
     public LiveProp|array $automationReader {
-        get => DataResolver::liveReadAt($this->readerData(...), [AutomationEvent::class], $this->shownAutomation());
+        get => DataResolver::liveReadInRecord($this->readerData(...), [AutomationEvent::class], $this->shownAutomation());
     }
 
     /**
@@ -58,7 +58,7 @@ final class AutomationShowPage extends AutomationsPageLayout
      */
     #[Computed]
     public LiveProp|AutomationHistoryData $automationHistory {
-        get => DataResolver::liveReadAt(
+        get => DataResolver::liveReadInRecord(
             fn (): AutomationHistoryData => $this->history->historyOf($this->request->record()),
             [AutomationEvent::class],
             $this->shownAutomation(),

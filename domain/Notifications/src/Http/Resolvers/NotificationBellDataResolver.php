@@ -28,7 +28,7 @@ final readonly class NotificationBellDataResolver implements PageResolver
 
         return NotificationBellData::from([
             'label' => __('notifications.bell.label'),
-            'unreadLabel' => 'unread',
+            'unreadLabel' => __('notifications.bell.unread_label'),
             'href' => $href,
             'seeAllLabel' => __('notifications.bell.see_all_label'),
             'emptyLabel' => __('notifications.bell.empty_label'),

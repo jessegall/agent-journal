@@ -18,7 +18,7 @@ use Domain\Projects\Jobs\PackProjectTransfer;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
 use Domain\Projects\Support\CheckoutGitRunner;
-use Domain\Projects\Support\TransferApplier;
+use Domain\Projects\Support\TransferFiles;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
@@ -144,7 +144,7 @@ final class EndedTransferCleanupTest extends EngineTestCase
 
         $this->dispatch(new ApplyProjectTransferCommand($this->project->id, $transfer->id, $data));
 
-        $this->app->make(TransferApplier::class)->stage($transfer->id, ['README']);
+        $this->app->make(TransferFiles::class)->stage($transfer->id, ['README']);
 
         return $transfer;
     }

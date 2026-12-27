@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Mcp\Attributes\UseWords;
+use Domain\Chat\Enums\JournalToolAction;
 use Illuminate\Support\Str;
 
 /**
@@ -14,31 +17,6 @@ use Illuminate\Support\Str;
  */
 final readonly class JournalToolWords
 {
-    /**
-     * The past tense of each action word in a journal tool name.
-     */
-    private const array PAST_TENSES = [
-        'create' => 'Created',
-        'update' => 'Updated',
-        'delete' => 'Deleted',
-        'add' => 'Added',
-        'remove' => 'Removed',
-        'read' => 'Read',
-        'index' => 'Listed',
-        'answer' => 'Answered',
-        'start' => 'Started',
-        'stop' => 'Stopped',
-        'archive' => 'Archived',
-        'call' => 'Called',
-        'copy' => 'Copied',
-        'import' => 'Imported',
-        'rename' => 'Renamed',
-        'reset' => 'Reset',
-        'restore' => 'Restored',
-        'retry' => 'Retried',
-        'save' => 'Saved',
-    ];
-
     /**
      * The words of the tool class that agents call by the name.
      *
@@ -50,7 +28,7 @@ final readonly class JournalToolWords
     {
         return UseWords::of($class)
             ->orElse(self::membershipWordsOf($name))
-            ->orElse(self::actionWordsOf($name))
+            ->orElse(self::doneWordsOf($name))
             ->getOrElse(__('chat.tool_label.journal'));
     }
 
@@ -63,36 +41,47 @@ final readonly class JournalToolWords
      */
     public static function ofRequest(string $name): Option
     {
-        $verbs = array_map(ucfirst(...), array_combine(array_keys(self::PAST_TENSES), array_keys(self::PAST_TENSES)));
-
-        $words = [
-            ...$verbs,
-            'index' => 'List',
-        ];
-
-        return self::actionWordsOf($name, $words);
+        return self::actionOf($name)
+            ->map(static fn (JournalToolAction $action): string => $action->asked(self::recordOf($name, $action)));
     }
 
     /**
      * The words of a name that ends in its action, such as tasks_create or tasks_index; none for any other.
      *
      * @param  string  $name
-     * @param  array<string, string>  $verbs  the word for each action
      * @return Option<string>
      */
-    private static function actionWordsOf(string $name, array $verbs = self::PAST_TENSES): Option
+    private static function doneWordsOf(string $name): Option
     {
-        $action = Str::afterLast($name, '_');
+        return self::actionOf($name)
+            ->map(static fn (JournalToolAction $action): string => $action->done(self::recordOf($name, $action)));
+    }
+
+    /**
+     * The action the name ends in; none for any other name.
+     *
+     * @param  string  $name
+     * @return Option<JournalToolAction>
+     */
+    private static function actionOf(string $name): Option
+    {
+        $last = Str::afterLast($name, '_');
+
+        return Option::fromValue(JournalToolAction::tryFrom($last));
+    }
+
+    /**
+     * What the action is about, as the words before it name it: one record, or all of them for a list.
+     */
+    private static function recordOf(string $name, JournalToolAction $action): string
+    {
         $subject = str_replace('_', ' ', Str::beforeLast($name, '_'));
 
-        if ($action === 'index') {
-            $object = $subject;
-        } else {
-            $object = self::oneOf($subject);
+        if ($action->is(JournalToolAction::Index)) {
+            return $subject;
         }
 
-        return Option::fromArraysValue($verbs, $action)
-            ->map(static fn (string $verb): string => "{$verb} {$object}");
+        return self::oneOf($subject);
     }
 
     /**
@@ -104,24 +93,22 @@ final readonly class JournalToolWords
      */
     private static function membershipWordsOf(string $name): Option
     {
-        $directions = [
-            'add' => 'to',
-            'remove' => 'from',
+        $parts = explode('_', $name);
+
+        if (count($parts) < 3) {
+            return new None();
+        }
+
+        $names = [
+            'member' => self::oneOf(array_last($parts)),
+            'holder' => self::oneOf(implode(' ', array_slice($parts, 0, -2))),
         ];
 
-        $parts = explode('_', $name);
-        $action = $parts[count($parts) - 2] ?? '';
-
-        return Option::fromArraysValue(
-            $directions,
-            $action,
-        )->map(static function (string $direction) use ($parts, $action): string {
-            $past = self::PAST_TENSES[$action];
-            $object = self::oneOf(array_last($parts));
-            $holder = self::oneOf(implode(' ', array_slice($parts, 0, -2)));
-
-            return "{$past} {$object} {$direction} {$holder}";
-        });
+        return match ($parts[count($parts) - 2]) {
+            'add' => new Some(__('chat.tool_action.added_to', $names)),
+            'remove' => new Some(__('chat.tool_action.removed_from', $names)),
+            default => new None(),
+        };
     }
 
     /**
@@ -130,8 +117,11 @@ final readonly class JournalToolWords
     private static function oneOf(string $subject): string
     {
         $record = Str::singular($subject);
-        $article = Str::startsWith($record, ['a', 'e', 'i', 'o', 'u']) ? 'an' : 'a';
 
-        return "{$article} {$record}";
+        if (Str::startsWith($record, ['a', 'e', 'i', 'o', 'u'])) {
+            return __('chat.tool_action.one_with_vowel', ['record' => $record]);
+        }
+
+        return __('chat.tool_action.one', ['record' => $record]);
     }
 }

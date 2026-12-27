@@ -71,6 +71,18 @@ final readonly class WorkingFolderReader implements Contracts\WorkingFolderReade
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function worksOnRepository(Actor $actor, string $address): bool
+    {
+        return array_any(
+            $this->sources(),
+            static fn (WorkingFolderSource $source): bool => $source->worksOnRepository($actor, $address),
+        );
+    }
+
+    /**
      * The folder sources of the enabled domains.
      *
      * @return list<WorkingFolderSource>

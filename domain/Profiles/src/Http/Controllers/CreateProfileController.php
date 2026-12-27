@@ -28,6 +28,6 @@ final readonly class CreateProfileController
         $profile = $this->commands->dispatch(new CreateProfileCommand($request->profile()));
         $address = route('profiles.show', $profile->id);
 
-        return $this->responder->redirectWithNotice($address, __('profiles.controllers.create.notice'));
+        return $this->responder->redirectWithNotice($address, __('profiles.actions.created'));
     }
 }

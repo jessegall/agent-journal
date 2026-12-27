@@ -41,7 +41,7 @@ final class RequestLogEntryPageTest extends EngineTestCase
             ->where('requestLogEntry.entry.path', '/settings/domains/memory')
             ->where('requestLogEntry.entry.status', 200)
             ->where('requestLogEntry.actor.name', $actor->name())
-            ->where('requestLogEntry.actor.kind', __('core.pages.settings.request_log.user'))
+            ->where('requestLogEntry.actor.type', __('core.pages.settings.request_log.user'))
             ->where('requestLogEntry.actor.href', route('users.index').'#user-'.$actor->actorId())
             ->where('requestLogEntry.contents.0.heading', __('core.pages.settings.request_log.request_headers'))
             ->has('requestLogEntry.contents.0.text')
@@ -76,7 +76,7 @@ final class RequestLogEntryPageTest extends EngineTestCase
 
         $this->get(route('settings.request-log.show', $entry->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('requestLogEntry.actor.name', $actor->name())
-            ->where('requestLogEntry.actor.kind', __('agents.request_actor.agent'))
+            ->where('requestLogEntry.actor.type', __('agents.request_actor.agent'))
             ->where('requestLogEntry.actor.href', route('agents.show', $agent->id))
             ->etc());
     }
@@ -99,7 +99,7 @@ final class RequestLogEntryPageTest extends EngineTestCase
 
         $this->get(route('settings.request-log.show', $entry->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('requestLogEntry.actor.name', $child->name())
-            ->where('requestLogEntry.actor.kind', __('agents.request_actor.started_agent'))
+            ->where('requestLogEntry.actor.type', __('agents.request_actor.started_agent'))
             ->where('requestLogEntry.actor.href', route('agents.show', $child->id))
             ->etc());
     }

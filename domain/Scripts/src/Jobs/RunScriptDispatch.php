@@ -6,7 +6,7 @@ namespace Domain\Scripts\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
 use Domain\Scripts\Attributes\WordOf;
-use Domain\Scripts\Contracts\ScriptCommand;
+use Domain\Scripts\Contracts\DispatchableCommand;
 use Domain\Scripts\Runs\ScriptChain;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -17,7 +17,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final readonly class RunScriptDispatch implements Job, ShouldQueue
 {
     /**
-     * @param  class-string<ScriptCommand>  $command
+     * @param  class-string<DispatchableCommand>  $command
      * @param  object  $values
      */
     public function __construct(public string $command, public object $values) {}

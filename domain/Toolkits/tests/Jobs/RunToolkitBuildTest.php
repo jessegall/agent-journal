@@ -12,7 +12,7 @@ use Domain\Toolkits\Images\ToolkitImageInstaller;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Tests\Support\RefusingFileSource;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Http\Client\ConnectionException;
 use Override;
 use Tests\Drivers\SeenDocker;
@@ -24,7 +24,7 @@ use Throwable;
 final class RunToolkitBuildTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     /**
      * @return void

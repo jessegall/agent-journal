@@ -372,7 +372,7 @@ final readonly class DockerClient implements TemporaryFolderSource
     /**
      * What the container printed so far as its output, without its errors.
      */
-    public function containerOutput(string $containerId): string
+    public function containerStandardOutput(string $containerId): string
     {
         return $this->printedBy($containerId, ['stdout' => 1]);
     }

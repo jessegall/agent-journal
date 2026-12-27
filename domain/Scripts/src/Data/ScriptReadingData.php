@@ -10,8 +10,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * A script as an agent reads it: the source that runs, the working copy with the problems the check finds in it, and the
- * language in one page.
+ * A script as an agent reads it: its source and the problems the check finds in it.
  */
 final class ScriptReadingData extends JournalData
 {
@@ -19,7 +18,6 @@ final class ScriptReadingData extends JournalData
      * @param  string  $id
      * @param  string  $name
      * @param  string  $source
-     * @param  string  $workingCopy
      * @param  list<ScriptProblemData>  $problems
      */
     public function __construct(
@@ -27,19 +25,17 @@ final class ScriptReadingData extends JournalData
         public readonly string $id,
         public readonly string $name,
         public readonly string $source,
-        public readonly string $workingCopy,
         #[DataCollectionOf(ScriptProblemData::class)]
         public readonly array $problems,
     ) {}
 
     /**
-     * The script with the check of its working copy as it is now.
+     * The script with what the check finds in it now.
      */
     public static function fromScript(Script $script): self
     {
-        $workingCopy = $script->source;
-        $compilation = ScriptCompilationData::ofSource($workingCopy);
+        $compilation = ScriptCompilationData::ofSource($script->source);
 
-        return new self($script->id, $script->name, $script->source, $workingCopy, $compilation->problems);
+        return new self($script->id, $script->name, $script->source, $compilation->problems);
     }
 }

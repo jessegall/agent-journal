@@ -9,7 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Automation\Commands\PruneAutomationHistory\PruneAutomationHistoryCommand;
 use Domain\Automation\Models\AutomationRun;
-use Domain\Automation\Support\HistoryPruner;
+use Domain\Automation\Support\HistoryLimit;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -23,7 +23,7 @@ final class PruneAutomationHistories implements BusMessage, ShouldQueue
     /**
      * Prunes a batch of histories over their count.
      */
-    public function handle(CommandBus $commands, HistoryPruner $history): void
+    public function handle(CommandBus $commands, HistoryLimit $history): void
     {
         $kept = $history->kept();
 

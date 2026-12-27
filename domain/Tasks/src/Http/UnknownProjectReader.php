@@ -33,7 +33,7 @@ final readonly class UnknownProjectReader
 
         $undo = $this->choices()->map(static fn (TaskProjectChoice $choice): PageActionData => self::undoOf(
             $choice,
-            trans_choice('tasks.old_tasks.undo_of', $choice->taskCount()),
+            trans_choice('tasks.old_tasks.undo_tasks', $choice->taskCount()),
         ));
 
         return [...$choose, ...$undo->values()->all()];

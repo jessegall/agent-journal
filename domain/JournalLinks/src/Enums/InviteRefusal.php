@@ -14,6 +14,6 @@ enum InviteRefusal: string
     use ComparesSelf;
 
     case Used = 'used';
-    case Cancelled = 'withdrawn';
+    case Withdrawn = 'withdrawn';
     case Expired = 'expired';
 }

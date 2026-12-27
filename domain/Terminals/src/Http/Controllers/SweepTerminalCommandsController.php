@@ -16,7 +16,7 @@ use Domain\Terminals\Support\FinishedChatReader;
 use Domain\Terminals\Support\IdleAgentReader;
 use Domain\Terminals\Support\MachineCopyRound;
 use Domain\Terminals\Support\MachineSizeCache;
-use Domain\Terminals\Support\SweptCommandLog;
+use Domain\Terminals\Support\SweepLog;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -29,7 +29,7 @@ final readonly class SweepTerminalCommandsController
         private EndedCommandReader $commands,
         private EndedAgentReader $children,
         private IdleAgentReader $idleAgents,
-        private SweptCommandLog $log,
+        private SweepLog $log,
         private ContainerNotices $notices,
         private MachineCopyRound $copies,
         private FinishedChatReader $chats,

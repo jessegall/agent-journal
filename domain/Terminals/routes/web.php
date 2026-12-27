@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\ActAsDriverRun;
-use App\Http\Middleware\MachineRoute;
 use App\Http\Middleware\PolledRoute;
+use App\Http\Support\MachineRoute;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;

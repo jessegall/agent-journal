@@ -23,8 +23,8 @@ const emit = defineEmits<{
 
 const sentence = defineModel<string>({ required: true });
 
-const LABEL = translate("core.frontend.dialog.creation.describe_it_in_a");
-const PLACEHOLDER = translate("core.frontend.dialog.creation.an_agent_fills_the");
+const LABEL = translate("core.frontend.dialog.creation.describe");
+const PLACEHOLDER = translate("core.frontend.dialog.creation.filled_by_agent");
 const DRAFT = translate("core.frontend.dialog.creation.draft");
 const STOP = translate("core.frontend.dialog.creation.stop");
 </script>

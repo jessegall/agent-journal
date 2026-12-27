@@ -108,7 +108,7 @@ final class ReplyDuringTurnState extends OwedReplyState implements ToolUseCounte
             return;
         }
 
-        if ($usesLeft <= self::USES_LEFT_TOLD && $this->startsNewCount()) {
+        if ($usesLeft <= self::USES_LEFT_TOLD && $this->noteCount()) {
             yield new ContextLine(__('agents.prompts.reply_uses_left', $values));
         }
     }

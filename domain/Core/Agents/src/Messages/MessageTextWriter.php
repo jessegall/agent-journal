@@ -190,7 +190,7 @@ final readonly class MessageTextWriter
      */
     private static function unopenedFileOf(UploadContract $upload): string
     {
-        return __('agents.messages.text.attachment_of.outside', [
+        return __('agents.messages.attachment.outside', [
             'upload' => OutsideText::nameOf($upload->name),
             'inbox' => $upload->inboxId,
             'id' => $upload->id,
@@ -206,7 +206,7 @@ final readonly class MessageTextWriter
 
         return $upload->readableText()
             ->map(static fn (string $whole): string => "{$heading}:\n{$mark}\n{$whole}\n{$mark}")
-            ->getOrElse(__('agents.messages.text.attachment_of.get_or_else', [
+            ->getOrElse(__('agents.messages.attachment.typed', [
                 'heading' => $heading,
                 'mime_type' => $upload->mimeType,
             ]));
@@ -229,7 +229,7 @@ final readonly class MessageTextWriter
      */
     private static function containerHeadingOf(UploadContract $upload): string
     {
-        return __('agents.messages.text.attachment_of.heading', [
+        return __('agents.messages.attachment.heading', [
             'upload' => $upload->name,
             'path' => $upload->containerPath(),
         ]);
@@ -240,7 +240,7 @@ final readonly class MessageTextWriter
      */
     private static function toolHeadingOf(UploadContract $upload): string
     {
-        return __('agents.messages.text.attachment_of.tool_heading', [
+        return __('agents.messages.attachment.tool_heading', [
             'upload' => $upload->name,
             'inbox' => $upload->inboxId,
             'id' => $upload->id,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Actions ]----------
 
+    'actions.created' => 'Profile created',
     'actions.delete_question' => 'Delete :name?',
     'actions.deleted' => 'Profile deleted',
     'actions.duplicate' => 'Duplicate',
@@ -33,10 +34,6 @@ return [
     'attributes.public_address.closed' => ':address is a private address. Agents reach addresses on the internet only.',
     'attributes.public_address.unknown' => 'Enter an IPv4 address, a range such as 203.0.113.0/24 or a full host name, not ":address".',
     'attributes.unchained_line.validate' => 'A check must be a single command. Add one check per command.',
-
-    // ----------[ Controllers ]----------
-
-    'controllers.create.notice' => 'Profile created',
 
     // ----------[ Domain ]----------
 
@@ -115,7 +112,7 @@ return [
     'frontend.profile_names.none' => 'None',
     'frontend.profile_names.remove' => 'Remove :name',
     'frontend.profile_names.search' => 'Search',
-    'frontend.profile_reader.kind' => 'Profile',
+    'frontend.profile_reader.type' => 'Profile',
     'frontend.profile_started_agents.journal' => 'Of the journal',
     'frontend.profile_started_agents.native' => 'Of Claude Code or Codex',
     'frontend.profile_started_agents.needs_journal' => 'Needs those of the journal',
@@ -197,9 +194,9 @@ return [
     'notices.failed_requirements.text' => 'Profile: :profile · Failed checks: :requirements',
     'notices.failed_requirements.title' => ':agent_name stopped before checks passed',
 
-    // ----------[ Panel Of ]----------
+    // ----------[ Panels ]----------
 
-    'panel_of.label' => 'Profile panels',
+    'panels.label' => 'Profile panels',
 
     // ----------[ Preview ]----------
 

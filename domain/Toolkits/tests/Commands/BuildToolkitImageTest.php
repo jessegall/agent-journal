@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Commands;
 
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Enums\ProbeStatus;
@@ -80,6 +80,16 @@ final class BuildToolkitImageTest extends EngineTestCase
         $this->assertSame(['search@1'], $stored->live_pins);
         $this->assertTrue($stored->isLive());
         $this->assertFalse($stored->isChanged());
+    }
+
+    public function test_a_built_image_is_not_changed_in_whichever_order_it_names_its_toolkits(): void
+    {
+        $image = $this->createImage('Tools', ['search', 'json-and-yaml']);
+
+        $this->buildImage($image);
+        $this->passBuild($this->buildsOfImage($image)->first());
+
+        $this->assertFalse($this->storedImage($image)->isChanged());
     }
 
     public function test_a_failed_build_leaves_the_last_good_build_in_use(): void

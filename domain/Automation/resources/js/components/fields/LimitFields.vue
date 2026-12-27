@@ -24,8 +24,8 @@ const emit = defineEmits<{
 }>();
 
 const MISSED_TIMES: { value: CatchUp; label: string }[] = [
-    { value: "only-last", label: translate("automation.frontend.repeat.missed_times_only_last") },
-    { value: "every-one", label: translate("automation.frontend.repeat.missed_times_every_one") },
+    { value: "only-last", label: translate("automation.frontend.repeat.missed_last") },
+    { value: "every-one", label: translate("automation.frontend.repeat.missed_all") },
 ];
 
 const ENDS = [

@@ -1,6 +1,6 @@
 import type { IconStatus } from "@/generated/types/core";
 
-/** The hand-drawn version 5 icons (16 px box, stroke 1.4), only the shapes version 6 uses so far. */
+/** The icons drawn by hand, each in a box of 16 px with lines of 1.4 px. */
 export const SHAPES = {
     command:
         '<path d="M6 6h4v4H6zM6 6V4.5A1.5 1.5 0 1 0 4.5 6H6M10 6V4.5A1.5 1.5 0 1 1 11.5 6H10M6 10v1.5A1.5 1.5 0 1 1 4.5 10H6M10 10v1.5a1.5 1.5 0 1 0 1.5-1.5H10"/>',

@@ -6,7 +6,7 @@ namespace Domain\Toolkits\Commands\ArchiveToolkitEntry;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Toolkits\Catalog\EntryReviewer;
+use Domain\Toolkits\Catalogue\EntryReviewer;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Models\ToolkitEntry;
 

@@ -8,6 +8,8 @@ use App\Engine\Updates\Enums\HoldStatus;
 use App\Engine\Updates\RedisProbe;
 use App\Engine\Updates\UpdateHold;
 use App\Engine\Updates\WaitingRequestLimit;
+use App\Http\Support\MachineRoute;
+use App\Http\Support\SensitiveRoute;
 use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Foundation\Application;

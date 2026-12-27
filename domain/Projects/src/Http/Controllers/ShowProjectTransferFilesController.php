@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Controllers;
 
 use Domain\Projects\Http\Requests\ProjectTransferDownloadRequest;
-use Domain\Projects\Support\TransferApplier;
+use Domain\Projects\Support\TransferFiles;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class ShowProjectTransferFilesController
 {
-    public function __construct(private TransferApplier $applier) {}
+    public function __construct(private TransferFiles $files) {}
 
     /**
      * The archive of the chosen files.
@@ -29,11 +29,11 @@ final readonly class ShowProjectTransferFilesController
             throw new NotFoundHttpException();
         }
 
-        if (! $this->applier->hasPacked($record->id)) {
+        if (! $this->files->hasPacked($record->id)) {
             return new Response(status: 204);
         }
 
-        return new BinaryFileResponse($this->applier->archiveOf($record->id), 200, [
+        return new BinaryFileResponse($this->files->archiveOf($record->id), 200, [
             'Content-Type' => 'application/x-tar',
             'Cache-Control' => 'no-store',
         ]);

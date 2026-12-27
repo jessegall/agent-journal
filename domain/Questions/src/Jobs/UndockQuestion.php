@@ -26,6 +26,6 @@ final readonly class UndockQuestion implements Job
      */
     public function handle(ChatApi $chat): void
     {
-        $chat->undock(RecordReference::to(Question::class, $this->questionId));
+        $chat->undockRecord(RecordReference::to(Question::class, $this->questionId));
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Support;
 
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Override;
 use Tests\Support\EngineTestCase;

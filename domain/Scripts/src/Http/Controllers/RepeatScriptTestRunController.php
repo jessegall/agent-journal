@@ -13,7 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Runs the cases of a test run again on the script's working copy as it is now, and goes to the script, which shows the
+ * Runs the cases of a test run again on the script as it is now, and goes to the script, which shows the
  * new run.
  */
 final readonly class RepeatScriptTestRunController
@@ -32,6 +32,6 @@ final readonly class RepeatScriptTestRunController
 
         $address = route('scripts.test', $run->script_id);
 
-        return $this->responder->redirectWithNotice($address, __('scripts.controllers.repeat_test_run.done'));
+        return $this->responder->redirectWithNotice($address, __('scripts.actions.test_run_started'));
     }
 }

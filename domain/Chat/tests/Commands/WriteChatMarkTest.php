@@ -13,7 +13,7 @@ use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Resources\ChatMarkResource;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -60,13 +60,13 @@ final class WriteChatMarkTest extends EngineTestCase
         $source = new MarkSource(
             $origin,
             MarkStoppedRun::class,
-            MarkRegistry::STOPPED,
+            ToolMarkReader::STOPPED,
             MarkStep::Lifecycle,
             $origin->runId,
         );
 
-        $command = $this->app->make(MarkRegistry::class)
-            ->commandOf($source, MarkRegistry::STOPPED, new MarkContent())
+        $command = $this->app->make(ToolMarkReader::class)
+            ->commandOf($source, ToolMarkReader::STOPPED, new MarkContent())
             ->get();
 
         return $this->app->make(CommandBus::class)->dispatch($command)->get();

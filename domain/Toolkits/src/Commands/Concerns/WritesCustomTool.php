@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Commands\Concerns;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Toolkits\Catalog\EntryReviewer;
-use Domain\Toolkits\Catalog\ToolkitDrafter;
+use Domain\Toolkits\Catalogue\EntryReviewer;
+use Domain\Toolkits\Catalogue\ToolkitDrafter;
 use Domain\Toolkits\Data\CustomToolData;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;

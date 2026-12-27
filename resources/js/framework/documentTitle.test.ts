@@ -12,7 +12,7 @@ const page = reactive({
             isHosted: true,
             isDevelopment: false,
         },
-        viewer: { type: "guest", canShare: false },
+        viewer: { type: "member", canShare: false },
     },
 });
 

@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Tests\Pages;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\CreateToolkitImage\CreateToolkitImageCommand;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Commands\SaveCustomTool\SaveCustomToolCommand;
 use Domain\Toolkits\Commands\TestCustomTool\TestCustomToolCommand;

@@ -6,7 +6,7 @@ namespace Domain\Toolkits\Data;
 
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
-use Domain\Toolkits\Catalog\CatalogueEntrySource;
+use Domain\Toolkits\Catalogue\CatalogueEntrySource;
 use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Dto\ReleaseFile;
 use Domain\Toolkits\Enums\EntryOrigin;

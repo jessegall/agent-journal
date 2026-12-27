@@ -9,7 +9,7 @@ use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\CommandTest;
@@ -19,7 +19,7 @@ use Tests\Support\EngineTestCase;
 final class RepairToolkitBuildTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     private ToolkitBuild $build;
 

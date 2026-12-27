@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Commands;
 
-use Domain\Toolkits\Catalog\CatalogueEntrySource;
-use Domain\Toolkits\Catalog\ToolkitResolver;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Catalogue\CatalogueEntrySource;
+use Domain\Toolkits\Catalogue\ToolkitResolver;
+use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\ToolkitDefinitionData;
@@ -18,7 +18,7 @@ use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Support\Attributes\CommandTest;
@@ -28,7 +28,7 @@ use Tests\Support\EngineTestCase;
 final class ImportToolkitCatalogueTest extends EngineTestCase
 {
     use SeedsToolkitEntries;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     #[Override]
     protected function setUp(): void

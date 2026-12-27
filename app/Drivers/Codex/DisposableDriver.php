@@ -9,7 +9,7 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
-use App\Engine\Drivers\DisposableAgents\PromptOutcome;
+use App\Engine\Drivers\DisposableAgents\PromptAnswer;
 use App\Engine\Drivers\Enums\PromptFailure;
 use App\Engine\Options\Option;
 use Override;
@@ -93,7 +93,7 @@ final readonly class DisposableDriver implements Contracts\DisposableDriver
      * {@inheritDoc}
      */
     #[Override]
-    public function outcomeOf(string $printed): PromptOutcome
+    public function outcomeOf(string $printed): PromptAnswer
     {
         $events = array_map(static fn (JsonLine $line): ExecEvent => new ExecEvent($line), JsonLine::linesOf($printed));
         $messages = array_filter($events, static fn (ExecEvent $event): bool => $event->isAgentMessage());
@@ -102,18 +102,18 @@ final readonly class DisposableDriver implements Contracts\DisposableDriver
         $usedTokens = $end->flatMap(static fn (ExecEvent $event): Option => $event->measuredTokens());
 
         if (JsonLine::isCutOff($printed)) {
-            return PromptOutcome::failed(PromptFailure::CutOff, $usedTokens);
+            return PromptAnswer::failed(PromptFailure::CutOff, $usedTokens);
         }
 
         if ($completed->isEmpty()) {
-            return PromptOutcome::failed(PromptFailure::Failed, $usedTokens);
+            return PromptAnswer::failed(PromptFailure::Failed, $usedTokens);
         }
 
         $values = Option::fromValue(array_last($messages))
             ->flatMap(static fn (ExecEvent $event): Option => $event->agentText())
             ->flatMap(self::valuesIn(...));
 
-        return PromptOutcome::answered($values, $usedTokens);
+        return PromptAnswer::answered($values, $usedTokens);
     }
 
     /**

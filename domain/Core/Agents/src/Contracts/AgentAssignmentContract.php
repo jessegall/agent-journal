@@ -28,7 +28,7 @@ interface AgentAssignmentContract extends ApiRecord
     public string $inputDigest { get; }
 
     /**
-     * Whose agent the child agent was started as; none for work from before the journal kept this.
+     * Whose agent the child agent was started as; none when that is not known.
      *
      * @var Option<string>
      */

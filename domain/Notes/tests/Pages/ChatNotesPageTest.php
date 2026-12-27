@@ -30,7 +30,7 @@ final class ChatNotesPageTest extends EngineTestCase
 
         $this->note($note->projectId->get(), 'Not docked');
 
-        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Note::class, $note->id));
+        $this->domain(ChatApi::class)->dockRecord($chatId, RecordReference::to(Note::class, $note->id));
 
         $address = route('chats.notes.show', [
             'inbox' => $chatId,

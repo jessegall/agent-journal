@@ -81,7 +81,7 @@ final class ChatNewPage extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|ChatLayoutData $layout {
-        get => DataResolver::liveReadOfNamedEvents(
+        get => DataResolver::liveReadWithLateEvents(
             $this->layoutOf(...),
             fn (): array => $this->tabs->reloadEventsOf($this->current->actor(), $this->chatTabs()),
         );
@@ -94,7 +94,7 @@ final class ChatNewPage extends PageObject implements Screen
     public ClosureLazy|PagePanelData $panel {
         get => Lazy::closure(static fn (): PagePanelData => PagePanelData::from([
             'key' => 'chat',
-            'label' => __('chat.panel_of.label'),
+            'label' => __('chat.panels.label'),
             'closeHref' => route('chats.new'),
         ]));
     }
@@ -114,7 +114,7 @@ final class ChatNewPage extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|NewChatFormData $form {
-        get => DataResolver::liveReadOfLate(
+        get => DataResolver::liveReadWithLateSignals(
             $this->formOf(...),
             fn (): array => $this->projectChoices->reloadSignals($this->request),
         );
@@ -196,12 +196,12 @@ final class ChatNewPage extends PageObject implements Screen
             ->title($this->title())
             ->tabs($this->chatTabs())
             ->currentKey(ChatTabData::NEW_CHAT)
-            ->tabsLabel(__('chat.layout_of.tabs_label'))
+            ->tabsLabel(__('chat.layout.tabs_label'))
             ->listHref(route('chats.index'))
             ->menuSubject(__('chat.toolbar.menu_subject'))
-            ->inputLabel(__('chat.layout_of.input_label'))
-            ->outputLabel(__('chat.layout_of.output_label'))
-            ->noOutputText(__('chat.layout_of.no_output_text'))
+            ->inputLabel(__('chat.layout.input_label'))
+            ->outputLabel(__('chat.layout.output_label'))
+            ->noOutputText(__('chat.layout.no_output_text'))
             ->build();
     }
 

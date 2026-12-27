@@ -9,7 +9,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use Domain\Chat\Listeners\MarkStoppedRun;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -50,7 +50,7 @@ final class MarkStoppedRunTest extends EngineTestCase
 
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => $this->chatId,
-            'mark_key' => MarkRegistry::STOPPED,
+            'mark_key' => ToolMarkReader::STOPPED,
             'occurrence' => "stopped/{$runId}",
         ]);
     }
@@ -67,7 +67,7 @@ final class MarkStoppedRunTest extends EngineTestCase
 
         $actual = DB::table('chat_marks')
             ->where('inbox_id', $this->chatId)
-            ->where('mark_key', MarkRegistry::STOPPED)
+            ->where('mark_key', ToolMarkReader::STOPPED)
             ->count();
 
         $this->assertSame(
@@ -95,7 +95,7 @@ final class MarkStoppedRunTest extends EngineTestCase
 
         $occurrences = DB::table('chat_marks')
             ->where('inbox_id', $this->chatId)
-            ->where('mark_key', MarkRegistry::STOPPED)
+            ->where('mark_key', ToolMarkReader::STOPPED)
             ->orderBy('occurrence')
             ->pluck('occurrence')
             ->all();

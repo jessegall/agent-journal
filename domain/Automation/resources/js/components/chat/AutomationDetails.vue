@@ -29,8 +29,8 @@ const missed = computed(() => {
     if (repeat === null || repeat.type === "once") return null;
 
     return repeat.missedTimes === "only-last"
-        ? translate("automation.frontend.repeat.missed_times_only_last")
-        : translate("automation.frontend.repeat.missed_times_every_one");
+        ? translate("automation.frontend.repeat.missed_last")
+        : translate("automation.frontend.repeat.missed_all");
 });
 </script>
 

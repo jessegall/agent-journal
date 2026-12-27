@@ -35,7 +35,7 @@ const madeComponents = new Map<string, Component>();
 /** A page object named a component its owner does not hold. */
 export class MissingPageComponent extends Error {
     static at(path: string): MissingPageComponent {
-        return new MissingPageComponent(translate("core.frontend.page_components.the_page_names_a", { path }));
+        return new MissingPageComponent(translate("core.frontend.page_components.missing", { path }));
     }
 }
 

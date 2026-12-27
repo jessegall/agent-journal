@@ -8,8 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 
 /**
- * What a change of a script needs to know about its writer: the saved text the writer started from, and whether the
- * writer may change the script at all.
+ * The saved text the writer of a script started from, so a change never undoes that of somebody else.
  */
 final class ScriptAccess extends JournalDto
 {

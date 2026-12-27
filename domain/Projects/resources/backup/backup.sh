@@ -18,12 +18,12 @@ main() {
     echo "disk $(find_disk "$SOURCE" "$BACKUPS")"
 }
 
-# A Git LFS pointer, or a submodule whose Git folder lies outside the folder, cannot be saved whole: name the first.
 # The backups folder must take the archive, as the user the container runs as.
 refuse_unwritable_backups() {
     [ -w "$1" ] || { echo "refused unwritable"; return 1; }
 }
 
+# A Git LFS pointer, or a submodule whose Git folder lies outside the folder, cannot be saved whole: name the first.
 refuse_unsaved_files() {
     local found
     found=$(grep -rlI --exclude-dir=.git '^version https://git-lfs.github.com/spec/v1' "$1" 2>/dev/null | head -n 1 || true)

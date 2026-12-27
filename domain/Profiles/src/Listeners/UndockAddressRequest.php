@@ -26,6 +26,6 @@ final readonly class UndockAddressRequest
     {
         $record = RecordReference::to(AddressRequest::class, $decided->requestId);
 
-        $this->chats->undock($record);
+        $this->chats->undockRecord($record);
     }
 }

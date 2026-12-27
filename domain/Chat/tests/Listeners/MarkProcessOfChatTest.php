@@ -13,7 +13,7 @@ use Domain\Chat\Enums\ProcessOutcome;
 use Domain\Chat\Listeners\MarkProcessOfChat;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Str;
@@ -35,7 +35,7 @@ final class MarkProcessOfChatTest extends EngineTestCase
 
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => $chatId,
-            'mark_key' => MarkRegistry::PROCESS,
+            'mark_key' => ToolMarkReader::PROCESS,
             'preview' => 'make',
         ]);
     }
@@ -49,7 +49,7 @@ final class MarkProcessOfChatTest extends EngineTestCase
 
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => $chatId,
-            'mark_key' => MarkRegistry::PROCESS,
+            'mark_key' => ToolMarkReader::PROCESS,
             'preview' => null,
         ]);
     }
@@ -60,7 +60,7 @@ final class MarkProcessOfChatTest extends EngineTestCase
 
         $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
 
-        $this->assertDatabaseMissing('chat_marks', ['mark_key' => MarkRegistry::PROCESS]);
+        $this->assertDatabaseMissing('chat_marks', ['mark_key' => ToolMarkReader::PROCESS]);
     }
 
     public function test_a_command_docks_nothing_by_itself_and_its_dialog_docks_it_in_its_chat(): void
@@ -130,7 +130,7 @@ final class MarkProcessOfChatTest extends EngineTestCase
         $marks = ChatMark::query()->inInbox($chatId)->firstUpTo(20)->get();
 
         return $marks->firstOrFail(
-            static fn (ChatMark $mark): bool => $mark->mark_key->getOrElse('') === MarkRegistry::PROCESS,
+            static fn (ChatMark $mark): bool => $mark->mark_key->getOrElse('') === ToolMarkReader::PROCESS,
         );
     }
 }

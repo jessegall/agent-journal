@@ -13,7 +13,7 @@ use Domain\Chat\Resources\DockItemResource;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
- * Pins a docked card, unless it changed since the page showed it.
+ * Pins a docked card or takes its pin off, unless it changed since the page showed it.
  *
  * @extends ChatCommand<DockItemResource>
  */

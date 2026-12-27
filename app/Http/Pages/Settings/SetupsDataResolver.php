@@ -69,19 +69,19 @@ final readonly class SetupsDataResolver implements PageResolver
      */
     private static function lineOf(Setup $setup, SetupRun $run): string
     {
-        $progress = __('core.pages.settings.setups_index.line_of.progress', [
+        $progress = __('core.pages.settings.setups_index.line.progress', [
             'stage' => $run->stage,
             'stage_count' => $setup->stageCount(),
         ]);
 
         return match ($run->status) {
-            SetupRunStatus::NotStarted => __('core.pages.settings.setups_index.line_of.not_started'),
-            SetupRunStatus::Completed => __('core.pages.settings.setups_index.line_of.completed'),
-            SetupRunStatus::Skipped => __('core.pages.settings.setups_index.line_of.skipped'),
-            SetupRunStatus::InProgress => __('core.pages.settings.setups_index.line_of.in_progress', [
+            SetupRunStatus::NotStarted => __('core.pages.settings.setups_index.line.not_started'),
+            SetupRunStatus::Completed => __('core.pages.settings.setups_index.line.completed'),
+            SetupRunStatus::Skipped => __('core.pages.settings.setups_index.line.skipped'),
+            SetupRunStatus::InProgress => __('core.pages.settings.setups_index.line.in_progress', [
                 'progress' => $progress,
             ]),
-            SetupRunStatus::Restarted => __('core.pages.settings.setups_index.line_of.restarted', [
+            SetupRunStatus::Restarted => __('core.pages.settings.setups_index.line.restarted', [
                 'progress' => $progress,
             ]),
         };

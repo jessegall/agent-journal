@@ -66,7 +66,7 @@ final class PluginFindingsPage extends PluginsPageLayout
      */
     #[Computed]
     public LiveProp|FindingListData $list {
-        get => DataResolver::liveReadAt(
+        get => DataResolver::liveReadInRecord(
             fn (): FindingListData => $this->reader->read($this->request->record()),
             [PluginEvent::class],
             $this->request->place(),

@@ -8,7 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
-use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Commands\DockIfRoom\DockIfRoomCommand;
 use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
@@ -59,7 +59,7 @@ final class ExpireEndedProcessDockTest extends EngineTestCase
 
         $dockable = new ImmediateDockable(RecordReference::to(Process::class, $processId));
 
-        $this->dispatch(new DockRecordCommand($inboxId, $dockable));
+        $this->dispatch(new DockIfRoomCommand($inboxId, $dockable));
 
         return $processId;
     }

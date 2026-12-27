@@ -29,7 +29,7 @@ use Closure;
 use Override;
 
 /**
- * The bus's first middleware, which turns a command into the arguments of its handler. It loads and locks every root
+ * Turns a command into the arguments of its handler, as the last middleware of the bus. It loads and locks every root
  * the command targets, finds every child through its root, makes the command's actor and every actor target, and binds
  * them, the Data and the command to the parameters of handle().
  */

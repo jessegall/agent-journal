@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Toolkits\Mcp\Tools\UpdateToolkitImageTool;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Override;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
@@ -16,7 +16,7 @@ use Tests\Support\EngineTestCase;
 final class UpdateToolkitImageToolTest extends EngineTestCase
 {
     use SeedsToolkitImages;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     #[Override]
     protected function setUp(): void

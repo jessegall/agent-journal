@@ -38,7 +38,7 @@ final class UpdateQuestionTest extends EngineTestCase
         $actor = $this->actor()->actorId();
 
         $this->dispatch(
-            new UpdateQuestionCommand($question->id, UpdateQuestionData::fromQuestionStatus(QuestionStatus::Revoked)),
+            new UpdateQuestionCommand($question->id, UpdateQuestionData::fromQuestionStatus(QuestionStatus::Withdrawn)),
         );
 
         $moved = new UpdateQuestionCommand($question->id, UpdateQuestionData::fromQuestionStatus(QuestionStatus::Open));

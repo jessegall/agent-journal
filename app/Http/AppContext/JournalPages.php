@@ -24,7 +24,7 @@ final readonly class JournalPages
     {
         $settings = new NavigationItem(
             'settings',
-            __('core.app_context.navigation.navigation_of.label.settings'),
+            __('core.navigation.settings'),
             Icon::Settings,
             isInSidebar: false,
         );
@@ -35,7 +35,7 @@ final readonly class JournalPages
 
         $users = new NavigationItem(
             'users.index',
-            __('core.app_context.navigation.navigation_of.label.users'),
+            __('core.navigation.users'),
             Icon::User,
             isInSidebar: false,
         );

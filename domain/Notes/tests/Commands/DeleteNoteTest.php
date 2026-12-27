@@ -29,7 +29,7 @@ final class DeleteNoteTest extends EngineTestCase
         $chatId = $this->openInbox('Talk', [$user, $this->newActor()])->id;
         $note = $this->note($this->project()->id);
 
-        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Note::class, $note->id));
+        $this->domain(ChatApi::class)->dockRecord($chatId, RecordReference::to(Note::class, $note->id));
         $this->dispatch(new DeleteNoteCommand($note->id));
 
         $this->assertDatabaseCount('notes', 0);

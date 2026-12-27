@@ -15,6 +15,7 @@ use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use App\Engine\Drivers\Contracts\StartPreparationEvent;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Drivers\Events\AgentContainerStarted;
+use App\Engine\Health\Events\HealthAlertShown;
 use App\Engine\Records\Events\RecordShared;
 use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\Sessions\CompactionWindowReader;
@@ -97,6 +98,7 @@ use Domain\Core\Agents\Listeners\KeepRefusedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
 use Domain\Core\Agents\Listeners\KeepTextBeforePrompt;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
+use Domain\Core\Agents\Listeners\NoticeHealthAlert;
 use Domain\Core\Agents\Listeners\NoticeProcessLine;
 use Domain\Core\Agents\Listeners\NoticeSharedRecord;
 use Domain\Core\Agents\Listeners\ObserveNativeAgent;
@@ -344,6 +346,7 @@ final readonly class AgentsDomain implements Domain
             MessageCreated::class => [RecordAssignmentMessage::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
             DriverRunCutOff::class => [FollowCutOffTurn::class],
+            HealthAlertShown::class => [NoticeHealthAlert::class],
             RecordShared::class => [NoticeSharedRecord::class],
             RecordTransferred::class => [NoticeSharedRecord::class],
         ];

@@ -39,6 +39,23 @@ enum ChatMarkType: string
     }
 
     /**
+     * What a mark of this type says when it has no words of its own.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Working => __('chat.mark_type.working'),
+            self::Using => __('chat.mark_type.using'),
+            self::Activity => __('chat.mark_type.activity'),
+            self::Refused => __('chat.mark_type.refused'),
+            self::Record => __('chat.mark_type.record'),
+            self::AgentMessages => __('chat.mark_type.agent_messages'),
+            self::WorkMessage => __('chat.mark_type.work_message'),
+            self::AgentChange => __('chat.mark_type.agent_change'),
+        };
+    }
+
+    /**
      * The types that show a step an agent took, of which only the newest are kept.
      *
      * @return list<self>

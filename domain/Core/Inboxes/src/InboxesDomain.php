@@ -28,9 +28,9 @@ use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
+use Domain\Core\Inboxes\Commands\ShareUpload\ShareUploadCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
-use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Http\InboxCommandGuard;
 use Domain\Core\Inboxes\Http\Pages\InboxesIndexPage;
@@ -91,7 +91,7 @@ use Override;
         DeleteMessageCommand::class,
         RemoveMessageReaderCommand::class,
         CreateUploadCommand::class,
-        UpdateUploadCommand::class,
+        ShareUploadCommand::class,
     ],
     tools: [
         IndexMessagesTool::class,

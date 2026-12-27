@@ -14,7 +14,7 @@ use Domain\Scripts\Http\Requests\ScriptShowRequest;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A script with the check of its working copy beside it: its problems, when it has any. It is the page the address of the
+ * A script with the check of its source beside it: its problems, when it has any. It is the page the address of the
  * script alone opens.
  */
 #[TypeScript]

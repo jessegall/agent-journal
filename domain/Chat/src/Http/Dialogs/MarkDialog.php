@@ -11,7 +11,7 @@ use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Support\ChatMarkReader;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -23,7 +23,7 @@ final readonly class MarkDialog implements PageDialog
 {
     public function __construct(
         private DialogRequest $request,
-        private MarkRegistry $marks,
+        private ToolMarkReader $marks,
         private CurrentActor $current,
         private ChatMarkReader $readable,
         private DriverRunStore $runs,

@@ -12,7 +12,7 @@ use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Jobs\Concerns\FailsTransfer;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\FolderSourceResolver;
-use Domain\Projects\Support\TransferApplier;
+use Domain\Projects\Support\TransferFiles;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -38,15 +38,15 @@ final class PackProjectTransfer implements BusMessage, ShouldQueue
     /**
      * Packs the files; a project that is gone is left alone.
      */
-    public function handle(TransferApplier $applier, FolderSourceResolver $folderSources, CommandBus $commands): void
+    public function handle(TransferFiles $files, FolderSourceResolver $folderSources, CommandBus $commands): void
     {
         foreach (Project::findById($this->projectId) as $project) {
             $transfer = $project->getTransfer($this->transferId);
             $source = $folderSources->sourceOf($project->checkoutSource()->asResource());
 
-            $applier->stage($transfer->id, $transfer->chosen_paths, None::create());
+            $files->stage($transfer->id, $transfer->chosen_paths, None::create());
 
-            $isPacked = $applier->pack($transfer->id, $source);
+            $isPacked = $files->pack($transfer->id, $source);
             $data = self::outcomeOf($isPacked);
 
             $commands->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));

@@ -28,6 +28,12 @@ final class RunAutomationDraftTest extends EngineTestCase
     use MakesDrafts;
     use UsesAutomationTools;
 
+    /**
+     * What gives a trial its own status.
+     */
+    private const string MIGRATION =
+        'domain/Automation/database/migrations/2027_02_09_100000_call_what_tries_a_draft_a_trial.php';
+
     public function test_a_complete_draft_runs_once_and_stays_a_draft(): void
     {
         $draft = $this->draftIn($this->deskOf($this->actor()), self::deskFields());
@@ -43,7 +49,7 @@ final class RunAutomationDraftTest extends EngineTestCase
 
         $trial = Automation::query()->sole();
 
-        $this->assertSame(AutomationStatus::Draft, $trial->status);
+        $this->assertSame(AutomationStatus::Trial, $trial->status);
         $this->assertTrue($trial->next_at->isEmpty());
         $this->assertSame(0, Automation::offeredQuery()->count());
 
@@ -52,6 +58,22 @@ final class RunAutomationDraftTest extends EngineTestCase
 
         $this->assertTrue($automations->findById($trial->id)->isEmpty());
         $this->assertTrue($automations->exists(AutomationFilters::behindRuns([$runId])));
+    }
+
+    public function test_a_trial_of_an_earlier_version_stays_hidden(): void
+    {
+        $draft = $this->draftIn($this->deskOf($this->actor()), self::deskFields());
+
+        $this->ran($draft, 'press');
+
+        $migration = require base_path(self::MIGRATION);
+
+        $migration->down();
+        $this->assertDatabaseHas('automations', ['status' => 'draft']);
+
+        $migration->up();
+        $this->assertTrue(Automation::query()->sole()->isTrial());
+        $this->assertSame(0, Automation::offeredQuery()->count());
     }
 
     public function test_a_try_does_not_use_the_one_run_of_the_automation_it_becomes(): void

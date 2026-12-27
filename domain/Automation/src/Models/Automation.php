@@ -321,7 +321,7 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $automation->setActor($maker);
 
-        $automation->status = AutomationStatus::Draft;
+        $automation->status = AutomationStatus::Trial;
 
         return $automation;
     }
@@ -349,7 +349,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->clearTimes();
         $this->keepReach($drafted->editor, $access);
 
-        $this->status = AutomationStatus::Draft;
+        $this->status = AutomationStatus::Trial;
 
         if ($access->mayApprove($drafted->presser, $this)) {
             $this->approveAs($drafted->presser);
@@ -499,7 +499,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $this->approver_actor_id->clear();
         }
 
-        if ($this->status->isNot(AutomationStatus::Draft)) {
+        if ($this->status->isNot(AutomationStatus::Trial)) {
             $this->status = AutomationStatus::NeedsYou;
         }
 
@@ -754,7 +754,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     {
         $run->fail($failure);
 
-        if ($this->stillAsksFor($run) && $this->status->isNotOneOf(AutomationStatus::Off, AutomationStatus::Draft)) {
+        if ($this->stillAsksFor($run) && $this->status->isNotOneOf(AutomationStatus::Off, AutomationStatus::Trial)) {
             $this->settle($run, AutomationStatus::NeedsYou);
         } else {
             $this->raiseEndOf($run);
@@ -844,7 +844,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     public function isTrial(): bool
     {
-        return $this->status->is(AutomationStatus::Draft);
+        return $this->status->is(AutomationStatus::Trial);
     }
 
     /**
@@ -1557,7 +1557,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         if ($occurrence->cause->isEvent()) {
             $admitted = $this->listensForEvents()
                 || ($occurrence->manualCheck
-                    && $this->status->isOneOf(AutomationStatus::Off, AutomationStatus::Draft));
+                    && $this->status->isOneOf(AutomationStatus::Off, AutomationStatus::Trial));
 
             return $admitted && $this->runs()->forOccurrence($occurrence->key)->doesntExist();
         }
@@ -1672,7 +1672,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     #[Scope]
     protected function offered(Builder $query): void
     {
-        $query->whereNot('status', AutomationStatus::Draft);
+        $query->whereNot('status', AutomationStatus::Trial);
     }
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Commands;
 
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ProbeStatus;

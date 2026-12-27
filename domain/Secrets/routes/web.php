@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Middleware\SensitiveRoute;
+use App\Http\Support\SensitiveRoute;
 use Domain\Secrets\Http\Controllers\CreateSecretController;
 use Domain\Secrets\Http\Controllers\OpenSecretController;
 use Domain\Secrets\Http\Controllers\ReplaceSecretController;

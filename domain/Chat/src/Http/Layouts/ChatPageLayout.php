@@ -156,7 +156,7 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     #[DataCollectionOf(ChatPinData::class)]
     #[TypeScriptType('list<'.ChatPinData::class.'>')]
     public LiveProp|array $pins {
-        get => DataResolver::liveReadOfNamedEvents($this->pinsResolver->resolve(...), fn (): array => [
+        get => DataResolver::liveReadWithLateEvents($this->pinsResolver->resolve(...), fn (): array => [
             ...DataResolver::broadcastNamesAt(
                 [ChatPinEvent::class, MessageContentEvent::class],
                 [$this->chatRequest->place()],
@@ -171,7 +171,7 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
      */
     #[Computed]
     public LiveProp|ChatLayoutData $layout {
-        get => DataResolver::liveReadOfNamedEvents($this->layoutOf(...), $this->layoutEvents(...));
+        get => DataResolver::liveReadWithLateEvents($this->layoutOf(...), $this->layoutEvents(...));
     }
 
     /**
@@ -194,7 +194,7 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     #[Computed]
     #[TypeScriptType('array<string, '.ChildCardBadgeData::class.'>')]
     public LiveProp|array $cardBadges {
-        get => DataResolver::liveReadAt(
+        get => DataResolver::liveReadInRecord(
             fn (): array => $this->childCards->badgesOf(ChatCard::class),
             $this->childCards->badgeSignalsOf(ChatCard::class),
             $this->chatRequest->place(),
@@ -277,13 +277,13 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
             ->title($inbox->label)
             ->tabs($this->chatTabs())
             ->currentKey($inbox->id)
-            ->tabsLabel(__('chat.layout_of.tabs_label'))
+            ->tabsLabel(__('chat.layout.tabs_label'))
             ->listHref($listHref)
             ->contextMenu(MenuReferenceData::to(ChatMenu::class, $inbox->id))
             ->menuSubject(__('chat.toolbar.menu_subject'))
-            ->inputLabel(__('chat.layout_of.input_label'))
-            ->outputLabel(__('chat.layout_of.output_label'))
-            ->noOutputText(__('chat.layout_of.no_output_text'))
+            ->inputLabel(__('chat.layout.input_label'))
+            ->outputLabel(__('chat.layout.output_label'))
+            ->noOutputText(__('chat.layout.no_output_text'))
             ->notice($this->noticeOf($inbox))
             ->recordAddresses($this->recordPanels->addressesIn($inbox->id, $this->panels()))
             ->build();
@@ -423,7 +423,7 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
         $panel = $this->childScreens->panelOf(
             ChatPanelPageLayout::class,
             'chat',
-            __('chat.panel_of.label'),
+            __('chat.panels.label'),
             ['inbox' => $inboxId],
             'chats.show',
             $this->openPanelPage(),

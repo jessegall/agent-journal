@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Jobs;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
-use Domain\Projects\Support\TransferApplier;
+use Domain\Projects\Support\RemoteRepositoryReader;
 use Override;
 
 /**
@@ -43,7 +42,7 @@ final class SendFirstProjectTransfer extends SendProjectTransfer
     private function cloneRemote(
         Project $project,
         StorageOperation $operation,
-        TransferApplier $applier,
+        RemoteRepositoryReader $repositories,
         InstallationId $installationId,
     ): StorageStepResultData {
         $transfer = self::transferOf($operation);
@@ -51,7 +50,7 @@ final class SendFirstProjectTransfer extends SendProjectTransfer
         $commit = $transfer->machineFiles()->head;
         $volume = self::volumeOf($project, $operation, $installationId);
 
-        if (! $applier->cloneInto($volume, true, $remote, $commit, $project->branch)) {
+        if (! $repositories->cloneInto($volume, true, $remote, $commit, $project->branch)) {
             throw ProjectRefused::transferRemoteUnreachable();
         }
 

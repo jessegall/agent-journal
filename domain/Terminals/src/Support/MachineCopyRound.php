@@ -35,7 +35,7 @@ final readonly class MachineCopyRound
         private MachineCopyLog $log,
         private EndedAgentReader $children,
         private AgentCleaner $cleaner,
-        private SweptCommandLog $sweptLog,
+        private SweepLog $sweepLog,
         private Dispatcher $events,
     ) {}
 
@@ -78,7 +78,7 @@ final readonly class MachineCopyRound
         foreach ($this->chatsOf($actorId, [$branch]) as $chat) {
             $this->log->noteGone($branch);
 
-            $this->sweptLog->recordRemovedCopy($branch, $chat->agent_actor_id, $changesFile);
+            $this->sweepLog->recordRemovedCopy($branch, $chat->agent_actor_id, $changesFile);
 
             $this->events->dispatch(new AgentCopyMeasured($chat->agent_actor_id));
         }

@@ -16,10 +16,16 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 final class CreateAutomationDraftData extends CommandData
 {
     /**
+     * The most characters of a sentence that is read.
+     */
+    public const int SENTENCE_LIMIT = 1_000;
+
+    /**
      * @param  string  $place
      * @param  array<string, mixed>  $fields  title, limit, trigger and action, each with only what is known
      * @param  Option<string>  $requestKey
      * @param  Option<string>  $example  the key of the example it is filled in from; the fields go over it
+     * @param  Option<string>  $sentence  the words somebody asked for it with; the fields go over what they say
      */
     public function __construct(
         #[RecordReferenceText]
@@ -29,6 +35,8 @@ final class CreateAutomationDraftData extends CommandData
         public readonly Option $requestKey = new None(),
         #[Max(40)]
         public readonly Option $example = new None(),
+        #[Max(self::SENTENCE_LIMIT)]
+        public readonly Option $sentence = new None(),
     ) {}
 
     /**
@@ -41,5 +49,14 @@ final class CreateAutomationDraftData extends CommandData
     public static function new(string $place, array $fields = []): static
     {
         return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
+     * The zone the times of the draft are meant in: the one given with its trigger, or else that of the journal.
+     */
+    public function timezone(): string
+    {
+        return Option::fromValue(data_get($this->fields, 'trigger.timezone'))->filter(is_string(...))
+            ->getOrElse(date_default_timezone_get());
     }
 }

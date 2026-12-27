@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Support;
 
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 
 /**
  * Opens a mark the way its dialog does.
@@ -18,6 +18,6 @@ trait OpensMarks
      */
     protected function dialogOf(ChatMark $mark): MarkDialogData
     {
-        return $this->app->make(MarkRegistry::class)->read($mark->asResource(), $mark->sealedContent());
+        return $this->app->make(ToolMarkReader::class)->read($mark->asResource(), $mark->sealedContent());
     }
 }

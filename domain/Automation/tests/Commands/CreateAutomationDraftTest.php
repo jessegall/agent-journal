@@ -56,6 +56,20 @@ final class CreateAutomationDraftTest extends EngineTestCase
         $this->assertSame(1, AutomationDraft::query()->count());
     }
 
+    public function test_a_sentence_fills_the_fields_and_a_chosen_field_goes_over_it(): void
+    {
+        $data = CreateAutomationDraftData::validateAndCreate([
+            'place' => $this->deskOf($this->actor()),
+            'sentence' => 'Every Friday at 16:00, tell me what we shipped',
+            'fields' => ['action' => ['key' => 'chat.send_message', 'input' => ['text' => 'My own words']]],
+        ]);
+
+        $fields = $this->dispatch(new CreateAutomationDraftCommand($data))->fields;
+
+        $this->assertSame([5], $fields['trigger']['repeat']['days']);
+        $this->assertSame('My own words', $fields['action']['input']['text']);
+    }
+
     public function test_it_takes_no_value_that_does_not_fit_its_field(): void
     {
         $place = $this->deskOf($this->actor());

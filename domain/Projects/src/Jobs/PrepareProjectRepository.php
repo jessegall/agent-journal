@@ -10,7 +10,7 @@ use Domain\Projects\Dto\Installation;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
-use Domain\Projects\Support\TransferApplier;
+use Domain\Projects\Support\RemoteRepositoryReader;
 use Override;
 
 /**
@@ -36,14 +36,14 @@ final class PrepareProjectRepository extends PrepareProjectVolume
     private function initialiseRepository(
         Project $project,
         StorageOperation $operation,
-        TransferApplier $applier,
+        RemoteRepositoryReader $repositories,
         InstallationId $installationId,
     ): StorageStepResultData {
         $storage = $project->getStorage($operation->storage_id);
         $reservation = $storage->reservation(Installation::of($installationId));
         $volume = $reservation->name();
 
-        $isCloned = $applier->cloneInto(
+        $isCloned = $repositories->cloneInto(
             $volume,
             ! $project->isLinked(),
             $project->remote,

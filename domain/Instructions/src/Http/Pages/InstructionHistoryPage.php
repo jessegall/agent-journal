@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Instructions\Http\Pages;
 
 use App\Enums\Icon;
-use App\Http\Layouts\Concerns\HasTextVersions;
+use App\Http\Layouts\Concerns\ListsTextVersions;
 use App\Http\Layouts\EditorPageLayout;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
@@ -23,5 +23,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(InstructionHistoryRequest::class)]
 final class InstructionHistoryPage extends InstructionPanelPageLayout
 {
-    use HasTextVersions;
+    use ListsTextVersions;
 }

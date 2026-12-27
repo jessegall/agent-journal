@@ -38,7 +38,7 @@ final readonly class DockCreatedQuestion implements Job
         foreach ($inboxId->flatMap($inboxes->findById(...)) as $inbox) {
             $record = RecordReference::to(Question::class, $this->questionId);
 
-            $chat->dock($inbox->id, $record);
+            $chat->dockRecord($inbox->id, $record);
         }
     }
 }

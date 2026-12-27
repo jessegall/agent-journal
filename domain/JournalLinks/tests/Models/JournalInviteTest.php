@@ -64,7 +64,7 @@ final class JournalInviteTest extends EngineTestCase
 
         $this->seedAsCommand($invite->cancel(...));
 
-        $this->assertEquals(new Some(InviteRefusal::Cancelled), $invite->refresh()->refusal());
+        $this->assertEquals(new Some(InviteRefusal::Withdrawn), $invite->refresh()->refusal());
         $this->assertThrows(fn () => $invite->assignJournalLink($this->hostLink($user)), JournalLinkRefused::class);
     }
 

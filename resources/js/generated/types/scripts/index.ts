@@ -484,7 +484,6 @@ export type ScriptReadingData = {
 readonly id: string,
 readonly name: string,
 readonly source: string,
-readonly workingCopy: string,
 readonly problems: ScriptProblemData[],
 };
 export type ScriptResource = {

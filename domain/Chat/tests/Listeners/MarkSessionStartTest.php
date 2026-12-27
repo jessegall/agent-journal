@@ -13,7 +13,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Listeners\MarkSessionStart;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -53,7 +53,7 @@ final class MarkSessionStartTest extends EngineTestCase
         $marks = $this->marksIn($inboxId);
 
         $this->assertCount(1, $marks);
-        $this->assertTrue($marks[0]->isOfAction(ChatDomain::class, MarkRegistry::START));
+        $this->assertTrue($marks[0]->isOfAction(ChatDomain::class, ToolMarkReader::START));
         $this->assertTrue(Option::fromValue($reply)->isSameAs($this->dialogOf($marks[0])->content->get()->hook));
     }
 
@@ -84,7 +84,7 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $keys = array_map(static fn (ChatMark $mark): string => $mark->mark_key->get(), $this->marksIn($inboxId));
 
-        $this->assertSame([MarkRegistry::START], $keys);
+        $this->assertSame([ToolMarkReader::START], $keys);
         $this->assertNull($reply);
     }
 
@@ -114,7 +114,7 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $keys = array_map(static fn (ChatMark $mark): string => $mark->mark_key->get(), $this->marksIn($inboxId));
 
-        $this->assertSame([MarkRegistry::START, MarkRegistry::COMPACT, MarkRegistry::START], $keys);
+        $this->assertSame([ToolMarkReader::START, ToolMarkReader::COMPACT, ToolMarkReader::START], $keys);
         $this->assertTrue($this->dialogOf($this->marksIn($inboxId)[0])->content->isDefined());
     }
 

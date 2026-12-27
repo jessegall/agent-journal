@@ -19,7 +19,7 @@ final readonly class CreateScriptTestRunHandler extends CommandHandler
     public function __construct(private ScriptTester $tester) {}
 
     /**
-     * Runs the cases on the working copy and keeps them as the script's next test run.
+     * Runs the cases on the script and keeps them as the script's next test run.
      */
     public function handle(Script $script, Actor $actor, CreateScriptTestRunData $data): ScriptTestRun
     {

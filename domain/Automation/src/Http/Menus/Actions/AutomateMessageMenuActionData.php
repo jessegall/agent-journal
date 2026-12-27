@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Http\Menus\Actions;
 
-use App\Engine\Options\Option;
 use App\Http\Menus\Actions\MenuActionData;
+use Domain\Automation\Enums\TriggerType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -17,14 +17,12 @@ final class AutomateMessageMenuActionData extends MenuActionData
     public const string TYPENAME = 'automation.automate-message';
 
     /**
-     * @param  string  $phrase
-     * @param  Option<string>  $speakerId  who said the words; none for someone who is not in the chat any more
+     * @param  array{trigger: array{type: TriggerType, phrase: string, actorId?: string}}  $fields  the known fields
      * @param  string  $place  the chat, as a new automation names it
      * @param  string  $createHref  starts a draft of a new one
      */
     public function __construct(
-        public readonly string $phrase,
-        public readonly Option $speakerId,
+        public readonly array $fields,
         public readonly string $place,
         public readonly string $createHref,
     ) {}

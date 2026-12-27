@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\DisposableAgents\PromptOutcome;
+use App\Engine\Drivers\DisposableAgents\PromptAnswer;
 
 /**
  * How a provider's driver replies to one prompt with nothing else in its context. It is no driver of an agent: it has
@@ -49,5 +49,5 @@ interface DisposableDriver
      * The answer in what the driver printed and the tokens it measured; an answer only when the driver says it came to
      * a good end and nothing after it is missing.
      */
-    public function outcomeOf(string $printed): PromptOutcome;
+    public function outcomeOf(string $printed): PromptAnswer;
 }

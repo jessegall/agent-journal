@@ -61,7 +61,7 @@ final class ChatWindowsResolver implements PageResolver
         foreach ($chatIds as $chatId) {
             $record = RecordReference::to(Inbox::class, $chatId);
 
-            $chats[$chatId] = DataResolver::liveReadAt(
+            $chats[$chatId] = DataResolver::liveReadInRecord(
                 $this->chatOf($chatId, $chatIds, ...),
                 self::CHAT_EVENTS,
                 $record,

@@ -16,9 +16,9 @@ use Domain\Chat\Entries\Factories\MessageEntryFactory;
 use Domain\Chat\Entries\Factories\MomentEntryFactory;
 use Domain\Chat\Entries\Factories\WorkMessageEntryFactory;
 use Domain\Chat\Support\InsertedTextNames;
-use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordMomentRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Illuminate\Support\Collection;
@@ -37,7 +37,7 @@ final readonly class ChatEntryFactoryReader
         private RecordNumberWriter $numbers,
         private InsertedTextNames $insertedTexts,
         private MarkSummary $summaries,
-        private MarkRegistry $marks,
+        private ToolMarkReader $marks,
         private ShownSearchReader $searches,
     ) {}
 

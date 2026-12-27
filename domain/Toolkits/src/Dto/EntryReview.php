@@ -8,7 +8,7 @@ use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Toolkits\Catalog\ToolkitDigest;
+use Domain\Toolkits\Catalogue\ToolkitDigest;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitManifestData;

@@ -24,6 +24,15 @@ use Tests\Support\EngineTestCase;
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final class NotifyRecipientTest extends EngineTestCase
 {
+    public function test_words_that_ask_to_be_notified_give_its_text(): void
+    {
+        $action = $this->app->make(NotifyRecipient::class);
+
+        $this->assertSame(['text' => 'The build is ready'], $action->inputFrom('notify me: the build is ready')->get());
+        $this->assertSame([], $action->inputFrom('Notify me')->get());
+        $this->assertTrue($action->inputFrom('notify them')->isEmpty());
+    }
+
     #[DataProvider('texts')]
     public function test_the_recipient_gets_one_notification_which_is_the_receipt(string $text): void
     {

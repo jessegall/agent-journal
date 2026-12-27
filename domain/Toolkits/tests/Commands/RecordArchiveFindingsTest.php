@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Commands;
 
-use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Commands\RecordArchiveFindings\RecordArchiveFindingsCommand;
+use Domain\Toolkits\Commands\VerifyToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Data\ArchiveFindingsData;
 use Domain\Toolkits\Data\VerifyToolkitArchiveData;
 use Domain\Toolkits\Enums\ArchiveStatus;

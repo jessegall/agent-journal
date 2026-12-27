@@ -31,7 +31,7 @@ final readonly class ShowAddressRequest
         $record = RecordReference::to(AddressRequest::class, $requested->requestId);
 
         foreach ($this->inbox->shownId() as $inboxId) {
-            $this->chats->dock($inboxId, $record);
+            $this->chats->dockRecord($inboxId, $record);
         }
     }
 }

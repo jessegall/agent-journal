@@ -7,7 +7,7 @@ namespace Domain\Books\Http\Pages;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
-use App\Http\Layouts\Concerns\HasTextVersions;
+use App\Http\Layouts\Concerns\ListsTextVersions;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
 use Domain\Books\Enums\BookPagePanel;
@@ -24,7 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ChildScreen('history', 'books.pages.history', 'core.editor.history', Icon::Clock, 20)]
 final class BookPageHistoryPage extends BookPagePanelLayout
 {
-    use HasTextVersions;
+    use ListsTextVersions;
 
     /**
      * {@inheritDoc}

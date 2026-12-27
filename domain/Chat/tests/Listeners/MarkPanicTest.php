@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Listeners\MarkPanic;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -34,7 +34,7 @@ final class MarkPanicTest extends EngineTestCase
 
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => $chatId,
-            'mark_key' => MarkRegistry::PANIC,
+            'mark_key' => ToolMarkReader::PANIC,
             'preview' => 'every tool is refused',
             'is_inline' => true,
         ]);
@@ -44,7 +44,7 @@ final class MarkPanicTest extends EngineTestCase
     {
         $this->dispatchCall(new None());
 
-        $this->assertDatabaseMissing('chat_marks', ['mark_key' => MarkRegistry::PANIC]);
+        $this->assertDatabaseMissing('chat_marks', ['mark_key' => ToolMarkReader::PANIC]);
     }
 
     /**

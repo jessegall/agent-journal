@@ -56,7 +56,7 @@ final readonly class AcceptJournalInviteHandler extends CommandHandler
     {
         $host = $this->hosts
             ->of($invite->actor_id)
-            ->getOrThrow(JournalLinkRefused::inviteClosed(InviteRefusal::Cancelled));
+            ->getOrThrow(JournalLinkRefused::inviteClosed(InviteRefusal::Withdrawn));
 
         $inbox = $this->inboxes->createFor($host->owner, $invite->label, $host->members);
         $inviter = $this->actors->actorOf($invite->actor_id);

@@ -13,7 +13,7 @@ use Domain\Scripts\Models\Script;
 use Override;
 
 /**
- * The check of the script's working copy: its problems and its flow.
+ * The check of the script: its problems and its flow.
  *
  * @implements PageResolver<ScriptCompilationData>
  */
@@ -31,7 +31,7 @@ final readonly class ScriptCompilationDataResolver implements PageResolver, Plac
     }
 
     /**
-     * The check of the working copy.
+     * The check of its source.
      */
     #[Override]
     public function resolve(): ScriptCompilationData

@@ -25,7 +25,8 @@ final class AutomationOfferTest extends EngineTestCase
         $this->assertSame('components/chat/AutomationOffer', $offer['component']['path']);
         $this->assertSame("inbox:{$chat->id}", $offer['place']);
         $this->assertStringContainsString('CreateAutomationDraftCommand', $offer['createHref']);
-        $this->assertContains('chat.send_message', $offer['actions']);
+        $this->assertSame(['every', 'when'], $offer['openings']);
+        $this->assertSame(80, $offer['phraseLimit']);
         $this->assertSame($writer->actorId(), $offer['speakers'][0]['value']);
     }
 }

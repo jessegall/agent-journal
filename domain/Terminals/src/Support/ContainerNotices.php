@@ -28,7 +28,7 @@ final readonly class ContainerNotices
     public function __construct(
         private AgentsApi $agents,
         private IdleAgentReader $idleAgents,
-        private SweptCommandLog $log,
+        private SweepLog $log,
         private ActorNameReader $names,
         private Repository $cache,
         private DriverRunStore $runs,

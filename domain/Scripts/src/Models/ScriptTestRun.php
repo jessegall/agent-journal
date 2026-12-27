@@ -26,7 +26,7 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * One test run of a script: its number, the working copy it ran and what came of each case.
+ * One test run of a script: its number, the source it ran and what came of each case.
  *
  * @property string $id
  * @property string $script_id
@@ -78,7 +78,7 @@ final class ScriptTestRun extends ChildModel implements Prunable
     // ----------[ Constructors ]----------
 
     /**
-     * A new test run of the script's working copy, numbered one past its last.
+     * A new test run of the script, numbered one past its last.
      *
      * @param  Script  $script
      * @param  Actor  $actor

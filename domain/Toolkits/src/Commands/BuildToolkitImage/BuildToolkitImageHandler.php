@@ -6,7 +6,7 @@ namespace Domain\Toolkits\Commands\BuildToolkitImage;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Toolkits\Catalog\ToolkitManifestReader;
+use Domain\Toolkits\Catalogue\ToolkitManifestReader;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Jobs\RequestToolkitImageBuild;
 use Domain\Toolkits\Jobs\RunToolkitBuild;

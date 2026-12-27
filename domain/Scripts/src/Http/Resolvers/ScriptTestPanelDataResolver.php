@@ -60,7 +60,7 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver, Placed
 
         return ScriptTestPanelData::from([
             'runId' => $run->id,
-            'title' => __('scripts.test_panel.panel_of.title', ['number' => $run->number]),
+            'title' => __('scripts.test_panel.title', ['number' => $run->number]),
             'line' => $this->lineOf($run),
             'passed' => $passed,
             'failed' => $total - $passed,
@@ -74,18 +74,18 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver, Placed
     }
 
     /**
-     * Who ran the test and whether the working copy is still the one it ran.
+     * Who ran the test and whether the script is still as it ran.
      */
     private function lineOf(ScriptTestRun $run): string
     {
         $name = $this->names->namesOf([$run->actor_id])[$run->actor_id] ?? __('scripts.test_panel.unknown_runner');
-        $copy = __('scripts.test_panel.line_of.copy.an_earlier_version');
+        $copy = __('scripts.test_panel.earlier_version');
 
         if ($run->source === $run->root->source) {
-            $copy = __('scripts.test_panel.line_of.copy.the_script_as');
+            $copy = __('scripts.test_panel.current_script');
         }
 
-        return __('scripts.test_panel.line_of', [
+        return __('scripts.test_panel.line', [
             'name' => $name,
             'copy' => $copy,
         ]);

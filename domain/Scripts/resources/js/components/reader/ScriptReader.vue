@@ -16,14 +16,14 @@ import { translate } from "@shared/translate";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import { useDelayedWork } from "@shared/useDelayedWork";
 import { useScriptEditor } from "../../composables/useScriptEditor";
-import { useScriptWorkingCopy } from "../../composables/useScriptWorkingCopy";
+import { useUnsavedScript } from "../../composables/useUnsavedScript";
 import { useStartingCopy } from "../../composables/useStartingCopy";
 import ScriptNotice from "../feedback/ScriptNotice.vue";
 import EmptyScript from "./EmptyScript.vue";
 
 /**
- * A script beside the scripts list, as an editor: its working copy, kept and checked as it is typed, the Save that
- * makes it run, and beside it the panel the page opened, whose tab and component any domain adds.
+ * A script beside the scripts list, as an editor: its text, checked as it is typed and kept until it is saved, the Save
+ * that makes it run, and beside it the panel the page opened, whose tab and component any domain adds.
  */
 
 // ----------[ Setup ]----------
@@ -74,7 +74,7 @@ const editor = useScriptEditor({
     onChange: checkTyped,
 });
 
-const copy = useScriptWorkingCopy(() => props.script, start, editor);
+const copy = useUnsavedScript(() => props.script, start, editor);
 const { host, cursor, isEmpty } = editor;
 const { isSaving, isChanged, offeredText, taken, takeOver } = copy;
 
@@ -105,8 +105,8 @@ const takenLines = computed(() => {
     const { from, to } = taken.value;
 
     return from === to
-        ? translate("scripts.frontend.reader.line_was_just_changed", { from })
-        : translate("scripts.frontend.reader.lines_to_were_just", { from, to });
+        ? translate("scripts.frontend.reader.line_changed", { from })
+        : translate("scripts.frontend.reader.lines_changed", { from, to });
 });
 
 // ----------[ Methods ]----------
@@ -227,10 +227,7 @@ async function goToLine(line: number): Promise<void> {
                 :aria-label="translate('scripts.frontend.reader.script')"
             >
                 <template v-if="offeredText">
-                    <ScriptNotice
-                        :text="translate('scripts.frontend.reader.this_script_was_changed')"
-                        data-script-offered
-                    >
+                    <ScriptNotice :text="translate('scripts.frontend.reader.changed_elsewhere')" data-script-offered>
                         <SecondaryButton size="small" data-script-take-over @click="takeOver(offeredText)">
                             {{ translate("scripts.frontend.reader.take_that_version") }}
                         </SecondaryButton>
@@ -251,7 +248,7 @@ async function goToLine(line: number): Promise<void> {
                         v-model="schemeKey"
                         class="w-36"
                         :options="SCHEME_CHOICES"
-                        :aria-label="translate('scripts.frontend.reader.colours_of_the_editor')"
+                        :aria-label="translate('scripts.frontend.reader.colours')"
                         narrow
                         size="small"
                         data-script-colours
@@ -287,7 +284,7 @@ async function goToLine(line: number): Promise<void> {
                             }}
                         </span>
                         <span>{{ translate("scripts.frontend.reader.ctrl_space_completes") }}</span>
-                        <span>{{ translate("scripts.frontend.reader.checks_as_you_type") }}</span>
+                        <span>{{ translate("scripts.frontend.reader.check_hint") }}</span>
                     </footer>
                 </div>
             </section>

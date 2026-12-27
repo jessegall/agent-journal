@@ -46,7 +46,7 @@ final class MessageTextWriterTest extends EngineTestCase
     {
         [$text, $upload] = $this->textOfMessageWithFile(TerminalDriver::class);
 
-        $heading = __('agents.messages.text.attachment_of.tool_heading', [
+        $heading = __('agents.messages.attachment.tool_heading', [
             'upload' => $upload->name,
             'inbox' => $upload->inboxId,
             'id' => $upload->id,

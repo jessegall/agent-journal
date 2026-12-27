@@ -9,8 +9,8 @@ use App\Engine\Sessions\Contracts\PreparedStartRegistry;
 use App\Engine\Sessions\Dto\PreparedStart;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use Domain\Chat\Dto\MarkContent;
-use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\SessionMarkWriter;
+use Domain\Chat\Support\ToolMarkReader;
 
 /**
  * Marks a compaction before an allowed session start in the chat of its run, as a line of its own.
@@ -31,7 +31,7 @@ final readonly class MarkSessionCompaction
         $starts = $this->starts->get($prepared->origin, $prepared->hookId)->filter(self::followsCompaction(...));
 
         foreach ($starts as $start) {
-            $this->marks->write($start, self::class, MarkRegistry::COMPACT, new MarkContent());
+            $this->marks->write($start, self::class, ToolMarkReader::COMPACT, new MarkContent());
         }
     }
 

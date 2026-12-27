@@ -19,7 +19,7 @@ trait DocksNewRecord
     public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
     {
         foreach ($currentInbox->shownId() as $inboxId) {
-            $chat->dock($inboxId, $this->record());
+            $chat->dockRecord($inboxId, $this->record());
         }
     }
 

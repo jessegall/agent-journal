@@ -8,7 +8,7 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Automation\Commands\PruneAutomationHistory\PruneAutomationHistoryCommand;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Data\RunNowData;
-use Domain\Automation\Support\HistoryPruner;
+use Domain\Automation\Support\HistoryLimit;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -28,7 +28,7 @@ final class PruneAutomationHistoryTest extends EngineTestCase
             $this->dispatch(new RunAutomationNowCommand($automation->id, RunNowData::new($key)));
         }
 
-        $this->dispatch(new UpdateSettingCommand(HistoryPruner::KEPT, 1));
+        $this->dispatch(new UpdateSettingCommand(HistoryLimit::KEPT, 1));
         $this->dispatch(new PruneAutomationHistoryCommand($automation->id));
         $this->dispatch(new PruneAutomationHistoryCommand($automation->id));
 

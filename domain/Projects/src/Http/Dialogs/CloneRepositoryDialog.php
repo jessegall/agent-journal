@@ -19,9 +19,9 @@ use App\Http\Requests\DialogRequest;
 use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Support\RemoteRepositoryReader;
 use Domain\Projects\Support\RemoteSettingsReader;
 use Domain\Projects\Support\RepositoryHostReader;
-use Domain\Projects\Support\TransferApplier;
 use Override;
 
 /**
@@ -33,7 +33,7 @@ final readonly class CloneRepositoryDialog extends FormDialog
 {
     public function __construct(
         private DialogRequest $request,
-        private TransferApplier $applier,
+        private RemoteRepositoryReader $repositories,
         private RemoteSettingsReader $remotes,
         private CurrentActor $current,
         private RepositoryHostReader $hosts,
@@ -107,7 +107,7 @@ final readonly class CloneRepositoryDialog extends FormDialog
      */
     private function branchFieldOf(Project $project, string $address): CreationFieldData
     {
-        $branches = $this->applier->branchesOf($address, $this->current->actor()->actorId())->getOrElse([]);
+        $branches = $this->repositories->branchesOf($address, $this->current->actor()->actorId())->getOrElse([]);
         $first = Option::fromValue(array_first($branches));
         $chosen = $project->branch->filter(in_array(?, $branches, true));
         $label = __('projects.pages.setups.new.branch_label');

@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Listeners;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use Domain\Chat\Listeners\MarkCutOffRun;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -48,7 +48,7 @@ final class MarkCutOffRunTest extends EngineTestCase
 
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => $this->chatId,
-            'mark_key' => MarkRegistry::RESTARTED,
+            'mark_key' => ToolMarkReader::RESTARTED,
             'occurrence' => "restarted/{$runId}",
         ]);
     }

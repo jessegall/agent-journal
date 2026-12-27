@@ -10,7 +10,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\ReaderStateData;
 use App\Http\Menus\RecordMenu;
-use Domain\Toolkits\Catalog\CatalogueEntrySource;
+use Domain\Toolkits\Catalogue\CatalogueEntrySource;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Commands\SaveCustomTool\SaveCustomToolCommand;

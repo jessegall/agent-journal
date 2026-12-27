@@ -34,10 +34,10 @@ trait CountsToolUses
     }
 
     /**
-     * Whether this count is new since the last notice, which it no longer is after this call: tools that ran side by side
-     * end one by one at the same count.
+     * Notes that the agent is told at this count, and says whether that is the first time: tools that ran side by side end
+     * one by one at the same count.
      */
-    private function startsNewCount(): bool
+    private function noteCount(): bool
     {
         $isNew = $this->notifiedAtToolUses !== $this->toolUses;
 

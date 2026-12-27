@@ -15,7 +15,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
 /**
- * An agent's new name, and whether it stays once its work is over.
+ * What changes of an agent: its name, model, effort and size of context, and whether it stays once its work is over.
  */
 final class UpdateAgentData extends CommandData
 {

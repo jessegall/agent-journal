@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Http\Middleware\KeepSensitiveResponsesPrivate;
-use App\Http\Middleware\SensitiveRoute;
+use App\Http\Support\SensitiveRoute;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\File;

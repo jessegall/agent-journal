@@ -19,6 +19,7 @@ use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Data\SaidTriggerData;
+use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Http\Menus\Actions\AutomateMessageMenuActionData;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Chat\ChatDomain;
@@ -84,14 +85,17 @@ final readonly class AutomationMessageMenuExtension implements MenuExtension
             InboxFilters::all()->only($message->inboxId)->withAnyOf([$message->actorId]),
         );
 
-        $speakerId = Option::when($isMember, static fn (): string => $message->actorId);
+        $speaker = $isMember ? ['actorId' => $message->actorId] : [];
         $chat = RecordReference::to(Inbox::class, $message->inboxId)->toText();
 
         $createHref = ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class);
 
         return AutomateMessageMenuActionData::from([
-            'phrase' => $phrase,
-            'speakerId' => $speakerId,
+            'fields' => ['trigger' => [
+                'type' => TriggerType::Said,
+                'phrase' => $phrase,
+                ...$speaker,
+            ]],
             'place' => $chat,
             'createHref' => $createHref,
         ]);

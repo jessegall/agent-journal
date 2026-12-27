@@ -28,7 +28,7 @@ final class DispatchedAgentData extends JournalData
      * @param  WorkspaceMode  $workspaceMode
      * @param  bool  $isReadOnly
      * @param  Option<ProjectCheckoutContract>  $checkout  the project folder it works in; none when its parent works in none
-     * @param  Option<string>  $provider  whose agent it is; none for one from before the journal kept this
+     * @param  Option<string>  $provider  whose agent it is; none when that is not known
      * @param  Option<string>  $model
      * @param  Option<string>  $effort
      */

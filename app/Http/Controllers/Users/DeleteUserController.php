@@ -22,6 +22,6 @@ final readonly class DeleteUserController
     {
         $this->commands->dispatch(new DeleteUserCommand($user->id));
 
-        return $this->responder->backWithNotice(__('core.controllers.users.deleted', ['name' => $user->name]));
+        return $this->responder->backWithNotice(__('core.actions.user_deleted', ['name' => $user->name]));
     }
 }

@@ -83,7 +83,7 @@ use Domain\Automation\Support\AgentCheckRunner;
 use Domain\Automation\Support\CatchUpPacer;
 use Domain\Automation\Support\ChatExamples;
 use Domain\Automation\Support\ChatPlaceAccess;
-use Domain\Automation\Support\HistoryPruner;
+use Domain\Automation\Support\HistoryLimit;
 use Domain\Automation\Support\LookForEventTriggers;
 use Domain\Automation\Support\LookForSaidWords;
 use Domain\Chat\ChatDomain;
@@ -240,7 +240,7 @@ final readonly class AutomationDomain implements Domain
                 __('automation.settings.most_missed.unit'),
             ),
             SettingDeclaration::number(
-                HistoryPruner::KEPT,
+                HistoryLimit::KEPT,
                 __('automation.settings.kept_runs.label'),
                 __('automation.settings.kept_runs.description'),
                 100,

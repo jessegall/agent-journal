@@ -10,8 +10,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Version 6 design tokens. Light values sit on :root and dark values on .dark. Version 5's
- * --accent family is called --brand here (choice 2), so shadcn's --accent can stay a hover surface.
+ * The design tokens. Light values sit on :root and dark values on .dark. The colour of the journal is --brand, as
+ * shadcn's --accent is a hover surface.
  */
 @theme inline {
     --font-sans: "Geist", -apple-system, "Segoe UI", system-ui, sans-serif;

@@ -7,7 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\Events\RecordDeletedEvent;
-use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
+use Domain\Chat\Commands\UndockRecord\UndockRecordCommand;
 use Domain\Chat\Data\UndockItemsData;
 
 /**
@@ -25,6 +25,6 @@ final readonly class UndockDeletedRecord
     {
         $record = $event->deletedRecord();
 
-        $this->commands->dispatch(new UndockItemsCommand($record->toText(), UndockItemsData::now()));
+        $this->commands->dispatch(new UndockRecordCommand($record->toText(), UndockItemsData::now()));
     }
 }

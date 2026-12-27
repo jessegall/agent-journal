@@ -210,7 +210,7 @@ final class ScriptParserTest extends EngineTestCase
     {
         $problems = ScriptValidator::problemsOf(ScriptParser::parse("ON MessageCreated AS event\nEND"));
 
-        $expected = __('scripts.language.script_name_resolver.problem_with.add_use', [
+        $expected = __('scripts.language.names.add_use', [
             'name' => 'MessageCreated',
             'group' => 'Journal.Inboxes.Events',
         ]);
@@ -222,7 +222,7 @@ final class ScriptParserTest extends EngineTestCase
     {
         $source = "USE Journal.Inboxes.Events\nUSE Journal.EchoWords.Events\n\nON MessageCreated AS event\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
-        $expected = __('scripts.language.script_name_resolver.problem_with.two_groups', ['name' => 'MessageCreated']);
+        $expected = __('scripts.language.names.two_groups', ['name' => 'MessageCreated']);
 
         $this->assertSame([$expected], array_column($problems, 'reason'));
     }
@@ -385,7 +385,7 @@ final class ScriptParserTest extends EngineTestCase
         $source = "GLOBAL SCOPE Journal.Actors.Scope.Nobody\n\nON Journal.Agents.Hooks.StopRequested AS hook\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
-        $expected = __('scripts.language.script_name_resolver.problem_with.unknown_scope', [
+        $expected = __('scripts.language.names.unknown_scope', [
             'name' => 'Journal.Actors.Scope.Nobody',
         ]);
 

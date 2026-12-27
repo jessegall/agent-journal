@@ -503,7 +503,7 @@ final readonly class HookCall
     }
 
     /**
-     * The shell command of the call; null when the call is not about the shell.
+     * The shell command of the call; none when the call is not about the shell.
      *
      * @return Option<string>
      */

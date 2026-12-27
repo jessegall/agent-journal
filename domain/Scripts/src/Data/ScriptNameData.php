@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
 use Domain\Scripts\Attributes\WordOf;
-use Domain\Scripts\Contracts\ScriptCommand;
+use Domain\Scripts\Contracts\DispatchableCommand;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Domain\Scripts\Language\GroupedName;
 use Domain\Scripts\Language\RegisteredDispatch;
@@ -59,7 +59,7 @@ final class ScriptNameData extends JournalData
     /**
      * The name with the values of its word.
      */
-    private static function named(GroupedName $registered, ScriptTrigger|ScriptCommand $word): self
+    private static function named(GroupedName $registered, ScriptTrigger|DispatchableCommand $word): self
     {
         $values = Reflector::of(WordOf::of($word)->values)->properties();
 

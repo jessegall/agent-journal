@@ -4,14 +4,10 @@ import { signedInActorId } from "@shared/signedInActor";
 
 /**
  * Calls the listener with what an event carries each time the server sends it to the signed-in viewer, for as long as the
- * component shows; a guest receives nothing.
+ * component shows.
  */
 export function useViewerEvent<Payload>(event: string, listener: (payload: Payload) => void): void {
-    const actorId = signedInActorId();
-
-    if (actorId === null) return;
-
-    const channel = `journal.user.${actorId}`;
+    const channel = `journal.user.${signedInActorId()}`;
 
     onMounted(() => journalEcho().private(channel).listen(event, listener));
     onBeforeUnmount(() => journalEcho().private(channel).stopListening(event, listener));

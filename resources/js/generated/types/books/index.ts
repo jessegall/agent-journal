@@ -295,8 +295,8 @@ readonly actor: string,
 readonly savedAt: string,
 };
 export type BookPageRevisionPage = {
-text: EditorTextData,
 versions: unknown | unknown[],
+text: EditorTextData,
 pageState: BookPageStateData,
 record: RecordReaderData,
 editedContents?: EditedContentsData,

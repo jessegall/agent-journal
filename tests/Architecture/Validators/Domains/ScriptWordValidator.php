@@ -12,8 +12,8 @@ use Domain\Scripts\Attributes\EnumWord;
 use Domain\Scripts\Attributes\Help;
 use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Attributes\WordOf;
+use Domain\Scripts\Contracts\DispatchableCommand;
 use Domain\Scripts\Contracts\ScriptBinding;
-use Domain\Scripts\Contracts\ScriptCommand;
 use Domain\Scripts\Contracts\ScriptCondition;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Contracts\ScriptPage;
@@ -53,7 +53,7 @@ final readonly class ScriptWordValidator extends CodeValidator
         ScriptTrigger::class,
         ScriptCondition::class,
         ScriptScope::class,
-        ScriptCommand::class,
+        DispatchableCommand::class,
         ScriptPage::class,
         ScriptRecipient::class,
         ScriptBinding::class,

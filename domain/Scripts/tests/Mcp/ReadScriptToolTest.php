@@ -25,6 +25,7 @@ final class ReadScriptToolTest extends EngineTestCase
 
         JournalServer::tool(ReadScriptTool::class, ['script' => $script->id])
             ->assertHasNoErrors()
-            ->assertSee([$script->name, '"problems":[]']);
+            ->assertSee([$script->name, '"problems":[]'])
+            ->assertDontSee('workingCopy');
     }
 }

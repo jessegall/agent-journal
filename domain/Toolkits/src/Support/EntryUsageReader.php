@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Support;
 
-use Domain\Toolkits\Catalog\CatalogueEntrySource;
+use Domain\Toolkits\Catalogue\CatalogueEntrySource;
 use Domain\Toolkits\Data\ToolkitEntryListItemData;
 use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Enums\EntryOrigin;

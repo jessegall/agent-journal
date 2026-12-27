@@ -65,8 +65,8 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type InstructionRevisionPage = {
-text: EditorTextData,
 versions: unknown | unknown[],
+text: EditorTextData,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],

@@ -31,7 +31,7 @@ interface InboxContract extends ApiRecord
     public bool $isArchived { get; }
 
     /**
-     * The person the chat is for, who alone changes its settings; none for a chat made before chats had owners.
+     * The person the chat is for, who alone changes its settings; none for a chat without an owner.
      *
      * @var Option<string>
      */

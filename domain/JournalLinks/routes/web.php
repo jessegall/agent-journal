@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Http\Middleware\MachineRoute;
-use App\Http\Middleware\SensitiveRoute;
+use App\Http\Support\MachineRoute;
+use App\Http\Support\SensitiveRoute;
 use Domain\JournalLinks\Http\Controllers\AcceptJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\CreateJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ExchangeController;

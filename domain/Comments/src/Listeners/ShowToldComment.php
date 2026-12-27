@@ -49,7 +49,7 @@ final readonly class ShowToldComment
         $comment = RecordReference::to(Comment::class, $told->commentId);
 
         foreach ($this->inboxes->findMany($filters) as $inbox) {
-            $this->current->actingAs($writer->actorId(), fn () => $this->chats->showRecord($inbox->id, $comment));
+            $this->current->actingAs($writer->actorId(), fn () => $this->chats->markRecord($inbox->id, $comment));
         }
     }
 }

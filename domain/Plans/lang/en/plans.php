@@ -3,10 +3,16 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Domain ]----------
+    // ----------[ Actions ]----------
 
-    'domain.description' => 'Order larger work into phases and tasks that agents follow step by step.',
-    'domain.title' => 'Plans',
+    'actions.delete_question' => 'Delete this plan?',
+    'actions.deleted' => 'Plan deleted',
+    'actions.label' => 'New plan',
+    'actions.show_tasks' => 'Show tasks',
+
+    // ----------[ Addressed Record ]----------
+
+    'addressed_record.open_label' => 'Open plan',
 
     // ----------[ Card ]----------
 
@@ -14,12 +20,11 @@ return [
     'card.from_plan.label' => 'Plan :number',
     'card.from_plan.progress' => ':finished of :total tasks',
 
-    // ----------[ Actions ]----------
+    // ----------[ Chat Panel ]----------
 
-    'actions.delete_question' => 'Delete this plan?',
-    'actions.deleted' => 'Plan deleted',
-    'actions.label' => 'New plan',
-    'actions.show_tasks' => 'Show tasks',
+    'chat_panel.empty_notice.text' => 'Plans in this chat',
+    'chat_panel.empty_notice.title' => 'No plans here',
+    'chat_panel.label' => 'Plans',
 
     // ----------[ Creation Forms ]----------
 
@@ -30,10 +35,22 @@ return [
     'creation_forms.submit' => 'Create plan',
     'creation_forms.title' => 'New plan',
 
+    // ----------[ Domain ]----------
+
+    'domain.description' => 'Order larger work into phases and tasks that agents follow step by step.',
+    'domain.title' => 'Plans',
+
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'Tasks arranged by goal',
     'empty_notice.title' => 'No plans yet',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.draft' => 'Draft',
+    'filters.list.label.ended' => 'Done',
+    'filters.list.label.started' => 'Started',
 
     // ----------[ From Plan ]----------
 
@@ -52,19 +69,14 @@ return [
     'landing.write.label' => 'New plan',
     'landing.write.line' => 'Organize tasks into phases',
 
+    // ----------[ List Item ]----------
+
+    'list_item.from_plan.label' => 'Plan :number · :title',
+
     // ----------[ Mark ]----------
 
     'mark.created' => 'Plan created',
     'mark.created_group' => ':count plans created',
-
-    // ----------[ Phases ]----------
-
-    'phases.show_tasks' => 'Show tasks',
-    'phases.title' => 'Progress',
-
-    // ----------[ List Item ]----------
-
-    'list_item.from_plan.label' => 'Plan :number · :title',
 
     // ----------[ Mcp ]----------
 
@@ -85,6 +97,10 @@ return [
     'mcp.tools.delete_phase.description' => 'Deletes a phase; its tasks leave the plan.',
     'mcp.tools.delete_phase.phase.description' => 'The id of the phase.',
     'mcp.tools.delete_phase.plan.description' => 'The id of the plan.',
+    'mcp.tools.index.description' => 'Lists the plans a page at a time, newest first, with their id, number, title and status.',
+    'mcp.tools.overview.description' => 'Reads one plan whole: its brief, status and progress, every comment on it, and its phases with the title and status of each task, also those done or in testing.',
+    'mcp.tools.overview.done' => 'Read a plan',
+    'mcp.tools.overview.plan.description' => 'The id of the plan.',
     'mcp.tools.remove_task.description' => 'Takes a task out of a plan.',
     'mcp.tools.remove_task.plan.description' => 'The id of the plan.',
     'mcp.tools.remove_task.task.description' => 'The id of the task.',
@@ -93,14 +109,17 @@ return [
     'mcp.tools.update.plan.description' => 'The id of the plan.',
     'mcp.tools.update.status.description' => 'The new status: awaiting once the plan is ready for the user, draft to change it again, completed or cancelled. Only a user approves, and it starts by itself with its first task.',
     'mcp.tools.update.title.description' => 'The new title.',
-    'mcp.tools.index.description' => 'Lists the plans a page at a time, newest first, with their id, number, title and status.',
-    'mcp.tools.overview.description' => 'Reads one plan whole: its brief, status and progress, every comment on it, and its phases with the title and status of each task, also those done or in testing.',
-    'mcp.tools.overview.done' => 'Read a plan',
-    'mcp.tools.overview.plan.description' => 'The id of the plan.',
 
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Plans',
+
+    // ----------[ Overview ]----------
+
+    'overview.heading' => 'Your other plans',
+    'overview.left_out' => '{1} - One more plan: find it with plans_index.|[2,*] - :count more plans: find them with plans_index.',
+    'overview.plan' => '- Plan :number (plan::id), :status: :title',
+    'overview.worked_on' => 'Your plan',
 
     // ----------[ Phase ]----------
 
@@ -111,23 +130,32 @@ return [
     'phase.label' => 'Phase :position',
     'phase.label_now' => 'Phase :position · Current',
     'phase.progress' => ':done of :total done',
-    'phase.task_line_of.text' => 'Task :number · :title',
+    'phase.task_line' => 'Task :number · :title',
+
+    // ----------[ Phases ]----------
+
+    'phases.show_tasks' => 'Show tasks',
+    'phases.title' => 'Progress',
 
     // ----------[ Progress Line ]----------
 
     'progress_line.cancelled' => 'Cancelled',
-    'progress_line.with_status' => ':status · :progress',
     'progress_line.no_tasks' => 'No tasks',
     'progress_line.of_tasks_done' => ':finished_task_count of :task_count tasks done',
     'progress_line.testing' => ':count in testing',
+    'progress_line.with_status' => ':status · :progress',
+
+    // ----------[ Reader ]----------
+
+    'reader.brief' => 'Brief',
 
     // ----------[ Refused ]----------
 
+    'refused.ended' => 'Plan :number is finished and cannot be changed to :status.',
+    'refused.no_such_step' => 'Plan :number is :status and cannot become :next. A plan goes from draft to awaiting approval; a user approves it, and it starts with its first task.',
     'refused.not_approved' => 'This task belongs to plan :number, which is not approved yet.',
     'refused.not_draft' => 'Plan :number is :status and cannot be changed now. Set it back to draft first; it then needs approval again.',
-    'refused.no_such_step' => 'Plan :number is :status and cannot become :next. A plan goes from draft to awaiting approval; a user approves it, and it starts with its first task.',
     'refused.only_users_approve' => 'Only a user approves plan :number. Wait for the approval before you start its tasks.',
-    'refused.ended' => 'Plan :number is finished and cannot be changed to :status.',
     'refused.task_already_planned' => 'Task :task_id is already in plan :number.',
     'refused.task_not_planned' => 'Task :task_id is not in plan :number.',
 
@@ -135,6 +163,11 @@ return [
 
     'resource.action_notice' => 'Plan :number updated',
     'resource.created_notice' => 'Plan :number created',
+
+    // ----------[ Scripting ]----------
+
+    'scripting.plan_completed_payload.number' => 'The number of the plan.',
+    'scripting.plan_completed_payload.title' => 'The title of the plan.',
 
     // ----------[ Status ]----------
 
@@ -149,45 +182,12 @@ return [
     // ----------[ Status Action ]----------
 
     'status_action.cancel_question' => 'Cancel this plan? Its tasks stay.',
-    'status_action.label.cancel_plan' => 'Cancel plan',
-    'status_action.label.finish' => 'Mark done',
     'status_action.label.approve' => 'Approve',
     'status_action.label.back_to_draft' => 'Back to draft',
+    'status_action.label.cancel_plan' => 'Cancel plan',
+    'status_action.label.finish' => 'Mark done',
 
     // ----------[ Title ]----------
 
     'title' => 'Plans',
-
-    // ----------[ Scripting ]----------
-
-    'scripting.plan_completed_payload.number' => 'The number of the plan.',
-    'scripting.plan_completed_payload.title' => 'The title of the plan.',
-
-    // ----------[ Addressed Record ]----------
-
-    'addressed_record.open_label' => 'Open plan',
-
-    // ----------[ Filters ]----------
-
-    'filters.list.label.all' => 'All',
-    'filters.list.label.draft' => 'Draft',
-    'filters.list.label.ended' => 'Done',
-    'filters.list.label.started' => 'Started',
-
-    // ----------[ Reader ]----------
-
-    'reader.brief' => 'Brief',
-
-    // ----------[ Chat Panel ]----------
-
-    'chat_panel.label' => 'Plans',
-    'chat_panel.empty_notice.title' => 'No plans here',
-    'chat_panel.empty_notice.text' => 'Plans in this chat',
-
-    // ----------[ Overview ]----------
-
-    'overview.heading' => 'Your other plans',
-    'overview.left_out' => '{1} - One more plan: find it with plans_index.|[2,*] - :count more plans: find them with plans_index.',
-    'overview.plan' => '- Plan :number (plan::id), :status: :title',
-    'overview.worked_on' => 'Your plan',
 ];

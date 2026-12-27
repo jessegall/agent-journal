@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Pages;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Models\Process;
-use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
+use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
 use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Models\ChatMark;
@@ -57,7 +57,7 @@ final class ChatDockDataResolverTest extends EngineTestCase
         $chatId = $this->workingChat();
         $record = RecordReference::to(Process::class, $this->commandIn($chatId, 'call-1'));
 
-        $this->dispatch(new ShowRecordCommand($chatId, new ImmediateDockable($record)));
+        $this->dispatch(new MarkAndDockRecordCommand($chatId, new ImmediateDockable($record)));
 
         $place = ChatMark::query()->inInbox($chatId)->forRecord($record)->firstOrFail();
 

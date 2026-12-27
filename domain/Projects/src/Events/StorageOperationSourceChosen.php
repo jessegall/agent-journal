@@ -5,6 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Events;
 
 /**
- * Raised when the storage operation source chosen.
+ * Raised when the source of a storage operation was chosen.
  */
 final readonly class StorageOperationSourceChosen extends StorageOperationUpdated {}

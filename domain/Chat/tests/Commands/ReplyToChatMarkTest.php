@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Records\RecordReference;
+use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
-use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Data\ReplyToChatMarkData;
 use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Models\ChatMark;
@@ -27,7 +27,7 @@ final class ReplyToChatMarkTest extends EngineTestCase
         $record = RecordReference::fromText($this->bookmarkRecord());
         $data = ReplyToChatMarkData::new('Postgres');
 
-        $this->dispatch(new ShowRecordCommand($chatId, new ImmediateDockable($record, isWaiting: true)));
+        $this->dispatch(new MarkAndDockRecordCommand($chatId, new ImmediateDockable($record, isWaiting: true)));
 
         $this->dispatch(new ReplyToChatMarkCommand($chatId, $record, $data));
         $this->dispatch(new ReplyToChatMarkCommand($chatId, $record, $data));

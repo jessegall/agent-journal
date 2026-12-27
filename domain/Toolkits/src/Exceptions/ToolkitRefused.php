@@ -128,7 +128,7 @@ final class ToolkitRefused extends DomainRefusal
      */
     public static function catalogueCollision(string $key): self
     {
-        return new self('toolkit.catalog_collision', __('toolkits.refused.catalog_collision', ['key' => $key]));
+        return new self('toolkit.catalogue_collision', __('toolkits.refused.catalogue_collision', ['key' => $key]));
     }
 
     /**
@@ -136,7 +136,7 @@ final class ToolkitRefused extends DomainRefusal
      */
     public static function catalogueDamaged(string $key): self
     {
-        return new self('toolkit.catalog_damaged', __('toolkits.refused.catalog_damaged', ['key' => $key]));
+        return new self('toolkit.catalogue_damaged', __('toolkits.refused.catalogue_damaged', ['key' => $key]));
     }
 
     /**

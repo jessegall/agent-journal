@@ -46,7 +46,7 @@ final class AutomationDraftPage extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|AutomationDraftData $draft {
-        get => DataResolver::liveReadOfNamedEvents($this->readDraft(...), $this->draftEvents(...));
+        get => DataResolver::liveReadWithLateEvents($this->readDraft(...), $this->draftEvents(...));
     }
 
     /**

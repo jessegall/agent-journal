@@ -14,7 +14,6 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Data\AutomationOfferData;
 use Domain\Automation\Data\ChatAutomationSpeakerData;
-use Domain\Automation\Support\ActionRegistry;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\WordsOffer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -29,7 +28,6 @@ use Override;
 final readonly class AutomationOffer implements WordsOffer
 {
     public function __construct(
-        private ActionRegistry $actions,
         private InboxesApi $inboxes,
         private ActorNameReader $names,
     ) {}
@@ -43,9 +41,8 @@ final readonly class AutomationOffer implements WordsOffer
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
         $speakers = ChatAutomationSpeakerData::listOf($memberIds, $this->names->namesOf($memberIds));
         $chat = RecordReference::to(Inbox::class, $inboxId)->toText();
-        $actionKeys = array_keys($this->actions->all());
         $createHref = ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class);
 
-        return new Some(AutomationOfferData::in($chat, $createHref, $actionKeys, $speakers));
+        return new Some(AutomationOfferData::in($chat, $createHref, $speakers));
     }
 }

@@ -17,7 +17,7 @@ use Domain\Scripts\Contracts\ScriptBinding;
 use Override;
 
 /**
- * Scripts that belong to a profile: they run for the agents on it, and only its creator changes them.
+ * Scripts that belong to a profile: they run for the agents on it.
  */
 #[BindsRecord(Profile::class)]
 #[RequiresOptionalDomain(ProfilesDomain::class)]

@@ -12,7 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
 use App\Engine\Sessions\Dto\SourceImage;
 use Carbon\CarbonImmutable;
-use Domain\Toolkits\Catalog\InstalledCatalogueReader;
+use Domain\Toolkits\Catalogue\InstalledCatalogueReader;
 use Domain\Toolkits\Commands\ClaimToolkitBuild\ClaimToolkitBuildCommand;
 use Domain\Toolkits\Commands\FinishToolkitAttempt\FinishToolkitAttemptCommand;
 use Domain\Toolkits\Commands\RecordBuildStep\RecordBuildStepCommand;

@@ -61,7 +61,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
     {
         [$chatId, $recordId] = $this->dockedChat();
 
-        $this->domain(ChatApi::class)->undock(RecordReference::to(Document::class, $recordId));
+        $this->domain(ChatApi::class)->undockRecord(RecordReference::to(Document::class, $recordId));
 
         $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.items', 1)
@@ -145,7 +145,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
             new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', abstract: 'Short.', body: 'Text.')),
         );
 
-        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Document::class, $document->id));
+        $this->domain(ChatApi::class)->dockRecord($chatId, RecordReference::to(Document::class, $document->id));
 
         return [$chatId, $document->id];
     }

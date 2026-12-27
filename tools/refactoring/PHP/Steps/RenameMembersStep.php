@@ -78,6 +78,11 @@ final readonly class RenameMembersStep implements RefactorStep
     private const string SCOPE_PREFIX = 'scope';
 
     /**
+     * The methods that give an object of the class they are given: that of a test, and that of the container.
+     */
+    private const array MAKING_METHODS = ['domain', 'make'];
+
+    /**
      * The folders whose files a member rename searches.
      */
     private const array SEARCHED = ['app', 'domain', 'tests', 'tools', 'routes', 'bootstrap', 'config', 'database'];
@@ -864,8 +869,8 @@ final readonly class RenameMembersStep implements RefactorStep
 
     /**
      * The class a receiver expression resolves to, read from the code alone: $this, a typed property, a typed parameter,
-     * a local given its value once, a new, a container make of a class constant, or a call whose method declares its
-     * return type. Null when the code does not say.
+     * a local given its value once, a new, a class constant given to the container or to domain() of a test, or a call
+     * whose method declares its return type. Null when the code does not say.
      *
      * @param  Node\Expr  $receiver
      * @param  array<string, TypeEntry>  $index
@@ -880,7 +885,7 @@ final readonly class RenameMembersStep implements RefactorStep
             $receiver instanceof Node\Expr\FuncCall && $receiver->name instanceof Node\Name
                 && in_array($receiver->name->toLowerString(), ['app', 'resolve'], true) => self::madeClass($receiver),
             $receiver instanceof Node\Expr\MethodCall && $receiver->name instanceof Node\Identifier
-                && $receiver->name->toString() === 'make' => self::madeClass($receiver),
+                && in_array($receiver->name->toString(), self::MAKING_METHODS, true) => self::madeClass($receiver),
             $receiver instanceof Node\Expr\PropertyFetch, $receiver instanceof Node\Expr\NullsafePropertyFetch => self::memberType(self::receiverType($receiver->var, $index), $receiver->name, 'propertyTypes', $index),
             $receiver instanceof Node\Expr\MethodCall, $receiver instanceof Node\Expr\NullsafeMethodCall => self::memberType(self::receiverType($receiver->var, $index), $receiver->name, 'returns', $index),
             $receiver instanceof Node\Expr\StaticCall && $receiver->class instanceof Node\Name => self::memberType(self::staticClass($receiver->class), $receiver->name, 'returns', $index),

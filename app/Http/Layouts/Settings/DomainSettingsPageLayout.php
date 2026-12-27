@@ -56,7 +56,7 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
     #[Computed]
     #[LiteralTypeScriptType('Record<string, unknown> | null')]
     public LiveProp $settingsBlock {
-        get => DataResolver::liveReadOfLate($this->blockContent(...), $this->blockReloadSignals(...));
+        get => DataResolver::liveReadWithLateSignals($this->blockContent(...), $this->blockReloadSignals(...));
     }
 
     /**

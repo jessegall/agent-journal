@@ -7,7 +7,7 @@ namespace Domain\Chat\Data;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
-use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
+use Domain\Core\Inboxes\Commands\ShareUpload\ShareUploadCommand;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 
 /**
@@ -65,7 +65,7 @@ final class FileActionsData extends RecordActionsData
 
         $share = PageActionData::ofCommand(
             __('chat.file_actions.move_to_shared'),
-            UpdateUploadCommand::class,
+            ShareUploadCommand::class,
             $upload->id,
             self::valuesOf($upload, __('chat.file_actions.moved_to_shared')),
         );

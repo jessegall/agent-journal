@@ -42,7 +42,7 @@ final class ChatTerminalPage extends ChatPanelPageLayout
     #[Computed]
     #[DataCollectionOf(ChatTerminalLineData::class)]
     public LiveProp|array $items {
-        get => DataResolver::liveReadOfNamedEvents($this->lines->resolve(...), $this->lines->reloadEvents(...));
+        get => DataResolver::liveReadWithLateEvents($this->lines->resolve(...), $this->lines->reloadEvents(...));
     }
 
     /**

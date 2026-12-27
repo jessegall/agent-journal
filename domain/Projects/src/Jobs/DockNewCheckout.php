@@ -36,7 +36,7 @@ final readonly class DockNewCheckout implements Job
         $record = RecordReference::to(ProjectCheckout::class, $this->checkoutId);
 
         foreach ($this->inboxId->orElse($currentInbox->shownId()) as $inboxId) {
-            $chat->dock($inboxId, $record);
+            $chat->dockRecord($inboxId, $record);
         }
     }
 }

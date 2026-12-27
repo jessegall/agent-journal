@@ -20,7 +20,7 @@ final readonly class GitAttemptRunner
      */
     private const int TOKEN_LENGTH = 48;
 
-    public function __construct(private RepositoryCloner $git) {}
+    public function __construct(private RepositoryCopier $git) {}
 
     /**
      * The exit code of the last attempt when Docker still holds its container, else of a new one, whose container is

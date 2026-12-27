@@ -30,7 +30,7 @@ const { chosen: detail, option } = useViewOption(
     translate("chat.frontend.display.activity_panel.show"),
     [
         { value: "lines", label: translate("chat.frontend.display.activity_panel.one_line_each") },
-        { value: "open", label: translate("chat.frontend.display.activity_panel.with_input_and_output") },
+        { value: "open", label: translate("chat.frontend.display.activity_panel.detailed") },
     ],
 );
 </script>

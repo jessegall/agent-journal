@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Responses;
 
 use App\Engine\Options\Option;
-use App\Http\Middleware\SensitiveRoute;
+use App\Http\Support\SensitiveRoute;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;

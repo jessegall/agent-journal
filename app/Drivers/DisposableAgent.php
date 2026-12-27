@@ -18,7 +18,7 @@ use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Drivers\DisposableAgents\DisposableAttemptLog;
 use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
-use App\Engine\Drivers\DisposableAgents\PromptOutcome;
+use App\Engine\Drivers\DisposableAgents\PromptAnswer;
 use App\Engine\Drivers\DisposableAgents\Reply;
 use App\Engine\Drivers\Enums\PromptFailure;
 use App\Engine\Files\Contracts\TemporaryFolderSource;
@@ -168,9 +168,9 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
      * @param  string  $attemptId
      * @param  string  $prompt
      * @param  array<string, mixed>  $schema
-     * @return PromptOutcome
+     * @return PromptAnswer
      */
-    private function outcomeOn(Account $account, string $attemptId, string $prompt, array $schema): PromptOutcome
+    private function outcomeOn(Account $account, string $attemptId, string $prompt, array $schema): PromptAnswer
     {
         $driver = $this->drivers->disposableFor($account->provider)->get();
         $name = self::NAME_PREFIX.Str::lower($attemptId);
@@ -186,7 +186,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
             // Docker may have started it all the same, so what it cost and answered stays unknown.
             report($failure);
 
-            return PromptOutcome::failed(PromptFailure::ContainerFailed);
+            return PromptAnswer::failed(PromptFailure::ContainerFailed);
         } finally {
             $this->files->deleteDirectory($folder);
         }
@@ -203,7 +203,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
     /**
      * The outcome without its answer when the reply class did not take it.
      */
-    private function checked(PromptOutcome $outcome, bool $isTaken): PromptOutcome
+    private function checked(PromptAnswer $outcome, bool $isTaken): PromptAnswer
     {
         if ($isTaken || $outcome->values->isEmpty()) {
             return $outcome;
@@ -215,7 +215,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
     /**
      * Keeps what came of the try and counts its tokens, also when nobody can use the answer.
      */
-    private function settle(Account $account, string $attemptId, PromptOutcome $outcome): void
+    private function settle(Account $account, string $attemptId, PromptAnswer $outcome): void
     {
         if ($outcome->failure->isSameAs(new Some(PromptFailure::ContainerFailed))) {
             return;

@@ -70,7 +70,7 @@ function startOver(): void {
 
 function itemsOf(path: string, depth: number): FolderTreeEntry[] {
     const isOpen = expanded.value.has(path);
-    const item: FolderTreeEntry = { kind: "folder", path, depth, isOpen };
+    const item: FolderTreeEntry = { type: "folder", path, depth, isOpen };
 
     if (!isOpen) return [item];
 
@@ -80,8 +80,8 @@ function itemsOf(path: string, depth: number): FolderTreeEntry[] {
 function innerItemsOf(path: string, depth: number): FolderTreeEntry[] {
     const inner = props.children[path];
 
-    if (inner === undefined) return [{ kind: "loading", path, depth, isOpen: false }];
-    if (inner.length === 0) return [{ kind: "empty", path, depth, isOpen: false }];
+    if (inner === undefined) return [{ type: "loading", path, depth, isOpen: false }];
+    if (inner.length === 0) return [{ type: "empty", path, depth, isOpen: false }];
 
     return inner.flatMap((child) => itemsOf(child, depth));
 }
@@ -133,11 +133,11 @@ function search(words: string): void {
                 <template v-else-if="isNoMatch">
                     <p class="px-3 py-2 text-small text-text-3" data-path-picker-no-match>{{ noMatchText }}</p>
                 </template>
-                <template v-for="item in items" :key="`${item.kind}-${item.path}`">
+                <template v-for="item in items" :key="`${item.type}-${item.path}`">
                     <FolderTreeItem
                         :entry="item"
                         :is-picked="picked === item.path"
-                        :note="item.kind === 'empty' ? emptyText : loadingText"
+                        :note="item.type === 'empty' ? emptyText : loadingText"
                         @choose="choose(item.path)"
                     />
                 </template>

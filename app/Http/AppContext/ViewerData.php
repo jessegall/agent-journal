@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace App\Http\AppContext;
 
 use App\Engine\Data\JournalData;
+use App\Http\AppContext\Enums\ViewerType;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Who looks at a page: a guest, or the signed-in owner or member with their id and name.
+ * The signed-in owner or member who looks at a page.
  */
 #[TypeScript]
 final class ViewerData extends JournalData
 {
     public function __construct(
-        public readonly string $type,
+        public readonly ViewerType $type,
         #[Ulid]
         public readonly string $id,
         public readonly string $name,

@@ -128,7 +128,7 @@ return [
     'choices.folder.busy' => 'Another agent is working here',
     'choices.folder.line' => 'Work directly in the project\'s files',
     'choices.local_start.connecting_title' => 'Connecting a project on your machine',
-    'choices.local_start_command_line' => 'Run this in your project\'s folder. It links the folder and starts the chat there.',
+    'choices.local_start_hint' => 'Run this in your project\'s folder. It links the folder and starts the chat there.',
     'choices.local_start_label' => 'On your machine',
     'choices.local_start_line' => 'Run one command in your project\'s folder',
     'choices.preparing_line' => 'Preparing the files',
@@ -141,22 +141,13 @@ return [
     'clone_repository_dialog.submit' => 'Clone',
     'clone_repository_dialog.unreadable' => 'Could not read the branches. The repository must be public, or on a Git server you connected.',
 
-    // ----------[ Controllers ]----------
-
-    'controllers.start_local_setup.new_project_name' => 'New project',
-
-    // ----------[ Developers ]----------
-
-    'developers.act' => 'Is it a program of yours? Stop it now. Settings, Health in the journal shows more.',
-    'developers.alert' => 'The journal you run in is over a limit: :title, now :value where :limit is the most.',
-    'developers.cause' => 'Takes most: :cause, :value (:facts).',
-
     // ----------[ Docker ]----------
 
     'docker.deleted_too' => 'Its Docker images, containers and databases are deleted too. They cannot be restored.',
     'docker.disk' => 'Disk',
     'docker.disk_space' => ':free free of :total',
     'docker.last_used' => 'Last used',
+    'docker.not_started' => 'Not started',
     'docker.not_used' => 'Docker unused · Starts when an agent needs it',
     'docker.note' => 'The main folder shares its databases · Separate copies start empty',
     'docker.off' => 'Docker off · Turn it on for this project',
@@ -165,7 +156,6 @@ return [
     'docker.state' => 'Docker',
     'docker.stopped' => 'Stopped',
     'docker.title' => 'Docker',
-    'docker.not_started' => 'Not started',
     'docker.unknown' => 'Unknown',
 
     // ----------[ Domain ]----------
@@ -203,7 +193,7 @@ return [
     // ----------[ Folder Matches ]----------
 
     'folder_matches.count_line_of.1_folder_below' => '1 folder in :home',
-    'folder_matches.count_line_of.folders_below' => ':count folders in :home',
+    'folder_matches.folders_below' => ':count folders in :home',
     'folder_matches.no_match_text' => 'No matches for ":words" in :home',
 
     // ----------[ Folder Mode ]----------
@@ -218,8 +208,6 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.reader.pages' => 'Pages of the project',
-    'frontend.reader.project_tab' => 'Project',
     'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'No changes since last commit',
     'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
     'frontend.docker.project_docker_dialog.title' => 'Docker',
@@ -229,6 +217,8 @@ return [
     'frontend.form.folder_field.reading_folders' => 'Loading folders',
     'frontend.form.folder_field.search_folders' => 'Search folders',
     'frontend.form.folder_field.select' => 'Select',
+    'frontend.reader.pages' => 'Pages of the project',
+    'frontend.reader.project_tab' => 'Project',
     'frontend.transfer.transfer_dialog.unsupported' => 'Cannot be moved',
 
     // ----------[ Get Files Dialog ]----------
@@ -290,10 +280,6 @@ return [
     'mcp.tools.checkouts_create.description' => 'Gives you the project folder itself, or a separate copy of it on a branch of your own, to work in.',
     'mcp.tools.checkouts_create.mode.description' => 'project-folder to work in the folder itself, separate-copy for a full copy on a branch of your own that is never merged by itself.',
     'mcp.tools.checkouts_create.project.description' => 'The id of the project.',
-    'mcp.tools.docker.action.description' => 'enable lets the project\'s agents use a Docker of their own, apart from everyone else\'s; disable stops it, keeping its data. A running agent gets it in its next session.',
-    'mcp.tools.docker.done' => 'Switched a project\'s Docker',
-    'mcp.tools.docker.description' => 'Switches the Docker of a project on or off for its agents. Only the person the project belongs to, or an agent working for them, may.',
-    'mcp.tools.docker.project.description' => 'The id of the project.',
     'mcp.tools.create.branch.description' => 'The branch of the remote to clone; its default branch when left out.',
     'mcp.tools.create.description' => 'Creates a project with the next project number, in a folder on the host or cloned from a public Git repository.',
     'mcp.tools.create.folder.description' => 'The full path of its folder on the host; leave it out for a clone of a remote.',
@@ -301,6 +287,10 @@ return [
     'mcp.tools.create.remote.description' => 'The address of a Git repository to clone the project from: a public one, or one on a Git server that this chat may use.',
     'mcp.tools.delete.description' => 'Deletes a project.',
     'mcp.tools.delete.project.description' => 'The id of the project.',
+    'mcp.tools.docker.action.description' => 'enable lets the project\'s agents use a Docker of their own, apart from everyone else\'s; disable stops it, keeping its data. A running agent gets it in its next session.',
+    'mcp.tools.docker.description' => 'Switches the Docker of a project on or off for its agents. Only the person the project belongs to, or an agent working for them, may.',
+    'mcp.tools.docker.done' => 'Switched a project\'s Docker',
+    'mcp.tools.docker.project.description' => 'The id of the project.',
     'mcp.tools.folder_read.description' => 'Reads a text file in the folder on the user\'s machine. Gives its text and its version, which folder_write asks for.',
     'mcp.tools.folder_read.done' => 'Read a file on your machine',
     'mcp.tools.folder_read.file_path.description' => 'The path of the file from the root of the folder.',
@@ -367,6 +357,70 @@ return [
 
     'overview.heading' => 'Your projects',
     'overview.left_out' => '{1} - One more project folder: find it with projects_index.|[2,*] - :count more project folders: find them with projects_index.',
+
+    // ----------[ Page ]----------
+
+    'page.about.added' => 'Added',
+    'page.about.added_by' => 'Added by',
+    'page.about.letters' => 'Task prefix',
+    'page.about.number' => 'Number',
+    'page.about.title' => 'About',
+    'page.agents.none' => 'No agent works in this project. Start a chat, and choose who works in it.',
+    'page.backups.none' => 'No backup yet. A backup holds the files and their Git history.',
+    'page.chats.title' => 'Chats',
+    'page.docker.last_used' => 'Last used :time',
+    'page.docker.off' => 'Off',
+    'page.docker.off_line' => 'Agents cannot start containers here. The images and data from before are kept.',
+    'page.docker.on' => 'On',
+    'page.docker.on_line' => 'Agents may start containers, such as a database. Each separate copy has its own.',
+    'page.facts.agents' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
+    'page.facts.docker_off' => 'Docker off',
+    'page.facts.docker_on' => 'Docker on',
+    'page.facts.writing' => '{1} 1 editing files|[2,*] :count editing files',
+    'page.moments.added' => 'Project added',
+    'page.moments.backed_up' => 'Backed up',
+    'page.moments.backed_up_and_tested' => 'Backed up and tested',
+    'page.moments.copy' => ':name got a separate copy',
+    'page.moments.copy_on_branch' => ':name got a separate copy, branch :branch',
+    'page.moments.got' => '{0} Files sent to your machine|{1} 1 file sent to your machine|[2,*] :count files sent to your machine',
+    'page.moments.moved' => 'Files copied to the server',
+    'page.moments.restored' => 'Files restored from a backup',
+    'page.moments.sent' => '{0} Files sent from your machine|{1} 1 file sent from your machine|[2,*] :count files sent from your machine',
+    'page.moments.started' => ':name started working here',
+    'page.moments.title' => 'Activity',
+    'page.notices.agents_go_on' => 'File transfers wait for the machine · Agents continue with server files',
+    'page.notices.agents_wait' => 'Agents wait for the machine',
+    'page.notices.offline' => ':computer is not connected',
+    'page.places.agents_work_here' => 'Agents work with these files.',
+    'page.places.checked' => ':state, checked :time',
+    'page.places.cloning' => 'Cloning',
+    'page.places.computer' => 'Your machine',
+    'page.places.connected' => 'Connected',
+    'page.places.kept' => 'Not in use · Kept until you delete them',
+    'page.places.last_sent' => '{0} Last sent :time|{1} Last sent :time, 1 file|[2,*] Last sent :time, :count files',
+    'page.places.never_sent' => 'Never sent',
+    'page.places.no_server_files' => 'No files here yet. Send them, so agents can also work while your machine is off.',
+    'page.places.no_server_files_clone' => 'No files here yet. Clone the repository or send the files, so agents can also work while your machine is off.',
+    'page.places.not_connected' => 'Not connected',
+    'page.places.server' => 'This server',
+    'page.places.use' => 'Use these files',
+    'page.removal.delete' => 'Delete this project',
+    'page.removal.files_lost' => 'Its files, separate copies and Docker data on this server are deleted. Backups and folders on your machine stay.',
+    'page.removal.folder_stays' => 'Its agents stop working in it. The folder with your files stays where it is.',
+    'page.removal.nothing_lost' => 'Nothing is lost: it has no files.',
+    'page.removal.title' => 'Danger zone',
+    'page.removal.unlink_line' => 'Your files stay where they are. Agents stop using this folder.',
+    'page.state.computer_offline' => 'Machine not connected',
+    'page.state.no_files' => 'No files yet',
+    'page.state.no_server_files' => 'No files on this server yet',
+    'page.state.ready' => 'Ready',
+    'page.ways.computer' => 'On your machine',
+    'page.ways.computer_line' => 'Run a command in the project folder',
+    'page.ways.empty' => 'Empty project',
+    'page.ways.empty_line' => 'Create an empty server folder',
+    'page.ways.folder' => 'In a folder on this server',
+    'page.ways.folder_line' => 'Choose a folder for agents',
+    'page.ways.title' => 'Add project files',
 
     // ----------[ Pages ]----------
 
@@ -576,6 +630,10 @@ return [
     'settings.label.remakeable_volume_days' => 'Keep copies for',
     'settings.unit.days' => 'days',
 
+    // ----------[ Setup ]----------
+
+    'setup.new_project_name' => 'New project',
+
     // ----------[ Setups ]----------
 
     'setups.folder_option.option.line' => 'Use an existing folder',
@@ -759,68 +817,4 @@ return [
     'volume_fault.label.not_recorded' => 'No project uses it',
     'volume_fault.label.other_journal' => 'Made by another journal, or by an earlier install of this one',
     'volume_fault.label.other_labels' => 'Belongs to another project',
-
-    // ----------[ Page ]----------
-
-    'page.about.added' => 'Added',
-    'page.about.added_by' => 'Added by',
-    'page.about.letters' => 'Task prefix',
-    'page.about.number' => 'Number',
-    'page.about.title' => 'About',
-    'page.agents.none' => 'No agent works in this project. Start a chat, and choose who works in it.',
-    'page.backups.none' => 'No backup yet. A backup holds the files and their Git history.',
-    'page.chats.title' => 'Chats',
-    'page.docker.last_used' => 'Last used :time',
-    'page.docker.off' => 'Off',
-    'page.docker.on' => 'On',
-    'page.docker.off_line' => 'Agents cannot start containers here. The images and data from before are kept.',
-    'page.docker.on_line' => 'Agents may start containers, such as a database. Each separate copy has its own.',
-    'page.facts.agents' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
-    'page.facts.writing' => '{1} 1 editing files|[2,*] :count editing files',
-    'page.facts.docker_off' => 'Docker off',
-    'page.facts.docker_on' => 'Docker on',
-    'page.moments.added' => 'Project added',
-    'page.moments.backed_up' => 'Backed up',
-    'page.moments.backed_up_and_tested' => 'Backed up and tested',
-    'page.moments.copy' => ':name got a separate copy',
-    'page.moments.copy_on_branch' => ':name got a separate copy, branch :branch',
-    'page.moments.got' => '{0} Files sent to your machine|{1} 1 file sent to your machine|[2,*] :count files sent to your machine',
-    'page.moments.sent' => '{0} Files sent from your machine|{1} 1 file sent from your machine|[2,*] :count files sent from your machine',
-    'page.moments.moved' => 'Files copied to the server',
-    'page.moments.restored' => 'Files restored from a backup',
-    'page.moments.title' => 'Activity',
-    'page.notices.agents_go_on' => 'File transfers wait for the machine · Agents continue with server files',
-    'page.notices.agents_wait' => 'Agents wait for the machine',
-    'page.notices.offline' => ':computer is not connected',
-    'page.places.agents_work_here' => 'Agents work with these files.',
-    'page.places.checked' => ':state, checked :time',
-    'page.places.cloning' => 'Cloning',
-    'page.places.computer' => 'Your machine',
-    'page.places.connected' => 'Connected',
-    'page.places.not_connected' => 'Not connected',
-    'page.places.kept' => 'Not in use · Kept until you delete them',
-    'page.places.last_sent' => '{0} Last sent :time|{1} Last sent :time, 1 file|[2,*] Last sent :time, :count files',
-    'page.places.never_sent' => 'Never sent',
-    'page.places.no_server_files' => 'No files here yet. Send them, so agents can also work while your machine is off.',
-    'page.places.no_server_files_clone' => 'No files here yet. Clone the repository or send the files, so agents can also work while your machine is off.',
-    'page.places.server' => 'This server',
-    'page.places.use' => 'Use these files',
-    'page.removal.delete' => 'Delete this project',
-    'page.removal.title' => 'Danger zone',
-    'page.removal.files_lost' => 'Its files, separate copies and Docker data on this server are deleted. Backups and folders on your machine stay.',
-    'page.removal.folder_stays' => 'Its agents stop working in it. The folder with your files stays where it is.',
-    'page.removal.nothing_lost' => 'Nothing is lost: it has no files.',
-    'page.removal.unlink_line' => 'Your files stay where they are. Agents stop using this folder.',
-    'page.state.computer_offline' => 'Machine not connected',
-    'page.state.no_files' => 'No files yet',
-    'page.state.no_server_files' => 'No files on this server yet',
-    'page.state.ready' => 'Ready',
-    'page.ways.title' => 'Add project files',
-    'page.ways.computer' => 'On your machine',
-    'page.ways.computer_line' => 'Run a command in the project folder',
-    'page.ways.folder' => 'In a folder on this server',
-    'page.ways.folder_line' => 'Choose a folder for agents',
-    'page.ways.empty' => 'Empty project',
-    'page.ways.empty_line' => 'Create an empty server folder',
-    'page.moments.started' => ':name started working here',
 ];

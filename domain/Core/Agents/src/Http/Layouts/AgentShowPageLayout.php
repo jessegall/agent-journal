@@ -78,7 +78,7 @@ abstract class AgentShowPageLayout extends AgentsPageLayout
         return $this->childScreens->panelOf(
             AgentPanelPageLayout::class,
             'agent',
-            __('agents.panel_of.label'),
+            __('agents.panels.label'),
             ['agent' => $this->request->recordId()],
             'agents.show',
             $this->openPanelPage(),

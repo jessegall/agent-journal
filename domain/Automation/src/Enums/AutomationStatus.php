@@ -17,10 +17,10 @@ enum AutomationStatus: string
     case Off = 'off';
     case NeedsYou = 'needs_you';
     case Done = 'done';
-    case Draft = 'draft';
+    case Trial = 'trial';
 
     /**
-     * The states an automation of the list can have; Draft is only for one that is tried from a draft.
+     * The states an automation of the list can have; a trial is only for trying a draft with.
      *
      * @return list<self>
      */
@@ -39,7 +39,7 @@ enum AutomationStatus: string
             self::Off => __('automation.status.off'),
             self::NeedsYou => __('automation.status.needs_you'),
             self::Done => __('automation.status.done'),
-            self::Draft => __('automation.status.draft'),
+            self::Trial => __('automation.status.trial'),
         };
     }
 }

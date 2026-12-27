@@ -1189,6 +1189,7 @@ readonly files: undefined[],
 export type FloatingDockItemsPropsData = {
 floatingDockItems?: DockItemData[],
 };
+export type JournalToolAction = 'create' | 'update' | 'delete' | 'add' | 'remove' | 'read' | 'index' | 'answer' | 'start' | 'stop' | 'archive' | 'call' | 'copy' | 'import' | 'rename' | 'reset' | 'restore' | 'retry' | 'save';
 export type MarkDetailType = 'given' | 'result' | 'refusal' | 'failure';
 export type MarkDialogData = {
 readonly id: string,

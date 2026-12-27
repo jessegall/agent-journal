@@ -13,7 +13,7 @@ use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Dto\CloneAttempt;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GitAttemptRunner;
-use Domain\Integrations\Support\RepositoryCloner;
+use Domain\Integrations\Support\RepositoryCopier;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\ProjectFilters;
@@ -65,7 +65,7 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
      * in a few seconds, and a volume that could not be made fails the import with why.
      */
     public function handle(
-        RepositoryCloner $cloner,
+        RepositoryCopier $copier,
         GitAttemptRunner $attempts,
         CommandBus $commands,
         ProjectsApi $projects,
@@ -75,7 +75,7 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
                 $selected = ProjectFilters::all()->only($import->project_id->get())->withImport($fillId);
                 $project = $projects->findFirst($selected)->get();
 
-                $this->goOnWith($import, $project->importDestination(), $cloner, $attempts, $commands);
+                $this->goOnWith($import, $project->importDestination(), $copier, $attempts, $commands);
             }
         }
     }
@@ -100,7 +100,7 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     private function goOnWith(
         RepositoryImport $import,
         ImportDestination $destination,
-        RepositoryCloner $cloner,
+        RepositoryCopier $copier,
         GitAttemptRunner $attempts,
         CommandBus $commands,
     ): void {
@@ -118,7 +118,7 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
             return;
         }
 
-        $start = self::startClone($import, $destination->location, $cloner, $commands, ?);
+        $start = self::startClone($import, $destination->location, $copier, $commands, ?);
         $data = self::outcomeOf($import, $attempts->run($start, $import->lastContainerName()));
 
         $commands->dispatch(new UpdateRepositoryImportCommand($import->id, $data));
@@ -138,7 +138,7 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     private static function startClone(
         RepositoryImport $import,
         string $volume,
-        RepositoryCloner $cloner,
+        RepositoryCopier $copier,
         CommandBus $commands,
         #[SensitiveParameter] string $cloneToken,
     ): string {
@@ -148,7 +148,7 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
 
         $import->refresh();
 
-        return $cloner->start(new CloneAttempt(
+        return $copier->start(new CloneAttempt(
             containerName: $import->containerName(),
             repository: $import->repository,
             branch: $import->branch,

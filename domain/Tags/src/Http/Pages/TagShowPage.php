@@ -53,7 +53,7 @@ final class TagShowPage extends TagsPageLayout
     #[Computed]
     #[DataCollectionOf(TagGroupData::class)]
     public LiveProp|array $groups {
-        get => DataResolver::liveReadOfNamedEvents(
+        get => DataResolver::liveReadWithLateEvents(
             fn (): array => $this->groupReader->groupsOf($this->request->record(), $this->viewer->actor()),
             $this->groupEvents(...),
         );

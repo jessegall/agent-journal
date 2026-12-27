@@ -42,6 +42,20 @@ final class ProjectFolderSourceTest extends EngineTestCase
     use SeedsInbox;
     use SeedsNativeHosts;
 
+    public function test_an_agent_works_on_the_repository_of_its_project_however_the_address_is_written(): void
+    {
+        [$host, $checkout] = $this->hostWithCheckout();
+
+        Project::query()->whereKey($checkout->project_id)->update(['remote' => 'git@github.com:acme/shop.git']);
+        $this->mountedRunOf($host, 'claude');
+
+        $source = $this->app->make(ProjectFolderSource::class);
+
+        $this->assertTrue($source->worksOnRepository($host, 'https://github.com/acme/shop'));
+        $this->assertFalse($source->worksOnRepository($host, 'https://github.com/acme/other'));
+        $this->assertFalse($source->worksOnRepository($this->newActor(), 'https://github.com/acme/shop'));
+    }
+
     public function test_a_waiting_message_is_queued_again_when_the_folder_lock_is_released(): void
     {
         Queue::fake();

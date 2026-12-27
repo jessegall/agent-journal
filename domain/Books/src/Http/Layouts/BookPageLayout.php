@@ -48,7 +48,7 @@ abstract class BookPageLayout extends BookReadingPageLayout
      */
     #[Computed, DiffersPerPage]
     public LiveProp|BookPageStateData $pageState {
-        get => DataResolver::liveReadAt(
+        get => DataResolver::liveReadInRecord(
             fn (): BookPageStateData => $this->reader->stateOf($this->request->record(), $this->panel()),
             [BookPageEvent::class],
             $this->shownPage(),

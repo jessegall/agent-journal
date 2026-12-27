@@ -159,6 +159,12 @@ return [
     'command_card.stopped_at' => 'Stopped at :percentage% · :time',
     'command_card.stopping' => 'Stopping · :time',
 
+    // ----------[ Conversation ]----------
+
+    'conversation.composer_placeholder' => 'Write a message',
+    'conversation.empty_text' => 'No messages yet',
+    'conversation.send_label' => 'Send',
+
     // ----------[ Dock ]----------
 
     'dock.close_finished_label' => 'Close finished',
@@ -276,9 +282,9 @@ return [
     'frontend.conversation.missed.to_newest' => 'Newest message',
     'frontend.conversation.quote_offer.quote' => 'Quote',
     'frontend.conversation.reply_to_card' => 'Reply to :subject',
+    'frontend.display.activity_panel.detailed' => 'Detailed',
     'frontend.display.activity_panel.one_line_each' => 'Compact',
     'frontend.display.activity_panel.show' => 'Show',
-    'frontend.display.activity_panel.with_input_and_output' => 'Detailed',
     'frontend.display.agent_bar.reconnecting' => 'Reconnecting…',
     'frontend.display.done_cards_toggle.count' => ':count finished',
     'frontend.display.file_edit_view.changed_lines' => 'Changed lines',
@@ -322,8 +328,8 @@ return [
     'frontend.form.composer.cancel_the_reply' => 'Cancel reply',
     'frontend.form.composer.editing' => 'Editing message',
     'frontend.form.composer.key_found' => 'This looks like a key. Save it as a secret or remove it.',
-    'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',
     'frontend.form.composer.replying_to' => 'Replying to',
+    'frontend.form.composer.stop_hint' => 'Press Escape again to stop',
     'frontend.form.composer_files.remove_the_file' => 'Remove file',
     'frontend.form.refused_message.discard' => 'Discard',
     'frontend.form.refused_message.not_sent' => 'Not sent',
@@ -348,14 +354,14 @@ return [
     'frontend.list.started_agent.delivered' => 'Delivered',
     'frontend.list.started_agent.hours' => ':hours h :minutes min',
     'frontend.list.started_agent.less' => 'Show less',
-    'frontend.list.started_agent.message_of' => 'Message from :name',
+    'frontend.list.started_agent.message_from' => 'Message from :name',
     'frontend.list.started_agent.message_to' => 'Message to :name',
     'frontend.list.started_agent.minutes' => ':minutes min',
     'frontend.list.started_agent.more' => 'Show all :count lines',
     'frontend.list.started_agent.newest_only' => 'Show only the latest',
     'frontend.list.started_agent.open_named' => 'Open :name',
     'frontend.list.started_agent.report' => 'Report',
-    'frontend.list.started_agent.report_of' => 'Report from :name',
+    'frontend.list.started_agent.report_from' => 'Report from :name',
     'frontend.list.started_agent.reports' => '{1} 1 report|[2,*] :count reports',
     'frontend.list.started_agent.started' => '{1} :name started 1 agent|[2,*] :name started :count agents',
     'frontend.list.started_agent_call.input' => 'Input',
@@ -429,22 +435,16 @@ return [
     'frontend.search.results' => '{0} No results|{1} 1 result|[2,*] :count results',
     'frontend.users.accesses' => 'Agents work here with',
 
-    // ----------[ Has Conversation ]----------
-
-    'has_conversation.conversation_of.composer_placeholder' => 'Write a message',
-    'has_conversation.conversation_of.empty_text' => 'No messages yet',
-    'has_conversation.conversation_of.send_label' => 'Send',
-
     // ----------[ Landing ]----------
 
     'landing.way_line' => 'Start a conversation with an agent',
 
-    // ----------[ Layout Of ]----------
+    // ----------[ Layout ]----------
 
-    'layout_of.input_label' => 'Input',
-    'layout_of.no_output_text' => 'No output',
-    'layout_of.output_label' => 'Output',
-    'layout_of.tabs_label' => 'Open chats',
+    'layout.input_label' => 'Input',
+    'layout.no_output_text' => 'No output',
+    'layout.output_label' => 'Output',
+    'layout.tabs_label' => 'Open chats',
 
     // ----------[ List ]----------
 
@@ -492,6 +492,17 @@ return [
     'mark_summary.preview_label' => 'About',
     'mark_summary.request_refused' => 'Refused',
     'mark_summary.unknown_tool' => 'Used a tool',
+
+    // ----------[ Mark Type ]----------
+
+    'mark_type.activity' => 'Activity',
+    'mark_type.agent_change' => 'Agent changed',
+    'mark_type.agent_messages' => 'Messages',
+    'mark_type.record' => 'Record',
+    'mark_type.refused' => 'Refused',
+    'mark_type.using' => 'Using',
+    'mark_type.work_message' => 'Message',
+    'mark_type.working' => 'Working',
 
     // ----------[ Mcp ]----------
 
@@ -595,9 +606,9 @@ return [
     'pages.terminal.empty_notice.title' => 'No commands yet',
     'pages.terminal.label' => 'Terminal',
 
-    // ----------[ Panel Of ]----------
+    // ----------[ Panels ]----------
 
-    'panel_of.label' => 'Panels',
+    'panels.label' => 'Panels',
 
     // ----------[ Pin ]----------
 
@@ -676,6 +687,51 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Chats',
+
+    // ----------[ Tool Action ]----------
+
+    'tool_action.added_to' => 'Added :member to :holder',
+    'tool_action.asked.add' => 'Add :record',
+    'tool_action.asked.answer' => 'Answer :record',
+    'tool_action.asked.archive' => 'Archive :record',
+    'tool_action.asked.call' => 'Call :record',
+    'tool_action.asked.copy' => 'Copy :record',
+    'tool_action.asked.create' => 'Create :record',
+    'tool_action.asked.delete' => 'Delete :record',
+    'tool_action.asked.import' => 'Import :record',
+    'tool_action.asked.index' => 'List :record',
+    'tool_action.asked.read' => 'Read :record',
+    'tool_action.asked.remove' => 'Remove :record',
+    'tool_action.asked.rename' => 'Rename :record',
+    'tool_action.asked.reset' => 'Reset :record',
+    'tool_action.asked.restore' => 'Restore :record',
+    'tool_action.asked.retry' => 'Retry :record',
+    'tool_action.asked.save' => 'Save :record',
+    'tool_action.asked.start' => 'Start :record',
+    'tool_action.asked.stop' => 'Stop :record',
+    'tool_action.asked.update' => 'Update :record',
+    'tool_action.done.add' => 'Added :record',
+    'tool_action.done.answer' => 'Answered :record',
+    'tool_action.done.archive' => 'Archived :record',
+    'tool_action.done.call' => 'Called :record',
+    'tool_action.done.copy' => 'Copied :record',
+    'tool_action.done.create' => 'Created :record',
+    'tool_action.done.delete' => 'Deleted :record',
+    'tool_action.done.import' => 'Imported :record',
+    'tool_action.done.index' => 'Listed :record',
+    'tool_action.done.read' => 'Read :record',
+    'tool_action.done.remove' => 'Removed :record',
+    'tool_action.done.rename' => 'Renamed :record',
+    'tool_action.done.reset' => 'Reset :record',
+    'tool_action.done.restore' => 'Restored :record',
+    'tool_action.done.retry' => 'Retried :record',
+    'tool_action.done.save' => 'Saved :record',
+    'tool_action.done.start' => 'Started :record',
+    'tool_action.done.stop' => 'Stopped :record',
+    'tool_action.done.update' => 'Updated :record',
+    'tool_action.one' => 'a :record',
+    'tool_action.one_with_vowel' => 'an :record',
+    'tool_action.removed_from' => 'Removed :member from :holder',
 
     // ----------[ Tool Label ]----------
 

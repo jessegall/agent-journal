@@ -34,7 +34,7 @@ use Domain\Core\Inboxes\Mcp\Tools\ReadUploadTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\JournalLinks\Commands\CancelJournalInvite\CancelJournalInviteCommand;
+use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
 use Domain\JournalLinks\Enums\InviteRefusal;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
@@ -295,13 +295,13 @@ final class ActorUserReaderTest extends EngineTestCase
         $this->assertFalse($managed->isManagedBy($this->newActor()));
         $this->assertTrue($managed->isManagedBy($this->first));
 
-        $address = ReaderActionAddress::of(CancelJournalInviteCommand::class, $invite->id);
+        $address = ReaderActionAddress::of(WithdrawJournalInviteCommand::class, $invite->id);
 
         $this->assertRefused(fn () => $this->post($address));
 
         $this->enter($this->first);
         $this->post($address)->assertRedirect();
-        $this->assertEquals(new Some(InviteRefusal::Cancelled), $invite->refresh()->refusal());
+        $this->assertEquals(new Some(InviteRefusal::Withdrawn), $invite->refresh()->refusal());
     }
 
     public function test_an_agent_is_put_to_work_by_its_user_and_an_owner_alone(): void

@@ -28,15 +28,15 @@ final readonly class AgentRequestActor implements RequestActorSource
     }
 
     /**
-     * The name, kind and address of the agent.
+     * The name, type and address of the agent.
      */
     private static function dataOf(Agent $agent): RequestActorData
     {
-        $kind = $agent->parent_id->isDefined() ? __('agents.request_actor.started_agent') : __('agents.request_actor.agent');
+        $type = $agent->parent_id->isDefined() ? __('agents.request_actor.started_agent') : __('agents.request_actor.agent');
 
         return RequestActorData::from([
             'name' => $agent->name,
-            'kind' => $kind,
+            'type' => $type,
             'href' => route('agents.show', $agent->id),
         ]);
     }

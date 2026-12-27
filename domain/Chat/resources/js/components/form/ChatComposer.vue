@@ -45,7 +45,7 @@ const REPLYING_TO_LABEL = translate("chat.frontend.form.composer.replying_to");
 const CANCEL_REPLY_LABEL = translate("chat.frontend.form.composer.cancel_the_reply");
 const EDITING_LABEL = translate("chat.frontend.form.composer.editing");
 const CANCEL_EDIT_LABEL = translate("chat.frontend.form.composer.cancel_the_edit");
-const STOP_HINT = translate("chat.frontend.form.composer.press_escape_again_to");
+const STOP_HINT = translate("chat.frontend.form.composer.stop_hint");
 const STOP_READY_AFTER_MS = 500;
 const STOP_HINT_MS = 3000;
 

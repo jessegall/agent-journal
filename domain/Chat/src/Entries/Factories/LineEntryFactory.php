@@ -13,8 +13,8 @@ use Domain\Chat\Entries\Contracts\MarkEntryFactory;
 use Domain\Chat\Entries\EntryAuthorList;
 use Domain\Chat\Entries\EntryRecordList;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 
@@ -27,14 +27,14 @@ final readonly class LineEntryFactory implements MarkEntryFactory
      * @param  EntryAuthorList  $authors
      * @param  EntryRecordList  $records
      * @param  MarkSummary  $summaries
-     * @param  MarkRegistry  $marks
+     * @param  ToolMarkReader  $marks
      * @param  array<string, ChatSearchData>  $searches  what the viewer may read of each search, by the id of its mark
      */
     public function __construct(
         private EntryAuthorList $authors,
         private EntryRecordList $records,
         private MarkSummary $summaries,
-        private MarkRegistry $marks,
+        private ToolMarkReader $marks,
         private array $searches,
     ) {}
 

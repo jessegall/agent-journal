@@ -6,14 +6,14 @@ namespace Domain\Toolkits\Tests\Jobs;
 
 use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Domain\Toolkits\Jobs\ToolkitCatalogueRefresh;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ToolkitCatalogueRefresh::class)]
 final class ToolkitCatalogueRefreshTest extends EngineTestCase
 {
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     public function test_a_fresh_install_holds_search_and_python_after_one_run_and_the_next_minute_skips(): void
     {

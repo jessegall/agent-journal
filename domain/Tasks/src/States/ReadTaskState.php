@@ -99,7 +99,7 @@ final class ReadTaskState extends ActorState implements ToolUseCounter
     {
         $usesLeft = max(0, $this->limit() - $this->toolUses);
 
-        if ($this->isRunningOut($usesLeft) && $this->startsNewCount()) {
+        if ($this->isRunningOut($usesLeft) && $this->noteCount()) {
             yield new ContextLine(__('tasks.prompts.read_uses_left', [
                 'task' => $this->taskId,
                 'left' => $usesLeft,

@@ -76,7 +76,7 @@ final readonly class NavigationDataResolver implements PageResolver
 
         $groups = [NavigationGroupData::from([
             'key' => self::GROUP,
-            'label' => __('core.app_context.navigation.navigation_of.label.journal'),
+            'label' => __('core.navigation.journal'),
         ])];
 
         foreach ([...$entries, $help, ...$this->pages->all()] as $entry) {

@@ -26,6 +26,6 @@ final readonly class UndockEndedCheckout implements Job
      */
     public function handle(ChatApi $chat): void
     {
-        $chat->undock(RecordReference::to(ProjectCheckout::class, $this->checkoutId));
+        $chat->undockRecord(RecordReference::to(ProjectCheckout::class, $this->checkoutId));
     }
 }

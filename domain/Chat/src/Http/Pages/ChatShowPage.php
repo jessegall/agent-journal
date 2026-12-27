@@ -11,7 +11,8 @@ use Domain\Chat\Http\Requests\ChatShowRequest;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One chat with no panel beside it: the tabs of the viewer's chats and its conversation. Opening it changes nothing.
+ * One chat with no panel beside it: the tabs of the viewer's chats and its conversation. The page that is open marks its
+ * messages as read.
  */
 #[TypeScript]
 #[Route('/chats/{inbox}', 'chats.show')]

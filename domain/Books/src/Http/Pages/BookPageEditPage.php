@@ -39,7 +39,7 @@ final class BookPageEditPage extends BookPagePanelLayout
      */
     #[Computed]
     public LiveProp|EditorTextData $text {
-        get => DataResolver::liveReadOfNamedEvents($this->textOf(...), $this->textEvents(...));
+        get => DataResolver::liveReadWithLateEvents($this->textOf(...), $this->textEvents(...));
     }
 
     /**

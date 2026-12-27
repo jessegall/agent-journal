@@ -264,8 +264,8 @@ readonly actor: string,
 readonly savedAt: string,
 };
 export type DocumentRevisionPage = {
-text: EditorTextData,
 versions: unknown | unknown[],
+text: EditorTextData,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Pages;
 
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Http\Pages\ToolShowPage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\PageTest;
@@ -18,7 +18,7 @@ use Tests\Support\EngineTestCase;
 final class ToolShowPageTest extends EngineTestCase
 {
     use SeedsToolkitEntries;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     #[Override]
     protected function setUp(): void

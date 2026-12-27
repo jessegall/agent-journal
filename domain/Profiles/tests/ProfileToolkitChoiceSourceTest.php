@@ -34,7 +34,7 @@ use Domain\Toolkits\Jobs\ObserveToolkitTarget;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -52,7 +52,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
     use PicksImages;
     use SeedsProfiles;
     use SeedsToolkitEntries;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     private ProfileResource $profile;
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Commands;
 
-use Domain\Toolkits\Catalog\EntryReviewer;
-use Domain\Toolkits\Catalog\ToolkitDrafter;
+use Domain\Toolkits\Catalogue\EntryReviewer;
+use Domain\Toolkits\Catalogue\ToolkitDrafter;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Events\ToolkitEntryUpdated;

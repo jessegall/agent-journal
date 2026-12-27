@@ -25,7 +25,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <SwitchCase :value="entry.kind">
+    <SwitchCase :value="entry.type">
         <template #folder>
             <BaseButton
                 role="treeitem"

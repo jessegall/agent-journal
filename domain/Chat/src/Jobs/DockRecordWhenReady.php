@@ -7,7 +7,7 @@ namespace Domain\Chat\Jobs;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Commands\DockIfRoom\DockIfRoomCommand;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -24,6 +24,6 @@ final readonly class DockRecordWhenReady implements BusMessage, ShouldQueue
      */
     public function handle(CommandBus $commands): void
     {
-        $commands->dispatch(new DockRecordCommand($this->inboxId, $this->dockable));
+        $commands->dispatch(new DockIfRoomCommand($this->inboxId, $this->dockable));
     }
 }

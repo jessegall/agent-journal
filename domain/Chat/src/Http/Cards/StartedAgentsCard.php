@@ -46,7 +46,7 @@ final class StartedAgentsCard extends ChatCard
      */
     #[Computed]
     public LiveProp|PanelListData $items {
-        get => DataResolver::liveReadAt(
+        get => DataResolver::liveReadInRecord(
             $this->childItems->resolve(...),
             self::badgeSignals(),
             $this->chatRequest->place(),

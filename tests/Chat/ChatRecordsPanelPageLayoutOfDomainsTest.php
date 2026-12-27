@@ -68,8 +68,8 @@ final class ChatRecordsPanelPageLayoutOfDomainsTest extends EngineTestCase
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Look', brief: 'Look at it.')));
         $chats = $this->domain(ChatApi::class);
 
-        $chats->dock($chatId, RecordReference::to(Document::class, $document->id));
-        $chats->dock($chatId, RecordReference::to(Task::class, $task->id));
+        $chats->dockRecord($chatId, RecordReference::to(Document::class, $document->id));
+        $chats->dockRecord($chatId, RecordReference::to(Task::class, $task->id));
 
         return [$chatId, $document->id, $task->id];
     }

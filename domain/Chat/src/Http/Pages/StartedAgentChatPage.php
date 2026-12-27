@@ -33,7 +33,7 @@ final class StartedAgentChatPage extends StartedAgentTabPageLayout
     #[Computed]
     #[DataCollectionOf(TalkMessageData::class)]
     public LiveProp|array $childMessages {
-        get => DataResolver::liveReadOfNamedEvents($this->messages->resolve(...), $this->messages->reloadEvents(...));
+        get => DataResolver::liveReadWithLateEvents($this->messages->resolve(...), $this->messages->reloadEvents(...));
     }
 
     #[Hidden, FromContainer(StartedAgentConversationResolver::class)]

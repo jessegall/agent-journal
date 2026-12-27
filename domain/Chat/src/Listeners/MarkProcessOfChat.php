@@ -18,7 +18,7 @@ use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Support\MarkPreviewFilter;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 
 /**
  * Marks a new command in the chat its run works in; nothing for a process the agent started beside its work, which has a
@@ -30,7 +30,7 @@ final readonly class MarkProcessOfChat
     public function __construct(
         private CommandBus $commands,
         private DriverRunStore $runs,
-        private MarkRegistry $marks,
+        private ToolMarkReader $marks,
         private ProcessReader $processes,
         private MarkPreviewFilter $previews,
         private DisplayDelivery $delivery,
@@ -56,10 +56,10 @@ final readonly class MarkProcessOfChat
     private function mark(RunOrigin $origin, string $processId): void
     {
         $preview = $this->processes->commandOf($processId)->flatMap($this->previews->programNameOf(...));
-        $source = new MarkSource($origin, self::class, MarkRegistry::PROCESS, MarkStep::Process, $processId);
+        $source = new MarkSource($origin, self::class, ToolMarkReader::PROCESS, MarkStep::Process, $processId);
         $content = new MarkContent(['id' => $processId], $preview);
 
-        foreach ($this->marks->commandOf($source, MarkRegistry::PROCESS, $content) as $command) {
+        foreach ($this->marks->commandOf($source, ToolMarkReader::PROCESS, $content) as $command) {
             $this->commands->dispatch($command);
         }
     }

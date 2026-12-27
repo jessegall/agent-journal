@@ -62,7 +62,7 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
      */
     #[Computed]
     public LiveProp|ProfilePageData $profile {
-        get => DataResolver::liveReadAt(
+        get => DataResolver::liveReadInRecord(
             $this->readProfile(...),
             [ProfileEvent::class, ToolkitImageEvent::class, AddressRequestEvent::class],
             RecordReference::to(Profile::class, $this->request->recordId()),
@@ -134,7 +134,7 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
         return $this->childScreens->panelOf(
             ProfilePanelPageLayout::class,
             'profile',
-            __('profiles.panel_of.label'),
+            __('profiles.panels.label'),
             ['profile' => $this->request->recordId()],
             'profiles.show',
             $this->openPanelPage(),

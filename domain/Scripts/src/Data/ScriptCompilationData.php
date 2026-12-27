@@ -13,7 +13,7 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What the check of a script's working copy found: its problems, none when it compiles, and the flow of each of its
+ * What the check of a script found: its problems, none when it compiles, and the flow of each of its
  * handlers when it parses.
  */
 #[TypeScript]

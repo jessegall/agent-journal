@@ -21,6 +21,7 @@ use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
+use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -95,6 +96,21 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     public function projectKeyFor(Actor $actor): Option
     {
         return $this->projects->projectOf($actor->actorId());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function worksOnRepository(Actor $actor, string $address): bool
+    {
+        $repository = ProjectSource::repositoryOf($address);
+
+        return $this->projects->projectOf($actor->actorId())
+            ->flatMap(Project::findById(?))
+            ->flatMap(static fn (Project $project): Option => $project->remoteAddress())
+            ->filter(static fn (string $remote): bool => ProjectSource::repositoryOf($remote) === $repository)
+            ->isDefined();
     }
 
     /**

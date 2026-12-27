@@ -49,7 +49,7 @@ final readonly class ServiceLogResolver implements PageResolver
         return ServiceLogData::from([
             'container' => $container,
             'lines' => $lines,
-            'cutNote' => $isCut ? $cutNote : null,
+            'cutNote' => Option::when($isCut, $cutNote),
         ]);
     }
 

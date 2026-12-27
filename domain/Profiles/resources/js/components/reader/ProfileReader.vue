@@ -57,7 +57,7 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
         <Reader>
             <template #header>
                 <RecordHeader
-                    :title="translate('profiles.frontend.profile_reader.kind')"
+                    :title="translate('profiles.frontend.profile_reader.type')"
                     :icon="reader.icon"
                     :context-menu="reader.contextMenu"
                     :menu="reader.menu"

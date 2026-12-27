@@ -14,7 +14,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\FileLister;
-use Domain\Projects\Support\TransferApplier;
+use Domain\Projects\Support\TransferFiles;
 use Override;
 
 /**
@@ -62,7 +62,7 @@ class SendProjectTransfer extends CopyFilesIntoVolume
     protected function fetchHistory(
         Project $project,
         StorageOperation $operation,
-        TransferApplier $applier,
+        TransferFiles $files,
         InstallationId $installationId,
     ): StorageStepResultData {
         $transfer = self::transferOf($operation);
@@ -71,7 +71,7 @@ class SendProjectTransfer extends CopyFilesIntoVolume
             return StorageStepResultData::nothing();
         }
 
-        if (! $applier->fetchHistory($transfer->id, self::volumeOf($project, $operation, $installationId))) {
+        if (! $files->fetchHistory($transfer->id, self::volumeOf($project, $operation, $installationId))) {
             throw ProjectRefused::transferHistoryRefused();
         }
 
@@ -84,13 +84,13 @@ class SendProjectTransfer extends CopyFilesIntoVolume
     protected function writeFiles(
         Project $project,
         StorageOperation $operation,
-        TransferApplier $applier,
+        TransferFiles $files,
         InstallationId $installationId,
     ): StorageStepResultData {
         $transfer = self::transferOf($operation);
         $volume = self::volumeOf($project, $operation, $installationId);
 
-        if (! $applier->apply($transfer->id, $volume)) {
+        if (! $files->apply($transfer->id, $volume)) {
             throw ProjectRefused::copyFailed();
         }
 

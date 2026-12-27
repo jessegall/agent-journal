@@ -2340,12 +2340,12 @@ readonly total: number,
 readonly idle: number,
 };
 export type ProcessorUse = 'working' | 'idle' | 'unknown';
-export type PromptFailure = 'cut_off' | 'failed' | 'no_answer' | 'invalid_answer' | 'timed_out' | 'container_failed';
-export type PromptOutcome = {
+export type PromptAnswer = {
 readonly values: Record<string | number, any> | null,
 readonly usedTokens: number | null,
 readonly failure: PromptFailure | null,
 };
+export type PromptFailure = 'cut_off' | 'failed' | 'no_answer' | 'invalid_answer' | 'timed_out' | 'container_failed';
 export type PublicationDelivery = {
 readonly requestNumber: number,
 readonly mode: PublicationMode,
@@ -2748,7 +2748,7 @@ readonly isShort: boolean,
 };
 export type RequestActorData = {
 readonly name: string,
-readonly kind: string,
+readonly type: string,
 readonly href: string,
 };
 export type RequestLogData = {
@@ -3780,11 +3780,12 @@ readonly logAction: PageActionData | null,
 };
 export type VersionStatus = 'up_to_date' | 'newer_ready' | 'updating' | 'failed';
 export type ViewerData = {
-readonly type: string,
+readonly type: ViewerType,
 readonly id: string,
 readonly name: string,
 readonly canShare: boolean,
 };
+export type ViewerType = 'owner' | 'member';
 export type VolumeDriverData = {
 readonly Options: Record<string, string>,
 };

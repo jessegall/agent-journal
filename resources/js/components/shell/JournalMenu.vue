@@ -42,7 +42,7 @@ const JOURNAL = new MenuBinding({ key: "journal", subject: "" });
 
 // ----------[ Composables ]----------
 
-const { isGuest, name, roleLine, initials } = useViewer();
+const { name, roleLine, initials } = useViewer();
 const { installation } = useAppContext();
 const health = useHealth();
 const host = useMenuHost();
@@ -73,71 +73,61 @@ function holdsHealth(item: MenuItemData): boolean {
 </script>
 
 <template>
-    <template v-if="isGuest">
-        <span class="flex min-w-0 items-center gap-[7px] px-1.5 text-body font-semibold">
+    <Menu
+        v-model:open="open"
+        :label="installation.name"
+        align="left"
+        :width="240"
+        :keeps-mounted="false"
+        :look="isMini ? 'journal-small' : 'journal'"
+        raised
+        sheet-on-phone
+        class="min-w-0"
+        data-journal-menu
+    >
+        <template #trigger>
             <Logo />
             <template v-if="!isMini">
-                <span class="truncate">{{ installation.name }}</span>
+                <span
+                    class="line-clamp-2 min-w-0 text-body leading-4 font-semibold [overflow-wrap:anywhere] max-[760px]:text-[15px] max-[760px]:leading-[18px]"
+                >
+                    {{ installation.name }}
+                </span>
+                <Icon name="caret" :size="14" class="flex-none text-text-3" />
             </template>
-        </span>
-    </template>
-    <template v-else>
-        <Menu
-            v-model:open="open"
-            :label="installation.name"
-            align="left"
-            :width="240"
-            :keeps-mounted="false"
-            :look="isMini ? 'journal-small' : 'journal'"
-            raised
-            sheet-on-phone
-            class="min-w-0"
-            data-journal-menu
-        >
-            <template #trigger>
-                <Logo />
-                <template v-if="!isMini">
-                    <span
-                        class="line-clamp-2 min-w-0 text-body leading-4 font-semibold [overflow-wrap:anywhere] max-[760px]:text-[15px] max-[760px]:leading-[18px]"
-                    >
-                        {{ installation.name }}
-                    </span>
-                    <Icon name="caret" :size="14" class="flex-none text-text-3" />
-                </template>
-            </template>
-            <template #header>
-                <div class="hidden h-13 items-center border-b border-line px-1.5 max-[760px]:flex">
-                    <IconButton icon="back" :label="shell.menu.back" class="size-11!" @click="open = false" />
-                    <b class="min-w-0 truncate pl-1 text-[15px] font-semibold">{{ installation.name }}</b>
+        </template>
+        <template #header>
+            <div class="hidden h-13 items-center border-b border-line px-1.5 max-[760px]:flex">
+                <IconButton icon="back" :label="shell.menu.back" class="size-11!" @click="open = false" />
+                <b class="min-w-0 truncate pl-1 text-[15px] font-semibold">{{ installation.name }}</b>
+            </div>
+        </template>
+        <MenuDataGroups :menu="shell.journalMenu" @choose="choose">
+            <template #viewer>
+                <div
+                    class="flex min-h-8 items-center gap-[9px] px-2 text-field font-medium text-text pointer-coarse:min-h-11 pointer-coarse:text-card"
+                    data-menu-viewer
+                >
+                    <InitialsAvatar :initials="initials" class="-mx-1 size-5.5 bg-chip text-[10px] font-medium" />
+                    <span class="min-w-0 truncate">{{ name }}</span>
+                    <template v-if="roleLine">
+                        <span class="ml-auto flex-none text-small font-normal text-text-3">{{ roleLine }}</span>
+                    </template>
                 </div>
             </template>
-            <MenuDataGroups :menu="shell.journalMenu" @choose="choose">
-                <template #viewer>
-                    <div
-                        class="flex min-h-8 items-center gap-[9px] px-2 text-field font-medium text-text pointer-coarse:min-h-11 pointer-coarse:text-card"
-                        data-menu-viewer
-                    >
-                        <InitialsAvatar :initials="initials" class="-mx-1 size-5.5 bg-chip text-[10px] font-medium" />
-                        <span class="min-w-0 truncate">{{ name }}</span>
-                        <template v-if="roleLine">
-                            <span class="ml-auto flex-none text-small font-normal text-text-3">{{ roleLine }}</span>
-                        </template>
-                    </div>
+            <template #end="{ item }">
+                <template v-if="holdsHealth(item)">
+                    <HealthCounts />
                 </template>
-                <template #end="{ item }">
-                    <template v-if="holdsHealth(item)">
-                        <HealthCounts />
-                    </template>
-                </template>
-            </MenuDataGroups>
-            <template #footer>
-                <p
-                    class="border-t border-line pt-[7px] pr-3.5 pb-2 pl-[37px] text-meta leading-[18px] text-text-3"
-                    data-installed-version
-                >
-                    {{ installation.versionLabel }}
-                </p>
             </template>
-        </Menu>
-    </template>
+        </MenuDataGroups>
+        <template #footer>
+            <p
+                class="border-t border-line pt-[7px] pr-3.5 pb-2 pl-[37px] text-meta leading-[18px] text-text-3"
+                data-installed-version
+            >
+                {{ installation.versionLabel }}
+            </p>
+        </template>
+    </Menu>
 </template>

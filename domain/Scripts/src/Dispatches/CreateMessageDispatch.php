@@ -11,7 +11,7 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Scripts\Attributes\WordOf;
-use Domain\Scripts\Contracts\ScriptCommand;
+use Domain\Scripts\Contracts\DispatchableCommand;
 use Domain\Scripts\Dto\CreateMessageInput;
 use Override;
 
@@ -20,7 +20,7 @@ use Override;
  * no words a user never wrote count as theirs.
  */
 #[WordOf(InboxesDomain::class, 'CreateMessage', CreateMessageInput::class)]
-final readonly class CreateMessageDispatch implements ScriptCommand
+final readonly class CreateMessageDispatch implements DispatchableCommand
 {
     public function __construct(private InboxesApi $inboxes, private CurrentActor $current) {}
 

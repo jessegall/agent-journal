@@ -33,7 +33,7 @@ final class LocalChatStartData extends NewChatStartSectionData
     public array $words {
         get => [
             'title' => __('projects.choices.local_start.connecting_title'),
-            'command' => __('projects.choices.local_start_command_line'),
+            'command' => __('projects.choices.local_start_hint'),
             'waiting' => __('projects.pages.setups.local.waiting_label'),
             'expires' => __('projects.pages.setups.local.expires_label'),
             'endedTitle' => __('projects.pages.setups.local.ended_title'),

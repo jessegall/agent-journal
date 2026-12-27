@@ -15,7 +15,7 @@ use Domain\Chat\Enums\MarkStep;
  */
 final readonly class SessionMarkWriter
 {
-    public function __construct(private CommandBus $commands, private MarkRegistry $marks) {}
+    public function __construct(private CommandBus $commands, private ToolMarkReader $marks) {}
 
     /**
      * Writes the mark with the key and what it holds, for the listener that writes it.

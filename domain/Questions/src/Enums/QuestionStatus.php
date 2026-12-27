@@ -22,7 +22,7 @@ enum QuestionStatus: string implements ListedStatus
 
     case Open = 'open';
     case Answered = 'answered';
-    case Revoked = 'withdrawn';
+    case Withdrawn = 'withdrawn';
 
     /**
      * The statuses in the order their groups stand; a revoked question stands among the answered ones.
@@ -37,7 +37,7 @@ enum QuestionStatus: string implements ListedStatus
         return match ($this) {
             self::Open => __('questions.status.label.open'),
             self::Answered => __('questions.status.label.answered'),
-            self::Revoked => __('questions.status.label.withdrawn'),
+            self::Withdrawn => __('questions.status.label.withdrawn'),
         };
     }
 
@@ -60,7 +60,7 @@ enum QuestionStatus: string implements ListedStatus
         return match ($this) {
             self::Open => StateTone::Warn,
             self::Answered => StateTone::Good,
-            self::Revoked => StateTone::Quiet,
+            self::Withdrawn => StateTone::Quiet,
         };
     }
 
@@ -72,7 +72,7 @@ enum QuestionStatus: string implements ListedStatus
         return match ($this) {
             self::Open => IconStatus::Waiting,
             self::Answered => IconStatus::Done,
-            self::Revoked => IconStatus::Cancelled,
+            self::Withdrawn => IconStatus::Cancelled,
         };
     }
 
@@ -81,6 +81,6 @@ enum QuestionStatus: string implements ListedStatus
      */
     public function isEnded(): bool
     {
-        return $this === self::Answered || $this === self::Revoked;
+        return $this === self::Answered || $this === self::Withdrawn;
     }
 }

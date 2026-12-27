@@ -30,9 +30,9 @@ final readonly class DockRepositoryRequest implements Job
             $record = RecordReference::to(RepositoryRequest::class, $request->id);
 
             if (count($request->repositories) === 1) {
-                $chat->dock($request->inbox_id, $record);
+                $chat->dockRecord($request->inbox_id, $record);
             } else {
-                $chat->dockAgain($request->inbox_id, $record);
+                $chat->createDockItem($request->inbox_id, $record);
             }
         }
     }

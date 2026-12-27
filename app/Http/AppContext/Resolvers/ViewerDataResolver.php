@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext\Resolvers;
 
+use App\Http\AppContext\Enums\ViewerType;
 use App\Http\AppContext\ViewerData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Models\User;
@@ -17,16 +18,6 @@ use Override;
  */
 final readonly class ViewerDataResolver implements PageResolver
 {
-    /**
-     * The role.
-     */
-    private const string OWNER = 'owner';
-
-    /**
-     * The type of a signed-in user who does not manage the users.
-     */
-    private const string MEMBER = 'member';
-
     public function __construct(private Guard $guard) {}
 
     /**
@@ -41,7 +32,7 @@ final readonly class ViewerDataResolver implements PageResolver
         $user = $this->guard->user();
 
         return ViewerData::from([
-            'type' => $user->is_owner ? self::OWNER : self::MEMBER,
+            'type' => $user->is_owner ? ViewerType::Owner : ViewerType::Member,
             'id' => $user->getKey(),
             'name' => $user->name,
         ]);

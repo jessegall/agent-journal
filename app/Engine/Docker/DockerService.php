@@ -261,7 +261,7 @@ final readonly class DockerService implements Contracts\DockerService
     #[Override]
     public function standardOutputOf(string $containerId): string
     {
-        return $this->client->containerOutput($containerId);
+        return $this->client->containerStandardOutput($containerId);
     }
 
     /**

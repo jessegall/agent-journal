@@ -53,7 +53,7 @@ final class ProjectShowPage extends ProjectsPageLayout
      */
     #[Computed]
     public LiveProp|ProjectPageData $sections {
-        get => DataResolver::liveReadOfNamedEvents($this->readSections(...), $this->sectionEvents(...));
+        get => DataResolver::liveReadWithLateEvents($this->readSections(...), $this->sectionEvents(...));
     }
 
     /**

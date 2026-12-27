@@ -15,7 +15,7 @@ use Domain\Integrations\Dto\PushAttempt;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Support\GitAttemptRunner;
-use Domain\Integrations\Support\RepositoryCloner;
+use Domain\Integrations\Support\RepositoryCopier;
 use Domain\Integrations\Support\RepositoryProjectReader;
 use Domain\Integrations\Support\VersionControlFinder;
 use Domain\Integrations\Support\WorkAccess;
@@ -65,7 +65,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         CommandBus $commands,
         VersionControlFinder $services,
         WorkAccess $access,
-        RepositoryCloner $git,
+        RepositoryCopier $git,
         GitAttemptRunner $attempts,
         RepositoryProjectReader $projects,
     ): void {
@@ -126,7 +126,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
      */
     private function pushFiles(
         RepositoryPublication $publication,
-        RepositoryCloner $git,
+        RepositoryCopier $git,
         GitAttemptRunner $attempts,
         RepositoryProjectReader $projects,
         CommandBus $commands,
@@ -154,7 +154,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     private static function startPush(
         RepositoryPublication $publication,
         string $volume,
-        RepositoryCloner $git,
+        RepositoryCopier $git,
         CommandBus $commands,
         #[SensitiveParameter] string $loginToken,
     ): string {

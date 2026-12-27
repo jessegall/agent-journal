@@ -4,25 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockRecord;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\ChatCommand;
-use Domain\Chat\Docking\Contracts\Dockable;
-use Domain\Chat\Resources\DockItemResource;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
- * Docks a dockable's record in a chat, quietly: nothing when it was docked there before or there is no room.
+ * Offers a record to the dock of a chat, with its mark first when its card only shows beside one.
  *
- * @extends ChatCommand<Option<DockItemResource>>
+ * @extends ChatCommand<null>
  */
+#[Atomic]
 #[InternalCommand]
 final readonly class DockRecordCommand extends ChatCommand
 {
     public function __construct(
         #[Target(Inbox::class)]
         public string $inboxId,
-        public Dockable $dockable,
+        public RecordReference $record,
     ) {}
 }

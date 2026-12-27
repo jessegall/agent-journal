@@ -7,8 +7,8 @@ namespace Domain\Books\Http\Pages;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\EditorTextData;
-use App\Http\Layouts\Concerns\HasTextVersion;
-use App\Http\Layouts\Concerns\HasTextVersions;
+use App\Http\Layouts\Concerns\ListsTextVersions;
+use App\Http\Layouts\Concerns\ShowsTextVersion;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\SharedTab;
@@ -31,8 +31,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ChildAddress('revisions/{revision}', 'books.pages.revision')]
 final class BookPageRevisionPage extends BookPagePanelLayout
 {
-    use HasTextVersion;
-    use HasTextVersions;
+    use ListsTextVersions;
+    use ShowsTextVersion;
 
     #[Hidden, FromContainer(EditorTextReader::class)]
     public EditorTextReader $texts;

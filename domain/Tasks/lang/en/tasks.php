@@ -23,23 +23,23 @@ return [
     // ----------[ Automation ]----------
 
     'automation.completed' => 'Task completed',
+    'automation.example.packages.brief' => "Update what is safe, one package at a time.\nRun the tests after each one.",
+    'automation.example.packages.line' => 'A monthly task to update packages',
+    'automation.example.packages.name' => 'Update packages',
+    'automation.example.packages.title' => 'Update the packages',
+    'automation.example.packages.when' => 'Every month',
+    'automation.example.review.line' => 'A second agent looks at the work',
+    'automation.example.review.name' => 'Review finished tasks',
+    'automation.example.review.profile' => 'Reviewer',
+    'automation.example.review.role' => 'Reviewer',
+    'automation.example.review.when' => 'Task completed',
+    'automation.example.review.work' => "Read the task and what was changed for it.\nWrite what is wrong or missing in the log of the task.",
     'automation.for' => 'for',
     'automation.in' => 'in',
     'automation.made' => 'Task created',
     'automation.make' => 'Make task',
     'automation.needs_chat' => 'Choose a chat.',
     'automation.outside' => 'Makes a task in another project',
-    'automation.example.review.name' => 'Review finished tasks',
-    'automation.example.review.line' => 'A second agent looks at the work',
-    'automation.example.review.when' => 'Task completed',
-    'automation.example.review.profile' => 'Reviewer',
-    'automation.example.review.role' => 'Reviewer',
-    'automation.example.review.work' => "Read the task and what was changed for it.\nWrite what is wrong or missing in the log of the task.",
-    'automation.example.packages.name' => 'Update packages',
-    'automation.example.packages.line' => 'A monthly task to update packages',
-    'automation.example.packages.when' => 'Every month',
-    'automation.example.packages.title' => 'Update the packages',
-    'automation.example.packages.brief' => "Update what is safe, one package at a time.\nRun the tests after each one.",
 
     // ----------[ Card ]----------
 
@@ -211,7 +211,7 @@ return [
     'old_tasks.submit' => 'Save projects',
     'old_tasks.title' => 'Choose the projects of older tasks',
     'old_tasks.undo' => 'Undo',
-    'old_tasks.undo_of' => '{1} Undo the project of :count task|[2,*] Undo the projects of :count tasks',
+    'old_tasks.undo_tasks' => '{1} Undo the project of :count task|[2,*] Undo the projects of :count tasks',
     'old_tasks.waiting' => '{1} :count task can get a project|[2,*] :count tasks can get a project',
     'old_tasks.waiting_line' => 'These tasks don\'t start until you choose',
 

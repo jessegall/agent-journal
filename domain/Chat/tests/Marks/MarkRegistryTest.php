@@ -17,7 +17,7 @@ use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Listeners\MarkSessionStart;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
@@ -27,7 +27,7 @@ use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MarkRegistry::class)]
+#[Tests(ToolMarkReader::class)]
 final class MarkRegistryTest extends EngineTestCase
 {
     use OpensMarks;
@@ -70,13 +70,13 @@ final class MarkRegistryTest extends EngineTestCase
         $source = new MarkSource(
             $this->origin,
             MarkTurnDone::class,
-            MarkRegistry::START,
+            ToolMarkReader::START,
             MarkStep::Lifecycle,
             'hook-1',
         );
 
         $this->assertThrows(
-            fn () => $this->app->make(MarkRegistry::class)->commandOf($source, MarkRegistry::START, new MarkContent()),
+            fn () => $this->app->make(ToolMarkReader::class)->commandOf($source, ToolMarkReader::START, new MarkContent()),
             ChatMarkRefused::class,
         );
     }
@@ -113,7 +113,7 @@ final class MarkRegistryTest extends EngineTestCase
         $source = new MarkSource(
             $this->origin,
             MarkSessionStart::class,
-            MarkRegistry::START,
+            ToolMarkReader::START,
             MarkStep::Lifecycle,
             'hook-1',
         );
@@ -124,8 +124,8 @@ final class MarkRegistryTest extends EngineTestCase
             'unavailable' => false,
         ];
 
-        $command = $this->app->make(MarkRegistry::class)
-            ->commandOf($source, MarkRegistry::START, new MarkContent($payload))
+        $command = $this->app->make(ToolMarkReader::class)
+            ->commandOf($source, ToolMarkReader::START, new MarkContent($payload))
             ->get();
 
         $written = $this->app->make(CommandBus::class)->dispatch($command)->get();

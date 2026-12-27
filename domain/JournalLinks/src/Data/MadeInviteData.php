@@ -6,7 +6,7 @@ namespace Domain\JournalLinks\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Actions\ReaderActionAddress;
-use Domain\JournalLinks\Commands\CancelJournalInvite\CancelJournalInviteCommand;
+use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
 use Illuminate\Support\Carbon;
 use SensitiveParameter;
 use Spatie\LaravelData\Attributes\Computed;
@@ -24,7 +24,7 @@ final class MadeInviteData extends JournalData
      */
     #[Computed]
     public string $withdrawHref {
-        get => ReaderActionAddress::of(CancelJournalInviteCommand::class, $this->id, [
+        get => ReaderActionAddress::of(WithdrawJournalInviteCommand::class, $this->id, [
             'notice' => __('journal-links.invite.withdrawn'),
         ]);
     }

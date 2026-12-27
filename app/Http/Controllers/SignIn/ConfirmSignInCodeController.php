@@ -78,7 +78,7 @@ final readonly class ConfirmSignInCodeController
         $secret = Fortify::currentEncrypter()->decrypt($user->two_factor_secret);
 
         if (! $this->isAppCode($secret, $request)) {
-            throw ValidationException::withMessages(['code' => __('core.controllers.sign_in.confirm_code.wrong_code')]);
+            throw ValidationException::withMessages(['code' => __('core.sign_in.wrong_code')]);
         }
     }
 

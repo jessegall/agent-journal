@@ -1,8 +1,8 @@
 <?php
 
 declare(strict_types=1);
-use App\Http\Middleware\MachineRoute;
-use App\Http\Middleware\SensitiveRoute;
+use App\Http\Support\MachineRoute;
+use App\Http\Support\SensitiveRoute;
 use Domain\Integrations\Http\Controllers\ApproveChangeController;
 use Domain\Integrations\Http\Controllers\ApproveServiceController;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;

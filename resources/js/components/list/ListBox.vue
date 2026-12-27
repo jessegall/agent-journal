@@ -51,7 +51,7 @@ provide(listBoxActiveKey, markedId);
 
 useShortcuts(translate("core.frontend.list.box.menus_and_lists"), [
     { keys: ["↑", "↓"], does: translate("core.frontend.list.box.move_between_items") },
-    { keys: ["Enter"], does: translate("core.frontend.list.box.choose_the_active_item") },
+    { keys: ["Enter"], does: translate("core.frontend.list.box.select_item") },
 ]);
 
 onMounted(keepAnActiveOption);

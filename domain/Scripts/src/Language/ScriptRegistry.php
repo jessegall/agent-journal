@@ -14,8 +14,8 @@ use Domain\Scripts\Attributes\Condition;
 use Domain\Scripts\Attributes\EnumWord;
 use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Contracts\DispatchableCommand;
 use Domain\Scripts\Contracts\RegisteredName;
-use Domain\Scripts\Contracts\ScriptCommand;
 use Domain\Scripts\Contracts\ScriptCondition;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Contracts\ScriptPage;
@@ -93,10 +93,10 @@ final class ScriptRegistry
      */
     public function commands(): array
     {
-        $commands = $this->journal->extensions()->implementing(ScriptCommand::class)->make();
+        $commands = $this->journal->extensions()->implementing(DispatchableCommand::class)->make();
 
         return array_map(
-            static fn (ScriptCommand $command): RegisteredDispatch => new RegisteredDispatch($command),
+            static fn (DispatchableCommand $command): RegisteredDispatch => new RegisteredDispatch($command),
             $commands,
         );
     }

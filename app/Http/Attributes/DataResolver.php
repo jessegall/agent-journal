@@ -134,9 +134,9 @@ final readonly class DataResolver implements InjectsPropertyValue
      * @param  Closure(): list<class-string>  $reloadSignals
      * @return LiveProp
      */
-    public static function liveReadOfLate(Closure $read, Closure $reloadSignals): LiveProp
+    public static function liveReadWithLateSignals(Closure $read, Closure $reloadSignals): LiveProp
     {
-        return self::liveReadOfNamedEvents(
+        return self::liveReadWithLateEvents(
             $read,
             static fn (): array => array_map(self::broadcastNameOf(...), $reloadSignals()),
         );
@@ -149,7 +149,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      * @param  Closure(): list<string>  $events
      * @return LiveProp
      */
-    public static function liveReadOfNamedEvents(Closure $read, Closure $events): LiveProp
+    public static function liveReadWithLateEvents(Closure $read, Closure $events): LiveProp
     {
         return new LateLiveValue(static fn (): mixed => Option::plainValueOf($read()), $events, self::viewerChannel());
     }
@@ -165,7 +165,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      * @param  list<class-string>  $globalSignals  groups that also affect this prop when they happen elsewhere
      * @return LiveProp
      */
-    public static function liveReadAt(
+    public static function liveReadInRecord(
         Closure $read,
         array $reloadSignals,
         RecordReference $place,
@@ -216,7 +216,7 @@ final readonly class DataResolver implements InjectsPropertyValue
 
         $place = $resolver->place();
 
-        return self::liveReadAt($read, $this->reloadSignals, $place, $this->reloadPauseMilliseconds);
+        return self::liveReadInRecord($read, $this->reloadSignals, $place, $this->reloadPauseMilliseconds);
     }
 
     /**
@@ -231,7 +231,7 @@ final readonly class DataResolver implements InjectsPropertyValue
     {
         // The events can all be of domains that are switched off, and then the page alone reads it.
         if ($events === []) {
-            return self::liveReadOfNamedEvents($read, static fn (): array => []);
+            return self::liveReadWithLateEvents($read, static fn (): array => []);
         }
 
         return new LiveProp(

@@ -27,6 +27,6 @@ final readonly class RequestUpdateController
     {
         $this->commands->dispatch(new RequestUpdateCommand());
 
-        return $this->responder->backWithNotice(__('core.controllers.settings.request_update'));
+        return $this->responder->backWithNotice(__('core.actions.update_started'));
     }
 }

@@ -33,7 +33,7 @@ final readonly class ShowAnswerInChat
         }
 
         foreach ($this->run->subject()->flatMap(InboxSubject::inboxIdOf(...)) as $inboxId) {
-            $this->chats->showRecord($inboxId, RecordReference::to(Comment::class, $created->commentId));
+            $this->chats->markRecord($inboxId, RecordReference::to(Comment::class, $created->commentId));
         }
     }
 }

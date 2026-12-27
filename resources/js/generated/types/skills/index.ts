@@ -153,8 +153,8 @@ readonly shippedDigest: string | null,
 readonly revisions: SkillRevisionResource[],
 };
 export type SkillRevisionPage = {
-text: EditorTextData,
 versions: unknown | unknown[],
+text: EditorTextData,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],

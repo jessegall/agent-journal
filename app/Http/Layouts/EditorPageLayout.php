@@ -49,7 +49,7 @@ abstract class EditorPageLayout extends PageObject implements Screen
                 return Lazy::closure($this->textOf(...));
             }
 
-            return DataResolver::liveReadOfNamedEvents($this->textOf(...), $this->textEvents(...));
+            return DataResolver::liveReadWithLateEvents($this->textOf(...), $this->textEvents(...));
         }
     }
 
@@ -61,7 +61,7 @@ abstract class EditorPageLayout extends PageObject implements Screen
     #[Computed]
     #[DataCollectionOf(ReaderTitleExtensionData::class)]
     public LiveProp|array $titleExtensions {
-        get => DataResolver::liveReadOfNamedEvents($this->readTitleExtensions(...), $this->titleExtensionEvents(...));
+        get => DataResolver::liveReadWithLateEvents($this->readTitleExtensions(...), $this->titleExtensionEvents(...));
     }
 
     /**

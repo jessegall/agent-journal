@@ -8,7 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Toolkits\Archives\ProgramArchitecture;
-use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
+use Domain\Toolkits\Commands\VerifyToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Models\ToolkitArchive;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

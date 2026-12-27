@@ -10,7 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\Listeners\MarkTurnDone;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -134,6 +134,6 @@ final class MarkTurnDoneTest extends EngineTestCase
      */
     private function doneCountIn(string $chatId): int
     {
-        return DB::table('chat_marks')->where('inbox_id', $chatId)->where('mark_key', MarkRegistry::DONE)->count();
+        return DB::table('chat_marks')->where('inbox_id', $chatId)->where('mark_key', ToolMarkReader::DONE)->count();
     }
 }

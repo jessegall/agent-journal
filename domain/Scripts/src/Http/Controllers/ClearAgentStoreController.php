@@ -34,7 +34,7 @@ final readonly class ClearAgentStoreController
     {
         $this->clearStoreOf($this->agents->findOrFailById($request->recordId()));
 
-        return $this->responder->backWithNotice(__('scripts.controllers.clear_agent_store.done'));
+        return $this->responder->backWithNotice(__('scripts.actions.agent_values_cleared'));
     }
 
     /**

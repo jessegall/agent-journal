@@ -140,7 +140,7 @@ final readonly class PlaceholderFiller
     }
 
     /**
-     * The line as it stands in code, or filled outside it; null when a placeholder has no value for the actor.
+     * The line as it stands in code, or filled outside it; none when a placeholder has no value for the actor.
      *
      * @param  string  $line
      * @param  bool  $isCode
@@ -158,7 +158,7 @@ final readonly class PlaceholderFiller
     }
 
     /**
-     * The line with its placeholders filled; null when one of them has no value for the actor.
+     * The line with its placeholders filled; none when one of them has no value for the actor.
      *
      * @param  string  $line
      * @param  Actor  $actor

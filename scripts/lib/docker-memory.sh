@@ -30,7 +30,7 @@ limit_agents() {
     container=$(cd "$folder" && docker compose ps --quiet agent-docker 2> /dev/null) || return 0
     [ -n "$container" ] || return 0
     [ "$(docker inspect --format '{{.HostConfig.Memory}}' "$container" 2> /dev/null)" != "$bytes" ] || return 0
-    used=$(docker exec "$container" awk '$1 == "anon" { print $2 }' /sys/fs/cgroup/memory.stat 2> /dev/null) || used=0
+    used=$(docker exec "$container" sed -n 's/^anon //p' /sys/fs/cgroup/memory.stat 2> /dev/null) || used=0
     [ "${used:-0}" -lt "$bytes" ] || return 0
     docker update --memory "$bytes" --memory-swap "$bytes" "$container" > /dev/null 2>&1 || :
 }

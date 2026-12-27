@@ -5,12 +5,15 @@ declare(strict_types=1);
 return [
     // ----------[ Actions ]----------
 
+    'actions.agent_values_cleared' => 'Stored values cleared',
     'actions.approve' => 'Approve',
     'actions.delete_question' => 'Delete this script?',
     'actions.deleted' => 'Script deleted',
     'actions.label' => 'New script',
     'actions.run_tests' => 'Run tests',
     'actions.test' => 'Test',
+    'actions.test_run_started' => 'Test run started',
+    'actions.user_values_cleared' => 'Stored values cleared',
 
     // ----------[ Agent Store Panel ]----------
 
@@ -44,12 +47,6 @@ return [
     'comparisons.prefix_comparison.help' => 'The text begins with this.',
     'comparisons.suffix_comparison.help' => 'The text ends with this.',
 
-    // ----------[ Controllers ]----------
-
-    'controllers.clear_agent_store.done' => 'Stored values cleared',
-    'controllers.clear_user_store.done' => 'Stored values cleared',
-    'controllers.repeat_test_run.done' => 'Test run started',
-
     // ----------[ Data ]----------
 
     'data.script_compilation.scope_notice' => 'Runs for no agent yet · Add GLOBAL SCOPE Journal.Actors.Scope.Agent for every agent',
@@ -81,26 +78,27 @@ return [
 
     'frontend.flow.no' => 'no',
     'frontend.flow.yes' => 'yes',
-    'frontend.reader.checks_as_you_type' => 'Checks as you type',
-    'frontend.reader.colours_of_the_editor' => 'Code colors',
+    'frontend.reader.changed_elsewhere' => 'Changed elsewhere',
+    'frontend.reader.check_hint' => 'Checks as you type',
+    'frontend.reader.colours' => 'Code colors',
     'frontend.reader.compilation_panel.check' => 'Check',
     'frontend.reader.compilation_panel.no_problems_found' => 'No problems found',
-    'frontend.reader.compilation_panel.what_runs_is_what' => 'The saved version is running',
-    'frontend.reader.compilation_panel.your_text_is_kept' => 'Select a problem to view its line',
+    'frontend.reader.compilation_panel.problem_hint' => 'Select a problem to view its line',
+    'frontend.reader.compilation_panel.saved_runs' => 'The saved version is running',
     'frontend.reader.ctrl_space_completes' => 'Ctrl Space completes',
     'frontend.reader.editor' => 'Editor',
-    'frontend.reader.empty.a_script_reacts_to' => 'React to agent activity · Start with ON and a moment, such as ON StopRequested AS hook · End with END',
+    'frontend.reader.empty.examples' => 'Start from an example',
+    'frontend.reader.empty.line' => 'React to agent activity · Start with ON and a moment, such as ON StopRequested AS hook · End with END',
     'frontend.reader.empty.no_script_yet' => 'No script yet',
-    'frontend.reader.empty.start_from_an_example' => 'Start from an example',
-    'frontend.reader.flow_panel.flow_of_the_script' => 'Flow',
-    'frontend.reader.flow_panel.from_before_the_problem' => 'Last working version · Updates once fixed',
-    'frontend.reader.flow_panel.show_beside_the_script' => 'Show side by side',
+    'frontend.reader.flow_panel.has_problems' => 'Fix problems to see the flow',
+    'frontend.reader.flow_panel.last_working' => 'Last working version · Updates once fixed',
+    'frontend.reader.flow_panel.no_handler' => 'Add a handler to see the flow',
     'frontend.reader.flow_panel.show_large' => 'Show large',
-    'frontend.reader.flow_panel.the_flow_shows_once_the_problems' => 'Fix problems to see the flow',
-    'frontend.reader.flow_panel.the_flow_shows_once_the_script' => 'Add a handler to see the flow',
+    'frontend.reader.flow_panel.side_by_side' => 'Show side by side',
+    'frontend.reader.flow_panel.title' => 'Flow',
     'frontend.reader.format' => 'Format',
-    'frontend.reader.line_was_just_changed' => 'Line :from changed',
-    'frontend.reader.lines_to_were_just' => 'Lines :from–:to changed',
+    'frontend.reader.line_changed' => 'Line :from changed',
+    'frontend.reader.lines_changed' => 'Lines :from–:to changed',
     'frontend.reader.ln_col' => 'Ln :line, Col :column',
     'frontend.reader.not_kept_here' => 'Draft not saved',
     'frontend.reader.not_saved_yet' => 'Not saved yet',
@@ -114,9 +112,8 @@ return [
     'frontend.reader.test_cases.got' => 'Actual',
     'frontend.reader.test_cases.line' => 'Line :line',
     'frontend.reader.test_cases.noted_not_run' => 'Not run: :commands',
-    'frontend.reader.test_panel.no_test_run_yet' => 'No test runs yet · Ask an agent to test',
+    'frontend.reader.test_panel.empty' => 'No test runs yet · Ask an agent to test',
     'frontend.reader.test_panel.test_run' => 'Test run',
-    'frontend.reader.this_script_was_changed' => 'Changed elsewhere',
     'frontend.reader.undo' => 'Undo',
     'frontend.versions_panel.version' => 'Version :number',
 
@@ -186,17 +183,17 @@ return [
     'language.guide.scopes' => 'Scopes:',
     'language.guide.statements' => 'Statements, one to a line:',
     'language.guide.triggers' => 'Triggers, each with the values a block reads:',
+    'language.names.add_use' => ':name is not known here. Add USE :group.',
+    'language.names.two_groups' => ':name exists in two groups you use. Write its full name.',
+    'language.names.unknown' => 'No trigger is named :name.',
+    'language.names.unknown_command' => 'No command is named :name.',
+    'language.names.unknown_page' => 'No page is named :name.',
+    'language.names.unknown_scope' => 'No scope is named :name.',
     'language.script_layout_validator.global_scope_place' => 'Put GLOBAL SCOPE below the USE lines and above the handlers.',
     'language.script_layout_validator.local_scope' => 'Put LOCAL SCOPE directly above its handler.',
     'language.script_layout_validator.no_blank_among_uses' => 'Remove blank lines between USE lines.',
     'language.script_layout_validator.one_blank_between_parts' => 'Separate parts and handlers with one blank line.',
     'language.script_layout_validator.uses_on_top' => 'Put all USE lines at the top.',
-    'language.script_name_resolver.problem_with.add_use' => ':name is not known here. Add USE :group.',
-    'language.script_name_resolver.problem_with.two_groups' => ':name exists in two groups you use. Write its full name.',
-    'language.script_name_resolver.problem_with.unknown' => 'No trigger is named :name.',
-    'language.script_name_resolver.problem_with.unknown_command' => 'No command is named :name.',
-    'language.script_name_resolver.problem_with.unknown_page' => 'No page is named :name.',
-    'language.script_name_resolver.problem_with.unknown_scope' => 'No scope is named :name.',
     'language.script_tester.test_agent' => 'Test agent',
     'language.syntax_error' => 'Line :script_line: :reason',
     'language.validator.actor_types' => ':words only works for :types, and this block can also run for :others. Put it in IF actor.type IS "Journal.Actors.Scope.:types".',
@@ -228,7 +225,7 @@ return [
     'mcp.tools.create.source.description' => 'The script: ON a trigger, its statements, END. Read the language first with script_language_read.',
     'mcp.tools.create_test_run.actor_type.description' => 'The type of actor the case happens for, such as Agent or User.',
     'mcp.tools.create_test_run.cases.description' => 'The cases, 1 to 50, in their order.',
-    'mcp.tools.create_test_run.description' => 'Tests a script\'s working copy on hooks you make up, each with what the script must do with it. Nothing the script does is carried out. The user sees the run beside the script.',
+    'mcp.tools.create_test_run.description' => 'Tests a script on hooks you make up, each with what the script must do with it. Nothing the script does is carried out. The user sees the run beside the script.',
     'mcp.tools.create_test_run.expected.description' => 'What the script must do with it.',
     'mcp.tools.create_test_run.expected_text.description' => 'A text its line, refusal or command must hold.',
     'mcp.tools.create_test_run.script.description' => 'The id of the script.',
@@ -237,7 +234,7 @@ return [
     'mcp.tools.create_test_run.values.description' => 'The values the trigger brings, by the names a script reads them with, such as closingWords for StopRequested. A value of the wrong type is refused.',
     'mcp.tools.delete.description' => 'Deletes a script.',
     'mcp.tools.delete.script.description' => 'The id of the script.',
-    'mcp.tools.read.description' => 'Reads a script: the source that runs, its working copy and the problems in the working copy with their lines.',
+    'mcp.tools.read.description' => 'Reads a script: its source and the problems in it with their lines.',
     'mcp.tools.read.script.description' => 'The id of the script.',
     'mcp.tools.read_language.description' => 'Reads the script language in one page: the order of a script, and every trigger, statement and command with its values. Read it before you write a script.',
     'mcp.tools.read_language.done' => 'Read how scripts are written',
@@ -273,9 +270,9 @@ return [
     'pages.test.label' => 'Test',
     'pages.versions.label' => 'Versions',
 
-    // ----------[ Panel ]----------
+    // ----------[ Panels ]----------
 
-    'panel.panel_of.label' => 'Script panels',
+    'panels.label' => 'Script panels',
 
     // ----------[ Profile Scripts ]----------
 
@@ -290,13 +287,13 @@ return [
 
     'reader_meta' => 'Script',
 
-    // ----------[ Reader Needs Approval ]----------
-
-    'reader_needs_approval' => 'Needs approval · Runs only for its writer until then',
-
     // ----------[ Reader Missing ]----------
 
     'reader_missing' => 'Not running · Missing :words',
+
+    // ----------[ Reader Needs Approval ]----------
+
+    'reader_needs_approval' => 'Needs approval · Runs only for its writer until then',
 
     // ----------[ Refused ]----------
 
@@ -317,8 +314,8 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.test_runs_kept.label' => 'Test runs kept',
     'settings.test_runs_kept.description' => 'The newest test runs of all scripts together. Older ones are deleted, but never the last one of a script.',
+    'settings.test_runs_kept.label' => 'Test runs kept',
     'settings.test_runs_kept.unit' => 'runs',
 
     // ----------[ Store Panel ]----------
@@ -351,14 +348,14 @@ return [
 
     // ----------[ Test Panel ]----------
 
+    'test_panel.current_script' => 'the current script',
+    'test_panel.earlier_version' => 'an earlier version',
     'test_panel.failed_label' => ':failed failed',
-    'test_panel.line_of' => 'Run by :name in :copy',
-    'test_panel.line_of.copy.an_earlier_version' => 'an earlier version',
-    'test_panel.line_of.copy.the_script_as' => 'the current script',
+    'test_panel.line' => 'Run by :name in :copy',
     'test_panel.note' => 'Test only · No actions were performed',
-    'test_panel.panel_of.title' => 'Test run :number',
     'test_panel.passed_label' => ':passed passed',
     'test_panel.repeat_label' => 'Run again',
+    'test_panel.title' => 'Test run :number',
     'test_panel.unknown_runner' => 'a deleted user',
 
     // ----------[ Test Run Option ]----------

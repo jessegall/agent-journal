@@ -7,7 +7,7 @@ import { translate } from "@shared/translate";
  */
 export type CopyOutcome = "idle" | "copied" | "refused";
 
-const REFUSED_NOTICE = translate("core.frontend.shared.use_copy.could_not_copy_try");
+const REFUSED_NOTICE = translate("core.frontend.shared.use_copy.failed");
 
 /**
  * How long a done copy says so before it reads as not tried again, in milliseconds.

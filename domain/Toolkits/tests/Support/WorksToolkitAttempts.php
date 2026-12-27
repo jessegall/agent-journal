@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Support;
 
 use App\Engine\Options\Some;
-use Domain\Toolkits\Catalog\InstalledCatalogueReader;
+use Domain\Toolkits\Catalogue\InstalledCatalogueReader;
 use Domain\Toolkits\Commands\ClaimToolkitBuild\ClaimToolkitBuildCommand;
 use Domain\Toolkits\Commands\FinishToolkitAttempt\FinishToolkitAttemptCommand;
 use Domain\Toolkits\Commands\RecordBuildStep\RecordBuildStepCommand;

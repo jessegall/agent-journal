@@ -14,7 +14,7 @@ enum JoinRefusal: string
     use ComparesSelf;
 
     case Used = 'used';
-    case Cancelled = 'withdrawn';
+    case Withdrawn = 'withdrawn';
     case Expired = 'expired';
     case NotFound = 'not_found';
     case NotPublic = 'not_public';
@@ -27,7 +27,7 @@ enum JoinRefusal: string
      */
     public function closesInvite(): bool
     {
-        return $this->isOneOf(self::Used, self::Cancelled, self::Expired);
+        return $this->isOneOf(self::Used, self::Withdrawn, self::Expired);
     }
 
     /**

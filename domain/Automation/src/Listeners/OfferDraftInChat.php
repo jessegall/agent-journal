@@ -40,7 +40,7 @@ final readonly class OfferDraftInChat
             ->filter($this->gaps->waitsForUser(...));
 
         if ($place->isOf(Inbox::class) && $draft->isDefined()) {
-            $this->chats->dock($place->id, RecordReference::to(AutomationDraft::class, $event->draftId));
+            $this->chats->dockRecord($place->id, RecordReference::to(AutomationDraft::class, $event->draftId));
         }
     }
 }

@@ -76,7 +76,7 @@ final readonly class FolderMatchesResolver implements PageResolver
             return __('projects.folder_matches.count_line_of.1_folder_below', ['home' => $home]);
         }
 
-        return __('projects.folder_matches.count_line_of.folders_below', [
+        return __('projects.folder_matches.folders_below', [
             'count' => $count,
             'home' => $home,
         ]);

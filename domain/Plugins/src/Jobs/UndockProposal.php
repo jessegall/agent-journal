@@ -26,6 +26,6 @@ final readonly class UndockProposal implements Job
      */
     public function handle(ChatApi $chat): void
     {
-        $chat->undock(RecordReference::to(PluginProposal::class, $this->proposalId));
+        $chat->undockRecord(RecordReference::to(PluginProposal::class, $this->proposalId));
     }
 }

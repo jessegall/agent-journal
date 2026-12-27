@@ -12,7 +12,7 @@ import type {
     PageLinkData,
 } from "@/generated/types/core";
 
-/** What a test gives to build a list page's four props; each field has the name it had before the layout was split. */
+/** What a test gives to build the four props of a list page. */
 export type ListPageGiven = Partial<ListFrameData> & {
     slotComponent?: ListDetailData["component"];
     isListHidden?: boolean;

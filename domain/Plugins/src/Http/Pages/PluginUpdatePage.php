@@ -47,7 +47,7 @@ final class PluginUpdatePage extends PluginsPageLayout
      */
     #[Computed]
     public LiveProp|PluginUpdateData $update {
-        get => DataResolver::liveReadAt(
+        get => DataResolver::liveReadInRecord(
             $this->readUpdate(...),
             [PluginEvent::class],
             $this->request->place(),

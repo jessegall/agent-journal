@@ -83,7 +83,7 @@ final readonly class AccountMenu implements LazyMenu
             ['notice' => __('agents.account.removed')],
         );
 
-        $confirm = __('agents.account.removal_of.with_confirm', [
+        $confirm = __('agents.account.delete_question', [
             'label' => $account->label,
             'consequence' => self::consequenceOf($account),
         ]);
@@ -116,7 +116,7 @@ final readonly class AccountMenu implements LazyMenu
     private static function consequenceFor(string $ownerId, Account $account): string
     {
         return Account::query()->offeredTo($account->provider, [$ownerId])->whereKeyNot($account->id)->option()
-            ->map(static fn (Account $next): string => __('agents.account.consequence_of', ['label' => $next->label]))
-            ->getOrElse(__('agents.account.consequence_of.get_or_else', ['label' => $account->provider->label()]));
+            ->map(static fn (Account $next): string => __('agents.account.others_left', ['label' => $next->label]))
+            ->getOrElse(__('agents.account.none_left', ['label' => $account->provider->label()]));
     }
 }

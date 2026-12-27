@@ -5,6 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Events;
 
 /**
- * Raised when the project storage deletion started.
+ * Raised when the deletion of a storage was started.
  */
 final readonly class ProjectStorageDeletionStarted extends ProjectStorageUpdated {}

@@ -23,8 +23,13 @@ readonly timezone: string,
 readonly files: undefined[],
 };
 export type AutomateMessageMenuActionData = {
-readonly phrase: string,
-readonly speakerId: string | null,
+readonly fields: {
+trigger: {
+type: TriggerType,
+phrase: string,
+actorId?: string,
+},
+},
 readonly place: string,
 readonly createHref: string,
 type: string,
@@ -196,7 +201,8 @@ hasTopBar: boolean,
 export type AutomationOfferData = {
 readonly place: string,
 readonly createHref: string,
-readonly actions: string[],
+readonly openings: string[],
+readonly phraseLimit: number,
 readonly speakers: ChatAutomationSpeakerData[],
 readonly component: PageComponentData,
 };
@@ -290,7 +296,7 @@ readonly inboxId: string,
 readonly label: string,
 readonly mark: DriverMarkData,
 };
-export type AutomationStatus = 'on' | 'off' | 'needs_you' | 'done' | 'draft';
+export type AutomationStatus = 'on' | 'off' | 'needs_you' | 'done' | 'trial';
 export type AutomationsCard = {
 automations: ChatAutomationsData,
 drafts: ChatDraftsData,
@@ -497,6 +503,7 @@ readonly place: string,
 readonly fields: Record<string, any>,
 readonly requestKey: string | null,
 readonly example: string | null,
+readonly sentence: string | null,
 };
 export type DraftAskData = {
 readonly href: string,
@@ -601,6 +608,9 @@ readonly actorId: string | null,
 readonly source: string | null,
 readonly type: TriggerType,
 };
+export type SentenceReadingData = {
+readonly asksForAutomation: boolean,
+};
 export type ServiceAllowance = {
 readonly reference: string,
 readonly version: number,
@@ -623,6 +633,9 @@ export type SkippedTimesData = {
 readonly times: number,
 readonly scheduledAt: string,
 readonly scheduledUntil: string,
+};
+export type SpokenText = {
+readonly text: string,
 };
 export type SwitchAutomationData = {
 readonly isOn: boolean,
@@ -663,7 +676,8 @@ export const chosenActionLimits = {
 }
 export const createAutomationDraftLimits = {
     "requestKey": 100,
-    "example": 40
+    "example": 40,
+    "sentence": 1000
 }
 export const createAutomationLimits = {
     "title": 120,

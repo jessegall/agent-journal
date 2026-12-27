@@ -52,7 +52,7 @@ final class PluginProjectPage extends PluginsPageLayout
      */
     #[Computed]
     public LiveProp|ProjectPluginPageData $choice {
-        get => DataResolver::liveReadAt(
+        get => DataResolver::liveReadInRecord(
             $this->readChoice(...),
             [PluginEvent::class],
             $this->request->place(),

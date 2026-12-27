@@ -10,8 +10,8 @@ const isMini = ref(false);
 const isOpenOnPhone = ref(false);
 
 /**
- * Whether the sidebar shows in its 52 px mini form, as version 5's sidebar button switches it, kept in the browser and
- * so read only once mounted. On a phone the sidebar is hidden instead, and the same button opens it over the page
+ * Whether the sidebar shows in its 52 px mini form, as its button switches it, kept in the browser and so read only
+ * once mounted. On a phone the sidebar is hidden instead, and the same button opens it over the page
  * until a page is chosen.
  */
 export function useSidebar() {

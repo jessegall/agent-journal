@@ -47,7 +47,7 @@ final class PluginShowPage extends PluginsPageLayout
      */
     #[Computed]
     public LiveProp|PluginRecordData $plugin {
-        get => DataResolver::liveReadAt(
+        get => DataResolver::liveReadInRecord(
             fn (): PluginRecordData => $this->records->read($this->request->plugin()),
             [PluginEvent::class, PluginUpdateEvent::class],
             $this->request->place(),

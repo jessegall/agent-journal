@@ -15,10 +15,10 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\JournalLinks\Dto\NewInvite;
 use Domain\JournalLinks\Enums\InviteRefusal;
-use Domain\JournalLinks\Events\JournalInviteCancelled;
 use Domain\JournalLinks\Events\JournalInviteCreated;
 use Domain\JournalLinks\Events\JournalInviteEvent;
 use Domain\JournalLinks\Events\JournalInviteUsed;
+use Domain\JournalLinks\Events\JournalInviteWithdrawn;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\Concerns\Api\JournalInviteRelationApi;
 use Domain\JournalLinks\Resources\JournalInviteResource;
@@ -120,7 +120,7 @@ final class JournalInvite extends RootModel
 
         $this->save();
 
-        $this->raise(new JournalInviteCancelled($this->id, $this->actor_id));
+        $this->raise(new JournalInviteWithdrawn($this->id, $this->actor_id));
     }
 
     /**
@@ -146,7 +146,7 @@ final class JournalInvite extends RootModel
     {
         return match (true) {
             $this->journal_link_id->isDefined() => new Some(InviteRefusal::Used),
-            $this->cancelled_at->isDefined() => new Some(InviteRefusal::Cancelled),
+            $this->cancelled_at->isDefined() => new Some(InviteRefusal::Withdrawn),
             $this->expires_at->isPast() => new Some(InviteRefusal::Expired),
             default => None::create(),
         };

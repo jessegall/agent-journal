@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Http\Pages;
 
-use App\Http\Layouts\Concerns\HasTextVersion;
-use App\Http\Layouts\Concerns\HasTextVersions;
+use App\Http\Layouts\Concerns\ListsTextVersions;
+use App\Http\Layouts\Concerns\ShowsTextVersion;
 use App\Http\Layouts\EditorPageLayout;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\PageRequest;
@@ -25,6 +25,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(SkillRevisionRequest::class)]
 final class SkillRevisionPage extends SkillPanelPageLayout
 {
-    use HasTextVersion;
-    use HasTextVersions;
+    use ListsTextVersions;
+    use ShowsTextVersion;
 }

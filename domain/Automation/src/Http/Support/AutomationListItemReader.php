@@ -139,7 +139,7 @@ final readonly class AutomationListItemReader
         $label = $record->status->label();
 
         return match ($record->status) {
-            AutomationStatus::On, AutomationStatus::Draft => $item,
+            AutomationStatus::On, AutomationStatus::Trial => $item,
             AutomationStatus::Off => $item->asPaused($label),
             AutomationStatus::Done => $item->withState($label),
             AutomationStatus::NeedsYou => $item->withIconStatus(IconStatus::Waiting, $label),

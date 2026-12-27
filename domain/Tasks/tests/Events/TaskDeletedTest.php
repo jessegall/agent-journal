@@ -51,7 +51,7 @@ final class TaskDeletedTest extends EngineTestCase
     {
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix', brief: 'It drops.')));
 
-        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Task::class, $task->id));
+        $this->domain(ChatApi::class)->dockRecord($chatId, RecordReference::to(Task::class, $task->id));
 
         return $task->id;
     }

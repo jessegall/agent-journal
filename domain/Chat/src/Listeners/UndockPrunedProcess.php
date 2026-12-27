@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Events\ProcessesPruned;
 use App\Engine\Shell\Models\Process;
-use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
+use Domain\Chat\Commands\UndockRecord\UndockRecordCommand;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Models\DockItem;
 
@@ -28,7 +28,7 @@ final readonly class UndockPrunedProcess
         $dockedRecords = DockItem::query()->openOfAny($records)->distinct()->pluck('record');
 
         foreach ($dockedRecords as $record) {
-            $this->commands->dispatch(new UndockItemsCommand($record, UndockItemsData::now()));
+            $this->commands->dispatch(new UndockRecordCommand($record, UndockItemsData::now()));
         }
     }
 

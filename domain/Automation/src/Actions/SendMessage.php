@@ -13,12 +13,14 @@ use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\Contracts\ActsInHome;
+use Domain\Automation\Contracts\AskedInWords;
 use Domain\Automation\Contracts\LinksReceipts;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\AutomatedMessageData;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
+use Domain\Automation\Dto\SpokenText;
 use Domain\Automation\Support\AutomatedMessageWriter;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -34,7 +36,7 @@ use Override;
  */
 #[ActionKey(self::KEY)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class SendMessage implements ActsInHome, LinksReceipts
+final readonly class SendMessage implements ActsInHome, AskedInWords, LinksReceipts
 {
     /**
      * The key an automation names it by.
@@ -56,6 +58,26 @@ final readonly class SendMessage implements ActsInHome, LinksReceipts
             'key' => self::KEY,
             'input' => ['text' => $text],
         ]);
+    }
+
+    /**
+     * The request for the agent of the chat, as in "tell me what we shipped", or the words of a message, as in
+     * "send" with a text in quotes. Such a request goes to the agent as it stands, since only an answer tells anything.
+     */
+    #[Override]
+    public function inputFrom(string $words): Option
+    {
+        $text = SpokenText::of($words);
+
+        if (preg_match('/^tell me\s+\S/iu', $text->text) === 1) {
+            return new Some(['text' => $text->capitalised()->text]);
+        }
+
+        if (preg_match('/^send\s+("[^"]+"|“[^”]+”)$/iu', $text->text, $parts) === 1) {
+            return new Some(['text' => SpokenText::of($parts[1])->withoutQuotes()->text]);
+        }
+
+        return new None();
     }
 
     /**

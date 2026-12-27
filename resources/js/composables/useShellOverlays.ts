@@ -42,7 +42,7 @@ export function useShellShortcuts(): void {
 
     useShortcuts(
         anywhere,
-        [{ keys: ["Ctrl", "K"], does: translate("core.frontend.use_shell_overlays.every_command_page_and") }],
+        [{ keys: ["Ctrl", "K"], does: translate("core.frontend.use_shell_overlays.search_line") }],
         () => pageSearch.value === undefined,
     );
     useShortcuts(anywhere, [{ keys: ["?"], does: translate("core.frontend.use_shell_overlays.open_this_help") }]);

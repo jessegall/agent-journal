@@ -35,7 +35,7 @@ final class UpdateQuestionTool extends CommandTool
             'title' => $schema->string()->description(__('questions.mcp.tools.update.title.description')),
             'context' => $schema->string()->description(__('questions.mcp.tools.update.context.description')),
             'status' => $schema->string()
-                ->enum([QuestionStatus::Open->value, QuestionStatus::Revoked->value])
+                ->enum([QuestionStatus::Open->value, QuestionStatus::Withdrawn->value])
                 ->description(__('questions.mcp.tools.update.status.description')),
         ];
     }

@@ -32,7 +32,7 @@ defineOptions({
                 >
                     {{ requestLogEntry.actor.name }}
                 </Link>
-                <span>· {{ requestLogEntry.actor.kind }}</span>
+                <span>· {{ requestLogEntry.actor.type }}</span>
             </template>
             <template v-else>{{ requestLogEntry.noActor }}</template>
         </FactItem>

@@ -12,7 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Domain\Toolkits\Catalog\ToolkitDigest;
+use Domain\Toolkits\Catalogue\ToolkitDigest;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Data\FrozenEntryData;

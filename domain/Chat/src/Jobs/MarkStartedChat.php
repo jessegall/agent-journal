@@ -17,7 +17,7 @@ use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Marks\StartedChatMark;
 use Domain\Chat\Mcp\Tools\StartChatTool;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
@@ -40,7 +40,7 @@ final readonly class MarkStartedChat implements Job
     /**
      * Writes the mark; nothing for a chat started outside a run.
      */
-    public function handle(MarkRegistry $marks, CommandBus $commands): void
+    public function handle(ToolMarkReader $marks, CommandBus $commands): void
     {
         $record = RecordReference::to(Inbox::class, $this->inboxId);
         $content = new MarkContent(preview: new Some($this->title), openedRecord: new Some($record));

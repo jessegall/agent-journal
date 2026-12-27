@@ -119,7 +119,7 @@ function editFailedTool(): void {
         <div :class="{ 'hidden @3xl:block': isCataloguing }">
             <RecordHeader
                 :title="image.name"
-                :meta="translate('toolkits.frontend.image_editor.kind')"
+                :meta="translate('toolkits.frontend.image_editor.type')"
                 icon="layers"
                 :context-menu="image.contextMenu"
                 title-on-page="seen"

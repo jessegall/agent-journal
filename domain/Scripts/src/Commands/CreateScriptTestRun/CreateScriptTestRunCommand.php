@@ -13,7 +13,7 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptTestRunResource;
 
 /**
- * Runs the script's working copy on the cases of a test and keeps what came of them; refused while it does not compile.
+ * Runs the script on the cases of a test and keeps what came of them; refused while it does not compile.
  *
  * @extends ScriptCommand<ScriptTestRunResource>
  */

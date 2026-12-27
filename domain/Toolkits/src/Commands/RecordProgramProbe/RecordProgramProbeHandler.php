@@ -6,7 +6,7 @@ namespace Domain\Toolkits\Commands\RecordProgramProbe;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Toolkits\Catalog\InstalledCatalogueReader;
+use Domain\Toolkits\Catalogue\InstalledCatalogueReader;
 use Domain\Toolkits\Models\ToolkitBuild;
 
 #[Handles(RecordProgramProbeCommand::class)]

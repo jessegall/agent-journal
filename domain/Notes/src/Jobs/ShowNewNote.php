@@ -28,7 +28,7 @@ final readonly class ShowNewNote implements Job
     public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
     {
         foreach ($currentInbox->shownId() as $inboxId) {
-            $chat->showRecord($inboxId, RecordReference::to(Note::class, $this->noteId));
+            $chat->markRecord($inboxId, RecordReference::to(Note::class, $this->noteId));
         }
     }
 }

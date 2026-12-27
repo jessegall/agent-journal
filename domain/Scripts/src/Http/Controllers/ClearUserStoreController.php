@@ -31,6 +31,6 @@ final readonly class ClearUserStoreController
 
         $this->commands->dispatch(new DeleteActorScriptStoreValuesCommand($actorId));
 
-        return $this->responder->backWithNotice(__('scripts.controllers.clear_user_store.done'));
+        return $this->responder->backWithNotice(__('scripts.actions.user_values_cleared'));
     }
 }

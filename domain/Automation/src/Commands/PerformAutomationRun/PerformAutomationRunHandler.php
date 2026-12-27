@@ -17,7 +17,7 @@ use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\ApprovalAccess;
-use Domain\Automation\Support\HistoryPruner;
+use Domain\Automation\Support\HistoryLimit;
 use Domain\Automation\Support\ReachAccess;
 use Domain\Automation\Support\RunWorker;
 use Domain\Automation\Support\ServiceRegistry;
@@ -30,7 +30,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
 {
     public function __construct(
         private RunWorker $worker,
-        private HistoryPruner $history,
+        private HistoryLimit $history,
         private ReachAccess $reachAccess,
         private WorkAccess $workAccess,
         private ApprovalAccess $approvalAccess,

@@ -35,6 +35,12 @@ return [
 
     'ends_programs_by_name' => 'Refused: this ends every program that fits a name, also the open ones of your user. Stop a process of your own with processes_stop, or end one exact number you checked with ps -p, such as kill 1234.',
 
+    // ----------[ Health Alert ]----------
+
+    'health_alert' => 'The journal you run in is over a limit: :title, now :value where :limit is the most.',
+    'health_alert.act' => 'Is it a program of yours? Stop it now. Settings, Health in the journal shows more.',
+    'health_alert.cause' => 'Takes most: :cause, :value (:facts).',
+
     // ----------[ Instructions Changed ]----------
 
     'instructions_changed' => 'Your instructions in the journal changed. Read them again with :tool.',

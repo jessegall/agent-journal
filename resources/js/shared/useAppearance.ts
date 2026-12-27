@@ -31,7 +31,7 @@ export function isAppearanceChosen(value: string): boolean {
 }
 
 /**
- * Light, dark or following the system (the default, choice 23). It touches the browser only once mounted, so server
+ * Light, dark or following the system, which is the default. It touches the browser only once mounted, so server
  * rendering never reads window or localStorage.
  */
 export function useAppearance() {

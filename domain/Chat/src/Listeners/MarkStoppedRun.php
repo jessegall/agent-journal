@@ -11,7 +11,7 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 
 /**
  * Marks a chat's agent as stopped as soon as someone requests that its run stop.
@@ -19,7 +19,7 @@ use Domain\Chat\Support\MarkRegistry;
 #[DisplayOnly]
 final readonly class MarkStoppedRun
 {
-    public function __construct(private CommandBus $commands, private MarkRegistry $marks) {}
+    public function __construct(private CommandBus $commands, private ToolMarkReader $marks) {}
 
     /**
      * Writes the one stopped mark of the turn in the chat the run works for, among what the stopped agent did; a second
@@ -29,9 +29,9 @@ final readonly class MarkStoppedRun
     {
         $origin = new RunOrigin($stop->runId, $stop->actorId, $stop->subject);
         $stoppedId = $stop->turnId->getOrElse($stop->runId);
-        $source = new MarkSource($origin, self::class, MarkRegistry::STOPPED, MarkStep::Lifecycle, $stoppedId);
+        $source = new MarkSource($origin, self::class, ToolMarkReader::STOPPED, MarkStep::Lifecycle, $stoppedId);
 
-        foreach ($this->marks->commandOf($source, MarkRegistry::STOPPED, new MarkContent()) as $command) {
+        foreach ($this->marks->commandOf($source, ToolMarkReader::STOPPED, new MarkContent()) as $command) {
             $this->commands->dispatch($command);
         }
     }

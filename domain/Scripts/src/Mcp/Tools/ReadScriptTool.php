@@ -22,7 +22,7 @@ use Override;
 final class ReadScriptTool extends JournalTool
 {
     /**
-     * Gives the script with the check of its working copy.
+     * Gives the script with what the check finds in it.
      */
     public function handle(Request $request): Response
     {

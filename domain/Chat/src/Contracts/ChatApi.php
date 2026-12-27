@@ -52,18 +52,18 @@ interface ChatApi extends DomainApi
     /**
      * Shows the record in the chat at the place it came up, drawn by its own domain.
      */
-    public function showRecord(string $inboxId, RecordReference $record): void;
+    public function markRecord(string $inboxId, RecordReference $record): void;
 
     /**
      * Docks the record in the chat, with its mark first when the card only shows beside one; nothing happens when it was
      * docked there before or there is no room.
      */
-    public function dock(string $inboxId, RecordReference $record): void;
+    public function dockRecord(string $inboxId, RecordReference $record): void;
 
     /**
      * Docks the record in the chat, or shows its card there again when it was closed.
      */
-    public function dockAgain(string $inboxId, RecordReference $record): void;
+    public function createDockItem(string $inboxId, RecordReference $record): void;
 
     /**
      * Closes every card of the record in every chat.
@@ -71,7 +71,7 @@ interface ChatApi extends DomainApi
      * @param  RecordReference  $record
      * @return void
      */
-    public function undock(RecordReference $record): void;
+    public function undockRecord(RecordReference $record): void;
 
     /**
      * Creates a chat with a new agent on the account, and gives back its inbox and its agent.
@@ -98,5 +98,5 @@ interface ChatApi extends DomainApi
      * @param  list<RecordReference>  $records
      * @return void
      */
-    public function removeRecords(string $inboxId, array $records): void;
+    public function removeRecordMarks(string $inboxId, array $records): void;
 }

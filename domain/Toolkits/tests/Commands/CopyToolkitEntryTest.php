@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Commands;
 
-use Domain\Toolkits\Catalog\EntryReviewer;
-use Domain\Toolkits\Catalog\ToolkitDrafter;
+use Domain\Toolkits\Catalogue\EntryReviewer;
+use Domain\Toolkits\Catalogue\ToolkitDrafter;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Data\CopyToolkitEntryData;
@@ -16,7 +16,7 @@ use Domain\Toolkits\Enums\ToolkitGroup;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Support\Attributes\CommandTest;
@@ -26,7 +26,7 @@ use Tests\Support\EngineTestCase;
 final class CopyToolkitEntryTest extends EngineTestCase
 {
     use SeedsToolkitEntries;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     #[Override]
     protected function setUp(): void

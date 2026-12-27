@@ -48,7 +48,7 @@ final readonly class RecordReader implements InjectsPropertyValue
     ): mixed {
         $request = Container::getInstance()->make($this->request);
 
-        return DataResolver::liveReadOfNamedEvents(
+        return DataResolver::liveReadWithLateEvents(
             static fn (): RecordReaderData => self::readerOf(self::recordOf($request)),
             static fn (): array => self::eventsOf(self::recordOf($request)),
         );

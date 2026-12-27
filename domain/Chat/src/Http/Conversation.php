@@ -92,7 +92,7 @@ final class Conversation
      */
     public function agentBar(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents(
+        return DataResolver::liveReadWithLateEvents(
             $this->valueOf(ChatAgentBarDataResolver::class),
             $this->agentBarEvents(...),
         );
@@ -103,7 +103,7 @@ final class Conversation
      */
     public function agentTurn(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents($this->turnForViewer(...), $this->agentTurnEvents(...));
+        return DataResolver::liveReadWithLateEvents($this->turnForViewer(...), $this->agentTurnEvents(...));
     }
 
     /**
@@ -131,7 +131,7 @@ final class Conversation
      */
     public function newestEntries(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents(
+        return DataResolver::liveReadWithLateEvents(
             $this->valueOf(NewestChatEntriesDataResolver::class),
             fn (): array => $this->resolver(NewestChatEntriesDataResolver::class)->reloadEvents(),
         );
@@ -150,7 +150,7 @@ final class Conversation
      */
     public function agentMessageStates(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents(
+        return DataResolver::liveReadWithLateEvents(
             $this->valueOf(AgentMessageStatesResolver::class),
             fn (): array => $this->resolver(AgentMessageStatesResolver::class)->reloadEvents(),
         );
@@ -186,7 +186,7 @@ final class Conversation
      */
     public function dock(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents($this->valueOf(ChatDockDataResolver::class), $this->dockEvents(...));
+        return DataResolver::liveReadWithLateEvents($this->valueOf(ChatDockDataResolver::class), $this->dockEvents(...));
     }
 
     /**
@@ -194,7 +194,7 @@ final class Conversation
      */
     public function agentMenu(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents($this->agentMenuOf(...), $this->agentMenuEvents(...));
+        return DataResolver::liveReadWithLateEvents($this->agentMenuOf(...), $this->agentMenuEvents(...));
     }
 
     /**
@@ -202,7 +202,7 @@ final class Conversation
      */
     public function agentUsage(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents($this->agentUsageOf(...), $this->agentUsageEvents(...));
+        return DataResolver::liveReadWithLateEvents($this->agentUsageOf(...), $this->agentUsageEvents(...));
     }
 
     /**
@@ -210,7 +210,7 @@ final class Conversation
      */
     public function connection(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents(
+        return DataResolver::liveReadWithLateEvents(
             fn (): Option => $this->connections->connectionOf($this->chat->recordId()),
             fn (): array => DataResolver::broadcastNamesAt(
                 $this->connections->eventsOf($this->chat->recordId()),
@@ -238,7 +238,7 @@ final class Conversation
     {
         $read = $this->valueOf($resolver);
 
-        return DataResolver::liveReadAt($read, array_values($reloadSignals), $this->chat->place());
+        return DataResolver::liveReadInRecord($read, array_values($reloadSignals), $this->chat->place());
     }
 
     /**
@@ -442,9 +442,9 @@ final class Conversation
             ->title($inbox->label)
             ->reactions(array_column(Reaction::cases(), 'value'))
             ->messageControls(MessageMenu::controls($mayWrite))
-            ->emptyText(__('chat.has_conversation.conversation_of.empty_text'))
-            ->composerPlaceholder(__('chat.has_conversation.conversation_of.composer_placeholder'))
-            ->sendLabel(__('chat.has_conversation.conversation_of.send_label'))
+            ->emptyText(__('chat.conversation.empty_text'))
+            ->composerPlaceholder(__('chat.conversation.composer_placeholder'))
+            ->sendLabel(__('chat.conversation.send_label'))
             ->markDialog(DialogReferenceData::to(MarkDialog::class))
             ->changeMessageHref($changeHref)
             ->mayWrite($mayWrite)

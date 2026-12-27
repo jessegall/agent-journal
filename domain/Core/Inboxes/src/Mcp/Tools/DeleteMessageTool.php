@@ -34,7 +34,7 @@ final class DeleteMessageTool extends CommandTool
                 ->description(__('inboxes.mcp.tools.delete_message.inbox.description'))
                 ->required(),
             'message' => $schema->string()
-                ->description(__('inboxes.mcp.tools.delete_message.description.the_id_of'))
+                ->description(__('inboxes.mcp.tools.delete_message.description.message'))
                 ->required(),
         ];
     }

@@ -394,7 +394,7 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * The mark's sealed content with what it is bound to; none for a mark from before marks kept their source.
+     * The mark's sealed content with what it is bound to; none for a mark that keeps none.
      *
      * @return Option<SealedContent>
      */
@@ -600,8 +600,9 @@ final class ChatMark extends RootModel implements Prunable
             return self::goneTextOf($record);
         }
 
-        return $this->subject->map(fn (string $subject): string => "{$this->type->value} {$subject}")
-            ->getOrElse($this->type->value);
+        $label = $this->type->label();
+
+        return $this->subject->map(static fn (string $subject): string => "{$label} {$subject}")->getOrElse($label);
     }
 
     /**

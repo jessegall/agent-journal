@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Illuminate\Filesystem\Filesystem;
-use Symfony\Component\Finder\SplFileInfo;
+use RuntimeException;
+use Symfony\Component\Process\Process;
 use Tests\Support\RecordedDocker;
 
 /**
@@ -124,13 +125,20 @@ final readonly class PrivateGithub
      */
     public function filesWithKey(): array
     {
-        $files = array_filter(
-            $this->files->allFiles($this->world->home, hidden: true),
-            static fn (SplFileInfo $file): bool => ! str_starts_with($file->getRelativePathname(), 'bin/')
-                && str_contains((string) file_get_contents($file->getPathname()), self::KEY),
-        );
+        $search = new Process(['grep', '-rlF', self::KEY, '.'], $this->world->home);
+        $search->run();
 
-        return array_values(array_map(static fn (SplFileInfo $file): string => $file->getRelativePathname(), $files));
+        // The programs of the mock hold the key, so a search that finds none did not look.
+        if (! $search->isSuccessful()) {
+            throw new RuntimeException("The search for the key failed: {$search->getErrorOutput()}");
+        }
+
+        $files = array_map(static fn (string $line): string => substr($line, 2), explode("\n", trim($search->getOutput())));
+
+        return array_values(array_filter(
+            $files,
+            static fn (string $file): bool => $file !== '' && ! str_starts_with($file, 'bin/'),
+        ));
     }
 
     /**

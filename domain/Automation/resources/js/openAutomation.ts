@@ -10,21 +10,36 @@ export const openAutomationId = ref<string | null>(null);
 /** Where a new automation stands, and the address that starts a draft of it. */
 export type NewAutomationPlace = Pick<AutomationOfferData, "place" | "createHref">;
 
+/** What a draft starts with: the fields that are known, and the sentence or the example it was made from. */
+type DraftStart = { place: string; fields: DraftFields; sentence?: string; example?: string };
+
 /** Opens the automations beside the chat, over what it shows. */
 export function openPanel(panelHref: string): void {
     router.visit(panelHref, { preserveScroll: true, preserveState: true });
 }
 
+/** Posts a new draft, and goes to its page. */
+function postDraft(createHref: string, draft: DraftStart): void {
+    router.post(createHref, draft, { preserveScroll: true, preserveState: true });
+}
+
 /** Starts a draft with what is known of it, and opens its page. */
 export function startDraft({ place, createHref }: NewAutomationPlace, fields: DraftFields = freshFields()): void {
-    router.post(createHref, { place, fields }, { preserveScroll: true, preserveState: true });
+    postDraft(createHref, { place, fields });
+}
+
+/** Starts a draft of the automation a sentence asks for, and opens its page. */
+export function startAsked({ place, createHref }: NewAutomationPlace, sentence: string): void {
+    const fields = { trigger: { timezone: viewerZone() } };
+
+    postDraft(createHref, { place, sentence, fields });
 }
 
 /** Starts a draft that is filled in from an example, and opens its page. */
 export function startExample({ place, createHref }: NewAutomationPlace, example: string): void {
     const fields = { trigger: { timezone: viewerZone() } };
 
-    router.post(createHref, { place, example, fields }, { preserveScroll: true, preserveState: true });
+    postDraft(createHref, { place, example, fields });
 }
 
 /** What an empty draft starts with: a message every morning. */

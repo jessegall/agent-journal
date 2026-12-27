@@ -14,7 +14,6 @@ use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\JournalLinks\Commands\AcceptJournalInvite\AcceptJournalInviteCommand;
-use Domain\JournalLinks\Commands\CancelJournalInvite\CancelJournalInviteCommand;
 use Domain\JournalLinks\Commands\CancelTunnelLine\CancelTunnelLineCommand;
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
@@ -36,6 +35,7 @@ use Domain\JournalLinks\Commands\SignOutOfTunnel\SignOutOfTunnelCommand;
 use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
 use Domain\JournalLinks\Commands\SwitchTunnelService\SwitchTunnelServiceCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
+use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
 use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
 use Domain\JournalLinks\Http\Extensions\SharedChatEntrySource;
 use Domain\JournalLinks\Http\Menus\LeaveChatMenuExtension;
@@ -46,11 +46,11 @@ use Domain\JournalLinks\Http\Support\TunnelServiceSource;
 use Domain\JournalLinks\Jobs\ExchangeStarter;
 use Domain\JournalLinks\Jobs\NotifyOwnersOfClosedTunnel;
 use Domain\JournalLinks\Jobs\QuietLinkSweeper;
-use Domain\JournalLinks\Mcp\Tools\CancelJournalInviteTool;
 use Domain\JournalLinks\Mcp\Tools\CreateJournalInviteTool;
 use Domain\JournalLinks\Mcp\Tools\IndexJournalInvitesTool;
 use Domain\JournalLinks\Mcp\Tools\JoinJournalTool;
 use Domain\JournalLinks\Mcp\Tools\LeaveJournalTool;
+use Domain\JournalLinks\Mcp\Tools\WithdrawJournalInviteTool;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\JournalTunnel;
@@ -77,7 +77,7 @@ use Override;
     ],
     commands: [
         CreateJournalInviteCommand::class,
-        CancelJournalInviteCommand::class,
+        WithdrawJournalInviteCommand::class,
         AcceptJournalInviteCommand::class,
         SyncRemoteMembersCommand::class,
         ReceiveExchangeCommand::class,
@@ -120,7 +120,7 @@ use Override;
     ],
     tools: [
         CreateJournalInviteTool::class,
-        CancelJournalInviteTool::class,
+        WithdrawJournalInviteTool::class,
         IndexJournalInvitesTool::class,
         JoinJournalTool::class,
         LeaveJournalTool::class,

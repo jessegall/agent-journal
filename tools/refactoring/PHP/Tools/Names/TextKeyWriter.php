@@ -27,9 +27,9 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 final class TextKeyWriter extends RefactorTool
 {
     /**
-     * The parts of the code whose texts nobody reads, and the catalog of shipped toolkits, whose names are stored content.
+     * The parts of the code whose texts nobody reads, and the catalogue of shipped toolkits, whose names are stored content.
      */
-    private const string LEFT_PATHS = '~/(lang|tests(?!/Fixtures)|testing|Testing|Reflection|database|migrations|generated|wayfinder|actions|routes|node_modules|examples)/|(\.test|\.fixture|Testing)\.ts$|/resources/catalog\.php$~';
+    private const string LEFT_PATHS = '~/(lang|tests(?!/Fixtures)|testing|Testing|Reflection|database|migrations|generated|wayfinder|actions|routes|node_modules|examples)/|(\.test|\.fixture|Testing)\.ts$|/resources/catalogue\.php$~';
 
     /**
      * The folders that hold frontend files.

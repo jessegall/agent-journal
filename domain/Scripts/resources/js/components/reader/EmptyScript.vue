@@ -23,12 +23,12 @@ const emit = defineEmits<{
     >
         <template #description>
             <p class="mt-1 mb-3.5 max-w-105 text-field text-text-3">
-                {{ translate("scripts.frontend.reader.empty.a_script_reacts_to") }}
+                {{ translate("scripts.frontend.reader.empty.line") }}
             </p>
         </template>
         <template #actions>
             <SecondaryButton class="pointer-events-auto" data-script-example @click="emit('writeExample')">
-                {{ translate("scripts.frontend.reader.empty.start_from_an_example") }}
+                {{ translate("scripts.frontend.reader.empty.examples") }}
             </SecondaryButton>
         </template>
     </EmptyState>

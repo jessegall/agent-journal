@@ -61,7 +61,7 @@ domain works only while that domain runs, so name the domain in `dependencies()`
 | You want | Contract | An example |
 |---|---|---|
 | an event a script can wait for | [`ScriptTrigger`](../../domain/Scripts/src/Contracts/ScriptTrigger.php) | [`TaskCreatedTrigger`](../../domain/Tasks/src/Scripting/TaskCreatedTrigger.php) |
-| a command a script may run | [`ScriptCommand`](../../domain/Scripts/src/Contracts/ScriptCommand.php) | [`CreateMessageDispatch`](../../domain/Scripts/src/Dispatches/CreateMessageDispatch.php) |
+| a command a script may run | [`DispatchableCommand`](../../domain/Scripts/src/Contracts/DispatchableCommand.php) | [`CreateMessageDispatch`](../../domain/Scripts/src/Dispatches/CreateMessageDispatch.php) |
 | for whom a script runs | [`ScriptScope`](../../domain/Scripts/src/Contracts/ScriptScope.php) | [`AgentScope`](../../domain/Scripts/src/Scopes/AgentScope.php) |
 | a way to compare two values | [`ScriptComparison`](../../domain/Scripts/src/Contracts/ScriptComparison.php) | [`EqualityComparison`](../../domain/Scripts/src/Comparisons/EqualityComparison.php) |
 | a yes or no test of one value | [`ScriptPredicate`](../../domain/Scripts/src/Contracts/ScriptPredicate.php) | [`EmptyValuePredicate`](../../domain/Scripts/src/Comparisons/EmptyValuePredicate.php) |

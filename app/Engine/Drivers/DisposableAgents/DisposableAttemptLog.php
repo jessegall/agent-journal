@@ -63,7 +63,7 @@ final readonly class DisposableAttemptLog
     /**
      * Keeps what came of the try, with the tokens it measured.
      */
-    public function settle(string $id, PromptOutcome $outcome): void
+    public function settle(string $id, PromptAnswer $outcome): void
     {
         $status = $outcome->values->isDefined() ? DisposableAttemptStatus::Answered : DisposableAttemptStatus::Unusable;
 

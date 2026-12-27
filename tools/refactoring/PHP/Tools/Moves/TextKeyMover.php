@@ -11,7 +11,6 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\LanguageFile;
-use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -221,10 +220,11 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
     /**
      * Gives every string of the code that is an old key the new one.
      */
-    #[AllowsEveryFile('a key to move may be looked up in any file')]
     private function moveKeys(CodebaseTree $tree): void
     {
-        foreach ($tree->files() as $file) {
+        $keys = [...array_keys($this->moves), ...array_keys($this->starts)];
+
+        foreach ($tree->files($keys) as $file) {
             foreach ($file->nodesOf(String_::class) as $string) {
                 $key = $this->moves[$string->value] ?? $this->starts[$string->value] ?? null;
 

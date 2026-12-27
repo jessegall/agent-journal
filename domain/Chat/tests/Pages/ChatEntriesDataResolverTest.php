@@ -164,7 +164,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $order = [
             'I look at the folder.',
             'It was written before the mark.',
-            'working Reading',
+            ChatMarkType::Working->label().' Reading',
             'It is full.',
             'Question 1',
             'Reply 1',

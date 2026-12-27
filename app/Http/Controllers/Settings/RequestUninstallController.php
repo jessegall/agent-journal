@@ -26,6 +26,6 @@ final readonly class RequestUninstallController
 
         $this->commands->dispatch($command);
 
-        return $this->responder->backWithNotice(__('core.controllers.settings.request_uninstall'));
+        return $this->responder->backWithNotice(__('core.actions.uninstall_started'));
     }
 }

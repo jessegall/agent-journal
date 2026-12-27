@@ -15,10 +15,20 @@ machine_memory() {
             printf 'total=%s,short=no\n' "$total"
         fi
     elif [ -r /proc/meminfo ]; then
-        awk '
-            $1 == "MemTotal:" { total = $2 }
-            $1 == "MemAvailable:" { available = $2 }
-            END { if (total > 0) printf "total=%.0f,short=%s\n", total * 1024, (available * 12 <= total) ? "yes" : "no" }
-        ' /proc/meminfo
+        linux_memory < /proc/meminfo
     fi
+}
+
+# The same from what Linux says of its memory, which stands in kilobytes on the input.
+linux_memory() {
+    local name amount total=0 available=0 short=no
+    while read -r name amount _; do
+        case $name in
+            MemTotal:) total=$((amount * 1024)) ;;
+            MemAvailable:) available=$((amount * 1024)) ;;
+        esac
+    done
+    [ "$total" -gt 0 ] || return 0
+    [ "$((available * 12))" -gt "$total" ] || short=yes
+    printf 'total=%s,short=%s\n' "$total" "$short"
 }

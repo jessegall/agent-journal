@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use Domain\Toolkits\Catalog\ToolkitResolver;
+use Domain\Toolkits\Catalogue\ToolkitResolver;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;

@@ -264,7 +264,7 @@ abstract class ReadingPageLayout extends PageObject implements Screen
         }
 
         return $this->readingPlace()
-            ->map(DataResolver::liveReadAt($read, $signals, ?))
+            ->map(DataResolver::liveReadInRecord($read, $signals, ?))
             ->getOrCall(static fn (): LiveProp => DataResolver::liveReadOf($read, $signals));
     }
 

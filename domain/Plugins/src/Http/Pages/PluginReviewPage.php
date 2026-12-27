@@ -44,7 +44,7 @@ final class PluginReviewPage extends PluginsPageLayout
      */
     #[Computed]
     public LiveProp|PluginReviewData $review {
-        get => DataResolver::liveReadAt(
+        get => DataResolver::liveReadInRecord(
             fn (): PluginReviewData => $this->reviews->read($this->request->release()),
             [PluginEvent::class],
             $this->request->place(),

@@ -46,8 +46,8 @@ watch(host.opened, showOpened);
 // ----------[ Lifecycle ]----------
 
 useShortcuts(translate("core.frontend.menu.context.menus_and_lists"), [
-    { keys: ["Menu"], does: translate("core.frontend.menu.context.open_the_context_menu") },
-    { keys: ["Shift", "F10"], does: translate("core.frontend.menu.context.open_the_context_menu") },
+    { keys: ["Menu"], does: translate("core.frontend.menu.context.open") },
+    { keys: ["Shift", "F10"], does: translate("core.frontend.menu.context.open") },
 ]);
 
 onMounted(() => {

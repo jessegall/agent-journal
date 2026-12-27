@@ -6,7 +6,7 @@ namespace Tests\Engine\Drivers;
 
 use App\Engine\Drivers\DisposableAgents\DisposableAttempt;
 use App\Engine\Drivers\DisposableAgents\DisposableAttemptLog;
-use App\Engine\Drivers\DisposableAgents\PromptOutcome;
+use App\Engine\Drivers\DisposableAgents\PromptAnswer;
 use App\Engine\Drivers\Enums\PromptFailure;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -66,7 +66,7 @@ final class DisposableAttemptLogTest extends EngineTestCase
     ): string {
         $id = $log->start($requestKey, 1, $accountId)->get();
 
-        $log->settle($id, PromptOutcome::failed(PromptFailure::NoAnswer, $usedTokens));
+        $log->settle($id, PromptAnswer::failed(PromptFailure::NoAnswer, $usedTokens));
 
         return $id;
     }

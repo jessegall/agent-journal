@@ -8,8 +8,8 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
-use Domain\Chat\Commands\DockRecord\DockRecordCommand;
-use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
+use Domain\Chat\Commands\DockIfRoom\DockIfRoomCommand;
+use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UpdateDockItemData;
@@ -77,8 +77,8 @@ final class UndockPrunedProcessTest extends EngineTestCase
         $dockable = new ImmediateDockable(self::referenceOf($processId));
 
         $this->travel(1)->seconds();
-        $this->dispatch(new ShowRecordCommand($chatId, $dockable));
-        $this->dispatch(new DockRecordCommand($chatId, $dockable));
+        $this->dispatch(new MarkAndDockRecordCommand($chatId, $dockable));
+        $this->dispatch(new DockIfRoomCommand($chatId, $dockable));
         $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::new(0)));
 
         return $processId;

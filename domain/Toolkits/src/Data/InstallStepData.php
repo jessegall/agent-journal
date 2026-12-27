@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
-use Domain\Toolkits\Catalog\ToolkitDigest;
+use Domain\Toolkits\Catalogue\ToolkitDigest;
 use Domain\Toolkits\Contracts\EntryDefinition;
 use Domain\Toolkits\Dto\EntryCopy;
 use Domain\Toolkits\Dto\EntryLink;

@@ -36,8 +36,8 @@ const title = computed(() => {
 
 const line = computed(() =>
     problemCount.value === 0
-        ? translate("scripts.frontend.reader.compilation_panel.what_runs_is_what")
-        : translate("scripts.frontend.reader.compilation_panel.your_text_is_kept"),
+        ? translate("scripts.frontend.reader.compilation_panel.saved_runs")
+        : translate("scripts.frontend.reader.compilation_panel.problem_hint"),
 );
 </script>
 

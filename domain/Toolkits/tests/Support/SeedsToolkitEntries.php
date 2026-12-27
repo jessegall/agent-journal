@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Support;
 
 use App\Engine\Http\Contracts\DnsHostResolver;
-use Domain\Toolkits\Catalog\EntryReviewer;
-use Domain\Toolkits\Catalog\ToolkitDrafter;
+use Domain\Toolkits\Catalogue\EntryReviewer;
+use Domain\Toolkits\Catalogue\ToolkitDrafter;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Data\CreateToolkitEntryData;

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Pages;
 
 use Closure;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -20,12 +20,12 @@ use Tests\Support\EngineTestCase;
 final class ToolkitEntryShowPageTest extends EngineTestCase
 {
     /**
-     * The name the shipped catalog gives the web development toolkit.
+     * The name the shipped catalogue gives the web development toolkit.
      */
     private const string WEB_DEVELOPMENT = 'Web development';
 
     use SeedsToolkitEntries;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     /**
      * @return void

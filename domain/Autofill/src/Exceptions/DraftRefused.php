@@ -7,7 +7,7 @@ namespace Domain\Autofill\Exceptions;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * A draft that cannot be made: a sentence with nothing to draft from.
+ * An answer to a draft that is refused: it waits elsewhere, has its answer already, or has no such field.
  */
 final class DraftRefused extends DomainRefusal
 {

@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
-use Domain\Projects\Support\TransferApplier;
+use Domain\Projects\Support\TransferFiles;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -21,13 +21,13 @@ final class EndedTransferCleanup implements BusMessage, ShouldQueue
     /**
      * Reads the kept files before the transfers, so the files of a transfer made meanwhile are not seen.
      */
-    public function handle(TransferApplier $applier): void
+    public function handle(TransferFiles $files): void
     {
-        $keptIds = $applier->stagedTransferIds();
+        $keptIds = $files->stagedTransferIds();
         $goingOn = ProjectTransfer::queryUnder(Project::query())->whereKey($keptIds)->notEnded()->pluck('id');
 
         foreach (array_diff($keptIds, $goingOn->all()) as $transferId) {
-            $applier->discard($transferId);
+            $files->discard($transferId);
         }
     }
 }

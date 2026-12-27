@@ -70,7 +70,7 @@ final readonly class RequestLogEntryPanelDataResolver implements PageResolver
         if ($this->users->includes($actor)) {
             $data = RequestActorData::from([
                 'name' => $actor->name(),
-                'kind' => __('core.pages.settings.request_log.user'),
+                'type' => __('core.pages.settings.request_log.user'),
                 'href' => route('users.index').'#user-'.$actor->actorId(),
             ]);
 

@@ -35,6 +35,6 @@ final readonly class RemovePrunedAutomationRuns
 
         $records = array_map(RecordReference::to(AutomationRun::class, ?), $event->runIds);
 
-        $this->chats->removeRecords($home->id, $records);
+        $this->chats->removeRecordMarks($home->id, $records);
     }
 }

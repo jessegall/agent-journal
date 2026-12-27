@@ -37,7 +37,7 @@ final class ChatPlanPage extends ChatRecordPanelPageLayout
      */
     #[Computed]
     public LiveProp|PlanPhasesData $phases {
-        get => DataResolver::liveReadOfNamedEvents($this->planPhases->resolve(...), $this->recordEvents(...));
+        get => DataResolver::liveReadWithLateEvents($this->planPhases->resolve(...), $this->recordEvents(...));
     }
 
     #[Hidden, FromContainer(PlanPhasesResolver::class)]

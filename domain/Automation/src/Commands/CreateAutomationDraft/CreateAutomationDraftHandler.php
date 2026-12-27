@@ -13,6 +13,7 @@ use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftFieldValidator;
 use Domain\Automation\Support\EditorAccess;
 use Domain\Automation\Support\ExampleDraftFactory;
+use Domain\Automation\Support\SentenceReader;
 use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Support\ServiceUseEditor;
 
@@ -24,6 +25,7 @@ final readonly class CreateAutomationDraftHandler extends CommandHandler
         private ServiceUseEditor $services,
         private EditorAccess $access,
         private ExampleDraftFactory $examples,
+        private SentenceReader $sentences,
     ) {}
 
     /**
@@ -34,8 +36,9 @@ final readonly class CreateAutomationDraftHandler extends CommandHandler
         $data = $command->data;
         $home = RecordReference::fromText($data->place);
         $known = $this->examples->fieldsOf($actor, $home, $data->example);
+        $asked = $data->sentence->flatMap($this->sentences->fieldsOf(?, $home, $data->timezone()))->getOrElse([]);
         $chosen = $this->fields->checked($data->fields);
-        $given = new DraftDefinition($known)->with($chosen)->fields;
+        $given = new DraftDefinition([...$known, ...$asked])->with($chosen)->fields;
         $fields = $this->services->checkedIn($actor, $home, new ServiceUseBag(), $given);
 
         $definition = new DraftDefinition()->with($fields);

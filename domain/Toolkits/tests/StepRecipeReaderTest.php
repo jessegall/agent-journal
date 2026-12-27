@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests;
 
-use Domain\Toolkits\Catalog\CatalogueEntrySource;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Catalogue\CatalogueEntrySource;
+use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Dto\ReleaseFile;
 use Domain\Toolkits\Dto\StagedFile;

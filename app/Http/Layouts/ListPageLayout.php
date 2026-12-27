@@ -167,7 +167,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|ClosureLazy|ListResultsData $results {
-        get => DataResolver::liveReadOfNamedEvents($this->readResults(...), $this->resultReloadEvents(...));
+        get => DataResolver::liveReadWithLateEvents($this->readResults(...), $this->resultReloadEvents(...));
     }
 
     /**
@@ -176,7 +176,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|ClosureLazy|ListFrameData $frame {
-        get => DataResolver::liveReadOfLate($this->buildFrame(...), $this->frameReloadSignals(...));
+        get => DataResolver::liveReadWithLateSignals($this->buildFrame(...), $this->frameReloadSignals(...));
     }
 
     /**
@@ -187,7 +187,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     #[Computed, DiffersPerPage]
     public LiveProp|ClosureLazy|Option $landing {
-        get => DataResolver::liveReadOfLate($this->shownLanding(...), $this->shownLandingSignals(...));
+        get => DataResolver::liveReadWithLateSignals($this->shownLanding(...), $this->shownLandingSignals(...));
     }
 
     /**
@@ -206,7 +206,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|Option $dialogDraft {
-        get => DataResolver::liveReadOfLate($this->dialogDrafts->resolve(...), $this->dialogDrafts->reloadSignals(...));
+        get => DataResolver::liveReadWithLateSignals($this->dialogDrafts->resolve(...), $this->dialogDrafts->reloadSignals(...));
     }
 
     /**
@@ -1145,7 +1145,7 @@ abstract class ListPageLayout extends PageObject implements Screen
             $choices[ListPageAddress::FILTER] ?? [],
             $this->listSearch(),
             $noneHere,
-            $clearHref,
+            new Some($clearHref),
             $groups,
             $owners,
         );

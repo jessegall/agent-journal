@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Commands;
 
 use Domain\Toolkits\Archives\Dto\ArchiveMember;
-use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
+use Domain\Toolkits\Commands\VerifyToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Enums\ArchiveStatus;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Exceptions\ToolkitRefused;

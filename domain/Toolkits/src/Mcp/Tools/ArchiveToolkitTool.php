@@ -9,7 +9,7 @@ use App\Authorization\Policy;
 use App\Engine\Bus\Command;
 use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
-use Domain\Toolkits\Catalog\ToolkitDrafter;
+use Domain\Toolkits\Catalogue\ToolkitDrafter;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Models\ToolkitEntry;

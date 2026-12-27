@@ -8,7 +8,7 @@ use App\Mcp\JournalServer;
 use Domain\Toolkits\Mcp\Tools\IndexToolkitsTool;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Override;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
@@ -18,7 +18,7 @@ final class IndexToolkitsToolTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;
     use SeedsToolkitEntries;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     #[Override]
     protected function setUp(): void

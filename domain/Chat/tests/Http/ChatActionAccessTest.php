@@ -18,9 +18,9 @@ use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
+use Domain\Core\Inboxes\Commands\ShareUpload\ShareUploadCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
-use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\MessageFilters;
@@ -143,7 +143,7 @@ final class ChatActionAccessTest extends EngineTestCase
             'close' => [ReaderActionAddress::of(HideInboxCommand::class, $chatId), []],
             'archive' => [ReaderActionAddress::of(ArchiveInboxCommand::class, $chatId), []],
             'unarchive' => [ReaderActionAddress::of(UnarchiveInboxCommand::class, $chatId), []],
-            'share file' => [ReaderActionAddress::of(UpdateUploadCommand::class, $chatId, $file), []],
+            'share file' => [ReaderActionAddress::of(ShareUploadCommand::class, $chatId, $file), []],
             'delete file' => [ReaderActionAddress::of(DeleteUploadCommand::class, $chatId, $file), []],
             'change message' => [
                 ReaderActionAddress::of(UpdateMessageCommand::class, $chatId, $message),

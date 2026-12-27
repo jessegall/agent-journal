@@ -35,7 +35,7 @@ final class DockerLogTextTest extends EngineTestCase
     {
         Http::fake(['docker/containers/01jc/logs*' => Http::response("pear\n")]);
 
-        $this->assertSame("pear\n", $this->app->make(DockerClient::class)->containerOutput('01jc'));
+        $this->assertSame("pear\n", $this->app->make(DockerClient::class)->containerStandardOutput('01jc'));
 
         Http::assertSent(
             static fn (Request $request): bool => $request->data() === ['stdout' => '1']

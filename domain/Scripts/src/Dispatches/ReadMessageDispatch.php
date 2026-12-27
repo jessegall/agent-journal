@@ -7,7 +7,7 @@ namespace Domain\Scripts\Dispatches;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Scripts\Attributes\WordOf;
-use Domain\Scripts\Contracts\ScriptCommand;
+use Domain\Scripts\Contracts\DispatchableCommand;
 use Domain\Scripts\Dto\ReadMessageInput;
 use Override;
 
@@ -15,7 +15,7 @@ use Override;
  * A script marks a message read, as the actor it runs for.
  */
 #[WordOf(InboxesDomain::class, 'ReadMessage', ReadMessageInput::class)]
-final readonly class ReadMessageDispatch implements ScriptCommand
+final readonly class ReadMessageDispatch implements DispatchableCommand
 {
     public function __construct(private InboxesApi $inboxes) {}
 

@@ -69,7 +69,7 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
      */
     #[Computed]
     public LiveProp|StartedAgentData $child {
-        get => DataResolver::liveReadOfNamedEvents($this->children->resolve(...), $this->headEvents(...));
+        get => DataResolver::liveReadWithLateEvents($this->children->resolve(...), $this->headEvents(...));
     }
 
     /**
@@ -126,7 +126,7 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
      */
     final protected function liveOfChild(Closure $read, array $furtherSignals = []): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents($read, function () use ($furtherSignals): array {
+        return DataResolver::liveReadWithLateEvents($read, function () use ($furtherSignals): array {
             $actor = RecordReference::toActor($this->childRequest->record()->actorId);
 
             return [
@@ -141,7 +141,7 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
      */
     final protected function liveOfWork(Closure $read): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents($read, $this->workEvents(...));
+        return DataResolver::liveReadWithLateEvents($read, $this->workEvents(...));
     }
 
     /**

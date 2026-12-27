@@ -260,14 +260,14 @@ final class ChatPageLayoutTest extends EngineTestCase
         $record = RecordReference::to(Task::class, $task->id);
 
         $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::ofRecord($record)));
-        $this->domain(ChatApi::class)->dock($chat->id, $record);
+        $this->domain(ChatApi::class)->dockRecord($chat->id, $record);
         $this->enterChatRun($run);
 
         $process = $this->asActor($agent, fn (): mixed => $this->dispatch(
             new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('tests', 'composer test')),
         ));
 
-        $this->domain(ChatApi::class)->dock($chat->id, RecordReference::to(Process::class, $process->id));
+        $this->domain(ChatApi::class)->dockRecord($chat->id, RecordReference::to(Process::class, $process->id));
 
         // The first tool of a turn begins it, which shows in several places: what is measured happens after it.
         $this->runCommand($run, 'toolu-first');

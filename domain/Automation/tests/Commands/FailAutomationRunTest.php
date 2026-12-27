@@ -12,7 +12,7 @@ use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Events\AutomationRunEnded;
-use Domain\Automation\Support\HistoryPruner;
+use Domain\Automation\Support\HistoryLimit;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\PicksOccurrences;
 use Tests\Support\Attributes\CommandTest;
@@ -61,7 +61,7 @@ final class FailAutomationRunTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->dispatch(new UpdateSettingCommand(HistoryPruner::KEPT, 1));
+        $this->dispatch(new UpdateSettingCommand(HistoryLimit::KEPT, 1));
 
         $automation = $this->automationAt('2027-02-01T10:30');
 

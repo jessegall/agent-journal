@@ -13,9 +13,9 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
-use Domain\Chat\Commands\OfferRecord\OfferRecordCommand;
+use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
-use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
+use Domain\Chat\Commands\UndockRecord\UndockRecordCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\CreateDockItemData;
@@ -23,7 +23,7 @@ use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Override;
 
@@ -32,7 +32,7 @@ use Override;
  */
 final readonly class ChatApi implements Contracts\ChatApi
 {
-    public function __construct(private CommandBus $commands, private MarkRegistry $marks) {}
+    public function __construct(private CommandBus $commands, private ToolMarkReader $marks) {}
 
     /**
      * {@inheritDoc}
@@ -60,7 +60,7 @@ final readonly class ChatApi implements Contracts\ChatApi
      * {@inheritDoc}
      */
     #[Override]
-    public function showRecord(string $inboxId, RecordReference $record): void
+    public function markRecord(string $inboxId, RecordReference $record): void
     {
         $this->commands->dispatch(new CreateChatMarkCommand($inboxId, CreateChatMarkData::ofRecord($record)));
     }
@@ -69,16 +69,16 @@ final readonly class ChatApi implements Contracts\ChatApi
      * {@inheritDoc}
      */
     #[Override]
-    public function dock(string $inboxId, RecordReference $record): void
+    public function dockRecord(string $inboxId, RecordReference $record): void
     {
-        $this->commands->dispatch(new OfferRecordCommand($inboxId, $record));
+        $this->commands->dispatch(new DockRecordCommand($inboxId, $record));
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function dockAgain(string $inboxId, RecordReference $record): void
+    public function createDockItem(string $inboxId, RecordReference $record): void
     {
         $this->commands->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::new($record->toText())));
     }
@@ -87,9 +87,9 @@ final readonly class ChatApi implements Contracts\ChatApi
      * {@inheritDoc}
      */
     #[Override]
-    public function undock(RecordReference $record): void
+    public function undockRecord(RecordReference $record): void
     {
-        $this->commands->dispatch(new UndockItemsCommand($record->toText(), UndockItemsData::now()));
+        $this->commands->dispatch(new UndockRecordCommand($record->toText(), UndockItemsData::now()));
     }
 
     /**
@@ -116,7 +116,7 @@ final readonly class ChatApi implements Contracts\ChatApi
      * {@inheritDoc}
      */
     #[Override]
-    public function removeRecords(string $inboxId, array $records): void
+    public function removeRecordMarks(string $inboxId, array $records): void
     {
         $references = array_map(static fn (RecordReference $record): string => $record->toText(), $records);
 

@@ -11,6 +11,7 @@ use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
+use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Http\Menus\AutomationMessageMenuExtension;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -36,8 +37,13 @@ final class AutomationMessageMenuExtensionTest extends EngineTestCase
 
         $this->assertSame(
             [
-                'phrase' => 'Blocked again',
-                'speakerId' => $writer->actorId(),
+                'fields' => [
+                    'trigger' => [
+                        'type' => TriggerType::Said,
+                        'phrase' => 'Blocked again',
+                        'actorId' => $writer->actorId(),
+                    ],
+                ],
                 'place' => "inbox:{$chat->id}",
                 'createHref' => ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class),
                 'type' => 'automation.automate-message',

@@ -19,7 +19,7 @@ use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationRunResource;
-use Domain\Automation\Support\HistoryPruner;
+use Domain\Automation\Support\HistoryLimit;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
@@ -157,7 +157,7 @@ final class RunAutomationNowTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->dispatch(new UpdateSettingCommand(HistoryPruner::KEPT, 2));
+        $this->dispatch(new UpdateSettingCommand(HistoryLimit::KEPT, 2));
 
         $first = $this->automationAt('2027-02-01T10:30');
         $second = $this->automationAt('2027-02-01T10:30');

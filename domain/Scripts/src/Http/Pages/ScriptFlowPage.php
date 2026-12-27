@@ -13,7 +13,7 @@ use Domain\Scripts\Http\Requests\ScriptFlowRequest;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A script with the flow of its compiled working copy beside it.
+ * A script with its flow beside it.
  */
 #[TypeScript]
 #[PanelComponent('components/reader/ScriptFlowPanel')]

@@ -33,7 +33,7 @@ final class UndockQuestionTest extends EngineTestCase
         $this->assertSame(1, DockItem::query()->openIn($chat->id)->count());
 
         $this->dispatch(
-            new UpdateQuestionCommand($question->id, UpdateQuestionData::new(status: QuestionStatus::Revoked)),
+            new UpdateQuestionCommand($question->id, UpdateQuestionData::new(status: QuestionStatus::Withdrawn)),
         );
 
         $this->assertSame(0, DockItem::query()->openIn($chat->id)->count());

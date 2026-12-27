@@ -161,7 +161,7 @@ final readonly class ScriptNameResolver
         return $this->problemWith(
             $name,
             $this->pages,
-            'scripts.language.script_name_resolver.problem_with.unknown_page',
+            'scripts.language.names.unknown_page',
         );
     }
 
@@ -173,7 +173,7 @@ final readonly class ScriptNameResolver
         return $this->problemWith(
             $name,
             $this->commands,
-            'scripts.language.script_name_resolver.problem_with.unknown_command',
+            'scripts.language.names.unknown_command',
         );
     }
 
@@ -182,7 +182,7 @@ final readonly class ScriptNameResolver
      */
     public function triggerProblemWith(string $name): string
     {
-        return $this->problemWith($name, $this->triggers, 'scripts.language.script_name_resolver.problem_with.unknown');
+        return $this->problemWith($name, $this->triggers, 'scripts.language.names.unknown');
     }
 
     /**
@@ -193,7 +193,7 @@ final readonly class ScriptNameResolver
         return $this->problemWith(
             $name,
             $this->scopes,
-            'scripts.language.script_name_resolver.problem_with.unknown_scope',
+            'scripts.language.names.unknown_scope',
         );
     }
 
@@ -260,7 +260,7 @@ final readonly class ScriptNameResolver
         $isInTwoGroups = count($this->matchesOf($name, $registered)) > 1;
 
         if ($isInTwoGroups) {
-            return __('scripts.language.script_name_resolver.problem_with.two_groups', ['name' => $name]);
+            return __('scripts.language.names.two_groups', ['name' => $name]);
         }
 
         $elsewhere = array_find($registered, static fn (RegisteredName $found): bool => $found->key() === $name);
@@ -269,7 +269,7 @@ final readonly class ScriptNameResolver
             return __($unknownKey, ['name' => $name]);
         }
 
-        return __('scripts.language.script_name_resolver.problem_with.add_use', [
+        return __('scripts.language.names.add_use', [
             'name' => $name,
             'group' => $elsewhere->group(),
         ]);

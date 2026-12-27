@@ -39,24 +39,24 @@ use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
+use Domain\Chat\Commands\DockIfRoom\DockIfRoomCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\LetAgentsReadOutside\LetAgentsReadOutsideCommand;
 use Domain\Chat\Commands\MarkAgentChange\MarkAgentChangeCommand;
+use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
 use Domain\Chat\Commands\MarkWorkMessage\MarkWorkMessageCommand;
 use Domain\Chat\Commands\MoveChatTab\MoveChatTabCommand;
 use Domain\Chat\Commands\NotifyWhenBehind\NotifyWhenBehindCommand;
-use Domain\Chat\Commands\OfferRecord\OfferRecordCommand;
 use Domain\Chat\Commands\OpenChatPin\OpenChatPinCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Commands\PlaceChatCard\PlaceChatCardCommand;
 use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
-use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\UndockChatItems\UndockChatItemsCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
-use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
+use Domain\Chat\Commands\UndockRecord\UndockRecordCommand;
 use Domain\Chat\Commands\UnpinChat\UnpinChatCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
@@ -195,10 +195,10 @@ use Override;
         CreateDockItemCommand::class,
         UpdateDockItemCommand::class,
         UndockItemCommand::class,
-        ShowRecordCommand::class,
-        OfferRecordCommand::class,
+        MarkAndDockRecordCommand::class,
         DockRecordCommand::class,
-        UndockItemsCommand::class,
+        DockIfRoomCommand::class,
+        UndockRecordCommand::class,
         UndockChatItemsCommand::class,
         ReplyToChatMarkCommand::class,
         WriteChatMarkCommand::class,

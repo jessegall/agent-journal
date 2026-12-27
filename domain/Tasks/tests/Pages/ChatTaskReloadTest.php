@@ -47,7 +47,7 @@ final class ChatTaskReloadTest extends EngineTestCase
         }
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket', brief: 'It drops.')));
-        $this->domain(ChatApi::class)->dock($chat->id, RecordReference::to(Task::class, $task->id));
+        $this->domain(ChatApi::class)->dockRecord($chat->id, RecordReference::to(Task::class, $task->id));
         $uri = route('chats.tasks.show', ['inbox' => $chat->id, 'record' => $task->id]);
         $page = $this->get($uri)->assertOk()->viewData('page');
 

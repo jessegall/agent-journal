@@ -15,7 +15,7 @@ final class RequestActorData extends JournalData
 {
     public function __construct(
         public readonly string $name,
-        public readonly string $kind,
+        public readonly string $type,
         public readonly string $href,
     ) {}
 }

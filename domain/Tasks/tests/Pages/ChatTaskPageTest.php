@@ -75,7 +75,7 @@ final class ChatTaskPageTest extends EngineTestCase
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket', brief: 'It drops.')));
 
-        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Task::class, $task->id));
+        $this->domain(ChatApi::class)->dockRecord($chatId, RecordReference::to(Task::class, $task->id));
 
         return [$chatId, $task->id];
     }

@@ -162,7 +162,7 @@ final class PlanPhasesData extends JournalData
      */
     private static function optionOf(TaskContract $task): CreationOptionData
     {
-        $label = __('plans.phase.task_line_of.text', [
+        $label = __('plans.phase.task_line', [
             'number' => $task->number,
             'title' => $task->title,
         ]);

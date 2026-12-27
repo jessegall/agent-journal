@@ -62,7 +62,7 @@ final readonly class OpenDirectInboxHandler extends CommandHandler
      */
     private function labelFor(Actor $actor, Actor $other): string
     {
-        return __('inboxes.shared_inbox_resolver.label', [
+        return __('inboxes.shared_inbox.label', [
             'actor' => $this->names->nameOf($actor->actorId()),
             'other' => $this->names->nameOf($other->actorId()),
         ]);

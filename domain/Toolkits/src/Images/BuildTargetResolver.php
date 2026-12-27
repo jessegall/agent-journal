@@ -12,7 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
 use App\Engine\Sessions\Dto\SourceImage;
-use Domain\Toolkits\Catalog\InstalledCatalogueReader;
+use Domain\Toolkits\Catalogue\InstalledCatalogueReader;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Dto\TargetObservation;
 use Illuminate\Contracts\Cache\Repository;

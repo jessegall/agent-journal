@@ -58,6 +58,17 @@ final class MachineMemoryScriptTest extends EngineTestCase
         );
     }
 
+    #[TestWith(["MemTotal: 12000 kB\nMemFree: 1 kB\nMemAvailable: 1001 kB\n", "total=12288000,short=no\n"], 'more than a twelfth')]
+    #[TestWith(["MemTotal: 12000 kB\nMemAvailable: 1000 kB\n", "total=12288000,short=yes\n"], 'a twelfth')]
+    #[TestWith(["Something: else\n", ''], 'a system that does not tell it')]
+    public function test_linux_is_short_when_a_twelfth_or_less_can_be_used(string $told, string $expected): void
+    {
+        $script = base_path('domain/Terminals/resources/terminal/lib/machine-memory.sh');
+        $run = Process::input($told)->run(['sh', '-c', '. "$0"; linux_memory', $script]);
+
+        $this->assertSame($expected, $run->output());
+    }
+
     private function readWith(string $path): string
     {
         $script = base_path('domain/Terminals/resources/terminal/lib/machine-memory.sh');

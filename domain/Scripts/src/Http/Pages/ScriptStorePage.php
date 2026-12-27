@@ -40,7 +40,7 @@ final class ScriptStorePage extends ScriptPanelPageLayout
      */
     #[Computed]
     public LiveProp|ScriptStorePanelData $store {
-        get => DataResolver::liveReadOfNamedEvents($this->storePanel->resolve(...), $this->storeEvents(...));
+        get => DataResolver::liveReadWithLateEvents($this->storePanel->resolve(...), $this->storeEvents(...));
     }
 
     /**

@@ -38,6 +38,6 @@ final readonly class ShowAutomationRun
 
         $run = RecordReference::to(AutomationRun::class, $ended->runId);
 
-        $this->current->actingAsJournal(fn () => $this->chats->showRecord($place->id, $run));
+        $this->current->actingAsJournal(fn () => $this->chats->markRecord($place->id, $run));
     }
 }

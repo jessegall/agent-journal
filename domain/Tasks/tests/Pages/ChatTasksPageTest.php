@@ -77,7 +77,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $data = CreateTaskData::new(title: 'Outage', brief: 'Down.', priority: TaskPriority::Critical->value);
         $critical = $this->dispatch(new CreateTaskCommand($data));
 
-        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Task::class, $critical->id));
+        $this->domain(ChatApi::class)->dockRecord($chatId, RecordReference::to(Task::class, $critical->id));
 
         $page = $this->get(route('chats.tasks', ['inbox' => $chatId]));
         $items = collect($page->inertiaProps('items.items'))->keyBy('label');
@@ -215,7 +215,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $made = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Made')));
 
-        $this->domain(ChatApi::class)->undock(RecordReference::to(Task::class, $made->id));
+        $this->domain(ChatApi::class)->undockRecord(RecordReference::to(Task::class, $made->id));
 
         $items = $this->get(route('chats.tasks', ['inbox' => $chatId]))->inertiaProps('items.items');
 
@@ -493,7 +493,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket', brief: 'It drops.')));
 
-        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Task::class, $task->id));
+        $this->domain(ChatApi::class)->dockRecord($chatId, RecordReference::to(Task::class, $task->id));
 
         return [$chatId, $task->id];
     }

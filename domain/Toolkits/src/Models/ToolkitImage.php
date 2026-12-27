@@ -36,6 +36,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
@@ -287,11 +288,14 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the image's toolkits differ from those of its last Build.
+     * Whether the image's toolkits differ from those of its last Build, in whatever order it names them.
      */
     public function isChanged(): bool
     {
-        return $this->toolkits !== $this->builtKeys();
+        $chosen = Arr::sort($this->toolkits);
+        $built = Arr::sort($this->builtKeys());
+
+        return array_values($chosen) !== array_values($built);
     }
 
     /**

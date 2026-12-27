@@ -34,7 +34,7 @@ final class UpdateMessageTool extends CommandTool
                 ->description(__('inboxes.mcp.tools.update_message.inbox.description'))
                 ->required(),
             'message' => $schema->string()
-                ->description(__('inboxes.mcp.tools.update_message.description.the_id_of'))
+                ->description(__('inboxes.mcp.tools.update_message.description.message'))
                 ->required(),
             'body' => $schema->string()
                 ->description(__('inboxes.mcp.tools.update_message.body.description'))

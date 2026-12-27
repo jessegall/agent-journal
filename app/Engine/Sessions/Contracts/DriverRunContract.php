@@ -94,7 +94,7 @@ interface DriverRunContract extends ApiRecord
     public Option $folderKey { get; }
 
     /**
-     * The period of work it belongs to; none for a run from before there were any.
+     * The period of work it belongs to; none for a run outside one.
      *
      * @var Option<string>
      */

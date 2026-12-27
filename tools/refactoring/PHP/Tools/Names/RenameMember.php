@@ -143,6 +143,16 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
                         ], []),
                         ['tests/Fixtures/RefactorTools/RenameUnknown/Crate.php'],
                     ),
+                    new ToolFixtureCase(
+                        'a method is renamed on the object a test or the container makes of a class; on one made of a name nobody knows it stays',
+                        new RenameMember([
+                            ['method', 'Tests\\Fixtures\\RefactorTools\\RenameMade\\Lantern', 'burn', 'light'],
+                        ], []),
+                        [
+                            'tests/Fixtures/RefactorTools/RenameMade/Harbour.php',
+                            'tests/Fixtures/RefactorTools/RenameMade/Lantern.php',
+                        ],
+                    ),
                 ];
             }
 

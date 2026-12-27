@@ -217,17 +217,6 @@ describe("the sidebar", () => {
         view.unmount();
     });
 
-    it("shows a guest the name without a menu", () => {
-        page.props.viewer.type = "guest";
-
-        const view = mount(menuHosted(AppSidebar), { props: { shell } });
-
-        expect(view.get("aside header").text()).toContain("Journal");
-        expect(view.find('button[aria-label="Journal"]').exists()).toBe(false);
-
-        page.props.viewer.type = "owner";
-    });
-
     it("draws the icon of a page at 16 px, as the design does", () => {
         page.props.navigation = {
             items: [

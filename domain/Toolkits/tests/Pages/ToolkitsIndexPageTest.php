@@ -7,10 +7,10 @@ namespace Domain\Toolkits\Tests\Pages;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
-use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Commands\VerifyToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Enums\ArchiveStatus;
 use Domain\Toolkits\Http\Dialogs\ArchiveDialog;
 use Domain\Toolkits\Http\Dialogs\CreateToolkitDialog;
@@ -18,7 +18,7 @@ use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Models\ToolkitArchive;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Domain\Toolkits\Tests\Support\VerifiesArchives;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -32,7 +32,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;
     use SeedsToolkitEntries;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
     use VerifiesArchives;
 
     /**

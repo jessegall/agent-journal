@@ -11,7 +11,7 @@ use App\Engine\Sessions\DriverRunFilters;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 
@@ -25,7 +25,7 @@ final readonly class MarkTurnDone
     public function __construct(
         private CommandBus $commands,
         private DriverRunStore $runs,
-        private MarkRegistry $marks,
+        private ToolMarkReader $marks,
     ) {}
 
     /**
@@ -41,12 +41,12 @@ final readonly class MarkTurnDone
         $source = new MarkSource(
             $written->origin,
             self::class,
-            MarkRegistry::DONE,
+            ToolMarkReader::DONE,
             MarkStep::Lifecycle,
             $written->messageId,
         );
 
-        foreach ($this->marks->commandOf($source, MarkRegistry::DONE, new MarkContent()) as $command) {
+        foreach ($this->marks->commandOf($source, ToolMarkReader::DONE, new MarkContent()) as $command) {
             $this->commands->dispatch($command);
         }
     }

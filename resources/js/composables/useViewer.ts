@@ -8,7 +8,6 @@ import { initialsOf } from "@shared/initials";
  */
 export function useViewer() {
     const page = usePage();
-    const isGuest = computed(() => page.props.viewer.type === "guest");
     const roleLabel = computed(() => {
         const label = page.props.viewer.type === "owner" ? "ownerLabel" : "memberLabel";
 
@@ -18,5 +17,5 @@ export function useViewer() {
     const roleLine = computed(() => (name.value === roleLabel.value ? null : roleLabel.value));
     const initials = computed(() => initialsOf(name.value));
 
-    return { isGuest, name, roleLine, initials };
+    return { name, roleLine, initials };
 }

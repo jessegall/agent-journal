@@ -10,7 +10,7 @@ use Domain\Toolkits\Mcp\Tools\SaveCustomToolTool;
 use Domain\Toolkits\Mcp\Tools\UpdateToolkitImageTool;
 use Domain\Toolkits\Policies\ToolkitImagePolicy;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -19,7 +19,7 @@ final class ToolkitImagePolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;
     use SeedsToolkitImages;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     public function test_an_image_is_changed_by_its_owners_alone(): void
     {

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Pages;
 
 use App\Http\Data\DialogReferenceData;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Data\ToolEditorData;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Http\Dialogs\ToolDialog;
 use Domain\Toolkits\Http\Pages\ToolsPage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
-use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -22,7 +22,7 @@ use Tests\Support\EngineTestCase;
 final class ToolsPageTest extends EngineTestCase
 {
     use SeedsToolkitEntries;
-    use UsesTestCatalogs;
+    use UsesTestCatalogues;
 
     #[Override]
     protected function setUp(): void

@@ -7,6 +7,14 @@ return [
 
     'act_as_tool_caller.unknown_caller' => 'The journal could not tell which agent made this call, so nothing was done. Make the call again.',
 
+    // ----------[ Actions ]----------
+
+    'actions.published' => 'Publishing. Each agent gets the changes from its next turn.',
+    'actions.role_changed' => 'Role of :name changed',
+    'actions.uninstall_started' => 'The journal is being uninstalled.',
+    'actions.update_started' => 'The update starts within a minute. The journal restarts briefly.',
+    'actions.user_deleted' => ':name deleted',
+
     // ----------[ Actors ]----------
 
     'actors.actor.unnamed' => 'Unnamed',
@@ -31,9 +39,6 @@ return [
     'app_context.journal_menu.light' => 'Light',
     'app_context.journal_menu.sign_out' => 'Sign out',
     'app_context.journal_menu.system' => 'System',
-    'app_context.navigation.navigation_of.label.journal' => 'Journal',
-    'app_context.navigation.navigation_of.label.settings' => 'Settings',
-    'app_context.navigation.navigation_of.label.users' => 'Users',
     'app_context.shell.collapse_sidebar' => 'Collapse sidebar',
     'app_context.shell.expand_sidebar' => 'Expand sidebar',
     'app_context.shell.member_label' => 'Member',
@@ -81,16 +86,6 @@ return [
     'code_language.vue' => 'Vue',
     'code_language.xml' => 'XML',
     'code_language.yaml' => 'YAML',
-
-    // ----------[ Controllers ]----------
-
-    'controllers.publishing.published' => 'Publishing. Each agent gets the changes from its next turn.',
-    'controllers.settings.request_uninstall' => 'The journal is being uninstalled.',
-    'controllers.settings.request_update' => 'The update starts within a minute. The journal restarts briefly.',
-    'controllers.setup.confirm_two_step.wrong_code' => 'Wrong code · Try the newest one',
-    'controllers.sign_in.confirm_code.wrong_code' => 'Wrong code · Try again',
-    'controllers.users.deleted' => ':name deleted',
-    'controllers.users.role_changed' => 'Role of :name changed',
 
     // ----------[ Creation Form ]----------
 
@@ -529,16 +524,16 @@ return [
     'frontend.color_schemes.islands_dark' => 'Islands Dark',
     'frontend.color_schemes.islands_light' => 'Islands Light',
     'frontend.color_schemes.journal' => 'Journal',
-    'frontend.dialog.creation.an_agent_fills_the' => 'Filled by an agent',
-    'frontend.dialog.creation.describe_it_in_a' => 'Describe it in a sentence',
+    'frontend.dialog.creation.describe' => 'Describe it in a sentence',
     'frontend.dialog.creation.draft' => 'Draft',
     'frontend.dialog.creation.draft_differs' => 'Different draft text for :fields',
     'frontend.dialog.creation.drafted' => 'Drafted by an agent',
+    'frontend.dialog.creation.filled_by_agent' => 'Filled by an agent',
     'frontend.dialog.creation.stop' => 'Stop',
     'frontend.dialog.creation.use_draft' => 'Use draft',
     'frontend.dialog.reading.failed' => 'Couldn\'t load',
     'frontend.dialog.reading.waiting' => 'Loading',
-    'frontend.dialog.root.close_a_dialog_menu' => 'Close a dialog, menu or list',
+    'frontend.dialog.root.close' => 'Close a dialog, menu or list',
     'frontend.display.agent_state.failed' => 'Failed',
     'frontend.display.agent_state.idle' => 'Idle',
     'frontend.display.agent_state.offline' => 'Offline',
@@ -598,7 +593,7 @@ return [
     'frontend.form.select.search' => 'Search',
     'frontend.framework.browser_errors.browser_error' => 'Browser error',
     'frontend.framework.failed_presses.not_reached' => 'No connection with the journal. Try again.',
-    'frontend.framework.page_table.the_page_is_drawn' => 'The page :name is drawn by both :first and :second.',
+    'frontend.framework.page_table.drawn_twice' => 'The page :name is drawn by both :first and :second.',
     'frontend.help.all' => 'All',
     'frontend.help.all_tools' => 'All tools',
     'frontend.help.build' => 'Build',
@@ -623,9 +618,9 @@ return [
     'frontend.layout.pan_zoom_area.zoom_in' => 'Zoom in',
     'frontend.layout.pan_zoom_area.zoom_out' => 'Zoom out',
     'frontend.layout.splitter.resize_panes' => 'Resize panes',
-    'frontend.list.box.choose_the_active_item' => 'Select item',
     'frontend.list.box.menus_and_lists' => 'Menus and lists',
     'frontend.list.box.move_between_items' => 'Move between items',
+    'frontend.list.box.select_item' => 'Select item',
     'frontend.list.owner_group.more' => ':count more',
     'frontend.list.owner_group.more_chats' => '{1} :count more chat|[2,*] :count more chats',
     'frontend.list.page_header.close_search' => 'Close search',
@@ -638,12 +633,12 @@ return [
     'frontend.list.panel_item_setting.label_of' => ':setting of :subject: :value',
     'frontend.list.panel_list.show_older' => 'Show older',
     'frontend.menu.context.menus_and_lists' => 'Menus and lists',
-    'frontend.menu.context.open_the_context_menu' => 'Open context menu',
+    'frontend.menu.context.open' => 'Open context menu',
     'frontend.menu.view_popover.view' => 'View',
     'frontend.missing_pages.deleted' => 'Deleted · Your text is still here',
     'frontend.navigation.path' => 'Path',
     'frontend.navigation.steps_between' => 'Show full path',
-    'frontend.page_components.the_page_names_a' => 'The page names a component that does not exist: :path',
+    'frontend.page_components.missing' => 'The page names a component that does not exist: :path',
     'frontend.pages.settings.health.all_fine' => 'All fine',
     'frontend.pages.settings.health.also' => 'Also',
     'frontend.pages.settings.health.chart' => ':name, last 6 hours, now :value, limit :limit',
@@ -759,7 +754,7 @@ return [
     'frontend.shared.shortcuts.menus_and_lists' => 'Menus and lists',
     'frontend.shared.shortcuts.this_page' => 'This page',
     'frontend.shared.text_edits.paste_refused' => 'Clipboard unavailable · Paste with Ctrl+V or ⌘V',
-    'frontend.shared.use_copy.could_not_copy_try' => 'Copy failed · Try again',
+    'frontend.shared.use_copy.failed' => 'Copy failed · Try again',
     'frontend.shared.use_panel_list_view.compact' => 'Compact',
     'frontend.shared.use_panel_list_view.complexity' => 'Complexity',
     'frontend.shared.use_panel_list_view.large' => 'Large',
@@ -800,8 +795,8 @@ return [
     'frontend.usage.resets_in' => 'resets in :time',
     'frontend.usage.resets_on' => 'resets :day',
     'frontend.use_shell_overlays.anywhere' => 'Anywhere',
-    'frontend.use_shell_overlays.every_command_page_and' => 'Commands, pages and items',
     'frontend.use_shell_overlays.open_this_help' => 'Open this help',
+    'frontend.use_shell_overlays.search_line' => 'Commands, pages and items',
     'frontend.users.add' => 'Invite user',
     'frontend.users.add_line' => 'Send an invite link to set a password',
     'frontend.users.added' => ':name is added',
@@ -1021,6 +1016,12 @@ return [
     'mcp.unknown_arguments' => 'This tool does not take :names. Leave it out and call again: the schema of the tool names everything it takes.',
     'mcp.unknown_arguments_for' => ':tool takes :required, not :names.',
 
+    // ----------[ Navigation ]----------
+
+    'navigation.journal' => 'Journal',
+    'navigation.settings' => 'Settings',
+    'navigation.users' => 'Users',
+
     // ----------[ Overview ]----------
 
     'overview.image_commands' => 'Commands of your image',
@@ -1187,15 +1188,15 @@ return [
     'pages.settings.services.states.paused' => 'Paused',
     'pages.settings.services.states.restarting' => 'Restarting',
     'pages.settings.services.states.running' => 'Running',
-    'pages.settings.setups_index.actions_of.label.continue' => 'Continue',
-    'pages.settings.setups_index.actions_of.label.restart' => 'Restart',
-    'pages.settings.setups_index.actions_of.label.start' => 'Start',
-    'pages.settings.setups_index.line_of.completed' => 'Completed',
-    'pages.settings.setups_index.line_of.in_progress' => 'In progress · :progress',
-    'pages.settings.setups_index.line_of.not_started' => 'Not started',
-    'pages.settings.setups_index.line_of.progress' => 'step :stage of :stage_count',
-    'pages.settings.setups_index.line_of.restarted' => 'Restarted · :progress',
-    'pages.settings.setups_index.line_of.skipped' => 'Skipped',
+    'pages.settings.setups_index.actions.continue' => 'Continue',
+    'pages.settings.setups_index.actions.restart' => 'Restart',
+    'pages.settings.setups_index.actions.start' => 'Start',
+    'pages.settings.setups_index.line.completed' => 'Completed',
+    'pages.settings.setups_index.line.in_progress' => 'In progress · :progress',
+    'pages.settings.setups_index.line.not_started' => 'Not started',
+    'pages.settings.setups_index.line.progress' => 'step :stage of :stage_count',
+    'pages.settings.setups_index.line.restarted' => 'Restarted · :progress',
+    'pages.settings.setups_index.line.skipped' => 'Skipped',
     'pages.settings.setups_index.note' => 'Skipped setups stay here. Restart one to go through it again.',
     'pages.settings.setups_index.title' => 'Setups',
     'pages.settings.system_log.data_label' => 'Data',
@@ -1386,6 +1387,10 @@ return [
     'search_refused.unknown_attribute' => 'A :type has no :attribute to search. It has: :offered.',
     'search_refused.unknown_type' => 'There is no :type to search. There are: :offered.',
 
+    // ----------[ Setup ]----------
+
+    'setup.wrong_code' => 'Wrong code · Try the newest one',
+
     // ----------[ Setups ]----------
 
     'setups.step.header_title' => 'Journal setup',
@@ -1400,6 +1405,7 @@ return [
     'sign_in.line.use_key' => 'Use your :service key for this journal? [y/N]',
     'sign_in.needed' => 'Needed',
     'sign_in.not_valid' => 'Not valid',
+    'sign_in.wrong_code' => 'Wrong code · Try again',
 
     // ----------[ Support ]----------
 
@@ -1790,10 +1796,6 @@ return [
     'terminal_texts.update.work_runs' => 'Work still runs, so nothing changed: :answer. Run the update again once it has ended.',
     'terminal_texts.update.work_started' => 'Work still runs after the new version was built, so the old one is back. Run the update again once it has ended.',
     'terminal_texts.update.work_unknown' => 'The journal could not say whether work runs, so nothing changed: :answer. Start it with docker compose up -d, then run the update again.',
-
-    // ----------[ Types ]----------
-
-    'types.owner_module.export_line_of' => 'export * from "./:owner";',
 
     // ----------[ Usage ]----------
 
