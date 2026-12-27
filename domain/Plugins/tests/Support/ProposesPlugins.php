@@ -114,7 +114,7 @@ trait ProposesPlugins
         $containers = $this->createMock(ShortLivedContainerRunner::class);
 
         $containers->expects($this->exactly($times))
-            ->method('result')
+            ->method('run')
             ->willReturn(new ContainerResult(new Some(0), $output));
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);

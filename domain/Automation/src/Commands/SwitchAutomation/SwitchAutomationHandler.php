@@ -26,7 +26,7 @@ final readonly class SwitchAutomationHandler extends CommandHandler
         if ($command->data->isOn) {
             $this->access->assertMayRun($this->current->actor(), $automation);
 
-            if ($automation->reach()->leavesHome() && ! $this->access->originalActorsHaveAccess($automation)) {
+            if (! $this->access->allowsWork($automation)) {
                 throw AutomationRefused::unavailableReach();
             }
         }

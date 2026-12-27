@@ -101,7 +101,7 @@ trait RunsPluginChecks
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
 
-        $containers->method('resultWithoutNetwork')->willReturn(new ContainerResult(new Some(0), $printed));
+        $containers->method('run')->willReturn(new ContainerResult(new Some(0), $printed));
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
     }

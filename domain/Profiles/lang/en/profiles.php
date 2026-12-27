@@ -106,8 +106,6 @@ return [
     'frontend.profile_danger.question' => 'Delete :name?',
     'frontend.profile_danger.title' => 'Danger zone',
     'frontend.profile_danger.undo' => 'Undo',
-    'frontend.profile_entry.add' => 'Add',
-    'frontend.profile_entry.missing' => ':field needed',
     'frontend.profile_image.images' => 'Toolkits',
     'frontend.profile_image.next_start' => 'Applies at the agent\'s next start',
     'frontend.profile_image.pick' => 'Image',

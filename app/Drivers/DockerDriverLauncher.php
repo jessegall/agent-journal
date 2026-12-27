@@ -343,13 +343,8 @@ final readonly class DockerDriverLauncher implements DriverLauncher
      */
     private function imageForStart(DriverProcessOptions $start): string
     {
-        foreach ($start->driverImage as $receipt) {
-            $this->images->assertCurrent($receipt);
-
-            return $receipt->imageDigest;
-        }
-
-        return $this->images->providerImage($this->providers->of($start->driver))->digest;
+        return $this->receiptImageOf($start)
+            ->getOrCall(fn (): string => $this->images->providerImage($this->providers->of($start->driver))->digest);
     }
 
     /**
@@ -363,13 +358,28 @@ final readonly class DockerDriverLauncher implements DriverLauncher
      */
     private function preparedImageOf(DriverProcessOptions $start): string
     {
+        return $this->receiptImageOf($start)
+            ->getOrCall(fn (): string => $this->preparedProviderImageOf($this->providers->of($start->driver)));
+    }
+
+    /**
+     * The id of the image of the start's receipt, which Docker still has to hold on this machine; none for a start that
+     * brings no receipt.
+     *
+     * @param  DriverProcessOptions  $start
+     * @return Option<string>
+     *
+     * @throws DriverStartRefused
+     */
+    private function receiptImageOf(DriverProcessOptions $start): Option
+    {
         foreach ($start->driverImage as $receipt) {
             $this->images->assertCurrent($receipt);
 
-            return $receipt->imageDigest;
+            return new Some($receipt->imageDigest);
         }
 
-        return $this->preparedProviderImageOf($this->providers->of($start->driver));
+        return new None();
     }
 
     /**

@@ -519,6 +519,171 @@ return [
         ],
     ],
     [
+        'key' => 'java-install',
+        'name' => 'Java',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '06674a831572f3a00bf79fa555965567ddef6844af4752b6059f7ad8c97e67c0',
+                'inputs' => [
+                    'lines' => 'COPY --from=eclipse-temurin:25-jdk@sha256:'
+                        .'a3004be8af9de358fb952d3535a3c3475d16d32430b9dff29f91a6fb8f9c8677'
+                        ." /opt/java/openjdk /usr/local/java\n"
+                        .'ENV JAVA_HOME=/usr/local/java PATH=$PATH:/usr/local/java/bin',
+                    'exports' => [
+                        'java' => 'java',
+                        'javac' => 'javac',
+                    ],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'java',
+        'name' => 'java',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'java-install',
+                    'version' => 1,
+                ],
+                'programs' => [
+                    'java' => 'java',
+                    'javac' => 'javac',
+                ],
+                'arguments' => ['--version'],
+                'group' => 'Java',
+            ],
+        ],
+    ],
+    [
+        'key' => 'maven-install',
+        'name' => 'Maven',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [
+                    [
+                        'key' => 'java-install',
+                        'version' => 1,
+                    ],
+                ],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '369bb0959c37bf4e7711c641a591117ad77d9aada245dd1ea23736834a9026f2',
+                'inputs' => [
+                    'lines' => 'COPY --from=maven:3.9-eclipse-temurin-25@sha256:'
+                        .'93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976'
+                        ." /usr/share/maven /usr/local/maven\n"
+                        .'ENV PATH=$PATH:/usr/local/maven/bin',
+                    'exports' => ['mvn' => 'mvn'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'mvn',
+        'name' => 'mvn',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'maven-install',
+                    'version' => 1,
+                ],
+                'programs' => ['mvn' => 'mvn'],
+                'arguments' => ['--version'],
+                'group' => 'Java',
+            ],
+        ],
+    ],
+    [
+        'key' => 'gradle-install',
+        'name' => 'Gradle',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [
+                    [
+                        'key' => 'java-install',
+                        'version' => 1,
+                    ],
+                ],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => 'fa1e50f10abcf1ab40f06bc17ab858624bd90f79939f0edb11aa9a6e42665129',
+                'inputs' => [
+                    'lines' => 'COPY --from=gradle:9-jdk25@sha256:'
+                        .'252142bf1c383d09281569bafad41e4cd4e5bb1e08f275fe3e735adb761e20e4'
+                        ." /opt/gradle /usr/local/gradle\n"
+                        .'ENV PATH=$PATH:/usr/local/gradle/bin',
+                    'exports' => ['gradle' => 'gradle'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'gradle',
+        'name' => 'gradle',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'gradle-install',
+                    'version' => 1,
+                ],
+                'programs' => ['gradle' => 'gradle'],
+                'arguments' => ['--version'],
+                'group' => 'Java',
+            ],
+        ],
+    ],
+    [
+        'key' => 'dotnet-install',
+        'name' => '.NET',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '7bfae1968f75d80196bda54a92f214e4ebac7bacdf1335d03cef46bf38ce7c56',
+                'inputs' => [
+                    'lines' => "RUN apt-get update && apt-get install -y --no-install-recommends \\\n"
+                        ." \"\$(apt-cache search --names-only '^libicu[0-9]+\$' | cut -d ' ' -f 1 | head -n 1)\" \\\n"
+                        ." && rm -rf /var/lib/apt/lists/*\n"
+                        .'COPY --from=mcr.microsoft.com/dotnet/sdk:10.0@sha256:'
+                        .'20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60'
+                        ." /usr/share/dotnet /usr/local/dotnet\n"
+                        .'ENV DOTNET_ROOT=/usr/local/dotnet DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1'
+                        .' DOTNET_SKIP_WORKLOAD_INTEGRITY_CHECK=1 DOTNET_GENERATE_ASPNET_CERTIFICATE=false'
+                        .' PATH=$PATH:/usr/local/dotnet',
+                    'exports' => ['dotnet' => 'dotnet'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'dotnet',
+        'name' => 'dotnet',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'dotnet-install',
+                    'version' => 1,
+                ],
+                'programs' => ['dotnet' => 'dotnet'],
+                'arguments' => ['--version'],
+                'group' => '.NET',
+            ],
+        ],
+    ],
+    [
         'key' => 'postgres-client-install',
         'name' => 'Postgres client',
         'definition' => [
@@ -1149,6 +1314,48 @@ return [
                 'tools' => [
                     [
                         'key' => 'cargo',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'languages',
+            ],
+        ],
+    ],
+    [
+        'key' => 'java-toolkit',
+        'name' => 'Java',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'java',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'mvn',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'gradle',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'languages',
+            ],
+        ],
+    ],
+    [
+        'key' => 'dotnet-toolkit',
+        'name' => '.NET',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'dotnet',
                         'version' => 1,
                     ],
                 ],

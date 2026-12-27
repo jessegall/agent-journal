@@ -490,9 +490,9 @@ final class Project extends RootModel implements
     /**
      * Ends the actor's checkouts that are still active in this project.
      */
-    public function endCheckoutsOf(string $actorId): void
+    public function endCheckoutsOf(Actor $actor): void
     {
-        foreach ($this->getActiveCheckoutsOf($actorId) as $checkout) {
+        foreach ($this->getActiveCheckoutsOf($actor) as $checkout) {
             $checkout->end($this);
         }
     }
@@ -719,7 +719,7 @@ final class Project extends RootModel implements
         VolumeRoom $room,
         Option $parent = new None(),
     ): ProjectCheckout {
-        $this->endCheckoutsOf($actor->actorId());
+        $this->endCheckoutsOf($actor);
 
         $source = $parent
             ->map(static fn (ProjectCheckout $checkout): ProjectStorage => $checkout->repositoryStorage())
@@ -1064,12 +1064,12 @@ final class Project extends RootModel implements
     /**
      * The checkouts of the actor that have not ended.
      *
-     * @param  string  $actorId
+     * @param  Actor  $actor
      * @return HasMany<ProjectCheckout, $this>
      */
-    public function activeCheckoutsOf(string $actorId): HasMany
+    public function activeCheckoutsOf(Actor $actor): HasMany
     {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->forActor($actorId)->notEnded();
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->forActor($actor->actorId())->notEnded();
     }
 
     /**

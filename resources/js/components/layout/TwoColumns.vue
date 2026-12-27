@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * The two columns of a page of the plugins, one under the other where there is no room.
+ * The main part of a page and a narrower one beside it, one under the other where there is no room; a line above them
+ * parts them from the head of the page.
  */
 
 // ----------[ Setup ]----------

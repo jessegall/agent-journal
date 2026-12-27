@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Options\Option;
 use Domain\Integrations\Dto\CloneAttempt;
@@ -101,13 +102,9 @@ final readonly class RepositoryCloner
 
         $mounts = [Mount::writable($volume, self::CONTAINER_CLONE_FOLDER)];
 
-        $this->containers->resultWithoutNetwork(
-            self::CLONE_IMAGE,
-            base_path(self::DOCKERFILE),
-            $environment,
-            $mounts,
-            self::SECONDS_LIMIT,
-        );
+        $start = ContainerStart::shortLived(self::CLONE_IMAGE, $environment, $mounts)->withoutNetwork();
+
+        $this->containers->run(new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE));
     }
 
     /**

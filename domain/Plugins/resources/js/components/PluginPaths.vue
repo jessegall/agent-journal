@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import IconButton from "@components/button/IconButton.vue";
+import AddEntry from "@components/form/AddEntry.vue";
 import SectionLine from "@components/list/SectionLine.vue";
 import { translate } from "@shared/translate";
-import PluginPathEntry from "./PluginPathEntry.vue";
 
 /**
  * A list of file patterns, each with its remove, and a line to add one; it gives the whole list with each change.
@@ -19,10 +19,14 @@ const emit = defineEmits<{
     change: [paths: string[]];
 }>();
 
+const PATTERN = [{ label: translate("plugins.frontend.plugin_paths.pattern"), placeholder: "app/**" }];
+
 // ----------[ Methods ]----------
 
-function add(path: string): void {
+function add([path = ""]: string[], close: () => void): void {
     if (!props.paths.includes(path)) emit("change", [...props.paths, path]);
+
+    close();
 }
 
 function remove(path: string): void {
@@ -48,5 +52,13 @@ function remove(path: string): void {
             </SectionLine>
         </template>
     </ul>
-    <template v-if="!disabled"><PluginPathEntry @add="add" /></template>
+    <template v-if="!disabled">
+        <AddEntry
+            :label="translate('plugins.frontend.plugin_paths.add_files')"
+            :fields="PATTERN"
+            is-large
+            is-code
+            @add="add"
+        />
+    </template>
 </template>

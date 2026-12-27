@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Jobs\DockNewCheckout;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Jobs\UndockEndedCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\VolumeRoomReader;
 use Generator;
@@ -31,6 +32,8 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
         Project $project,
         CreateProjectCheckoutData $data,
     ): Generator {
+        $earlier = $project->getActiveCheckoutsOf($actor);
+
         $checkout = $project->startCheckoutFor(
             $actor,
             $data,
@@ -39,6 +42,10 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
 
         yield new PrepareProjectCheckout($command->projectId, $checkout->operation_id);
         yield new DockNewCheckout($checkout->id, $command->inboxId);
+
+        foreach ($earlier as $ended) {
+            yield new UndockEndedCheckout($ended->id);
+        }
 
         return $checkout;
     }

@@ -55,12 +55,32 @@ final readonly class JournalToolWords
     }
 
     /**
-     * The words of a name that ends in its action, such as tasks_create or tasks_index; none for any other.
+     * What a call of the tool was to do, for one that was refused, such as Create a task; none for a name that does not
+     * end in its action.
      *
      * @param  string  $name
      * @return Option<string>
      */
-    private static function actionWordsOf(string $name): Option
+    public static function ofRequest(string $name): Option
+    {
+        $verbs = array_map(ucfirst(...), array_combine(array_keys(self::PAST_TENSES), array_keys(self::PAST_TENSES)));
+
+        $words = [
+            ...$verbs,
+            'index' => 'List',
+        ];
+
+        return self::actionWordsOf($name, $words);
+    }
+
+    /**
+     * The words of a name that ends in its action, such as tasks_create or tasks_index; none for any other.
+     *
+     * @param  string  $name
+     * @param  array<string, string>  $verbs  the word for each action
+     * @return Option<string>
+     */
+    private static function actionWordsOf(string $name, array $verbs = self::PAST_TENSES): Option
     {
         $action = Str::afterLast($name, '_');
         $subject = str_replace('_', ' ', Str::beforeLast($name, '_'));
@@ -71,9 +91,8 @@ final readonly class JournalToolWords
             $object = self::oneOf($subject);
         }
 
-        return Option::fromArraysValue(self::PAST_TENSES, $action)->map(
-            static fn (string $past): string => "{$past} {$object}",
-        );
+        return Option::fromArraysValue($verbs, $action)
+            ->map(static fn (string $verb): string => "{$verb} {$object}");
     }
 
     /**

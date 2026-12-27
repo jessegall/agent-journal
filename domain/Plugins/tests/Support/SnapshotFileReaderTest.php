@@ -21,7 +21,7 @@ final class SnapshotFileReaderTest extends EngineTestCase
         $containers = $this->createMock(ShortLivedContainerRunner::class);
 
         $containers->expects($this->once())
-            ->method('resultOfBuild')
+            ->method('run')
             ->willReturn(new ContainerResult(new Some(0), base64_encode("<?php\n")."\n"));
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
@@ -36,7 +36,7 @@ final class SnapshotFileReaderTest extends EngineTestCase
     {
         $containers = $this->createStub(ShortLivedContainerRunner::class);
 
-        $containers->method('resultOfBuild')->willReturnOnConsecutiveCalls(
+        $containers->method('run')->willReturnOnConsecutiveCalls(
             new ContainerResult(new Some(1), ''),
             new ContainerResult(new Some(0), base64_encode("GIF\0\xFF")),
             $this->throwException(ImageBuildFailed::of('journal-plugin-file', 'No Docker')),
@@ -59,7 +59,7 @@ final class SnapshotFileReaderTest extends EngineTestCase
         $containers = $this->createMock(ShortLivedContainerRunner::class);
 
         $containers->expects($this->once())
-            ->method('resultOfBuild')
+            ->method('run')
             ->willReturn(new ContainerResult(new Some(0), $printed));
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);

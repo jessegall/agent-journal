@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\ContainerLimit;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -123,8 +124,10 @@ final readonly class SnapshotFileReader
             ->isolatedWithin(ContainerLimit::of(cores: 1, memory: 1))
             ->withLogOf(self::LOG_MEGABYTES);
 
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
+
         try {
-            $result = $this->containers->resultOfBuild(self::DOCKERFILE, $start, self::SECONDS_LIMIT);
+            $result = $this->containers->run($container);
         } catch (ImageBuildFailed) {
             return new None();
         }

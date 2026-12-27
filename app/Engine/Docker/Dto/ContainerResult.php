@@ -9,15 +9,15 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * How a short-lived container ended: its exit code, none when it still ran at its time limit, what it printed, and
- * whether it ran out of memory.
+ * How a short-lived container ended: its exit code, none when it still ran at its time limit, its answer, the errors it
+ * printed and whether it ran out of memory.
  */
 final class ContainerResult extends JournalDto
 {
     /**
      * @param  Option<int>  $exitCode
-     * @param  string  $output  all it printed, or only its answer when the errors stand apart
-     * @param  Option<string>  $errors  none when the output holds them too
+     * @param  string  $output
+     * @param  Option<string>  $errors
      * @param  bool  $isOutOfMemory
      */
     public function __construct(
@@ -33,5 +33,13 @@ final class ContainerResult extends JournalDto
     public function hasExitedWith(int $code): bool
     {
         return $this->exitCode->filter(static fn (int $exitCode): bool => $exitCode === $code)->isDefined();
+    }
+
+    /**
+     * All it printed: its answer, then its errors.
+     */
+    public function printed(): string
+    {
+        return implode([$this->output, ...$this->errors]);
     }
 }

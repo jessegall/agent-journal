@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AddEntry from "@components/form/AddEntry.vue";
 import IconButton from "@components/button/IconButton.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
 import SettingLine from "@components/form/SettingLine.vue";
@@ -7,7 +8,6 @@ import { translate } from "@shared/translate";
 import type { AddressRequestData, ProfileAccessData, ProfileAddressData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileAddressRequest from "./ProfileAddressRequest.vue";
-import ProfileEntry from "./ProfileEntry.vue";
 import ProfileError from "./ProfileError.vue";
 
 /**
@@ -102,7 +102,7 @@ function flipPermission(isOn: boolean): void {
         <template v-if="access.addresses.length === 0 && requests.length === 0">
             <p class="text-small text-text-3">{{ translate("profiles.frontend.profile_addresses.none") }}</p>
         </template>
-        <ProfileEntry
+        <AddEntry
             :label="translate('profiles.frontend.profile_addresses.add')"
             :fields="FIELDS"
             :spread="spread"

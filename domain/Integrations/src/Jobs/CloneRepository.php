@@ -6,14 +6,13 @@ namespace Domain\Integrations\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\StartCloneAttemptData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Dto\CloneAttempt;
 use Domain\Integrations\Models\RepositoryImport;
+use Domain\Integrations\Support\GitAttemptRunner;
 use Domain\Integrations\Support\RepositoryCloner;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Dto\ImportDestination;
@@ -25,7 +24,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Support\Str;
+use SensitiveParameter;
 
 /**
  * Clones a waiting import's repository into its project's volume once Projects made it, at the commit and branch the
@@ -43,8 +42,6 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     private const int EXIT_COMMIT_GONE = 3;
 
     private const int EXIT_INCOMPLETE = 4;
-
-    private const int TOKEN_LENGTH = 48;
 
     public int $tries = 30;
 
@@ -67,14 +64,18 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
      * Clones the import that still waits once its volume waits for the files; while the volume is made it tries again
      * in a few seconds, and a volume that could not be made fails the import with why.
      */
-    public function handle(RepositoryCloner $cloner, CommandBus $commands, ProjectsApi $projects): void
-    {
+    public function handle(
+        RepositoryCloner $cloner,
+        GitAttemptRunner $attempts,
+        CommandBus $commands,
+        ProjectsApi $projects,
+    ): void {
         foreach (RepositoryImport::findById($this->importId)->filter(self::isWaiting(...)) as $import) {
             foreach ($import->fill_operation_id as $fillId) {
                 $selected = ProjectFilters::all()->only($import->project_id->get())->withImport($fillId);
                 $project = $projects->findFirst($selected)->get();
 
-                $this->goOnWith($import, $project->importDestination(), $cloner, $commands);
+                $this->goOnWith($import, $project->importDestination(), $cloner, $attempts, $commands);
             }
         }
     }
@@ -93,12 +94,14 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Waits while the volume is made, clones once it waits for its files, and fails the import when it was not made.
+     * Waits while the volume is made, and fails the import when it was not made. Clones once it waits for its files, and
+     * marks the import cloned or failed by how that ended.
      */
     private function goOnWith(
         RepositoryImport $import,
         ImportDestination $destination,
         RepositoryCloner $cloner,
+        GitAttemptRunner $attempts,
         CommandBus $commands,
     ): void {
         if ($destination->isPreparing()) {
@@ -115,20 +118,8 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
             return;
         }
 
-        $this->cloneInto($import, $destination, $cloner, $commands);
-    }
-
-    /**
-     * Clones the repository into the volume and marks the import cloned or failed by how the clone ended.
-     */
-    private function cloneInto(
-        RepositoryImport $import,
-        ImportDestination $destination,
-        RepositoryCloner $cloner,
-        CommandBus $commands,
-    ): void {
-        $exitCode = $this->runAttempt($import, $destination->location, $cloner, $commands);
-        $data = self::outcomeOf($import, $exitCode);
+        $start = self::startClone($import, $destination->location, $cloner, $commands, ?);
+        $data = self::outcomeOf($import, $attempts->run($start, $import->lastContainerName()));
 
         $commands->dispatch(new UpdateRepositoryImportCommand($import->id, $data));
     }
@@ -142,52 +133,29 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * The exit code of the attempt's clone: of the container a crash left behind when Docker still holds it, else of a
-     * new attempt.
+     * Writes the next attempt down and starts its container, whose id it gives.
      */
-    private function runAttempt(
+    private static function startClone(
         RepositoryImport $import,
         string $volume,
         RepositoryCloner $cloner,
         CommandBus $commands,
-    ): int {
-        foreach (self::leftContainerOf($import, $cloner) as $containerId) {
-            return $cloner->resultOf($containerId);
-        }
-
-        $cloneToken = Str::random(self::TOKEN_LENGTH);
+        #[SensitiveParameter] string $cloneToken,
+    ): string {
         $data = StartCloneAttemptData::new(hash('sha256', $cloneToken));
 
         $commands->dispatch(new StartCloneAttemptCommand($import->id, $data));
 
         $import->refresh();
 
-        $attempt = new CloneAttempt(
+        return $cloner->start(new CloneAttempt(
             containerName: $import->containerName(),
             repository: $import->repository,
             branch: $import->branch,
             commit: $import->commit,
             volume: $volume,
             cloneToken: $cloneToken,
-        );
-
-        return $cloner->resultOf($cloner->start($attempt));
-    }
-
-    /**
-     * The container a crash left of the import's current attempt; none before its first attempt.
-     *
-     * @param  RepositoryImport  $import
-     * @param  RepositoryCloner  $cloner
-     * @return Option<string>
-     */
-    private static function leftContainerOf(RepositoryImport $import, RepositoryCloner $cloner): Option
-    {
-        if ($import->attempt === 0) {
-            return None::create();
-        }
-
-        return $cloner->findAttempt($import->containerName());
+        ));
     }
 
     /**

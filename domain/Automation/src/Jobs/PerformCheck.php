@@ -93,7 +93,7 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
             $result = CheckResultData::from(['status' => CheckStatus::Waiting]);
 
             if ($automation->edited_version === $this->version && $automation->decision->permitsWork()) {
-                if ($access->originalActorsHaveAccess($automation)) {
+                if ($access->allowsWork($automation)) {
                     $result = $this->run($automation, $actors, $runners);
                 } else {
                     $commands->dispatch(new CheckAutomationReachCommand($this->automationId));

@@ -6,8 +6,7 @@ namespace Tests\Engine\Drivers;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
-use App\Engine\Docker\Dto\EnvironmentVariableBag;
-use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Options\Some;
@@ -45,10 +44,10 @@ final class RemoveSessionTest extends EngineTestCase
     {
         $containers = Mockery::mock(ShortLivedContainerRunner::class);
 
-        $containers->expects('resultWithoutNetwork')
-            ->withArgs(fn (string $image, string $file, EnvironmentVariableBag $environment, array $mounts): bool => $environment
-                ->valueOf('SESSION_ID')->isSameAs(new Some(self::SESSION_ID))
-                && array_map(static fn (Mount $mount): string => $mount->target, $mounts) === ['/accounts/one'])
+        $containers->expects('run')
+            ->withArgs(static fn (ShortLivedContainer $container): bool => $container->start->isOffline
+                && $container->start->environment->valueOf('SESSION_ID')->isSameAs(new Some(self::SESSION_ID))
+                && array_column($container->start->mounts, 'target') === ['/accounts/one'])
             ->andReturn(new ContainerResult(new Some(0), ''));
 
         $this->logins($containers)->removeSession(self::SESSION_ID, ['one', 'two']);
@@ -60,7 +59,7 @@ final class RemoveSessionTest extends EngineTestCase
     {
         $containers = Mockery::mock(ShortLivedContainerRunner::class);
 
-        $containers->expects('resultWithoutNetwork')->never();
+        $containers->expects('run')->never();
 
         foreach (['', '*', 'jsonl', self::SESSION_ID.'/../*'] as $sessionId) {
             $this->logins($containers)->removeSession($sessionId, ['one']);
@@ -71,7 +70,7 @@ final class RemoveSessionTest extends EngineTestCase
     {
         $containers = Mockery::mock(ShortLivedContainerRunner::class);
 
-        $containers->expects('resultWithoutNetwork')->andReturn(new ContainerResult(new Some(1), 'refused'));
+        $containers->expects('run')->andReturn(new ContainerResult(new Some(1), 'refused'));
 
         $this->assertThrows(
             fn () => $this->logins($containers)->removeSession(self::SESSION_ID, ['one']),

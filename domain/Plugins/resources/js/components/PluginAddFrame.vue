@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import GhostButton from "@components/button/GhostButton.vue";
+import TwoColumns from "@components/layout/TwoColumns.vue";
 import type { BreadcrumbData } from "@generated/types/core";
 import type { PluginLineData, PluginRefusalData, PluginWayData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import PluginBar from "./PluginBar.vue";
-import PluginColumns from "./PluginColumns.vue";
 import PluginPage from "./PluginPage.vue";
 import PluginRefusal from "./PluginRefusal.vue";
 import PluginToReview from "./PluginToReview.vue";
@@ -36,7 +36,7 @@ defineProps<{
             </PluginBar>
         </template>
         <PluginRefusal :refusal="refusal"><slot name="refused" /></PluginRefusal>
-        <PluginColumns :has-line="refusal !== null">
+        <TwoColumns :has-line="refusal !== null">
             <template #main>
                 <PluginWays :ways="ways" />
                 <slot />
@@ -44,6 +44,6 @@ defineProps<{
             <template #side>
                 <PluginToReview :releases="toReview" />
             </template>
-        </PluginColumns>
+        </TwoColumns>
     </PluginPage>
 </template>

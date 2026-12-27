@@ -12,11 +12,13 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Http\Data\DialogReferenceData;
 use App\Mcp\Events\ToolRefused;
+use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
+use Domain\Chat\Data\UpdateChatMarkData;
+use Domain\Chat\Enums\MarkDetailType;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Listeners\MarkToolRefusal;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkSummary;
-use Domain\Chat\Support\ToolMarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -79,11 +81,17 @@ final class MarkToolRefusalTest extends EngineTestCase
         $this->app->make(Dispatcher::class)->dispatch(new ToolRefused(self::WRITE_MESSAGE, $origin, self::REASON));
 
         $mark = ChatMark::query()->inInbox($chatId)->sole();
-        $words = $this->app->make(ToolMarkRegistry::class)->markOf($toolName)->get()->line();
+        $summary = $this->app->make(MarkSummary::class);
         $refusal = __('chat.mark_summary.request_refused');
 
-        $this->assertSame($words, $this->app->make(MarkSummary::class)->title($mark->text(), $mark->calledTool()));
+        $this->assertSame('Create a message', $summary->title($mark->text(), $mark->calledTool()));
         $this->assertSame([$refusal], array_column($mark->details->toArray(), 'value'));
+
+        $failed = UpdateChatMarkData::new(MarkDetailType::Failure->value, 'Failed');
+        $both = $this->dispatch(new UpdateChatMarkCommand($mark->id, $failed));
+
+        $this->assertCount(2, $both->details);
+        $this->assertSame([$refusal], array_column($summary->publicDetails($both), 'value'));
 
         $dialog = DialogReferenceData::forRecord(MarkDialog::class, $mark->id);
 

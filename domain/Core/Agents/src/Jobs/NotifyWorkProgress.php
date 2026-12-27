@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Settings\Contracts\Settings;
-use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Contracts\KnownFrameReader;
+use App\Engine\States\EventDelivery;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Events\WorkProgressReported;
 use Domain\Core\Agents\Models\Agent;
@@ -30,7 +29,7 @@ final class NotifyWorkProgress implements BusMessage, ShouldQueue
      */
     public function handle(
         WorkProgressReader $progress,
-        CommandBus $commands,
+        EventDelivery $delivery,
         KnownFrameReader $frames,
         Settings $settings,
     ): void {
@@ -69,7 +68,7 @@ final class NotifyWorkProgress implements BusMessage, ShouldQueue
                 $state->changedAt,
             );
 
-            $commands->dispatch(new ListenEventCommand($event->parentActorId, $event));
+            $delivery->toActor($event->parentActorId, $event);
         }
     }
 }

@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
@@ -209,13 +212,7 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
         ];
 
         // Agents write in both folders, so the copy runs as their user: a link in one leads nowhere they may not go.
-        $this->containers->resultWithoutNetwork(
-            self::COPY_IMAGE,
-            self::COPY_DOCKERFILE,
-            new EnvironmentVariableBag(),
-            $mounts,
-            self::SESSION_SECONDS_LIMIT,
-        );
+        $this->resultOf(self::COPY_IMAGE, self::COPY_DOCKERFILE, new EnvironmentVariableBag(), $mounts);
     }
 
     /**
@@ -239,13 +236,8 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
         }
 
         // Agents write in every one of these folders, so the copy runs as their user.
-        $result = $this->containers->resultWithoutNetwork(
-            self::FETCH_IMAGE,
-            self::FETCH_DOCKERFILE,
-            new EnvironmentVariableBag()->with('SESSION_ID', $sessionId),
-            $mounts,
-            self::SESSION_SECONDS_LIMIT,
-        );
+        $environment = new EnvironmentVariableBag()->with('SESSION_ID', $sessionId);
+        $result = $this->resultOf(self::FETCH_IMAGE, self::FETCH_DOCKERFILE, $environment, $mounts);
 
         if ($result->hasExitedWith(self::NOWHERE)) {
             return false;
@@ -279,13 +271,8 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
         }
 
         // Agents wrote the folders in it as their own user, so no other user can remove what they hold.
-        $result = $this->containers->resultWithoutNetwork(
-            self::REMOVAL_IMAGE,
-            self::REMOVAL_DOCKERFILE,
-            new EnvironmentVariableBag()->with('SESSION_ID', $sessionId),
-            $mounts,
-            self::SESSION_SECONDS_LIMIT,
-        );
+        $environment = new EnvironmentVariableBag()->with('SESSION_ID', $sessionId);
+        $result = $this->resultOf(self::REMOVAL_IMAGE, self::REMOVAL_DOCKERFILE, $environment, $mounts);
 
         if (! $result->hasExitedWith(0)) {
             throw AccountRefused::sessionNotRemoved();
@@ -307,5 +294,27 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
     private function sessionsFolderOf(string $accountId): string
     {
         return "{$this->root}/{$accountId}/".self::SESSIONS_FOLDER;
+    }
+
+    /**
+     * How a container without a network ended that works in the sessions of accounts.
+     *
+     * @param  string  $image
+     * @param  string  $dockerfile
+     * @param  EnvironmentVariableBag  $environment
+     * @param  list<Mount>  $mounts
+     * @return ContainerResult
+     */
+    private function resultOf(
+        string $image,
+        string $dockerfile,
+        EnvironmentVariableBag $environment,
+        array $mounts,
+    ): ContainerResult {
+        $start = ContainerStart::shortLived($image, $environment, $mounts)->withoutNetwork();
+
+        return $this->containers->run(
+            new ShortLivedContainer($start, self::SESSION_SECONDS_LIMIT)->builtFrom($dockerfile),
+        );
     }
 }

@@ -65,12 +65,13 @@ final readonly class Reach
     }
 
     /**
-     * Whether the actor can see the sources and destinations.
+     * The places beyond the home, where the trigger listens and where the action writes.
+     *
+     * @return list<RecordReference>
      */
-    public function isReadableBy(Actor $actor, PlaceAccessRegistry $places): bool
+    public function otherPlaces(): array
     {
-        return $this->source->filterNot($places->mayRead($actor, ?))->isEmpty()
-            && $this->destination->filterNot($places->mayRead($actor, ?))->isEmpty();
+        return [...$this->source, ...$this->destination];
     }
 
     /**

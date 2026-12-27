@@ -290,15 +290,9 @@ final class AutomationRun extends RootModel
      */
     public function reachIsReadableBy(Actor $viewer, PlaceAccessRegistry $places): bool
     {
-        foreach ([...$this->source_place, ...$this->destination_place] as $place) {
-            $reference = RecordReference::fromText($place);
+        $involved = array_map(RecordReference::fromText(...), [...$this->source_place, ...$this->destination_place]);
 
-            if (! $places->mayRead($viewer, $reference)) {
-                return false;
-            }
-        }
-
-        return true;
+        return $places->mayReadAll($viewer, $involved);
     }
 
     /**

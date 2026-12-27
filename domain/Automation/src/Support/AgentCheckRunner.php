@@ -13,6 +13,7 @@ use App\Engine\Docker\Dto\ContainerLimit;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\AgentImageResolver;
@@ -196,7 +197,7 @@ final readonly class AgentCheckRunner implements CheckRunner, TemporaryFolderSou
             $this->writeSecrets($folder, $values);
 
             $start = $this->startOf($agent, $image, $name, $script, self::mountsOf($folder, $values));
-            $result = $this->containers->resultOfStart($start, BoundedCheck::SECONDS + 10);
+            $result = $this->containers->run(new ShortLivedContainer($start, BoundedCheck::SECONDS + 10));
         } catch (StartNotReady) {
             return CheckResultData::from(['status' => CheckStatus::Waiting]);
         } catch (DomainRefusal $refusal) {

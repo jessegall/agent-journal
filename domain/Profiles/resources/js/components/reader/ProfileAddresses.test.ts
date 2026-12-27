@@ -40,7 +40,7 @@ function mountAddresses(addresses: ProfileAddressData[]) {
 }
 
 async function write(view: VueWrapper, address: string, port: string): Promise<void> {
-    await view.get("[data-profile-entry-open]").trigger("click");
+    await view.get("[data-add-entry-open]").trigger("click");
 
     const [addressField, portField] = view.findAll("input");
 
@@ -86,8 +86,8 @@ describe("the addresses a profile may reach", () => {
         const port = translate("profiles.frontend.profile_addresses.port");
 
         expect(posts).toEqual([]);
-        expect(view.get("[data-profile-entry-missing]").text()).toBe(
-            translate("profiles.frontend.profile_entry.missing", { field: port }),
+        expect(view.get("[data-add-entry-missing]").text()).toBe(
+            translate("core.frontend.add_entry.missing", { field: port }),
         );
     });
 
@@ -108,7 +108,7 @@ describe("the addresses a profile may reach", () => {
         await flushPromises();
 
         expect(posts[1]?.access.addresses).toEqual([{ address: "203.0.113.7", port: "22" }]);
-        expect(view.find("[data-profile-entry]").exists()).toBe(false);
+        expect(view.find("[data-add-entry]").exists()).toBe(false);
     });
 
     it("removes the one address of its row", async () => {

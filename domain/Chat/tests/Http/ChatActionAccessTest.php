@@ -107,11 +107,14 @@ final class ChatActionAccessTest extends EngineTestCase
         $allowed = [];
 
         foreach ($this->requestsOn($chat->id) as $name => [$address, $values]) {
-            $status = $this->from('/chats')->post($address, $values)->status();
+            $response = $this->from('/chats')->post($address, $values);
+            $isRefused = session()->has('errors');
 
-            $this->assertContains($status, [302, 404, 403], $name);
+            $this->assertContains($response->status(), [302, 404, 403], $name);
 
-            if ($status === 302) {
+            $this->flushSession();
+
+            if ($response->isRedirect() && ! $isRefused) {
                 $allowed[] = $name;
             }
         }

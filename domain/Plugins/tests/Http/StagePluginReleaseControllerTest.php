@@ -47,7 +47,7 @@ final class StagePluginReleaseControllerTest extends PluginPageTestCase
         $printed = "{$this->printedShippedPackage()}result\tstaged\n";
         $containers = $this->createStub(ShortLivedContainerRunner::class);
 
-        $containers->method('result')->willReturn(new ContainerResult(new Some(0), $printed));
+        $containers->method('run')->willReturn(new ContainerResult(new Some(0), $printed));
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 

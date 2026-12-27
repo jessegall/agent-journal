@@ -524,6 +524,8 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.add_entry.add' => 'Add',
+    'frontend.add_entry.missing' => ':field needed',
     'frontend.button.favorite_button.add' => 'Add to Favorites',
     'frontend.button.favorite_button.add_subject' => 'Add :subject to Favorites',
     'frontend.button.favorite_button.added' => 'Added to Favorites',

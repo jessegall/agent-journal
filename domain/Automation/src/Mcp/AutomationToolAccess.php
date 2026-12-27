@@ -22,7 +22,6 @@ use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Resources\AutomationRunResource;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
-use Domain\Automation\Support\CheckRunnerRegistry;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\Reach;
 use Domain\Automation\Support\ServiceRegistry;
@@ -43,7 +42,6 @@ final readonly class AutomationToolAccess
         private PlaceAccessRegistry $places,
         private ActionRegistry $actions,
         private AutomationAccess $access,
-        private CheckRunnerRegistry $checks,
         private ServiceRegistry $services,
     ) {}
 
@@ -215,10 +213,7 @@ final readonly class AutomationToolAccess
      */
     public function mayReadReach(Reach $reach): bool
     {
-        $actor = $this->current->actor();
-
-        return $reach->isReadableBy($actor, $this->places)
-            && $reach->check->filterNot($this->checks->allows($actor, ?))->isEmpty();
+        return $this->access->mayReadReach($this->current->actor(), $reach);
     }
 
     /**

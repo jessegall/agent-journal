@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -206,10 +207,13 @@ final readonly class CheckoutGitRunner
 
                 $mounts = [...$repository->mounts, Mount::writable($folder, self::FETCHED_FOLDER)];
 
-                $container = ContainerStart::shortLived(self::IMAGE, $environment, $mounts)
+                $containerStart = ContainerStart::shortLived(self::IMAGE, $environment, $mounts)
                     ->withHosts([self::JOURNAL_HOST => $this->journalAddress]);
 
-                $result = $this->containers->resultOfBuild(self::DOCKERFILE, $container, self::NEWEST_SECONDS_LIMIT);
+                $container = new ShortLivedContainer($containerStart, self::NEWEST_SECONDS_LIMIT)
+                    ->builtFrom(self::DOCKERFILE);
+
+                $result = $this->containers->run($container);
 
                 return ! $result->hasExitedWith(0) || CheckoutStart::fromReport($result->output)->isRemoteUnread;
             }
@@ -389,10 +393,10 @@ final readonly class CheckoutGitRunner
             $wholeEnvironment = $wholeEnvironment->with('PROJECT_GUIDES', $guides);
         }
 
-        return $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $wholeEnvironment, [
-            ...$folder->mounts,
-            ...$mounts,
-        ], $secondsLimit);
+        $allMounts = [...$folder->mounts, ...$mounts];
+        $start = ContainerStart::shortLived(self::IMAGE, $wholeEnvironment, $allMounts)->withoutNetwork();
+
+        return $this->containers->run(new ShortLivedContainer($start, $secondsLimit)->builtFrom(self::DOCKERFILE));
     }
 
     /**

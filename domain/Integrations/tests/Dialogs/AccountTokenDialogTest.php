@@ -41,7 +41,9 @@ final class AccountTokenDialogTest extends EngineTestCase
 
         $disconnect = ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $waiting->id);
 
-        $this->withExceptionHandling()->post($disconnect)->assertNotFound();
+        $this->withExceptionHandling()
+            ->post($disconnect)
+            ->assertSessionHasErrors(['form' => __('core.policy.read_only')]);
 
         $dialog = DialogReferenceData::forRecord(AccountTokenDialog::class, $waiting->id);
 

@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import AddEntry from "@components/form/AddEntry.vue";
 import IconButton from "@components/button/IconButton.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
 import { translate } from "@shared/translate";
 import type { ProfileRequirementData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
-import ProfileEntry from "./ProfileEntry.vue";
 import ProfileError from "./ProfileError.vue";
 
 /**
@@ -73,7 +73,7 @@ function remove(position: number): void {
                     </li>
                 </template>
             </ul>
-            <ProfileEntry :label="translate('profiles.frontend.profile_checks.add')" :fields="FIELDS" @add="add" />
+            <AddEntry :label="translate('profiles.frontend.profile_checks.add')" :fields="FIELDS" @add="add" />
             <ProfileError :text="error" />
         </TitledSection>
     </div>

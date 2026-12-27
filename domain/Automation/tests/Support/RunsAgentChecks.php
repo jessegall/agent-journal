@@ -10,6 +10,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Data\CheckResultData;
@@ -55,11 +56,11 @@ trait RunsAgentChecks
         $this->app->instance(LockedFileSource::class, new SeenFileSource());
 
         $this->mock(ShortLivedContainerRunner::class, function (MockInterface $containers) use ($output, $code): void {
-            $containers->shouldReceive('resultOfStart')->once()->andReturnUsing(
-                function (ContainerStart $start) use ($output, $code): ContainerResult {
-                    $this->started = $start;
+            $containers->shouldReceive('run')->once()->andReturnUsing(
+                function (ShortLivedContainer $container) use ($output, $code): ContainerResult {
+                    $this->started = $container->start;
 
-                    $folder = $start->mounts[0]->source->get();
+                    $folder = $container->start->mounts[0]->source->get();
 
                     $this->files = array_map(file_get_contents(...), glob("{$folder}/secrets/*") ?: []);
 
@@ -80,7 +81,7 @@ trait RunsAgentChecks
     {
         $containers = $this->createMock(ShortLivedContainerRunner::class);
 
-        $containers->expects($this->never())->method('resultOfStart');
+        $containers->expects($this->never())->method('run');
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
     }

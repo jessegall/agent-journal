@@ -307,7 +307,7 @@ final class TerminalFolderShellTest extends EngineTestCase
         $this->app->instance(CodeCommandmentsChecker::class, $reports);
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
-        $containers->method('resultWithoutNetwork')->willReturnCallback($this->unpacked(...));
+        $containers->method('run')->willReturnCallback($this->unpacked(...));
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
     }
 

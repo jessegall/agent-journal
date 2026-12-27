@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -85,10 +87,10 @@ final readonly class CheckoutSnapshotter
             ->with('TARGET', "/snapshots/{$folder}")
             ->with('PRIVATE_FILES', implode("\n", $this->providers->privateFiles()));
 
-        $result = $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $environment, [
-            $source->readOnlyAt('/folder'),
-            MountSource::of(self::VOLUME)->mountAt('/snapshots', false),
-        ], self::SECONDS_LIMIT);
+        $mounts = [$source->readOnlyAt('/folder'), MountSource::of(self::VOLUME)->mountAt('/snapshots', false)];
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, $mounts)->withoutNetwork();
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
+        $result = $this->containers->run($container);
 
         if ($result->hasExitedWith(0)) {
             return CheckoutSnapshot::fromPrinted($folder, $result->output);

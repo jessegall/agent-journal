@@ -7,6 +7,7 @@ namespace App\Drivers;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -180,7 +181,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
             $this->writeSettings($folder, $driver, $account->provider);
 
             $start = $this->startOf($account, $name, $folder, $driver, $schema);
-            $result = $this->containers->resultOfStart($start, self::SECONDS_LIMIT);
+            $result = $this->containers->run(new ShortLivedContainer($start, self::SECONDS_LIMIT));
         } catch (HttpClientException $failure) {
             // Docker may have started it all the same, so what it cost and answered stays unknown.
             report($failure);

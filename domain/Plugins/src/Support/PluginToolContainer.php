@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Dto\PluginManifest;
@@ -108,7 +109,10 @@ final readonly class PluginToolContainer
             ->isolatedWithin(ContainerLimit::of(cores: 1, memory: 1))
             ->withLogOf(self::LOG_MEGABYTES);
 
-        return $this->containers->resultOfBuild(CodeCommandmentsChecker::DOCKERFILE, $start, self::SECONDS_LIMIT);
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)
+            ->builtFrom(CodeCommandmentsChecker::DOCKERFILE);
+
+        return $this->containers->run($container);
     }
 
     /**

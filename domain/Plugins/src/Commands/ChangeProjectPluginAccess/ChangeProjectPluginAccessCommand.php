@@ -24,7 +24,7 @@ use Domain\Plugins\Resources\ProjectPluginResource;
  * @extends Command<ProjectPluginResource>
  */
 #[PageCommand]
-#[Policy(ProjectPlugin::class, Authorize::Update)]
+#[Policy(Plugin::class, Authorize::Update)]
 final readonly class ChangeProjectPluginAccessCommand extends Command implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

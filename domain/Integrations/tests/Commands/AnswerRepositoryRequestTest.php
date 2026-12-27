@@ -67,7 +67,8 @@ final class AnswerRepositoryRequestTest extends EngineTestCase
         $chatId = $this->chatOf($this->bob, $this->ada);
         $request = $this->askedFor($this->agent, $chatId, 'acme/shop');
 
-        $this->answer($this->bob, $request, RepositoryAnswer::OneChat)->assertNotFound();
+        $this->answer($this->bob, $request, RepositoryAnswer::OneChat)
+            ->assertSessionHasErrors(['form' => __('core.policy.read_only')]);
 
         $this->assertFalse($this->opens($chatId, 'acme/shop'));
     }

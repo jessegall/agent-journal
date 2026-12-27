@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Shell\Dto\ProcessProgress;
 use App\Engine\Shell\Progress\ProcessProgressReader;
 use Closure;
@@ -93,12 +94,11 @@ final readonly class WholeProjectChecker
 
         $total = count(array_filter(array_keys($snapshot->files), $files->holds(...)));
 
-        return $this->containers->followedResultOfBuild(
-            CodeCommandmentsChecker::DOCKERFILE,
-            $start,
-            self::SECONDS_LIMIT,
-            fn (string $printed): bool => $advance($this->readOf($printed, $total), $total),
-        );
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)
+            ->builtFrom(CodeCommandmentsChecker::DOCKERFILE)
+            ->followedBy(fn (string $printed): bool => $advance($this->readOf($printed, $total), $total));
+
+        return $this->containers->run($container);
     }
 
     /**

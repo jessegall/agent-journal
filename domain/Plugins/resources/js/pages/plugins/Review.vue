@@ -4,11 +4,11 @@ import { useForm } from "@inertiajs/vue3";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
+import TwoColumns from "@components/layout/TwoColumns.vue";
 import type { PluginReviewPage } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import PluginBar from "../../components/PluginBar.vue";
 import PluginChecks from "../../components/PluginChecks.vue";
-import PluginColumns from "../../components/PluginColumns.vue";
 import PluginDetails from "../../components/PluginDetails.vue";
 import PluginFacts from "../../components/PluginFacts.vue";
 import PluginPage from "../../components/PluginPage.vue";
@@ -65,7 +65,7 @@ function approve(): void {
         </template>
         <PluginTop :title="review.name" :meta="meta"><StateBadge v-bind="review.state" /></PluginTop>
         <PluginRefusal :refusal="refusal" />
-        <PluginColumns has-line>
+        <TwoColumns has-line>
             <template #main>
                 <PluginRights :rights="review.contents.rights" />
                 <PluginChecks :checks="review.contents.checks" />
@@ -86,6 +86,6 @@ function approve(): void {
                 </template>
                 <PluginDetails :details="review.contents.details" />
             </template>
-        </PluginColumns>
+        </TwoColumns>
     </PluginPage>
 </template>

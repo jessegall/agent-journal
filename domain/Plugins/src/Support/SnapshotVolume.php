@@ -6,8 +6,10 @@ namespace Domain\Plugins\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use Illuminate\Support\Str;
 
 /**
@@ -78,8 +80,10 @@ final readonly class SnapshotVolume
      */
     private function resultWith(EnvironmentVariableBag $values): ContainerResult
     {
-        return $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $values, [
-            MountSource::of(CheckoutSnapshotter::VOLUME)->mountAt('/snapshots', false),
-        ], self::SECONDS_LIMIT);
+        $snapshots = MountSource::of(CheckoutSnapshotter::VOLUME)->mountAt('/snapshots', false);
+        $start = ContainerStart::shortLived(self::IMAGE, $values, [$snapshots])->withoutNetwork();
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
+
+        return $this->containers->run($container);
     }
 }

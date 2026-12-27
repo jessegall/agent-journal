@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
 import ProfileTextField from "./ProfileTextField.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
-import { TYPING_PAUSE } from "@shared/savedChange";
-import { useDelayedWork } from "@shared/useDelayedWork";
+import { useTypedText } from "@shared/useTypedText";
 
 /**
  * One text of a profile, such as its name, that reads as plain words until it is pointed at or written in. What is
@@ -22,46 +20,28 @@ const props = defineProps<{
     placeholder?: string;
 }>();
 
-// ----------[ State ]----------
-
-const words = ref(props.value);
-
 // ----------[ Composables ]----------
 
-const giving = useDelayedWork(give, TYPING_PAUSE);
 const { status, error, save } = useProfileSave(props.name);
-
-// ----------[ Watchers ]----------
-
-watch(
-    () => props.value,
-    (value) => (words.value = value),
-);
+const { typed, give, giveSoon } = useTypedText(() => props.value, change);
 
 // ----------[ Methods ]----------
 
-function type(): void {
-    giving.askFor();
-}
-
-function give(): void {
-    giving.drop();
-    const text = words.value.trim();
-
-    if (text !== "" && text !== props.value) save({ [props.name]: text });
+function change(text: string): void {
+    if (text !== "") save({ [props.name]: text });
 }
 </script>
 
 <template>
     <div class="relative flex flex-col" :data-profile-text="name">
         <ProfileTextField
-            v-model="words"
+            v-model="typed"
             :label="label"
             :is-title="isTitle"
             :is-refused="error !== null"
             :placeholder="placeholder"
             class="pr-20"
-            @input="type"
+            @input="giveSoon"
             @blur="give"
         />
         <span class="absolute top-1.5 right-2"><SaveMark :status="status" /></span>

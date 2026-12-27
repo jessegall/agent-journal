@@ -3338,6 +3338,12 @@ readonly isOfNative: boolean,
 export type ShippedModelListData = {
 readonly models: string[],
 };
+export type ShortLivedContainer = {
+readonly start: ContainerStart,
+readonly secondsLimit: number,
+readonly dockerfile: string | null,
+readonly goesOn: unknown | null,
+};
 export type SignActorPresenceData = {
 readonly at: string,
 };

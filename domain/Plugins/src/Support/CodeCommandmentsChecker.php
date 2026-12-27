@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -161,7 +162,8 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
             ->withCommand($words)
             ->isolatedWithin(ContainerLimit::of(cores: 1, memory: 1));
 
-        $result = $this->containers->resultOfBuild(self::DOCKERFILE, $start, self::SECONDS_LIMIT);
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
+        $result = $this->containers->run($container);
 
         if (! $result->hasExitedWith(0)) {
             $this->logFailure('folders-not-found', $result);
@@ -306,7 +308,9 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
             ->isolatedWithin($limit)
             ->withLogOf(self::LOG_MEGABYTES);
 
-        return $this->containers->resultOfBuild(self::DOCKERFILE, $start, self::SECONDS_LIMIT);
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
+
+        return $this->containers->run($container);
     }
 
     /**

@@ -131,17 +131,21 @@ final readonly class AutomationAccess
     {
         $trigger = $definition->trigger();
         $sourceId = Option::fromArraysValue($trigger, 'source');
-        $chats = [...$this->actions->chatReachedByDraft($definition), ...$sourceId];
+        $chatIds = [...$this->actions->chatReachedByDraft($definition), ...$sourceId];
+        $chats = array_map(RecordReference::to(Inbox::class, ?), $chatIds);
+        $target = Option::fromArraysValue($trigger, 'target')->flatMap(RecordReference::findInText(...));
 
-        foreach ($chats as $id) {
-            if (! $this->places->mayRead($actor, RecordReference::to(Inbox::class, $id))) {
-                return false;
-            }
-        }
+        return $this->places->mayReadAll($actor, $chats)
+            && $target->filterNot($this->checks->allowsTarget($actor, ?))->isEmpty();
+    }
 
-        return RecordReference::findInText($trigger['target'] ?? '')
-            ->filterNot($this->checks->allowsTarget($actor, ?))
-            ->isEmpty();
+    /**
+     * Whether the actor may see every chat and folder an automation names besides its home.
+     */
+    public function mayReadReach(Actor $actor, Reach $reach): bool
+    {
+        return $this->places->mayReadAll($actor, $reach->otherPlaces())
+            && $reach->check->filterNot($this->checks->allows($actor, ?))->isEmpty();
     }
 
     /**
@@ -331,6 +335,22 @@ final readonly class AutomationAccess
         }
 
         return true;
+    }
+
+    /**
+     * Whether the automation may do its work now: the profile allows it, and those who made, changed and approved it
+     * still have access to what lies outside its place, to its check and to what was approved.
+     */
+    public function allowsWork(Automation $automation): bool
+    {
+        $reach = $automation->reach();
+        $isApproved = $automation->approver_actor_id->isDefined();
+
+        if ($isApproved || $reach->leavesHome() || $reach->check->isDefined()) {
+            return $this->originalActorsHaveAccess($automation);
+        }
+
+        return $this->profileAllowsWork($automation);
     }
 
     /**

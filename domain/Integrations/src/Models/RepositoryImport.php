@@ -288,6 +288,16 @@ final class RepositoryImport extends RootModel
     }
 
     /**
+     * The name of the container of the import's last attempt; none before its first.
+     *
+     * @return Option<string>
+     */
+    public function lastContainerName(): Option
+    {
+        return Option::when($this->attempt > 0, $this->containerName());
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

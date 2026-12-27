@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -85,13 +86,12 @@ final readonly class CheckImageRunner
             return CheckReport::incomplete('image-unavailable');
         }
 
-        $result = $this->containers->followedResultOf(
-            self::startOf($checkImage, $snapshot)->withLogOf(self::LOG_MEGABYTES),
-            self::SECONDS_LIMIT,
-            static fn (): bool => $advance(0, $total),
-        );
+        $start = self::startOf($checkImage, $snapshot)->withLogOf(self::LOG_MEGABYTES);
 
-        return CheckReport::ofContainer($result)->within($files);
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)
+            ->followedBy(static fn (): bool => $advance(0, $total));
+
+        return CheckReport::ofContainer($this->containers->run($container))->within($files);
     }
 
     /**
@@ -108,9 +108,10 @@ final readonly class CheckImageRunner
         }
 
         $start = self::startOf($checkImage, $snapshot);
-        $result = $this->containers->followedResultOf($start, self::SEARCH_SECONDS_LIMIT, static fn (): bool => true);
+        $container = new ShortLivedContainer($start, self::SEARCH_SECONDS_LIMIT)
+            ->followedBy(static fn (): bool => true);
 
-        return new Some($result)
+        return new Some($this->containers->run($container))
             ->filter(static fn (ContainerResult $result): bool => $result->hasExitedWith(0))
             ->flatMap(static fn (ContainerResult $result): Option => ProjectFolders::fromPrinted($result->output))
             ->filterNot(static fn (ProjectFolders $folders): bool => $folders->isEmpty());

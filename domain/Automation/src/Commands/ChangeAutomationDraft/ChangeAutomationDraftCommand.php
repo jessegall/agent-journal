@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Commands\ChangeAutomationDraft;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Automation\Commands\AutomationCommand;
-use Domain\Automation\Contracts\ChangesDraft;
 use Domain\Automation\Data\ChangeAutomationDraftData;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Resources\AutomationDraftResource;
@@ -20,7 +21,8 @@ use Domain\Automation\Resources\AutomationDraftResource;
  * @extends AutomationCommand<AutomationDraftResource>
  */
 #[PageCommand]
-final readonly class ChangeAutomationDraftCommand extends AutomationCommand implements AuthenticatedCommand, ChangesDraft
+#[Policy(AutomationDraft::class, Authorize::Update)]
+final readonly class ChangeAutomationDraftCommand extends AutomationCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
 

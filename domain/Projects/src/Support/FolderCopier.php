@@ -6,9 +6,11 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 
 /**
  * Copies a folder of the agents' Docker into a volume whole, and compares the two by their files, in short-lived
@@ -52,9 +54,12 @@ final readonly class FolderCopier
     {
         $environment = new EnvironmentVariableBag()->with('MODE', $mode);
 
-        return $this->containers->result(self::IMAGE, self::DOCKERFILE, $environment, [
-            $source->readOnlyAt(self::SOURCE_FOLDER),
-            Mount::at($volume, self::TARGET_FOLDER, $isVolumeReadOnly),
-        ], self::SECONDS_LIMIT);
+        $target = Mount::at($volume, self::TARGET_FOLDER, $isVolumeReadOnly);
+        $mounts = [$source->readOnlyAt(self::SOURCE_FOLDER), $target];
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, $mounts);
+
+        return $this->containers->run(
+            new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE),
+        );
     }
 }

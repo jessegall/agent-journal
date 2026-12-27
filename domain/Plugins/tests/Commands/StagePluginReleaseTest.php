@@ -7,6 +7,7 @@ namespace Domain\Plugins\Tests\Commands;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Options\Some;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -304,27 +305,17 @@ final class StagePluginReleaseTest extends EngineTestCase
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
 
-        $containers->method('result')->willReturnCallback($this->resultOf(...));
+        $containers->method('run')->willReturnCallback($this->resultOf(...));
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
     }
 
     /**
      * What a container printed, its environment and mounts kept.
-     *
-     * @param  string  $image
-     * @param  string  $file
-     * @param  EnvironmentVariableBag  $environment
-     * @param  list<mixed>  $mounts
-     * @return ContainerResult
      */
-    private function resultOf(
-        string $image,
-        string $file,
-        EnvironmentVariableBag $environment,
-        array $mounts,
-    ): ContainerResult {
-        $this->containerCalls[] = [$environment, $mounts];
+    private function resultOf(ShortLivedContainer $container): ContainerResult
+    {
+        $this->containerCalls[] = [$container->start->environment, $container->start->mounts];
 
         return new ContainerResult(new Some(0), $this->printed);
     }

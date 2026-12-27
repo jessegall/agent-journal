@@ -347,7 +347,7 @@ final class ActorUserReaderTest extends EngineTestCase
 
         $this->withExceptionHandling()
             ->post("/actions/AddInboxMemberCommand/{$inbox->id}", ['member' => $agentId])
-            ->assertNotFound();
+            ->assertSessionHasErrors('form');
 
         $this->assertDatabaseMissing('agent_profiles', ['actor_id' => $agentId]);
 

@@ -37,9 +37,8 @@ final class AutomationNewPageTest extends EngineTestCase
             ->has('start.places.0.mark.markUrl')
             ->has('start.tabs', count(ExampleTab::cases()))
             ->has('start.examples')
-            ->where('start.examples.0.name', 'New errors to tasks')
-            ->where('start.examples.0.service', 'Sentry')
-            ->where('start.examples.0.whenIcon', 'clock')
+            ->where('start.examples.0.name', __('automation.example.tests.name'))
+            ->has('start.examples.0.whenIcon')
             ->where('detail.component.path', 'components/start/StartLanding'));
     }
 

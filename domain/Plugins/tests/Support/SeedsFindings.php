@@ -86,7 +86,7 @@ trait SeedsFindings
     {
         $containers = $this->createStub(ShortLivedContainerRunner::class);
 
-        $containers->method('resultOfBuild')->willReturn(new ContainerResult(new Some($exitCode), $printed));
+        $containers->method('run')->willReturn(new ContainerResult(new Some($exitCode), $printed));
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
     }

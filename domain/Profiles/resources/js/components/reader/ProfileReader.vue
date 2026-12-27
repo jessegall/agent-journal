@@ -7,6 +7,7 @@ import Reader from "@components/reader/Reader.vue";
 import RecordActions from "@components/reader/RecordActions.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
 import { provideReaderPart } from "@components/reader/readerPart";
+import TwoColumns from "@components/layout/TwoColumns.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import { provideActionScope } from "@shared/usePageActions";
 import { translate } from "@shared/translate";
@@ -16,7 +17,6 @@ import { provideProfileSaves } from "../../composables/profileSaves";
 import ProfileAccess from "./ProfileAccess.vue";
 import ProfileAgent from "./ProfileAgent.vue";
 import ProfileChecks from "./ProfileChecks.vue";
-import ProfileColumns from "./ProfileColumns.vue";
 import ProfileDanger from "./ProfileDanger.vue";
 import ProfileImage from "./ProfileImage.vue";
 import ProfileStartedAgents from "./ProfileStartedAgents.vue";
@@ -79,7 +79,7 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
             <template v-else>
                 <fieldset :disabled="!profile.isEditable" class="min-w-0 pb-7" data-profile-page>
                     <ProfileTop :top="profile.top" />
-                    <ProfileColumns>
+                    <TwoColumns has-line>
                         <template #main>
                             <ProfileAccess
                                 :access="profile.access"
@@ -93,7 +93,7 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
                             <ProfileImage :image="profile.image" />
                             <ProfileStartedAgents :access="profile.access" />
                         </template>
-                    </ProfileColumns>
+                    </TwoColumns>
                     <template v-if="profile.isEditable">
                         <div class="border-y border-line">
                             <ProfileDanger :name="profile.top.name" @delete="startDelete" />

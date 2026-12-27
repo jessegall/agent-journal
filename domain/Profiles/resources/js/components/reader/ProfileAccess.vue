@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import AddEntry from "@components/form/AddEntry.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import IconText from "@components/text/IconText.vue";
 import type { RequestPayload } from "@inertiajs/core";
 import { translate } from "@shared/translate";
 import type { AddressRequestData, ProfileAccessChoicesData, ProfileAccessData } from "@generated/types/profiles";
 import ProfileAddresses from "./ProfileAddresses.vue";
-import ProfileEntry from "./ProfileEntry.vue";
 import ProfileNameList from "./ProfileNameList.vue";
 import ProfilePicker from "./ProfilePicker.vue";
 
@@ -105,7 +105,7 @@ function grantWith(key: string): (values: string[]) => RequestPayload {
                     />
                 </template>
                 <template #add="{ add }">
-                    <ProfileEntry
+                    <AddEntry
                         :label="translate('profiles.frontend.profile_access.add_folder')"
                         :fields="FOLDER"
                         @add="([folder], close) => add(folder ?? '', close)"

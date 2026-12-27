@@ -7,9 +7,11 @@ namespace Domain\Projects\Support;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Data\VolumeInspectionData;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Settings\Contracts\InstallationId;
@@ -142,14 +144,9 @@ final readonly class ProjectBackupRunner
      */
     private function reportOf(EnvironmentVariableBag $environment, array $mounts): ProjectBackupReport
     {
-        $result = $this->containers->resultWithoutNetwork(
-            self::IMAGE,
-            self::DOCKERFILE,
-            $environment,
-            $mounts,
-            self::SECONDS_LIMIT,
-        );
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, $mounts)->withoutNetwork();
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
 
-        return ProjectBackupReport::fromPrinted($result->output);
+        return ProjectBackupReport::fromPrinted($this->containers->run($container)->output);
     }
 }

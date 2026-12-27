@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -212,7 +213,7 @@ final readonly class TransferApplier
         $start = ContainerStart::shortLived(self::IMAGE, $environment, $mounts)
             ->withHosts([self::JOURNAL_HOST => $this->journalAddress]);
 
-        return $this->containers->resultOfBuild(self::DOCKERFILE, $start, $secondsLimit);
+        return $this->containers->run(new ShortLivedContainer($start, $secondsLimit)->builtFrom(self::DOCKERFILE));
     }
 
     /**
@@ -346,13 +347,11 @@ final readonly class TransferApplier
      */
     private function hasRun(string $mode, EnvironmentVariableBag $environment, array $mounts): bool
     {
-        return $this->containers->resultWithoutNetwork(
-            self::IMAGE,
-            self::DOCKERFILE,
-            $environment->with('MODE', $mode),
-            $mounts,
-            self::SECONDS_LIMIT,
-        )->hasExitedWith(0);
+        $wholeEnvironment = $environment->with('MODE', $mode);
+        $start = ContainerStart::shortLived(self::IMAGE, $wholeEnvironment, $mounts)->withoutNetwork();
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
+
+        return $this->containers->run($container)->hasExitedWith(0);
     }
 
     /**

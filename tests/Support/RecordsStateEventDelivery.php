@@ -8,7 +8,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
-use App\Engine\States\Listeners\DeliverEventToStateStack;
+use App\Engine\States\EventDelivery;
 use Illuminate\Support\Collection;
 
 /**
@@ -41,7 +41,7 @@ trait RecordsStateEventDelivery
             },
         );
 
-        $this->app->when(DeliverEventToStateStack::class)->needs(CommandBus::class)
+        $this->app->when(EventDelivery::class)->needs(CommandBus::class)
             ->give(static fn (): CommandBus => $recorder);
 
         return $actorIds;

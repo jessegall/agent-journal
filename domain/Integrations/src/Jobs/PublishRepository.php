@@ -7,8 +7,6 @@ namespace Domain\Integrations\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
 use Domain\Integrations\Data\StartPushAttemptData;
@@ -16,6 +14,7 @@ use Domain\Integrations\Data\UpdateRepositoryPublicationData;
 use Domain\Integrations\Dto\PushAttempt;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Models\RepositoryPublication;
+use Domain\Integrations\Support\GitAttemptRunner;
 use Domain\Integrations\Support\RepositoryCloner;
 use Domain\Integrations\Support\RepositoryProjectReader;
 use Domain\Integrations\Support\VersionControlFinder;
@@ -27,7 +26,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Support\Str;
+use SensitiveParameter;
 
 /**
  * Makes the publication's repository at the service of its account, unless it is made already, and pushes the project's
@@ -38,11 +37,6 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
 {
     use InteractsWithQueue;
     use Queueable;
-
-    /**
-     * The length of the one-time token a push container requests its login with.
-     */
-    private const int TOKEN_LENGTH = 48;
 
     /**
      * How often the queue tries the publication before it gives up.
@@ -72,13 +66,14 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         VersionControlFinder $services,
         WorkAccess $access,
         RepositoryCloner $git,
+        GitAttemptRunner $attempts,
         RepositoryProjectReader $projects,
     ): void {
         foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isRunning(...)) as $publication) {
             try {
                 $this->makeRepository($publication, $services, $access, $projects, $commands);
 
-                $this->pushFiles($publication->refresh(), $git, $projects, $commands);
+                $this->pushFiles($publication->refresh(), $git, $attempts, $projects, $commands);
             } catch (DomainRefusal $refusal) {
                 self::fail($publication, $refusal->getMessage(), $commands);
             }
@@ -132,13 +127,15 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     private function pushFiles(
         RepositoryPublication $publication,
         RepositoryCloner $git,
+        GitAttemptRunner $attempts,
         RepositoryProjectReader $projects,
         CommandBus $commands,
     ): void {
         $refusal = RepositoryPublicationRefused::notPublishable();
         $project = $projects->findOrFail($publication->project_id);
         $volume = $project->repositoryVolume()->getOrThrow($refusal);
-        $exitCode = $this->runAttempt($publication, $volume, $git, $commands);
+        $start = self::startPush($publication, $volume, $git, $commands, ?);
+        $exitCode = $attempts->run($start, $publication->lastContainerName());
 
         if ($exitCode === 0) {
             $publication->refresh();
@@ -152,50 +149,28 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Runs one push, or reads the result of the push a crash left behind.
+     * Writes the next attempt down and starts its container, whose id it gives.
      */
-    private function runAttempt(
+    private static function startPush(
         RepositoryPublication $publication,
         string $volume,
         RepositoryCloner $git,
         CommandBus $commands,
-    ): int {
-        foreach (self::leftContainerOf($publication, $git) as $containerId) {
-            return $git->resultOf($containerId);
-        }
-
-        $loginToken = Str::random(self::TOKEN_LENGTH);
+        #[SensitiveParameter] string $loginToken,
+    ): string {
         $data = StartPushAttemptData::new(hash('sha256', $loginToken));
 
         $commands->dispatch(new StartPushAttemptCommand($publication->id, $data));
 
         $publication->refresh();
 
-        $attempt = new PushAttempt(
+        return $git->startPush(new PushAttempt(
             $publication->containerName(),
             $publication->account->repositoryHost(),
             $publication->repository->get(),
             $volume,
             $loginToken,
-        );
-
-        return $git->resultOf($git->startPush($attempt));
-    }
-
-    /**
-     * The container of the publication's current push, when one ran before a crash.
-     *
-     * @param  RepositoryPublication  $publication
-     * @param  RepositoryCloner  $git
-     * @return Option<string>
-     */
-    private static function leftContainerOf(RepositoryPublication $publication, RepositoryCloner $git): Option
-    {
-        if ($publication->attempt === 0) {
-            return None::create();
-        }
-
-        return $git->findAttempt($publication->containerName());
+        ));
     }
 
     /**

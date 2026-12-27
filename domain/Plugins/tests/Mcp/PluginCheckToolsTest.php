@@ -7,6 +7,7 @@ namespace Domain\Plugins\Tests\Mcp;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Options\None;
@@ -20,6 +21,7 @@ use Domain\Plugins\Mcp\Tools\IndexPluginsTool;
 use Domain\Plugins\Mcp\Tools\ReadPluginCheckTool;
 use Domain\Plugins\Mcp\Tools\StartPluginCheckTool;
 use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Domain\Projects\CheckoutSources;
 use Domain\Projects\Contracts\ProjectContract;
@@ -113,11 +115,12 @@ final class PluginCheckToolsTest extends EngineTestCase
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
 
-        $containers->method('resultWithoutNetwork')
-            ->willReturn(new ContainerResult(new Some(0), "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n"));
-
-        $containers->method('resultOfBuild')->willReturn(new ContainerResult(new Some(1), ''));
-        $containers->method('followedResultOfBuild')->willReturn(new ContainerResult(new Some(1), ''));
+        $containers->method('run')->willReturnCallback(
+            static fn (ShortLivedContainer $container): ContainerResult => match ($container->start->image) {
+                CodeCommandmentsChecker::IMAGE => new ContainerResult(new Some(1), ''),
+                default => new ContainerResult(new Some(0), "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n"),
+            },
+        );
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 

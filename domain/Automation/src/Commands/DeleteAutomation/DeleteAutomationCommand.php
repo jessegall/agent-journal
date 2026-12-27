@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Commands\DeleteAutomation;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Enums\PageOutcome;
@@ -19,6 +21,7 @@ use Domain\Automation\Models\Automation;
  * @extends AutomationCommand<null>
  */
 #[PageCommand(outcome: PageOutcome::List)]
+#[Policy(Automation::class, Authorize::Delete)]
 final readonly class DeleteAutomationCommand extends AutomationCommand implements ChangesAutomation
 {
     /**

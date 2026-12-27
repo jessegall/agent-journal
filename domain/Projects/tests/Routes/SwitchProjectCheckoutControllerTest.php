@@ -36,7 +36,7 @@ final class SwitchProjectCheckoutControllerTest extends EngineTestCase
 
         $response = $this->from("/projects/{$project->id}")->post("/projects/checkouts/{$folder->id}/switch");
 
-        $copy = Project::query()->findOrFail($project->id)->getActiveCheckoutsOf($agent->actorId())->sole();
+        $copy = Project::query()->findOrFail($project->id)->getActiveCheckoutsOf($agent)->sole();
 
         $response->assertRedirect("/projects/{$project->id}")->assertInertiaFlash(
             'notice',

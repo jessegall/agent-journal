@@ -3,6 +3,7 @@ import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import TwoColumns from "@components/layout/TwoColumns.vue";
 import type { PluginShowPage } from "@generated/types/plugins";
 import { dateTime, dayName } from "@shared/format";
 import { translate } from "@shared/translate";
@@ -10,7 +11,6 @@ import { useNow } from "@shared/useNow";
 import PluginBand from "../../components/PluginBand.vue";
 import PluginBar from "../../components/PluginBar.vue";
 import PluginChecks from "../../components/PluginChecks.vue";
-import PluginColumns from "../../components/PluginColumns.vue";
 import PluginDetails from "../../components/PluginDetails.vue";
 import PluginPage from "../../components/PluginPage.vue";
 import PluginProjects from "../../components/PluginProjects.vue";
@@ -91,7 +91,7 @@ const meta = computed(() => [
                 <PluginBand icon="folder" :title="translate('plugins.frontend.show.turn_on')" />
             </template>
         </div>
-        <PluginColumns has-line>
+        <TwoColumns has-line>
             <template #main>
                 <PluginProjects :projects="plugin.projects" />
                 <PluginReleases :releases="plugin.releases" :add-href="addHref" />
@@ -103,6 +103,6 @@ const meta = computed(() => [
                 <PluginTools :tools="plugin.contents.tools" />
                 <PluginDetails :details="plugin.contents.details" />
             </template>
-        </PluginColumns>
+        </TwoColumns>
     </PluginPage>
 </template>

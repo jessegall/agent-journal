@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Commands\DeleteAutomationDraft;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Automation\Commands\AutomationCommand;
-use Domain\Automation\Contracts\ChangesDraft;
 use Domain\Automation\Models\AutomationDraft;
 
 /**
@@ -19,7 +20,8 @@ use Domain\Automation\Models\AutomationDraft;
  * @extends AutomationCommand<null>
  */
 #[PageCommand(outcome: PageOutcome::List)]
-final readonly class DeleteAutomationDraftCommand extends AutomationCommand implements AuthenticatedCommand, ChangesDraft
+#[Policy(AutomationDraft::class, Authorize::Delete)]
+final readonly class DeleteAutomationDraftCommand extends AutomationCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
 

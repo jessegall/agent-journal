@@ -34,7 +34,7 @@ final readonly class PluginMenu implements LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        if (! $this->policy->create($request->actor)) {
+        if ($this->policy->create($request->actor)->denied()) {
             return new None();
         }
 

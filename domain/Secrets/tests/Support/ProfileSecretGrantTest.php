@@ -106,9 +106,10 @@ final class ProfileSecretGrantTest extends EngineTestCase
         $agent = $this->agentActor();
         $access = ['access' => ['grants' => [ProfileSecretGrant::KEY => [$secret->id]]]];
 
-        $made = $this->asActor($agent, fn (): ProfileResource => $this->profile($access));
-
-        $this->assertSame([], $made->grantsOf(ProfileSecretGrant::KEY));
+        $this->assertThrows(
+            fn () => $this->asActor($agent, fn (): ProfileResource => $this->profile($access)),
+            ProfileRefused::class,
+        );
 
         $shared = $this->profile($access);
 

@@ -72,7 +72,7 @@ final class CheckoutSnapshotterTest extends EngineTestCase
     private function containerPrints(int $exitCode, string $output): void
     {
         $containers = $this->createStub(ShortLivedContainerRunner::class);
-        $containers->method('resultWithoutNetwork')->willReturn(new ContainerResult(new Some($exitCode), $output));
+        $containers->method('run')->willReturn(new ContainerResult(new Some($exitCode), $output));
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
     }
 }

@@ -7,7 +7,7 @@ namespace Domain\Plugins\Tests\Mcp;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
-use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Options\Some;
 use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -103,9 +103,9 @@ final class PluginToolExtensionTest extends EngineTestCase
         $started = [];
         $containers = $this->createStub(ShortLivedContainerRunner::class);
 
-        $containers->method('resultOfBuild')->willReturnCallback(
-            static function (string $dockerfile, ContainerStart $start) use (&$started): ContainerResult {
-                $started[] = $start;
+        $containers->method('run')->willReturnCallback(
+            static function (ShortLivedContainer $container) use (&$started): ContainerResult {
+                $started[] = $container->start;
 
                 return new ContainerResult(new Some(count($started) - 1), 'two words');
             },

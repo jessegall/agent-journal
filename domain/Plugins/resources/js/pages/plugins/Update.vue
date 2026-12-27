@@ -6,12 +6,12 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import SectionLine from "@components/list/SectionLine.vue";
+import TwoColumns from "@components/layout/TwoColumns.vue";
 import type { PluginUpdatePage } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import PluginBand from "../../components/PluginBand.vue";
 import PluginBar from "../../components/PluginBar.vue";
 import PluginChanges from "../../components/PluginChanges.vue";
-import PluginColumns from "../../components/PluginColumns.vue";
 import PluginDetails from "../../components/PluginDetails.vue";
 import PluginPage from "../../components/PluginPage.vue";
 import PluginRefusal from "../../components/PluginRefusal.vue";
@@ -102,7 +102,7 @@ function clear(setting: string): void {
                 </PluginBand>
             </template>
         </div>
-        <PluginColumns has-line>
+        <TwoColumns has-line>
             <template #main><PluginChanges :changes="props.update.changes" /></template>
             <template #side>
                 <template v-if="props.update.projects.length > 0">
@@ -119,6 +119,6 @@ function clear(setting: string): void {
                 </PluginSection>
                 <PluginDetails :details="props.update.details" />
             </template>
-        </PluginColumns>
+        </TwoColumns>
     </PluginPage>
 </template>

@@ -6,7 +6,9 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use Domain\Projects\Dto\FolderInspection;
 use Domain\Projects\Resources\ProjectStorageResource;
 use Illuminate\Http\Client\RequestException;
@@ -42,16 +44,11 @@ final readonly class FolderInspector
 
         $mounts = [$source->readOnlyAt(self::MOUNTED_FOLDER)];
 
-        try {
-            $result = $this->containers->result(
-                self::IMAGE,
-                self::DOCKERFILE,
-                $environment,
-                $mounts,
-                self::SECONDS_LIMIT,
-            );
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, $mounts);
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
 
-            return self::reportOf($result);
+        try {
+            return self::reportOf($this->containers->run($container));
         } catch (RequestException $refusal) {
             return FolderInspection::refusedByDocker($storage->location);
         }

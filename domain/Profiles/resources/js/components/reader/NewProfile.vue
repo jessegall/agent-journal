@@ -5,6 +5,7 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Reader from "@components/reader/Reader.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
 import { provideRecordNavigation, useRecordNavigation } from "@components/reader/recordNavigation";
+import TwoColumns from "@components/layout/TwoColumns.vue";
 import { translate } from "@shared/translate";
 import type { ProfileNewPage } from "@generated/types/profiles";
 import { useProfileDraft } from "../../composables/profileDraft";
@@ -13,7 +14,6 @@ import NewProfileTop from "./NewProfileTop.vue";
 import ProfileAccess from "./ProfileAccess.vue";
 import ProfileAgent from "./ProfileAgent.vue";
 import ProfileChecks from "./ProfileChecks.vue";
-import ProfileColumns from "./ProfileColumns.vue";
 import ProfileImage from "./ProfileImage.vue";
 import ProfileStartedAgents from "./ProfileStartedAgents.vue";
 
@@ -105,7 +105,7 @@ async function showRefusal(): Promise<void> {
                 :name-error="refusalOf(refusals, 'name')"
                 :brief-error="refusalOf(refusals, 'brief')"
             />
-            <ProfileColumns>
+            <TwoColumns has-line>
                 <template #main>
                     <ProfileAccess :access="draft.access" :choices="newProfile.choices" />
                     <ProfileChecks :requirements="draft.requirements" />
@@ -115,7 +115,7 @@ async function showRefusal(): Promise<void> {
                     <ProfileImage :image="image" />
                     <ProfileStartedAgents :access="draft.access" />
                 </template>
-            </ProfileColumns>
+            </TwoColumns>
         </fieldset>
     </Reader>
 </template>

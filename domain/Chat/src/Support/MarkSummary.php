@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Enums\MarkDetailType;
+use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Resources\ChatMarkResource;
 
 /**
@@ -43,7 +45,8 @@ final readonly class MarkSummary
     /**
      * The details the mark's line and dialog show: the safe words its action wrote beside it, the few
      * words of a request that are no secret, what a tool answered in its own few words, and a refusal as a plain line; any
-     * other detail is left out. That the tool failed comes first, as a line has room for one detail.
+     * other detail is left out. That the tool failed comes first, as a line has room for one detail; a refused tool did
+     * not fail.
      *
      * @param  ChatMarkResource  $mark
      * @return list<ChatMarkDetailData>
@@ -59,8 +62,14 @@ final readonly class MarkSummary
             ]);
         }
 
+        $isRefused = array_any($mark->details, self::isRefusal(...));
+
         foreach ($mark->details as $detail) {
             foreach (Option::fromValue(MarkDetailType::tryFrom($detail->label)) as $type) {
+                if ($isRefused && $type->is(MarkDetailType::Failure)) {
+                    continue;
+                }
+
                 $shown = ChatMarkDetailData::from([
                     'label' => $type->label(),
                     'value' => $this->publicValueOf($type, $detail->value),
@@ -78,6 +87,14 @@ final readonly class MarkSummary
     }
 
     /**
+     * Whether the detail says that the journal refused the tool.
+     */
+    private static function isRefusal(ChatMarkDetailData $detail): bool
+    {
+        return $detail->label === MarkDetailType::Refusal->value;
+    }
+
+    /**
      * What anyone in the chat reads of the detail: what a tool was given or gave back in a few words, that it failed, or
      * that it was refused, never with the words of the refusal, which are for the agent.
      */
@@ -92,12 +109,18 @@ final readonly class MarkSummary
 
     /**
      * The words of a request of a tool: those of the domain that provides a journal tool, a driver's words for its
-     * own tool, and a plain line that names no tool for any other.
+     * own tool, and a plain line that names no tool for any other. A tool whose line shows only what it did, such as
+     * Memory saved, says what it was to do.
      */
     private function toolTitle(string $toolName): string
     {
-        return $this->toolMarks->markOf($toolName)
+        $action = $this->toolMarks->markOf($toolName);
+        $shownAtRequest = $action->filter(static fn (ToolMark $mark): bool => $mark->step()->is(MarkStep::Request));
+        $asked = $action->flatMap(static fn (): Option => JournalToolWords::ofRequest(JournalTool::nameOf($toolName)));
+
+        return $shownAtRequest
             ->map(self::titleOf(...))
+            ->orElse($asked)
             ->orElse($this->labels->knownLabelOf($toolName))
             ->getOrCall(self::unknownToolLine(...));
     }

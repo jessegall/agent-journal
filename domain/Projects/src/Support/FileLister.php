@@ -6,7 +6,9 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -50,13 +52,11 @@ final readonly class FileLister
             $environment = $environment->with('BASE', $commit);
         }
 
-        $source = $this->folderSources->sourceOf($storage);
+        $folder = $this->folderSources->sourceOf($storage)->readOnlyAt(self::MOUNTED_FOLDER);
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, [$folder]);
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
 
-        $result = $this->containers->result(self::IMAGE, self::DOCKERFILE, $environment, [
-            $source->readOnlyAt(self::MOUNTED_FOLDER),
-        ], self::SECONDS_LIMIT);
-
-        return self::listIn($result);
+        return self::listIn($this->containers->run($container));
     }
 
     /**

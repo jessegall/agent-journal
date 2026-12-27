@@ -108,6 +108,10 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->assertTrue($follows[0]->isOffline);
         $this->assertFalse($follows[0]->mounts[0]->isReadOnly);
         $this->assertTrue($follows[0]->environment->valueOf('LOGIN_TOKEN')->isEmpty());
+
+        foreach ($this->docker()->builtImages as $image) {
+            $this->assertFileExists($image->dockerfile());
+        }
     }
 
     public function test_a_name_the_account_has_already_fails_with_why_and_pushes_nothing(): void

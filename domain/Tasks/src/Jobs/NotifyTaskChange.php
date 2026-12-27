@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Jobs;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
+use App\Engine\States\EventDelivery;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Events\TaskNewsReported;
 
@@ -56,7 +55,7 @@ final readonly class NotifyTaskChange implements Job
     /**
      * Delivers the facts of the task change to the holder's states.
      */
-    public function handle(CommandBus $commands): void
+    public function handle(EventDelivery $delivery): void
     {
         $event = new TaskNewsReported(
             $this->taskId,
@@ -66,6 +65,6 @@ final readonly class NotifyTaskChange implements Job
             $this->withTaskIds,
         );
 
-        $commands->dispatch(new ListenEventCommand($this->holderId, $event));
+        $delivery->toActor($this->holderId, $event);
     }
 }

@@ -208,7 +208,7 @@ final class PluginReleaseToolsTest extends EngineTestCase
         $printed = $this->printedShippedPackage();
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
-        $containers->method('result')->willReturn(new ContainerResult(new Some(0), "{$printed}result\tstaged\n"));
+        $containers->method('run')->willReturn(new ContainerResult(new Some(0), "{$printed}result\tstaged\n"));
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
     }
 }

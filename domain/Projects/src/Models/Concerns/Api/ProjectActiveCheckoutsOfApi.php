@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models\Concerns\Api;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
 use Domain\Projects\Models\ProjectCheckout;
@@ -18,55 +19,55 @@ trait ProjectActiveCheckoutsOfApi
     /**
      * The records of activeCheckoutsOf(), in its order.
      *
-     * @param  string  $actorId
+     * @param  Actor  $actor
      * @return Collection<int, ProjectCheckout>
      */
-    public function getActiveCheckoutsOf(string $actorId): Collection
+    public function getActiveCheckoutsOf(Actor $actor): Collection
     {
-        return $this->activeCheckoutsOf($actorId)->get();
+        return $this->activeCheckoutsOf($actor)->get();
     }
 
     /**
      * The first record of activeCheckoutsOf(); none when it holds none.
      *
-     * @param  string  $actorId
+     * @param  Actor  $actor
      * @return Option<ProjectCheckout>
      */
-    public function firstActiveCheckoutsOf(string $actorId): Option
+    public function firstActiveCheckoutsOf(Actor $actor): Option
     {
-        return $this->activeCheckoutsOf($actorId)->option();
+        return $this->activeCheckoutsOf($actor)->option();
     }
 
     /**
      * The ids of the records of activeCheckoutsOf(), in its order.
      *
-     * @param  string  $actorId
+     * @param  Actor  $actor
      * @return list<string>
      */
-    public function activeCheckoutsOfIds(string $actorId): array
+    public function activeCheckoutsOfIds(Actor $actor): array
     {
-        return $this->activeCheckoutsOf($actorId)->pluck('id')->values()->all();
+        return $this->activeCheckoutsOf($actor)->pluck('id')->values()->all();
     }
 
     /**
      * Whether activeCheckoutsOf() holds any record.
      *
-     * @param  string  $actorId
+     * @param  Actor  $actor
      * @return bool
      */
-    public function hasActiveCheckoutsOf(string $actorId): bool
+    public function hasActiveCheckoutsOf(Actor $actor): bool
     {
-        return $this->activeCheckoutsOf($actorId)->exists();
+        return $this->activeCheckoutsOf($actor)->exists();
     }
 
     /**
      * How many records activeCheckoutsOf() holds.
      *
-     * @param  string  $actorId
+     * @param  Actor  $actor
      * @return int
      */
-    public function countActiveCheckoutsOf(string $actorId): int
+    public function countActiveCheckoutsOf(Actor $actor): int
     {
-        return $this->activeCheckoutsOf($actorId)->count();
+        return $this->activeCheckoutsOf($actor)->count();
     }
 }

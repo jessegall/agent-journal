@@ -129,10 +129,18 @@ final class IntegrationAccountActionsData extends RecordActionsData
     }
 
     /**
-     * The actions with the form that clones a repository first.
+     * The actions with the one that clones a repository first: from the list of the account's repositories at GitHub, by
+     * its name at another service.
      */
     private static function withClone(self $actions, IntegrationAccount $integrationAccount): self
     {
+        if ($integrationAccount->isOfGithub()) {
+            return $actions->withPrimaryAction(PageActionData::post(
+                __('integrations.form.clone'),
+                route('setup.connect.github.account.choose', $integrationAccount->id),
+            ));
+        }
+
         $form = self::cloneForm($integrationAccount->asResource());
 
         return $actions->withPrimaryForm(__('integrations.form.clone'), $form);

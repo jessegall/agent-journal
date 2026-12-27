@@ -590,6 +590,10 @@ final class TerminalBundleTest extends EngineTestCase
             base_path('domain/Projects/resources/file-transfer/private-paths.sh'),
             "{$bundle}/lib/private-paths.sh",
         );
+        Facades\File::copy(
+            base_path('domain/Terminals/resources/terminal/lib/digest.sh'),
+            "{$bundle}/lib/digest.sh",
+        );
         Facades\File::copy(base_path('resources/terminal/texts.tsv'), "{$bundle}/texts.tsv");
     }
 }

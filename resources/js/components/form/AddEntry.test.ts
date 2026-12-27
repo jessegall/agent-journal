@@ -3,18 +3,18 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import { translate } from "@shared/translate";
-import ProfileEntry from "./ProfileEntry.vue";
+import AddEntry from "./AddEntry.vue";
 
 const FIELDS = [
     { label: "Name", placeholder: "Name" },
     { label: "Command", placeholder: "Command" },
 ];
 
-describe("a line that adds to a profile in place", () => {
+describe("a line that adds an entry in place", () => {
     it("gives what is written once every field is filled, and keeps it until it is closed", async () => {
-        const view = mount(ProfileEntry, { props: { label: "Add check", fields: FIELDS } });
+        const view = mount(AddEntry, { props: { label: "Add check", fields: FIELDS } });
 
-        await view.get("[data-profile-entry-open]").trigger("click");
+        await view.get("[data-add-entry-open]").trigger("click");
         const [name, command] = view.findAll("input");
 
         await name!.setValue("Tests");
@@ -32,14 +32,14 @@ describe("a line that adds to a profile in place", () => {
         close();
         await nextTick();
 
-        expect(view.find("[data-profile-entry]").exists()).toBe(false);
+        expect(view.find("[data-add-entry]").exists()).toBe(false);
     });
 
     it("names each field that is empty and puts the cursor in the first", async () => {
-        const view = mount(ProfileEntry, { props: { label: "Add check", fields: FIELDS }, attachTo: document.body });
+        const view = mount(AddEntry, { props: { label: "Add check", fields: FIELDS }, attachTo: document.body });
 
-        await view.get("[data-profile-entry-open]").trigger("click");
-        expect(view.find("[data-profile-entry-missing]").exists()).toBe(false);
+        await view.get("[data-add-entry-open]").trigger("click");
+        expect(view.find("[data-add-entry-missing]").exists()).toBe(false);
 
         const [name, command] = view.findAll("input");
 
@@ -47,8 +47,8 @@ describe("a line that adds to a profile in place", () => {
         await name!.trigger("keydown", { key: "Enter" });
         await flushPromises();
 
-        expect(view.findAll("[data-profile-entry-missing]").map((note) => note.text())).toEqual([
-            translate("profiles.frontend.profile_entry.missing", { field: "Command" }),
+        expect(view.findAll("[data-add-entry-missing]").map((note) => note.text())).toEqual([
+            translate("core.frontend.add_entry.missing", { field: "Command" }),
         ]);
         expect(document.activeElement).toBe(command!.element);
 
@@ -56,12 +56,12 @@ describe("a line that adds to a profile in place", () => {
     });
 
     it("closes on Escape without giving anything", async () => {
-        const view = mount(ProfileEntry, { props: { label: "Add folder", fields: [FIELDS[0]!] } });
+        const view = mount(AddEntry, { props: { label: "Add folder", fields: [FIELDS[0]!] } });
 
-        await view.get("[data-profile-entry-open]").trigger("click");
-        await view.get("[data-profile-entry]").trigger("keydown", { key: "Escape" });
+        await view.get("[data-add-entry-open]").trigger("click");
+        await view.get("[data-add-entry]").trigger("keydown", { key: "Escape" });
 
-        expect(view.find("[data-profile-entry]").exists()).toBe(false);
+        expect(view.find("[data-add-entry]").exists()).toBe(false);
         expect(view.emitted("add")).toBeUndefined();
     });
 });

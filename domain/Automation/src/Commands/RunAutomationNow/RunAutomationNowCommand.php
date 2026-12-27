@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Commands\RunAutomationNow;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Options\None;
@@ -20,6 +22,7 @@ use Domain\Automation\Resources\AutomationRunResource;
  * @extends AutomationCommand<AutomationRunResource>
  */
 #[PageCommand]
+#[Policy(Automation::class, Authorize::Update)]
 final readonly class RunAutomationNowCommand extends AutomationCommand implements ChangesAutomation
 {
     /**

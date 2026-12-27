@@ -49,9 +49,7 @@ final readonly class AutomationListItemReader
         $speakers = [];
 
         foreach ($records as $record) {
-            $reach = $record->reach();
-
-            foreach ([...$reach->source, ...$reach->destination] as $place) {
+            foreach ($record->reach()->otherPlaces() as $place) {
                 $references[] = $place->toText();
             }
 
@@ -93,9 +91,7 @@ final readonly class AutomationListItemReader
      */
     private static function isReadable(Automation $record, array $visible, Option $check = new None()): bool
     {
-        $reach = $record->reach();
-
-        foreach ([...$reach->source, ...$reach->destination] as $place) {
+        foreach ($record->reach()->otherPlaces() as $place) {
             if (! isset($visible[$place->toText()])) {
                 return false;
             }

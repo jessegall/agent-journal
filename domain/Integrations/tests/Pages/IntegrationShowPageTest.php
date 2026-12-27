@@ -11,9 +11,11 @@ use Closure;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\RequestUpdateUse\RequestUpdateUseCommand;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Support\ServiceSwitchReader;
 use Domain\Integrations\Tests\Support\PlaysPrivateJournal;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
@@ -70,35 +72,22 @@ final class IntegrationShowPageTest extends EngineTestCase
             ->where('reader.sections.0.lines.0.note', 'waiting'));
     }
 
-    public function test_the_clone_form_imports_the_repository_it_sends(): void
+    public function test_clone_repository_opens_the_list_of_what_the_account_reads(): void
     {
-        Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $this->agentsDisk();
+        $account = $this->connectedAccount($this->actor());
+        $address = route('integrations.show', $account->id);
+        $menu = Arr::dot($this->get($address)->inertiaProps('reader.menu'));
+        $chosen = route('setup.connect.github.account.choose', $account->id);
 
-        $actor = $this->actor();
-        $account = $this->connectedAccount($actor);
-        $forms = $this->get("/integrations/{$account->id}")->inertiaProps('reader.menu.forms');
+        $this->assertContains($chosen, $menu);
 
-        $clone = array_find(
-            $forms,
-            static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(
-                CreateRepositoryImportCommand::class,
-            )->key,
-        );
-
-        $values = $this->importData()->toArray();
-
-        $this->from("/integrations/{$account->id}")
-            ->post($clone['url'], $values)
-            ->assertRedirect("/integrations/{$account->id}");
-
-        $this->assertDatabaseHas('repository_imports', [
-            'account_id' => $account->id,
-            'repository' => self::READABLE_REPOSITORY,
-        ]);
+        $this->from($address)
+            ->post($chosen)
+            ->assertRedirect($address)
+            ->assertInertiaFlash('dialog.key', DialogReferenceData::to(GithubRepositoriesDialog::class)->key);
     }
 
     public function test_an_owner_chooses_at_their_account_whether_updates_use_it(): void

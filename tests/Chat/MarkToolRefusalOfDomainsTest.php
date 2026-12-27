@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Chat;
 
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Enums\ChatMarkType;
@@ -40,7 +41,7 @@ final class MarkToolRefusalOfDomainsTest extends EngineTestCase
         $mark = ChatMark::query()->inInbox($chatId)->sole();
 
         $this->assertSame(ChatMarkType::Refused, $mark->type);
-        $this->assertSame(self::SAVE_MEMORY, $mark->subject->get());
+        $this->assertSame(JournalTool::hookNameOf(self::SAVE_MEMORY), $mark->subject->get());
         $this->assertSame(__('chat.mark_summary.request_refused'), $mark->details->toArray()[0]['value']);
 
         $summaries = $this->app->make(MarkSummary::class);

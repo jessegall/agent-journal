@@ -6,9 +6,11 @@ namespace Domain\Plugins\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Illuminate\Support\Str;
 use Psr\Log\LoggerInterface;
@@ -42,11 +44,14 @@ final readonly class LinkedFolderSnapshotter
             ->with('ARCHIVE', '/received/'.ReceivedFileDisk::ARCHIVE)
             ->with('TARGET', "/snapshots/{$folder}");
 
-        $result = $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $environment, [
+        $mounts = [
             Mount::readOnly($this->received->folderOf($runId), '/received'),
             MountSource::of(CheckoutSnapshotter::VOLUME)->mountAt('/snapshots', false),
-        ], self::SECONDS_LIMIT);
+        ];
 
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, $mounts)->withoutNetwork();
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
+        $result = $this->containers->run($container);
         $snapshot = self::snapshotOf($result, $folder);
 
         if (! $snapshot->isCaptured()) {
@@ -76,7 +81,7 @@ final readonly class LinkedFolderSnapshotter
         $this->log->warning('The files sent for a check could not be used.', [
             'run' => $runId,
             'exitCode' => $result->exitCode->getOrElse(null),
-            'lastLine' => array_last(explode("\n", trim($result->output))),
+            'lastLine' => array_last(explode("\n", trim($result->printed()))),
         ]);
     }
 }

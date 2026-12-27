@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -46,7 +49,7 @@ final readonly class GitPackageFetcher
             ->with('MAX_FILE_BYTES', (string) PluginPackage::FILE_BYTES_LIMIT)
             ->with('MAX_TOTAL_BYTES', (string) PluginPackage::TOTAL_BYTES_LIMIT);
 
-        $result = $this->containers->result(self::IMAGE, self::DOCKERFILE, $environment, [], self::SECONDS_LIMIT);
+        $result = $this->resultWith($environment);
         $printed = $result->hasExitedWith(0) ? $result->output : "result\tunreachable\n";
 
         return $this->writePrinted($printed, $staging);
@@ -63,7 +66,7 @@ final readonly class GitPackageFetcher
         self::assertRepository($repository);
 
         $environment = new EnvironmentVariableBag()->with('REPOSITORY', $repository)->with('LIST_TAGS', 'yes');
-        $result = $this->containers->result(self::IMAGE, self::DOCKERFILE, $environment, [], self::SECONDS_LIMIT);
+        $result = $this->resultWith($environment);
 
         if (! $result->hasExitedWith(0) || ! str_ends_with($result->output, "result\ttags\n")) {
             throw PluginRefused::unreachable();
@@ -85,6 +88,17 @@ final readonly class GitPackageFetcher
         }
 
         return array_replace($tags, array_intersect_key($peeled, $tags));
+    }
+
+    /**
+     * How the container that reads a repository over the network ended with the values.
+     */
+    private function resultWith(EnvironmentVariableBag $environment): ContainerResult
+    {
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, []);
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
+
+        return $this->containers->run($container);
     }
 
     /**

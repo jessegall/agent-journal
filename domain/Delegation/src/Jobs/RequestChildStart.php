@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Jobs;
 
-use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
-use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
-use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
+use App\Engine\States\EventDelivery;
 
 /**
  * Gives an agent's stack the work of starting a child agent.
@@ -25,13 +22,8 @@ final readonly class RequestChildStart implements Job
     /**
      * Delivers the request once the chosen agent has its root states.
      */
-    public function handle(CommandBus $commands, CurrentActor $current): void
+    public function handle(EventDelivery $delivery): void
     {
-        $roots = new PushRootStatesCommand($this->actorId);
-        $event = new ListenEventCommand($this->actorId, $this);
-
-        $commands->dispatch($roots);
-
-        $current->actingAs($this->actorId, static fn () => $commands->dispatch($event));
+        $delivery->toActor($this->actorId, $this);
     }
 }

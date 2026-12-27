@@ -6,11 +6,11 @@ import SaveMark from "@components/feedback/SaveMark.vue";
 import Toggle from "@components/form/Toggle.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
+import TwoColumns from "@components/layout/TwoColumns.vue";
 import type { RunReach, CheckRuns, PluginProjectPage, RunSchedule } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import PluginAccess from "../../components/PluginAccess.vue";
 import PluginBar from "../../components/PluginBar.vue";
-import PluginColumns from "../../components/PluginColumns.vue";
 import PluginFolders from "../../components/PluginFolders.vue";
 import PluginLastChecks from "../../components/PluginLastChecks.vue";
 import PluginPage from "../../components/PluginPage.vue";
@@ -113,7 +113,7 @@ function startRun(reach: RunReach): void {
             </label>
         </PluginTop>
         <PluginRefusal :refusal="shownRefusal" />
-        <PluginColumns has-line>
+        <TwoColumns has-line>
             <template #main>
                 <PluginSection :title="translate('plugins.frontend.project.when')">
                     <SegmentedControl
@@ -144,6 +144,6 @@ function startRun(reach: RunReach): void {
                 <PluginProjectRelease :release="choice.release" :is-on="choice.isOn" />
                 <template v-if="choice.access"><PluginAccess :access="choice.access" /></template>
             </template>
-        </PluginColumns>
+        </TwoColumns>
     </PluginPage>
 </template>

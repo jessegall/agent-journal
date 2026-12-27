@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Commands\TryAutomationRunAgain;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Automation\Commands\AutomationCommand;
@@ -17,6 +19,7 @@ use Domain\Automation\Resources\AutomationRunResource;
  * @extends AutomationCommand<AutomationRunResource>
  */
 #[PageCommand]
+#[Policy(Automation::class, Authorize::Update)]
 final readonly class TryAutomationRunAgainCommand extends AutomationCommand implements ChangesAutomation
 {
     public function __construct(

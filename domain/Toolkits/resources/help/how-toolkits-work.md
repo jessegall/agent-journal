@@ -13,9 +13,11 @@ A toolkit is a set of programs an agent starts with. An image holds one or more 
 | Python | `python`, `pip` |
 | Go | `go` |
 | Rust | `cargo` |
+| Java | `java`, `mvn`, `gradle` |
+| .NET | `dotnet` |
 | PHP | `php`, `composer` |
 
-There are more for databases, clouds and servers, such as `psql`, `aws` and `kubectl`. Another language, such as Java or .NET, is a tool of your own.
+There are more for databases, clouds and servers, such as `psql`, `aws` and `kubectl`. Another language, such as Ruby or Elixir, is a tool of your own.
 
 ## Your own
 

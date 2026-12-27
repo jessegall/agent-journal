@@ -7,11 +7,13 @@ namespace Domain\Plugins\Tests\Support;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Options\Some;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginDashboard;
 use Domain\Plugins\Resources\ProjectPluginResource;
+use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 
 /**
@@ -73,11 +75,13 @@ trait SeedsDashboards
         $containers = $this->createStub(ShortLivedContainerRunner::class);
         $copied = new ContainerResult(new Some(0), "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n");
 
-        $containers->method('resultWithoutNetwork')->willReturn($copied);
+        $containers->method('run')->willReturnCallback(
+            function (ShortLivedContainer $container) use ($copied, $result): ContainerResult {
+                if ($container->start->image !== CodeCommandmentsChecker::IMAGE) {
+                    return $copied;
+                }
 
-        $containers->method('resultOfBuild')->willReturnCallback(
-            function (string $dockerfile, ContainerStart $start) use ($result): ContainerResult {
-                $this->started[] = $start;
+                $this->started[] = $container->start;
 
                 return $result;
             },

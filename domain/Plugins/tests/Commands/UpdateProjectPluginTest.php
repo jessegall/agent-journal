@@ -158,7 +158,7 @@ final class UpdateProjectPluginTest extends EngineTestCase
         $choice = $this->switchedOn($this->owner, $first, self::PROJECT);
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
-        $containers->method('result')->willReturn(new ContainerResult(new Some(0), "result\tmoved\n"));
+        $containers->method('run')->willReturn(new ContainerResult(new Some(0), "result\tmoved\n"));
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 
         $source = StagePluginReleaseData::new(

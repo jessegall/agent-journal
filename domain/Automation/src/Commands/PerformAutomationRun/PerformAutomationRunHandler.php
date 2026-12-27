@@ -62,7 +62,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
             return $run;
         }
 
-        $allowed = $this->isAllowed($automation);
+        $allowed = $this->access->allowsWork($automation);
         $needsDecision = $this->needsDecision($automation);
 
         if (! $allowed || $needsDecision) {
@@ -105,21 +105,6 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
     private function needsDecision(Automation $automation): bool
     {
         return $automation->decision->is(ReachDecision::None) && $this->access->needsDecision($automation);
-    }
-
-    /**
-     * Whether the profile and any approval still let the automation do its work.
-     */
-    private function isAllowed(Automation $automation): bool
-    {
-        $reach = $automation->reach();
-        $isApproved = $automation->approver_actor_id->isDefined();
-
-        if ($isApproved || $reach->leavesHome() || $reach->check->isDefined()) {
-            return $this->access->originalActorsHaveAccess($automation);
-        }
-
-        return $this->access->profileAllowsWork($automation);
     }
 
     /**

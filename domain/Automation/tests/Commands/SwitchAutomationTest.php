@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Commands;
 
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
+use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Enums\AutomationStatus;
@@ -15,6 +16,8 @@ use Domain\Automation\Events\AutomationSwitched;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
+use Domain\Automation\Tests\Support\ClosedDesks;
+use Domain\Automation\Tests\Support\DeskAccess;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -125,6 +128,23 @@ final class SwitchAutomationTest extends EngineTestCase
         $last = self::moment($skipped->scheduled_until->get());
 
         $this->assertTrue($last->equalTo('2027-02-01T16:00:00+01:00'));
+    }
+
+    public function test_an_automation_with_a_check_goes_on_only_while_its_maker_has_access(): void
+    {
+        $trigger = new CheckTriggerData($this->deskOf($this->actor()), 'npm test', 5);
+        $check = $this->automationOn($trigger);
+
+        $this->switchTo(false, $check->id, 1);
+
+        $this->app->instance(DeskAccess::class, new ClosedDesks());
+
+        $this->assertThrows(fn () => $this->switchTo(true, $check->id, 2), AutomationRefused::class);
+        $this->assertSame(AutomationStatus::Off, $this->stored($check->id)->status);
+
+        $this->app->instance(DeskAccess::class, new DeskAccess());
+
+        $this->assertSame(AutomationStatus::On, $this->switchTo(true, $check->id, 2)->status);
     }
 
     private function switchTo(bool $isOn, string $id, int $version): AutomationResource

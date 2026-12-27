@@ -40,6 +40,18 @@ final readonly class PlaceAccessRegistry
     }
 
     /**
+     * Whether the actor may read in every one of the places.
+     *
+     * @param  Actor  $actor
+     * @param  list<RecordReference>  $places
+     * @return bool
+     */
+    public function mayReadAll(Actor $actor, array $places): bool
+    {
+        return array_all($places, $this->mayRead($actor, ?));
+    }
+
+    /**
      * Whether the actor may write in the place.
      */
     public function mayWrite(Actor $actor, RecordReference $place): bool

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Listeners;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
-use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\StateBuilder;
+use App\Engine\States\EventDelivery;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StateTypeRegistry;
 
@@ -23,20 +22,17 @@ final readonly class DeliverEventToStateStack
     public function __construct(
         private StateTypeRegistry $types,
         private StateBuilder $builder,
-        private CurrentActor $current,
+        private EventDelivery $delivery,
         private CommandBus $commands,
     ) {}
 
     /**
-     * Sends the event to the states of the actors that handle it, each acting as its own actor: what a state yields is
-     * never done as whoever caused the event.
+     * Sends the event to the states of the actors that handle it.
      */
     public function handle(BusMessage $event): void
     {
         foreach ($this->actorIdsFor($event) as $actorId) {
-            $command = new ListenEventCommand($actorId, $event);
-
-            $this->current->actingAs($actorId, fn (): mixed => $this->commands->dispatch($command));
+            $this->delivery->toHolder($actorId, $event);
         }
     }
 

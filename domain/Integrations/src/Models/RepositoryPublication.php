@@ -207,6 +207,16 @@ final class RepositoryPublication extends RootModel
     }
 
     /**
+     * The name of the container of the publication's last attempt; none before its first.
+     *
+     * @return Option<string>
+     */
+    public function lastContainerName(): Option
+    {
+        return Option::when($this->attempt > 0, $this->containerName());
+    }
+
+    /**
      * The address of the repository once it is made; none before.
      *
      * @return Option<string>

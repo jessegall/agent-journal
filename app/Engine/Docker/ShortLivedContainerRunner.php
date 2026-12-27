@@ -10,8 +10,7 @@ use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
-use App\Engine\Docker\Dto\EnvironmentVariableBag;
-use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
@@ -33,89 +32,16 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
     public function __construct(private DockerService $docker) {}
 
     /**
-     * How a container of the image ended within the seconds, with the values and mounts: its exit code, none when it
-     * still ran at the limit, and what it printed.
-     *
-     * @param  string  $image
-     * @param  string  $dockerfile
-     * @param  EnvironmentVariableBag  $environment
-     * @param  list<Mount>  $mounts
-     * @param  int  $secondsLimit
-     * @return ContainerResult
-     */
-    #[Override]
-    public function result(
-        string $image,
-        string $dockerfile,
-        EnvironmentVariableBag $environment,
-        array $mounts,
-        int $secondsLimit,
-    ): ContainerResult {
-        $start = ContainerStart::shortLived($image, $environment, $mounts);
-
-        return $this->runStart($dockerfile, $start, $this->resultWithin($secondsLimit));
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
-    public function resultWithoutNetwork(
-        string $image,
-        string $dockerfile,
-        EnvironmentVariableBag $environment,
-        array $mounts,
-        int $secondsLimit,
-    ): ContainerResult {
-        $start = ContainerStart::shortLived($image, $environment, $mounts)->withoutNetwork();
-
-        return $this->runStart($dockerfile, $start, $this->resultWithin($secondsLimit));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function resultOfStart(ContainerStart $start, int $secondsLimit): ContainerResult
+    public function run(ShortLivedContainer $container): ContainerResult
     {
-        return $this->docker->withTemporaryContainer(
-            $start,
-            fn (Container $container): ContainerResult => new ContainerResult(
-                $this->exitCodeWithin($container->id, $secondsLimit),
-                $this->docker->standardOutputOf($container->id),
-            ),
-        );
-    }
+        foreach ($container->dockerfile as $dockerfile) {
+            $this->docker->buildImage(new DockerImage($container->start->image, base_path($dockerfile)));
+        }
 
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function resultOfBuild(string $dockerfile, ContainerStart $start, int $secondsLimit): ContainerResult
-    {
-        return $this->runStart($dockerfile, $start, $this->detailedResultOf(?, $secondsLimit));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function followedResultOfBuild(
-        string $dockerfile,
-        ContainerStart $start,
-        int $secondsLimit,
-        Closure $goesOn,
-    ): ContainerResult {
-        return $this->runStart($dockerfile, $start, $this->followedEndOf(?, $secondsLimit, $goesOn));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function followedResultOf(ContainerStart $start, int $secondsLimit, Closure $goesOn): ContainerResult
-    {
-        return $this->docker->withTemporaryContainer($start, $this->followedEndOf(?, $secondsLimit, $goesOn));
+        return $this->docker->withTemporaryContainer($container->start, $this->endOf(?, $container));
     }
 
     /**
@@ -164,31 +90,21 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
     }
 
     /**
-     * The report that reads how a container ended within the seconds.
-     *
-     * @param  int  $secondsLimit
-     * @return Closure(Container): ContainerResult
+     * How the started container ended, followed when something follows it.
      */
-    private function resultWithin(int $secondsLimit): Closure
+    private function endOf(Container $started, ShortLivedContainer $container): ContainerResult
     {
-        return $this->resultOf(?, $secondsLimit);
-    }
+        foreach ($container->goesOn as $goesOn) {
+            return $this->followedEndOf($started, $container->secondsLimit, $goesOn);
+        }
 
-    /**
-     * How the container ended: its exit code, none while it still runs at the limit, and what it printed.
-     */
-    private function resultOf(Container $container, int $secondsLimit): ContainerResult
-    {
-        $exitCode = $this->exitCodeWithin($container->id, $secondsLimit);
-        $output = $this->docker->outputOf($container->id);
-
-        return new ContainerResult($exitCode, $output);
+        return $this->resultOf($started, $container->secondsLimit);
     }
 
     /**
      * How the container ended, with its answer and its errors apart and whether it ran out of memory.
      */
-    private function detailedResultOf(Container $container, int $secondsLimit): ContainerResult
+    private function resultOf(Container $container, int $secondsLimit): ContainerResult
     {
         $exitCode = $this->exitCodeWithin($container->id, $secondsLimit);
         $output = $this->docker->standardOutputOf($container->id);
@@ -221,7 +137,7 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
             }
         }
 
-        return $this->detailedResultOf($container, 1);
+        return $this->resultOf($container, 1);
     }
 
     /**
@@ -238,22 +154,5 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
         } catch (ConnectionException) {
             return $this->docker->exitCodeOf($containerId);
         }
-    }
-
-    /**
-     * What the report reads of the started container, its image built first when it changed.
-     *
-     * @template TReport
-     *
-     * @param  string  $dockerfile
-     * @param  ContainerStart  $start
-     * @param  Closure(Container): TReport  $report
-     * @return TReport
-     */
-    private function runStart(string $dockerfile, ContainerStart $start, Closure $report): mixed
-    {
-        $this->docker->buildImage(new DockerImage($start->image, base_path($dockerfile)));
-
-        return $this->docker->withTemporaryContainer($start, $report);
     }
 }

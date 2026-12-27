@@ -6,8 +6,10 @@ namespace App\Drivers;
 
 use App\Drivers\Dto\CheckoutFileOutput;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 
 /**
  * Runs the checkout-files script in a short-lived container, as the agent's user, and gives what it printed.
@@ -36,14 +38,14 @@ final readonly class CheckoutFileRunner
      */
     public function run(array $mounts, EnvironmentVariableBag $environment): CheckoutFileOutput
     {
-        $result = $this->containers->result(
+        $start = ContainerStart::shortLived(
             self::IMAGE,
-            self::DOCKERFILE,
             $environment->with('CHECKOUT', self::CHECKOUT_FOLDER),
             $mounts,
-            self::SECONDS_LIMIT,
         );
 
-        return CheckoutFileOutput::fromPrinted($result->output);
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
+
+        return CheckoutFileOutput::fromPrinted($this->containers->run($container)->output);
     }
 }
