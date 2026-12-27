@@ -19,7 +19,9 @@ const needsYou = computed(() => props.tabs.some((tab) => tab.isWaiting));
 </script>
 
 <template>
-    <span class="flex-none tabular-nums">+{{ tabs.length }}</span>
+    <span class="flex-none tabular-nums">
+        <slot>+{{ tabs.length }}</slot>
+    </span>
     <template v-if="needsYou">
         <span
             class="size-2 flex-none rounded-full bg-tone-warn"

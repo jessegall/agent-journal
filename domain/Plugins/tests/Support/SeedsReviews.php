@@ -6,9 +6,11 @@ namespace Domain\Plugins\Tests\Support;
 
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\GivePluginReview\GivePluginReviewCommand;
 use Domain\Plugins\Commands\StartPluginReview\StartPluginReviewCommand;
@@ -25,11 +27,14 @@ use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Support\ResultRecipients;
+use Domain\Profiles\ProfilesDomain;
 use Tests\Support\Attributes\WritesRecords;
 
 /**
  * A check with findings an owner lets an agent review, on an account of that owner.
  */
+#[RequiresOptionalDomain(ChatDomain::class)]
+#[RequiresOptionalDomain(ProfilesDomain::class)]
 trait SeedsReviews
 {
     use SeedsAccounts;

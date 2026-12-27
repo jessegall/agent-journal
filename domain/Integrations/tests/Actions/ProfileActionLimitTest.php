@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\ProfileActionLimit;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Tests\Support\OffersActions;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Domain\Profiles\Contracts\AgentAccessReader;
 use Domain\Profiles\Dto\AgentAccess;
@@ -20,6 +21,7 @@ use Tests\Support\EngineTestCase;
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 final class ProfileActionLimitTest extends EngineTestCase
 {
+    use OffersActions;
     use SeedsServices;
 
     private IntegrationAccount $account;

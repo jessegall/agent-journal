@@ -11,15 +11,18 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentReopened;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[CommandTest(ReopenCommentCommand::class)]
 final class ReopenCommentTest extends EngineTestCase
 {
+    use SeedsBookmarks;
+
     public function test_a_comment_that_was_dealt_with_is_open_again(): void
     {
         $this->actor();
 
-        $data = CreateCommentData::new('This needs a test.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA');
+        $data = CreateCommentData::new('This needs a test.', 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA');
         $comment = $this->dispatch(new CreateCommentCommand($data));
 
         $this->dispatch(new ResolveCommentCommand($comment->id));

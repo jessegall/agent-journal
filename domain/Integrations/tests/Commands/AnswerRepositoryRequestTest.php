@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Actions\ReaderActionAddress;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequestCommand;
@@ -22,6 +24,7 @@ use Illuminate\Testing\TestResponse;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[CommandTest(AnswerRepositoryRequestCommand::class)]
 final class AnswerRepositoryRequestTest extends EngineTestCase
 {

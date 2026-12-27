@@ -37,28 +37,28 @@ use Override;
  * @property ClearableOption<string> $server
  * @property ClearableOption<string> $key_reference
  * @property bool $is_chosen
- * @property bool $is_turned_on
- * @property bool $is_service_on
  * @property TunnelStatus $state
  * @property ClearableOption<string> $address
  * @property bool $is_address_kept
  * @property ClearableOption<string> $changed_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property ClearableOption<string> $signer_actor_id
  * @property ClearableOption<string> $username
  * @property ClearableOption<string> $own_address
  * @property bool $is_key_shared
  * @property ClearableOption<string> $signed_in_at
+ * @property bool $is_turned_on
  * @property ClearableOption<TunnelFault> $fault
  * @property bool $is_renamed
  * @property ClearableOption<string> $closed_at
  * @property ClearableOption<string> $owners_told_at
+ * @property bool $is_service_on
  * @property SignInOrigin $origin
  * @property ClearableOption<string> $code_digest
  * @property Carbon $code_expires_at
  * @property ClearableOption<string> $code_actor_id
  * @property int $machine_number
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
  *
  * @method static \App\Engine\Domains\ModelQuery<static> chosen()
  * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)

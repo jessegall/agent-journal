@@ -23,10 +23,10 @@ final class TagRecordsTest extends EngineTestCase
     {
         $this->actor();
 
-        $first = $this->tag('Front end', $this->task());
+        $first = $this->tag('Front end', $this->bookmarkReference());
 
         foreach (['front-end', 'FRONTEND', 'front_end'] as $spelling) {
-            $this->assertSame($first->id, $this->tag($spelling, $this->task())->id);
+            $this->assertSame($first->id, $this->tag($spelling, $this->bookmarkReference())->id);
         }
 
         $tag = Tag::query()->sole();
@@ -38,14 +38,14 @@ final class TagRecordsTest extends EngineTestCase
     public function test_a_record_has_a_tag_once_and_an_agent_puts_one_on_a_record_of_another(): void
     {
         $user = $this->actor();
-        $task = $this->task();
-        $document = $this->document();
+        $bookmark = $this->bookmarkReference();
+        $otherBookmark = $this->bookmarkReference();
 
-        $this->tag('stock', $task);
+        $this->tag('stock', $bookmark);
 
         $agent = $this->agentActor();
 
-        $this->asActor($agent, fn () => $this->tag('stock', $task, $document));
+        $this->asActor($agent, fn () => $this->tag('stock', $bookmark, $otherBookmark));
 
         $tag = Tag::query()->sole();
 
@@ -56,10 +56,10 @@ final class TagRecordsTest extends EngineTestCase
     public function test_a_record_that_takes_no_tags_or_is_gone_leaves_all_of_them_without(): void
     {
         $user = $this->actor();
-        $gone = 'task:'.Str::lower((string) Str::ulid());
+        $gone = 'bookmark:'.Str::lower((string) Str::ulid());
 
         foreach (["user:{$user->actorId()}", $gone] as $refused) {
-            $this->assertThrows(fn () => $this->tag('stock', $this->task(), $refused), TagRefused::class);
+            $this->assertThrows(fn () => $this->tag('stock', $this->bookmarkReference(), $refused), TagRefused::class);
         }
 
         $this->assertDatabaseCount('tags', 0);
@@ -69,16 +69,16 @@ final class TagRecordsTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->task();
+        $bookmark = $this->bookmarkReference();
 
-        $this->assertThrows(fn () => $this->tag('- -', $task), TagRefused::class);
+        $this->assertThrows(fn () => $this->tag('- -', $bookmark), TagRefused::class);
 
         foreach (range(1, 10) as $number) {
-            $this->tag("subject {$number}", $task);
+            $this->tag("subject {$number}", $bookmark);
         }
 
-        $this->tag('subject 1', $task);
+        $this->tag('subject 1', $bookmark);
 
-        $this->assertThrows(fn () => $this->tag('one more', $task), TagRefused::class);
+        $this->assertThrows(fn () => $this->tag('one more', $bookmark), TagRefused::class);
     }
 }

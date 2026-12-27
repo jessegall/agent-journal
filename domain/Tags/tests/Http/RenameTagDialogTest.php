@@ -21,9 +21,9 @@ final class RenameTagDialogTest extends EngineTestCase
     {
         $this->actor();
 
-        $tag = $this->tag('parcels', $this->task());
+        $tag = $this->tag('parcels', $this->bookmarkReference());
 
-        $this->tag('delivery', $this->document());
+        $this->tag('delivery', $this->bookmarkReference());
 
         $address = route('tags.show', $tag->id);
         $reference = DialogReferenceData::forRecord(RenameTagDialog::class, $tag->id);

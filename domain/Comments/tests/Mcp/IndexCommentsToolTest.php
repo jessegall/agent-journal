@@ -14,13 +14,15 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[ToolTest(IndexCommentsTool::class)]
 final class IndexCommentsToolTest extends EngineTestCase
 {
+    use SeedsBookmarks;
     use SeedsInbox;
 
-    private const string RECORD = 'task:01JAAAAAAAAAAAAAAAAAAAAAAA';
+    private const string RECORD = 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA';
 
     public function test_the_comments_come_a_page_at_a_time_and_the_replies_filter_narrows_them(): void
     {

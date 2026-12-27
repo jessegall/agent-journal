@@ -77,6 +77,30 @@ final readonly class DomainDependencyReader
     }
 
     /**
+     * The classes a test names in its attributes as what it tests and the traits it uses, by their full names.
+     *
+     * @param  ClassLike  $test
+     * @return list<string>
+     */
+    public static function subjectsOf(ClassLike $test): array
+    {
+        $subjects = [];
+
+        foreach ($test->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if (self::fullNameOf($attribute->name) !== RequiresOptionalDomain::class) {
+                    array_push($subjects, ...NodeIndex::findInstanceOf($attribute->args, ClassConstFetch::class));
+                }
+            }
+        }
+
+        $traits = array_merge([], ...array_column($test->getTraitUses(), 'traits'));
+        $names = [...array_map(self::classNamedBy(...), $subjects), ...array_map(self::fullNameOf(...), $traits)];
+
+        return array_values(array_filter($names));
+    }
+
+    /**
      * The full name of the class a Name::class stands for; empty when it names none by itself.
      */
     public static function classNamedBy(ClassConstFetch $fetch): string

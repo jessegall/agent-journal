@@ -59,7 +59,8 @@ final class UnpressedActionRegistry
             'integrations.proposals.review', 'integrations.publications.credentials', 'integrations.services.approve',
             'integrations.services.approve-change', 'integrations.services.read-proposed',
             'integrations.services.remote-sign-in', 'integrations.services.save', 'integrations.services.sign-in',
-            'integrations.services.read', 'integrations.approve.store', 'integrations.sign-in-again',
+            'integrations.services.read', 'integrations.sentry.read',
+            'integrations.approve.store', 'integrations.sign-in-again',
             'integrations.versions.undo', 'journal-tunnels.sign-in', 'journal-tunnels.line.sign-in',
             'SignOutOfTunnelCommand', 'SwitchTunnelServiceCommand', 'CreateTunnelLineCommand',
             'CancelTunnelLineCommand', 'SetChatAccountCommand', 'SetNewChatAccessCommand', 'publications.store',
@@ -107,6 +108,7 @@ final class UnpressedActionRegistry
             'MarkActorOfflineCommand', 'ResumeTurnDeliveryCommand', 'StartFreshSessionCommand', 'StopDriverRunCommand',
             'CleanUpAgentCommand', 'ForceAgentCleanUpCommand', 'CleanUpFreeAgentsCommand',
             'DismissAgentCommand', 'AllowAddressRequestCommand', 'DenyAddressRequestCommand',
+            'LoadPluginProposalCommand', 'ApprovePluginProposalCommand', 'RefusePluginProposalCommand',
             'AnswerWaitingMessagesCommand', 'TryAutomationRunAgainCommand', 'DecideAutomationReachCommand',
         ],
         'It needs a record in another state than the page is opened with, such as an archived chat.' => [

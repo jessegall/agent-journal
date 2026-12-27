@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Toolkits\Contracts\ToolkitImageContract;
 use Domain\Toolkits\Enums\ImageStatus;
+use Domain\Toolkits\Models\ToolkitImageChoice;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -35,10 +38,11 @@ final class ToolkitImageResource extends JournalResource implements CreatedAddre
      * @param  list<string>  $liveKeys
      * @param  Option<string>  $liveDigest
      * @param  Option<string>  $builtAt
-     * @param  Option<string>  $testDigest
-     * @param  Option<string>  $testToolkit
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $testDigest
+     * @param  Option<string>  $testToolkit
+     * @param  Option<Collection<int, ToolkitImageChoiceResource>>  $choices
      */
     public function __construct(
         public readonly string $id,
@@ -52,10 +56,12 @@ final class ToolkitImageResource extends JournalResource implements CreatedAddre
         public readonly array $liveKeys,
         public readonly Option $liveDigest,
         public readonly Option $builtAt,
-        public readonly Option $testDigest,
-        public readonly Option $testToolkit,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $testDigest,
+        public readonly Option $testToolkit,
+        #[RelatedResourceOf(ToolkitImageChoice::class)]
+        public readonly Option $choices,
     ) {}
 
     /**

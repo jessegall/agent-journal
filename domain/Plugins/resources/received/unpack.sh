@@ -1,30 +1,50 @@
 #!/bin/sh
 # Unpacks ARCHIVE, the files a machine sent for a check, into the new folder TARGET and prints the report in it. Nothing
 # in it is trusted: with a link, a path that leads out of it, more than MAX_BYTES or files its report does not name,
-# TARGET stays empty and the result is unavailable.
+# TARGET stays empty and the result is unavailable, with the reason after it.
 set -eu
 
 main() {
-    local archive=${ARCHIVE:?} target=${TARGET:?}
+    local archive=${ARCHIVE:?} target=${TARGET:?} reason
     mkdir -p "$target"
     WORK=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     trap 'rm -rf "$WORK"' EXIT
     mkdir "$WORK/sent"
-    if ! unpack "$archive" "$WORK" || ! verify_report "$WORK/sent"; then
-        printf 'result\tunavailable\n'
+    if ! reason=$(unpack "$archive" "$WORK"); then
+        refuse "$reason"
+        return 0
+    fi
+    if ! verify_report "$WORK/sent"; then
+        refuse 'other files than its report names'
         return 0
     fi
     cp -R "$WORK/sent/files/." "$target"
     cat "$WORK/sent/report"
 }
 
+# Says why nothing was unpacked.
+refuse() {
+    printf 'result\tunavailable\t%s\n' "$1"
+}
+
+# Unpacks the archive into the work folder, or prints why it does not.
 unpack() {
     local limit=${MAX_BYTES:-134217728}
     gzip -dc < "$1" 2> /dev/null | head -c "$((limit + 1))" > "$2/sent.tar"
-    [ "$(wc -c < "$2/sent.tar")" -le "$limit" ] || return 1
-    is_plain "$2/sent.tar" || return 1
-    tar --no-same-owner --no-same-permissions -xf "$2/sent.tar" -C "$2/sent" 2> /dev/null || return 1
+    if [ "$(wc -c < "$2/sent.tar")" -gt "$limit" ]; then
+        echo 'too large'
+        return 1
+    fi
+    if ! is_plain "$2/sent.tar" || ! extract "$2/sent.tar" "$2/sent"; then
+        echo 'not only files and folders, or cut off'
+        return 1
+    fi
     chmod -R u+rwX,go+rX "$2/sent"
+}
+
+# Unpacks the archive in the folder, with the owner and the rights of this program.
+extract() {
+    tar --no-same-owner --no-same-permissions -xf "$1" -C "$2" 2> /dev/null
 }
 
 # Whether the archive holds only files and folders, each inside the folder it is unpacked in.

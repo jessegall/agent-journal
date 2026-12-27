@@ -45,11 +45,11 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * @param  Option<string>  $joinedProjectId
      * @param  int  $number
      * @param  string  $name
-     * @param  string  $shortName
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  bool  $isDockerAllowed
      * @param  Option<string>  $remote
+     * @param  string  $shortName
      * @param  Option<string>  $branch
      * @param  Option<Collection<int, ProjectBackupResource>>  $backups
      * @param  Option<Collection<int, ProjectCheckoutResource>>  $checkouts
@@ -66,6 +66,10 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * @param  Option<Collection<int, StorageOperationResource>>  $operations
      * @param  Option<StorageOperationResource>  $preparingOperation
      * @param  Option<Collection<int, ProjectStorageResource>>  $readySources
+     * @param  Option<Collection<int, ProjectBackupResource>>  $recentBackups
+     * @param  Option<Collection<int, ProjectCheckoutResource>>  $recentCopies
+     * @param  Option<Collection<int, StorageOperationResource>>  $recentMoves
+     * @param  Option<Collection<int, ProjectTransferResource>>  $recentTransfers
      * @param  Option<StorageOperationResource>  $runningBackup
      * @param  Option<Collection<int, StorageOperationResource>>  $runningOperations
      * @param  Option<Collection<int, StorageLockResource>>  $storageLocks
@@ -82,11 +86,11 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
         public readonly Option $joinedProjectId,
         public readonly int $number,
         public readonly string $name,
-        public readonly string $shortName,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly bool $isDockerAllowed,
         public readonly Option $remote,
+        public readonly string $shortName,
         public readonly Option $branch,
         #[RelatedResourceOf(ProjectBackup::class)]
         public readonly Option $backups,
@@ -118,6 +122,14 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
         public readonly Option $preparingOperation,
         #[RelatedResourceOf(ProjectStorage::class)]
         public readonly Option $readySources,
+        #[RelatedResourceOf(ProjectBackup::class)]
+        public readonly Option $recentBackups,
+        #[RelatedResourceOf(ProjectCheckout::class)]
+        public readonly Option $recentCopies,
+        #[RelatedResourceOf(StorageOperation::class)]
+        public readonly Option $recentMoves,
+        #[RelatedResourceOf(ProjectTransfer::class)]
+        public readonly Option $recentTransfers,
         #[RelatedResourceOf(StorageOperation::class)]
         public readonly Option $runningBackup,
         #[RelatedResourceOf(StorageOperation::class)]

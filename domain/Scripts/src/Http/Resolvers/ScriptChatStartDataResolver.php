@@ -9,6 +9,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ChatStartData;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Override;
 
@@ -18,6 +19,7 @@ use Override;
  * @implements PageResolver<ChatStartData>
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ScriptChatStartDataResolver implements PageResolver
 {
     public function __construct(private ScriptRequest $request, private CurrentActor $current) {}

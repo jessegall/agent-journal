@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Http;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Plugins\Http\Controllers\GiveFindingsController;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsFindings;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\TasksDomain;
 use Override;
 use Tests\Support\Attributes\Tests;
 
+#[RequiresOptionalDomain(TasksDomain::class)]
 #[Tests(GiveFindingsController::class)]
 final class GiveFindingsControllerTest extends PluginPageTestCase
 {

@@ -4,27 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Pages;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
-use Domain\Automation\Data\EventTriggerData;
 use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Http\Pages\AutomationShowPage;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationResource;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Projects\Data\CreateProjectData;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
 #[PageTest(AutomationShowPage::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class AutomationShowPageTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -74,33 +74,6 @@ final class AutomationShowPageTest extends EngineTestCase
 
         $this->get(route('automations.show', $automation->id))->assertNotFound();
         $this->getJson(route('automations.history', $automation->id))->assertNotFound();
-    }
-
-    public function test_an_event_rule_shows_the_saved_task_action_in_the_reader(): void
-    {
-        $viewer = $this->actor();
-        $chat = $this->openInbox('Release', $viewer);
-        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
-        $place = RecordReference::to(Inbox::class, $chat->id);
-        $trigger = EventTriggerData::from(['key' => 'tasks.completed']);
-
-        $action = ChosenActionData::from([
-            'key' => 'tasks.create',
-            'input' => [
-                'title' => 'Check the release',
-                'holder' => $viewer->actorId(),
-                'project' => $project->id,
-            ],
-        ]);
-
-        $data = CreateAutomationData::new('Release watch', $place->toText(), $trigger, $action);
-        $rule = $this->dispatch(new CreateAutomationCommand($data));
-
-        $this->get(route('automations.show', $rule->id))->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('automationReader.automation.trigger.eventKey', 'tasks.completed')
-            ->where('automationReader.automation.trigger.line', __('tasks.automation.completed'))
-            ->where('automationReader.automation.actionInput.project', $project->id)
-            ->where('automationReader.automation.actionDetails', static fn ($details) => $details->contains('Website')));
     }
 
     public function test_editing_from_the_reader_keeps_the_selected_rule_and_its_list_filter(): void

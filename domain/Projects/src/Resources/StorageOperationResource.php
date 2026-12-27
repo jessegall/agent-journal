@@ -13,7 +13,12 @@ use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectBackup;
+use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectTransfer;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
  * A piece of work on storage.
@@ -37,7 +42,11 @@ final class StorageOperationResource extends JournalResource implements ImportOp
      * @param  Carbon  $updatedAt
      * @param  Option<StorageContentsData>  $agreedFiles
      * @param  int  $failedTries
+     * @param  Collection<int, ProjectBackupResource>  $backups
+     * @param  Collection<int, ProjectCheckoutResource>  $checkouts
+     * @param  Collection<int, ProjectBackupResource>  $restoredBackups
      * @param  Option<ProjectResource>  $root
+     * @param  Collection<int, ProjectTransferResource>  $transfers
      */
     public function __construct(
         public readonly string $id,
@@ -55,7 +64,19 @@ final class StorageOperationResource extends JournalResource implements ImportOp
         public readonly Carbon $updatedAt,
         public readonly Option $agreedFiles,
         public readonly int $failedTries,
+        #[RelatedResourceOf(ProjectBackup::class)]
+        #[DataCollectionOf(ProjectBackupResource::class)]
+        public readonly Collection $backups,
+        #[RelatedResourceOf(ProjectCheckout::class)]
+        #[DataCollectionOf(ProjectCheckoutResource::class)]
+        public readonly Collection $checkouts,
+        #[RelatedResourceOf(ProjectBackup::class)]
+        #[DataCollectionOf(ProjectBackupResource::class)]
+        public readonly Collection $restoredBackups,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $root,
+        #[RelatedResourceOf(ProjectTransfer::class)]
+        #[DataCollectionOf(ProjectTransferResource::class)]
+        public readonly Collection $transfers,
     ) {}
 }

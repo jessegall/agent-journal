@@ -72,8 +72,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> problems()
- * @method static \App\Engine\Domains\ModelQuery<static> publishedFor(string $provider, \App\Engine\Drivers\Data\DriverImageData $previous)
  * @method static \App\Engine\Domains\ModelQuery<static> published()
+ * @method static \App\Engine\Domains\ModelQuery<static> publishedFor(string $provider, \App\Engine\Drivers\Data\DriverImageData $previous)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutWorkerAt(\Carbon\CarbonInterface $time)
  *

@@ -6,9 +6,7 @@ namespace Domain\Projects\Tests\Http;
 
 use App\Http\Data\DialogReferenceData;
 use App\Http\Enums\StateTone;
-use App\Http\Live\LiveGroup;
 use Closure;
-use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
@@ -303,26 +301,6 @@ final class ProjectPageReaderTest extends EngineTestCase
             ->where('sections.docker.rows', []));
     }
 
-    public function test_the_chats_are_those_the_viewer_has_with_the_agents_of_the_project(): void
-    {
-        $viewer = $this->actor();
-        $project = $this->projectWithFolderAgents($viewer);
-        $agent = $this->newActor();
-        $stranger = $this->newActor();
-
-        $this->asActor($agent, fn () => $this->dispatch(new AddProjectFolderAgentCommand($project->id)));
-        $chat = $this->openInbox('Bike shop', $viewer, $agent);
-
-        $this->openInbox('Something else', $viewer, $stranger);
-        $this->openInbox('Without the viewer', $agent, $stranger);
-
-        $this->showsSections($project, fn (AssertableInertia $page) => $page
-            ->has('sections.chats.rows', 1)
-            ->where('sections.chats.rows.0.text', 'Bike shop')
-            ->where('sections.chats.rows.0.note', $agent->name())
-            ->where('sections.chats.rows.0.href', route('chats.show', $chat->id)));
-    }
-
     public function test_the_page_works_out_once_who_works_in_the_project(): void
     {
         $project = $this->projectWithFolderAgents($this->actor());
@@ -332,32 +310,6 @@ final class ProjectPageReaderTest extends EngineTestCase
         $queries = $this->queriesOf(fn () => $this->get("/projects/{$project->id}")->assertOk());
 
         $this->assertCount(1, self::readsOf($queries, 'storage_locks'));
-    }
-
-    public function test_the_page_follows_the_chats_of_the_agents_of_the_project_and_no_others(): void
-    {
-        $viewer = $this->actor();
-        $project = $this->projectWithFolderAgents($viewer);
-        $agent = $this->newActor();
-
-        $this->asActor($agent, fn () => $this->dispatch(new AddProjectFolderAgentCommand($project->id)));
-        $chat = $this->openInbox('Bike shop', $viewer, $agent);
-        $other = $this->openInbox('Something else', $viewer, $this->newActor());
-
-        $page = $this->get("/projects/{$project->id}")->viewData('page');
-        $events = $page['liveProps']['sections']['listeners'][0]['events'];
-
-        $this->assertContains(".InboxEvent@inbox:{$chat->id}", $events);
-        $this->assertContains(".InboxMembershipEvent@actor:{$agent->actorId()}", $events);
-
-        $this->assertContains(
-            "InboxMembershipEvent@actor:{$agent->actorId()}",
-            LiveGroup::broadcastNamesOf(new InboxMemberAdded($chat->id, $agent->actorId())),
-        );
-
-        $this->assertNotContains(".InboxEvent@inbox:{$other->id}", $events);
-        $this->assertNotContains('.InboxEvent', $events);
-        $this->assertContains('.ProjectEvent', $events);
     }
 
     public function test_the_presence_of_the_machine_is_read_without_the_sections(): void

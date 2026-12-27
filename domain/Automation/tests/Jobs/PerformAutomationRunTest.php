@@ -31,8 +31,8 @@ final class PerformAutomationRunTest extends EngineTestCase
         $this->work($job);
         $this->work($job);
 
-        $this->assertDatabaseCount('notifications', 1);
-        $this->assertDatabaseHas('notifications', ['actor_id' => $maker->actorId()]);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
+        $this->assertDatabaseHas('fixture_bookmarks', ['actor_id' => $maker->actorId()]);
         $this->assertSame(RunStatus::Succeeded, AutomationRun::query()->sole()->status);
     }
 
@@ -47,7 +47,7 @@ final class PerformAutomationRunTest extends EngineTestCase
         $this->assertSame(RunStatus::Failed, $run->status);
         $this->assertSame(__('automation.refused.time_passed'), $run->reason->get());
         $this->assertSame(AutomationStatus::NeedsYou, $this->stored($run->automation_id)->status);
-        $this->assertDatabaseCount('notifications', 0);
+        $this->assertDatabaseCount('fixture_bookmarks', 0);
     }
 
     public function test_an_action_whose_domain_is_off_makes_the_automation_need_someone(): void
@@ -86,7 +86,7 @@ final class PerformAutomationRunTest extends EngineTestCase
         $this->actor();
         $this->work(new PerformAutomationRun((string) Str::ulid()));
 
-        $this->assertDatabaseCount('notifications', 0);
+        $this->assertDatabaseCount('fixture_bookmarks', 0);
     }
 
     /**

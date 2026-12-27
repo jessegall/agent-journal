@@ -60,4 +60,12 @@ final class StagePluginReleaseData extends CommandData
     {
         return clone ($this, ['commit' => new Some($commit)]);
     }
+
+    /**
+     * The source as a plugin keeps where it was added from.
+     */
+    public function origin(): string
+    {
+        return "{$this->source->value}:{$this->location}";
+    }
 }

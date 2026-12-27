@@ -7,16 +7,19 @@ namespace Domain\Terminals\Tests\Concerns;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Sessions\CurrentRun;
-use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
-use Domain\Delegation\Data\DispatchAgentData;
-use Domain\Delegation\Data\DispatchedAgentData;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Dto\AgentStartOptions;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Terminals\Data\TerminalAgentStartData;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Runners\LocalAgentStarter;
 use Domain\Terminals\Support\LocalAgentQueue;
-use Spatie\LaravelData\Optional;
+use Domain\Terminals\Tests\Support\AssignedChild;
 
 /**
  * Dispatches child agents of an agent that works in a terminal, which that terminal starts on the user's machine.
@@ -36,22 +39,22 @@ trait DispatchesLocalAgents
     }
 
     /**
+     * The child agent the parent's terminal is asked to start, on a new profile and with work of the parent.
+     *
      * @param  TerminalChat  $parent
      * @param  list<string>  $tools
-     * @param  string|Optional  $imageId
      * @param  AccountProvider  $provider
      * @param  string  $model
      * @param  string  $role
-     * @return DispatchedAgentData
+     * @return AssignedChild
      */
     private function dispatchedBy(
         TerminalChat $parent,
         array $tools = ['read'],
-        string|Optional $imageId = new Optional(),
         AccountProvider $provider = new CodexAccountProvider(),
         string $model = 'gpt-6-luna',
         string $role = 'Ada',
-    ): DispatchedAgentData {
+    ): AssignedChild {
         $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::new(
             name: 'Critic',
             driver: $provider,
@@ -61,12 +64,32 @@ trait DispatchesLocalAgents
             access: ProfileAccessData::from(['tools' => $tools]),
         )));
 
-        $data = DispatchAgentData::new($role, 'Judge the plan.', image: $imageId);
+        $agents = $this->domain(AgentsApi::class);
+        $starter = $this->app->make(LocalAgentStarter::class);
+        $options = new AgentStartOptions($provider, $model, 'low', $role, in_array('write', $tools, true));
 
-        return $this->asActor($parent->agent_actor_id, function () use ($parent, $profile, $data): DispatchedAgentData {
+        return $this->asActor($parent->agent_actor_id, function () use ($parent, $profile, $agents, $starter, $options): AssignedChild {
             $this->app->make(CurrentRun::class)->enter($parent->driverRun->asResource());
 
-            return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
+            $started = $starter->start($parent->agent_actor_id, $options);
+
+            $this->domain(ProfilesApi::class)->addAgent($profile->id, $started->agentActorId);
+
+            $host = $agents->findFirst(AgentFilters::forActors($parent->agent_actor_id))->get();
+            $child = $agents->findFirst(AgentFilters::forActors($started->agentActorId))->get();
+            $digest = hash('sha256', $child->id);
+            $receipt = AssignmentReceiptData::new(
+                $parent->driverRun->subject,
+                $digest,
+                $digest,
+                $options->provider->key(),
+                $options->model,
+                $options->effort,
+            );
+
+            $agents->assign($host->id, $child->id, $started->inbox->id, 'Judge the plan.', $receipt);
+
+            return new AssignedChild($child->id, $started->inbox->id);
         });
     }
 

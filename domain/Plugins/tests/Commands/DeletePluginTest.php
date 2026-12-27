@@ -6,8 +6,10 @@ namespace Domain\Plugins\Tests\Commands;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Some;
 use App\Http\Menus\ContextMenuRegistry;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\DeletePlugin\DeletePluginCommand;
 use Domain\Plugins\Commands\FinishPluginUpdateCheck\FinishPluginUpdateCheckCommand;
@@ -32,19 +34,21 @@ use Domain\Plugins\Support\ReceivedFileDisk;
 use Domain\Plugins\Support\WholeProjectChecker;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsReviews;
+use Domain\Tasks\TasksDomain;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\CommandTest;
 
 #[CommandTest(DeletePluginCommand::class)]
+#[RequiresOptionalDomain(TasksDomain::class)]
 final class DeletePluginTest extends PluginPageTestCase
 {
     use SeedsReviews;
 
     public function test_deletion_ends_work_removes_records_and_files_and_allows_the_same_release_again(): void
     {
-        Queue::fake([RunDashboard::class, DeleteCheckMemory::class]);
+        Queue::fake([RunDashboard::class, DeleteCheckMemory::class, ReplyToMessage::class]);
 
         $this->useReviewableRun();
 

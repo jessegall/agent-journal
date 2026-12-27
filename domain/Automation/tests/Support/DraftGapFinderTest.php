@@ -130,16 +130,5 @@ final class DraftGapFinderTest extends EngineTestCase
             ],
             ['trigger.key'],
         ];
-
-        yield 'an action with fields of its own' => [
-            [
-                ...$complete,
-                'action' => [
-                    'key' => 'tasks.create',
-                    'input' => ['title' => 'Look'],
-                ],
-            ],
-            ['action.input.holder', 'action.input.project'],
-        ];
     }
 }

@@ -6,7 +6,7 @@ namespace Domain\Comments\Tests\Http;
 
 use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
 use Domain\Comments\Http\MessageCommentExtension;
-use Domain\Comments\Tests\Support\CommentsOnTask;
+use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
@@ -16,7 +16,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(MessageCommentExtension::class)]
 final class MessageCommentExtensionTest extends EngineTestCase
 {
-    use CommentsOnTask;
+    use CommentsOnBookmark;
     use SeedsInbox;
 
     public function test_a_chat_offers_comment_on_words_and_shows_the_open_comments_on_its_messages(): void
@@ -39,7 +39,7 @@ final class MessageCommentExtensionTest extends EngineTestCase
         $this->assertContains('.CommentEvent', $extensions['listeners'][0]['events']);
 
         $page->assertInertia(static fn (AssertableInertia $props) => $props
-            ->where('wordsOffers.1.component.path', 'components/chat/CommentOffer')
+            ->where('wordsOffers.0.component.path', 'components/chat/CommentOffer')
             ->has('messageExtensions', 1)
             ->where('messageExtensions.0.component.owner', 'Comments')
             ->where('messageExtensions.0.component.path', 'components/chat/MessageComments')

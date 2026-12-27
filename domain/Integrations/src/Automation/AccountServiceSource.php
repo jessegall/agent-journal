@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\ServiceSource;
@@ -20,9 +21,11 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Commands\TryServiceAgain\TryServiceAgainCommand;
+use Domain\Integrations\Dto\ServiceChoice;
 use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Http\Support\ServiceChoiceReader;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
@@ -36,7 +39,11 @@ use Override;
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class AccountServiceSource implements ServiceSource
 {
-    public function __construct(private InboxesApi $inboxes, private NamedAccountFinder $named) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private NamedAccountFinder $named,
+        private ServiceChoiceReader $choices,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -78,23 +85,48 @@ final readonly class AccountServiceSource implements ServiceSource
 
     /**
      * {@inheritDoc}
+     *
+     * One the owner gave another name is found by its address, such as mcp.sentry.dev for Sentry.
      */
     #[Override]
     public function missingNamed(string $name, RecordReference $home): ServiceStanding
     {
-        $href = $this->connectAddress();
+        $accounts = $this->accountsOf($home)->orderBy('number')->get();
+        $isNamed = static fn (IntegrationAccount $account): bool => $account->isAtAddressWith($name);
+
+        foreach (Option::fromValue($accounts->first($isNamed)) as $account) {
+            return self::standingOf($account, $home, isSilent: false);
+        }
+
+        $choice = $this->choices->named($name);
 
         return new ServiceStanding(
             '',
             $name,
-            Icon::Connections,
+            $choice->map(static fn (ServiceChoice $service): Icon => $service->icon)->getOrElse(Icon::Connections),
             ServiceState::NotConnected,
             false,
             0,
             $this->ownerIdsOf($home)[0] ?? '',
-            $href,
-            new Some(PageActionData::visit(__('integrations.automation.connect'), $href)),
+            $this->connectAddress(),
+            new Some($this->connectActionOf($choice)),
         );
+    }
+
+    /**
+     * The button that connects the service on the page itself; for one that is not built in it goes to Integrations.
+     *
+     * @param  Option<ServiceChoice>  $choice
+     * @return PageActionData
+     */
+    private function connectActionOf(Option $choice = new None()): PageActionData
+    {
+        $label = __('integrations.automation.connect');
+
+        return $choice
+            ->map(static fn (ServiceChoice $service): DialogReferenceData => $service->dialog)
+            ->map(PageActionData::dialog($label, ?))
+            ->getOrCall(fn (): PageActionData => PageActionData::visit($label, $this->connectAddress()));
     }
 
     /**
@@ -208,8 +240,12 @@ final readonly class AccountServiceSource implements ServiceSource
      * @param  Option<DescribedService>  $service
      * @return Option<PageActionData>
      */
-    private static function actionOn(ServiceState $state, string $href, string $chatId, Option $service = new None()): Option
-    {
+    private static function actionOn(
+        ServiceState $state,
+        string $href,
+        string $chatId,
+        Option $service = new None(),
+    ): Option {
         if ($state->is(ServiceState::SignInNeeded)) {
             return new Some(PageActionData::visit(__('integrations.automation.sign_in'), $href));
         }

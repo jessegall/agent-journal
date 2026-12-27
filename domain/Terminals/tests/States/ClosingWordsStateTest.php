@@ -34,16 +34,19 @@ use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Memory\States\MemoryRootState;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Domain\Terminals\Tests\Support\RemindersDomain;
+use Domain\Terminals\Tests\Support\RemindersRootState;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
+use Tests\Engine\Fixtures\OutsidersDomain;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -428,7 +431,7 @@ final class ClosingWordsStateTest extends EngineTestCase
 
     public function test_words_of_a_refused_stop_that_only_closed_an_answer_are_not_written(): void
     {
-        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+        $this->dispatch(new UpdateSettingCommand(RemindersRootState::TOOL_USES_BEFORE_REMINDER, 0));
 
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
@@ -458,7 +461,7 @@ final class ClosingWordsStateTest extends EngineTestCase
     #[TestWith(['Logged it.'])]
     public function test_a_stop_after_a_refused_one_writes_no_words_that_only_closed_an_answer(string $words): void
     {
-        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+        $this->dispatch(new UpdateSettingCommand(RemindersRootState::TOOL_USES_BEFORE_REMINDER, 0));
 
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
@@ -523,9 +526,9 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->sendAnswer($run->id, $chat, $chat->inbox_id);
 
         if ($isRefusedBefore) {
-            $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+            $this->dispatch(new UpdateSettingCommand(RemindersRootState::TOOL_USES_BEFORE_REMINDER, 0));
             $this->receivedHook($run->id, $chat, 'Stop', $stop);
-            $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 50));
+            $this->dispatch(new UpdateSettingCommand(RemindersRootState::TOOL_USES_BEFORE_REMINDER, 50));
             $this->receivedHook($run->id, $chat, 'PostToolUse', ['tool_name' => 'Bash'], ToolType::Shell);
 
             $stop = [];
@@ -695,7 +698,7 @@ final class ClosingWordsStateTest extends EngineTestCase
     {
         Queue::fake([ReplyToMessage::class]);
 
-        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+        $this->dispatch(new UpdateSettingCommand(RemindersRootState::TOOL_USES_BEFORE_REMINDER, 0));
 
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
@@ -724,7 +727,7 @@ final class ClosingWordsStateTest extends EngineTestCase
     public function test_a_whole_answer_stays_when_the_agent_answers_a_message_that_came_during_it_with_a_tool(
         int $cut,
     ): void {
-        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+        $this->dispatch(new UpdateSettingCommand(RemindersRootState::TOOL_USES_BEFORE_REMINDER, 0));
 
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
@@ -766,7 +769,7 @@ final class ClosingWordsStateTest extends EngineTestCase
 
     public function test_the_words_of_a_refused_stop_stand_before_those_of_the_stop_after_it(): void
     {
-        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+        $this->dispatch(new UpdateSettingCommand(RemindersRootState::TOOL_USES_BEFORE_REMINDER, 0));
 
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
@@ -787,7 +790,7 @@ final class ClosingWordsStateTest extends EngineTestCase
 
     public function test_a_report_the_agent_repeats_after_a_refused_stop_stands_once_in_the_chat(): void
     {
-        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+        $this->dispatch(new UpdateSettingCommand(RemindersRootState::TOOL_USES_BEFORE_REMINDER, 0));
 
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
@@ -978,6 +981,15 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
         $this->assertCount(0, $this->messagesOf($chat));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function extraDomains(): array
+    {
+        return [OutsidersDomain::class, RemindersDomain::class];
     }
 
     /**

@@ -8,13 +8,14 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
+use Domain\JournalLinks\Models\LinkChange;
+use Domain\JournalLinks\Models\LinkedMessage;
 use Domain\JournalLinks\Models\RemoteMember;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -47,8 +48,9 @@ final class JournalLinkResource extends JournalResource
      * @param  Option<string>  $lastContactAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<InboxResource>  $inbox
-     * @param  Option<Collection<int, RemoteMemberResource>>  $members
+     * @param  Collection<int, LinkChangeResource>  $linkChanges
+     * @param  Collection<int, LinkedMessageResource>  $linkedMessages
+     * @param  Collection<int, RemoteMemberResource>  $members
      */
     public function __construct(
         public readonly string $id,
@@ -74,9 +76,14 @@ final class JournalLinkResource extends JournalResource
         public readonly Option $lastContactAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        #[RelatedResourceOf(Inbox::class)]
-        public readonly Option $inbox,
+        #[RelatedResourceOf(LinkChange::class)]
+        #[DataCollectionOf(LinkChangeResource::class)]
+        public readonly Collection $linkChanges,
+        #[RelatedResourceOf(LinkedMessage::class)]
+        #[DataCollectionOf(LinkedMessageResource::class)]
+        public readonly Collection $linkedMessages,
         #[RelatedResourceOf(RemoteMember::class)]
-        public readonly Option $members,
+        #[DataCollectionOf(RemoteMemberResource::class)]
+        public readonly Collection $members,
     ) {}
 }

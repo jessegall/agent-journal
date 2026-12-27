@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Support;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Automation\Commands\ChangeAutomationDraft\ChangeAutomationDraftCommand;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Commands\TurnOnAutomationDraft\TurnOnAutomationDraftCommand;
@@ -11,10 +12,12 @@ use Domain\Automation\Data\ChangeAutomationDraftData;
 use Domain\Automation\Data\CreateAutomationDraftData;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationDraft;
+use Domain\Chat\ChatDomain;
 
 /**
  * Starts and changes drafts of automations as the acting actor.
  */
+#[RequiresOptionalDomain(ChatDomain::class)]
 trait MakesDrafts
 {
     /**

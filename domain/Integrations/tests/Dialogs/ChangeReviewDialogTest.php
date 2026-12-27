@@ -89,7 +89,7 @@ final class ChangeReviewDialogTest extends EngineTestCase
     private function assertReview(ServiceDraftData $draft, Closure $expected): void
     {
         $dialog = DialogReferenceData::forRecord(ChangeReviewDialog::class, $draft->id);
-        $values = $this->assertDialog(url("/chats/{$this->chatId}"), $dialog, $expected);
+        $values = $this->assertDialog(route('integrations.index'), $dialog, $expected);
 
         $this->assertStringNotContainsString(self::WEATHER_KEY, json_encode($values, JSON_THROW_ON_ERROR));
     }

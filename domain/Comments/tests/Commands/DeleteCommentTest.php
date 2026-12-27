@@ -11,10 +11,13 @@ use Domain\Comments\Events\CommentDeleted;
 use Domain\Comments\Resources\CommentResource;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[CommandTest(DeleteCommentCommand::class)]
 final class DeleteCommentTest extends EngineTestCase
 {
+    use SeedsBookmarks;
+
     public function test_the_comment_goes(): void
     {
         $comment = $this->comment();
@@ -33,7 +36,7 @@ final class DeleteCommentTest extends EngineTestCase
 
         return $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(text: 'This needs a test.', record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(text: 'This needs a test.', record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
     }

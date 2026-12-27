@@ -39,7 +39,7 @@ final class UndockItemsTest extends EngineTestCase
         $secondInboxId = $this->openInbox('Second', [$this->current()->actor()])
             ->id;
 
-        $record = $this->taskRecord();
+        $record = $this->bookmarkRecord();
         $data = CreateDockItemData::new($record);
         $pinned = $this->dispatch(new CreateDockItemCommand($firstInboxId, $data));
 
@@ -69,7 +69,7 @@ final class UndockItemsTest extends EngineTestCase
         $thirdInboxId = $this->openInbox('Third', [$this->current()->actor()])
             ->id;
 
-        $record = $this->taskRecord();
+        $record = $this->bookmarkRecord();
         $data = CreateDockItemData::new($record);
         $pinned = $this->dispatch(new CreateDockItemCommand($firstInboxId, $data));
         $unpinned = $this->dispatch(new CreateDockItemCommand($secondInboxId, $data));

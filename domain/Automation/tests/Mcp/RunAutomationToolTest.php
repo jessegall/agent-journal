@@ -16,10 +16,9 @@ use Domain\Automation\Mcp\Tools\ReadAutomationTool;
 use Domain\Automation\Mcp\Tools\RunAutomationTool;
 use Domain\Automation\Mcp\Tools\UpdateAutomationTool;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
@@ -27,6 +26,7 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(RunAutomationTool::class)]
 final class RunAutomationToolTest extends EngineTestCase
 {
+    use MakesAutomations;
     use UsesAutomationTools;
 
     public function test_an_agent_runs_the_automation_at_once_with_one_effect_per_key(): void
@@ -64,7 +64,7 @@ final class RunAutomationToolTest extends EngineTestCase
             ...self::definition(),
             'place' => "inbox:{$home}",
             'action' => [
-                'key' => 'notifications.create',
+                'key' => 'desks.note',
                 'input' => ['text' => 'Check the release.'],
             ],
         ]);
@@ -115,11 +115,10 @@ final class RunAutomationToolTest extends EngineTestCase
         Queue::fake([PerformCheck::class]);
 
         [$agent, , $user] = $this->workingHome();
-        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
         $trigger = [
             'type' => 'check',
             'explanation' => 'Looks and changes nothing.',
-            'target' => "project:{$project->id}",
+            'target' => $this->sharedDesk(),
             'command' => 'npm test',
             'everyMinutes' => 0,
         ];

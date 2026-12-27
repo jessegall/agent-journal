@@ -36,7 +36,7 @@ final class CreateChatPinTest extends EngineTestCase
         $first = $this->pin($chatId, 'https://example.com/booking', 'The page is nearly ready');
 
         $this->travel(1)->seconds();
-        $this->pin($chatId, $this->taskRecord(), 'Try it');
+        $this->pin($chatId, $this->bookmarkRecord(), 'Try it');
 
         $this->travel(1)->seconds();
         $this->recordEvents();

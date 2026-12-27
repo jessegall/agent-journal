@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Options\Option;
 use Domain\Plugins\Models\Plugin;
 
 /**

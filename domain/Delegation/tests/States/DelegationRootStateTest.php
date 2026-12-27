@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Tests\States;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\States\Contracts\KnownFrameReader;
+use Domain\Automation\AutomationDomain;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Delegation\Jobs\RequestChildStart;
@@ -16,6 +18,7 @@ use Illuminate\Support\Str;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(AutomationDomain::class)]
 #[StateTest(DelegationRootState::class)]
 final class DelegationRootStateTest extends EngineTestCase
 {

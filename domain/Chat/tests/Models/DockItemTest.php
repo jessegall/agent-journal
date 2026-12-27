@@ -48,7 +48,7 @@ final class DockItemTest extends EngineTestCase
     public function test_only_the_command_cards_closed_last_stay_beside_open_cards_and_cards_of_records(): void
     {
         $chatId = $this->dockChat();
-        $task = $this->dockTask($chatId);
+        $task = $this->dockBookmark($chatId);
 
         $this->close($chatId, $task->id);
 
@@ -72,7 +72,7 @@ final class DockItemTest extends EngineTestCase
     public function test_an_upgrade_closes_the_cards_of_commands_that_are_gone_alone(): void
     {
         $chatId = $this->dockChat();
-        $task = $this->dockTask($chatId);
+        $task = $this->dockBookmark($chatId);
         $goneId = $this->dockCommand($chatId, 'gone');
         $keptId = $this->dockCommand($chatId, 'kept');
         $goneRecord = DockItem::query()->findOrFail($goneId)->record;

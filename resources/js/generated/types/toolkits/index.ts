@@ -607,10 +607,11 @@ readonly livePins: string[],
 readonly liveKeys: string[],
 readonly liveDigest: string | null,
 readonly builtAt: string | null,
-readonly testDigest: string | null,
-readonly testToolkit: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly testDigest: string | null,
+readonly testToolkit: string | null,
+readonly choices: ToolkitImageChoiceResource[] | null,
 };
 export type ToolkitListFilter = 'toolkits' | 'tools' | 'local';
 export type ToolkitManifestData = {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\AnswerOpenedRepositories\AnswerOpenedRepositoriesCommand;
@@ -17,6 +19,7 @@ use Override;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[CommandTest(AnswerOpenedRepositoriesCommand::class)]
 final class AnswerOpenedRepositoriesTest extends EngineTestCase
 {

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\Records\Exceptions\RecordMissing;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -18,6 +20,7 @@ use Domain\Integrations\Tests\Support\SeedsProposals;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[CommandTest(RefuseIntegrationProposalCommand::class)]
 final class RefuseIntegrationProposalTest extends EngineTestCase
 {

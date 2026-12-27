@@ -191,10 +191,8 @@ abstract class EngineTestCase extends TestCase
         $config = $app->make(Repository::class);
 
         $listed = $config->get('journal.domains');
-        $mode = getenv('JOURNAL_OWN_DOMAINS');
-        $isolatesEveryDomain = $mode === 'yes';
         $reader = new NeededDomainReader($app);
-        $domains = $mode === 'no' ? $listed : $reader->neededBy(static::class, $listed, $isolatesEveryDomain);
+        $domains = $reader->neededBy(static::class, $listed);
         $leftOut = array_diff($listed, $domains);
         $this->leftOutDomains = array_values($leftOut);
         $extra = $this->extraDomains();

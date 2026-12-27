@@ -8,12 +8,15 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use Domain\Chat\ChatDomain;
+use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Tags\TagsDomain;
 use Override;
 use App\Engine\Domains\Attributes\Registers;
 
 /**
- * A small domain beside the journal's own that adds its own card to the dock: the example for writing one.
+ * Supplies a record for tests of features that work with records from any domain.
  */
 #[Registers(
     models: [
@@ -41,7 +44,10 @@ final readonly class BookmarksDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [AgentsDomain::class], optional: [ChatDomain::class]);
+        return new DependencyDeclaration(
+            required: [AgentsDomain::class, InboxesDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class, TagsDomain::class],
+        );
     }
 
     #[Override]
@@ -59,7 +65,7 @@ final readonly class BookmarksDomain implements Domain
     #[Override]
     public function routes(): array
     {
-        return [];
+        return [__DIR__.'/routes.php'];
     }
 
     #[Override]

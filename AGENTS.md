@@ -494,10 +494,10 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 - Never run the whole suite to feel safe. When a change touches so much that you doubt what it affects, name the affected folders and run those.
 - Tests always run in one process: `--parallel` only with `--processes=1`. Several agents work on this machine, and
   their hooks wait for the same processor.
-- `EngineTestCase` isolates the suites listed in `NeededDomainReader`. Each boots the core domains, its own domain and
-  the required domains of its own domain and of its optional marks, following those requirements through. Every suite
-  uses the shared schema. To find the work left in other domain suites, run them with `JOURNAL_OWN_DOMAINS=yes`. Use
-  `JOURNAL_OWN_DOMAINS=no` to compare with the full configuration. Add a suite to the list when it passes on its own.
+- A test in the folder of a domain boots only what it needs: the core domains, its own domain with what that one requires,
+  and each optional domain named in `#[RequiresOptionalDomain(…)]` on the test, on a trait it uses or on the class it tests.
+  Does it need another domain? Then it crosses a border: mark it when that domain is optional for yours, take the record of
+  `SeedsBookmarks` where any record will do, or put it in `tests/<Domain>`, where every domain is on.
 
 **Where the running journal gets its code.** A journal in development runs from its own checkout, so changing files in the project changes nothing in it. It takes over what is committed on `version-6` once an update is started, which also builds the page files; Vite’s development server runs only for the files of the project. `sh .docker/dev/run-from.sh checkout` chooses the checkout and `local` the files of the project.
 

@@ -23,13 +23,13 @@ final class TagOverviewSectionTest extends EngineTestCase
 
         $this->assertSame([], $section->linesFor($user));
 
-        $tasks = [$this->task('One'), $this->task('Two')];
+        $bookmarks = [$this->bookmarkReference(title: 'One'), $this->bookmarkReference(title: 'Two')];
 
         foreach (range(1, 12) as $number) {
-            $this->tag('subject '.chr(96 + $number), $tasks[$number % 2]);
+            $this->tag('subject '.chr(96 + $number), $bookmarks[$number % 2]);
         }
 
-        $this->tag('stock', ...$tasks);
+        $this->tag('stock', ...$bookmarks);
 
         [$line] = $section->linesFor($user);
 

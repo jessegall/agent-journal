@@ -802,10 +802,27 @@ return [
 
     'running_work' => 'Clones :repository',
 
+    // ----------[ Sentry ]----------
+
+    'sentry.choice_line' => 'sentry.io or your own server · Read errors, resolve issues',
+    'sentry.cloud.card' => 'sentry.io · Sign in with your browser',
+    'sentry.cloud.line' => 'Add /organization or /organization/project behind it to limit it',
+    'sentry.cloud.title' => 'Sentry',
+    'sentry.name' => 'Sentry',
+    'sentry.line' => 'Agents and automations read its errors',
+    'sentry.placeholder' => 'https://sentry.example.com',
+    'sentry.question' => 'Which Sentry?',
+    'sentry.server.card' => 'Its address and an auth token',
+    'sentry.server.line' => 'Needs a token with org:read, project:read and event:read',
+    'sentry.server.title' => 'Own server',
+    'sentry.submit' => 'Continue',
+
     // ----------[ Service Draft Refused ]----------
 
     'service_draft_refused.actions' => 'Choose at least one action.',
     'service_draft_refused.expired' => 'This took too long, or was started in another browser. Start again.',
+    'service_draft_refused.no_sentry' => 'No Sentry found there. Check the address.',
+    'service_draft_refused.not_public' => 'Only a public https address works.',
     'service_draft_refused.sign_in' => 'This address is new. Sign in again.',
     'service_draft_refused.sign_in_refused' => 'Refused by :host',
     'service_draft_refused.sign_in_values' => 'Fill in every field, without line breaks.',

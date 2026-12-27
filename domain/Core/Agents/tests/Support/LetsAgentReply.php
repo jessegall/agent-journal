@@ -67,7 +67,7 @@ trait LetsAgentReply
     }
 
     /**
-     * Sends the message from the chat's page, and gives the reply it queued.
+     * Sends the message of the user, and gives the reply it queued.
      */
     private function sendMessage(string $body): ReplyToMessage
     {
@@ -77,7 +77,7 @@ trait LetsAgentReply
 
         Queue::fake();
 
-        $this->post("/chats/{$this->inboxId}/messages", ['body' => $body])->assertSessionHasNoErrors();
+        $this->domain(InboxesApi::class)->send($this->inboxId, $body);
 
         Queue::assertPushed(ReplyToMessage::class, 1);
 

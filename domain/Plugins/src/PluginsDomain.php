@@ -17,12 +17,14 @@ use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Plugins\Commands\ApplyPluginRelease\ApplyPluginReleaseCommand;
+use Domain\Plugins\Commands\ApprovePluginProposal\ApprovePluginProposalCommand;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\CancelPluginReview\CancelPluginReviewCommand;
 use Domain\Plugins\Commands\ChangeProjectPluginAccess\ChangeProjectPluginAccessCommand;
 use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSettingsCommand;
 use Domain\Plugins\Commands\CheckPluginUpdate\CheckPluginUpdateCommand;
+use Domain\Plugins\Commands\CreatePluginProposal\CreatePluginProposalCommand;
 use Domain\Plugins\Commands\DeletePlugin\DeletePluginCommand;
 use Domain\Plugins\Commands\EndPluginReview\EndPluginReviewCommand;
 use Domain\Plugins\Commands\FillProjectFolders\FillProjectFoldersCommand;
@@ -30,8 +32,10 @@ use Domain\Plugins\Commands\FinishPluginUpdateCheck\FinishPluginUpdateCheckComma
 use Domain\Plugins\Commands\ForgetProject\ForgetProjectCommand;
 use Domain\Plugins\Commands\GiveFindings\GiveFindingsCommand;
 use Domain\Plugins\Commands\GivePluginReview\GivePluginReviewCommand;
+use Domain\Plugins\Commands\LoadPluginProposal\LoadPluginProposalCommand;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
 use Domain\Plugins\Commands\PressDashboardButton\PressDashboardButtonCommand;
+use Domain\Plugins\Commands\RefusePluginProposal\RefusePluginProposalCommand;
 use Domain\Plugins\Commands\RestoreProjectPlugin\RestoreProjectPluginCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
@@ -46,8 +50,8 @@ use Domain\Plugins\Commands\StartWholeRun\StartWholeRunCommand;
 use Domain\Plugins\Commands\StopDashboardButton\StopDashboardButtonCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
-use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
 use Domain\Plugins\Commands\UpdateProjectPluginReview\UpdateProjectPluginReviewCommand;
+use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
 use Domain\Plugins\Events\PluginDeleted;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
@@ -64,9 +68,10 @@ use Domain\Plugins\Http\Pages\PluginProjectPage;
 use Domain\Plugins\Http\Pages\PluginReviewPage;
 use Domain\Plugins\Http\Pages\PluginRunPage;
 use Domain\Plugins\Http\Pages\PluginShowPage;
-use Domain\Plugins\Http\Pages\PluginsIndexPage;
 use Domain\Plugins\Http\Pages\PluginUpdatePage;
+use Domain\Plugins\Http\Pages\PluginsIndexPage;
 use Domain\Plugins\Http\Pages\ProjectDashboardPage;
+use Domain\Plugins\Http\PluginProposalCard;
 use Domain\Plugins\Http\ProjectDashboardsPart;
 use Domain\Plugins\Jobs\EndEachFinishedReview;
 use Domain\Plugins\Jobs\FolderSearchStarter;
@@ -78,6 +83,7 @@ use Domain\Plugins\Listeners\ForgetChecksOfDeletedProject;
 use Domain\Plugins\Mcp\PluginToolExtension;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
+use Domain\Plugins\Mcp\Tools\CreatePluginProposalTool;
 use Domain\Plugins\Mcp\Tools\GivePluginReviewTool;
 use Domain\Plugins\Mcp\Tools\IndexPluginFilesTool;
 use Domain\Plugins\Mcp\Tools\IndexPluginSourcesTool;
@@ -97,6 +103,7 @@ use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginDashboard;
 use Domain\Plugins\Models\PluginFileList;
 use Domain\Plugins\Models\PluginFinding;
+use Domain\Plugins\Models\PluginProposal;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -137,6 +144,7 @@ use Override;
         'finding-task' => FindingTask::class,
         'plugin-review' => PluginReview::class,
         'plugin-dashboard' => PluginDashboard::class,
+        'plugin-proposal' => PluginProposal::class,
     ],
     commands: [
         StagePluginReleaseCommand::class,
@@ -144,6 +152,10 @@ use Override;
         FinishPluginUpdateCheckCommand::class,
         DeletePluginCommand::class,
         ApprovePluginReleaseCommand::class,
+        CreatePluginProposalCommand::class,
+        LoadPluginProposalCommand::class,
+        ApprovePluginProposalCommand::class,
+        RefusePluginProposalCommand::class,
         SwitchPluginOnCommand::class,
         ForgetProjectCommand::class,
         SwitchPluginOffCommand::class,
@@ -207,6 +219,7 @@ use Override;
         PluginMenu::class,
         CheckWork::class,
         PluginReleaseDisk::class,
+        PluginProposalCard::class,
     ],
     states: [PluginRootState::class, PluginCheckState::class],
     tools: [
@@ -217,6 +230,7 @@ use Override;
         ReadPluginFileTool::class,
         GivePluginReviewTool::class,
         IndexPluginSourcesTool::class,
+        CreatePluginProposalTool::class,
         StagePluginReleaseTool::class,
         ReadPluginReleaseTool::class,
         ApprovePluginReleaseTool::class,

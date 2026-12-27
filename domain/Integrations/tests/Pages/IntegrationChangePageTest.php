@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Integrations\Http\Pages\IntegrationChangePage;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Illuminate\Support\Facades\Http;
@@ -46,16 +45,5 @@ final class IntegrationChangePageTest extends EngineTestCase
             ->actingAs($this->newActor())
             ->get("/integrations/changes/{$change->id}")
             ->assertNotFound();
-    }
-
-    public function test_it_waits_as_a_card_in_the_chat_of_its_agent(): void
-    {
-        $change = $this->preparedChange();
-
-        $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('entries.items.0.card.title', $change->title)
-            ->where('entries.items.0.card.decision.allow.label', __('integrations.change.allow'))
-            ->where('entries.items.0.card.status', RecordCardStatus::Waiting->value)
-            ->where('entries.items.0.card.href', route('integrations.changes.show', $change->id)));
     }
 }

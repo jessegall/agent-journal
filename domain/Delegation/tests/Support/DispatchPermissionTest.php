@@ -7,6 +7,7 @@ namespace Domain\Delegation\Tests\Support;
 use App\Engine\Options\Some;
 use Domain\Delegation\Support\DispatchPermission;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -15,6 +16,7 @@ use Tests\Support\EngineTestCase;
 final class DispatchPermissionTest extends EngineTestCase
 {
     use SeedsNativeHosts;
+    use SeedsProfiles;
 
     /**
      * What a profile without child agents of the journal allows.

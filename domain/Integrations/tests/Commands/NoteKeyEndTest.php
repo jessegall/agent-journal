@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Integrations\Commands\NoteKeyEnd\NoteKeyEndCommand;
 use Domain\Integrations\Tests\Support\PlaysGitlab;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Notifications\Models\Notification;
+use Domain\Notifications\NotificationsDomain;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(NotificationsDomain::class)]
 #[CommandTest(NoteKeyEndCommand::class)]
 final class NoteKeyEndTest extends EngineTestCase
 {

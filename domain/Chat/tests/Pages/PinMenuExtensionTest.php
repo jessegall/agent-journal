@@ -18,24 +18,11 @@ final class PinMenuExtensionTest extends EngineTestCase
     use SeedsChatPins;
     use SeedsDockItems;
 
-    public function test_a_record_is_pinned_at_the_top_of_the_chat_it_is_opened_from(): void
-    {
-        $chatId = $this->dockChat();
-        $record = $this->taskRecord();
-
-        [$pin] = $this->pinItemsAt("/chats/{$chatId}", $record);
-
-        $this->from("/chats/{$chatId}")->post($pin['action']['page']['href'])->assertRedirect("/chats/{$chatId}");
-
-        $this->assertSame(['Fix'], $this->pinnedTextsIn($chatId));
-        $this->assertDatabaseHas('chat_pins', ['destination' => $record]);
-    }
-
     public function test_a_record_on_its_own_page_offers_no_chat_to_pin_it_in(): void
     {
         $this->dockChat();
 
-        $this->assertSame([], $this->pinItemsAt('/tasks', $this->taskRecord()));
+        $this->assertSame([], $this->pinItemsAt('/tasks', $this->bookmarkRecord()));
     }
 
     /**

@@ -10,7 +10,6 @@ use Domain\Documents\Commands\DraftDocument\DraftDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Enums\DocumentStatus;
-use Domain\Documents\Http\Pages\DocumentCommentsPage;
 use Domain\Documents\Http\Pages\DocumentDetailsPage;
 use Domain\Documents\Http\Pages\DocumentHistoryPage;
 use Domain\Documents\Http\Pages\DocumentShowPage;
@@ -41,9 +40,7 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('text.primaryAction', null)
             ->where('breadcrumbs.0.href', route('documents.index'))
             ->where('panels.0.key', ChildScreen::of(DocumentHistoryPage::class)->key)
-            ->where('panels.1.key', ChildScreen::of(DocumentCommentsPage::class)->key)
-            ->where('panels.2.key', ChildScreen::of(DocumentDetailsPage::class)->key)
-            ->where('quotePanel.key', ChildScreen::of(DocumentCommentsPage::class)->key)
+            ->where('panels.1.key', ChildScreen::of(DocumentDetailsPage::class)->key)
             ->missing('panel.openKey'));
     }
 

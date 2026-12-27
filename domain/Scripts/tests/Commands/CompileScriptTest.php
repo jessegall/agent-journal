@@ -33,40 +33,6 @@ final class CompileScriptTest extends EngineTestCase
 
     private const string TRIGGER = 'Journal.Agents.Hooks.StopRequested';
 
-    public function test_a_script_whose_word_is_gone_keeps_what_it_misses_and_its_writer_is_notified_once(): void
-    {
-        $this->recordNotifications();
-
-        $writer = $this->actor();
-        $scriptId = $this->createEchoScript();
-
-        $this->switchEchoWordsOff();
-
-        $this->dispatch(new CompileScriptCommand($scriptId, new Some('User')));
-        $this->dispatch(new CompileScriptCommand($scriptId, new Some('User')));
-
-        $this->assertSame([Keyword::of(EchoKeyword::class)->words], Script::query()->findOrFail($scriptId)->missing);
-        $this->assertCount(1, $this->notificationsCreated());
-        $this->assertCount(1, $this->notificationTextsFor($writer->actorId()));
-    }
-
-    public function test_the_job_leaves_a_script_whose_words_did_not_change(): void
-    {
-        $this->recordNotifications();
-
-        $this->actor();
-
-        $scriptId = $this->createEchoScript();
-
-        $this->switchEchoWordsOff();
-
-        $this->app->call([new CompileScriptsAgain(), 'handle']);
-        $this->app->call([new CompileScriptsAgain(), 'handle']);
-
-        $this->assertSame([Keyword::of(EchoKeyword::class)->words], Script::query()->findOrFail($scriptId)->missing);
-        $this->assertCount(1, $this->notificationsCreated());
-    }
-
     public function test_the_job_reads_no_script_while_the_words_stay_the_same(): void
     {
         $this->actor();

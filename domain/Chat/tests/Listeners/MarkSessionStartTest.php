@@ -15,13 +15,8 @@ use Domain\Chat\Listeners\MarkSessionStart;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\OpensMarks;
-use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
-use Domain\Memory\Data\CreateMemoryData;
-use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
-use Domain\Scripts\Data\CreateScriptData;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
@@ -121,64 +116,6 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $this->assertSame([MarkRegistry::START, MarkRegistry::COMPACT, MarkRegistry::START], $keys);
         $this->assertTrue($this->dialogOf($this->marksIn($inboxId)[0])->content->isDefined());
-    }
-
-    public function test_a_fellow_member_reads_what_the_agent_was_told_at_its_start(): void
-    {
-        $user = $this->actor();
-        $agent = $this->agentActor();
-        $inboxId = $this->chatOf($user, $agent);
-
-        $this->asActor(
-            $agent,
-            fn () => $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: 'Canary', weight: 9))),
-        );
-
-        $this->dispatch(
-            new CreateDriverRunCommand(
-                $agent->actorId(),
-                $inboxId,
-                DriverRun::hashOf(self::TOKEN),
-                driver: StreamJsonDriver::class,
-                workingFolder: None::create(),
-            ),
-        );
-
-        $reply = $this->withToken(self::TOKEN)
-            ->postJson('/hooks/claude', $this->recorded('session start'))
-            ->assertOk()
-            ->json('stdout');
-
-        $dialog = $this->dialogOf($this->marksIn($inboxId)[0]);
-
-        $this->assertStringContainsString(ReadOverviewTool::NAME, $reply);
-        $this->assertSame($reply, $dialog->content->get()->hook->get());
-    }
-
-    public function test_a_refused_session_start_marks_nothing(): void
-    {
-        $user = $this->actor();
-        $agent = $this->agentActor();
-        $inboxId = $this->chatOf($user, $agent);
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.SessionStarted AS hook\n  DENY \"Not now.\"\nEND\n";
-
-        $this->dispatch(
-            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'No start', source: $source)),
-        );
-
-        $this->dispatch(
-            new CreateDriverRunCommand(
-                $agent->actorId(),
-                $inboxId,
-                DriverRun::hashOf(self::TOKEN),
-                driver: StreamJsonDriver::class,
-                workingFolder: None::create(),
-            ),
-        );
-
-        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('session start'))->assertOk();
-
-        $this->assertSame([], $this->marksIn($inboxId));
     }
 
     /**

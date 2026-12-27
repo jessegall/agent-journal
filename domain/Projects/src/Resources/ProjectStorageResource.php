@@ -13,7 +13,12 @@ use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectBackup;
+use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\StorageOperation;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
  * A folder or volume that holds files of a project.
@@ -38,7 +43,15 @@ final class ProjectStorageResource extends JournalResource
      * @param  Option<string>  $identity
      * @param  StoragePurpose  $purpose
      * @param  int  $format
+     * @param  Collection<int, ProjectCheckoutResource>  $activeCheckouts
+     * @param  Collection<int, StorageOperationResource>  $fills
      * @param  Option<ProjectResource>  $root
+     * @param  Collection<int, StorageOperationResource>  $runningFills
+     * @param  Collection<int, StorageOperationResource>  $runningOperations
+     * @param  Collection<int, StorageOperationResource>  $runningUnlinks
+     * @param  Collection<int, ProjectBackupResource>  $testedBackups
+     * @param  Collection<int, ProjectCheckoutResource>  $unsharedCheckouts
+     * @param  Collection<int, StorageOperationResource>  $volumePreparations
      * @param  bool  $awaitsAccess
      */
     public function __construct(
@@ -58,8 +71,32 @@ final class ProjectStorageResource extends JournalResource
         public readonly Option $identity,
         public readonly StoragePurpose $purpose,
         public readonly int $format,
+        #[RelatedResourceOf(ProjectCheckout::class)]
+        #[DataCollectionOf(ProjectCheckoutResource::class)]
+        public readonly Collection $activeCheckouts,
+        #[RelatedResourceOf(StorageOperation::class)]
+        #[DataCollectionOf(StorageOperationResource::class)]
+        public readonly Collection $fills,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $root,
+        #[RelatedResourceOf(StorageOperation::class)]
+        #[DataCollectionOf(StorageOperationResource::class)]
+        public readonly Collection $runningFills,
+        #[RelatedResourceOf(StorageOperation::class)]
+        #[DataCollectionOf(StorageOperationResource::class)]
+        public readonly Collection $runningOperations,
+        #[RelatedResourceOf(StorageOperation::class)]
+        #[DataCollectionOf(StorageOperationResource::class)]
+        public readonly Collection $runningUnlinks,
+        #[RelatedResourceOf(ProjectBackup::class)]
+        #[DataCollectionOf(ProjectBackupResource::class)]
+        public readonly Collection $testedBackups,
+        #[RelatedResourceOf(ProjectCheckout::class)]
+        #[DataCollectionOf(ProjectCheckoutResource::class)]
+        public readonly Collection $unsharedCheckouts,
+        #[RelatedResourceOf(StorageOperation::class)]
+        #[DataCollectionOf(StorageOperationResource::class)]
+        public readonly Collection $volumePreparations,
         public readonly bool $awaitsAccess,
     ) {}
 }

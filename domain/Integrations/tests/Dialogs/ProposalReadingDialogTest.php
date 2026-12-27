@@ -39,7 +39,7 @@ final class ProposalReadingDialogTest extends EngineTestCase
         $status = __('integrations.proposal_reading.status', ['host' => 'tools.weather.example']);
         $readHref = route('integrations.services.read-proposed', $draft->id);
 
-        $this->assertDialog(url("/chats/{$this->chatId}"), $dialog, static fn (AssertableInertia $page) => $page
+        $this->assertDialog(route('integrations.index'), $dialog, static fn (AssertableInertia $page) => $page
             ->where('dialog.readingForm.address', self::SERVER_URL)
             ->where('dialog.readingForm.status', $status)
             ->where('dialog.readingForm.readHref', $readHref));

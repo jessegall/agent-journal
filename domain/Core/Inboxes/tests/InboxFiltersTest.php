@@ -142,6 +142,53 @@ final class InboxFiltersTest extends EngineTestCase
         $this->assertSame(0, $page->items()[0]->unreadCount());
     }
 
+    public function test_the_words_find_an_inbox_by_its_label_and_one_an_actor_is_in(): void
+    {
+        $viewer = $this->actor();
+        $agent = $this->newActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $named = $this->openInbox('Garden notes', [$viewer]);
+        $joined = $this->openInbox('Webshop', [$viewer, $agent]);
+
+        $this->openInbox('Mail four', [$viewer]);
+        $this->openInbox('Garden of others', [$agent]);
+
+        $ownInboxes = InboxFilters::forActor($viewer);
+        $found = $inboxes->findMany($ownInboxes->labelContainsOrWithAnyOf('garden', [$agent->actorId()]));
+
+        $this->assertEqualsCanonicalizing([$named->id, $joined->id], $found->keys()->all());
+
+        $foundByLabel = $inboxes->findMany($ownInboxes->labelContainsOrWithAnyOf('garden', []));
+
+        $this->assertSame([$named->id], $foundByLabel->keys()->all());
+    }
+
+    public function test_an_inbox_was_last_written_at_its_newest_message_or_else_when_it_was_created(): void
+    {
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $createdAt = now()->startOfSecond();
+
+        $this->travelTo($createdAt);
+
+        $silent = $this->openInbox('Silent', [$viewer]);
+        $written = $this->openInbox('Written', [$viewer]);
+        $writtenAt = $createdAt->copy()->addHour();
+
+        $this->travelTo($writtenAt);
+
+        $inboxes->send($written->id, 'Hello');
+
+        $found = $inboxes->findMany(InboxFilters::forActor($viewer)->withLastWrittenAt());
+
+        $this->assertEquals($createdAt, $found[$silent->id]->lastWrittenAt());
+        $this->assertEquals($writtenAt, $found[$written->id]->lastWrittenAt());
+
+        $this->expectException(RelationNotSelected::class);
+
+        $inboxes->findOrFailById($silent->id)->lastWrittenAt();
+    }
+
     public function test_the_members_are_given_only_when_they_are_selected(): void
     {
         $actor = $this->actor();

@@ -24,12 +24,4 @@ final class SharedChatWorkSourceTest extends EngineTestCase
         $this->assertSame([$account->service_name], $names->namesFor($this->chatId));
         $this->assertSame([], $names->namesFor($other->id));
     }
-
-    public function test_it_leads_to_the_card_of_the_integrations_of_the_chat(): void
-    {
-        $chat = $this->domain(InboxesApi::class)->createFor($this->actor(), 'Garden', []);
-        $settings = $this->app->make(SharedChatWorkSource::class)->settingsIn($chat->id);
-
-        $this->assertSame(route('chats.integrations', $chat->id), $settings->get()->href->get());
-    }
 }

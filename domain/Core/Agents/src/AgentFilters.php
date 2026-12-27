@@ -40,6 +40,14 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the agents whose name holds the words.
+     */
+    public function nameContains(string $words): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->containingWords($words));
+    }
+
+    /**
      * The agents given their work in the inbox, as child agents are.
      */
     public static function givenWorkIn(string $inboxId): self

@@ -29,13 +29,15 @@ use Override;
  * @property string $inbox_id
  * @property string $repository
  * @property Carbon $created_at
+ * @property-read IntegrationAccount $account
+ * @property-read Inbox $inbox
  *
- * @method static \App\Engine\Domains\ModelQuery<static> madeBefore(Carbon $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> madeBefore(\Illuminate\Support\Carbon $time)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> sameAs(IntegrationAccount $account, string $inboxId, RepositoryAddress $address)
+ * @method static \App\Engine\Domains\ModelQuery<static> sameAs(IntegrationAccount $account, string $inboxId, \Domain\Integrations\Dto\RepositoryAddress $address)
  *
  * @mixin \Eloquent
  */

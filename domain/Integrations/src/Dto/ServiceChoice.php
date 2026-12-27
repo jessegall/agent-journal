@@ -11,6 +11,7 @@ use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\GitlabDialog;
 use Domain\Integrations\Http\Dialogs\GitServerDialog;
+use Domain\Integrations\Http\Dialogs\SentryDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
 use Domain\Integrations\Services\GitlabVersionControl;
 use Domain\Integrations\Services\GitServerVersionControl;
@@ -34,6 +35,20 @@ final class ServiceChoice extends JournalDto
     public static function ofService(IntegrationManifestData $service): self
     {
         return new self($service->key, $service->name, $service->icon(), $service->line(), $service->connectDialog());
+    }
+
+    /**
+     * Connecting a Sentry.
+     */
+    public static function ofSentry(): self
+    {
+        return new self(
+            'sentry',
+            __('integrations.sentry.name'),
+            Icon::Sentry,
+            __('integrations.sentry.choice_line'),
+            DialogReferenceData::to(SentryDialog::class),
+        );
     }
 
     /**

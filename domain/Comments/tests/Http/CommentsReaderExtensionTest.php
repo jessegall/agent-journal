@@ -13,7 +13,7 @@ use Domain\Comments\Enums\CommentDelivery;
 use Domain\Comments\Events\CommentEvent;
 use Domain\Comments\Http\CommentsReaderExtension;
 use Domain\Comments\Models\Comment;
-use Domain\Comments\Tests\Support\CommentsOnTask;
+use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\Tests;
@@ -22,9 +22,9 @@ use Tests\Support\EngineTestCase;
 #[Tests(CommentsReaderExtension::class)]
 final class CommentsReaderExtensionTest extends EngineTestCase
 {
-    use CommentsOnTask;
+    use CommentsOnBookmark;
 
-    private const string RECORD = 'task:01JAAAAAAAAAAAAAAAAAAAAAAA';
+    private const string RECORD = 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA';
 
     public function test_a_record_that_can_be_commented_on_follows_the_comment_events_even_without_comments(): void
     {
@@ -47,7 +47,7 @@ final class CommentsReaderExtensionTest extends EngineTestCase
 
         $user = $this->actor();
         $agent = $this->agentActor();
-        $record = $this->taskOf($agent);
+        $record = $this->bookmarkOf($agent);
         $name = $this->app->make(ActorNameReader::class)->nameOf($agent->actorId());
 
         $this->commentOf($user, $record);
@@ -69,7 +69,7 @@ final class CommentsReaderExtensionTest extends EngineTestCase
     public function test_a_talk_that_is_dealt_with_stays_in_the_section_but_is_not_counted(): void
     {
         $user = $this->actor();
-        $record = $this->taskOf($user);
+        $record = $this->bookmarkOf($user);
         $comment = $this->commentOf($user, $record);
 
         $this->dispatch(new ResolveCommentCommand($comment->id));

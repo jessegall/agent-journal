@@ -28,6 +28,7 @@ use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\ChangeReviewDialog;
 use Domain\Integrations\Http\Dialogs\ProposalReadingDialog;
 use Domain\Integrations\Http\Dialogs\ProposalReviewDialog;
+use Domain\Integrations\Http\Dialogs\SentryAddressDialog;
 use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
@@ -86,6 +87,7 @@ final class OpenDialogReaderTest extends EngineTestCase
             RenameTagDialog::class,
             AddAccountDialog::class,
             ServiceSourceDialog::class,
+            SentryAddressDialog::class,
             ShareRecordDialog::class,
             HandOverRecordDialog::class,
             InviteJournalDialog::class,

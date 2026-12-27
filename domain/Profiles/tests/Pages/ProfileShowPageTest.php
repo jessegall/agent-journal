@@ -6,16 +6,12 @@ namespace Domain\Profiles\Tests\Pages;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
-use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublicationCommand;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
-use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Publishing\PublicationReviewDialog;
 use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Models\Agent;
@@ -237,29 +233,6 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('pendingAction.label', self::publishLabelFor(trans_choice('core.publishing.review.agents', 1))));
-    }
-
-    public function test_an_agent_of_a_hidden_profile_is_counted_apart_and_a_failed_delivery_can_be_tried_again(): void
-    {
-        $this->actor();
-
-        $actorId = $this->behindActor();
-
-        $this->hiddenProfile('checker', agentActorId: new Some($actorId));
-
-        $this->dispatch(
-            new UpdateAgentPublicationCommand($actorId, UpdateAgentPublicationData::new(0, 'The disk is full.')),
-        );
-
-        $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('pendingAction.label', self::publishLabelFor(__('core.publishing.review.journal_agents'))));
-
-        $this->assertDialog('/skills', DialogReferenceData::to(
-            PublicationReviewDialog::class,
-        ), fn (AssertableInertia $dialog) => $dialog
-            ->where('dialog.agents.0.note', __('core.publishing.review.internal'))
-            ->where('dialog.agents.0.failure', 'The disk is full.')
-            ->where('dialog.agents.0.retry.label', __('core.frontend.words.try_again')));
     }
 
     public function test_the_profile_offers_duplicate_and_its_agents(): void

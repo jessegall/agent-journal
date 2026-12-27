@@ -28,11 +28,8 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -248,96 +245,6 @@ final class StartedAgentPageTest extends EngineTestCase
 
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('child.stop', null));
-    }
-
-    public function test_a_journal_children_chat_page_shows_its_cards_and_keeps_the_reader(): void
-    {
-        Queue::fake();
-
-        [$parent, $child, $inboxId, $chatId] = $this->familyInChat();
-
-        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Read the routes', brief: '')));
-        $text = "Which routes for `task:{$task->id}`?\n\n```text\nGET /routes\n```";
-        $link = 'href="'.route('tasks.show', $task->id).'">task '.$task->number.'</a>';
-
-        $this->asActor($child, fn () => $this->domain(InboxesApi::class)->send($inboxId, $text));
-
-        $runId = $this->startChatRun($child, $inboxId);
-
-        $this->runCommand($runId, 'grep x', 'Search the routes', ['tool_response' => ['stdout' => 'ten']]);
-        $this->runCommand($runId, 'php artisan test', '', ['hook_event_name' => 'PostToolUseFailure']);
-
-        $this->open($chatId, $child, 'chats.subagents.chat')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('childTab', 'chat')
-            ->where('panel.openKey', ChildScreen::of(StartedAgentsCard::class)->key)
-            ->where('child.parentName', $parent->name)
-            ->has('childMessages', 2)
-            ->where('childMessages.0.isOwn', true)
-            ->where('childMessages.1.isOwn', false)
-            ->where('childMessages.1.isByAssignee', true)
-            ->where('childMessages.1.author.name', $child->name)
-            ->where('childMessages.1.text', $text)
-            ->where('childMessages.1.html', static fn (string $html): bool => str_contains($html, $link))
-            ->where(
-                'childMessages.1.textBlocks.0.html',
-                static fn (string $html): bool => str_contains($html, $link),
-            ));
-
-        $this->open($chatId, $child, 'chats.subagents.activity')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('childActivity.0.words', 'php artisan test')
-            ->where('childActivity.0.isRawCommand', true)
-            ->where('childActivity.0.failure', __('chat.pages.started_agents.did.failed'))
-            ->where('childActivity.1.words', 'Search the routes')
-            ->where('childActivity.1.isRawCommand', false)
-            ->where('childActivity.1.failure', null)
-            ->where('childActivity.1.opensToCall', true)
-            ->missing('childActivity.1.command')
-            ->missing('childCalls'));
-
-        $terminal = $this->open($chatId, $child, 'chats.subagents.terminal');
-
-        $terminal->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('childCommands', 2)
-            ->where('childCommands.0.output', null)
-            ->where('childCommands.0.isOutputLeftOut', true)
-            ->where('childCommands.1.isOutputLeftOut', false)
-            ->where('childCommands.1.text', 'php artisan test'));
-
-        $address = [
-            'inbox' => $chatId,
-            'record' => $child->id,
-            'call' => $terminal->inertiaProps('childCommands.0.key'),
-        ];
-
-        $page = $terminal->viewData('page');
-
-        $reload = new ReloadRequest(
-            route('chats.subagents.terminal', $address),
-            $page['component'],
-            $page['version'],
-            only: 'childCalls',
-        );
-
-        $reload()->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('childCalls', 1)
-            ->where('childCalls.0.key', $address['call'])
-            ->where('childCalls.0.command.text', 'grep x')
-            ->where('childCalls.0.command.output', 'ten'));
-
-        $outputs = new ReloadRequest(
-            route('chats.subagents.terminal', [
-                'inbox' => $chatId,
-                'record' => $child->id,
-                'outputs' => $address['call'],
-            ]),
-            $page['component'],
-            $page['version'],
-            only: 'terminalOutputs',
-        );
-
-        $outputs()->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('terminalOutputs', 1)
-            ->where('terminalOutputs.0.output', 'ten'));
     }
 
     public function test_a_journal_tool_opens_to_what_it_was_given_and_answered(): void

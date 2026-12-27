@@ -5,6 +5,7 @@ import { escapedPattern, wordStartPattern } from "@shared/wordStart";
 /**
  * A text with every place that holds the words searched for marked, case ignored; the text alone while no words are
  * given. With the place at the start of a word, each of the words is marked by itself, only where a word starts with it.
+ * The marks have a filled ground, or in a quiet list only stand out by being bright.
  */
 
 // ----------[ Types ]----------
@@ -21,10 +22,12 @@ const props = withDefaults(
         text: string;
         words?: string;
         match?: "anywhere" | "word-start";
+        look?: "filled" | "bright";
     }>(),
     {
         words: "",
         match: "anywhere",
+        look: "filled",
     },
 );
 
@@ -58,7 +61,12 @@ function hasText(segment: TextSegment): boolean {
     <template v-for="(segment, index) in segments" :key="index">
         <template v-if="segment.isHit">
             <mark
-                class="rounded-[3px] bg-tone-warn/24 text-text shadow-[0_0_0_1px] shadow-tone-warn/24"
+                class="text-text"
+                :class="
+                    look === 'filled'
+                        ? 'rounded-[3px] bg-tone-warn/24 shadow-[0_0_0_1px] shadow-tone-warn/24'
+                        : 'bg-transparent font-semibold'
+                "
                 data-highlight
                 v-text="segment.text"
             />

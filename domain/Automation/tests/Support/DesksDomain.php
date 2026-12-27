@@ -9,12 +9,11 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use Override;
-use Tests\Fixtures\DockCards\Bookmark;
 
 /**
  * A domain whose records automations can stand in.
  */
-#[Registers(models: ['bookmark' => Bookmark::class], extensions: [
+#[Registers(extensions: [
     DeskAccess::class,
     NotifyTeam::class,
     WriteNote::class,

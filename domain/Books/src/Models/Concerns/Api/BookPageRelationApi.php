@@ -14,7 +14,7 @@ trait BookPageRelationApi
 {
     use BookPageBookApi;
     use BookPageChapterApi;
+    use BookPageRevisionsApi;
     use BookPageReadingsApi;
     use BookPageReadingsByApi;
-    use BookPageRevisionsApi;
 }

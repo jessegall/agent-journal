@@ -208,6 +208,7 @@ readonly editedVersion: number,
 readonly historyVersion: number,
 readonly integrations: Record<string, Record<string, any>>,
 readonly runs: AutomationRunResource[] | null,
+readonly runsWaiting: AutomationRunResource[] | null,
 readonly permitsWork: boolean,
 };
 export type AutomationRunItemData = {

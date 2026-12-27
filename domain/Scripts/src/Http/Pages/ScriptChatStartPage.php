@@ -13,6 +13,7 @@ use App\Http\Screens\Attributes\SharedTab;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ChatStartData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\Http\Requests\ScriptChatStartRequest;
 use Domain\Scripts\Http\Resolvers\ScriptChatStartDataResolver;
@@ -25,6 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[SharedTab(ScriptChatPage::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[RequiresOptionalDomain(ProfilesDomain::class)]
 #[ChildAddress('chat/start', 'scripts.chat.start')]
 #[PanelComponent('exports/ChatStart', ChatPageLayout::class)]
 #[PageRequest(ScriptChatStartRequest::class)]

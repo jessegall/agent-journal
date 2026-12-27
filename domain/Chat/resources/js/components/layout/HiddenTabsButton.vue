@@ -40,6 +40,8 @@ function open(event: MouseEvent): void {
         data-hidden-tabs
         @click="open"
     >
-        <HiddenTabsCount :tabs="tabs" />
+        <HiddenTabsCount :tabs="tabs">
+            {{ translate("chat.frontend.layout.hidden_tabs_button.count", { count: tabs.length }) }}
+        </HiddenTabsCount>
     </BaseButton>
 </template>

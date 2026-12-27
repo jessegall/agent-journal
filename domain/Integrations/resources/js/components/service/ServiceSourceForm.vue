@@ -26,7 +26,7 @@ defineOptions({
 // ----------[ State ]----------
 
 const form = useForm({
-    spec: "",
+    spec: props.sourceForm.given ?? "",
     files: [] as File[],
     address: "",
 });

@@ -7,6 +7,7 @@ namespace Domain\Integrations\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Engine\Options\Option;
 use Domain\Integrations\Data\ServiceSourceFormData;
 
 /**
@@ -32,6 +33,9 @@ final class ServiceSourceFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the line set.
+     *
+     * @param  string  $line
+     * @return self
      */
     public function line(string $line): self
     {
@@ -40,6 +44,9 @@ final class ServiceSourceFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the label set.
+     *
+     * @param  string  $label
+     * @return self
      */
     public function label(string $label): self
     {
@@ -48,6 +55,9 @@ final class ServiceSourceFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the placeholder set.
+     *
+     * @param  string  $placeholder
+     * @return self
      */
     public function placeholder(string $placeholder): self
     {
@@ -56,6 +66,9 @@ final class ServiceSourceFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the takes specification set.
+     *
+     * @param  bool  $takesSpecification
+     * @return self
      */
     public function takesSpecification(bool $takesSpecification): self
     {
@@ -64,6 +77,9 @@ final class ServiceSourceFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the file label set.
+     *
+     * @param  string  $fileLabel
+     * @return self
      */
     public function fileLabel(string $fileLabel): self
     {
@@ -72,6 +88,9 @@ final class ServiceSourceFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the address label set.
+     *
+     * @param  string  $addressLabel
+     * @return self
      */
     public function addressLabel(string $addressLabel): self
     {
@@ -80,6 +99,9 @@ final class ServiceSourceFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the address hint set.
+     *
+     * @param  string  $addressHint
+     * @return self
      */
     public function addressHint(string $addressHint): self
     {
@@ -88,6 +110,9 @@ final class ServiceSourceFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the submit set.
+     *
+     * @param  string  $submit
+     * @return self
      */
     public function submit(string $submit): self
     {
@@ -96,6 +121,9 @@ final class ServiceSourceFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the cancel set.
+     *
+     * @param  string  $cancel
+     * @return self
      */
     public function cancel(string $cancel): self
     {
@@ -104,10 +132,24 @@ final class ServiceSourceFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the read href set.
+     *
+     * @param  string  $readHref
+     * @return self
      */
     public function readHref(string $readHref): self
     {
         return $this->with('readHref', $readHref);
+    }
+
+    /**
+     * The builder with the given set.
+     *
+     * @param  Option<string>|string  $given
+     * @return self
+     */
+    public function given(mixed $given): self
+    {
+        return $this->with('given', $given);
     }
 
     /**

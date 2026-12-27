@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Support;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Carbon\CarbonImmutable;
 use Domain\Automation\Actions\SendMessage;
@@ -14,11 +15,13 @@ use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Resources\AutomationResource;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * Makes automations that say something in a chat, and lets their time come.
  */
+#[RequiresOptionalDomain(ChatDomain::class)]
 trait AutomatesChats
 {
     /**

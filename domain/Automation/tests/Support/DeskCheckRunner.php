@@ -21,6 +21,11 @@ use Tests\Fixtures\DockCards\Bookmark;
 final readonly class DeskCheckRunner implements CheckRunner
 {
     /**
+     * The id of the desk everybody may work at.
+     */
+    public const string SHARED_DESK = '01jzzzzzzzzzzzzzzzzzzzzzzz';
+
+    /**
      * @param  Closure(): CheckResultData|null  $work
      */
     public function __construct(private Closure|null $work = null) {}
@@ -40,7 +45,7 @@ final readonly class DeskCheckRunner implements CheckRunner
     #[Override]
     public function allows(Actor $actor, RecordReference $target): bool
     {
-        return $actor->actorId() === $target->id;
+        return in_array($target->id, [$actor->actorId(), self::SHARED_DESK], true);
     }
 
     /**

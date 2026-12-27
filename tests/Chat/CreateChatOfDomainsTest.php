@@ -1,0 +1,190 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Chat;
+
+use App\Drivers\Codex\CodexAccountProvider;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\Paginated;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
+use App\Engine\Records\LinkReader;
+use App\Engine\Records\RecordReference;
+use Domain\Chat\Commands\CreateChat\CreateChatCommand;
+use Domain\Chat\Contracts\NewAgentSetup;
+use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\FirstMessageData;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Dto\AgentChoice;
+use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Exceptions\ProfileRefused;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
+use Illuminate\Support\Facades\Queue;
+use Override;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
+
+#[CommandTest(CreateChatCommand::class)]
+final class CreateChatOfDomainsTest extends EngineTestCase
+{
+    use SeedsAccounts;
+    use SeedsProfiles;
+    use SeedsToolkitImages;
+
+    private const string LABEL = 'Fix the login';
+
+    public function test_the_agent_works_by_the_chosen_profile(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
+
+        $profile = $this->dispatch(
+            new CreateProfileCommand(
+                CreateProfileData::new(
+                    name: 'Reviewer',
+                    driver: new CodexAccountProvider(),
+                    model: 'gpt-6-luna',
+                    brief: 'Review.',
+                ),
+            ),
+        );
+
+        $this->dispatch(new CreateChatCommand($accountId, $data, choices: ['profile' => $profile->id]));
+
+        $agent = $this->app->make(ActorResolver::class)->actorOf(Agent::query()->firstOrFail()->actor_id);
+
+        $this->assertSame($profile->id, Profile::query()->forAgent($agent->actorId())->sole()->id);
+    }
+
+    public function test_the_agent_starts_on_the_chosen_image(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+        $image = $this->createBuiltImage('Web tools');
+
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
+
+        $this->dispatch(new CreateChatCommand($accountId, $data, choices: ['image' => $image->id]));
+
+        $this->assertDatabaseHas('toolkit_image_choices', [
+            'actor_id' => Agent::query()->firstOrFail()->actor_id,
+            'toolkit_image_id' => $image->id,
+        ]);
+    }
+
+    public function test_a_profile_the_journal_uses_itself_is_refused_and_creates_nothing(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
+
+        $hidden = $this->hiddenProfile('editor');
+
+        $command = new CreateChatCommand($accountId, $data, choices: ['profile' => $hidden->id]);
+
+        $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
+        $this->assertCount(0, $this->domain(AgentsApi::class)->findMany(AgentFilters::all(), new Paginated(1)));
+    }
+
+    public function test_a_chat_with_a_subject_is_linked_to_that_record(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
+
+        $task = $this->dispatch(
+            new CreateTaskCommand(CreateTaskData::new(title: self::LABEL, brief: 'It refuses every password.')),
+        );
+
+        $subject = new RecordReference('task', $task->id);
+
+        $created = $this->dispatch(
+            new CreateChatCommand($accountId, $data, subject: new Some($subject)),
+        );
+
+        $chatIds = $this->app->make(LinkReader::class)->idsWithSubject($subject, Inbox::class);
+
+        $this->assertSame([$created->inbox->id], $chatIds);
+    }
+
+    public function test_the_domain_that_starts_a_chat_sets_its_agent_up_and_the_agent_reads_the_subject_and_the_first_message(): void
+    {
+        Queue::fake();
+
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: self::LABEL, brief: 'It drops.')));
+
+        $setup = self::rememberedSetup();
+        $created = $this->dispatch($this->subjectChat($accountId, $task->id, $setup));
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $message = $inboxes->findMessages(MessageFilters::inInbox($created->inbox->id)->last(1))->values()->sole();
+
+        $read = $this->app->make(MessageTextWriter::class)
+            ->textsOf($created->inbox->id, [$message->id], $this->actor())
+            ->text;
+
+        $this->assertSame([$created->agentActorId => 'gpt-6-luna'], $setup->models);
+        $this->assertStringContainsString($task->id, $read);
+        $this->assertStringContainsString($task->title, $read);
+    }
+
+    /**
+     * @return CreateChatCommand
+     */
+    private function subjectChat(string $accountId, string $taskId, NewAgentSetup $setup): CreateChatCommand
+    {
+        return new CreateChatCommand(
+            $accountId,
+            CreateChatData::new('Review', 'gpt-6-luna', 'low'),
+            None::create(),
+            new Some(new RecordReference('task', $taskId)),
+            new Some($setup),
+            new Some(FirstMessageData::from(['body' => 'Hello'])),
+        );
+    }
+
+    /**
+     * A setup that remembers the model of each agent it was given.
+     */
+    private static function rememberedSetup(): NewAgentSetup
+    {
+        return new class implements NewAgentSetup
+        {
+            /**
+             * @var array<string, string>
+             */
+            public array $models = [];
+
+            #[Override]
+            public function setUp(string $agentActorId, AgentChoice $choice): void
+            {
+                $this->models[$agentActorId] = $choice->model;
+            }
+        };
+    }
+}

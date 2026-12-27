@@ -39,8 +39,8 @@ final class TerminalChatResource extends JournalResource
      * @param  bool  $isContinueAllowed
      * @param  bool  $skipsPermissions
      * @param  bool  $canType
-     * @param  bool  $isInCopy
      * @param  Option<string>  $copyBranch
+     * @param  bool  $isInCopy
      */
     public function __construct(
         public readonly string $id,
@@ -63,7 +63,7 @@ final class TerminalChatResource extends JournalResource
         public readonly bool $isContinueAllowed,
         public readonly bool $skipsPermissions,
         public readonly bool $canType,
-        public readonly bool $isInCopy,
         public readonly Option $copyBranch,
+        public readonly bool $isInCopy,
     ) {}
 }

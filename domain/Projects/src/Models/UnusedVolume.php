@@ -44,6 +44,7 @@ use Override;
  * @property-read ScratchVolume|null $scratchVolume
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byName()
+ * @method static \App\Engine\Domains\ModelQuery<static> deletableTogether()
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -52,7 +53,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> seenBefore(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> withFaults(list<\Domain\Projects\Enums\VolumeFault> $faults)
- * @method static \App\Engine\Domains\ModelQuery<static> deletableTogether()
  *
  * @mixin \Eloquent
  */

@@ -10,10 +10,9 @@ use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ActionReference;
-use Domain\Integrations\Actions\ReadActionsGrant;
 use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
 use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Data\ActionChoiceData;
@@ -25,8 +24,6 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
 use Domain\Integrations\Support\UserAccess;
-use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Str;
 use Inertia\Support\SessionKey;
@@ -34,13 +31,13 @@ use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
 
 /**
- * A weather service its owner described with a spec, and agents whose profile offers its actions.
+ * A weather service its owner described with a spec.
  *
  * @phpstan-require-extends EngineTestCase
  */
 trait SeedsServices
 {
-    use SeedsProfiles;
+    use SeedsAccounts;
 
     /**
      * The key the weather service is signed in to with.
@@ -280,37 +277,6 @@ trait SeedsServices
         );
 
         return new ActionReference($account->id, $action->version, $key)->text();
-    }
-
-    /**
-     * Puts the agent on a new profile that lets it read without asking and prepare what is asked for.
-     *
-     * @param  Actor  $agent
-     * @param  list<string>  $reads
-     * @param  list<string>  $prepares
-     * @param  array<string, mixed>  $access
-     * @return string
-     */
-    protected function offer(Actor $agent, array $reads = [], array $prepares = [], array $access = []): string
-    {
-        $grants = [
-            ReadActionsGrant::KEY => $reads,
-            ActionApprovalGrant::KEY => $prepares,
-        ];
-
-        return $this->asActor($this->newActor(), function () use ($agent, $access, $grants): string {
-            $profile = $this->profile([
-                'name' => Str::random(8),
-                'access' => [
-                    ...$access,
-                    'grants' => $grants,
-                ],
-            ]);
-
-            $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->actorId()));
-
-            return $profile->id;
-        });
     }
 
     /**

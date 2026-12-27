@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
-import GroupLabel from "@components/list/GroupLabel.vue";
+import { PHONE_WIDTH } from "@/composables/useSidebar";
 import ListBox from "@components/list/ListBox.vue";
 import MenuBody from "@components/menu/MenuBody.vue";
 import MenuSearchField from "@components/menu/MenuSearchField.vue";
@@ -10,12 +10,12 @@ import { translate } from "@shared/translate";
 import type { ChatTabData } from "@generated/types/chat";
 import { useChatSwitcher } from "../../composables/useChatSwitcher";
 import ChatSwitcherAction from "./ChatSwitcherAction.vue";
-import ChatSwitcherItem from "./ChatSwitcherItem.vue";
+import ChatSwitcherGroup from "./ChatSwitcherGroup.vue";
 
 /**
- * The list of chats: find a chat by its name, start a new one, and the chats that need you, the
- * open ones and a few recent ones. The chat you were in before is the one Enter opens. The words you typed make a new
- * chat when no chat has that name.
+ * The list of chats: find a chat by its name or its agent, start a new one, and the open chats and a few recent ones,
+ * with those that need you first. Only the chats scroll. The chat you were in before is the one Enter opens, and the
+ * words you typed make a new chat.
  */
 
 // ----------[ Setup ]----------
@@ -30,6 +30,7 @@ const open = defineModel<boolean>("open", { default: false });
 const LIST_ID = `chat-find-${useId()}`;
 const NEW_CHAT_ID = `${LIST_ID}-new`;
 const LAST_ITEM_ID = `${LIST_ID}-last`;
+const ALL_CHATS_ID = `${LIST_ID}-all`;
 
 // ----------[ State ]----------
 
@@ -74,6 +75,8 @@ function chooseStartingItem(): void {
 }
 
 function focusInput(): void {
+    if (window.matchMedia(PHONE_WIDTH).matches) return;
+
     void nextTick(() => input.value?.focus());
 }
 
@@ -96,7 +99,7 @@ function press(event: KeyboardEvent): void {
         v-model:open="open"
         :label="translate('chat.frontend.menu.chat_switcher.label')"
         :invoker="anchor"
-        :width="320"
+        :width="360"
         keeps-mounted
         @placed="focusInput"
     >
@@ -117,46 +120,52 @@ function press(event: KeyboardEvent): void {
                 size="bare"
                 :label="translate('chat.frontend.menu.chat_switcher.label')"
                 :aria-busy="isLoading"
-                class="max-h-[392px] overflow-y-auto"
             >
                 <template v-if="!isSearching">
-                    <ChatSwitcherAction :id="NEW_CHAT_ID" icon="plus" :href="newChatHref" @click="open = false">
+                    <ChatSwitcherAction :id="NEW_CHAT_ID" icon="plus" strong :href="newChatHref" @click="open = false">
                         {{ translate("chat.frontend.menu.chat_switcher.new_chat") }}
                     </ChatSwitcherAction>
                 </template>
-                <template v-for="group in choices?.groups ?? []" :key="group.label">
-                    <GroupLabel place="menu">{{ group.label }}</GroupLabel>
-                    <template v-for="chat in group.items" :key="chat.key">
-                        <ChatSwitcherItem
-                            :id="itemId(chat)"
-                            :chat="chat"
-                            :is-current="chat.key === currentKey"
-                            @click="open = false"
+                <div class="max-h-[331px] overflow-y-auto pointer-coarse:max-h-[50dvh]" data-chat-groups>
+                    <template v-for="group in choices?.groups ?? []" :key="group.label">
+                        <ChatSwitcherGroup
+                            :group="group"
+                            :list-id="LIST_ID"
+                            :current-key="currentKey"
+                            :words="typed"
+                            @choose="open = false"
                         />
                     </template>
+                    <template v-if="hasNone">
+                        <p class="px-2 py-2 text-field text-text-3">
+                            {{ translate("chat.frontend.menu.chat_switcher.none") }}
+                        </p>
+                    </template>
+                </div>
+                <MenuSeparator />
+                <template v-if="isSearching">
+                    <ChatSwitcherAction
+                        :id="LAST_ITEM_ID"
+                        icon="plus"
+                        strong
+                        :href="namedChatHref"
+                        @click="open = false"
+                    >
+                        {{ translate("chat.frontend.menu.chat_switcher.new_chat_named", { words: typed }) }}
+                    </ChatSwitcherAction>
                 </template>
-                <template v-if="hasNone">
-                    <p class="px-2 py-2 text-field text-text-3">
-                        {{ translate("chat.frontend.menu.chat_switcher.none") }}
-                    </p>
+                <template v-else>
+                    <ChatSwitcherAction
+                        :id="ALL_CHATS_ID"
+                        icon="list"
+                        :href="choices?.listHref"
+                        :count="choices?.chatCount"
+                        @click="open = false"
+                    >
+                        {{ translate("chat.frontend.menu.chat_switcher.all_chats") }}
+                    </ChatSwitcherAction>
                 </template>
             </ListBox>
-            <MenuSeparator />
-            <template v-if="isSearching">
-                <ChatSwitcherAction :id="LAST_ITEM_ID" icon="plus" :href="namedChatHref" @click="open = false">
-                    <span class="truncate">
-                        {{ translate("chat.frontend.menu.chat_switcher.new_chat_named", { words: typed }) }}
-                    </span>
-                </ChatSwitcherAction>
-            </template>
-            <template v-else>
-                <ChatSwitcherAction icon="list" :href="choices?.listHref" @click="open = false">
-                    {{ translate("chat.frontend.menu.chat_switcher.all_chats") }}
-                    <template #end>
-                        <span class="text-small text-text-3 tabular-nums">{{ choices?.chatCount }}</span>
-                    </template>
-                </ChatSwitcherAction>
-            </template>
         </MenuBody>
     </Popover>
 </template>

@@ -12,8 +12,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\DriverProcessOptions;
-use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -25,6 +24,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\ProjectFolderSource;
 use Illuminate\Support\Facades\File;
+use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
 
@@ -34,19 +34,24 @@ use Tests\Drivers\SeenFileSource;
 trait SeedsDockerWriters
 {
     use EndsStorageWork;
-    use SeedsProfiles;
+    use SeedsAccounts;
     use SeedsStorage;
 
     /**
-     * An agent on a profile with the given access values, holding a ready checkout of the project's own folder.
-     *
-     * @param  array<string, mixed>  $profile
-     * @param  string  $folder
-     * @return Actor
+     * {@inheritDoc}
      */
-    private function dockerWriter(array $profile = [], string $folder = '/projects/atlas'): Actor
+    #[Override]
+    protected function extraDomains(): array
     {
-        $agent = $this->dockerAgent($profile);
+        return [...parent::extraDomains(), DockerPermitsDomain::class];
+    }
+
+    /**
+     * An agent that may use Docker, holding a ready checkout of the project's own folder.
+     */
+    private function dockerWriter(string $folder = '/projects/atlas'): Actor
+    {
+        $agent = $this->agentActor();
         $project = $this->readyProject($folder);
         $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
 
@@ -66,26 +71,19 @@ trait SeedsDockerWriters
     }
 
     /**
-     * An agent on a profile with the given values.
-     *
-     * @param  array<string, mixed>  $profile
-     * @return Actor
+     * Keeps the agent from the use of Docker.
      */
-    private function dockerAgent(array $profile = []): Actor
+    private function refuseDockerTo(Actor $agent): void
     {
-        $agent = $this->agentActor();
-
-        $this->dispatch(new AddProfileAgentCommand($this->profile($profile)->id, $agent->actorId()));
-
-        return $agent;
+        $this->app->instance(ChosenDockerAccess::class, new ChosenDockerAccess([$agent->actorId()]));
     }
 
     /**
-     * An agent on a profile that may write anywhere, holding a ready separate copy of the project's folder.
+     * An agent that may use Docker, holding a ready separate copy of the project's folder.
      */
     private function copyWriter(Project $project): Actor
     {
-        $agent = $this->dockerAgent();
+        $agent = $this->agentActor();
         $docker = $this->app->make(DockerService::class);
 
         $this->assertInstanceOf(SeenDocker::class, $docker);

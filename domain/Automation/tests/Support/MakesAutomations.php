@@ -20,12 +20,16 @@ use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\AutomationAccess;
 use Override;
 use Tests\Fixtures\DockCards\Bookmark;
+use Tests\Fixtures\DockCards\BookmarksDomain;
+use Tests\Support\SeedsBookmarks;
 
 /**
  * Makes automations at the desk of the acting user, on a clock that stands still at nine in the morning in Amsterdam.
  */
 trait MakesAutomations
 {
+    use SeedsBookmarks;
+
     /**
      * {@inheritDoc}
      */
@@ -43,7 +47,7 @@ trait MakesAutomations
     #[Override]
     protected function extraDomains(): array
     {
-        return [DesksDomain::class];
+        return [...parent::extraDomains(), BookmarksDomain::class, DesksDomain::class];
     }
 
     /**
@@ -124,6 +128,14 @@ trait MakesAutomations
     private function deskOf(Actor $actor): string
     {
         return RecordReference::to(Bookmark::class, $actor->actorId())->toText();
+    }
+
+    /**
+     * The desk everybody may work at, as the target of a check.
+     */
+    private function sharedDesk(): string
+    {
+        return RecordReference::to(Bookmark::class, DeskCheckRunner::SHARED_DESK)->toText();
     }
 
     /**

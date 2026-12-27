@@ -40,7 +40,7 @@ final class RunAutomationNowTest extends EngineTestCase
 
         $this->assertSame(RunCause::RunNow, $run->cause);
         $this->assertSame(RunStatus::Succeeded, AutomationRun::query()->sole()->status);
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
         $this->assertSame(AutomationStatus::On, $kept->status);
         $this->assertTrue(self::moment($kept->next_at->get())->equalTo('2027-02-01T10:30:00+01:00'));
     }
@@ -54,7 +54,7 @@ final class RunAutomationNowTest extends EngineTestCase
         $this->dispatch(new SwitchAutomationCommand($automation->id, SwitchAutomationData::new(false, 1)));
         $this->runNow($automation->id, 'first');
 
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
         $this->assertSame(AutomationStatus::Off, $this->stored($automation->id)->status);
     }
 
@@ -69,7 +69,7 @@ final class RunAutomationNowTest extends EngineTestCase
 
         $this->assertSame($first->id, $second->id);
         $this->assertDatabaseCount('automation_runs', 1);
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
     }
 
     public function test_another_request_waits_for_the_run_that_is_not_done(): void
@@ -93,7 +93,7 @@ final class RunAutomationNowTest extends EngineTestCase
         $run = $this->runNow($automation->id, 'first');
 
         $this->assertSame(RunStatus::Failed, AutomationRun::query()->findOrFail($run->id)->status);
-        $this->assertDatabaseCount('notifications', 0);
+        $this->assertDatabaseCount('fixture_bookmarks', 0);
     }
 
     public function test_an_hour_after_the_last_run_it_may_run_again_and_not_a_second_sooner(): void
@@ -150,7 +150,7 @@ final class RunAutomationNowTest extends EngineTestCase
 
         $this->assertRefused('automation.used_once', $automation->id, 'second');
 
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
     }
 
     public function test_the_history_keeps_the_newest_runs_of_each_automation(): void

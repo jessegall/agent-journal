@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Pages;
 
-use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Questions\Http\Menus\QuestionChatMenuExtension;
+use Domain\Questions\Tests\Support\SeedsChatQuestions;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 

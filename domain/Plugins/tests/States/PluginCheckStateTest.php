@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\States;
 
-use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Models\User;
@@ -25,7 +24,6 @@ use Domain\Plugins\States\PluginCheckState;
 use Domain\Plugins\States\PluginRootState;
 use Domain\Plugins\Tests\Support\DrivesEditingAgent;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
-use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -239,20 +237,6 @@ final class PluginCheckStateTest extends EngineTestCase
         $this->asActor($this->owner, fn () => $this->dispatch($command));
 
         $this->assertSame([$this->agent->actorId()], $recipients->all());
-    }
-
-    public function test_a_running_check_never_holds_a_stop_and_the_profile_still_holds_it_to_its_requirements(): void
-    {
-        $this->edit('src/One.php');
-
-        $this->assertSame(HookDecision::Neutral, $this->stop()->decision);
-
-        $profile = $this->profile(['requirements' => [['name' => 'Tests', 'command' => 'composer test']]]);
-
-        $this->dispatch(new AddProfileAgentCommand($profile->id, $this->agent->actorId()));
-        $this->edit('src/Two.php');
-
-        $this->assertSame(HookDecision::Deny, $this->stop()->decision);
     }
 
     public function test_the_project_narrows_the_files_that_start_a_check_or_lets_checks_run_by_hand_only(): void

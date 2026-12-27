@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Jobs;
 
-use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
 use Domain\Automation\Commands\FinishCheck\FinishCheckCommand;
 use Domain\Automation\Commands\RunCheck\RunCheckCommand;
@@ -20,9 +19,6 @@ use Domain\Automation\Jobs\PerformCheck;
 use Domain\Automation\Jobs\StartDueChecks;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Tests\Support\MakesAutomations;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Models\Project;
 use Illuminate\Queue\Attributes\FailOnTimeout;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
@@ -62,15 +58,15 @@ final class StartDueChecksTest extends EngineTestCase
 
         $this->finish($check, CheckResultData::exited(1, str_repeat('x', 4100)."\nfailed"));
 
-        $this->assertDatabaseCount('notifications', 1);
-        $this->assertDatabaseHas('notifications', ['text' => str_repeat('x', 3993)."\nfailed\nExit code 1"]);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
+        $this->assertDatabaseHas('fixture_bookmarks', ['note' => str_repeat('x', 3993)."\nfailed\nExit code 1"]);
 
         $this->travel(5)->minutes();
         $this->tick();
         $this->finish($check, CheckResultData::exited(127, 'missing file'));
 
         $this->assertSame(CheckStatus::CouldNotRun, $this->stored($check->id)->check_state->get()->result->status);
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
 
         $this->travel(5)->minutes();
         $this->tick();
@@ -80,8 +76,8 @@ final class StartDueChecksTest extends EngineTestCase
         $this->tick();
         $this->finish($check, CheckResultData::exited(1, 'failed again'));
 
-        $this->assertDatabaseCount('notifications', 2);
-        $this->assertDatabaseHas('notifications', ['text' => "failed again\nExit code 1"]);
+        $this->assertDatabaseCount('fixture_bookmarks', 2);
+        $this->assertDatabaseHas('fixture_bookmarks', ['note' => "failed again\nExit code 1"]);
     }
 
     public function test_manual_check_waits_for_an_unreachable_machine_and_does_not_count_as_failed(): void
@@ -147,7 +143,7 @@ final class StartDueChecksTest extends EngineTestCase
 
         $this->dispatch(new FinishCheckCommand($check->id, $attempt, $stored->edited_version, $result, manual: true));
 
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
 
         $keep = $this->stored($check->id);
 
@@ -168,7 +164,7 @@ final class StartDueChecksTest extends EngineTestCase
 
         $this->finish($check, CheckResultData::exited(255, ''));
 
-        $this->assertDatabaseHas('notifications', ['text' => 'Exit code 255']);
+        $this->assertDatabaseHas('fixture_bookmarks', ['note' => 'Exit code 255']);
         $this->assertSame(255, $this->stored($check->id)->check_state->get()->result->exitCode->get());
     }
 
@@ -189,7 +185,7 @@ final class StartDueChecksTest extends EngineTestCase
         $this->dispatch(new RunCheckCommand($check->id, $this->stored($check->id)->version));
         $this->finish($check, CheckResultData::exited(1, 'by hand'), byHand: true);
 
-        $this->assertDatabaseHas('notifications', ['text' => "by hand\nExit code 1"]);
+        $this->assertDatabaseHas('fixture_bookmarks', ['note' => "by hand\nExit code 1"]);
         $this->assertSame($limitedSince, (string) $this->stored($check->id)->last_run_at->get());
     }
 
@@ -232,10 +228,7 @@ final class StartDueChecksTest extends EngineTestCase
      */
     private function trigger(int $interval): CheckTriggerData
     {
-        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Release')));
-        $target = RecordReference::to(Project::class, $project->id);
-
-        return new CheckTriggerData($target->toText(), 'npm test', $interval);
+        return new CheckTriggerData($this->deskOf($this->current()->actor()), 'npm test', $interval);
     }
 
     /**

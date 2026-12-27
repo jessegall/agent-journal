@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Pages;
 
-use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Questions\Http\Pages\ChatQuestionPage;
+use Domain\Questions\Tests\Support\SeedsChatQuestions;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;

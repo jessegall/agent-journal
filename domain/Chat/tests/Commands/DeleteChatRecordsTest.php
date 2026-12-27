@@ -65,7 +65,7 @@ final class DeleteChatRecordsTest extends EngineTestCase
         $mark = CreateChatMarkData::new(ChatMarkType::Working, 'Reading');
 
         $this->dispatch(new CreateChatMarkCommand($chatId, $mark));
-        $this->dockTask($chatId);
+        $this->dockBookmark($chatId);
         $this->pin($chatId, 'https://example.com/booking');
 
         return $chatId;

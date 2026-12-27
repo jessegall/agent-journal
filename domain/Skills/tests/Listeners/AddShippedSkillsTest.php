@@ -25,6 +25,6 @@ final class AddShippedSkillsTest extends EngineTestCase
         $events->dispatch(new UpdateChanged());
         $events->dispatch(new UpdateChanged());
 
-        $this->assertSame(1, Skill::query()->shippedAs('memory')->count());
+        $this->assertSame(1, Skill::query()->shippedAs('messages')->count());
     }
 }

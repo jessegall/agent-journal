@@ -12,7 +12,6 @@ use App\Mcp\Tools\SearchTool;
 use App\Mcp\Tools\ShareRecordTool;
 use Domain\Books\Models\BookPage;
 use Domain\Books\Tests\Support\SeedsBooks;
-use Domain\Comments\Mcp\Tools\CreateCommentTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Laravel\Mcp\Server\Testing\TestResponse;
 use Tests\Support\Attributes\Tests;
@@ -68,32 +67,6 @@ final class BookPageTest extends EngineTestCase
 
         $this->assertFinds($next, ['Slot of the writer']);
         $this->assertSame($next->actorId(), BookPage::query()->findOrFail($page->id)->ownerActorId()->get());
-    }
-
-    public function test_a_page_takes_comments_on_its_words_and_on_the_whole_of_it(): void
-    {
-        $this->actor();
-
-        $page = $this->page($this->book(), 'Bookings', 'Slots', 'It **fits**, or it does not fit.');
-
-        $comment = [
-            'record' => "book_page:{$page->id}",
-            'text' => 'Which day?',
-        ];
-
-        JournalServer::tool(CreateCommentTool::class, [
-            ...$comment,
-            'quote' => 'It fits',
-        ])->assertHasNoErrors();
-
-        JournalServer::tool(CreateCommentTool::class, $comment)->assertHasNoErrors();
-
-        JournalServer::tool(CreateCommentTool::class, [
-            ...$comment,
-            'quote' => 'fit',
-        ])->assertHasErrors([__('comments.refused.quoted_more_than_once', ['count' => 2])]);
-
-        $this->assertDatabaseCount('comments', 2);
     }
 
     /**

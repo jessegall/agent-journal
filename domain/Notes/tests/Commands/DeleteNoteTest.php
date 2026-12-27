@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Notes\Tests\Commands;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -14,6 +16,7 @@ use Domain\Notes\Tests\Support\SeedsNotes;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[CommandTest(DeleteNoteCommand::class)]
 final class DeleteNoteTest extends EngineTestCase
 {

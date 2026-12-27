@@ -5,30 +5,22 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\MountSource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
-use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
-use Domain\Projects\Data\CloneProjectRepositoryData;
-use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
-use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\ProjectLineReader;
 use Domain\Projects\Support\WorktreeLayout;
+use Domain\Projects\Tests\Support\PreparesCheckouts;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
-use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
@@ -39,11 +31,10 @@ use Tests\Support\EngineTestCase;
 #[Tests(PrepareProjectCheckout::class)]
 final class PrepareProjectCheckoutTest extends EngineTestCase
 {
+    use PreparesCheckouts;
     use SeedsAccounts;
     use SeedsLinks;
     use SeedsStorage;
-
-    private const string COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
     public function test_a_separate_copy_is_cloned_into_its_volume_on_a_new_branch_and_confirmed(): void
     {
@@ -110,43 +101,6 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertSame('verify', $verified->environment->valueOf('MODE')->get());
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
         $this->assertSame($branch, $checkout->fresh()->branch->get());
-    }
-
-    public function test_a_worktree_of_the_repository_the_journal_keeps_starts_from_its_newest_commit(): void
-    {
-        $docker = $this->agentsDocker();
-        $project = $this->clonedProject();
-
-        Bus::fake([PrepareProjectCheckout::class]);
-
-        $checkout = $this->asActor(
-            $this->agentActor(),
-            fn (): ProjectCheckout => $this->createCheckoutFor($project, FolderMode::Worktree),
-        );
-
-        $before = count($docker->startedContainers);
-
-        $docker->output = 'commit '.self::COMMIT."\nbranch version-6\n";
-
-        $this->runJob($project, $checkout);
-
-        [$read, $fetched, $newest, $added] = array_slice($docker->startedContainers, $before);
-
-        $this->assertSame(['read', 'fetch', 'newest'], self::modesOf([$read, $fetched, $newest]));
-
-        // Only the container that works in a repository of its own has the key, and there the project is only read.
-        $this->assertTrue($fetched->environment->has('GIT_CONFIG_COUNT'));
-        $this->assertTrue($fetched->mounts[0]->isReadOnly);
-        $this->assertSame(['journal'], array_keys($fetched->hosts));
-        $this->assertSame('https://github.com/octo-test/atlas.git', $fetched->environment->valueOf('REMOTE')->get());
-
-        foreach ([$read, $newest, $added] as $inProject) {
-            $this->assertFalse($inProject->environment->has('GIT_CONFIG_COUNT'));
-            $this->assertSame([], $inProject->hosts);
-        }
-
-        $this->assertFalse($newest->mounts[0]->isReadOnly);
-        $this->assertSame(self::COMMIT, $added->environment->valueOf('BASE')->get());
     }
 
     public function test_the_project_folder_the_journal_keeps_moves_to_its_newest_commit(): void
@@ -314,49 +268,6 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
     }
 
     /**
-     * A project whose repository the journal cloned from GitHub into a volume of its own.
-     */
-    private function clonedProject(): Project
-    {
-        $project = $this->linkedProject('https://github.com/octo-test/atlas.git');
-
-        Queue::fake([PrepareProjectRepository::class]);
-
-        $this->dispatch(new CloneProjectRepositoryCommand($project->id, CloneProjectRepositoryData::new('version-6')));
-
-        $preparation = new PrepareProjectRepository($project->id, $project->allOperations()->sole()->id);
-
-        $this->app->make(Dispatcher::class)->dispatchSync($preparation);
-
-        return $project->fresh();
-    }
-
-    /**
-     * What each container was started for.
-     *
-     * @param  list<ContainerStart>  $started
-     * @return list<string>
-     */
-    private static function modesOf(array $started): array
-    {
-        return array_map(
-            static fn (ContainerStart $container): string => $container->environment->valueOf('MODE')->get(),
-            $started,
-        );
-    }
-
-    /**
-     * The acting actor's checkout of the project, waiting for its job.
-     */
-    private function createCheckoutFor(Project $project, FolderMode $mode): ProjectCheckout
-    {
-        $data = CreateProjectCheckoutData::new($mode);
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
-
-        return $project->getCheckout($created->id);
-    }
-
-    /**
      * The agents' Docker, whose containers print the report.
      */
     private function printing(string $report): SeenDocker
@@ -366,16 +277,6 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $docker->output = $report;
 
         return $docker;
-    }
-
-    /**
-     * Runs the job of the checkout's operation.
-     */
-    private function runJob(Project $project, ProjectCheckout $checkout): void
-    {
-        $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);
-
-        $this->app->call($job->handle(...));
     }
 
     /**

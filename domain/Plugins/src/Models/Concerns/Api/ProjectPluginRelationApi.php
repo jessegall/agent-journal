@@ -12,9 +12,9 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait ProjectPluginRelationApi
 {
+    use ProjectPluginRootApi;
+    use ProjectPluginReleaseApi;
     use ProjectPluginDashboardApi;
     use ProjectPluginFileListApi;
     use ProjectPluginPreviousReleaseApi;
-    use ProjectPluginReleaseApi;
-    use ProjectPluginRootApi;
 }

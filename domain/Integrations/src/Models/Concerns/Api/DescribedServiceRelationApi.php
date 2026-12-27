@@ -13,6 +13,6 @@ use App\Engine\Attributes\Generated;
 trait DescribedServiceRelationApi
 {
     use DescribedServiceAccountApi;
-    use DescribedServiceProposalsApi;
     use DescribedServiceVersionsApi;
+    use DescribedServiceProposalsApi;
 }

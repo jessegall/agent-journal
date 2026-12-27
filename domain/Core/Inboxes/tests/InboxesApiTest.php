@@ -12,8 +12,7 @@ use Domain\Core\Inboxes\Contracts\InboxMemberContract;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
-use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Illuminate\Support\Facades\DB;
+use Domain\Core\Inboxes\Tests\Support\CountsQueriesOfMessages;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -21,19 +20,19 @@ use Tests\Support\EngineTestCase;
 #[Tests(InboxesApi::class)]
 final class InboxesApiTest extends EngineTestCase
 {
+    use CountsQueriesOfMessages;
     use SeedsAccounts;
-    use SeedsInbox;
 
     /**
-     * The queries of one message in a chat of a user alone, with everything that listens to it.
+     * The queries of one message in a chat of a user alone.
      */
-    private const int QUERIES_ALONE = 13;
+    private const int QUERIES_ALONE = 10;
 
     /**
      * The queries of one message to an agent, with the card for its next tool, and without the
      * reply and the links the workers make afterwards.
      */
-    private const int QUERIES_WITH_AGENT = 36;
+    private const int QUERIES_WITH_AGENT = 32;
 
     /**
      * The queries of the search for the records one message names, which a worker makes.
@@ -88,39 +87,5 @@ final class InboxesApiTest extends EngineTestCase
         $queries = $this->queriesOf(fn () => $this->app->call([new MentionLinker($inboxId, $message->id), 'handle']));
 
         $this->assertCount(self::QUERIES_OF_MENTIONS, $queries, implode("\n", $queries));
-    }
-
-    /**
-     * Checks how many queries a second message takes in a chat of the actors.
-     */
-    private function assertQueriesOfSend(int $expected, Actor ...$members): void
-    {
-        $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $this->openInbox('Talk', array_values($members))->id;
-
-        $inboxes->send($inboxId, 'Good morning');
-
-        $queries = $this->queriesOf(static fn () => $inboxes->send($inboxId, 'How are you today?'));
-
-        $this->assertCount($expected, $queries, implode("\n", $queries));
-    }
-
-    /**
-     * The queries the work runs.
-     *
-     * @param  callable(): mixed  $work
-     * @return list<string>
-     */
-    private function queriesOf(callable $work): array
-    {
-        DB::flushQueryLog();
-
-        DB::enableQueryLog();
-
-        $work();
-
-        DB::disableQueryLog();
-
-        return array_column(DB::getQueryLog(), 'query');
     }
 }

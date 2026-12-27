@@ -49,6 +49,7 @@ const layout: ChatLayoutData = {
             isPinned: false,
             contextMenu: null,
             openedRank: 0,
+            lastWrittenAt: null,
             position: 1,
             agent: null,
         },

@@ -94,6 +94,9 @@ final class PluginDashboard extends ChildModel
 
     /**
      * @return array<string, string>
+     *
+     * @column kept_numbers \Domain\Plugins\Data\DashboardHistoryData
+     * @column pressed_button \Domain\Plugins\Data\PressedButtonData|null
      */
     #[Override]
     protected function casts(): array

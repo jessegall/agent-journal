@@ -5,13 +5,20 @@ declare(strict_types=1);
 namespace Domain\Plugins\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
+use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginFinding;
+use Domain\Plugins\Models\PluginRelease;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
  * A manual check run of a plugin in one folder of a project.
@@ -29,21 +36,24 @@ final class PluginCheckRunResource extends JournalResource
      * @param  int  $grantRevision
      * @param  CheckRunState  $state
      * @param  Option<string>  $claim
-     * @param  Option<Carbon>  $claimedUntil
+     * @param  Option<CarbonImmutable>  $claimedUntil
      * @param  Option<string>  $snapshotFolder
      * @param  Option<string>  $snapshotDigest
      * @param  Option<string>  $head
      * @param  CheckCoverageData  $coverage
      * @param  Option<string>  $reason
-     * @param  Option<Carbon>  $endedAt
+     * @param  Option<CarbonImmutable>  $endedAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  string  $checkKey
      * @param  CheckTrigger  $trigger
      * @param  CheckoutScope  $checkoutScope
-     * @param  Option<Carbon>  $startedAt
+     * @param  Option<CarbonImmutable>  $startedAt
      * @param  int  $filesChecked
      * @param  int  $filesTotal
+     * @param  Collection<int, PluginFindingResource>  $findings
+     * @param  Option<PluginReleaseResource>  $release
+     * @param  Option<PluginResource>  $root
      * @param  int  $findingsCount
      */
     public function __construct(
@@ -71,6 +81,13 @@ final class PluginCheckRunResource extends JournalResource
         public readonly Option $startedAt,
         public readonly int $filesChecked,
         public readonly int $filesTotal,
+        #[RelatedResourceOf(PluginFinding::class)]
+        #[DataCollectionOf(PluginFindingResource::class)]
+        public readonly Collection $findings,
+        #[RelatedResourceOf(PluginRelease::class)]
+        public readonly Option $release,
+        #[RelatedResourceOf(Plugin::class)]
+        public readonly Option $root,
         public readonly int $findingsCount,
     ) {}
 }

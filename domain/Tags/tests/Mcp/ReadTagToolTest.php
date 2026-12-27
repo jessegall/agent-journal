@@ -17,30 +17,23 @@ final class ReadTagToolTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsTags;
 
-    public function test_a_word_gives_the_records_of_each_sort_that_the_agent_finds(): void
+    public function test_a_word_gives_matching_records_the_agent_finds(): void
     {
         $this->actor();
 
-        $task = $this->task('Count the parts');
-        $document = $this->document('Stock list');
+        $bookmark = $this->bookmarkReference(title: 'Count the parts');
+        $otherBookmark = $this->bookmarkReference(title: 'Stock list');
 
-        $hidden = $this->document('Pay');
+        $hidden = $this->bookmarkReference(title: 'Pay');
 
-        $this->tag('stock', $task, $document, $hidden);
+        $this->tag('stock', $bookmark, $otherBookmark, $hidden);
 
-        $this->hide($hidden);
+        $this->hideBookmark($hidden);
 
-        $this->asActor($this->agentActor(), function () use ($task, $document): void {
+        $this->asActor($this->agentActor(), function () use ($bookmark, $otherBookmark): void {
             JournalServer::tool(ReadTagTool::class, ['tag' => 'STOCK'])
-                ->assertSee(['"tag":"stock"', '"total":2', $task, 'Count the parts', $document, 'Stock list'])
+                ->assertSee(['"tag":"stock"', '"total":2', $bookmark, 'Count the parts', $otherBookmark, 'Stock list'])
                 ->assertDontSee('Pay');
-
-            JournalServer::tool(ReadTagTool::class, [
-                'tag' => 'stock',
-                'type' => 'task',
-            ])
-                ->assertSee($task)
-                ->assertDontSee($document);
         });
     }
 
@@ -48,29 +41,29 @@ final class ReadTagToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $tasks = array_map(fn (int $number): string => $this->task("Part {$number}"), range(1, 21));
+        $bookmarks = array_map(fn (int $number): string => $this->bookmarkReference(title: "Part {$number}"), range(1, 21));
 
-        $this->tag('stock', ...$tasks);
+        $this->tag('stock', ...$bookmarks);
 
-        JournalServer::tool(ReadTagTool::class, ['tag' => 'stock'])->assertSee($tasks[20])->assertDontSee($tasks[0]);
+        JournalServer::tool(ReadTagTool::class, ['tag' => 'stock'])->assertSee($bookmarks[20])->assertDontSee($bookmarks[0]);
 
         JournalServer::tool(ReadTagTool::class, [
             'tag' => 'stock',
-            'type' => 'task',
+            'type' => 'bookmark',
             'page' => 2,
         ])
-            ->assertSee($tasks[0])
-            ->assertDontSee($tasks[1]);
+            ->assertSee($bookmarks[0])
+            ->assertDontSee($bookmarks[1]);
     }
 
     public function test_a_word_that_is_no_tag_is_answered_with_the_tags_that_look_like_it(): void
     {
         $this->actor();
 
-        $task = $this->task();
+        $bookmark = $this->bookmarkReference();
 
         foreach (['documents', 'docs', 'prices'] as $name) {
-            $this->tag($name, $task);
+            $this->tag($name, $bookmark);
         }
 
         JournalServer::tool(ReadTagTool::class, ['tag' => 'doc'])->assertHasErrors([

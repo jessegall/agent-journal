@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
@@ -14,9 +13,7 @@ use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Models\DockItem;
-use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Questions\Models\Question;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -24,13 +21,12 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(CreateDockItemCommand::class)]
 final class CreateDockItemTest extends EngineTestCase
 {
-    use SeedsChatQuestions;
     use SeedsDockItems;
 
     public function test_docking_a_record_twice_keeps_one_card(): void
     {
         $inboxId = $this->dockChat();
-        $record = $this->taskRecord();
+        $record = $this->bookmarkRecord();
         $data = CreateDockItemData::new($record);
 
         $first = $this->dispatch(new CreateDockItemCommand($inboxId, $data));
@@ -43,10 +39,10 @@ final class CreateDockItemTest extends EngineTestCase
 
     public function test_a_seventh_card_closes_the_oldest_that_is_neither_pinned_nor_waiting(): void
     {
-        $inboxId = $this->workingChat();
-        $pinned = $this->dockTask($inboxId);
+        $inboxId = $this->dockChat();
+        $pinned = $this->dockBookmark($inboxId);
         $waiting = $this->dockQuestion($inboxId);
-        $oldest = $this->dockTask($inboxId);
+        $oldest = $this->dockBookmark($inboxId);
 
         $this->dispatch(
             new UpdateDockItemCommand(
@@ -59,7 +55,7 @@ final class CreateDockItemTest extends EngineTestCase
         $this->travel(1)->seconds();
 
         foreach (range(1, 4) as $ignored) {
-            $this->dockTask($inboxId);
+            $this->dockBookmark($inboxId);
         }
 
         $this->assertSame(6, DockItem::query()->openIn($inboxId)->count());
@@ -72,7 +68,7 @@ final class CreateDockItemTest extends EngineTestCase
         $inboxId = $this->dockChat();
 
         foreach (range(1, 6) as $ignored) {
-            $item = $this->dockTask($inboxId);
+            $item = $this->dockBookmark($inboxId);
 
             $this->dispatch(
                 new UpdateDockItemCommand(
@@ -83,13 +79,13 @@ final class CreateDockItemTest extends EngineTestCase
             );
         }
 
-        $this->assertThrows(fn () => $this->dockTask($inboxId), DockItemRefused::class);
+        $this->assertThrows(fn () => $this->dockBookmark($inboxId), DockItemRefused::class);
     }
 
     public function test_a_closed_card_comes_back(): void
     {
         $inboxId = $this->dockChat();
-        $item = $this->dockTask($inboxId);
+        $item = $this->dockBookmark($inboxId);
 
         $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(1)));
 
@@ -103,12 +99,7 @@ final class CreateDockItemTest extends EngineTestCase
 
     public function test_a_question_docked_by_hand_waits_while_it_waits_for_its_answer(): void
     {
-        $actor = $this->actor();
-        $chat = $this->chatOf($actor);
-        $question = $this->question();
-        $record = RecordReference::to(Question::class, $question->id)->toText();
-
-        $docked = $this->dispatch(new CreateDockItemCommand($chat->id, CreateDockItemData::new($record)));
+        $docked = $this->dockQuestion($this->dockChat());
 
         $this->assertTrue($this->storedDockItem($docked->id)->is_waiting);
     }
@@ -128,7 +119,7 @@ final class CreateDockItemTest extends EngineTestCase
     public function test_somebody_outside_the_chat_docks_a_card_too(): void
     {
         $inboxId = $this->dockChat();
-        $data = CreateDockItemData::new($this->taskRecord());
+        $data = CreateDockItemData::new($this->bookmarkRecord());
 
         $outsider = $this->newActor();
         $docked = $this->asActor($outsider, fn () => $this->dispatch(new CreateDockItemCommand($inboxId, $data)));

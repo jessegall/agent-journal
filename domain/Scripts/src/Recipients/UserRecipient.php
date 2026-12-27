@@ -7,21 +7,19 @@ namespace Domain\Scripts\Recipients;
 use App\Engine\Actors\Attributes\ActorKey;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\UserReader;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Notifications\Contracts\NotificationsApi;
-use Domain\Notifications\NotificationsDomain;
+use App\Engine\Domains\Contracts\Journal;
 use Domain\Scripts\Contracts\ScriptRecipient;
+use Domain\Scripts\Contracts\UserNoticeSender;
 use Domain\Scripts\Data\ScriptDeliveryData;
 use Override;
 
 /**
- * The users a script can run for: the text a script sends a user becomes a notification.
+ * The users a script can run for. What a script sends one arrives in the ways the domains that are on bring it.
  */
 #[ActorKey('User')]
-#[RequiresOptionalDomain(NotificationsDomain::class)]
 final readonly class UserRecipient implements ScriptRecipient
 {
-    public function __construct(private NotificationsApi $notifications, private UserReader $users) {}
+    public function __construct(private Journal $journal, private UserReader $users) {}
 
     #[Override]
     public function includes(Actor $actor): bool
@@ -32,6 +30,10 @@ final readonly class UserRecipient implements ScriptRecipient
     #[Override]
     public function send(string $actorId, ScriptDeliveryData $delivery, string $text): void
     {
-        $this->notifications->create($delivery->scriptName->get(), $text, $actorId);
+        $senders = $this->journal->extensions()->implementing(UserNoticeSender::class)->make();
+
+        foreach ($senders as $sender) {
+            $sender->send($actorId, $delivery->scriptName->get(), $text);
+        }
     }
 }

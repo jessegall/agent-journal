@@ -18,9 +18,9 @@ final class DeleteTagTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->task();
-        $tag = $this->tag('parcels', $task, $this->document());
-        $prices = $this->tag('prices', $task);
+        $bookmark = $this->bookmarkReference();
+        $tag = $this->tag('parcels', $bookmark, $this->bookmarkReference());
+        $prices = $this->tag('prices', $bookmark);
         $address = route('tags.show', $tag->id);
 
         $groups = $this->get($address)->inertiaProps('reader.menu.groups');
@@ -32,10 +32,9 @@ final class DeleteTagTest extends EngineTestCase
             ->post($delete['href'])
             ->assertRedirect(route('tags.index'));
 
-        $this->assertDatabaseCount('tasks', 1);
-        $this->assertDatabaseCount('documents', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 2);
         $this->assertDatabaseMissing('tags', ['id' => $tag->id]);
-        $this->assertSame([$prices->id], $this->tagIdsOf($task));
+        $this->assertSame([$prices->id], $this->tagIdsOf($bookmark));
 
         $this->withExceptionHandling()->get($address)->assertNotFound();
     }

@@ -147,32 +147,45 @@ final class StagePluginReleaseTest extends EngineTestCase
         $this->assertSame([], $this->disk->directories("{$this->root}/releases/staging"));
     }
 
-    public function test_a_plugin_whose_tool_has_the_name_of_a_journal_tool_is_refused(): void
+    public function test_a_plugin_whose_tool_has_the_name_of_a_journal_tool_is_refused_from_every_source(): void
     {
-        $folder = "{$this->root}/imports/tasks";
+        $folder = "{$this->root}/imports/projects";
 
         $this->disk->ensureDirectoryExists($folder);
 
-        $this->disk->put("{$folder}/".PluginPackage::MANIFEST, json_encode([
-            'key' => 'tasks',
-            'name' => 'Tasks',
+        $manifest = json_encode([
+            'key' => 'projects',
+            'name' => 'Projects',
             'version' => '1.0.0',
             'manifestVersion' => 2,
             'protocolVersion' => 1,
             'permissions' => ['tools.run'],
             'tools' => [[
                 'id' => 'create',
-                'title' => 'Create a task',
-                'description' => 'Creates a task.',
+                'title' => 'Create a project',
+                'description' => 'Creates a project.',
                 'input' => ['type' => 'object'],
                 'runs' => 'now',
                 'command' => ['echo', 'done'],
             ]],
-        ], JSON_THROW_ON_ERROR));
+        ], JSON_THROW_ON_ERROR);
 
-        $this->expectExceptionObject(PluginRefused::invalidTool('create'));
+        $this->disk->put("{$folder}/".PluginPackage::MANIFEST, $manifest);
 
-        $this->stage(StagePluginReleaseData::new(PluginSourceType::Folder, 'tasks'));
+        $file = implode("\t", ['file', PluginPackage::MANIFEST, base64_encode($manifest)]);
+
+        $this->containerPrints("commit\t".self::COMMIT."\n{$file}\nresult\tstaged\n");
+
+        foreach ([
+            StagePluginReleaseData::new(PluginSourceType::Folder, 'projects'),
+            $this->gitSource('v1.0.0'),
+        ] as $source) {
+            $this->assertThrows(
+                fn () => $this->stage($source),
+                PluginRefused::class,
+                PluginRefused::invalidTool('create')->getMessage(),
+            );
+        }
     }
 
     public function test_a_git_source_is_fetched_without_a_login_or_a_mount_and_its_exact_commit_is_kept(): void

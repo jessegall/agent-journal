@@ -6,9 +6,7 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Mcp\Events\ToolRefused;
-use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Listeners\MarkToolRefusal;
-use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Str;
@@ -34,20 +32,6 @@ final class MarkToolRefusalTest extends EngineTestCase
      * The reason the tool was refused.
      */
     private const string REASON = 'refused';
-
-    public function test_a_refused_tool_whose_request_shows_no_line_writes_request_refused_in_the_chat(): void
-    {
-        $chatId = $this->chat();
-        $origin = $this->originIn($chatId);
-
-        $this->app->make(Dispatcher::class)->dispatch(new ToolRefused(self::SAVE_MEMORY, $origin, self::REASON));
-
-        $mark = ChatMark::query()->inInbox($chatId)->sole();
-
-        $this->assertSame(ChatMarkType::Refused, $mark->type);
-        $this->assertSame(self::SAVE_MEMORY, $mark->subject->get());
-        $this->assertSame(__('chat.mark_summary.request_refused'), $mark->details->toArray()[0]['value']);
-    }
 
     public function test_a_refused_tool_whose_request_shows_its_own_line_writes_nothing_more(): void
     {

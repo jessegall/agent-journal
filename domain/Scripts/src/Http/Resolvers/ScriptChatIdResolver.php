@@ -11,6 +11,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -21,6 +22,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * @implements PageResolver<string>
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ScriptChatIdResolver implements PageResolver
 {
     public function __construct(

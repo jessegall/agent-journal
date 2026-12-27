@@ -51,9 +51,9 @@ final class CancelJournalInviteTest extends EngineTestCase
     {
         $invite = $this->invite($this->actor());
 
-        $this->from(route('chats.index'))
+        $this->from(url('/settings'))
             ->post(ReaderActionAddress::of(CancelJournalInviteCommand::class, $invite->id))
-            ->assertRedirect(route('chats.index'));
+            ->assertRedirect(url('/settings'));
 
         $this->assertEquals(new Some(InviteRefusal::Cancelled), $invite->refresh()->refusal());
     }

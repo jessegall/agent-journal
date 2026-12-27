@@ -9,13 +9,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
-use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Enums\IconStatus;
-use App\Http\Enums\StateTone;
-use App\Http\Live\RecordsChanged;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
 use App\Http\Support\SafeMarkdown;
@@ -39,9 +35,6 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
-use Domain\Questions\Data\CreateQuestionData;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -180,59 +173,6 @@ final class ShowWorkMessageTest extends EngineTestCase
         );
     }
 
-    public function test_the_chat_shows_who_the_child_is_waiting_for(): void
-    {
-        $this->sendChildQuestion();
-
-        $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('childStates.0.status', WorkStatus::Waiting->value)
-            ->where('childStates.0.label', $this->waitLabel())
-            ->where('cardBadges.subagents.count', 1)
-            ->where('cardBadges.subagents.needsViewer', true));
-    }
-
-    public function test_the_chat_reads_the_state_again_once_the_child_waits(): void
-    {
-        $page = $this->get(route('chats.show', $this->chatId))->viewData('page');
-
-        Event::fake([RecordsChanged::class]);
-
-        $this->sendChildQuestion();
-
-        $signal = 'StartedAgentWorkEvent@'.InboxSubject::of($this->chatId);
-        $viewerId = $this->current()->actor()->actorId();
-
-        foreach (['childStates', 'cardBadges'] as $name) {
-            $this->assertContains('.'.$signal, $page['liveProps'][$name]['listeners'][0]['events']);
-        }
-
-        Event::assertDispatched(
-            RecordsChanged::class,
-            static fn (RecordsChanged $change): bool => $change->group === $signal
-                && in_array($viewerId, $change->userIds, true),
-        );
-    }
-
-    public function test_the_card_shows_that_the_child_is_waiting_for_its_viewer(): void
-    {
-        $this->sendChildQuestion();
-
-        $item = $this->cardIn($this->chatId, StartedAgentsCard::class)['items']['items'][0];
-
-        $this->assertSame(__('chat.pages.started_agents.needs_you'), $item['line']);
-        $this->assertSame(IconStatus::Waiting->value, $item['iconStatus']);
-    }
-
-    public function test_the_view_of_the_child_shows_who_it_is_waiting_for(): void
-    {
-        $this->sendChildQuestion();
-
-        $this->get(route('chats.subagents.show', [$this->chatId, $this->child->id]))
-            ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('child.reader.state.label', $this->waitLabel())
-                ->where('child.reader.state.tone', StateTone::Warn->value));
-    }
-
     public function test_the_view_of_a_child_dismisses_it_from_the_lists(): void
     {
         $detail = route('chats.subagents.show', [$this->chatId, $this->child->id]);
@@ -331,24 +271,6 @@ final class ShowWorkMessageTest extends EngineTestCase
     }
 
     /**
-     * Sends a question of the child agent to the user and ends its turn.
-     */
-    private function sendChildQuestion(): void
-    {
-        $token = DriverRun::hashOf('asking-child');
-        $open = new CreateDriverRunCommand($this->child->actorId, $this->workId, $token, AppServerDriver::class);
-        $run = $this->dispatch($open);
-
-        $this->app->make(CurrentRun::class)->enter($run);
-
-        $question = CreateQuestionData::new('Which language comes first?', 'We can start with German or Dutch.');
-
-        $this->asActor($this->child, fn () => $this->dispatch(new CreateQuestionCommand($question)));
-
-        $this->dispatch(new EndDriverRunCommand($run->id));
-    }
-
-    /**
      * What the menu of the child agent offers the user.
      *
      * @return list<array<string, mixed>>
@@ -358,14 +280,6 @@ final class ShowWorkMessageTest extends EngineTestCase
         $request = new MenuRequest(StartedAgentMenu::KEY, $this->child->id, $this->current()->actor());
 
         return $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'][0]['items'];
-    }
-
-    /**
-     * How a child agent that waits for the user is named.
-     */
-    private function waitLabel(): string
-    {
-        return __('agents.work_status.wait.agent', ['name' => $this->current()->actor()->name()]);
     }
 
     /**

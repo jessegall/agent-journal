@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tags\Tests\Commands;
 
-use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Tags\Commands\UntagRecords\UntagRecordsCommand;
 use Domain\Tags\Data\UntagRecordsData;
 use Domain\Tags\Tests\Support\SeedsTags;
@@ -21,30 +20,30 @@ final class UntagRecordsTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->task();
-        $tag = $this->tag('stock', $task, $this->task('Another task'), $this->document());
+        $bookmark = $this->bookmarkReference();
+        $this->tag('stock', $bookmark, $this->bookmarkReference(title: 'Another'), $this->bookmarkReference());
 
-        $this->dispatch(new UntagRecordsCommand(UntagRecordsData::new([$task], ['stock'])));
+        $this->dispatch(new UntagRecordsCommand(UntagRecordsData::new([$bookmark], ['stock'])));
 
         $this->assertDatabaseCount('tagged_records', 2);
-        $this->assertDatabaseMissing('tagged_records', ['record_id' => Str::after($task, ':')]);
+        $this->assertDatabaseMissing('tagged_records', ['record_id' => Str::after($bookmark, ':')]);
     }
 
     public function test_a_tag_nothing_has_any_more_does_not_show_and_its_name_brings_it_back(): void
     {
         $user = $this->actor();
-        $task = $this->task();
-        $document = $this->document();
-        $tag = $this->tag('stock', $task, $document);
+        $bookmark = $this->bookmarkReference();
+        $otherBookmark = $this->bookmarkReference();
+        $tag = $this->tag('stock', $bookmark, $otherBookmark);
 
-        $this->dispatch(new UntagRecordsCommand(UntagRecordsData::new([$task], ['stock'])));
+        $this->dispatch(new UntagRecordsCommand(UntagRecordsData::new([$bookmark], ['stock'])));
 
         $this->assertSame(['stock'], $this->namesFor($user));
 
-        $this->dispatch(new DeleteDocumentCommand(Str::after($document, ':')));
+        $this->deleteBookmark($otherBookmark);
 
         $this->assertSame([], $this->namesFor($user));
-        $this->assertSame($tag->id, $this->tag('Stock', $task)->id);
+        $this->assertSame($tag->id, $this->tag('Stock', $bookmark)->id);
         $this->assertSame(['stock'], $this->namesFor($user));
     }
 }

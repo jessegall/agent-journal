@@ -8,8 +8,6 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
-use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
-use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\HookEventLog;
@@ -37,10 +35,6 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
-use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
-use Domain\Questions\Data\CreateQuestionData;
-use Domain\Questions\Models\Question;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -343,53 +337,6 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->entriesOf($short);
 
         $this->assertSame($this->queryCountOf($short), $this->queryCountOf($long));
-    }
-
-    public function test_a_shared_card_that_is_gone_leaves_no_line_for_a_user_who_reads_along_with_agents(): void
-    {
-        $user = $this->actor();
-        $inboxId = $this->chatWith($this->agentActor());
-
-        $question = $this->dispatch(
-            new CreateQuestionCommand(CreateQuestionData::new('Which database?', 'It matters later.')),
-        );
-
-        $toText = RecordReference::to(Question::class, $question->id)->toText();
-
-        $data = CreateChatMarkData::new(
-            ChatMarkType::Record,
-            $toText,
-        );
-
-        $this->dispatch(new CreateChatMarkCommand($inboxId, $data));
-
-        $this->assertCount(1, $this->entriesOf($inboxId)['items']);
-
-        $this->asActor($user, fn () => $this->dispatch(new DeleteQuestionCommand($question->id)));
-
-        $this->assertSame([], $this->entriesOf($inboxId)['items']);
-    }
-
-    public function test_a_message_of_the_journal_shows_the_journal_and_opens_what_made_it(): void
-    {
-        $chatId = $this->chatWith($this->actor());
-        $question = $this->dispatch(
-            new CreateQuestionCommand(CreateQuestionData::new('Which database?', 'It matters later.')),
-        );
-
-        $this->current()->actingAsJournal(function () use ($chatId, $question): void {
-            $message = $this->writeMessages($chatId, 1);
-            $source = RecordReference::to(Message::class, $message->id)->toText();
-            $subject = RecordReference::to(Question::class, $question->id)->toText();
-
-            $this->dispatch(new CreateLinkCommand($source, $subject));
-        });
-
-        $entry = $this->entriesOf($chatId)['items'][0];
-
-        $this->assertSame(__('chat.author.journal_name'), $entry['author']['name']);
-        $this->assertFalse($entry['author']['isPerson']);
-        $this->assertSame(['Which database?'], array_column($entry['records'], 'title'));
     }
 
     public function test_a_message_of_an_agent_that_is_gone_keeps_the_name_of_its_writer(): void

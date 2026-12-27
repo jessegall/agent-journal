@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Integrations\Http\Pages\ListedServicePage;
+use Domain\JournalLinks\JournalLinksDomain;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(JournalLinksDomain::class)]
 #[PageTest(ListedServicePage::class)]
 final class ListedServicePageTest extends EngineTestCase
 {

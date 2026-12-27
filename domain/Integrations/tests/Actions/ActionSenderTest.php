@@ -10,6 +10,7 @@ use Domain\Integrations\Actions\ActionRequestBuilder;
 use Domain\Integrations\Actions\ActionSender;
 use Domain\Integrations\Data\ActionOutputData;
 use Domain\Integrations\Exceptions\ActionRefused;
+use Domain\Integrations\Tests\Support\OffersActions;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -19,6 +20,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(ActionSender::class)]
 final class ActionSenderTest extends EngineTestCase
 {
+    use OffersActions;
     use SeedsServices;
 
     public function test_the_request_goes_to_the_reviewed_address_with_the_saved_sign_in(): void

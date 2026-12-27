@@ -1,5 +1,5 @@
 import { StateTone, PageActionData, SignInOrigin, SignInDetails, Icon, SignInFormData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData } from '../core';
-import { Reaction, InboxResource } from '../inboxes';
+import { Reaction } from '../inboxes';
 export type AcceptRequestData = {
 readonly code: string,
 readonly key: string,
@@ -168,8 +168,9 @@ readonly isWorkAllowed: boolean,
 readonly lastContactAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly inbox: InboxResource | null,
-readonly members: RemoteMemberResource[] | null,
+readonly linkChanges: LinkChangeResource[],
+readonly linkedMessages: LinkedMessageResource[],
+readonly members: RemoteMemberResource[],
 };
 export type JournalLinkRole = 'host' | 'guest';
 export type JournalLinkStatus = 'joining' | 'active' | 'away' | 'ended';
@@ -184,30 +185,30 @@ readonly receivedNumber: number,
 export type JournalTunnelResource = {
 readonly id: string,
 readonly signerActorId: string | null,
+readonly codeActorId: string | null,
 readonly provider: string,
 readonly name: string,
 readonly server: string | null,
 readonly isChosen: boolean,
-readonly isTurnedOn: boolean,
-readonly isServiceOn: boolean,
 readonly state: TunnelStatus,
 readonly address: string | null,
 readonly isAddressKept: boolean,
 readonly changedAt: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
 readonly username: string | null,
 readonly ownAddress: string | null,
 readonly isKeyShared: boolean,
 readonly signedInAt: string | null,
+readonly isTurnedOn: boolean,
 readonly fault: TunnelFault | null,
 readonly isRenamed: boolean,
 readonly closedAt: string | null,
 readonly ownersToldAt: string | null,
+readonly isServiceOn: boolean,
 readonly origin: SignInOrigin,
 readonly codeExpiresAt: string,
-readonly codeActorId: string | null,
 readonly machineNumber: number,
-readonly createdAt: string,
-readonly updatedAt: string,
 };
 export type LinkChangeResource = {
 readonly id: string,

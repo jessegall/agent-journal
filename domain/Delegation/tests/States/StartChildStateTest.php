@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Delegation\Tests\States;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -12,6 +13,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
+use Domain\Automation\AutomationDomain;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
@@ -30,6 +32,7 @@ use Domain\Automation\Events\AutomationRunEnded;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Jobs\DeliverNotice;
@@ -51,6 +54,8 @@ use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsStateEventDelivery;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
+#[RequiresOptionalDomain(AutomationDomain::class)]
 #[CoversClass(StartAgent::class)]
 #[StateTest(StartChildState::class)]
 final class StartChildStateTest extends EngineTestCase

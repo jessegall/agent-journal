@@ -107,7 +107,7 @@ final class SearchFoldersAgainTest extends EngineTestCase
     }
 
     /**
-     * Presses the button, after which the command of the plugin prints the text.
+     * Presses the button of the page, after which the command of the plugin prints the text.
      */
     private function searchFinding(string $printed): void
     {
@@ -115,6 +115,8 @@ final class SearchFoldersAgainTest extends EngineTestCase
 
         $this->docker->containerOutputs = [...$this->docker->containerOutputs, self::CAPTURED_FILES, $printed];
 
-        $this->dispatch(new SearchFoldersAgainCommand($this->choice->plugin_id, self::PROJECT));
+        $button = $this->app->make(PluginFolderReader::class)->read($this->choice->refresh())->search->get();
+
+        $this->post($button->href->get())->assertSessionHasNoErrors();
     }
 }

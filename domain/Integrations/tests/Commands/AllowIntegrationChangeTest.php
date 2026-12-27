@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -28,6 +30,7 @@ use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 use Throwable;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[CommandTest(AllowIntegrationChangeCommand::class)]
 final class AllowIntegrationChangeTest extends EngineTestCase
 {

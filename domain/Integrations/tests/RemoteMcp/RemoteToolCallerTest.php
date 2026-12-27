@@ -18,6 +18,7 @@ use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\RemoteMcp\RemoteToolCaller;
 use Domain\Integrations\Support\ServiceReader;
+use Domain\Integrations\Tests\Support\OffersActions;
 use Domain\Integrations\Tests\Support\PlaysRemoteServer;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -30,6 +31,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(RemoteToolCaller::class)]
 final class RemoteToolCallerTest extends EngineTestCase
 {
+    use OffersActions;
     use PlaysRemoteServer;
 
     public function test_an_agent_calls_a_tool_of_the_server_with_the_saved_token(): void

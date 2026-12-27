@@ -680,6 +680,7 @@ readonly destination: string,
 readonly pinnedAt: string,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly openings: ChatPinOpeningResource[],
 };
 export type ChatPreferenceResource = {
 readonly id: string,
@@ -925,6 +926,7 @@ readonly openedRank: number,
 readonly agent: ChatAgentMarkData | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly position: number | null,
+readonly lastWrittenAt: string | null,
 };
 export type ChatTabStatus = 'waiting' | 'working' | 'idle' | 'offline';
 export type ChatTerminalLineData = {

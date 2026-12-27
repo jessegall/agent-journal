@@ -14,10 +14,12 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[ToolTest(DeleteCommentTool::class)]
 final class DeleteCommentToolTest extends EngineTestCase
 {
+    use SeedsBookmarks;
     use SeedsInbox;
 
     public function test_the_comment_goes(): void
@@ -49,7 +51,7 @@ final class DeleteCommentToolTest extends EngineTestCase
 
         return $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(text: 'This needs a test.', record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(text: 'This needs a test.', record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
     }

@@ -7,7 +7,6 @@ namespace Domain\Integrations\Tests\Pages;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
-use App\Models\User;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
@@ -49,28 +48,6 @@ final class IntegrationsIndexPageTest extends EngineTestCase
             ->where('results.items.0.line', $line));
 
         $this->assertStringContainsString(self::FAKE_LOGIN, $model->title());
-    }
-
-    public function test_the_owner_of_the_journal_sees_every_user_s_accounts_with_whose_they_are(): void
-    {
-        $other = $this->newActor();
-        $owner = $this->actor();
-        $foreignAccount = $this->waitingAccount($other);
-        $viewerAccount = $this->waitingAccount($owner);
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
-
-        $line = __('integrations.account_list_item.line', [
-            'recipient' => $this->app->make(ActorNameReader::class)->nameOf($other->actorId()),
-            'state' => IntegrationAccount::query()->findOrFail($foreignAccount->id)->readiness()->label(),
-        ]);
-
-        $this->get('/integrations')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('results.total', 2)
-            ->where('results.sections.1.label', 'Added')
-            ->where('results.items.2.key', $viewerAccount->id)
-            ->where('results.items.3.key', $foreignAccount->id)
-            ->where('results.items.3.line', $line));
     }
 
     public function test_a_user_who_does_not_own_the_journal_sees_only_their_own_accounts(): void
@@ -130,7 +107,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
             $option['dialog'],
         ])->all() == $offered;
 
-        $this->assertCount(5, $offered);
+        $this->assertCount(6, $offered);
         $this->assertDialog(route('integrations.index'), DialogReferenceData::to(
             AddIntegrationDialog::class,
         ), static fn (AssertableInertia $page) => $page->where('dialog.choice.layout.options', $isTheSame));
@@ -142,11 +119,12 @@ final class IntegrationsIndexPageTest extends EngineTestCase
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('integrations.actions.label'))
-            ->has('landing.ways', 5)
+            ->has('landing.ways', 6)
             ->where('landing.ways.1.title', GitlabVersionControl::NAME)
             ->where('landing.ways.2.title', __('integrations.git_server.name'))
-            ->where('landing.ways.3.title', IntegrationSource::OpenApi->label())
-            ->where('landing.ways.4.title', IntegrationSource::Mcp->label())
+            ->where('landing.ways.3.title', __('integrations.sentry.name'))
+            ->where('landing.ways.4.title', IntegrationSource::OpenApi->label())
+            ->where('landing.ways.5.title', IntegrationSource::Mcp->label())
             ->where('landing.sections', []));
     }
 }

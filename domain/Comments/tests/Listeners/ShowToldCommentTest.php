@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Listeners;
 
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
-use App\Engine\Records\RecordReference;
 use App\Http\Live\RecordsChanged;
 use Domain\Chat\Models\ChatMark;
 use Domain\Comments\Commands\TellAgentsOfComments\TellAgentsOfCommentsCommand;
 use Domain\Comments\Listeners\ShowToldComment;
-use Domain\Comments\Tests\Support\CommentsOnTask;
+use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
@@ -23,7 +22,7 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(ShowToldComment::class)]
 final class ShowToldCommentTest extends EngineTestCase
 {
-    use CommentsOnTask;
+    use CommentsOnBookmark;
     use SeedsInbox;
 
     /**
@@ -44,7 +43,7 @@ final class ShowToldCommentTest extends EngineTestCase
         $second = $this->agentActor();
         $chat = $this->openInbox('Talk', [$user, $agent, $second]);
         $other = $this->openInbox('Other', [$this->newActor(), $agent]);
-        $record = $this->taskOf($agent);
+        $record = $this->bookmarkOf($agent);
 
         $this->dispatch(new CreateLinkCommand($record, "inbox:{$chat->id}"));
 
@@ -72,8 +71,7 @@ final class ShowToldCommentTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
         $chat = $this->openInbox('Talk', [$user, $agent]);
-        $record = $this->taskOf($agent);
-        $task = RecordReference::fromText($record);
+        $record = $this->bookmarkOf($agent);
 
         $this->dispatch(new CreateLinkCommand($record, "inbox:{$chat->id}"));
 
@@ -90,7 +88,6 @@ final class ShowToldCommentTest extends EngineTestCase
             ->reloadOnly('newestEntries', fn (AssertableInertia $reload) => $reload
                 ->has('newestEntries.items', 1)
                 ->where('newestEntries.items.0.moment.comment.id', $comment->id)
-                ->where('newestEntries.items.0.href', route('chats.tasks.show', [$chat->id, $task->id]))
                 ->where('newestEntries.items.0.moment.isUserComment', true)
                 ->where('newestEntries.items.0.moment.answer', null)));
     }
@@ -100,7 +97,7 @@ final class ShowToldCommentTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
         $chat = $this->openInbox('Other', [$this->newActor(), $agent]);
-        $record = $this->taskOf($agent);
+        $record = $this->bookmarkOf($agent);
 
         $this->commentOf($user, $record);
 

@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Secrets\Tests\Support;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Models\User;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Secrets\Instructions\SharedSecretsPlaceholder;
@@ -20,11 +23,29 @@ use Illuminate\Testing\TestResponse;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(ProfilesDomain::class)]
 #[Tests(ProfileSecretGrant::class)]
 final class ProfileSecretGrantTest extends EngineTestCase
 {
+    use OpensSecrets;
+    use SeedsAccounts;
     use SeedsProfiles;
     use SeedsSecrets;
+
+    public function test_an_agent_gets_the_value_of_a_secret_shared_with_its_profile(): void
+    {
+        $this->fakeSecrets();
+        $this->withExceptionHandling();
+
+        $value = 'made-up-value';
+        $agent = $this->runningAgent();
+        $secret = $this->savedSecret($value);
+        $profile = $this->profile(['access' => ['grants' => [ProfileSecretGrant::KEY => [$secret->id]]]]);
+
+        $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->actorId()));
+
+        $this->assertSame($value, $this->open($secret->id)->assertOk()->content());
+    }
 
     public function test_a_secret_shared_with_a_profile_is_for_its_agents_alone(): void
     {

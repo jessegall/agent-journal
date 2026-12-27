@@ -158,7 +158,7 @@ final class PluginReleaseToolsTest extends EngineTestCase
             JournalServer::tool(ReadPluginReleaseTool::class, $named)
                 ->assertHasErrors([__('plugins.mcp.tools.read_release.missing')]);
             JournalServer::tool(ApprovePluginReleaseTool::class, [...$named, 'reviewedDigest' => $release->digest])
-                ->assertHasErrors([__('core.policy.unavailable')]);
+                ->assertHasErrors([__('plugins.refused.owner_only')]);
         });
 
         JournalServer::tool(ReadPluginReleaseTool::class, $named)->assertHasNoErrors();

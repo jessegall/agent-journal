@@ -10,7 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Enums\DriverRunType;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\StartAgentCheckout\StartAgentCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -31,7 +31,7 @@ trait SeedsNativeHosts
 {
     use EndsStorageWork;
     use RecordsNativeChildren;
-    use SeedsProfiles;
+    use SeedsAccounts;
     use SeedsStorage;
 
     /**

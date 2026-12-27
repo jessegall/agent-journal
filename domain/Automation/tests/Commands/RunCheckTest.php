@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Commands;
 
-use App\Engine\Records\RecordReference;
 use Domain\Automation\Commands\RunCheck\RunCheckCommand;
 use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Jobs\PerformCheck;
 use Domain\Automation\Tests\Support\MakesAutomations;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Models\Project;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
@@ -27,10 +23,7 @@ final class RunCheckTest extends EngineTestCase
     {
         Queue::fake([PerformCheck::class]);
 
-        $this->actor();
-
-        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Release')));
-        $target = RecordReference::to(Project::class, $project->id)->toText();
+        $target = $this->deskOf($this->actor());
         $check = $this->automationOn(new CheckTriggerData($target, 'npm test', 0));
 
         $this->assertThrows(

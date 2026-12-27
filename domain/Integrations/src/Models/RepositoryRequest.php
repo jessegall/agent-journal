@@ -37,7 +37,7 @@ use Override;
  * @property string $actor_id
  * @property bool $is_for_others
  * @property DataCollection<int, RequestedRepositoryData> $repositories
- * @property ClearableOption<Carbon> $ended_at
+ * @property ClearableOption<string> $ended_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read IntegrationAccount $account

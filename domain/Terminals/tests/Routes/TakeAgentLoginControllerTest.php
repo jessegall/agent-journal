@@ -12,11 +12,11 @@ use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Terminals\Data\TerminalAgentStartData;
 use Domain\Terminals\Http\Controllers\TakeAgentLoginController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
+use Domain\Terminals\Tests\Support\AssignedChild;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -182,7 +182,7 @@ final class TakeAgentLoginControllerTest extends EngineTestCase
     /**
      * Dispatches a Claude child agent of the parent.
      */
-    private function claudeDispatchedBy(TerminalChat $parent, string $role = 'Ada'): DispatchedAgentData
+    private function claudeDispatchedBy(TerminalChat $parent, string $role = 'Ada'): AssignedChild
     {
         return $this->dispatchedBy($parent, provider: new ClaudeAccountProvider(), model: 'haiku', role: $role);
     }

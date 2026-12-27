@@ -24,10 +24,10 @@ final class IntegrationProposalResource extends JournalResource
 {
     /**
      * @param  string  $id
-     * @param  Option<string>  $serviceId
      * @param  string  $actorId
      * @param  string  $deciderActorId
      * @param  string  $inboxId
+     * @param  Option<string>  $serviceId
      * @param  Option<int>  $baseVersion
      * @param  string  $name
      * @param  string  $reason
@@ -41,10 +41,10 @@ final class IntegrationProposalResource extends JournalResource
      */
     public function __construct(
         public readonly string $id,
-        public readonly Option $serviceId,
         public readonly string $actorId,
         public readonly string $deciderActorId,
         public readonly string $inboxId,
+        public readonly Option $serviceId,
         public readonly Option $baseVersion,
         public readonly string $name,
         public readonly string $reason,

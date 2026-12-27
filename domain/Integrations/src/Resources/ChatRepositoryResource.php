@@ -21,27 +21,27 @@ final class ChatRepositoryResource extends JournalResource
     /**
      * @param  string  $id
      * @param  string  $inboxId
+     * @param  Option<string>  $projectId
+     * @param  string  $actorId
+     * @param  Option<string>  $removedByActorId
      * @param  string  $host
      * @param  string  $owner
      * @param  Option<string>  $name
-     * @param  Option<string>  $projectId
-     * @param  string  $actorId
-     * @param  Option<Carbon>  $removedAt
-     * @param  Option<string>  $removedByActorId
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $removedAt
      */
     public function __construct(
         public readonly string $id,
         public readonly string $inboxId,
+        public readonly Option $projectId,
+        public readonly string $actorId,
+        public readonly Option $removedByActorId,
         public readonly string $host,
         public readonly string $owner,
         public readonly Option $name,
-        public readonly Option $projectId,
-        public readonly string $actorId,
-        public readonly Option $removedAt,
-        public readonly Option $removedByActorId,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $removedAt,
     ) {}
 }

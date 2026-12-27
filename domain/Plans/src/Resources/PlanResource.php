@@ -37,10 +37,10 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
      * @param  PlanStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<int>  $taskCount
-     * @param  Option<int>  $finishedTaskCount
      * @param  Collection<int, PhaseTaskResource>  $phaseTasks
      * @param  Collection<int, PhaseResource>  $phases
+     * @param  Option<int>  $taskCount
+     * @param  Option<int>  $finishedTaskCount
      */
     public function __construct(
         public readonly string $id,
@@ -51,14 +51,14 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
         public readonly PlanStatus $status,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $taskCount,
-        public readonly Option $finishedTaskCount,
         #[RelatedResourceOf(PhaseTask::class)]
         #[DataCollectionOf(PhaseTaskResource::class)]
         public readonly Collection $phaseTasks,
         #[RelatedResourceOf(Phase::class)]
         #[DataCollectionOf(PhaseResource::class)]
         public readonly Collection $phases,
+        public readonly Option $taskCount,
+        public readonly Option $finishedTaskCount,
     ) {}
 
     /**

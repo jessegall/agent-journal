@@ -31,8 +31,6 @@ final class UserInstructionResource extends JournalResource implements CreatedAd
      * @param  Option<string>  $textActorId
      * @param  Option<string>  $drafterId
      * @param  Option<string>  $changedInstructionId
-     * @param  int  $number
-     * @param  InstructionStatus  $status
      * @param  string  $name
      * @param  string  $body
      * @param  Option<string>  $textDigest
@@ -41,16 +39,16 @@ final class UserInstructionResource extends JournalResource implements CreatedAd
      * @param  Carbon  $updatedAt
      * @param  int  $textVersion
      * @param  float  $position
-     * @param  Collection<int, UserInstructionRevisionResource>  $revisions
+     * @param  int  $number
+     * @param  InstructionStatus  $status
      * @param  Option<UserInstructionResource>  $changedInstruction
+     * @param  Collection<int, UserInstructionRevisionResource>  $revisions
      */
     public function __construct(
         public readonly string $id,
         public readonly Option $textActorId,
         public readonly Option $drafterId,
         public readonly Option $changedInstructionId,
-        public readonly int $number,
-        public readonly InstructionStatus $status,
         public readonly string $name,
         public readonly string $body,
         public readonly Option $textDigest,
@@ -59,11 +57,13 @@ final class UserInstructionResource extends JournalResource implements CreatedAd
         public readonly Carbon $updatedAt,
         public readonly int $textVersion,
         public readonly float $position,
+        public readonly int $number,
+        public readonly InstructionStatus $status,
+        #[RelatedResourceOf(UserInstruction::class)]
+        public readonly Option $changedInstruction,
         #[RelatedResourceOf(UserInstructionRevision::class)]
         #[DataCollectionOf(UserInstructionRevisionResource::class)]
         public readonly Collection $revisions,
-        #[RelatedResourceOf(UserInstruction::class)]
-        public readonly Option $changedInstruction,
     ) {}
 
     /**

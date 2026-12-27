@@ -9,26 +9,23 @@ use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
-use Domain\Chat\Tests\Support\SeedsChatQuestions;
-use Domain\Questions\Models\Question;
+use Domain\Chat\Tests\Support\SeedsDockItems;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(ShowRecordCommand::class)]
 final class ShowRecordTest extends EngineTestCase
 {
-    use SeedsChatQuestions;
+    use SeedsDockItems;
 
     public function test_the_record_gets_its_mark_and_then_its_card_in_the_chat(): void
     {
-        $actor = $this->actor();
-        $question = $this->question();
-        $chat = $this->chatOf($actor);
-        $record = RecordReference::to(Question::class, $question->id);
+        $chatId = $this->workingChat();
+        $record = RecordReference::fromText($this->bookmarkRecord());
 
-        $this->dispatch(new ShowRecordCommand($chat->id, new ImmediateDockable($record, isWaiting: true)));
+        $this->dispatch(new ShowRecordCommand($chatId, new ImmediateDockable($record, isWaiting: true)));
 
         $this->assertSame(1, ChatMark::query()->forRecord($record)->count());
-        $this->assertTrue(DockItem::query()->openIn($chat->id)->option()->isDefined());
+        $this->assertTrue(DockItem::query()->openIn($chatId)->option()->isDefined());
     }
 }

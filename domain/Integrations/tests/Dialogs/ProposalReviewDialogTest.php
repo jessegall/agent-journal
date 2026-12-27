@@ -27,7 +27,7 @@ final class ProposalReviewDialogTest extends EngineTestCase
         $dialog = DialogReferenceData::forRecord(ProposalReviewDialog::class, $draft->id);
 
         $values = $this->assertDialog(url(
-            "/chats/{$this->chatId}",
+            route('integrations.index'),
         ), $dialog, static fn (AssertableInertia $page) => $page
             ->where('dialog.shownStep.step', 2)
             ->where('dialog.proposalForm.name', 'Weather')

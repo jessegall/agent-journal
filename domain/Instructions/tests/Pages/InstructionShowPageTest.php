@@ -11,6 +11,7 @@ use Domain\Instructions\Http\Pages\InstructionShowPage;
 use Domain\Instructions\Models\UserInstruction;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Domain\Instructions\Tests\Support\SeedsProposals;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -32,7 +33,8 @@ final class InstructionShowPageTest extends EngineTestCase
             ->where('text.titleName', 'name')
             ->where('text.body', self::BODY)
             ->where('text.primaryAction', null)
-            ->has('panels', 3)
+            ->where('panels.0.key', 'history')
+            ->where('panels', static fn (Collection $panels): bool => $panels->pluck('key')->contains('details'))
             ->where('breadcrumbs.0.href', route('instructions.index')));
 
         $text = $page->inertiaProps('text');

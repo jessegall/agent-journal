@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Mcp;
 
-use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
-use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
-use Domain\Comments\Data\CreateCommentData;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -63,23 +60,6 @@ final class TaskOverviewToolTest extends EngineTestCase
                 ->assertHasNoErrors()
                 ->assertDontSee('The end.'),
         );
-    }
-
-    public function test_its_comments_come_whole_with_their_answers(): void
-    {
-        $this->actor();
-        $task = $this->task();
-        $comment = $this->dispatch(new CreateCommentCommand(
-            CreateCommentData::new('Keep the old port.', "task:{$task->id}"),
-        ));
-
-        $this->dispatch(new CreateCommentCommand(
-            CreateCommentData::new('It stays.', "task:{$task->id}"),
-            new Some($comment->id),
-        ));
-
-        JournalServer::tool(TaskOverviewTool::class, ['task' => $task->id])
-            ->assertSee(['Keep the old port.', '"answers":[{', 'It stays.']);
     }
 
     public function test_starting_a_task_gives_its_overview_and_another_change_does_not(): void

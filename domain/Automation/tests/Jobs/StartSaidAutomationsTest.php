@@ -28,6 +28,7 @@ use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Engine\Fixtures\OutsidersDomain;
+use Tests\Fixtures\DockCards\BookmarksDomain;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -45,7 +46,7 @@ final class StartSaidAutomationsTest extends EngineTestCase
     #[Override]
     protected function extraDomains(): array
     {
-        return [DesksDomain::class, OutsidersDomain::class];
+        return [BookmarksDomain::class, DesksDomain::class, OutsidersDomain::class];
     }
 
     public function test_an_automation_runs_once_each_time_its_words_are_said_and_goes_on_waiting(): void
@@ -69,7 +70,7 @@ final class StartSaidAutomationsTest extends EngineTestCase
         );
 
         $this->assertSame([RunStatus::Succeeded, RunStatus::Succeeded], $this->endings());
-        $this->assertDatabaseCount('notifications', 2);
+        $this->assertDatabaseCount('fixture_bookmarks', 2);
 
         $stored = $this->stored($automation->id);
 
@@ -140,7 +141,7 @@ final class StartSaidAutomationsTest extends EngineTestCase
 
         $this->assertSame(RunStatus::Stopped, $run->status);
         $this->assertSame(__('automation.run.own_doing'), $run->reason->get());
-        $this->assertDatabaseCount('notifications', 0);
+        $this->assertDatabaseCount('fixture_bookmarks', 0);
         $this->assertSame(AutomationStatus::On, $this->stored($automation->id)->status);
 
         $this->say('Blocked', '3');
@@ -171,7 +172,7 @@ final class StartSaidAutomationsTest extends EngineTestCase
 
         $this->assertSame([RunStatus::Succeeded, RunStatus::Skipped], $this->endings());
         $this->assertSame(AutomationStatus::Done, $this->stored($automation->id)->status);
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
     }
 
     #[DataProvider('elapsedLimits')]
@@ -195,7 +196,7 @@ final class StartSaidAutomationsTest extends EngineTestCase
 
         $this->assertSame(RunCause::Said, $skipped->cause);
         $this->assertTrue($this->stored($automation->id)->next_at->isEmpty());
-        $this->assertDatabaseCount('notifications', 2);
+        $this->assertDatabaseCount('fixture_bookmarks', 2);
     }
 
     /**

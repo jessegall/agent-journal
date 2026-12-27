@@ -79,10 +79,7 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('frame.forms.0.fields.1.name', 'brief')
             ->where('frame.empty.title', __('plans.empty_notice.title'))
             ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(CreatePlanCommand::class)->key)
-            ->where('landing.ways.0.line', __('plans.landing.write.line'))
-            ->where('landing.ways.1.title', __('autofill.way.label'))
-            ->where('landing.ways.1.line', __('autofill.way.line'))
-            ->where('landing.ways.1.action.isDrafted', true));
+            ->where('landing.ways.0.line', __('plans.landing.write.line')));
     }
 
     public function test_sending_the_new_plan_form_creates_the_plan_and_opens_it(): void

@@ -22,7 +22,7 @@ final class FloatingCardMenuTest extends EngineTestCase
     public function test_a_floating_window_offers_its_chat_and_close_and_no_window_chores(): void
     {
         $chatId = $this->dockChat();
-        $item = $this->dockTask($chatId);
+        $item = $this->dockBookmark($chatId);
 
         $groups = $this->open($item->id, $this->current()->actor())->get()->groups;
         $chatItems = $groups[0]->items;
@@ -34,7 +34,7 @@ final class FloatingCardMenuTest extends EngineTestCase
 
     public function test_a_window_of_a_chat_the_viewer_is_not_in_has_no_menu(): void
     {
-        $item = $this->dockTask($this->dockChat());
+        $item = $this->dockBookmark($this->dockChat());
 
         $this->assertTrue($this->open($item->id, $this->newActor())->isEmpty());
     }

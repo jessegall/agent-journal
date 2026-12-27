@@ -1,0 +1,263 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Sentry",
+        "version": "0"
+    },
+    "servers": [
+        {
+            "url": "https://sentry.io"
+        }
+    ],
+    "security": [
+        {
+            "token": []
+        }
+    ],
+    "components": {
+        "securitySchemes": {
+            "token": {
+                "type": "http",
+                "scheme": "bearer",
+                "description": "Auth token with org:read, project:read and event:read; event:write to change an issue."
+            }
+        }
+    },
+    "paths": {
+        "/api/0/organizations/": {
+            "get": {
+                "operationId": "list_organizations",
+                "summary": "List the organizations",
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/0/organizations/{organization}/projects/": {
+            "get": {
+                "operationId": "list_projects",
+                "summary": "List the projects of an organization",
+                "parameters": [
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "description": "The short name of the organization, as list_organizations gives it.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/0/organizations/{organization}/issues/": {
+            "get": {
+                "operationId": "list_issues",
+                "summary": "List the issues of an organization",
+                "parameters": [
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "description": "The short name of the organization, as list_organizations gives it.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "query",
+                        "in": "query",
+                        "description": "A search in the words of Sentry, such as is:unresolved age:-24h. Only unresolved issues when left out.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "project",
+                        "in": "query",
+                        "description": "The short name or id of one project. Every project when left out.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "environment",
+                        "in": "query",
+                        "description": "The name of one environment, such as production.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "statsPeriod",
+                        "in": "query",
+                        "description": "How far back to look, such as 24h or 14d.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "What stands first.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "date",
+                                "new",
+                                "freq",
+                                "user"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "Where the next page starts, from the answer before.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/0/organizations/{organization}/issues/{issue}/": {
+            "get": {
+                "operationId": "read_issue",
+                "summary": "Read an issue",
+                "parameters": [
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "description": "The short name of the organization, as list_organizations gives it.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "issue",
+                        "in": "path",
+                        "required": true,
+                        "description": "The id of the issue.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "update_issue",
+                "summary": "Change the status of an issue, or who it is assigned to",
+                "parameters": [
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "description": "The short name of the organization, as list_organizations gives it.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "issue",
+                        "in": "path",
+                        "required": true,
+                        "description": "The id of the issue.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "resolved",
+                                            "resolvedInNextRelease",
+                                            "unresolved",
+                                            "ignored"
+                                        ],
+                                        "description": "The new status."
+                                    },
+                                    "assignedTo": {
+                                        "type": "string",
+                                        "description": "The username of a member, or team: with the id of a team."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/0/organizations/{organization}/issues/{issue}/events/{event}/": {
+            "get": {
+                "operationId": "read_issue_event",
+                "summary": "Read an event of an issue, with its stack trace",
+                "parameters": [
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "description": "The short name of the organization, as list_organizations gives it.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "issue",
+                        "in": "path",
+                        "required": true,
+                        "description": "The id of the issue.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "event",
+                        "in": "path",
+                        "required": true,
+                        "description": "The id of the event, or latest, oldest or recommended.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        }
+    }
+}

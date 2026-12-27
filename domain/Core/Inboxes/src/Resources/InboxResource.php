@@ -42,6 +42,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
      * @param  Option<Collection<int, MessageResource>>  $newestMessages
      * @param  Option<Collection<int, MessageReactionResource>>  $reactions
      * @param  Option<Collection<int, UploadResource>>  $uploads
+     * @param  Option<Carbon>  $lastWrittenAt
      */
     public function __construct(
         public readonly string $id,
@@ -62,6 +63,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
         public readonly Option $reactions,
         #[RelatedResourceOf(Upload::class)]
         public readonly Option $uploads,
+        public readonly Option $lastWrittenAt,
     ) {}
 
     /**
@@ -71,6 +73,15 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
     public function unreadCount(): int
     {
         return $this->unreadCount->getOrThrow(RelationNotSelected::named('unreadCount'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function lastWrittenAt(): Carbon
+    {
+        return $this->lastWrittenAt->getOrThrow(RelationNotSelected::named('lastWrittenAt'));
     }
 
     /**

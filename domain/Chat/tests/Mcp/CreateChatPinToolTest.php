@@ -35,7 +35,7 @@ final class CreateChatPinToolTest extends EngineTestCase
     {
         $this->workingChat();
 
-        foreach ([$this->taskRecord(), 'task:12'] as $record) {
+        foreach ([$this->bookmarkRecord(), 'task:12'] as $record) {
             JournalServer::tool(CreateChatPinTool::class, ['text' => 'Try it', 'destination' => $record])
                 ->assertHasErrors([__('chat.pin_refused.record_belongs_in_dock')]);
         }

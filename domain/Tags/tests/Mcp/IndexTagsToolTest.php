@@ -22,14 +22,14 @@ final class IndexTagsToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->task();
-        $hidden = $this->document('Pay');
+        $bookmark = $this->bookmarkReference();
+        $hidden = $this->bookmarkReference(title: 'Pay');
 
-        $this->tag('prices', $task);
-        $this->tag('stock', $task, $this->document(), $hidden);
+        $this->tag('prices', $bookmark);
+        $this->tag('stock', $bookmark, $this->bookmarkReference(), $hidden);
         $this->tag('salary', $hidden);
 
-        $this->hide($hidden);
+        $this->hideBookmark($hidden);
 
         $this->asActor($this->agentActor(), function (): void {
             JournalServer::tool(IndexTagsTool::class, [])

@@ -6,7 +6,6 @@ namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
-use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\ModelSearch;
 use App\Http\Data\DialogReferenceData;
@@ -26,10 +25,7 @@ use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
 use Domain\Tasks\Http\Pages\ProjectTasksPage;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
-use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -53,24 +49,6 @@ final class TaskPlacePagesTest extends EngineTestCase
             ->where('reader.fields.2.href', route('agents.show', $agent->id))
             ->where('reader.fields.3.value', 'Website')
             ->where('reader.fields.3.href', route('projects.show', $project->id)));
-    }
-
-    public function test_an_open_task_of_an_agent_whose_terminal_is_closed_says_that_it_waits(): void
-    {
-        Bus::fake();
-
-        $chat = TerminalChat::query()->forRun($this->startedChat()->id)->firstOrFail();
-        $task = $this->task('Fix the socket', $chat->agent_actor_id, 'none');
-        $address = route('tasks.show', $task->id);
-
-        $this->dispatch(new RecordActorPresenceCommand($chat->agent_actor_id));
-
-        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page->missing('reader.subtitle'));
-
-        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
-
-        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.subtitle', 'Waiting for its terminal'));
     }
 
     public function test_the_list_is_narrowed_to_a_holder_and_a_project(): void

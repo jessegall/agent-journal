@@ -14,7 +14,7 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentTold;
 use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\States\CommentsRootState;
-use Domain\Comments\Tests\Support\CommentsOnTask;
+use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -24,7 +24,7 @@ use Tests\Support\EngineTestCase;
 #[StateTest(CommentsRootState::class)]
 final class CommentsRootStateTest extends EngineTestCase
 {
-    use CommentsOnTask;
+    use CommentsOnBookmark;
 
     private Actor $user;
 
@@ -44,7 +44,7 @@ final class CommentsRootStateTest extends EngineTestCase
 
         $this->user = $this->actor();
         $this->agent = $this->agentActor();
-        $this->comment = $this->commentOf($this->user, $this->taskOf($this->user));
+        $this->comment = $this->commentOf($this->user, $this->bookmarkOf($this->user));
     }
 
     public function test_an_agent_is_asked_to_answer_an_open_comment(): void

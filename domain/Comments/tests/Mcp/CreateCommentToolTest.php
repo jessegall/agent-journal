@@ -8,14 +8,15 @@ use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
-use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Data\CreateDocumentData;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[ToolTest(CreateCommentTool::class)]
 final class CreateCommentToolTest extends EngineTestCase
 {
+    use SeedsBookmarks;
+
     private const string SAMPLE_CURRENT_NEEDS_A = 'This needs a test.';
 
     public function test_a_comment_is_created(): void
@@ -24,7 +25,7 @@ final class CreateCommentToolTest extends EngineTestCase
 
         JournalServer::tool(CreateCommentTool::class, [
             'text' => self::SAMPLE_CURRENT_NEEDS_A,
-            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+            'record' => 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA',
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('comments', ['text' => self::SAMPLE_CURRENT_NEEDS_A]);
@@ -34,7 +35,7 @@ final class CreateCommentToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $record = 'task:01JAAAAAAAAAAAAAAAAAAAAAAA';
+        $record = 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA';
         $start = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Which one?', $record)));
 
         JournalServer::tool(CreateCommentTool::class, [
@@ -43,27 +44,5 @@ final class CreateCommentToolTest extends EngineTestCase
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('comments', ['parent_comment_id' => $start->id, 'record' => $record]);
-    }
-
-    public function test_words_that_stand_in_the_document_twice_are_refused_until_enough_of_them_are_quoted(): void
-    {
-        $this->actor();
-
-        $body = "Copy the **database** first.\n\nThen copy the photos.";
-        $document = $this->dispatch(
-            new CreateDocumentCommand(CreateDocumentData::new(title: 'Moving', abstract: 'Short.', body: $body)),
-        );
-
-        $values = ['text' => self::SAMPLE_CURRENT_NEEDS_A, 'record' => "document:{$document->id}"];
-
-        JournalServer::tool(CreateCommentTool::class, [...$values, 'quote' => 'opy the'])->assertHasErrors([
-            __('comments.refused.quoted_more_than_once', ['count' => 2]),
-        ]);
-
-        JournalServer::tool(CreateCommentTool::class, [...$values, 'quote' => 'Copy the **database**'])
-            ->assertHasNoErrors();
-
-        $this->assertDatabaseCount('comments', 1);
-        $this->assertDatabaseHas('comments', ['quote' => 'Copy the database']);
     }
 }

@@ -12,6 +12,7 @@ use Domain\Integrations\Http\Controllers\ConnectGitServerController;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
 use Domain\Integrations\Http\Controllers\FinishRemoteSignInController;
 use Domain\Integrations\Http\Controllers\ReadProposedServiceController;
+use Domain\Integrations\Http\Controllers\ReadSentryController;
 use Domain\Integrations\Http\Controllers\ReadServiceController;
 use Domain\Integrations\Http\Controllers\RelayGitController;
 use Domain\Integrations\Http\Controllers\RelayGithubApiController;
@@ -127,6 +128,9 @@ Route::post('/integrations/connect/{provider}/{integration?}', StoreIntegrationT
 Route::post('/integrations/services/{source}/read/{integration?}', ReadServiceController::class)
     ->middleware('throttle:30,1')
     ->name('integrations.services.read');
+Route::post('/integrations/sentry/read', ReadSentryController::class)
+    ->middleware('throttle:30,1')
+    ->name('integrations.sentry.read');
 Route::post('/integrations/services/{draft}/read-proposed', ReadProposedServiceController::class)
     ->middleware('throttle:30,1')
     ->name('integrations.services.read-proposed');

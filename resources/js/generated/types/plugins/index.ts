@@ -1,5 +1,5 @@
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData } from '../chat';
-import { ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, DriverMarkData, PageActionData, Icon, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, DriverMarkData, PageActionData, Icon, IconStatus, MenuReferenceData, ReaderStateData, PageComponentData, PageLinkData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
 export type ChatDashboardPage = {
 dashboard: ProjectDashboardData,
 wordsOffers: WordsOfferData[],
@@ -54,6 +54,13 @@ readonly unread: number,
 readonly reason: string | null,
 };
 export type CheckoutScope = 'own' | 'shared';
+export type CreatePluginProposalData = {
+readonly source: PluginSourceType,
+readonly location: string,
+readonly reason: string,
+readonly revision: string | null,
+readonly commit: string | null,
+};
 export type DashboardBarData = {
 readonly label: string,
 readonly value: number,
@@ -301,9 +308,10 @@ readonly id: string,
 readonly pluginId: string,
 readonly projectId: string,
 readonly taskId: string,
-readonly paths: string[],
+readonly paths: Record<string | number, any>,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly root: PluginResource | null,
 };
 export type FindingTotalsData = {
 readonly findings: number,
@@ -438,6 +446,9 @@ readonly checkoutScope: CheckoutScope,
 readonly startedAt: undefined | null,
 readonly filesChecked: number,
 readonly filesTotal: number,
+readonly findings: PluginFindingResource[],
+readonly release: PluginReleaseResource | null,
+readonly root: PluginResource | null,
 readonly findingsCount: number,
 };
 export type PluginCheckoutData = {
@@ -465,6 +476,8 @@ readonly pluginId: string,
 readonly projectPluginId: string,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly projectPlugin: ProjectPluginResource | null,
+readonly root: PluginResource | null,
 };
 export type PluginFactData = {
 readonly label: string,
@@ -488,6 +501,7 @@ readonly path: string,
 readonly line: number,
 readonly text: string,
 readonly folder: string,
+readonly root: PluginCheckRunResource | null,
 };
 export type PluginFindingsPage = {
 list: FindingListData,
@@ -592,6 +606,51 @@ title: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type PluginProposalCardData = {
+readonly proposal: PluginProposalData,
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+readonly contextMenu: MenuReferenceData | null,
+readonly value?: RecordCardValueData,
+readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
+readonly standsInChat?: boolean,
+readonly isActionForWriters: boolean,
+readonly author?: PageLinkData,
+};
+export type PluginProposalData = {
+readonly reason: string,
+readonly source: string,
+readonly rights: string[],
+readonly notices: string[],
+readonly load: PageActionData | null,
+readonly approve: PageActionData | null,
+readonly review: PageActionData | null,
+readonly refuse: PageActionData | null,
+};
+export type PluginProposalResource = {
+readonly id: string,
+readonly actorId: string,
+readonly projectId: string | null,
+readonly releaseId: string | null,
+readonly sourceType: PluginSourceType,
+readonly sourceLocation: string,
+readonly sourceRevision: string | null,
+readonly commit: string | null,
+readonly reason: string,
+readonly isReleaseNew: boolean,
+readonly status: PluginProposalStatus,
+readonly failure: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly release: PluginReleaseResource | null,
+};
+export type PluginProposalStatus = 'waiting' | 'approved' | 'refused' | 'failed';
 export type PluginRecordData = {
 readonly name: string,
 readonly version: string,
@@ -650,6 +709,7 @@ readonly updatedAt: string,
 readonly sourceType: PluginSourceType,
 readonly sourceLocation: string,
 readonly sourceRevision: string | null,
+readonly root: PluginResource | null,
 };
 export type PluginReleaseStatus = 'staged' | 'approved' | 'revoked';
 export type PluginResource = {
@@ -660,6 +720,13 @@ readonly source: string,
 readonly status: PluginStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly checkRuns: PluginCheckRunResource[],
+readonly dashboards: PluginDashboardResource[],
+readonly findingTasks: FindingTaskResource[],
+readonly newestCheckRun: PluginCheckRunResource | null,
+readonly projectPlugins: ProjectPluginResource[],
+readonly releases: PluginReleaseResource[],
+readonly reviews: PluginReviewResource[],
 };
 export type PluginReviewData = {
 readonly name: string,
@@ -693,6 +760,8 @@ readonly summary: string | null,
 readonly endedAt: undefined | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly root: PluginResource | null,
+readonly run: PluginCheckRunResource | null,
 };
 export type PluginRightData = {
 readonly label: string,

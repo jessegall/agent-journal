@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Secrets\Tests\Chat;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -13,6 +15,7 @@ use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[Tests(InsertSecret::class)]
 final class InsertSecretTest extends EngineTestCase
 {

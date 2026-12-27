@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Docker\Dto\ContainerStart;
-use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
@@ -71,31 +70,6 @@ final class ProjectShowPageTest extends EngineTestCase
     use EndsStorageWork;
     use SeedsDockerWriters;
     use SeedsTransfers;
-
-    public function test_the_project_shows_beside_the_list(): void
-    {
-        $project = $this->project();
-
-        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('list/Index')
-            ->where('selectedKey', $project->id)
-            ->where('detail.component.path', 'components/reader/ProjectReader')
-            ->where('reader.meta', "Project {$project->number}")
-            ->where('reader.title', 'Agent journal')
-            ->where('reader.icon', Icon::Project->value)
-            ->where('sections.files.places.0.location', '/Users/someone/projects/agent-journal')
-            ->where('reader.menu.groups.1.items.0.label', __('projects.actions.check_files'))
-            ->where('reader.menu.groups.1.items.1.label', __('projects.actions.unlink', ['folder' => 'agent-journal']))
-            ->where('reader.menu.groups.0.items.0.label', __('projects.actions.start_chat'))
-            ->where(
-                'reader.menu.groups.1.items',
-                fn (Collection $actions): bool => $actions->doesntContain(
-                    'action.page.dialog.key',
-                    DialogReferenceData::to(RequestFolderAccessCommand::class)->key,
-                ),
-            )
-            ->where('reader.menu.groups.4.items.0.label', 'Delete'));
-    }
 
     public function test_the_menu_of_a_project_without_files_offers_to_give_it_some(): void
     {

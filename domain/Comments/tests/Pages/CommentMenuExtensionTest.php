@@ -14,25 +14,24 @@ use Domain\Comments\CommentsDomain;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\CommentForm;
 use Domain\Comments\Http\Menus\CommentMenuExtension;
-use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Data\CreateDocumentData;
-use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
-use Domain\Memory\Data\CreateMemoryData;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[Tests(CommentMenuExtension::class)]
 final class CommentMenuExtensionTest extends EngineTestCase
 {
+    use SeedsBookmarks;
+
     private const string COMMENT = 'Agreed.';
 
-    public function test_a_document_leads_with_comment_in_its_menu(): void
+    public function test_a_record_leads_with_comment_in_its_menu(): void
     {
         $this->actor();
 
-        $document = $this->document();
+        $bookmark = $this->bookmark();
 
-        $groups = $this->groupsOf("document:{$document->id}");
+        $groups = $this->groupsOf("bookmark:{$bookmark->id}");
         $leading = array_find($groups, static fn (array $group): bool => $group['key'] === MenuGroupData::LEADING);
 
         $dialogs = array_column(
@@ -41,15 +40,14 @@ final class CommentMenuExtensionTest extends EngineTestCase
         );
 
         $this->assertSame(DialogReferenceData::to(CommentForm::class)->key, array_last($dialogs));
-        $this->assertSame(MenuGroupData::DELETE, array_last($groups)['key']);
     }
 
     public function test_the_comment_form_of_a_record_comments_on_it_when_sent(): void
     {
         $this->actor();
 
-        $document = $this->document();
-        $subject = "document:{$document->id}";
+        $bookmark = $this->bookmark();
+        $subject = "bookmark:{$bookmark->id}";
         $request = new MenuRequest(RecordMenu::KEY, $subject, $this->actor());
         $menu = $this->app->make(ContextMenuRegistry::class)->open($request)->get();
 
@@ -58,7 +56,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
             static fn ($found): bool => $found->dialog->key === DialogReferenceData::to(CommentForm::class)->key,
         );
 
-        $this->from('/documents')->post($form->url, ['text' => self::COMMENT])->assertRedirect('/documents');
+        $this->from('/bookmarks')->post($form->url, ['text' => self::COMMENT])->assertRedirect('/bookmarks');
 
         $this->assertDatabaseHas('comments', [
             'record' => $subject,
@@ -70,10 +68,10 @@ final class CommentMenuExtensionTest extends EngineTestCase
     {
         $this->actor();
 
-        $document = $this->document();
+        $bookmark = $this->bookmark();
 
         $comment = $this->dispatch(
-            new CreateCommentCommand(CreateCommentData::new(text: 'Looks good', record: "document:{$document->id}")),
+            new CreateCommentCommand(CreateCommentData::new(text: 'Looks good', record: "bookmark:{$bookmark->id}")),
         );
 
         $needle = DialogReferenceData::to(CommentForm::class)->key;
@@ -85,32 +83,18 @@ final class CommentMenuExtensionTest extends EngineTestCase
         );
     }
 
-    public function test_a_memory_offers_no_comment(): void
-    {
-        $this->actor();
-
-        $memory = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: 'Use tabs', weight: 5)));
-        $needle = DialogReferenceData::to(CommentForm::class)->key;
-        $haystack = $this->groupKeysOf("memory:{$memory->id}");
-
-        $this->assertNotContains(
-            $needle,
-            $haystack,
-        );
-    }
-
     public function test_with_comments_switched_off_no_menu_offers_comment(): void
     {
         $this->actor();
 
-        $document = $this->document();
+        $bookmark = $this->bookmark();
 
         config(['journal.domains' => array_values(array_diff(config('journal.domains'), [CommentsDomain::class]))]);
 
         $this->restartDomains();
 
         $needle = DialogReferenceData::to(CommentForm::class)->key;
-        $haystack = $this->groupKeysOf("document:{$document->id}");
+        $haystack = $this->groupKeysOf("bookmark:{$bookmark->id}");
 
         $this->assertNotContains(
             $needle,
@@ -140,17 +124,5 @@ final class CommentMenuExtensionTest extends EngineTestCase
         $request = new MenuRequest(RecordMenu::KEY, $subject, $this->current()->actor());
 
         return $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
-    }
-
-    /**
-     * A document to open the menu of.
-     */
-    private function document(): object
-    {
-        return $this->dispatch(
-            new CreateDocumentCommand(
-                CreateDocumentData::new(title: 'Plan', abstract: 'What we do next.', body: '# Plan'),
-            ),
-        );
     }
 }

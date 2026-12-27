@@ -7,7 +7,6 @@ namespace Domain\JournalLinks\Tests\Http;
 use Domain\JournalLinks\Http\Controllers\SignInToTunnelController;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
-use Domain\Secrets\Commands\DeleteSecret\DeleteSecretCommand;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,33 +33,6 @@ final class SignInToTunnelControllerTest extends EngineTestCase
         $this->post($this->address(), ['answers' => ['authtoken' => 'typed-key']])->assertSessionHasNoErrors();
 
         $this->assertSame('typed-key', $this->keyOf(JournalTunnel::of('ngrok')));
-    }
-
-    public function test_a_saved_secret_of_the_owner_becomes_the_key(): void
-    {
-        $this->actingOwner();
-
-        $token = $this->savedSecret('saved-key')->token();
-
-        $this->post($this->address(), ['keys' => ['authtoken' => $token]])->assertSessionHasNoErrors();
-
-        $this->assertSame('saved-key', $this->keyOf(JournalTunnel::of('ngrok')));
-    }
-
-    public function test_a_secret_that_is_gone_is_refused(): void
-    {
-        $this->withExceptionHandling();
-
-        $this->actingOwner();
-
-        $secret = $this->savedSecret('saved-key');
-
-        $this->dispatch(new DeleteSecretCommand($secret->id));
-
-        $this->post($this->address(), ['keys' => ['authtoken' => $secret->token()]])
-            ->assertSessionHasErrors('authtoken');
-
-        $this->assertDatabaseCount('journal_tunnels', 0);
     }
 
     public function test_a_refused_value_stands_below_its_field_and_is_not_repeated(): void

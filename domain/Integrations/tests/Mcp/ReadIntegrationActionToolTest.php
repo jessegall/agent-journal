@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationActionTool;
+use Domain\Integrations\Tests\Support\OffersActions;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
@@ -14,6 +15,7 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(ReadIntegrationActionTool::class)]
 final class ReadIntegrationActionToolTest extends EngineTestCase
 {
+    use OffersActions;
     use SeedsServices;
 
     public function test_it_gives_what_the_action_takes_and_says_the_same_of_every_action_that_is_not_offered(): void

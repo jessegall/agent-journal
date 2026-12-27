@@ -47,6 +47,7 @@ enum Icon: string
     case Books = 'books';
     case Project = 'folder';
     case Github = 'github';
+    case Sentry = 'sentry';
     case Tunler = 'tunler';
     case Ngrok = 'ngrok';
     case Laptop = 'laptop';

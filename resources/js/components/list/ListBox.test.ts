@@ -57,7 +57,7 @@ describe("ListBox", () => {
         await nextTick();
 
         expect(view.emitted("update:activeId")?.[0]).toEqual(["o-notes"]);
-        expect(view.get("#o-notes").classes()).toEqual(expect.arrayContaining(["bg-sel", "ring-2", "ring-focus"]));
+        expect(view.get("#o-notes").classes()).toEqual(expect.arrayContaining(["bg-sel", "ring-1", "ring-border-3"]));
     });
 
     it("moves the active option with Down and Up, skips a disabled one and wraps", async () => {

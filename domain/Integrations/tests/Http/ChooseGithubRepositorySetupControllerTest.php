@@ -27,17 +27,17 @@ final class ChooseGithubRepositorySetupControllerTest extends EngineTestCase
         $preview = DialogReferenceData::to(GithubRepositoryPreviewDialog::class);
         $values = ['repository' => self::READABLE_REPOSITORY];
 
-        $this->from(route('chats.new'))->post(route('setup.connect.github.account.repository.choose', [
+        $this->from(route('integrations.index'))->post(route('setup.connect.github.account.repository.choose', [
             'integration' => $account->id,
             ...$values,
         ]))
-            ->assertRedirect(route('chats.new'))
+            ->assertRedirect(route('integrations.index'))
             ->assertInertiaFlash('dialog.key', $preview->key)
             ->assertInertiaFlash('dialog.values', $values);
 
         $this->assertDatabaseEmpty('repository_imports');
 
-        $this->assertDialog(route('chats.new'), $preview, static fn (AssertableInertia $page) => $page
+        $this->assertDialog(route('integrations.index'), $preview, static fn (AssertableInertia $page) => $page
             ->where('dialog.preview.repository', self::READABLE_REPOSITORY)
             ->has('dialog.branchPicker.branches'), $values);
     }

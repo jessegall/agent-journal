@@ -11,10 +11,13 @@ use Domain\Comments\Resources\CommentResource;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[PageTest(CommentsIndexPage::class)]
 final class CommentsIndexPageTest extends EngineTestCase
 {
+    use SeedsBookmarks;
+
     public function test_the_comments_show_newest_number_first(): void
     {
         $this->comment();
@@ -34,7 +37,7 @@ final class CommentsIndexPageTest extends EngineTestCase
 
         return $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(text: 'This needs a test.', record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(text: 'This needs a test.', record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
     }

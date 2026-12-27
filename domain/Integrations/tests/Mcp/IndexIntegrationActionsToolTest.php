@@ -13,6 +13,7 @@ use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Mcp\Tools\IndexIntegrationActionsTool;
 use Domain\Integrations\Mcp\Tools\IndexIntegrationsTool;
+use Domain\Integrations\Tests\Support\OffersActions;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Domain\Profiles\ProfilesDomain;
 use Tests\Support\Attributes\ToolTest;
@@ -21,6 +22,7 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(IndexIntegrationActionsTool::class)]
 final class IndexIntegrationActionsToolTest extends EngineTestCase
 {
+    use OffersActions;
     use SeedsServices;
 
     public function test_a_profile_closes_what_the_chat_allows_and_opens_nothing_itself(): void

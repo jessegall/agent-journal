@@ -16,13 +16,12 @@ use Domain\Automation\Mcp\Tools\RunAutomationTool;
 use Domain\Automation\Mcp\Tools\SwitchAutomationTool;
 use Domain\Automation\Mcp\Tools\UpdateAutomationTool;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -32,19 +31,19 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(CreateAutomationTool::class)]
 final class CreateAutomationToolTest extends EngineTestCase
 {
+    use MakesAutomations;
     use SeedsInbox;
     use UsesAutomationTools;
 
     public function test_an_agent_check_waits_for_its_owner_and_a_new_command_asks_again(): void
     {
         [$agent, , $user] = $this->workingHome();
-        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
         $definition = self::creation();
         unset($definition['title']);
         $definition['trigger'] = [
             'type' => 'check',
             'explanation' => 'Looks and changes nothing.',
-            'target' => "project:{$project->id}",
+            'target' => $this->sharedDesk(),
             'command' => 'npm test',
             'everyMinutes' => 5,
         ];
@@ -285,7 +284,7 @@ final class CreateAutomationToolTest extends EngineTestCase
             JournalServer::tool(CreateAutomationTool::class, [
                 ...self::creation(),
                 'action' => [
-                    'key' => 'notifications.create',
+                    'key' => 'desks.note',
                     'input' => ['text' => 'Check the release.'],
                 ],
             ])->assertHasNoErrors();

@@ -16,6 +16,7 @@ use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Models\IntegrationChange;
+use Domain\Integrations\Tests\Support\OffersActions;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Illuminate\Support\Facades\Http;
 use Laravel\Mcp\Server\Testing\TestResponse;
@@ -27,6 +28,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(CallIntegrationActionCommand::class)]
 final class CallIntegrationActionToolTest extends EngineTestCase
 {
+    use OffersActions;
     use SeedsChanges;
 
     public function test_a_read_the_profile_trusts_outputs_at_once_as_outside_text(): void

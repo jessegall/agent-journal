@@ -37,7 +37,7 @@ final class RunAutomationDraftTest extends EngineTestCase
 
         $this->assertSame(RunStatus::Succeeded, AutomationRun::query()->sole()->status);
         $this->assertSame($first->at, $again->at);
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
         $this->assertDatabaseCount('automation_runs', 1);
         $this->assertSame(1, AutomationDraft::query()->count());
 

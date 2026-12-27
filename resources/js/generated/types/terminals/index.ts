@@ -130,8 +130,8 @@ readonly continueUntil: string | null,
 readonly isContinueAllowed: boolean,
 readonly skipsPermissions: boolean,
 readonly canType: boolean,
-readonly isInCopy: boolean,
 readonly copyBranch: string | null,
+readonly isInCopy: boolean,
 };
 export type TerminalUpdateData = {
 readonly needsUpdate: boolean,

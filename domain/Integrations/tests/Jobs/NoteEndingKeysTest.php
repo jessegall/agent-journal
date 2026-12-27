@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Jobs;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Some;
 use Domain\Integrations\Jobs\NoteEndingKeys;
 use Domain\Integrations\Tests\Support\PlaysGitlab;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Notifications\Models\Notification;
+use Domain\Notifications\NotificationsDomain;
 use Illuminate\Support\Carbon;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(NotificationsDomain::class)]
 #[Tests(NoteEndingKeys::class)]
 final class NoteEndingKeysTest extends EngineTestCase
 {

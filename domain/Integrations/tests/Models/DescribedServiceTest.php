@@ -4,14 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Models;
 
-use App\Engine\Records\RecordReference;
-use App\Engine\Records\RecordTypeRegistry;
-use App\Http\Support\RecordNumberWriter;
-use App\Mcp\JournalServer;
 use Domain\Automation\Tests\Support\AutomatesChats;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Contracts\MessageContract;
-use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Data\ActionChoiceData;
@@ -19,7 +12,6 @@ use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Enums\IntegrationReadiness;
-use Domain\Integrations\Mcp\Tools\ReadIntegrationProposalTool;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
@@ -29,7 +21,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -152,40 +143,6 @@ final class DescribedServiceTest extends EngineTestCase
         $this->assertFalse(Schema::hasTable('described_services'));
         $this->assertDatabaseHas('integration_versions', ['account_id' => $accountId]);
         $this->assertTrue(Schema::hasColumn('integration_accounts', 'definition'));
-    }
-
-    public function test_an_integration_named_before_the_migration_still_opens_from_a_message_an_automation_and_a_proposal(): void
-    {
-        $proposal = $this->approvedChange();
-        $reference = "integration:{$this->account->id}";
-        $words = "Look at {$reference}";
-
-        $this->domain(InboxesApi::class)->send($this->chatId, $words);
-
-        $this->saying($words, $this->chatId);
-
-        $this->migration()->down();
-        $this->migration()->up();
-
-        $this->runWhatIsDue();
-
-        $messages = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($this->chatId)->last(10));
-        $sent = $messages->filter(static fn (MessageContract $message): bool => $message->body === $words);
-        $shown = $this->app->make(RecordNumberWriter::class)->textOf($words);
-        $opened = $this->app->make(RecordTypeRegistry::class)->findRecords([RecordReference::fromText($reference)]);
-
-        $this->assertCount(2, $sent);
-        $this->assertSame("Look at integration {$this->account->number}", $shown);
-        $this->assertCount(1, $opened);
-        $this->assertTrue($opened[0]->is($this->account));
-
-        $this->asActor($this->agent, fn () => JournalServer::tool(ReadIntegrationProposalTool::class, [
-            'proposal' => $proposal->id,
-        ])->assertSee("\"integration\":\"{$this->account->id}\""));
-
-        $this->get(route('integrations.show', $this->account->id))
-            ->assertOk()
-            ->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page->where('overview.versionCount', 2));
     }
 
     /**

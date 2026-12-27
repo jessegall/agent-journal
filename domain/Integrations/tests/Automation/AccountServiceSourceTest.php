@@ -6,6 +6,8 @@ namespace Domain\Integrations\Tests\Automation;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
+use App\Http\Data\DialogReferenceData;
 use Domain\Automation\Data\AutomationDraftCardData;
 use Domain\Automation\Data\AutomationIntegrationData;
 use Domain\Automation\Dto\ServiceStanding;
@@ -14,16 +16,19 @@ use Domain\Automation\Enums\ServiceState;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\ServiceRegistry;
+use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Automation\AccountServiceSource;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
+use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Enums\IntegrationReach;
+use Domain\Integrations\Http\Dialogs\SentryDialog;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposals;
@@ -184,6 +189,35 @@ final class AccountServiceSourceTest extends EngineTestCase
         $this->assertSame([$account], $this->turnedOn($draft)->services()->references());
     }
 
+    public function test_a_missing_service_that_is_built_in_is_connected_on_the_page_itself(): void
+    {
+        $this->startProposing();
+
+        $missing = $this->standingOfNamed('Sentry');
+
+        $this->assertSame([ServiceState::NotConnected, Icon::Sentry], [$missing->state, $missing->icon]);
+        $this->assertSame(
+            DialogReferenceData::to(SentryDialog::class)->key,
+            $missing->action->get()->dialog->get()->key,
+        );
+    }
+
+    public function test_a_service_the_owner_gave_another_name_is_found_by_its_address(): void
+    {
+        $this->startProposing();
+
+        $address = ['servers' => [['url' => 'https://mcp.sentry.dev']]];
+        $draft = $this->weatherDraft($this->weatherSpecification($address));
+        $service = $draft->toService('Errors of the shop', ActionChoiceData::from(['isAll' => true]));
+
+        $this->asActor($this->user, fn () => $this->dispatch(new CreateDescribedServiceCommand($service)));
+
+        $account = IntegrationAccount::query()->findOrFail($draft->accountId);
+
+        $this->assertSame(self::reference($account), $this->standingOfNamed('Sentry')->reference);
+        $this->assertSame(ServiceState::NotConnected, $this->standingOfNamed('Sent')->state);
+    }
+
     public function test_a_service_of_one_chat_is_not_ready_in_another(): void
     {
         $account = $this->approvedIntegration(IntegrationReach::OneChat);
@@ -256,6 +290,17 @@ final class AccountServiceSourceTest extends EngineTestCase
         );
 
         return RecordReference::to(Inbox::class, $chat->id);
+    }
+
+    /**
+     * How the service an automation names stands for the chat.
+     */
+    private function standingOfNamed(string $name): ServiceStanding
+    {
+        $references = $this->services()->referencesFor([$name], $this->chat());
+        $uses = new ServiceUseBag(array_fill_keys($references, []));
+
+        return $this->services()->standingsOf($uses, $this->chat())[$references[0]];
     }
 
     /**

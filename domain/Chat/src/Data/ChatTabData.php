@@ -15,6 +15,7 @@ use Domain\Chat\Enums\ChatTabStatus;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Illuminate\Support\Carbon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -44,6 +45,7 @@ final class ChatTabData extends JournalData implements Contextual
      * @param  Option<ChatAgentMarkData>  $agent  the chat's agent; none for a chat without one
      * @param  Option<MenuReferenceData>  $contextMenu  the chat's menu, which the tab opens on a right click
      * @param  Option<float>  $position  the tab's place within its group, when shown in the tab strip
+     * @param  Option<string>  $lastWrittenAt  when something was last written in it; none where only open chats show
      */
     public function __construct(
         public readonly string $key,
@@ -59,7 +61,16 @@ final class ChatTabData extends JournalData implements Contextual
         public readonly Option $agent,
         public readonly Option $contextMenu,
         public readonly Option $position = new None(),
+        public readonly Option $lastWrittenAt = new None(),
     ) {}
+
+    /**
+     * The same chat with when something was last written in it.
+     */
+    public function writtenAt(Carbon $time): self
+    {
+        return clone ($this, ['lastWrittenAt' => new Some($time->toIso8601String())]);
+    }
 
     /**
      * The tab of a chat that is not started yet, which stands last.

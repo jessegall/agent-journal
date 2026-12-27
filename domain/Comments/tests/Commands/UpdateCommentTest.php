@@ -18,13 +18,15 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[CommandTest(UpdateCommentCommand::class)]
 final class UpdateCommentTest extends EngineTestCase
 {
+    use SeedsBookmarks;
     use SeedsInbox;
 
-    private const string SECOND_RECORD = 'task:01JBBBBBBBBBBBBBBBBBBBBBBB';
+    private const string SECOND_RECORD = 'bookmark:01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     private const string SAMPLE_CURRENT_NEEDS_TWO = 'This needs two tests.';
 
@@ -85,7 +87,7 @@ final class UpdateCommentTest extends EngineTestCase
 
     private function reply(string $parentId): CommentResource|Comment
     {
-        $data = CreateCommentData::new('Agreed.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA');
+        $data = CreateCommentData::new('Agreed.', 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA');
 
         return $this->dispatch(new CreateCommentCommand($data, new Some($parentId)));
     }
@@ -96,7 +98,7 @@ final class UpdateCommentTest extends EngineTestCase
 
         return $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(text: 'This needs a test.', record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(text: 'This needs a test.', record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
     }

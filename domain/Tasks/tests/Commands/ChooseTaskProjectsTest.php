@@ -22,9 +22,7 @@ use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskProjectChoice;
-use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
-use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -62,20 +60,6 @@ final class ChooseTaskProjectsTest extends EngineTestCase
             ->where('dialog.fields.0.options.0.group', $checkout->project->name)
             ->where('dialog.fields.1.value', ChooseTaskProjectsData::LATER)
             ->where('dialog.fields.2.chosen', [$own->id, $after->id, $before->id]));
-    }
-
-    public function test_an_agent_in_a_terminal_worked_in_the_project_of_its_chat(): void
-    {
-        Bus::fake();
-
-        $chat = TerminalChat::query()->forRun($this->startedChat()->id)->firstOrFail();
-        $task = $this->oldTask($this->current()->actor(), 'Made in a terminal');
-
-        Task::query()->whereKey($task->id)->update(['actor_id' => $chat->agent_actor_id]);
-
-        $this->dispatch(new ChooseTaskProjectsCommand(ChooseTaskProjectsData::new([$task->id])));
-
-        $this->assertSame($chat->project_id, $task->refresh()->project_id->getOrElse(null));
     }
 
     public function test_what_was_chosen_shows_on_the_page_and_undo_skips_a_task_that_moved_since(): void

@@ -32,49 +32,57 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
      * @param  string  $id
      * @param  string  $actorId
      * @param  Option<string>  $holderActorId
-     * @param  Option<string>  $giverActorId
      * @param  Option<string>  $projectId
-     * @param  TaskHolding  $holding
-     * @param  int  $holderRevision
-     * @param  TaskPlace  $place
-     * @param  int  $projectChanges
+     * @param  Option<string>  $giverActorId
+     * @param  Option<string>  $briefActorId
      * @param  int  $number
      * @param  string  $title
      * @param  Option<string>  $brief
      * @param  TaskStatus  $status
      * @param  Option<string>  $outcome
-     * @param  Option<string>  $startedAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<TaskLogResource>  $lastLog
-     * @param  Option<Collection<int, TaskLogResource>>  $logs
      * @param  int  $priority
      * @param  Option<int>  $complexity
+     * @param  Option<string>  $startedAt
+     * @param  int  $projectChanges
+     * @param  int  $holderRevision
+     * @param  TaskHolding  $holding
+     * @param  TaskPlace  $place
+     * @param  Option<Collection<int, TaskLogResource>>  $importantLogs
+     * @param  Option<TaskLogResource>  $lastLog
+     * @param  Option<Collection<int, TaskLogResource>>  $logs
+     * @param  Option<Collection<int, TaskLogResource>>  $logsInOrder
      */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,
         public readonly Option $holderActorId,
-        public readonly Option $giverActorId,
         public readonly Option $projectId,
-        public readonly TaskHolding $holding,
-        public readonly int $holderRevision,
-        public readonly TaskPlace $place,
-        public readonly int $projectChanges,
+        public readonly Option $giverActorId,
+        public readonly Option $briefActorId,
         public readonly int $number,
         public readonly string $title,
         public readonly Option $brief,
         public readonly TaskStatus $status,
         public readonly Option $outcome,
-        public readonly Option $startedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly int $priority,
+        public readonly Option $complexity,
+        public readonly Option $startedAt,
+        public readonly int $projectChanges,
+        public readonly int $holderRevision,
+        public readonly TaskHolding $holding,
+        public readonly TaskPlace $place,
+        #[RelatedResourceOf(TaskLog::class)]
+        public readonly Option $importantLogs,
         #[RelatedResourceOf(TaskLog::class)]
         public readonly Option $lastLog,
         #[RelatedResourceOf(TaskLog::class)]
         public readonly Option $logs,
-        public readonly int $priority,
-        public readonly Option $complexity,
+        #[RelatedResourceOf(TaskLog::class)]
+        public readonly Option $logsInOrder,
     ) {}
 
     /**

@@ -26,9 +26,9 @@ final class ChatAccountResource extends JournalResource
      * @param  string  $inboxId
      * @param  string  $accountId
      * @param  ChatAccountAccess  $access
-     * @param  bool  $isChosen
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  bool  $isChosen
      * @param  Option<IntegrationAccountResource>  $account
      */
     public function __construct(
@@ -36,9 +36,9 @@ final class ChatAccountResource extends JournalResource
         public readonly string $inboxId,
         public readonly string $accountId,
         public readonly ChatAccountAccess $access,
-        public readonly bool $isChosen,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly bool $isChosen,
         #[RelatedResourceOf(IntegrationAccount::class)]
         public readonly Option $account,
     ) {}

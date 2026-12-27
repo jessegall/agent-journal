@@ -19,16 +19,15 @@ final class TagsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->task('Compare two price lists');
-        $stock = $this->tag('stock', $this->task(), $task, $this->document());
-        $prices = $this->tag('prices', $task);
-        $counts = [trans_choice('tasks.landing.count', 2), trans_choice('documents.landing.count', 1)];
+        $bookmark = $this->bookmarkReference(title: 'Compare two price lists');
+        $stock = $this->tag('stock', $this->bookmarkReference(), $bookmark, $this->bookmarkReference());
+        $prices = $this->tag('prices', $bookmark);
 
         $this->get('/tags')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 2)
             ->where('results.items.0.key', $stock->id)
             ->where('results.items.0.count', 3)
-            ->where('results.items.0.line', implode(' · ', $counts))
+            ->where('results.items.0.line', '3 bookmarks')
             ->where('landing.line', implode(' · ', [
                 trans_choice('tags.landing.tags', 2),
                 trans_choice('tags.landing.records', 3),
@@ -46,28 +45,15 @@ final class TagsIndexPageTest extends EngineTestCase
             ->where('frame.empty.title', __('tags.empty_notice.title')));
     }
 
-    public function test_the_tags_to_choose_from_are_read_when_the_list_opens(): void
-    {
-        $this->actor();
-
-        $tag = $this->tag('stock', $this->task());
-
-        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('tagChoices')
-            ->reloadOnly('tagChoices', fn (AssertableInertia $reload) => $reload
-                ->where('tagChoices.0.id', $tag->id)
-                ->where('tagChoices.0.count', 1)));
-    }
-
     public function test_the_tags_one_record_has_stand_in_a_part_of_their_own_which_folds(): void
     {
         $this->actor();
 
-        $task = $this->task();
+        $bookmark = $this->bookmarkReference();
 
-        $this->tag('stock', $task, $this->note());
-        $this->tag('stocking', $task);
-        $this->tag('prices', $task);
+        $this->tag('stock', $bookmark, $this->bookmarkReference());
+        $this->tag('stocking', $bookmark);
+        $this->tag('prices', $bookmark);
 
         $this->get('/tags')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.sections.0.isRest', true)

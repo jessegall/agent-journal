@@ -137,23 +137,6 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->assertSame([], $this->recentOf($secondRunId, $secondChatId));
     }
 
-    public function test_a_journal_tool_shows_its_words(): void
-    {
-        $runId = $this->startChatRun($this->agent, $this->chatId);
-
-        $this->requestTool($runId, 'mcp__journal__tasks_create', self::SECRET);
-
-        $shown = $this->recentOf($runId, $this->chatId)[0];
-        $expected = $this->app->make(ToolLabelReader::class)->labelOf('mcp__journal__tasks_create');
-
-        $this->assertSame(
-            $expected,
-            $shown->title,
-        );
-
-        $this->assertTrue($shown->subject->isEmpty());
-    }
-
     public function test_a_tool_neither_the_journal_nor_a_driver_knows_shows_a_plain_word(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);

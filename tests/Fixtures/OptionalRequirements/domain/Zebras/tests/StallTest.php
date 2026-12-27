@@ -8,6 +8,9 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Tests\Fixtures\OptionalRequirements\Domain\Fields\FieldsDomain;
 use Tests\Fixtures\OptionalRequirements\Domain\Stables\Stall;
 use Tests\Fixtures\OptionalRequirements\Domain\Stables\StablesDomain;
+use Tests\Fixtures\OptionalRequirements\Domain\Zebras\ZebraPage;
+use Tests\Fixtures\OptionalRequirements\Domain\Zebras\ZebraStallPage;
+use Tests\Support\Attributes\Tests;
 
 final class UnmarkedStallTest
 {
@@ -23,3 +26,28 @@ final class MarkedStallTest
 #[RequiresOptionalDomain(FieldsDomain::class)]
 final class UndeclaredFieldsTest
 {}
+
+#[Tests(ZebraStallPage::class)]
+final class ZebraStallPageTest
+{
+    public function __construct(private Stall $stall) {}
+}
+
+#[Tests(ZebraPage::class)]
+final class ZebraPageTest
+{
+    public function __construct(private Stall $stall) {}
+}
+
+#[RequiresOptionalDomain(StablesDomain::class)]
+trait SeedsStalls
+{
+    private Stall $seeded;
+}
+
+final class SeededStallTest
+{
+    use SeedsStalls;
+
+    public function __construct(private Stall $stall) {}
+}

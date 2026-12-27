@@ -83,6 +83,7 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Pages\ChatScriptPage;
 use Domain\Scripts\Recipients\AgentRecipient;
+use Domain\Scripts\Recipients\NotificationSender;
 use Domain\Scripts\Recipients\UserRecipient;
 use Domain\Scripts\Runs\ScriptCommandSource;
 use Domain\Scripts\Scopes\AgentScope;
@@ -151,6 +152,7 @@ use Override;
         ScriptCommandSource::class,
         AgentRecipient::class,
         UserRecipient::class,
+        NotificationSender::class,
         ProfileScriptBinding::class,
         ...self::KEYWORDS,
         ...self::CONDITIONS,

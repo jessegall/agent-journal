@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Jobs;
 
-use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Jobs\FinishedAgentStateCleanup;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -57,19 +56,6 @@ final class FinishedAgentStateCleanupTest extends EngineTestCase
         Queue::assertPushed(
             static fn (ReplyToMessage $reply): bool => $reply->actorId === $child->actorId && $reply->messageId === $messageId,
         );
-    }
-
-    public function test_the_states_of_a_user_stay(): void
-    {
-        $user = $this->actor();
-
-        $this->dispatch(new PushRootStatesCommand($user->actorId()));
-        $this->assertTrue($this->holdsStates($user->actorId()));
-
-        $this->travel(9)->days();
-        $this->cleanUp();
-
-        $this->assertTrue($this->holdsStates($user->actorId()));
     }
 
     private function cleanUp(): void

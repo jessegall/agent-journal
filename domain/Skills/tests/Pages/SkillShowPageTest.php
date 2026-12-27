@@ -31,7 +31,7 @@ final class SkillShowPageTest extends EngineTestCase
             ->where('text.titleName', 'name')
             ->where('text.body', self::FIRST_BODY)
             ->where('text.primaryAction', null)
-            ->has('panels', 3)
+            ->has('panels', 2)
             ->where('breadcrumbs.0.href', route('skills.index')));
 
         $text = $page->inertiaProps('text');

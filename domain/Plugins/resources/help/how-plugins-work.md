@@ -27,6 +27,8 @@ Such a plugin also has a button beside **Folders** that looks again, such as **A
 
 Nothing of a plugin runs before you approved that release. You see what is in it, and an agent can review it for you. A new release waits for your approval again, and the old one works on until then.
 
+An agent can propose a plugin, or a newer release of one. A card in its chat then shows what it is, where it comes from and what it may do more. Only you, as an owner of the journal, press **Approve**, and the project of that agent gets it at once. When its address is new here, you press **Load** first: until then the journal does not contact it.
+
 ## Where it runs
 
 A plugin runs in a container of its own, with the files of the project it is switched on for.

@@ -12,11 +12,13 @@ use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Http\Requests\ScriptChatRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class OpenScriptChatController
 {
     public function __construct(

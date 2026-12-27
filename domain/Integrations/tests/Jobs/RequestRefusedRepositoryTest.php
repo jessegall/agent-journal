@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Jobs;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequestCommand;
 use Domain\Integrations\Data\AnswerRepositoryRequestData;
 use Domain\Integrations\Enums\ChatAccountAccess;
@@ -22,6 +24,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[Tests(RequestRefusedRepository::class)]
 final class RequestRefusedRepositoryTest extends EngineTestCase
 {

@@ -6,9 +6,11 @@ namespace Domain\Integrations\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\Builders\ServiceSourceFormDataBuilder;
 use Domain\Integrations\Enums\IntegrationSource;
+use Domain\Integrations\Enums\SentryPlace;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,6 +22,19 @@ final class ServiceSourceFormData extends JournalData
 {
     use ServiceSourceFormDataBuilder;
 
+    /**
+     * @param  string  $line
+     * @param  string  $label
+     * @param  string  $placeholder
+     * @param  bool  $takesSpecification
+     * @param  string  $fileLabel
+     * @param  string  $addressLabel
+     * @param  string  $addressHint
+     * @param  string  $submit
+     * @param  string  $cancel
+     * @param  string  $readHref
+     * @param  Option<string>  $given  the address that is filled in already
+     */
     public function __construct(
         public readonly string $line,
         public readonly string $label,
@@ -31,6 +46,7 @@ final class ServiceSourceFormData extends JournalData
         public readonly string $submit,
         public readonly string $cancel,
         public readonly string $readHref,
+        public readonly Option $given = new None(),
     ) {}
 
     /**
@@ -60,6 +76,27 @@ final class ServiceSourceFormData extends JournalData
             ->submit(__('integrations.source.submit'))
             ->cancel(__('core.frontend.words.cancel'))
             ->readHref($href)
+            ->given(new None())
+            ->build();
+    }
+
+    /**
+     * The form of the address of a Sentry.
+     */
+    public static function ofSentry(SentryPlace $place): self
+    {
+        return self::builder()
+            ->line(__("integrations.sentry.{$place->value}.line"))
+            ->label(__('integrations.source.mcp.label'))
+            ->placeholder(__('integrations.sentry.placeholder'))
+            ->takesSpecification(false)
+            ->fileLabel(__('integrations.source.file'))
+            ->addressLabel(__('integrations.source.address'))
+            ->addressHint(__('integrations.source.address_hint'))
+            ->submit(__('integrations.sentry.submit'))
+            ->cancel(__('core.frontend.words.cancel'))
+            ->readHref(route('integrations.sentry.read'))
+            ->given($place->address())
             ->build();
     }
 }

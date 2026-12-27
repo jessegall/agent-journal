@@ -90,6 +90,7 @@ use Override;
  * @property-read int|null $reactions_count
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
+ * @property-read mixed $last_written_at
  * @property-read int $unread_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> archived()
@@ -112,6 +113,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withAnyMember(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> withLastWrittenAt()
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withNobodyBut(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withSelectedMembers()
@@ -164,6 +166,7 @@ final class Inbox extends RootModel implements
             'owner_actor_id' => ClearableOption::class,
             'is_archived' => 'boolean',
             'label_revision' => 'integer',
+            'last_written_at' => 'datetime',
             'unread_count' => 'integer',
             'work_subjects' => 'array',
         ];
@@ -960,6 +963,21 @@ final class Inbox extends RootModel implements
     protected function prioritizingIds(Builder $query, string $encodedIds): void
     {
         $query->orderByRaw('(inboxes.id in (select jsonb_array_elements_text(?::jsonb))) desc', [$encodedIds]);
+    }
+
+    /**
+     * Selects when something was last written in each inbox: its newest message, or when it was created without one.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withLastWrittenAt(Builder $query): void
+    {
+        $newest = Relation::noConstraints($this->messages(...))->getQuery()
+            ->whereColumn('messages.inbox_id', 'inboxes.id')
+            ->selectRaw('coalesce(max(messages.created_at), inboxes.created_at)');
+
+        $query->addSelect(['last_written_at' => $newest]);
     }
 
     /**

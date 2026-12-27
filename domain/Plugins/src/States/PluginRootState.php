@@ -10,6 +10,10 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Plugins\Enums\PluginProposalStatus;
+use Domain\Plugins\Events\PluginProposalDecided;
+use Domain\Plugins\Jobs\HandPluginDecision;
+use Domain\Plugins\Models\PluginProposal;
 use Domain\Plugins\Support\AdvisoryCheckPlanner;
 use Generator;
 
@@ -24,6 +28,8 @@ final class PluginRootState extends ActorState
         private readonly StateBuilder $states,
         private readonly AdvisoryCheckPlanner $planner,
     ) {}
+
+    // ----------[ Events ]----------
 
     /**
      * Starts or renews the state of each check the agent's changed files make due.
@@ -41,5 +47,42 @@ final class PluginRootState extends ActorState
         foreach ($this->planner->checksFor($event) as $planned) {
             yield $this->states->build(PluginCheckState::class, $planned->stateValues(), $this->actorId);
         }
+    }
+
+    /**
+     * Gives an agent that proposed a plugin what became of it.
+     *
+     * @param  PluginProposalDecided  $event
+     * @return Generator<mixed, HandPluginDecision>
+     */
+    #[ForActor('proposerActorId')]
+    public function onPluginProposalDecided(PluginProposalDecided $event): Generator
+    {
+        if ($event->proposerActorId !== $this->actorId) {
+            return;
+        }
+
+        foreach (PluginProposal::findById($event->proposalId) as $proposal) {
+            yield new HandPluginDecision($this->actorId, $proposal->id, self::decisionLineOf($proposal));
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * What the agent reads about the decision.
+     */
+    private static function decisionLineOf(PluginProposal $proposal): string
+    {
+        $isOnNowhere = $proposal->status->is(PluginProposalStatus::Approved) && $proposal->project_id->isEmpty();
+        $line = $isOnNowhere ? 'approved_without_project' : $proposal->status->value;
+
+        $values = ['plugin' => $proposal->title()];
+
+        foreach ($proposal->failure as $reason) {
+            $values['reason'] = $reason;
+        }
+
+        return __("plugins.prompts.proposal.{$line}", $values);
     }
 }

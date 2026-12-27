@@ -11,5 +11,9 @@ use App\Engine\Data\JournalResource;
  */
 final class BookmarkResource extends JournalResource
 {
-    public function __construct(public readonly string $id, public readonly string $title) {}
+    public function __construct(
+        public readonly string $id,
+        public readonly string $title,
+        public readonly int $number,
+    ) {}
 }

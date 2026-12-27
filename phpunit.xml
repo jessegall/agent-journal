@@ -94,6 +94,16 @@
         </testsuite>
         <!-- The app's own parts beside the engine: sign-in. -->
         <testsuite name="App">
+            <directory>tests/Automation</directory>
+            <directory>tests/Chat</directory>
+            <directory>tests/Integrations</directory>
+            <directory>tests/JournalLinks</directory>
+            <directory>tests/Plans</directory>
+            <directory>tests/Profiles</directory>
+            <directory>tests/Projects</directory>
+            <directory>tests/Scripts</directory>
+            <directory>tests/Skills</directory>
+            <directory>tests/Tasks</directory>
             <directory>tests/Http</directory>
             <directory>tests/Mcp</directory>
             <directory>tests/Drivers</directory>

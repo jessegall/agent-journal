@@ -47,6 +47,15 @@ interface InboxContract extends ApiRecord
     public function unreadCount(): int;
 
     /**
+     * When something was last written in it, or when it was created while it holds no message.
+     *
+     * @return Carbon
+     *
+     * @throws RelationNotSelected when the time was not selected
+     */
+    public function lastWrittenAt(): Carbon;
+
+    /**
      * When the actor joined this inbox, if they are a member.
      *
      * @param  string  $actorId

@@ -20,6 +20,7 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Property;
+use PhpParser\Node\Stmt\Trait_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -83,7 +84,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-requirement:8';
+        return 'domain-requirement:9';
     }
 
     /**
@@ -142,6 +143,14 @@ final readonly class DomainRequirementValidator extends CodeValidator
                 ? self::domainsNamedBy(DomainDependencyReader::optionalOf($class))
                 : array_map(self::domainOf(...), DomainDependencyReader::marksOf($class));
 
+            if ($marks !== [] && (! $isTestFile || $class instanceof Trait_)) {
+                $facts[] = self::fact('marked', $domain, [$className], $marks);
+            }
+
+            if ($isTestFile) {
+                array_push($marks, ...DomainDependencyReader::subjectsOf($class));
+            }
+
             $attributeNames = array_map(
                 static fn (Attribute $attribute): Name => $attribute->name,
                 array_merge([], ...array_column($class->attrGroups, 'attrs')),
@@ -195,8 +204,11 @@ final readonly class DomainRequirementValidator extends CodeValidator
     public function validate(array $facts): array
     {
         $byType = [];
+        $all = array_merge([], ...array_values($facts));
+        $marksByClass = self::marksByClassIn($all);
 
-        foreach (array_merge([], ...array_values($facts)) as $fact) {
+        foreach ($all as $fact) {
+            $fact['marks'] = self::marksWithSubjects($fact['marks'], $marksByClass);
             $byType[$fact['type']][] = $fact;
         }
 
@@ -222,6 +234,40 @@ final readonly class DomainRequirementValidator extends CodeValidator
         sort($unique);
 
         return $unique;
+    }
+
+    /**
+     * The optional domains each marked class is marked for, by the full name of the class.
+     *
+     * @param  list<Fact>  $facts
+     * @return array<string, list<string>>
+     */
+    private static function marksByClassIn(array $facts): array
+    {
+        $marked = array_filter($facts, static fn (array $fact): bool => $fact['type'] === 'marked');
+
+        return array_column(
+            array_map(static fn (array $fact): array => [$fact['named'][0] ?? '', $fact['marks']], $marked),
+            1,
+            0,
+        );
+    }
+
+    /**
+     * The marks, with the ones of a class that is tested in the place of its name.
+     *
+     * @param  list<string>  $marks
+     * @param  array<string, list<string>>  $marksByClass
+     * @return list<string>
+     */
+    private static function marksWithSubjects(array $marks, array $marksByClass): array
+    {
+        $domains = array_map(
+            static fn (string $mark): array => str_contains($mark, '\\') ? $marksByClass[$mark] ?? [] : [$mark],
+            $marks,
+        );
+
+        return array_merge([], ...$domains);
     }
 
     /**
@@ -724,12 +770,13 @@ final readonly class DomainRequirementValidator extends CodeValidator
                         ],
                     ),
                     new FixtureCase(
-                        'a class marked for an optional domain uses it and its API, and an unmarked one uses neither',
+                        'a class marked for an optional domain uses it and its API, as does the test of a marked class, and an unmarked one uses neither',
                         ['tests/Fixtures/OptionalRequirements'],
                         [
                             "tests/Fixtures/OptionalRequirements/Domains.php:26\tZebras uses Stables without requiring it",
-                            "tests/Fixtures/OptionalRequirements/domain/Zebras/tests/StallTest.php:14\tZebras uses Stables without requiring it",
-                            "tests/Fixtures/OptionalRequirements/domain/Zebras/tests/StallTest.php:23\tZebras uses Fields without requiring it",
+                            "tests/Fixtures/OptionalRequirements/domain/Zebras/tests/StallTest.php:17\tZebras uses Stables without requiring it",
+                            "tests/Fixtures/OptionalRequirements/domain/Zebras/tests/StallTest.php:26\tZebras uses Fields without requiring it",
+                            "tests/Fixtures/OptionalRequirements/domain/Zebras/tests/StallTest.php:39\tZebras uses Stables without requiring it",
                         ],
                     ),
                     new FixtureCase(

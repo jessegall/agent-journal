@@ -24,7 +24,7 @@ final class UndockItemTest extends EngineTestCase
     public function test_the_user_closes_a_pinned_card(): void
     {
         $inboxId = $this->dockChat();
-        $item = $this->dockTask($inboxId);
+        $item = $this->dockBookmark($inboxId);
 
         $this->dispatch(
             new UpdateDockItemCommand(
@@ -44,8 +44,8 @@ final class UndockItemTest extends EngineTestCase
     public function test_an_agent_is_refused_a_pinned_or_waiting_card_whatever_it_sends(): void
     {
         $agent = $this->agentActor();
-        $inboxId = $this->workingChat();
-        $pinned = $this->dockTask($inboxId);
+        $inboxId = $this->dockChat();
+        $pinned = $this->dockBookmark($inboxId);
         $waiting = $this->dockQuestion($inboxId);
 
         $this->dispatch(
@@ -69,7 +69,7 @@ final class UndockItemTest extends EngineTestCase
     public function test_an_old_version_leaves_the_card_open(): void
     {
         $inboxId = $this->dockChat();
-        $item = $this->dockTask($inboxId);
+        $item = $this->dockBookmark($inboxId);
 
         $this->dispatch(
             new UpdateDockItemCommand(

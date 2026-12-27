@@ -8,6 +8,7 @@ use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ReadActionsGrant;
+use Domain\Integrations\Tests\Support\OffersActions;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
@@ -21,6 +22,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(ActionApprovalGrant::class)]
 final class ActionApprovalGrantTest extends EngineTestCase
 {
+    use OffersActions;
     use SeedsServices;
 
     #[TestWith([true], 'of the user the agent works for')]

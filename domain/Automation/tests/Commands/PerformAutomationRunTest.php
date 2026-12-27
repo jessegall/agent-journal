@@ -43,7 +43,7 @@ final class PerformAutomationRunTest extends EngineTestCase
         $this->assertTrue($first->finishedAt->isDefined());
         $this->assertSame(RecordReference::to(Bookmark::class, $run->id)->toText(), $first->receipt->get());
         $this->assertSame($first->receipt->get(), $again->receipt->get());
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
         $this->assertSame(AutomationStatus::Done, $this->stored($automation->id)->status);
 
         $this->assertRaisedTimes(AutomationRunEnded::class, 1);
@@ -68,7 +68,7 @@ final class PerformAutomationRunTest extends EngineTestCase
 
         $this->assertSame(RunStatus::Cancelled, $ended->status);
         $this->assertTrue($ended->receipt->isEmpty());
-        $this->assertDatabaseCount('notifications', 0);
+        $this->assertDatabaseCount('fixture_bookmarks', 0);
         $this->assertSame(AutomationStatus::Off, $this->stored($automation->id)->status);
     }
 
@@ -84,7 +84,7 @@ final class PerformAutomationRunTest extends EngineTestCase
             RuntimeException::class,
         );
 
-        $this->assertDatabaseCount('notifications', 0);
+        $this->assertDatabaseCount('fixture_bookmarks', 0);
         $this->assertSame(RunStatus::Waiting, AutomationRun::query()->sole()->status);
     }
 

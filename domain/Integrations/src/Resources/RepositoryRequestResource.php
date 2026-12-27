@@ -29,7 +29,7 @@ final class RepositoryRequestResource extends JournalResource
      * @param  string  $actorId
      * @param  bool  $isForOthers
      * @param  list<RequestedRepositoryData>  $repositories
-     * @param  Option<Carbon>  $endedAt
+     * @param  Option<string>  $endedAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<IntegrationAccountResource>  $account

@@ -44,9 +44,9 @@ final class LeaveJournalLinkTest extends EngineTestCase
 
         $link = $this->hostLink($this->actor());
 
-        $this->from(route('chats.index'))
+        $this->from(url('/settings'))
             ->post(ReaderActionAddress::of(LeaveJournalLinkCommand::class, $link->id))
-            ->assertRedirect(route('chats.index'));
+            ->assertRedirect(url('/settings'));
 
         $this->assertSame(JournalLinkStatus::Ended, $link->refresh()->state);
     }

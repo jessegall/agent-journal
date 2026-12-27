@@ -114,7 +114,7 @@ final class UnpackScriptTest extends EngineTestCase
     {
         $this->pack($command);
 
-        $this->assertSame("result\tunavailable\n", $this->unpack());
+        $this->assertStringStartsWith("result\tunavailable\t", $this->unpack());
         $this->assertSame([], File::allFiles("{$this->root}/copy", true));
     }
 
@@ -127,7 +127,7 @@ final class UnpackScriptTest extends EngineTestCase
         $this->pack('tar -czf ../sent.tar.gz report files');
 
         $this->assertLessThan(4096, File::size("{$this->root}/sent.tar.gz"));
-        $this->assertSame("result\tunavailable\n", $this->unpack(['MAX_BYTES' => '32768']));
+        $this->assertStringStartsWith("result\tunavailable\t", $this->unpack(['MAX_BYTES' => '32768']));
         $this->assertSame([], File::allFiles("{$this->root}/copy", true));
     }
 

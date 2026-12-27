@@ -139,7 +139,6 @@ return [
     // ----------[ Choices ]----------
 
     'choices.found' => 'Chats',
-    'choices.needs_you' => 'Needs you',
     'choices.open' => 'Open chats',
     'choices.recent' => 'Recent',
 
@@ -328,6 +327,7 @@ return [
     'frontend.form.refused_message.discard' => 'Discard',
     'frontend.form.refused_message.not_sent' => 'Not sent',
     'frontend.layout.chat_panel_button.open' => 'Open side panel',
+    'frontend.layout.hidden_tabs_button.count' => ':count more',
     'frontend.layout.hidden_tabs_button.label' => '{1} :count more chat|[2,*] :count more chats',
     'frontend.layout.hidden_tabs_button.needs_you' => 'Needs you',
     'frontend.list.activity_item.refused' => 'Refused',

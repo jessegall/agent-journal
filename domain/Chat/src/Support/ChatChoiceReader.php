@@ -14,6 +14,9 @@ use Domain\Chat\Data\ChatChoiceGroupData;
 use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Models\ChatPreference;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
@@ -36,9 +39,15 @@ final readonly class ChatChoiceReader
      */
     private const int FOUND_LIMIT = 12;
 
+    /**
+     * The most agents whose name holds the words of a search, the newest first.
+     */
+    private const int NAMED_AGENT_LIMIT = 50;
+
     public function __construct(
         private CurrentActor $current,
         private InboxesApi $inboxes,
+        private AgentsApi $agents,
         private ChatAgentMarkReader $agentMarks,
         private WaitingChatReader $waiting,
     ) {}
@@ -98,7 +107,7 @@ final readonly class ChatChoiceReader
     }
 
     /**
-     * The chats whose name holds the words, in one group.
+     * The chats whose name, or that of their agent, holds the words, in one group.
      *
      * @param  InboxFilters  $everyChat
      * @param  string  $words
@@ -106,13 +115,18 @@ final readonly class ChatChoiceReader
      */
     private function foundGroups(InboxFilters $everyChat, string $words): array
     {
-        $found = $this->inboxes->findMany($everyChat->labelContains($words)->limit(self::FOUND_LIMIT))->values();
+        $named = $this->agents->findMany(AgentFilters::all()->nameContains($words)->limit(self::NAMED_AGENT_LIMIT));
+        $actorIds = $named->map(static fn (AgentContract $agent): string => $agent->actorId)->values()->all();
+        $holdingWords = $everyChat->labelContainsOrWithAnyOf($words, $actorIds)->lastWrittenFirst();
+
+        $found = $this->inboxes->findMany($holdingWords->limit(self::FOUND_LIMIT))->values();
 
         return [ChatChoiceGroupData::ofChats(__('chat.choices.found'), $this->choicesOf($found))];
     }
 
     /**
-     * The chats that need the viewer, the open ones and the recent ones, each in a group of its own that has any.
+     * The open chats and the recent ones, each in a group of its own that has any. Those that need the viewer stand first
+     * of all, also one that is not open.
      *
      * @param  Collection<int, InboxContract>  $opened
      * @param  InboxFilters  $everyChat
@@ -124,18 +138,17 @@ final readonly class ChatChoiceReader
         $openedIds = self::idsOf($opened);
 
         $recent = $this->inboxes->findMany(
-            $everyChat->except([...$openedIds, ...$openId])->limit(self::RECENT_LIMIT),
+            $everyChat->except([...$openedIds, ...$openId])->lastWrittenFirst()->limit(self::RECENT_LIMIT),
         )->values();
 
-        $choices = $this->choicesOf($opened->concat($recent)->values());
+        $choices = $this->choicesOf($opened->concat($recent)->values(), $openedIds);
 
         $waitingItems = array_filter($choices, static fn (ChatTabData $choice): bool => $choice->isWaiting);
         $openItems = array_filter($choices, self::isOpenAndQuiet(?, $openedIds));
         $othersItems = array_filter($choices, self::isRecentAndQuiet(?, $openedIds));
 
         $groups = [
-            ChatChoiceGroupData::ofChats(__('chat.choices.needs_you'), $waitingItems),
-            ChatChoiceGroupData::ofChats(__('chat.choices.open'), $openItems),
+            ChatChoiceGroupData::ofChats(__('chat.choices.open'), [...$waitingItems, ...$openItems]),
             ChatChoiceGroupData::ofChats(__('chat.choices.recent'), $othersItems),
         ];
 
@@ -180,12 +193,14 @@ final readonly class ChatChoiceReader
     }
 
     /**
-     * The choices of the chats, each with its agent and whether a card in it waits for the viewer.
+     * The choices of the chats, each with its agent and whether a card in it waits for the viewer. One that is not open
+     * says when something was last written in it.
      *
      * @param  Collection<int, InboxContract>  $inboxes
+     * @param  list<string>  $openedIds
      * @return list<ChatTabData>
      */
-    private function choicesOf(Collection $inboxes): array
+    private function choicesOf(Collection $inboxes, array $openedIds = []): array
     {
         $marks = $this->agentMarks->marksOf($inboxes);
         $inboxIds = self::idsOf($inboxes);
@@ -199,7 +214,10 @@ final readonly class ChatChoiceReader
             $isWaiting = in_array($inbox->id, $waitingIds, true);
             $isPinned = Option::fromValue($preferences->get($inbox->id))->filter(self::isPinned(...))->isDefined();
 
-            $choices[] = ChatTabData::ofInbox($inbox, $agent, false, $isWaiting, $isPinned, 0);
+            $choice = ChatTabData::ofInbox($inbox, $agent, false, $isWaiting, $isPinned, 0);
+            $isOpened = in_array($inbox->id, $openedIds, true);
+
+            $choices[] = $isOpened ? $choice : $choice->writtenAt($inbox->lastWrittenAt());
         }
 
         return $choices;
@@ -214,10 +232,11 @@ final readonly class ChatChoiceReader
     }
 
     /**
-     * The filters with what a choice shows of a chat: its members and how much the actor has not read.
+     * The filters with what a choice shows of a chat: its members, when something was last written and how much the actor
+     * has not read.
      */
     private static function withFacts(InboxFilters $filters, Actor $actor): InboxFilters
     {
-        return $filters->withMembers()->withUnreadCount($actor);
+        return $filters->withMembers()->withLastWrittenAt()->withUnreadCount($actor);
     }
 }

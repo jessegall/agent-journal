@@ -25,7 +25,7 @@ final class UndockItemToolTest extends EngineTestCase
     public function test_an_agent_closes_a_card_it_docked(): void
     {
         $chatId = $this->workingChat();
-        $record = $this->memoryRecord();
+        $record = $this->bookmarkRecord('Run the tests.');
 
         JournalServer::tool(CreateDockItemTool::class, ['record' => $record]);
         JournalServer::tool(UndockItemTool::class, ['record' => $record])->assertHasNoErrors();
@@ -36,7 +36,7 @@ final class UndockItemToolTest extends EngineTestCase
     public function test_a_pinned_card_stays_and_the_tool_says_why(): void
     {
         $inboxId = $this->workingChat();
-        $record = $this->memoryRecord();
+        $record = $this->bookmarkRecord('Run the tests.');
 
         JournalServer::tool(CreateDockItemTool::class, ['record' => $record]);
 

@@ -230,10 +230,10 @@ readonly brief: string | null,
 readonly status: PlanStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly taskCount: number | null,
-readonly finishedTaskCount: number | null,
 readonly phaseTasks: PhaseTaskResource[],
 readonly phases: PhaseResource[],
+readonly taskCount: number | null,
+readonly finishedTaskCount: number | null,
 };
 export type PlanShowPage = {
 reader: RecordReaderData,

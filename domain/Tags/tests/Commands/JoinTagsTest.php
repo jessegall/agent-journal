@@ -21,21 +21,21 @@ final class JoinTagsTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->task();
-        $note = $this->note();
-        $document = $this->document();
+        $bookmark = $this->bookmarkReference();
+        $secondBookmark = $this->bookmarkReference();
+        $otherBookmark = $this->bookmarkReference();
 
-        $gone = $this->tag('docs', $task, $note);
-        $kept = $this->tag('documents', $task, $document);
-        $prices = $this->tag('prices', $task);
+        $gone = $this->tag('docs', $bookmark, $secondBookmark);
+        $kept = $this->tag('documents', $bookmark, $otherBookmark);
+        $prices = $this->tag('prices', $bookmark);
 
         $this->dispatch(new JoinTagsCommand($gone->id, JoinTagsData::new($kept->id)));
 
-        $held = Tag::query()->findOrFail($kept->id)->taggedRecords()->orderBy('record_type')->get()
+        $held = Tag::query()->findOrFail($kept->id)->taggedRecords()->get()
             ->map(static fn ($tagged): string => $tagged->record()->toText())
             ->all();
 
-        $this->assertSame([$document, $note, $task], $held);
+        $this->assertEqualsCanonicalizing([$otherBookmark, $secondBookmark, $bookmark], $held);
         $this->assertNull(Tag::query()->find($gone->id));
         $this->assertSame(1, Tag::query()->findOrFail($prices->id)->taggedRecords()->count());
     }
@@ -44,7 +44,7 @@ final class JoinTagsTest extends EngineTestCase
     {
         $this->actor();
 
-        $tag = $this->tag('docs', $this->task());
+        $tag = $this->tag('docs', $this->bookmarkReference());
 
         $this->assertThrows(
             fn () => $this->dispatch(new JoinTagsCommand($tag->id, JoinTagsData::new($tag->id))),

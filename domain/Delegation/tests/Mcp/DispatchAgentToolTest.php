@@ -5,22 +5,18 @@ declare(strict_types=1);
 namespace Domain\Delegation\Tests\Mcp;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
-use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
-use App\Engine\Sessions\Models\DriverRun;
-use App\Mcp\JournalServer;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
+use Domain\Delegation\Tests\Support\DispatchesAgents;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\FolderMode;
@@ -28,39 +24,18 @@ use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
-use Domain\Projects\Tests\Support\SeedsNativeHosts;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Exceptions\TaskRefused;
-use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksDomain;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Facades\Queue;
-use Laravel\Mcp\Server\Testing\TestResponse;
-use Override;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(DispatchAgentTool::class)]
 final class DispatchAgentToolTest extends EngineTestCase
 {
-    use SeedsNativeHosts;
+    use DispatchesAgents;
     use SeedsToolkitImages;
-
-    private const string WORK = "Review the checkout changes.\n\nRead `src/` and say what breaks.";
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        Queue::fake([ReplyToMessage::class, PrepareProjectCheckout::class]);
-    }
 
     public function test_one_call_starts_a_named_reader_with_the_work_as_its_first_message(): void
     {
@@ -431,125 +406,5 @@ final class DispatchAgentToolTest extends EngineTestCase
         ])->assertHasErrors();
 
         $this->assertDatabaseCount('agents', 2);
-    }
-
-    public function test_a_child_started_for_a_task_has_it_and_the_same_words_for_another_task_start_another(): void
-    {
-        [$host] = $this->hostWithCheckout();
-        $runId = $this->mountedRunOf($host, 'claude');
-        $first = $this->taskOf($host, 'Fix the socket');
-        $second = $this->taskOf($host, 'Write the docs');
-
-        $arguments = [
-            'profile' => $this->readerProfile(),
-            'role' => 'Ada',
-            'work' => self::WORK,
-        ];
-
-        $this->dispatchAs($host, $runId, [...$arguments, 'task' => $first->id])->assertHasNoErrors();
-
-        $ada = $this->newestChildIn('7');
-
-        $this->assertDatabaseHas('tasks', [
-            'id' => $first->id,
-            'holder_actor_id' => $ada->actorId,
-        ]);
-
-        $this->assertDatabaseHas('messages', [
-            'body' => self::WORK."\n\nThis work is task {$first->number} \"Fix the socket\" (task:{$first->id})."
-                .' It is yours: read it with task_overview, start it with tasks_update, log on it and finish it.',
-        ]);
-
-        $this->dispatchAs($host, $runId, [...$arguments, 'task' => $first->id])->assertHasNoErrors();
-
-        $this->assertDatabaseCount('agent_assignments', 1);
-
-        $this->dispatchAs($host, $runId, [...$arguments, 'task' => $second->id])->assertHasNoErrors();
-
-        $this->assertDatabaseCount('agent_assignments', 2);
-        $this->assertDatabaseMissing('tasks', ['holder_actor_id' => $host->actorId]);
-    }
-
-    public function test_a_task_of_another_starts_no_child(): void
-    {
-        [$host] = $this->hostWithCheckout();
-        $task = $this->taskOf($this->actor(), 'Buy a domain');
-
-        $this->dispatchAs($host, $this->mountedRunOf($host, 'claude'), [
-            'profile' => $this->readerProfile(),
-            'role' => 'Ada',
-            'work' => self::WORK,
-            'task' => $task->id,
-        ])->assertHasErrors([TaskRefused::heldByAnother((string) $task->number, 'Tester')->messageForAgent()]);
-
-        $this->assertDatabaseCount('agents', 1);
-    }
-
-    public function test_without_tasks_a_child_starts_for_no_task(): void
-    {
-        [$host] = $this->hostWithCheckout();
-        $runId = $this->mountedRunOf($host, 'claude');
-        $task = $this->taskOf($host, 'Fix the socket');
-
-        $arguments = [
-            'profile' => $this->readerProfile(),
-            'role' => 'Ada',
-            'work' => self::WORK,
-        ];
-
-        config(['journal.domains' => array_values(array_diff(config('journal.domains'), [TasksDomain::class]))]);
-
-        $this->restartDomains();
-
-        $this->dispatchAs($host, $runId, [...$arguments, 'task' => $task->id])
-            ->assertHasErrors([DelegationRefused::noTasks()->getMessage()]);
-
-        $this->assertDatabaseCount('agents', 1);
-
-        $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
-
-        $this->assertDatabaseCount('agents', 2);
-    }
-
-    /**
-     * An open task of the actor.
-     */
-    private function taskOf(Actor $actor, string $title): TaskResource
-    {
-        $command = new CreateTaskCommand(CreateTaskData::new(title: $title, brief: 'Do it well.'));
-
-        return $this->asActor($actor, fn (): TaskResource => $this->dispatch($command));
-    }
-
-    /**
-     * The id of a profile on the host's driver whose agents only read.
-     */
-    private function readerProfile(): string
-    {
-        $values = [
-            'driver' => 'codex',
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-            'access' => ['tools' => ['read']],
-        ];
-
-        return $this->profile($values)->id;
-    }
-
-    /**
-     * Calls agents_dispatch as the host, from inside its run.
-     *
-     * @param  AgentResource  $host
-     * @param  string  $runId
-     * @param  array<string, string>  $arguments
-     * @return TestResponse
-     */
-    private function dispatchAs(AgentResource $host, string $runId, array $arguments): TestResponse
-    {
-        return $this->asActor($host, function () use ($runId, $arguments): TestResponse {
-            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
-
-            return JournalServer::tool(DispatchAgentTool::class, $arguments);
-        });
     }
 }

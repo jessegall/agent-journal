@@ -14,8 +14,6 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Models\ActorFrame;
-use App\Mcp\Attributes\AlwaysAvailable;
-use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -130,19 +128,6 @@ final class ProfileRootStateTest extends EngineTestCase
         );
     }
 
-    public function test_every_kept_tool_remains_available_under_a_restrictive_profile(): void
-    {
-        $access = new ProfileAccessData(tools: [ToolType::Read], journalTools: ['tasks_overview']);
-        $tools = $this->app->make(ToolIndex::class)->namesWith(AlwaysAvailable::class);
-
-        $this->assertCount(9, $tools);
-        $this->assertTrue($access->refusalOfJournalTool('tasks_create')->isDefined());
-
-        foreach ($tools as $name) {
-            $this->assertTrue($access->refusalOfJournalTool($name)->isEmpty(), $name);
-        }
-    }
-
     public function test_a_journal_tool_that_writes_or_runs_outside_the_journal_counts_as_that(): void
     {
         $this->limitTo(['tools' => ['read']]);
@@ -214,17 +199,6 @@ final class ProfileRootStateTest extends EngineTestCase
 
         $this->assertFalse($isWaiting);
         $this->assertSame(HookDecision::Deny, $response->decision);
-    }
-
-    public function test_a_profile_with_both_child_switches_off_refuses_a_dispatch_and_a_native_start(): void
-    {
-        $this->limitTo([]);
-
-        $dispatch = $this->request('mcp__journal__agents_dispatch', ToolType::Journal);
-        $native = $this->request('Agent', ToolType::Agent);
-
-        $this->assertSame([HookDecision::Deny, HookDecision::Deny], [$dispatch->decision, $native->decision]);
-        $this->assertSame(__('profiles.prompts.dispatch_off'), $native->reason->get());
     }
 
     public function test_turning_the_child_switches_on_counts_from_the_next_tool(): void

@@ -58,7 +58,7 @@ final class ShowAutomationHistoryControllerTest extends EngineTestCase
 
         $this->post($history->json('runs.0.tryAgain.href'))->assertSessionHasNoErrors();
 
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
 
         $history = $this->getJson("/automations/{$automation->id}/history");
 
@@ -66,7 +66,7 @@ final class ShowAutomationHistoryControllerTest extends EngineTestCase
         $this->post($history->json('runNow.href'))->assertSessionHasNoErrors();
 
         $this->assertDatabaseCount('automation_runs', 2);
-        $this->assertDatabaseCount('notifications', 2);
+        $this->assertDatabaseCount('fixture_bookmarks', 2);
     }
 
     public function test_who_may_only_read_sees_the_runs_without_buttons(): void

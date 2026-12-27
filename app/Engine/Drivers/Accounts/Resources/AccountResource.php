@@ -38,7 +38,7 @@ final class AccountResource extends JournalResource
      * @param  Option<string>  $subscription
      * @param  list<UsageLimitData>  $usageLimits
      * @param  bool  $isForEveryone
-     * @param  list<string>  $userIds
+     * @param  array<array-key, mixed>  $userIds
      * @param  bool  $isLocal
      */
     public function __construct(

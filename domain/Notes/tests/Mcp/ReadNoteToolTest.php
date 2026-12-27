@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Notes\Tests\Mcp;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Mcp\JournalServer;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Notes\Mcp\Tools\ReadNoteTool;
@@ -13,6 +15,7 @@ use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[ToolTest(ReadNoteTool::class)]
 final class ReadNoteToolTest extends EngineTestCase
 {

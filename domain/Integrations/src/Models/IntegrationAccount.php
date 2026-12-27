@@ -1038,6 +1038,16 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * Whether the word is a part of the address of its service, such as sentry in mcp.sentry.dev.
+     */
+    public function isAtAddressWith(string $word): bool
+    {
+        $host = (string) parse_url($this->actionAddress(), PHP_URL_HOST);
+
+        return in_array(mb_strtolower($word), explode('.', mb_strtolower($host)), true);
+    }
+
+    /**
      * The name its owner gave the account; its service's name without one.
      */
     public function displayName(): string

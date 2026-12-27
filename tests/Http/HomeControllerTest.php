@@ -24,12 +24,12 @@ final class HomeControllerTest extends EngineTestCase
         $this->get('/')->assertRedirect(route('chats.index', absolute: false));
     }
 
-    public function test_home_opens_the_settings_when_no_domain_has_a_page(): void
+    public function test_home_opens_the_help_when_no_domain_has_a_page(): void
     {
         $this->actor();
         $this->runOnly([]);
 
-        $this->get('/')->assertRedirect(route('settings', absolute: false));
+        $this->get('/')->assertRedirect(route('help', absolute: false));
     }
 
     public function test_a_page_without_a_route_is_passed_over(): void
@@ -37,7 +37,7 @@ final class HomeControllerTest extends EngineTestCase
         $this->actor();
         $this->runOnly([TestDomain::class]);
 
-        $this->get('/')->assertRedirect(route('settings', absolute: false));
+        $this->get('/')->assertRedirect(route('help', absolute: false));
     }
 
     /**

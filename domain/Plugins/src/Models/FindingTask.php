@@ -28,9 +28,9 @@ use Override;
  * @property-read Plugin $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
- * @method static \App\Engine\Domains\ModelQuery<static> newestOfProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOfProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent

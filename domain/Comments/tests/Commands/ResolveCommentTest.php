@@ -10,15 +10,18 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentResolved;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[CommandTest(ResolveCommentCommand::class)]
 final class ResolveCommentTest extends EngineTestCase
 {
+    use SeedsBookmarks;
+
     public function test_the_comment_is_kept_as_dealt_with(): void
     {
         $this->actor();
 
-        $data = CreateCommentData::new('This needs a test.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA', quote: 'a test');
+        $data = CreateCommentData::new('This needs a test.', 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA', quote: 'a test');
         $comment = $this->dispatch(new CreateCommentCommand($data));
 
         $this->recordEvents();

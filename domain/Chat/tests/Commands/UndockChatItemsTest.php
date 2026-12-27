@@ -9,11 +9,7 @@ use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Data\UpdateDockItemData;
-use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskStatus;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -26,10 +22,10 @@ final class UndockChatItemsTest extends EngineTestCase
     public function test_only_the_named_cards_close_and_one_that_is_kept_or_belongs_to_another_chat_stays(): void
     {
         $chatId = $this->dockChat();
-        $closed = $this->dockTask($chatId);
-        $kept = $this->dockTask($chatId);
-        $other = $this->dockTask($chatId);
-        $elsewhere = $this->dockTask($this->dockChat());
+        $closed = $this->dockBookmark($chatId);
+        $kept = $this->dockBookmark($chatId);
+        $other = $this->dockBookmark($chatId);
+        $elsewhere = $this->dockBookmark($this->dockChat());
 
         $this->dispatch(
             new UpdateDockItemCommand(
@@ -52,17 +48,8 @@ final class UndockChatItemsTest extends EngineTestCase
     public function test_the_chat_offers_to_close_the_cards_that_are_done_and_only_those_close(): void
     {
         $chatId = $this->dockChat();
-        $done = $this->dockTask($chatId);
-        $open = $this->dockTask($chatId);
-
-        $this->dispatch(
-            new UpdateTaskCommand(
-                explode(':', $done->record)[1],
-                UpdateTaskData::new(status: TaskStatus::Cancelled),
-            ),
-        );
-
-        DockItem::query()->whereKey($done->id)->update(['closed_at' => null]);
+        $done = $this->dockBookmark($chatId, 'Done: stock list');
+        $open = $this->dockBookmark($chatId);
 
         $url = '';
 

@@ -6,9 +6,6 @@ namespace Domain\Scripts\Tests\Commands;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Records\RecordReference;
-use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
@@ -25,11 +22,8 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase
 {
-    use SeedsProfiles;
 
     private const string SAMPLE_CAREFUL_REVIEW = 'Careful review';
-
-    private const string BROKEN_SOURCE = "ON Nowhere AS event\nEND\n";
 
     private const string CHANGED_SOURCE = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff twice.\"\nEND\n";
 
@@ -155,27 +149,6 @@ final class UpdateScriptTest extends EngineTestCase
         return $this->dispatch(
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Review', source: $source)),
         );
-    }
-
-    public function test_somebody_but_the_creator_of_its_record_changes_it_too(): void
-    {
-        $this->actor();
-
-        $dataData = CreateScriptData::new('Bound', "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n");
-
-        $binding = RecordReference::to(Profile::class, $this->profile()->id);
-        $script = $this->dispatch(new CreateScriptCommand(new Some($binding->toText()), $dataData));
-
-        $this->actor();
-
-        $changedData = UpdateScriptData::new('Renamed');
-
-        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $changedData));
-
-        $this->assertDatabaseHas('scripts', [
-            'id' => $script->id,
-            'name' => 'Renamed',
-        ]);
     }
 
     public function test_a_rename_reads_no_competing_script(): void

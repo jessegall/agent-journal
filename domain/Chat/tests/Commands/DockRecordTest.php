@@ -34,7 +34,7 @@ final class DockRecordTest extends EngineTestCase
     {
         $chatId = $this->dockChat();
 
-        $this->offer($chatId, $this->taskRecord());
+        $this->offer($chatId, $this->bookmarkRecord());
 
         $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
     }
@@ -42,7 +42,7 @@ final class DockRecordTest extends EngineTestCase
     public function test_a_card_closed_before_is_not_offered_again(): void
     {
         $inboxId = $this->dockChat();
-        $item = $this->dockTask($inboxId);
+        $item = $this->dockBookmark($inboxId);
 
         $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(1)));
 
@@ -56,7 +56,7 @@ final class DockRecordTest extends EngineTestCase
         $inboxId = $this->dockChat();
 
         foreach (range(1, 6) as $ignored) {
-            $item = $this->dockTask($inboxId);
+            $item = $this->dockBookmark($inboxId);
 
             $this->dispatch(
                 new UpdateDockItemCommand(
@@ -67,7 +67,7 @@ final class DockRecordTest extends EngineTestCase
             );
         }
 
-        $this->offer($inboxId, $this->taskRecord());
+        $this->offer($inboxId, $this->bookmarkRecord());
 
         $this->assertSame(6, DockItem::query()->openIn($inboxId)->count());
         $this->assertDatabaseCount('chat_dock_items', 6);
@@ -76,8 +76,8 @@ final class DockRecordTest extends EngineTestCase
     public function test_an_offer_on_a_full_dock_closes_the_oldest_card_and_reads_the_open_cards_once(): void
     {
         $inboxId = $this->dockChat();
-        $items = array_map(fn (): DockItemResource => $this->dockTask($inboxId), range(1, 6));
-        $record = $this->taskRecord();
+        $items = array_map(fn (): DockItemResource => $this->dockBookmark($inboxId), range(1, 6));
+        $record = $this->bookmarkRecord();
 
         DB::enableQueryLog();
 

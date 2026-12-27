@@ -48,7 +48,7 @@ final class TryAutomationRunAgainTest extends EngineTestCase
         $this->assertSame($failed->id, $run->id);
         $this->assertSame(RunStatus::Succeeded, $run->status);
         $this->assertTrue($run->reason->isEmpty());
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
         $this->assertSame(AutomationStatus::On, $this->stored($automation->id)->status);
     }
 
@@ -78,7 +78,7 @@ final class TryAutomationRunAgainTest extends EngineTestCase
         $this->assertSame($run->id, $again->id);
         $this->assertSame(RunStatus::Succeeded, $again->status);
         $this->assertDatabaseCount('automation_runs', 1);
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
     }
 
     public function test_an_older_failure_leaves_an_automation_that_needs_someone_as_it_is(): void

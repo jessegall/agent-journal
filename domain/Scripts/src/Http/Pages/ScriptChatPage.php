@@ -14,6 +14,7 @@ use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\Http\Requests\ScriptChatShowRequest;
 use Domain\Scripts\Http\Resolvers\ScriptChatIdResolver;
@@ -25,6 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[RequiresOptionalDomain(ProfilesDomain::class)]
 #[ChildAddress('chat/{inbox}', 'scripts.chat.show')]
 #[PanelComponent('exports/ChatConversation', ChatPageLayout::class)]
 #[ChildScreen('chat', 'scripts.chat', 'scripts.pages.chat.label', Icon::Speech, 30)]

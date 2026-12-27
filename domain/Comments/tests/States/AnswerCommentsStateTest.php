@@ -22,7 +22,7 @@ use Domain\Comments\Events\CommentDeleted;
 use Domain\Comments\Events\CommentResolved;
 use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\States\AnswerCommentsState;
-use Domain\Comments\Tests\Support\CommentsOnTask;
+use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -33,7 +33,7 @@ use Tests\Support\RecordsStateEventDelivery;
 #[StateTest(AnswerCommentsState::class)]
 final class AnswerCommentsStateTest extends EngineTestCase
 {
-    use CommentsOnTask;
+    use CommentsOnBookmark;
     use RecordsStateEventDelivery;
 
     private Actor $user;
@@ -54,7 +54,7 @@ final class AnswerCommentsStateTest extends EngineTestCase
 
         $this->user = $this->actor();
         $this->agent = $this->agentActor();
-        $this->comment = $this->commentOf($this->user, $this->taskOf($this->agent));
+        $this->comment = $this->commentOf($this->user, $this->bookmarkOf($this->agent));
     }
 
     public function test_a_comment_the_agent_read_holds_its_stop_once(): void
@@ -128,7 +128,7 @@ final class AnswerCommentsStateTest extends EngineTestCase
     private function addUnrelatedWait(): void
     {
         $other = $this->agentActor();
-        $task = $this->taskOf($other);
+        $task = $this->bookmarkOf($other);
         $comment = $this->commentOf($this->user, $task);
 
         $this->dispatch(new ReadCommentCommand($comment->id, $other->actorId()));

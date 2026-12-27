@@ -8,6 +8,7 @@ use App\Drivers\Claude;
 use App\Drivers\Codex;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;

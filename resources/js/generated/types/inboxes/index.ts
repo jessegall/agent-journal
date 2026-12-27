@@ -99,6 +99,7 @@ readonly messages: MessageResource[] | null,
 readonly newestMessages: MessageResource[] | null,
 readonly reactions: MessageReactionResource[] | null,
 readonly uploads: UploadResource[] | null,
+readonly lastWrittenAt: undefined | null,
 };
 export type InboxShowPage = {
 reader: RecordReaderData,

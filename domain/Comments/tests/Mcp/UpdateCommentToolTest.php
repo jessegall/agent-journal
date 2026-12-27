@@ -14,10 +14,12 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[ToolTest(UpdateCommentTool::class)]
 final class UpdateCommentToolTest extends EngineTestCase
 {
+    use SeedsBookmarks;
     use SeedsInbox;
 
     private const string SAMPLE_CURRENT_NEEDS_TWO = 'This needs two tests.';
@@ -62,7 +64,7 @@ final class UpdateCommentToolTest extends EngineTestCase
 
         return $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(text: 'This needs a test.', record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(text: 'This needs a test.', record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
     }

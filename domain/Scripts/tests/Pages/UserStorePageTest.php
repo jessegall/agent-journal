@@ -74,7 +74,7 @@ final class UserStorePageTest extends EngineTestCase
             ->where('panel.tabs', [])
             ->etc());
 
-        $this->get(route('settings.domains.show', 'memory'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('settings.domains.show', 'agents'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.tabs', [])
             ->etc());
     }

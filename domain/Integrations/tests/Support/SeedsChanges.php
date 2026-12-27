@@ -20,6 +20,7 @@ use Tests\Support\EngineTestCase;
  */
 trait SeedsChanges
 {
+    use OffersActions;
     use SeedsInbox;
     use SeedsServices;
 

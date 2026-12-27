@@ -6,8 +6,10 @@ namespace Domain\Chat\Tests\Routes;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
@@ -111,7 +113,10 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $message = $this->messagesWrittenBy($chat->id, $actorId)[0];
 
-        $this->patch("/chats/{$chat->id}/messages/{$message->id}", ['body' => 'Hello there'])->assertRedirect();
+        $changed = UpdateMessageData::new('Hello there');
+
+        $this->dispatch(new UpdateMessageCommand($chat->id, $message->id, $changed));
+
         $this->post(
             "/chats/{$chat->id}/messages",
             ['body' => 'Hello', 'key' => 'one', 'revision' => 1],

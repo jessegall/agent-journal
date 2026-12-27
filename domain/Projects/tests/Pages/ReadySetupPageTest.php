@@ -21,4 +21,15 @@ final class ReadySetupPageTest extends EngineTestCase
             ->where('layout.isCentred', true)
             ->where('nextHref', route('setups.update', 'welcome')));
     }
+
+    public function test_the_step_of_the_accounts_stands_between_the_project_and_this_step_and_may_be_skipped(): void
+    {
+        $this->actor();
+
+        $this->get('/setup/accounts')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('header.stage')
+            ->has('header.skip')
+            ->where('layout.back.href', route('setup.connected').'?back=1')
+            ->where('nextHref', route('setup.ready')));
+    }
 }

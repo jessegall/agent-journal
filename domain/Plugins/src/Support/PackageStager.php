@@ -49,6 +49,8 @@ final readonly class PackageStager
 
             $package = PluginPackage::of($staging, $this->disk);
 
+            $this->assertNewNames($package->manifest->tools);
+
             return new StagedPackage($package, $filled);
         } catch (Throwable $failure) {
             $this->releases->forget($staging);
@@ -102,8 +104,6 @@ final readonly class PackageStager
         $this->copyFile($folder, PluginPackage::MANIFEST, $staging);
 
         $manifest = PluginManifest::fromJson($this->disk->get("{$staging}/".PluginPackage::MANIFEST));
-
-        $this->assertNewNames($manifest->tools);
 
         foreach ($manifest->files as $path) {
             $this->copyFile($folder, $path, $staging);

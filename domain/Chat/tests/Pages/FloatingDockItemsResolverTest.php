@@ -23,8 +23,8 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
     public function test_any_page_reads_the_open_floating_cards_it_names_of_the_viewers_own_chats(): void
     {
         $inboxId = $this->dockChat();
-        $shown = $this->dockTask($inboxId);
-        $closed = $this->dockTask($inboxId);
+        $shown = $this->dockBookmark($inboxId);
+        $closed = $this->dockBookmark($inboxId);
 
         $this->dispatch(new UndockItemCommand($inboxId, $closed->id, UndockItemData::new(1)));
 
@@ -47,6 +47,6 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
         $stranger = $this->newActor();
         $strangerInboxId = $this->openInbox('Elsewhere', [$stranger])->id;
 
-        return $this->asActor($stranger, fn (): string => $this->dockTask($strangerInboxId)->id);
+        return $this->asActor($stranger, fn (): string => $this->dockBookmark($strangerInboxId)->id);
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
-use Domain\Integrations\IntegrationsDomain;
 use Domain\Terminals\Http\Controllers\ShowConnectionMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Tests\Support\Attributes\Tests;
@@ -31,23 +30,10 @@ final class ShowConnectionMenuControllerTest extends EngineTestCase
 
         $actual = array_column($screen->json('sections.4.items'), 'key');
 
-        $this->assertSame(['connect-new', 'connect-folder', 'connect-github'], $actual);
+        $this->assertSame(['connect-new', 'connect-folder'], $actual);
 
         $this->assertSame(route('setup.connect.new'), $screen->json('sections.4.items.0.onSelect.values.address'));
         $this->assertSame(route('setup.connect.folder'), $screen->json('sections.4.items.1.onSelect.values.address'));
-    }
-
-    public function test_only_the_folder_and_a_new_project_are_offered_while_integrations_is_off(): void
-    {
-        $key = $this->linkedFolderKey($this->actor());
-
-        config(['journal.domains' => array_values(array_diff(config('journal.domains'), [IntegrationsDomain::class]))]);
-
-        $this->restartDomains();
-
-        $screen = $this->withToken($key)->getJson(self::CONNECTION)->assertOk();
-
-        $this->assertSame(['connect-new', 'connect-folder'], array_column($screen->json('sections.4.items'), 'key'));
     }
 
     public function test_a_key_no_folder_holds_is_refused(): void

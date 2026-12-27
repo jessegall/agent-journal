@@ -5,66 +5,59 @@ declare(strict_types=1);
 namespace Domain\Tags\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Records\RecordReference;
-use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Data\CreateDocumentData;
-use Domain\Notes\Commands\CreateNote\CreateNoteCommand;
-use Domain\Notes\Data\CreateNoteData;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
 use Domain\Tags\Data\TagRecordsData;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Resources\TagResource;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Fixtures\DockCards\Bookmark;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\SeedsBookmarks;
 
 /**
- * Seeds records of three sorts, and tags on them.
+ * Creates bookmarks and tags through their commands.
  */
 trait SeedsTags
 {
-    /**
-     * A new task, written type:id.
-     */
-    private function task(string $title = 'Count the parts'): string
-    {
-        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: $title, brief: 'Do it.')));
+    use SeedsBookmarks;
 
-        return "task:{$task->id}";
+    /**
+     * The record reference of a new bookmark.
+     */
+    private function bookmarkReference(string $title = 'Stock list'): string
+    {
+        $bookmark = $this->bookmark($title);
+
+        return RecordReference::to(Bookmark::class, $bookmark->id)->toText();
     }
 
     /**
-     * A new published document, written type:id.
+     * Hides a bookmark while retaining its tags.
      */
-    private function document(string $title = 'Stock list'): string
+    #[WritesRecords('A hidden record with existing tags, which the fixture has no command to make.')]
+    private function hideBookmark(string $reference): void
     {
-        $data = CreateDocumentData::new(title: $title, body: 'One line per part.');
-
-        return "document:{$this->dispatch(new CreateDocumentCommand($data))->id}";
+        $this->bookmarkNamedBy($reference)->hide();
     }
 
     /**
-     * Makes the document a draft again, so nobody finds it by a tag.
+     * Deletes a bookmark while retaining its tag links for the test.
      */
-    #[WritesRecords('A document that is a draft again, which no command makes of a published one.')]
-    private function hide(string $document): void
+    #[WritesRecords('A deleted record with existing tag links, which the fixture has no command to make.')]
+    private function deleteBookmark(string $reference): void
     {
-        DB::table('documents')
-            ->where('id', Str::after($document, ':'))
-            ->update(['drafter_id' => $this->app->make(CurrentActor::class)->actor()->actorId()]);
+        $this->bookmarkNamedBy($reference)->delete();
     }
 
     /**
-     * A new note outside every project, written type:id.
+     * Loads the bookmark named by a fixture reference.
      */
-    private function note(string $title = 'Part numbers'): string
+    private function bookmarkNamedBy(string $reference): Bookmark
     {
-        $note = $this->dispatch(new CreateNoteCommand(CreateNoteData::new($title, 'They start at 100.', 'none')));
+        $id = Str::after($reference, ':');
 
-        return "note:{$note->id}";
+        return Bookmark::query()->whereKey($id)->sole();
     }
 
     /**

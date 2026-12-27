@@ -31,7 +31,6 @@ final class DriverImageResource extends JournalResource
      * @param  string  $platform
      * @param  string  $contentKey
      * @param  string  $privateTag
-     * @param  Option<string>  $name
      * @param  int  $generation
      * @param  Option<string>  $ownerHash
      * @param  Option<CarbonImmutable>  $expiresAt
@@ -41,6 +40,7 @@ final class DriverImageResource extends JournalResource
      * @param  Option<string>  $removedAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $name
      * @param  Collection<int, DriverImageUseResource>  $uses
      */
     public function __construct(
@@ -50,7 +50,6 @@ final class DriverImageResource extends JournalResource
         public readonly string $platform,
         public readonly string $contentKey,
         public readonly string $privateTag,
-        public readonly Option $name,
         public readonly int $generation,
         public readonly Option $ownerHash,
         public readonly Option $expiresAt,
@@ -60,6 +59,7 @@ final class DriverImageResource extends JournalResource
         public readonly Option $removedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $name,
         #[RelatedResourceOf(DriverImageUse::class)]
         #[DataCollectionOf(DriverImageUseResource::class)]
         public readonly Collection $uses,

@@ -16,13 +16,13 @@ use App\Http\Pages\Settings\ResourcesSettingsPage;
 use Illuminate\Filesystem\Filesystem;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\ControllerTest;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesMachineFiles;
 
 #[PageTest(ResourcesSettingsPage::class)]
-#[ControllerTest(ApplyResourcesController::class)]
+#[Tests(ApplyResourcesController::class)]
 final class ResourcesSettingsPageTest extends EngineTestCase
 {
     use WritesMachineFiles;

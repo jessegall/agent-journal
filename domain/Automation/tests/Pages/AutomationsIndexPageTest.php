@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Pages;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
-use App\Enums\Icon;
 use App\Http\Enums\IconStatus;
 use Closure;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
@@ -15,7 +15,6 @@ use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
-use Domain\Automation\Data\EventTriggerData;
 use Domain\Automation\Data\FailureData;
 use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Data\SaidTriggerData;
@@ -29,11 +28,11 @@ use Domain\Automation\Http\Pages\AutomationsIndexPage;
 use Domain\Automation\Jobs\PerformCheck;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
+use Domain\Automation\Tests\Support\MakesAutomations;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
@@ -42,8 +41,10 @@ use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
 #[PageTest(AutomationsIndexPage::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class AutomationsIndexPageTest extends EngineTestCase
 {
+    use MakesAutomations;
     use SeedsInbox;
 
     public function test_it_groups_the_visible_automations_and_filters_by_chat_state_and_maker(): void
@@ -100,12 +101,11 @@ final class AutomationsIndexPageTest extends EngineTestCase
         $viewer = $this->actor();
         $home = $this->openInbox('First home', $viewer);
         $destination = $this->openInbox('First destination', $viewer);
-        $completed = EventTriggerData::from(['key' => 'tasks.completed']);
 
         $this->automationIn($home->id, [
             'text' => 'Summary',
             'to' => $destination->id,
-        ], $completed);
+        ]);
 
         $this->get('/automations')->assertOk();
 
@@ -114,21 +114,15 @@ final class AutomationsIndexPageTest extends EngineTestCase
         for ($number = 1; $number <= 9; $number++) {
             $more = $this->openInbox("Home {$number}", $viewer);
             $destination = $this->openInbox("Destination {$number}", $viewer);
-            $answered = EventTriggerData::from(['key' => 'questions.answered']);
 
             $this->automationIn($more->id, [
                 'text' => 'Summary',
                 'to' => $destination->id,
-            ], $answered);
+            ]);
         }
 
         $this->assertGreaterThan(0, $one);
         $this->assertSame($one, $this->queriesForIndex(10));
-
-        $this->get('/automations')->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('results.items.0.when', __('tasks.automation.completed'))
-            ->where('results.items.0.icon', Icon::Todos->value)
-            ->where('results.items.1.when', __('questions.automation.answered')));
     }
 
     public function test_search_matches_visible_definitions_and_does_not_reveal_a_private_definition(): void
@@ -166,8 +160,7 @@ final class AutomationsIndexPageTest extends EngineTestCase
         $maker = $this->actor();
         $viewer = $this->newActor();
         $home = $this->openInbox('Release', [$maker, $viewer]);
-        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Private site')));
-        $trigger = new CheckTriggerData("project:{$project->id}", 'check-release');
+        $trigger = new CheckTriggerData($this->deskOf($maker), 'check-release');
 
         $action = ChosenActionData::from([
             'key' => 'chat.send_message',

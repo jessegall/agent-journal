@@ -9,6 +9,7 @@ use Domain\Automation\Tests\Support\DeskCalled;
 use Domain\Automation\Tests\Support\DesksDomain;
 use Override;
 use Tests\Engine\Bus\Fixtures\UnreadEvent;
+use Tests\Fixtures\DockCards\BookmarksDomain;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -45,6 +46,6 @@ final class EventSourceRegistryTest extends EngineTestCase
     #[Override]
     protected function extraDomains(): array
     {
-        return [DesksDomain::class];
+        return [BookmarksDomain::class, DesksDomain::class];
     }
 }

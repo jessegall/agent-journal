@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Mcp\JournalServer;
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
 use Domain\Automation\Mcp\Tools\CreateAutomationTool;
 use Domain\Automation\Models\Automation;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 /**
  * Provides a real agent, its working chat, and a scheduled message.
  */
+#[RequiresOptionalDomain(ChatDomain::class)]
 trait UsesAutomationTools
 {
     use SeedsAccounts;

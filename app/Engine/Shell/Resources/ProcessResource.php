@@ -37,12 +37,12 @@ final class ProcessResource extends JournalResource
      * @param  Option<int>  $exitCode
      * @param  Option<string>  $workingFolder
      * @param  Option<string>  $startedAt
-     * @param  ProcessType  $type
-     * @param  ProcessSource  $source
-     * @param  Option<int>  $number
      * @param  Option<string>  $stopRequestedAt
+     * @param  ProcessType  $type
+     * @param  Option<int>  $number
      * @param  Option<int>  $idleMinutes
      * @param  Option<StopReason>  $stopReason
+     * @param  ProcessSource  $source
      */
     public function __construct(
         public readonly string $id,
@@ -59,12 +59,12 @@ final class ProcessResource extends JournalResource
         public readonly Option $exitCode,
         public readonly Option $workingFolder,
         public readonly Option $startedAt,
-        public readonly ProcessType $type,
-        public readonly ProcessSource $source,
-        public readonly Option $number,
         public readonly Option $stopRequestedAt,
+        public readonly ProcessType $type,
+        public readonly Option $number,
         public readonly Option $idleMinutes,
         public readonly Option $stopReason,
+        public readonly ProcessSource $source,
     ) {}
 
     /**

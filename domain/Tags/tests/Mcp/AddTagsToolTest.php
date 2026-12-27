@@ -18,17 +18,17 @@ final class AddTagsToolTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsTags;
 
-    public function test_an_agent_tags_eight_tasks_in_one_call_and_reads_which_tags_are_new(): void
+    public function test_an_agent_tags_eight_records_in_one_call_and_reads_which_tags_are_new(): void
     {
         $this->actor();
 
-        $tasks = array_map(fn (int $number): string => $this->task("Task {$number}"), range(1, 8));
+        $bookmarks = array_map(fn (int $number): string => $this->bookmarkReference("Part {$number}"), range(1, 8));
 
-        $this->tag('stock', $tasks[0]);
+        $this->tag('stock', $bookmarks[0]);
 
-        $this->asActor($this->agentActor(), function () use ($tasks): void {
+        $this->asActor($this->agentActor(), function () use ($bookmarks): void {
             JournalServer::tool(AddTagsTool::class, [
-                'records' => $tasks,
+                'records' => $bookmarks,
                 'names' => ['Stock', 'domain apis'],
             ])->assertSee(['"tags":["stock","domain apis"]', '"newTags":["domain apis"]']);
         });
@@ -42,12 +42,12 @@ final class AddTagsToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->task();
+        $bookmark = $this->bookmarkReference();
 
-        $this->tag('refactor', $task, $this->document());
+        $this->tag('refactor', $bookmark, $this->bookmarkReference());
 
         $arguments = [
-            'records' => [$task],
+            'records' => [$bookmark],
             'names' => ['refactoring'],
         ];
 
@@ -70,19 +70,19 @@ final class AddTagsToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $document = $this->document();
+        $otherBookmark = $this->bookmarkReference();
 
-        $this->tag('salary', $document);
+        $this->tag('salary', $otherBookmark);
 
-        $this->hide($document);
+        $this->hideBookmark($otherBookmark);
 
         $agent = $this->agentActor();
 
         $this->asActor($agent, function (): void {
-            $task = $this->task();
+            $bookmark = $this->bookmarkReference();
 
             JournalServer::tool(AddTagsTool::class, [
-                'records' => [$task],
+                'records' => [$bookmark],
                 'names' => ['salary', 'salarys'],
             ])->assertSee('"newTags":["salary","salarys"]');
         });

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Mcp;
 
 use App\Mcp\JournalServer;
-use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
-use Domain\Comments\Data\CreateCommentData;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -26,7 +24,7 @@ final class PlanOverviewToolTest extends EngineTestCase
 {
     use SeedsInbox;
 
-    public function test_a_plan_comes_with_its_messages_its_comments_and_the_title_and_status_of_each_task_but_no_task_brief(): void
+    public function test_a_plan_comes_with_its_messages_and_the_title_and_status_of_each_task_but_no_task_brief(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $this->openInbox('Talk', [$this->actor()]);
@@ -47,10 +45,6 @@ final class PlanOverviewToolTest extends EngineTestCase
             $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
         }
 
-        $this->dispatch(new CreateCommentCommand(
-            CreateCommentData::new('Do this one first.', "plan:{$plan->id}"),
-        ));
-
         DB::enableQueryLog();
 
         JournalServer::tool(PlanOverviewTool::class, ['plan' => $plan->id])
@@ -60,7 +54,6 @@ final class PlanOverviewToolTest extends EngineTestCase
                 'It runs.',
                 'Please ship it this week.',
                 "message:{$message->id}",
-                'Do this one first.',
                 '"title":"Fix the socket","status":"open"',
                 '"title":"Ship the fix","status":"open"',
                 '"title":"Write the notes","status":"open"',

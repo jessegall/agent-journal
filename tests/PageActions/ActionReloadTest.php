@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
+use Tests\Chat\Support\DocksTasks;
 use Tests\PageSwitches\MakesPageRecords;
 use Tests\PageSwitches\PageTestCase;
 use Tests\Support\Attributes\EveryPageTest;
@@ -33,6 +34,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(120, 'it presses every action a page offers, and opens the page anew after each')]
 final class ActionReloadTest extends PageTestCase
 {
+    use DocksTasks;
     use MakesPageRecords;
 
     /**

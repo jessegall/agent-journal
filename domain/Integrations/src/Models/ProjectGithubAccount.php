@@ -26,12 +26,13 @@ use Override;
  * @property string $project_id
  * @property ClearableOption<string> $account_id
  * @property string $repository
- * @property string $host
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property string $host
  * @property-read IntegrationAccount|null $account
  * @property-read Project $project
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRepository(\Domain\Integrations\Dto\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

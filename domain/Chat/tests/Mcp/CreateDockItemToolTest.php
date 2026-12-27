@@ -23,7 +23,7 @@ final class CreateDockItemToolTest extends EngineTestCase
     {
         $chatId = $this->workingChat();
 
-        JournalServer::tool(CreateDockItemTool::class, ['record' => $this->memoryRecord()])->assertHasNoErrors();
+        JournalServer::tool(CreateDockItemTool::class, ['record' => $this->bookmarkRecord('Run the tests.')])->assertHasNoErrors();
 
         $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
         $this->assertDatabaseCount('chat_dock_items', 1);
@@ -33,7 +33,7 @@ final class CreateDockItemToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateDockItemTool::class, ['record' => $this->memoryRecord()])->assertHasErrors([
+        JournalServer::tool(CreateDockItemTool::class, ['record' => $this->bookmarkRecord('Run the tests.')])->assertHasErrors([
             __('chat.dock_item_refused.no_chat'),
         ]);
 
@@ -44,7 +44,7 @@ final class CreateDockItemToolTest extends EngineTestCase
     {
         [$chatId] = $this->workAsChildInUserChat();
 
-        $record = ['record' => $this->memoryRecord()];
+        $record = ['record' => $this->bookmarkRecord('Run the tests.')];
 
         JournalServer::tool(CreateDockItemTool::class, $record)->assertHasNoErrors();
 

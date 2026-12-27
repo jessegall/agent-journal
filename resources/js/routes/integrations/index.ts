@@ -7,6 +7,7 @@ import approve from './approve'
 import gitServers from './git-servers'
 import token from './token'
 import services from './services'
+import sentry from './sentry'
 import proposals from './proposals'
 import versions from './versions'
 import remoteSignIn from './remote-sign-in'
@@ -373,6 +374,7 @@ const integrations = {
     gitServers: Object.assign(gitServers, gitServers),
     token: Object.assign(token, token),
     services: Object.assign(services, services),
+    sentry: Object.assign(sentry, sentry),
     proposals: Object.assign(proposals, proposals),
     signInAgain: Object.assign(signInAgain, signInAgain),
     versions: Object.assign(versions, versions),

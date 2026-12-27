@@ -6,7 +6,6 @@ namespace Domain\Questions\Tests\Pages;
 
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Tests\Support\OpenChatPage;
-use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
@@ -14,6 +13,7 @@ use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Http\Pages\QuestionsChatPage;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Tests\Support\SeedsChatQuestions;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;

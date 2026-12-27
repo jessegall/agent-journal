@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Commands;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Plugins\Commands\ForgetProject\ForgetProjectCommand;
 use Domain\Plugins\Commands\GiveFindings\GiveFindingsCommand;
 use Domain\Plugins\Data\GiveFindingsData;
@@ -13,10 +14,12 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsFindings;
+use Domain\Tasks\TasksDomain;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\CommandTest;
 
+#[RequiresOptionalDomain(TasksDomain::class)]
 #[CommandTest(ForgetProjectCommand::class)]
 final class ForgetProjectTest extends PluginPageTestCase
 {

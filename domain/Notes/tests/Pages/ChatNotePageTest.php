@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Notes\Tests\Pages;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Notes\Http\Pages\ChatNotePage;
@@ -14,6 +16,7 @@ use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[PageTest(ChatNotePage::class)]
 final class ChatNotePageTest extends EngineTestCase
 {

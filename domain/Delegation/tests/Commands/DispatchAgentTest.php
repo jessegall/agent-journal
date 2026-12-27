@@ -15,6 +15,7 @@ use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Support\ProfileAddressExtension;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
@@ -27,6 +28,7 @@ use Tests\Support\EngineTestCase;
 final class DispatchAgentTest extends EngineTestCase
 {
     use SeedsNativeHosts;
+    use SeedsProfiles;
 
     /**
      * {@inheritDoc}

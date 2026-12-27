@@ -10,7 +10,6 @@ use App\Http\Data\ReaderStateData;
 use App\Http\Enums\StateTone;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\RecordCardData;
-use Domain\Chat\Enums\RecordCardStatus;
 
 /**
  * What the card of a bookmark shows.
@@ -19,7 +18,7 @@ use Domain\Chat\Enums\RecordCardStatus;
 final class BookmarkCardData extends RecordCardData
 {
     /**
-     * The card of the bookmark.
+     * The card of the bookmark, whose status follows from its title.
      */
     public static function fromBookmark(Bookmark $bookmark): self
     {
@@ -28,8 +27,8 @@ final class BookmarkCardData extends RecordCardData
             'tone' => StateTone::Good,
         ]);
 
-        $href = "/bookmarks/{$bookmark->id}";
+        $href = route('bookmarks.show', $bookmark->id, absolute: false);
 
-        return new self('Bookmark', $bookmark->title, Icon::Book, $badge, RecordCardStatus::Open, $href);
+        return new self('Bookmark', $bookmark->title, Icon::Book, $badge, BookmarkCard::statusOf($bookmark), $href);
     }
 }

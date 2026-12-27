@@ -9,7 +9,6 @@ use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
@@ -37,9 +36,6 @@ final class GithubRepositoriesMenuTest extends EngineTestCase
         $account = $this->connectedAccount($this->actor());
 
         $mark = MenuReferenceData::to(GithubRepositoriesMenu::class, GithubRepositoriesMenu::SUBJECT)->mark;
-
-        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.projects', fn (Collection $ways): bool => $ways->contains('menu.mark', $mark)));
 
         $reply = $this->menuReply($mark);
 
@@ -98,7 +94,7 @@ final class GithubRepositoriesMenuTest extends EngineTestCase
     {
         $reply = [];
 
-        $this->get('/chats/new?menuOpening=1&menuTarget='.urlencode($mark))->assertInertia(
+        $this->get('/integrations?menuOpening=1&menuTarget='.urlencode($mark))->assertInertia(
             function (AssertableInertia $page) use (&$reply): void {
                 $page->reloadOnly('menuReply', function (AssertableInertia $reload) use (&$reply): void {
                     $reply = $reload->toArray()['props']['menuReply'];

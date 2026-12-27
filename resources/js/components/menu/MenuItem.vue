@@ -107,7 +107,7 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
         class="group/choice flex w-full items-center pointer-coarse:min-h-11 pointer-coarse:text-card gap-[9px] rounded-control px-2 py-1.5 text-left text-field outline-none hover:bg-sel focus-visible:bg-sel focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent aria-disabled:cursor-default aria-disabled:opacity-45"
         :class="[
             colors,
-            { 'font-medium text-text': checked, 'bg-sel text-text ring-2 ring-inset ring-focus': isActive },
+            { 'font-medium text-text': checked, 'bg-sel text-text ring-1 ring-inset ring-border-3': isActive },
         ]"
         @keydown="clickLinkOnSpace"
     >

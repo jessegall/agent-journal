@@ -25,6 +25,7 @@ function chatThatIs(displayStatus: ChatTabStatus): ChatTabData {
         displayStatus,
         isPinned: false,
         openedRank: 0,
+        lastWrittenAt: null,
         agent: {
             name: "Ada",
             mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true },

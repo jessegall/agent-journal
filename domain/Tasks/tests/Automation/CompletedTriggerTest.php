@@ -7,6 +7,7 @@ namespace Domain\Tasks\Tests\Automation;
 use App\Engine\Actors\Dto\ActorOrigin;
 use App\Engine\Bus\CauseChain;
 use App\Engine\Bus\Data\ChainData;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Records\RecordReference;
@@ -16,6 +17,7 @@ use Domain\Automation\Jobs\StartEventAutomations;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Tests\Support\AutomatesChats;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -31,6 +33,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Engine\Fixtures\KnownOrigins;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[CoversClass(CompletedTrigger::class)]
 final class CompletedTriggerTest extends EngineTestCase
 {

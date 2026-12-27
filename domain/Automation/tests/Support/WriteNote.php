@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Support;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -15,20 +16,20 @@ use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
 use Domain\Automation\Exceptions\AutomationRefused;
-use Domain\Notifications\Contracts\NotificationsApi;
 use Illuminate\Validation\ValidationException;
 use Override;
 use RuntimeException;
 use Tests\Fixtures\DockCards\Bookmark;
+use Tests\Fixtures\DockCards\CreateBookmarkData;
 
 /**
- * Writes a note as a notification of the maker. The text of the note makes it fail after it was written: "refuse" for a
+ * Writes a note beside a bookmark of the maker. The text of the note makes it fail after it was written: "refuse" for a
  * reason, "break" for none.
  */
 #[ActionKey('desks.note')]
 final readonly class WriteNote implements Action, LinksReceipts
 {
-    public function __construct(private NotificationsApi $notifications) {}
+    public function __construct(private ActorResolver $actors) {}
 
     /**
      * {@inheritDoc}
@@ -71,7 +72,10 @@ final readonly class WriteNote implements Action, LinksReceipts
     {
         $text = $execution->action->input['text'];
 
-        $this->notifications->create($execution->title, $text, $execution->action->recipientId);
+        $recipient = $this->actors->actorOf($execution->action->recipientId);
+        $data = CreateBookmarkData::from(['title' => $execution->title, 'note' => $text]);
+
+        Bookmark::create($data, new Some($recipient));
 
         match ($text) {
             'refuse' => throw AutomationRefused::timePassed(),

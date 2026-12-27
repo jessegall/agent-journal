@@ -36,31 +36,6 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
         $this->assertNull($this->panelsOf($agent->id));
     }
 
-    public function test_an_agent_with_a_chat_leads_with_its_newest_chat_and_offers_the_panels_that_are_no_tab(): void
-    {
-        $actor = $this->actor();
-
-        $agent = $this->agent();
-
-        $this->openInbox('Earlier talk', [$actor, $agent]);
-
-        $this->travel(1)->minutes();
-
-        $chat = $this->openInbox('Talk', [$actor, $agent]);
-
-        $panels = array_column(array_column($this->panelsOf($agent->id)['items'] ?? [], 'action'), 'page');
-
-        $this->assertSame(route('chats.show', $chat->id), $this->leadingHrefOf($agent->id));
-
-        $this->assertSame([
-            route('chats.activity', $chat->id),
-            route('chats.terminal', $chat->id),
-            route('chats.memories', $chat->id),
-            route('chats.processes', $chat->id),
-            route('chats.notes', $chat->id),
-        ], array_column($panels, 'href'));
-    }
-
     public function test_the_menu_keeps_to_the_open_chat_and_elsewhere_to_the_newest_with_who_asks(): void
     {
         $actor = $this->actor();

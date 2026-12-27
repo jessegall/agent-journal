@@ -62,7 +62,6 @@ final class TunnelsPageTest extends EngineTestCase
             ->has('tunnels.services.0.form.fields', 4)
             ->has('tunnels.services.0.form.pastedKeyFields', 2)
             ->where('tunnels.services.1.name', 'ngrok')
-            ->where('tunnels.services.1.form.keyPicker.path', 'exports/SecretPicker')
             ->where('tunnels.uses.0.state', 'Not possible')
             ->etc());
     }

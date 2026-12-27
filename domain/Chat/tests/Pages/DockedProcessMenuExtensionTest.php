@@ -32,7 +32,7 @@ final class DockedProcessMenuExtensionTest extends EngineTestCase
         $this->dispatch(new DockRecordCommand($chatId, new ImmediateDockable($record)));
 
         $docked = $this->itemsOf(DockItem::query()->openIn($chatId)->firstOrFail()->id);
-        $task = $this->itemsOf($this->dockTask($chatId)->id);
+        $task = $this->itemsOf($this->dockBookmark($chatId)->id);
 
         $copy = $docked[array_key_last($docked)]->action->get();
 

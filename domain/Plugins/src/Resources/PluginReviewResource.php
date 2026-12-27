@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Plugins\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\ReviewRemarkData;
 use Domain\Plugins\Enums\ReviewStatus;
 use Domain\Plugins\Enums\ReviewTime;
+use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginCheckRun;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
@@ -35,6 +38,8 @@ final class PluginReviewResource extends JournalResource
      * @param  Option<CarbonImmutable>  $endedAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<PluginResource>  $root
+     * @param  Option<PluginCheckRunResource>  $run
      */
     public function __construct(
         public readonly string $id,
@@ -52,5 +57,9 @@ final class PluginReviewResource extends JournalResource
         public readonly Option $endedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(Plugin::class)]
+        public readonly Option $root,
+        #[RelatedResourceOf(PluginCheckRun::class)]
+        public readonly Option $run,
     ) {}
 }

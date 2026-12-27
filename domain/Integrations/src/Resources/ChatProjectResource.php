@@ -17,14 +17,6 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class ChatProjectResource extends JournalResource
 {
-    /**
-     * @param  string  $id
-     * @param  string  $inboxId
-     * @param  string  $projectId
-     * @param  string  $actorId
-     * @param  Carbon  $createdAt
-     * @param  Carbon  $updatedAt
-     */
     public function __construct(
         public readonly string $id,
         public readonly string $inboxId,

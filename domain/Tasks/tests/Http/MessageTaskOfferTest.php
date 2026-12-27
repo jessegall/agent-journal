@@ -8,30 +8,27 @@ use App\Engine\Domains\Journal;
 use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Data\RecordReaderData;
 use App\Http\Support\TextWordsOfferReader;
 use Domain\Chat\Contracts\WordsOffer;
-use Domain\Comments\Data\TextCommentsData;
 use Domain\Comments\Http\CommentsReaderExtension;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Data\CreateDocumentData;
-use Domain\Documents\Models\Document;
-use Domain\Tasks\Data\TextTaskOfferData;
 use Domain\Tasks\Http\Dialogs\NewTaskDialog;
 use Domain\Tasks\Http\Extensions\MessageTaskOffer;
 use Domain\Tasks\Http\Extensions\TextTaskOffer;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\DockCards\Bookmark;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesOutDomains;
+use Tests\Support\SeedsBookmarks;
 
 #[Tests(MessageTaskOffer::class, TextTaskOffer::class, CommentsReaderExtension::class, NewTaskDialog::class, TextWordsOfferReader::class)]
 final class MessageTaskOfferTest extends EngineTestCase
 {
     use LeavesOutDomains;
+    use SeedsBookmarks;
     use SeedsInbox;
 
     public function test_a_chat_offers_a_task_of_chosen_words(): void
@@ -48,27 +45,9 @@ final class MessageTaskOfferTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_the_text_of_a_document_offers_a_task_that_names_the_document(): void
-    {
-        $this->actor();
-
-        $data = CreateDocumentData::new(title: 'Notes', abstract: 'Short.', body: 'Copy the files first.');
-        $document = $this->dispatch(new CreateDocumentCommand($data));
-
-        $record = RecordReference::to(Document::class, $document->id);
-        $reader = $this->app->make(CommentsReaderExtension::class)->addTo(RecordReaderData::titled('Notes'), $record);
-
-        $this->assertInstanceOf(TextCommentsData::class, $reader->textPart);
-        $this->assertEquals([TextTaskOfferData::onRecord($record)], $reader->textPart->offers);
-
-        $this->get(route('documents.show', $document->id))->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('wordsOffers.0.component.path', 'components/words/TextTaskOffer')
-            ->where('wordsOffers.0.record', "document:{$document->id}"));
-    }
-
     public function test_without_tasks_nothing_offers_one(): void
     {
-        $record = RecordReference::to(Document::class, 'd1');
+        $record = RecordReference::to(Bookmark::class, 'b1');
 
         $this->assertNotSame([], $this->app->make(TextWordsOfferReader::class)->offersOn($record));
 

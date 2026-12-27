@@ -22,17 +22,12 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Resources\DockItemResource;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
-use Domain\Memory\Data\CreateMemoryData;
-use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
-use Domain\Questions\Data\CreateQuestionData;
-use Domain\Questions\Models\Question;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Models\Task;
+use Tests\Fixtures\DockCards\Bookmark;
+use Tests\Support\SeedsBookmarks;
 
 trait SeedsDockItems
 {
+    use SeedsBookmarks;
     use SeedsInbox;
 
     /**
@@ -56,49 +51,29 @@ trait SeedsDockItems
     }
 
     /**
-     * A new memory, by the text of its reference with its number.
+     * A new bookmark, by the text of its reference.
      */
-    private function memoryRecord(): string
+    private function bookmarkRecord(string $title = 'Stock list'): string
     {
-        $memory = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: 'Run the tests.', weight: 5)));
-
-        return "memory:{$memory->id}";
+        return RecordReference::to(Bookmark::class, $this->bookmark($title)->id)->toText();
     }
 
     /**
-     * A new task, by the text of its reference.
+     * A card of a new bookmark docked in the chat by hand.
      */
-    private function taskRecord(): string
+    private function dockBookmark(string $inboxId, string $title = 'Stock list'): DockItemResource
     {
-        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix', brief: 'It drops.')));
+        $record = $this->bookmarkRecord($title);
 
-        return RecordReference::to(Task::class, $task->id)->toText();
+        return $this->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::new($record)));
     }
 
     /**
-     * A card of a new task docked in the chat by hand.
-     */
-    private function dockTask(string $inboxId): DockItemResource
-    {
-        $data = CreateDockItemData::new($this->taskRecord());
-
-        return $this->dispatch(new CreateDockItemCommand($inboxId, $data));
-    }
-
-    /**
-     * A card of a new question, which waits for its answer, docked by hand in the chat the actor works in.
+     * A card that waits for an answer, docked by hand in the chat.
      */
     private function dockQuestion(string $inboxId): DockItemResource
     {
-        $question = $this->dispatch(
-            new CreateQuestionCommand(
-                CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.'),
-            ),
-        );
-
-        $record = RecordReference::to(Question::class, $question->id)->toText();
-
-        return $this->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::new($record)));
+        return $this->dockBookmark($inboxId, 'Which database?');
     }
 
     /**

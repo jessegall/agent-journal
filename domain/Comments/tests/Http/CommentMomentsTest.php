@@ -17,7 +17,7 @@ use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Http\CommentMoments;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resources\CommentResource;
-use Domain\Comments\Tests\Support\CommentsOnTask;
+use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -30,14 +30,14 @@ use Tests\Support\EngineTestCase;
 #[Tests(CommentMoments::class)]
 final class CommentMomentsTest extends EngineTestCase
 {
-    use CommentsOnTask;
+    use CommentsOnBookmark;
     use SeedsInbox;
 
     public function test_an_answer_of_an_agent_shows_in_its_chat_with_the_comment_and_the_record(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $record = $this->taskOf($user);
+        $record = $this->bookmarkOf($user);
         $chat = $this->openInbox('Talk', [$user, $agent]);
         $asked = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Which words?', $record)));
 
@@ -61,14 +61,14 @@ final class CommentMomentsTest extends EngineTestCase
         $this->assertFalse($moment->isUserComment);
         $this->assertSame('Which words?', $moment->comment->text);
         $this->assertSame('All of them.', $moment->answer->get()->text);
-        $this->assertStringContainsString('Write the guide', $moment->title);
+        $this->assertStringContainsString('Stock list', $moment->title);
         $this->assertSame($record, $moment->about);
     }
 
     public function test_a_comment_that_answers_none_stays_out_of_the_chat(): void
     {
         $agent = $this->agentActor();
-        $record = $this->taskOf($agent);
+        $record = $this->bookmarkOf($agent);
         $chat = $this->openInbox('Talk', [$agent]);
 
         $this->workInRun($agent, $chat->id);
@@ -89,7 +89,7 @@ final class CommentMomentsTest extends EngineTestCase
         $other = $this->newActor();
         $chat = $this->openInbox('Talk', [$user, $agent]);
         $work = $this->openInbox('Work', [$agent]);
-        $record = $this->taskOf($agent);
+        $record = $this->bookmarkOf($agent);
         $comment = $this->commentOf($user, $record, 'Which words?');
         $replyTo = new Some($comment->id);
         $aside = new CreateCommentCommand(CreateCommentData::new('I wonder too.', $record), $replyTo);
@@ -131,7 +131,7 @@ final class CommentMomentsTest extends EngineTestCase
 
     public function test_a_comment_that_was_dealt_with_without_words_says_so(): void
     {
-        $record = $this->taskOf($this->actor());
+        $record = $this->bookmarkOf($this->actor());
         $asked = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Close this one.', $record)));
 
         $this->dispatch(new UpdateCommentCommand($asked->id, UpdateCommentData::new(isResolved: true)));

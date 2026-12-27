@@ -8,7 +8,6 @@ use App\Drivers\DockerDriverLauncher;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
-use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\ProjectDockerStatus;
@@ -53,9 +52,12 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertSame(0, $this->dockerStores()->count());
     }
 
-    public function test_an_agent_held_to_some_folders_gets_none_and_the_system_log_says_why(): void
+    public function test_an_agent_that_may_not_use_docker_gets_none_and_the_system_log_says_why(): void
     {
-        $agent = $this->dockerWriter(['access' => ProfileAccessData::from(['folders' => ['src']])]);
+        $agent = $this->dockerWriter();
+
+        $this->refuseDockerTo($agent);
+
         $container = new ContainerStart(image: 'agent', name: 'agent', command: []);
         $log = Mockery::spy(LoggerInterface::class);
 
@@ -208,7 +210,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
     public function test_two_folders_each_run_their_docker_on_a_separate_writers_network_so_one_port_fits_both(): void
     {
         $atlas = $this->dockerWriter();
-        $borealis = $this->dockerWriter([], '/projects/borealis');
+        $borealis = $this->dockerWriter('/projects/borealis');
         $docker = $this->startAgent($atlas);
 
         $this->startAgent($borealis);

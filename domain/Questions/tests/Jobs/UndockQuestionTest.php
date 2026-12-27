@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Questions\Tests\Jobs;
 
 use Domain\Chat\Models\DockItem;
-use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -14,6 +13,7 @@ use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Jobs\UndockQuestion;
+use Domain\Questions\Tests\Support\SeedsChatQuestions;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 

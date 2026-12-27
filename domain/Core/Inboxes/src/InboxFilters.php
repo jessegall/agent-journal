@@ -182,11 +182,35 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the inboxes whose label holds the words, and those one of the actors is a member of.
+     *
+     * @param  string  $words
+     * @param  list<string>  $actorIds
+     * @return self
+     */
+    public function labelContainsOrWithAnyOf(string $words, array $actorIds): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->where(
+            static fn (ModelQuery $either): ModelQuery => $either
+                ->containingWords($words)
+                ->orWhere(static fn (ModelQuery $member): ModelQuery => $member->withAnyMember($actorIds)),
+        ));
+    }
+
+    /**
      * Gives each inbox with the actors in it.
      */
     public function withMembers(): self
     {
         return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withSelectedMembers());
+    }
+
+    /**
+     * Gives each inbox with when something was last written in it.
+     */
+    public function withLastWrittenAt(): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withLastWrittenAt());
     }
 
     /**

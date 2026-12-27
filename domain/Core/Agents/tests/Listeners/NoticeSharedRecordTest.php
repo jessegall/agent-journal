@@ -11,24 +11,23 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Core\Agents\Listeners\NoticeSharedRecord;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Data\CreateDocumentData;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[ListenerTest(NoticeSharedRecord::class)]
 final class NoticeSharedRecordTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsBookmarks;
 
     public function test_an_agent_hears_once_who_shared_what_with_it(): void
     {
         $sharer = $this->agentActor();
         $receiver = $this->agentActor();
-        $data = CreateDocumentData::new(title: 'Stock list', body: 'Counted.');
-        $document = $this->asActor($sharer, fn () => $this->dispatch(new CreateDocumentCommand($data)));
-        $held = $this->heldFor("document:{$document->id}", $sharer->actorId(), Audience::ofActor($receiver->actorId()));
+        $bookmark = $this->asActor($sharer, fn () => $this->bookmark('Stock list'));
+        $held = $this->heldFor("bookmark:{$bookmark->id}", $sharer->actorId(), Audience::ofActor($receiver->actorId()));
 
         $this->assertCount(1, $held);
         $this->assertSame($receiver->actorId(), $held[0]->actorId());

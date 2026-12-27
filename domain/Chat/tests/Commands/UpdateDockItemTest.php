@@ -20,7 +20,7 @@ final class UpdateDockItemTest extends EngineTestCase
     public function test_a_card_is_pinned_and_its_version_goes_up(): void
     {
         $inboxId = $this->dockChat();
-        $item = $this->dockTask($inboxId);
+        $item = $this->dockBookmark($inboxId);
 
         $this->dispatch(
             new UpdateDockItemCommand(
@@ -39,7 +39,7 @@ final class UpdateDockItemTest extends EngineTestCase
     public function test_a_pinned_card_is_unpinned(): void
     {
         $inboxId = $this->dockChat();
-        $item = $this->dockTask($inboxId);
+        $item = $this->dockBookmark($inboxId);
 
         $this->dispatch(
             new UpdateDockItemCommand(
@@ -66,7 +66,7 @@ final class UpdateDockItemTest extends EngineTestCase
     public function test_the_pin_of_the_card_pins_it_and_then_unpins_it(): void
     {
         $chatId = $this->dockChat();
-        $item = $this->dockTask($chatId);
+        $item = $this->dockBookmark($chatId);
 
         $pin = DockItemData::ofActions($this->storedDockItem($item->id))->pin;
 
@@ -84,7 +84,7 @@ final class UpdateDockItemTest extends EngineTestCase
     public function test_an_old_version_changes_nothing_and_gives_the_card_as_it_is(): void
     {
         $inboxId = $this->dockChat();
-        $item = $this->dockTask($inboxId);
+        $item = $this->dockBookmark($inboxId);
 
         $this->dispatch(
             new UpdateDockItemCommand(

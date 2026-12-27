@@ -74,7 +74,7 @@ final class ResumeCutOffTurnTest extends EngineTestCase
 
         Queue::fake([ReplyToMessage::class]);
 
-        $this->post("/chats/{$this->inboxId}/messages", ['body' => self::QUESTION])->assertSessionHasNoErrors();
+        $this->domain(InboxesApi::class)->send($this->inboxId, self::QUESTION);
 
         $messageId = $this->messagesIn($this->inboxId)[0]->id;
         $shown = self::presented($this->inboxId, $messageId, self::QUESTION);

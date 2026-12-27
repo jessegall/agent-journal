@@ -13,7 +13,7 @@ use App\Engine\Attributes\Generated;
 trait JournalLinkRelationApi
 {
     use JournalLinkInboxApi;
+    use JournalLinkMembersApi;
     use JournalLinkLinkChangesApi;
     use JournalLinkLinkedMessagesApi;
-    use JournalLinkMembersApi;
 }

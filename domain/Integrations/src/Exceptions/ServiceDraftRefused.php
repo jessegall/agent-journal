@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Throwable;
@@ -20,6 +21,29 @@ final class ServiceDraftRefused extends DomainRefusal
     public static function oneSource(): self
     {
         return new self('service_draft.source', __('integrations.service_draft_refused.source'), 'spec');
+    }
+
+    /**
+     * An address at which no Sentry answers.
+     *
+     * @param  Option<Throwable>|Throwable  $cause
+     * @return self
+     */
+    public static function noSentry(Option|Throwable $cause = new None()): self
+    {
+        $message = __('integrations.service_draft_refused.no_sentry');
+
+        return new self('service_draft.no_sentry', $message, 'spec', previous: $cause);
+    }
+
+    /**
+     * An address the journal does not open, such as one on a network at home.
+     */
+    public static function notPublic(PublicAddressRefused $cause): self
+    {
+        $message = __('integrations.service_draft_refused.not_public');
+
+        return new self('service_draft.not_public', $message, 'spec', previous: $cause);
     }
 
     /**

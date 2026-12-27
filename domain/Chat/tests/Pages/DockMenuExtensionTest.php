@@ -17,8 +17,6 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
-use Domain\Memory\Data\CreateMemoryData;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -28,21 +26,6 @@ final class DockMenuExtensionTest extends EngineTestCase
     use SeedsDockItems;
     use SeedsInbox;
 
-    public function test_a_task_offers_dock_in_chat_with_the_viewers_chats(): void
-    {
-        $firstChatId = $this->dockChat();
-
-        $secondChatId = $this->openInbox('Second', [$this->current()->actor()])
-            ->id;
-
-        $record = $this->taskRecord();
-
-        $form = $this->dockFormsOf($this->menuOf($record))[0];
-        $chats = array_column($form->fields[0]->options, 'value');
-
-        $this->assertEqualsCanonicalizing([$firstChatId, $secondChatId], $chats);
-    }
-
     public function test_a_command_offers_no_dock_in_chat_as_it_belongs_to_its_chat(): void
     {
         $processId = $this->commandIn($this->workingChat(), 'toolu_1');
@@ -51,39 +34,10 @@ final class DockMenuExtensionTest extends EngineTestCase
         $this->assertSame([], $this->dockFormsOf($this->menuOf($record)));
     }
 
-    public function test_a_memory_offers_no_dock_in_chat(): void
-    {
-        $this->dockChat();
-
-        $memory = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: 'Use tabs', weight: 5)));
-
-        $this->assertSame([], $this->dockFormsOf($this->menuOf("memory:{$memory->id}")));
-    }
-
-    public function test_without_chats_dock_in_chat_is_greyed_out(): void
-    {
-        $this->actor();
-
-        $menu = $this->menuOf($this->taskRecord());
-        $items = array_merge(...array_column($menu->toArray()['groups'], 'items'));
-
-        $dock = array_values(
-            array_filter(
-                $items,
-                static fn (array $item): bool => $item['key'] === DialogReferenceData::to(
-                    CreateDockItemCommand::class,
-                )->key,
-            ),
-        );
-
-        $this->assertSame([], $this->dockFormsOf($menu));
-        $this->assertSame(__('chat.dock_form.no_chats'), $dock[0]['disabledReason']);
-    }
-
     public function test_the_form_docks_the_record_in_the_chosen_chat_and_names_it(): void
     {
         $chatId = $this->dockChat();
-        $record = $this->taskRecord();
+        $record = $this->bookmarkRecord();
         $url = ReaderActionAddress::withoutRecord(CreateDockItemCommand::class, ['record' => $record]);
         $notice = __('chat.dock_item.created_notice', ['chat' => 'Talk']);
 

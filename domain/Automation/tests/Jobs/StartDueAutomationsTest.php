@@ -51,11 +51,11 @@ final class StartDueAutomationsTest extends EngineTestCase
 
         $this->assertSame(RunStatus::Succeeded, $run->status);
         $this->assertSame(AutomationStatus::Done, $this->stored($automation->id)->status);
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
 
-        $this->assertDatabaseHas('notifications', [
+        $this->assertDatabaseHas('fixture_bookmarks', [
             'actor_id' => $maker->actorId(),
-            'text' => 'What is missing?',
+            'note' => 'What is missing?',
         ]);
     }
 
@@ -72,7 +72,7 @@ final class StartDueAutomationsTest extends EngineTestCase
         $run = AutomationRun::query()->sole();
 
         $this->assertTrue($run->scheduled_at->equalTo('2027-02-01T09:30:00Z'));
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
     }
 
     public function test_one_that_cannot_run_holds_up_none_of_the_others(): void
@@ -87,7 +87,7 @@ final class StartDueAutomationsTest extends EngineTestCase
 
         $this->assertSame(AutomationStatus::NeedsYou, $this->stored($broken->id)->status);
         $this->assertSame(AutomationStatus::Done, $this->stored($working->id)->status);
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('fixture_bookmarks', 1);
     }
 
     public function test_the_work_of_a_run_that_got_lost_is_queued_again(): void
@@ -129,7 +129,7 @@ final class StartDueAutomationsTest extends EngineTestCase
 
         $this->assertSame(['14:00', '16:00', '18:00', '20:00', '22:00'], $this->timesThatRan()->all());
         $this->assertSame(AutomationStatus::Done, $this->stored($automation->id)->status);
-        $this->assertDatabaseCount('notifications', 5);
+        $this->assertDatabaseCount('fixture_bookmarks', 5);
     }
 
     public function test_only_the_last_of_the_missed_times_runs_and_the_rest_is_skipped(): void

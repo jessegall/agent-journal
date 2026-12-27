@@ -325,7 +325,29 @@ final class Plugin extends RootModel
         return $this->hasOne(PluginCheckRun::class, 'plugin_id')->latestOfMany();
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether an owner chose the source before: what is on this machine, and the address of a plugin that is there.
+     */
+    public static function isKnownSource(StagePluginReleaseData $source): bool
+    {
+        return $source->source->isNot(PluginSourceType::Git)
+            || self::query()->where('source', $source->origin())->exists();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The plugin as the project uses it now; none while it is off there.
+     *
+     * @param  string  $projectId
+     * @return Option<ProjectPlugin>
+     */
+    public function findUseIn(string $projectId): Option
+    {
+        return $this->projectPlugins()->forProject($projectId)->switchedOn()->option();
+    }
 
     /**
      * Where this plugin was originally added from, when that source can offer newer releases.
@@ -455,11 +477,10 @@ final class Plugin extends RootModel
     {
         $source = $staged->source;
         $manifest = $staged->package->manifest;
-        $origin = "{$source->source->value}:{$source->location}";
         $selected = PluginVersion::read($update->version)->getOrThrow(PluginRefused::revisionMoved());
         $version = PluginVersion::read($manifest->version)->getOrThrow(PluginRefused::revisionMoved());
 
-        $matches = $this->isCheckingUpdate($update->checkId) && $this->source === $origin
+        $matches = $this->isCheckingUpdate($update->checkId) && $this->source === $source->origin()
             && $this->key === $manifest->key && $version->compare($selected) === 0;
 
         if (! $matches || ! $this->hasOlderReleasesThan($version)) {

@@ -25,12 +25,12 @@ final class TagPolicyTest extends EngineTestCase
     {
         $this->actor();
 
-        $shown = $this->tag('goods', $this->document());
+        $shown = $this->tag('goods', $this->bookmarkReference());
 
-        $document = $this->document();
-        $tag = $this->tag('stock', $document);
+        $otherBookmark = $this->bookmarkReference();
+        $tag = $this->tag('stock', $otherBookmark);
 
-        $this->hide($document);
+        $this->hideBookmark($otherBookmark);
 
         $data = ['name' => 'mine', 'into' => $shown->id];
 

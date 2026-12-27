@@ -24,7 +24,7 @@ final class AutomationNewPageTest extends EngineTestCase
     use SeedsInbox;
     use UsesAutomationTools;
 
-    public function test_it_offers_the_chats_with_an_agent_and_the_ten_examples(): void
+    public function test_it_offers_the_chats_with_an_agent_and_the_examples(): void
     {
         [, $home, $user] = $this->workingHome();
 
@@ -36,12 +36,10 @@ final class AutomationNewPageTest extends EngineTestCase
             ->where('start.places.0.place', RecordReference::to(Inbox::class, $home)->toText())
             ->has('start.places.0.mark.markUrl')
             ->has('start.tabs', count(ExampleTab::cases()))
-            ->has('start.examples', 10)
+            ->has('start.examples')
             ->where('start.examples.0.name', 'New errors to tasks')
             ->where('start.examples.0.service', 'Sentry')
             ->where('start.examples.0.whenIcon', 'clock')
-            ->where('start.examples.3.action', __('delegation.automation.start'))
-            ->where('start.examples.3.tabs', ['code', 'tasks'])
             ->where('detail.component.path', 'components/start/StartLanding'));
     }
 
@@ -51,13 +49,13 @@ final class AutomationNewPageTest extends EngineTestCase
 
         $this->get('/automations')->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('results.isBlank', true)
-            ->has('landing.start.examples', 10)
+            ->has('landing.start.examples')
             ->where('frame.actions.primary.href', route('automations.new')));
 
         $this->draftIn(RecordReference::to(Inbox::class, $home)->toText());
 
         $this->get('/automations')->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('results.isBlank', false)
-            ->has('landing.start.examples', 10));
+            ->has('landing.start.examples'));
     }
 }

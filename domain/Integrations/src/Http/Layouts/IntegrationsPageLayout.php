@@ -40,6 +40,8 @@ use Domain\Integrations\Http\Dialogs\ProposalReviewDialog;
 use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
 use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
+use Domain\Integrations\Http\Dialogs\SentryAddressDialog;
+use Domain\Integrations\Http\Dialogs\SentryDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
 use Domain\Integrations\Http\Dialogs\ServiceTokenDialog;
 use Domain\Integrations\Http\Support\ServiceChoiceReader;
@@ -63,6 +65,8 @@ use Spatie\LaravelData\Attributes\Hidden;
     AccountTokenDialog::class,
     LimitChatsDialog::class,
     ReadApprovalDialog::class,
+    SentryAddressDialog::class,
+    SentryDialog::class,
     ServiceSourceDialog::class,
     ServiceSignInDialog::class,
     ServiceReviewDialog::class,

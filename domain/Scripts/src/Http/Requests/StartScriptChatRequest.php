@@ -6,6 +6,7 @@ namespace Domain\Scripts\Http\Requests;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
+use Domain\Profiles\ProfilesDomain;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -16,6 +17,7 @@ use Override;
  */
 #[Scoped]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[RequiresOptionalDomain(ProfilesDomain::class)]
 final class StartScriptChatRequest extends ScriptRequest
 {
     /**

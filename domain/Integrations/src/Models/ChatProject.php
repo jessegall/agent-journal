@@ -27,6 +27,8 @@ use Override;
  * @property string $actor_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Inbox $inbox
+ * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)

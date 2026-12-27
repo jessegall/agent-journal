@@ -4,13 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Cards;
 
-use App\Engine\Options\Some;
-use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
-use App\Http\Actions\ReaderActionAddress;
 use App\Mcp\JournalServer;
 use Domain\Automation\Actions\SendMessage;
-use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Http\Cards\AutomationsCard;
@@ -18,7 +14,7 @@ use Domain\Automation\Mcp\Tools\CreateAutomationTool;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Tests\Support\AutomatesChats;
 use Domain\Automation\Tests\Support\MakesDrafts;
-use Domain\Chat\Tests\Support\OpensCards;
+use Domain\Automation\Tests\Support\ReadsAutomationsCard;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -29,17 +25,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Projects\Contracts\WorkingProjectReader;
-use Domain\Projects\Data\CreateProjectData;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Queue;
-use Inertia\Testing\ReloadRequest;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
@@ -48,7 +34,7 @@ final class AutomationsCardTest extends EngineTestCase
 {
     use AutomatesChats;
     use MakesDrafts;
-    use OpensCards;
+    use ReadsAutomationsCard;
     use SeedsAccounts;
     use SeedsInbox;
 
@@ -223,148 +209,13 @@ final class AutomationsCardTest extends EngineTestCase
         $this->assertSame(AutomationStatus::NeedsYou, $automation->refresh()->status);
     }
 
-    public function test_an_event_in_another_chat_waits_for_approval_and_runs_only_while_the_source_is_accessible(): void
-    {
-        $user = $this->actor();
-        $agent = $this->agentActor();
-        $home = $this->inboxWith($user, $agent);
-        $source = $this->inboxWith($user, $agent);
-        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new('Finish release')));
-        $subject = RecordReference::to(Task::class, $task->id);
-        $place = RecordReference::to(Inbox::class, $source->id);
-
-        $this->dispatch(new CreateLinkCommand($subject->toText(), $place->toText()));
-
-        $this->workInRun($agent, $home->id);
-
-        Queue::fake([ReplyToMessage::class]);
-
-        $this->asActor($agent, function () use ($place, $subject): void {
-            JournalServer::tool(CreateAutomationTool::class, [
-                'title' => 'Watch the release',
-                'requestKey' => 'event-reach',
-                'place' => $place->toText(),
-                'trigger' => [
-                    'type' => 'event',
-                    'key' => 'tasks.completed',
-                    'subject' => $subject->toText(),
-                ],
-                'action' => [
-                    'key' => SendMessage::KEY,
-                    'input' => ['text' => 'Release complete'],
-                ],
-            ])->assertHasNoErrors();
-        });
-
-        $rule = Automation::query()->sole();
-
-        $this->assertSame(ReachDecision::Pending, $rule->decision);
-        $this->assertSame($source->id, $this->reachCardIn($home->id)['items'][0]['source']['value']);
-
-        $done = new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Completed));
-        $reopen = new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Open));
-
-        $this->dispatch($done);
-
-        $this->assertSame(0, $rule->runs()->count());
-
-        $pending = $this->reachCardIn($home->id)['items'][0];
-
-        $this->fromChat($home->id)->post($pending['approve']['href'])->assertSessionHasNoErrors();
-
-        $this->dispatch($reopen);
-        $this->dispatch($done);
-
-        $this->assertDatabaseHas('messages', [
-            'inbox_id' => $home->id,
-            'body' => 'Release complete',
-        ]);
-
-        $this->assertSame(1, $rule->runs()->count());
-
-        $this->dispatch(new RemoveInboxMemberCommand($source->id, $agent->actorId()));
-        $this->assertSame(ReachDecision::Pending, $rule->refresh()->decision);
-
-        $this->dispatch($reopen);
-        $this->dispatch($done);
-
-        $this->assertSame(1, $rule->runs()->count());
-    }
-
-    public function test_a_task_for_the_maker_is_local_and_the_approval_card_shows_another_assignee(): void
-    {
-        $user = $this->actor();
-        $agent = $this->agentActor();
-        $assignee = $this->newActor();
-        $home = $this->inboxWith($user, $agent);
-        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
-
-        $this->mock(WorkingProjectReader::class)->shouldReceive('projectOf')->andReturn(new Some($project->id));
-
-        $this->workInRun($agent, $home->id);
-
-        Queue::fake([ReplyToMessage::class]);
-
-        $this->asActor($agent, function () use ($agent, $assignee, $project): void {
-            foreach ([
-                'own' => $agent->actorId(),
-                'assigned' => $assignee->actorId(),
-            ] as $request => $holder) {
-                JournalServer::tool(CreateAutomationTool::class, [
-                    'title' => $request,
-                    'requestKey' => $request,
-                    'trigger' => [
-                        'type' => 'said',
-                        'phrase' => 'Ready',
-                    ],
-                    'action' => [
-                        'key' => 'tasks.create',
-                        'input' => [
-                            'title' => $request,
-                            'holder' => $holder,
-                            'project' => $project->id,
-                        ],
-                    ],
-                ])->assertHasNoErrors();
-            }
-        });
-
-        $items = array_column($this->reachCardIn($home->id)['items'], null, 'title');
-
-        $this->assertNull($items['own']['approve']);
-        $this->assertSame(AutomationStatus::On->label(), $items['own']['status']);
-        $this->assertSame(AutomationStatus::NeedsYou->label(), $items['assigned']['status']);
-        $this->assertContains($assignee->name(), $items['assigned']['actionDetails']);
-        $this->assertNotNull($items['assigned']['approve']);
-
-        $inboxes = $this->domain(InboxesApi::class);
-
-        $inboxes->send($home->id, 'Ready');
-
-        $this->assertDatabaseHas('tasks', [
-            'title' => 'own',
-            'holder_actor_id' => $agent->actorId(),
-        ]);
-
-        $this->assertDatabaseMissing('tasks', ['title' => 'assigned']);
-
-        $this->fromChat($home->id)->post($items['assigned']['approve']['href'])->assertSessionHasNoErrors();
-
-        $inboxes->send($home->id, 'Ready');
-
-        $this->assertDatabaseHas('tasks', [
-            'title' => 'assigned',
-            'holder_actor_id' => $assignee->actorId(),
-        ]);
-    }
-
     public function test_a_draft_is_started_and_turned_on_without_leaving_the_chat(): void
     {
         $chat = $this->inboxWith($this->actor(), $this->newActor());
         $drafts = $this->draftsIn($chat->id);
 
         $this->assertSame([], $drafts['drafts']);
-        $this->assertCount(5, $drafts['examples']);
+        $this->assertNotSame([], $drafts['examples']);
 
         $this->fromChat($chat->id)
             ->post($drafts['createHref'], [
@@ -428,31 +279,6 @@ final class AutomationsCardTest extends EngineTestCase
         });
 
         return [$home->id, $destination->id, $agent->actorId()];
-    }
-
-    /**
-     * The automations of the card.
-     *
-     * @return array<string, mixed>
-     */
-    private function reachCardIn(string $home): array
-    {
-        return $this->reloadedCard($home)['automations'];
-    }
-
-    /**
-     * Reads only the card, as the browser does when opening it.
-     *
-     * @return array<string, mixed>
-     */
-    private function reloadedCard(string $home): array
-    {
-        $url = route('chats.show', $home);
-        $name = AutomationsCard::contentName();
-        $reload = new ReloadRequest($url, 'chat/Chat', '', only: $name, app: $this->app);
-        $page = $reload()->assertSuccessful()->viewData('page');
-
-        return data_get($page['props'], $name);
     }
 
     public function test_the_form_of_the_card_makes_changes_switches_and_deletes_an_automation(): void
@@ -608,48 +434,6 @@ final class AutomationsCardTest extends EngineTestCase
         $this->assertSame(0, $this->badgeIn($chat->id, AutomationsCard::class)['count']);
     }
 
-    public function test_the_card_saves_and_shows_the_values_of_a_task_action(): void
-    {
-        $actor = $this->actor();
-        $chat = $this->inboxWith($actor);
-        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
-        $card = $this->automationsIn($chat->id);
-        $choices = $this->choicesIn($chat->id);
-        $actions = array_column($choices['actions'], null, 'value');
-
-        $fields = array_column($actions['tasks.create']['fields'], 'name');
-
-        $this->assertSame(['title', 'brief', 'holder', 'project'], $fields);
-        $this->assertContains('tasks.completed', array_column($choices['events'], 'value'));
-        $this->assertContains('questions.answered', array_column($choices['events'], 'value'));
-
-        $input = [
-            'title' => 'Check the release',
-            'brief' => 'Record the result.',
-            'holder' => $actor->actorId(),
-            'project' => $project->id,
-        ];
-
-        $this->fromChat($chat->id)->post(self::creationAddress(), [
-            'title' => 'Release watch',
-            'place' => $card['place'],
-            'trigger' => [
-                'type' => 'event',
-                'key' => 'tasks.completed',
-            ],
-            'action' => [
-                'key' => 'tasks.create',
-                'input' => $input,
-            ],
-        ])->assertSessionHasNoErrors();
-
-        $made = $this->automationsIn($chat->id)['items'][0];
-
-        $this->assertSame('tasks.completed', $made['trigger']['eventKey']);
-        $this->assertEquals($input, $made['actionInput']);
-        $this->assertContains($project->name, $made['actionDetails']);
-    }
-
     public function test_the_button_is_marked_while_one_failed_and_only_for_who_may_change_it(): void
     {
         $owner = $this->newActor();
@@ -709,43 +493,5 @@ final class AutomationsCardTest extends EngineTestCase
         ])->assertNotFound();
 
         $this->assertDatabaseCount('automations', 0);
-    }
-
-    /**
-     * What the open card shows.
-     *
-     * @return array<string, mixed>
-     */
-    private function automationsIn(string $chatId): array
-    {
-        return $this->cardIn($chatId, AutomationsCard::class)['automations'];
-    }
-
-    /**
-     * What the form of the card lets someone choose from, as the browser reads it when the form opens.
-     *
-     * @return array<string, mixed>
-     */
-    private function choicesIn(string $chatId): array
-    {
-        $place = RecordReference::to(Inbox::class, $chatId)->toText();
-
-        return $this->postJson(route('automation_choices.show'), ['place' => $place])->assertSuccessful()->json();
-    }
-
-    /**
-     * A request sent from the page of the chat.
-     */
-    private function fromChat(string $chatId): static
-    {
-        return $this->from(route('chats.show', $chatId));
-    }
-
-    /**
-     * The address that makes an automation at once.
-     */
-    private static function creationAddress(): string
-    {
-        return ReaderActionAddress::withoutRecord(CreateAutomationCommand::class);
     }
 }

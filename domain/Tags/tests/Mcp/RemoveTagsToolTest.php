@@ -20,20 +20,20 @@ final class RemoveTagsToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->task();
-        $document = $this->document();
-        $stock = $this->tag('stock', $task, $document);
-        $prices = $this->tag('prices', $task);
+        $bookmark = $this->bookmarkReference();
+        $otherBookmark = $this->bookmarkReference();
+        $stock = $this->tag('stock', $bookmark, $otherBookmark);
+        $prices = $this->tag('prices', $bookmark);
 
         JournalServer::tool(RemoveTagsTool::class, [
-            'records' => [$task],
+            'records' => [$bookmark],
             'names' => ['stock', 'colours'],
         ])->assertHasErrors([__('tags.refused.unknown', ['name' => 'colours'])]);
 
         $this->assertDatabaseCount('tagged_records', 3);
 
         JournalServer::tool(RemoveTagsTool::class, [
-            'records' => [$task],
+            'records' => [$bookmark],
             'names' => ['Stock', 'prices'],
         ])->assertOk();
 

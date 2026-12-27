@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Plugins\Commands\GiveFindings\GiveFindingsCommand;
 use Domain\Plugins\Data\GiveFindingsData;
 use Domain\Plugins\Dto\FindingFilter;
@@ -15,9 +16,11 @@ use Domain\Plugins\Support\GivenFindingReader;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsFindings;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\TasksDomain;
 use Override;
 use Tests\Support\Attributes\CommandTest;
 
+#[RequiresOptionalDomain(TasksDomain::class)]
 #[CommandTest(GiveFindingsCommand::class)]
 final class GiveFindingsTest extends PluginPageTestCase
 {

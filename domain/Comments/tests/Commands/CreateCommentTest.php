@@ -17,10 +17,12 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[CommandTest(CreateCommentCommand::class)]
 final class CreateCommentTest extends EngineTestCase
 {
+    use SeedsBookmarks;
     use SeedsInbox;
 
     private const string SAMPLE_CURRENT_NEEDS_A = 'This needs a test.';
@@ -33,13 +35,13 @@ final class CreateCommentTest extends EngineTestCase
 
         $first = $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
 
         $second = $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
 
@@ -75,12 +77,12 @@ final class CreateCommentTest extends EngineTestCase
 
         $parent = $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
 
         $stale = new CreateCommentCommand(
-            CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'task:01JBBBBBBBBBBBBBBBBBBBBBBB'),
+            CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, 'bookmark:01JBBBBBBBBBBBBBBBBBBBBBBB'),
             new Some($parent->id),
         );
 
@@ -94,7 +96,7 @@ final class CreateCommentTest extends EngineTestCase
 
         $this->assertThrows(
             fn () => $this->dispatch(
-                new CreateCommentCommand(CreateCommentData::new('  ', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA')),
+                new CreateCommentCommand(CreateCommentData::new('  ', 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA')),
             ),
             ValidationException::class,
         );
@@ -141,7 +143,7 @@ final class CreateCommentTest extends EngineTestCase
         $chat = $this->openInbox('Talk', [$user]);
         $message = $inboxes->send($this->openInbox('Work', [$user])->id, 'Copy the files first.');
 
-        foreach (["inbox:{$chat->id}", 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'] as $record) {
+        foreach (["inbox:{$chat->id}", 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'] as $record) {
             $data = CreateCommentData::new('Which files?', $record)->onMessage($message->id);
 
             $this->assertThrows(fn () => $this->dispatch(new CreateCommentCommand($data)), CommentRefused::class);

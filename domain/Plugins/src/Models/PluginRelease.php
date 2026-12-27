@@ -14,6 +14,7 @@ use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\PluginReleaseStatus;
 use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Events\PluginReleaseApproved;
+use Domain\Plugins\Events\PluginReleaseRemoved;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\PluginReleaseStaged;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -145,6 +146,18 @@ final class PluginRelease extends ChildModel
         $this->raise(new PluginReleaseRevoked($this->plugin_id, $this->id, $checkingActorIds));
     }
 
+    /**
+     * Removes the release; refused once an owner decided about it.
+     */
+    public function remove(): void
+    {
+        $this->assertUndecided();
+
+        $this->delete();
+
+        $this->raise(new PluginReleaseRemoved($this->plugin_id, $this->id));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -175,6 +188,14 @@ final class PluginRelease extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The name of its plugin, as this release gives it.
+     */
+    public function pluginName(): string
+    {
+        return PluginManifest::nameIn($this->manifest);
+    }
 
     /**
      * The digest of the copy while it may be used; none before the owner approved it and after they revoked it.

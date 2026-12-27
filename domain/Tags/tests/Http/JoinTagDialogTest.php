@@ -21,9 +21,9 @@ final class JoinTagDialogTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->task();
-        $tag = $this->tag('parcels', $task, $this->note());
-        $delivery = $this->tag('delivery', $task, $this->document(), $this->task('Another'));
+        $bookmark = $this->bookmarkReference();
+        $tag = $this->tag('parcels', $bookmark, $this->bookmarkReference());
+        $delivery = $this->tag('delivery', $bookmark, $this->bookmarkReference(), $this->bookmarkReference(title: 'Another'));
 
         $content = $this->assertDialog(
             '/tags',

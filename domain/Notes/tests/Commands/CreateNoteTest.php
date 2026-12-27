@@ -6,22 +6,17 @@ namespace Domain\Notes\Tests\Commands;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Notes\Commands\CreateNote\CreateNoteCommand;
 use Domain\Notes\Data\CreateNoteData;
 use Domain\Notes\Exceptions\NoteRefused;
 use Domain\Notes\Tests\Support\SeedsNotes;
-use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateNoteCommand::class)]
 final class CreateNoteTest extends EngineTestCase
 {
-    use SeedsInbox;
     use SeedsNotes;
-    use SeedsToolCalls;
 
     public function test_a_note_gets_the_next_number_in_the_project_its_writer_names(): void
     {
@@ -67,28 +62,5 @@ final class CreateNoteTest extends EngineTestCase
             NoteRefused::class,
             __('notes.refused.project_gone'),
         );
-    }
-
-    public function test_a_note_an_agent_saves_shows_as_a_card_in_its_chat(): void
-    {
-        $user = $this->actor();
-        $agent = $this->newActor();
-        $chatId = $this->openInbox('Talk', [$user, $agent])->id;
-        $project = $this->project();
-
-        $this->enterChatRun($this->startChatRun($agent, $chatId));
-
-        $note = $this->asActor(
-            $agent,
-            fn () => $this->note($project->id, text: "203.0.113.7. Sign in as `deploy`.\n\nOnly for tests."),
-        );
-
-        $this->get(route('chats.show', $chatId))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('entries.items', 1)
-            ->where('entries.items.0.card.label', __('notes.card.label', ['number' => $note->number]))
-            ->where('entries.items.0.card.title', 'Test server')
-            ->where('entries.items.0.card.badge.label', 'Webshop')
-            ->where('entries.items.0.card.start', '203.0.113.7. Sign in as deploy. Only for tests.')
-            ->where('entries.items.0.card.href', route('notes.show', $note->id)));
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\DialogReferenceData;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
@@ -14,18 +13,16 @@ use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Resources\CommentResource;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Data\CreateDocumentData;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsBookmarks;
 
 #[PageTest(CommentShowPage::class)]
 final class CommentShowPageTest extends EngineTestCase
 {
+    use SeedsBookmarks;
     use SeedsInbox;
 
     private const string REPLY = 'Done.';
@@ -41,29 +38,6 @@ final class CommentShowPageTest extends EngineTestCase
             ->where('reader.title', __('comments.comment_label', ['number' => $comment->number]))
             ->where('reader.sectionPart.comments.comments.0.text', 'This needs a test.')
             ->where('reader.menu.groups.0.items.0.label', 'Reply'));
-    }
-
-    public function test_it_shows_the_words_it_is_about_its_answers_and_the_title_of_its_record(): void
-    {
-        $this->actor();
-
-        $document = $this->dispatch(new CreateDocumentCommand(
-            CreateDocumentData::new(title: 'How to install', body: 'Copy the files first.'),
-        ));
-
-        $data = CreateCommentData::new('Which files?', "document:{$document->id}")->withQuote('the files');
-        $comment = $this->dispatch(new CreateCommentCommand($data));
-        $answer = $this->dispatch(new CreateCommentCommand($data, new Some($comment->id)));
-        $address = route('documents.show', $document->id)."#words-{$comment->id}";
-
-        foreach ([$comment, $answer] as $position => $shown) {
-            $this->get("/comments/{$shown->id}")->assertInertia(fn (AssertableInertia $page) => $page
-                ->where("reader.fields.{$position}.value", 'How to install')
-                ->where("reader.fields.{$position}.href", $address)
-                ->where('reader.sectionPart.recordHref', $address)
-                ->where('reader.sectionPart.comments.comments.0.quote', 'the files')
-                ->where('reader.sectionPart.comments.comments.1.key', $answer->id));
-        }
     }
 
     public function test_a_comment_on_a_chat_opens_only_for_who_may_open_that_chat(): void
@@ -105,22 +79,18 @@ final class CommentShowPageTest extends EngineTestCase
         ]);
     }
 
-    public function test_the_comment_opens_the_task_it_is_on(): void
+    public function test_the_comment_opens_the_record_it_is_on(): void
     {
         $this->actor();
 
-        $task = $this->dispatch(
-            new CreateTaskCommand(CreateTaskData::new(title: 'Write the test', brief: 'With a fixture.')),
-        );
-
-        $comment = $this->dispatch(
-            new CreateCommentCommand(CreateCommentData::new(text: 'This needs a test.', record: "task:{$task->id}")),
-        );
+        $bookmark = $this->bookmark();
+        $data = CreateCommentData::new(text: 'This needs a test.', record: "bookmark:{$bookmark->id}");
+        $comment = $this->dispatch(new CreateCommentCommand($data));
 
         $this->get("/comments/{$comment->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
                 'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->flatten()->containsStrict(route('tasks.show', $task->id)),
+                fn (Collection $groups): bool => $groups->flatten()->containsStrict(route('bookmarks.show', $bookmark->id)),
             ));
     }
 
@@ -131,9 +101,7 @@ final class CommentShowPageTest extends EngineTestCase
         $this->get("/comments/{$comment->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
                 'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->flatten()->doesntContainStrict(
-                    __('tasks.addressed_record.open_label'),
-                ),
+                fn (Collection $groups): bool => $groups->flatten()->doesntContainStrict('Open bookmark'),
             ));
     }
 
@@ -151,7 +119,7 @@ final class CommentShowPageTest extends EngineTestCase
 
         return $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(text: 'This needs a test.', record: 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(text: 'This needs a test.', record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
     }

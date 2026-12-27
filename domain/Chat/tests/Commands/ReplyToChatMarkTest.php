@@ -6,12 +6,12 @@ namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
+use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Data\ReplyToChatMarkData;
+use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Tests\Support\SeedsChatQuestions;
+use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
-use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Questions\Models\Question;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -19,34 +19,31 @@ use Tests\Support\EngineTestCase;
 final class ReplyToChatMarkTest extends EngineTestCase
 {
     use ResolvesMessages;
-    use SeedsChatQuestions;
-    use SeedsInbox;
+    use SeedsDockItems;
 
     public function test_the_reply_is_written_once_and_kept_on_the_mark(): void
     {
-        $chat = $this->chatOf($this->actor());
-        $question = $this->question();
-        $record = RecordReference::to(Question::class, $question->id);
+        $chatId = $this->workingChat();
+        $record = RecordReference::fromText($this->bookmarkRecord());
         $data = ReplyToChatMarkData::new('Postgres');
 
-        $this->dispatch(new ReplyToChatMarkCommand($chat->id, $record, $data));
-        $this->dispatch(new ReplyToChatMarkCommand($chat->id, $record, $data));
+        $this->dispatch(new ShowRecordCommand($chatId, new ImmediateDockable($record, isWaiting: true)));
 
-        $messages = $this->messagesIn($chat->id);
+        $this->dispatch(new ReplyToChatMarkCommand($chatId, $record, $data));
+        $this->dispatch(new ReplyToChatMarkCommand($chatId, $record, $data));
+
+        $messages = $this->messagesIn($chatId);
 
         $this->assertCount(1, $messages);
         $this->assertSame('Postgres', $messages[0]->body);
 
-        $this->assertTrue(ChatMark::query()->inInbox($chat->id)->forRecord($record)->sole()->holdsReply());
+        $this->assertTrue(ChatMark::query()->inInbox($chatId)->forRecord($record)->sole()->holdsReply());
     }
 
     public function test_a_chat_without_a_mark_of_the_record_gets_no_reply(): void
     {
-        $actor = $this->actor();
-        $this->chatOf($actor);
-        $question = $this->question();
-        $other = $this->openInbox('Elsewhere', $actor);
-        $record = RecordReference::to(Question::class, $question->id);
+        $other = $this->openInbox('Elsewhere', $this->actor());
+        $record = RecordReference::fromText($this->bookmarkRecord());
         $data = ReplyToChatMarkData::new('Postgres');
 
         $reply = $this->dispatch(new ReplyToChatMarkCommand($other->id, $record, $data));

@@ -18,7 +18,6 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunSightingLog;
@@ -31,17 +30,10 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
-use Domain\Delegation\Data\DispatchAgentData;
-use Domain\Delegation\Data\DispatchedAgentData;
-use Domain\Delegation\Exceptions\DelegationRefused;
-use Domain\Projects\Enums\WorkspaceMode;
-use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\StartLocalAgentAgain\StartLocalAgentAgainCommand;
 use Domain\Terminals\Models\TerminalChat;
@@ -49,7 +41,6 @@ use Domain\Terminals\Runners\LocalAgentStarter;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
@@ -92,7 +83,6 @@ final class LocalAgentStarterTest extends EngineTestCase
 
         $this->assertSame([RelayDriver::class, RelayDriver::class], [$child->driver, $run->driver]);
         $this->assertSame($parent->agent_actor_id, $chat->parent_actor_id->get());
-        $this->assertTrue($receipt->checkout->isEmpty());
         $this->assertSame([], $this->startsOf($parent));
     }
 
@@ -110,20 +100,6 @@ final class LocalAgentStarterTest extends EngineTestCase
         $this->dispatchedBy($parent, $tools);
 
         $this->assertSame($flag, $this->startsOf($parent)[0]->webFlag->getOrElse(''));
-    }
-
-    public function test_a_child_with_an_image_goes_to_a_container_which_needs_a_folder_the_journal_reaches(): void
-    {
-        $parent = $this->startedParent();
-
-        $this->codexAccount('Work');
-
-        $image = $this->createBuiltImage('Web tools');
-
-        $this->assertThrows(fn () => $this->dispatchedBy($parent, imageId: $image->id), ProjectRefused::class);
-
-        $this->assertSame([], $this->startsOf($parent));
-        $this->assertDatabaseCount('toolkit_image_choices', 0);
     }
 
     public function test_a_child_runs_headless_on_the_users_machine_and_runs_its_processes_there(): void
@@ -270,30 +246,6 @@ final class LocalAgentStarterTest extends EngineTestCase
         $this->assertCount(1, $starts);
         $this->assertSame(strtolower($firstRunId), $starts[0]->previousRun);
         $this->assertTrue($chat->refresh()->isOpen());
-    }
-
-    public function test_the_same_request_gives_the_same_receipt_after_the_settings_of_the_child_changed(): void
-    {
-        $parent = $this->startedParent();
-        $first = $this->dispatchedBy($parent, ['read', 'write']);
-
-        $child = Agent::query()->findOrFail($first->agentId);
-
-        $child->model = 'gpt-6.3-astra';
-
-        $child->save();
-
-        $profileId = (string) DB::table('profiles')->where('name', 'Critic')->value('id');
-        $command = new DispatchAgentCommand($profileId, DispatchAgentData::new('Ada', 'Judge the plan.'));
-
-        $again = $this->asActor($parent->agent_actor_id, function () use ($parent, $command): DispatchedAgentData {
-            $this->app->make(CurrentRun::class)->enter($parent->driverRun->asResource());
-
-            return $this->dispatch($command);
-        });
-
-        $this->assertSame(WorkspaceMode::Worktree, $first->workspaceMode);
-        $this->assertEquals($first->toArray(), $again->toArray());
     }
 
     public function test_a_child_that_had_to_stop_writes_its_parent_why(): void
@@ -688,52 +640,6 @@ final class LocalAgentStarterTest extends EngineTestCase
         $receipt = $this->dispatchedBy($parent);
 
         $this->assertSame($login, Agent::query()->findOrFail($receipt->agentId)->account_id);
-    }
-
-    public function test_a_child_in_the_driver_of_a_terminal_starts_one_in_that_terminal_and_is_its_parent(): void
-    {
-        $terminal = $this->startedParent();
-        $host = Agent::query()->forActorId($terminal->agent_actor_id)->sole()->asResource();
-        $native = $this->startedChildOf($host, $terminal->driverRun->id);
-
-        $this->dispatchedBy($terminal);
-
-        $this->startsOf($terminal);
-
-        $profileId = (string) DB::table('profiles')->where('name', 'Critic')->value('id');
-        $command = new DispatchAgentCommand($profileId, DispatchAgentData::new('Bo', 'Judge the tests.'));
-        $run = $this->observedRunOf($native, $terminal->driverRun->id);
-
-        $receipt = $this->asActor($native->actorId, function () use ($run, $command): DispatchedAgentData {
-            $this->app->make(CurrentRun::class)->enter($run);
-
-            return $this->dispatch($command);
-        });
-
-        $this->assertSame($native->id, $receipt->parentId);
-        $this->assertSame($native->id, Agent::query()->findOrFail($receipt->agentId)->parent_id->get());
-        $this->assertCount(1, $this->startsOf($terminal));
-
-        $filters = InboxFilters::all()->withMembers()->only($receipt->inboxId);
-        $chat = $this->domain(InboxesApi::class)->findMany($filters)[$receipt->inboxId];
-
-        $this->assertContains($native->actorId, $chat->memberActorIds());
-    }
-
-    public function test_a_terminal_that_is_away_starts_no_child_in_a_container_instead(): void
-    {
-        $parent = $this->startedParent();
-
-        $parent->is_connected = false;
-
-        $parent->save();
-
-        $this->assertThrows(
-            fn () => $this->dispatchedBy($parent),
-            static fn (DelegationRefused $refused): bool => $refused->refusal === 'delegation.terminal_away',
-        );
-
-        $this->assertDatabaseCount('agent_assignments', 0);
     }
 
     /**

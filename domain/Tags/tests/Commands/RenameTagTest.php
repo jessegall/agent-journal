@@ -23,7 +23,7 @@ final class RenameTagTest extends EngineTestCase
     {
         $this->actor();
 
-        $tag = $this->tag('parcels', $this->task(), $this->document());
+        $tag = $this->tag('parcels', $this->bookmarkReference(), $this->bookmarkReference());
 
         $this->recordEvents();
 
@@ -40,9 +40,9 @@ final class RenameTagTest extends EngineTestCase
     {
         $this->actor();
 
-        $tag = $this->tag('parcels', $this->task());
+        $tag = $this->tag('parcels', $this->bookmarkReference());
 
-        $this->tag('delivery', $this->document());
+        $this->tag('delivery', $this->bookmarkReference());
 
         $this->assertThrows(fn () => $this->rename($tag, 'Delivery'), TagRefused::class);
         $this->assertDatabaseCount('tags', 2);
@@ -53,11 +53,11 @@ final class RenameTagTest extends EngineTestCase
     {
         $this->actor();
 
-        $hidden = $this->document();
-        $tag = $this->tag('parcels', $this->task());
+        $hidden = $this->bookmarkReference();
+        $tag = $this->tag('parcels', $this->bookmarkReference());
 
         $this->tag('delivery', $hidden);
-        $this->hide($hidden);
+        $this->hideBookmark($hidden);
 
         $this->rename($tag, 'delivery');
 

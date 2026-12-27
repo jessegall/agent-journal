@@ -6,25 +6,19 @@ namespace Domain\Scripts\Tests\Commands;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Records\RecordReference;
-use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Nodes\SendNode;
-use Domain\Scripts\Runs\CompiledScriptCache;
 use Illuminate\Validation\ValidationException;
-use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateScriptCommand::class)]
 final class CreateScriptTest extends EngineTestCase
 {
-    use SeedsProfiles;
 
     private const string STOP_SOURCE = "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
 
@@ -124,49 +118,6 @@ final class CreateScriptTest extends EngineTestCase
         return "GLOBAL STORE reviews = {$start}\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
     }
 
-    public function test_a_script_of_a_profile_stays_out_of_the_list_and_keeps_its_record(): void
-    {
-        $this->actor();
-
-        $binding = $this->bindingOf($this->profile()->id);
-
-        $data = CreateScriptData::new('Profile', self::STOP_SOURCE);
-
-        $script = $this->dispatch(new CreateScriptCommand(new Some($binding->toText()), $data));
-
-        $this->assertDatabaseHas('scripts', [
-            'id' => $script->id,
-            'binding_type' => $binding->type,
-            'binding_id' => $binding->id,
-        ]);
-
-        $blocks = $this->domain(CompiledScriptCache::class)->blocksOf('Journal.Agents.Hooks.StopRequested');
-
-        $this->assertEquals([new Some($binding->toText())], array_column($blocks, 'binding'));
-
-        $this->get(route('scripts.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('results.items', 0)
-            ->etc());
-    }
-
-    public function test_a_script_of_a_profile_somebody_else_created_is_made_too(): void
-    {
-        $this->actor();
-
-        $binding = $this->bindingOf($this->profile()->id);
-
-        $this->actor();
-
-        $data = CreateScriptData::new('Shared', self::STOP_SOURCE);
-
-        $this->dispatch(new CreateScriptCommand(new Some($binding->toText()), $data));
-
-        $this->assertDatabaseHas('scripts', [
-            'name' => 'Shared',
-            'binding_id' => $binding->id,
-        ]);
-    }
-
     public function test_a_script_of_a_record_no_domain_registers_is_refused(): void
     {
         $this->actor();
@@ -177,13 +128,5 @@ final class CreateScriptTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
         $this->assertDatabaseCount('scripts', 0);
-    }
-
-    /**
-     * The profile as the record a script belongs to.
-     */
-    private function bindingOf(string $profileId): RecordReference
-    {
-        return RecordReference::to(Profile::class, $profileId);
     }
 }

@@ -7,6 +7,7 @@ namespace Domain\Delegation\Tests\Instructions;
 use App\Engine\Instructions\RefusedKeyReader;
 use Domain\Delegation\Instructions\StartedAgentInstructionFilter;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -15,6 +16,7 @@ use Tests\Support\EngineTestCase;
 final class StartedAgentInstructionFilterTest extends EngineTestCase
 {
     use SeedsNativeHosts;
+    use SeedsProfiles;
 
     /**
      * The key of the skill.

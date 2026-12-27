@@ -60,7 +60,9 @@ final class RenewIntegrationAccountTest extends EngineTestCase
             'login' => 'someone-else',
         ]);
 
-        Http::fake(['api.github.com/user' => Http::sequence([$owner, $someoneElse])]);
+        $answers = Http::sequence([$owner, $owner, $someoneElse]);
+
+        Http::fake(['api.github.com/user' => $answers]);
 
         $connected = $this->accountAwaitingApproval($this->actor());
         $data = $this->approvalOf($this->accountOf($connected));

@@ -33,7 +33,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read IntegrationAccount $account
  *
- * @method static \App\Engine\Domains\ModelQuery<static> covering(RepositoryAddress $address)
+ * @method static \App\Engine\Domains\ModelQuery<static> covering(\Domain\Integrations\Dto\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

@@ -128,6 +128,22 @@ trait SeedsImportedReleases
         array $permissions = ['project.read'],
         array $fields = [],
     ): PluginReleaseResource {
+        $this->importFolder($version, $permissions, $fields);
+
+        $source = StagePluginReleaseData::new(PluginSourceType::Folder, $version);
+
+        return $this->dispatch(new StagePluginReleaseCommand($source));
+    }
+
+    /**
+     * Puts the package of the version in the imports folder, in a folder named after it.
+     *
+     * @param  string  $version
+     * @param  list<string>  $permissions
+     * @param  array<string, mixed>  $fields
+     */
+    protected function importFolder(string $version, array $permissions = ['project.read'], array $fields = []): void
+    {
         $folder = "{$this->importsRoot}/imports/{$version}";
         $disk = new Filesystem();
 
@@ -146,10 +162,6 @@ trait SeedsImportedReleases
 
         $disk->put("{$folder}/manifest.json", (string) json_encode($manifest));
         $disk->put("{$folder}/skills/imported.md", "The skill of {$version}");
-
-        $source = StagePluginReleaseData::new(PluginSourceType::Folder, $version);
-
-        return $this->dispatch(new StagePluginReleaseCommand($source));
     }
 
     /**

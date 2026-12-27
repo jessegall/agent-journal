@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Options\Option;
-use App\Engine\Records\RecordReference;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\ChatPinMenu;
 use Domain\Chat\Tests\Support\SeedsChatPins;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -36,19 +34,6 @@ final class ChatPinMenuTest extends EngineTestCase
 
         $this->from("/chats/{$chatId}")->post($close['action']['page']['href'])->assertRedirect("/chats/{$chatId}");
         $this->assertSame([], $this->pinnedTextsIn($chatId));
-        $this->assertTrue($this->open($pin->id)->isEmpty());
-    }
-
-    public function test_a_pinned_record_has_no_link_to_copy_and_no_menu_once_it_is_deleted(): void
-    {
-        $chatId = $this->dockChat();
-        $record = $this->taskRecord();
-        $pin = $this->pin($chatId, $record);
-
-        $this->assertCount(2, $this->open($pin->id)->get()->groups[0]->items);
-
-        $this->dispatch(new DeleteTaskCommand(RecordReference::fromText($record)->id));
-
         $this->assertTrue($this->open($pin->id)->isEmpty());
     }
 

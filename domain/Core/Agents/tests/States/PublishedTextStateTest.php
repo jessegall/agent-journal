@@ -13,11 +13,8 @@ use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
-use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\States\PublishedTextState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Data\CreateTaskData;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -26,22 +23,11 @@ final class PublishedTextStateTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    public function test_the_overview_holds_no_instructions_when_a_domain_teaches_the_journal(): void
-    {
-        $this->actor();
-
-        $this->assertSame([], $this->app->make(JournalOverviewSection::class)->linesFor($this->terminalAgent()));
-    }
-
     public function test_a_session_starts_with_one_line_and_holds_the_tools_until_the_overview_was_read(): void
     {
         $this->actor();
 
         $agent = $this->terminalAgent();
-        $task = CreateTaskData::new(title: 'Paint the fence', brief: 'Green.');
-
-        $this->asActor($agent, fn () => $this->dispatch(new CreateTaskCommand($task)));
-
         $line = __('agents.prompts.read_overview', ['tool' => ReadOverviewTool::NAME]);
         $refusal = __('agents.prompts.read_overview_first', ['tool' => ReadOverviewTool::NAME]);
 

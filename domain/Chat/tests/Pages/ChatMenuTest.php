@@ -13,7 +13,6 @@ use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Commands\UnpinChat\UnpinChatCommand;
-use Domain\Chat\Http\Menus\Actions\OpenChatMenuActionData;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
@@ -26,72 +25,6 @@ use Tests\Support\EngineTestCase;
 final class ChatMenuTest extends EngineTestCase
 {
     use SeedsInbox;
-
-    public function test_a_chat_offers_the_favorites_first_then_its_new_name_the_archive_and_delete_after_a_question(): void
-    {
-        $chat = $this->openInbox('Talk', [$this->actor()]);
-
-        [$open, $cards, $related, $tab, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
-
-        $page = $delete['items'][0]['action']['page'];
-        $opening = $open['items'][0]['action'];
-        $expected = [
-            __('chat.chat_actions.add_to_favorites'),
-            __('chat.users.label'),
-            __('core.frontend.words.rename'),
-            __('chat.pin_form.label'),
-            __('chat.chat_actions.archive'),
-        ];
-        $actual = array_column($related['items'], 'label');
-
-        $this->assertSame(
-            $expected,
-            $actual,
-        );
-
-        $this->assertSame(['star', 'users', 'pencil', 'link', 'records'], array_column($related['items'], 'icon'));
-        $this->assertSame(['pin', 'close', 'tab'], array_column($tab['items'], 'icon'));
-        $this->assertSame('trash', $delete['items'][0]['icon']);
-        $this->assertSame(['chat' => $chat->id, 'type' => OpenChatMenuActionData::TYPENAME], $opening);
-        $this->assertSame(
-            ReaderActionAddress::of(AddFavoriteChatCommand::class, $chat->id, ReaderActionAddress::QUIET),
-            $related['items'][0]['action']['page']['href'],
-        );
-        $this->assertSame(
-            ReaderActionAddress::of(ArchiveInboxCommand::class, $chat->id, [
-                'notice' => __('chat.chat_actions.archived'),
-            ]),
-            $related['items'][4]['action']['page']['href'],
-        );
-
-        $this->assertSame(
-            [
-                __('chat.chat_actions.pin_tab'),
-                __('chat.chat_actions.close_tab'),
-                __('chat.chat_actions.close_other_tabs'),
-            ],
-            array_column($tab['items'], 'label'),
-        );
-
-        $this->assertSame(
-            [route('chats.integrations', $chat->id), route('chats.settings', $chat->id)],
-            array_column($cards['items'], 'key'),
-        );
-        $this->assertSame(
-            ReaderActionAddress::of(PinChatCommand::class, $chat->id, ReaderActionAddress::QUIET),
-            $tab['items'][0]['action']['page']['href'],
-        );
-        $this->assertSame('chat.set-tab-pin', $tab['items'][0]['action']['type']);
-        $this->assertTrue($tab['items'][0]['action']['isPinned']);
-        $this->assertSame(
-            ReaderActionAddress::of(DeleteInboxCommand::class, $chat->id, [
-                'notice' => __('chat.chat_actions.deleted'),
-            ]),
-            $page['href'],
-        );
-        $this->assertSame(__('chat.chat_actions.delete_question'), $page['confirm']);
-        $this->assertSame(__('chat.chat_actions.delete_line'), $page['confirmLine']);
-    }
 
     public function test_pin_a_link_pins_the_address_at_the_top_and_names_the_field_that_is_wrong(): void
     {

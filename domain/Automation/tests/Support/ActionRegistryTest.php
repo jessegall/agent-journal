@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Exceptions\AutomationRefused;
@@ -13,12 +14,14 @@ use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\Reach;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ActionRegistry::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class ActionRegistryTest extends EngineTestCase
 {
     use MakesAutomations;

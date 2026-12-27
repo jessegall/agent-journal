@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Skills\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Publishing\AgentFileInstaller;
 use App\Mcp\JournalServer;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -27,6 +29,7 @@ use Override;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[CommandTest(RecordSkillReadingCommand::class)]
 final class RecordSkillReadingTest extends EngineTestCase
 {

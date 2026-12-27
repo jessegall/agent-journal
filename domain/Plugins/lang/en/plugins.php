@@ -117,6 +117,7 @@ return [
     'refused.not_https' => 'Use a public https address without a login.',
     'refused.not_manager' => 'Only an owner of the journal, or of the project when allowed, updates its plugin.',
     'refused.not_owner' => 'Only an owner of the journal manages plugins and their checks.',
+    'refused.owner_only' => 'Only an owner of the journal does this. Propose an install or an update with plugin_proposals_create: your user then approves it on a card.',
     'refused.not_plain_file' => 'The package names :path, which is a link or no plain file.',
     'refused.nothing_to_restore' => 'This project used no other release before.',
     'refused.nothing_to_review' => 'This check has no report to review.',
@@ -640,7 +641,7 @@ return [
     'mcp.tools.restore.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.restore.seen_revision.description' => 'The revision of the project\'s access you saw.',
     'mcp.tools.stage_release.commit.description' => 'For git: the full commit. Leave it out to take the one the tag or branch points at now.',
-    'mcp.tools.stage_release.description' => 'Stages a release of a plugin from a shipped package, a folder in the imports folder or a Git commit, and gives its preview. Nothing is switched on. Owners only.',
+    'mcp.tools.stage_release.description' => 'Stages a release of a plugin from a shipped package, a folder in the imports folder or a Git commit, and gives its preview. Nothing is switched on. Owners only: an agent uses plugin_proposals_create.',
     'mcp.tools.stage_release.location.description' => 'The package key, the folder name, or the https repository.',
     'mcp.tools.stage_release.revision.description' => 'For git: the tag or branch. Given with a commit, it must still point at it.',
     'mcp.tools.stage_release.source.description' => 'Where the release comes from.',
@@ -668,4 +669,30 @@ return [
     'mcp.tools.update_settings.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.update_settings.seen_revision.description' => 'The revision of the project\'s access you saw.',
     'mcp.tools.update_settings.settings.description' => 'The value of each setting the release declares, by its key.',
+    'mcp.tools.propose.description' => 'Proposes to install a plugin, or to update one, in the project you work in. Your user approves or refuses it on a card in the chat; nothing of it is on before that. You are told what they decided.',
+    'mcp.tools.propose.done' => 'Proposed a plugin',
+    'mcp.tools.propose.made' => 'Your user decides about it on a card in the chat, and you are told. Go on with other work.',
+    'mcp.tools.propose.reason.description' => 'Why it is wanted, in one sentence for the user.',
+
+    // ----------[ Proposal ]----------
+
+    'proposal.approve' => 'Approve',
+    'proposal.load' => 'Load',
+    'proposal.refuse' => 'Refuse',
+    'proposal.review' => 'Review',
+    'proposal.new_address' => 'New address · Load it to see what it does',
+    'proposal.other_address' => 'Another address than the one it was added from',
+    'proposal.refused.decided' => 'Already decided',
+    'proposal.refused.in_use' => 'The project already uses version :version. Nothing was proposed.',
+    'proposal.refused.not_loaded' => 'Load it first',
+    'proposal.refused.too_many' => ':limit proposals of yours still wait for your user. Wait for an answer first.',
+    'proposal.status.approved' => 'Approved',
+    'proposal.status.failed' => 'Couldn’t load',
+    'proposal.status.refused' => 'Refused',
+    'proposal.status.waiting' => 'Waiting',
+
+    // ----------[ Proposal Card ]----------
+
+    'proposal_card.install' => 'Install plugin',
+    'proposal_card.update' => 'Update plugin',
 ];

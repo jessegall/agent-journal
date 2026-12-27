@@ -32,7 +32,8 @@ final readonly class PageCommandInput implements CommandInput
 
     /**
      * The record for the command's target, which is a choice of the form or the one the address names; the value an
-     * Option takes; for any other value what the form sent under its name, or nothing, so the command's default applies.
+     * Option takes; for any other value what the form or the address sent for it, or nothing, so the command's default
+     * applies.
      */
     #[Override]
     public function valueFor(ReflectedParameter $parameter): mixed
@@ -52,10 +53,20 @@ final readonly class PageCommandInput implements CommandInput
         $name = CommandBuilder::argumentOf($parameter->name());
 
         if (! $parameter->hasAttribute(Target::class)) {
-            return $this->request->all()[$name] ?? null;
+            return $this->sentAs($parameter->name(), $name);
         }
 
         return $this->targetFor($parameter, $name);
+    }
+
+    /**
+     * The value sent under the parameter's own name, such as projectId, or else under the short one, such as project.
+     */
+    private function sentAs(string $ownName, string $shortName): mixed
+    {
+        $sent = $this->request->all();
+
+        return $sent[$ownName] ?? $sent[$shortName] ?? null;
     }
 
     /**

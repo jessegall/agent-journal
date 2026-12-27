@@ -6,7 +6,7 @@ namespace Domain\Comments\Tests\Commands;
 
 use Domain\Comments\Commands\ReadComment\ReadCommentCommand;
 use Domain\Comments\Events\CommentRead;
-use Domain\Comments\Tests\Support\CommentsOnTask;
+use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
@@ -15,7 +15,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(ReadCommentCommand::class)]
 final class ReadCommentTest extends EngineTestCase
 {
-    use CommentsOnTask;
+    use CommentsOnBookmark;
 
     public function test_the_first_time_an_agent_reads_a_comment_is_kept(): void
     {
@@ -23,7 +23,7 @@ final class ReadCommentTest extends EngineTestCase
 
         $user = $this->actor();
         $agent = $this->agentActor();
-        $comment = $this->commentOf($user, $this->taskOf($agent));
+        $comment = $this->commentOf($user, $this->bookmarkOf($agent));
 
         $this->recordEvents();
         $this->freezeTime();
