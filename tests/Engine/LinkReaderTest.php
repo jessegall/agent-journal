@@ -70,6 +70,8 @@ final class LinkReaderTest extends EngineTestCase
         $this->assertTrue($reader->isLinked($task, $chat));
         $this->assertTrue($reader->isLinked($chat, $task));
         $this->assertSame($chats, $reader->idsLinkedTo($task, Inbox::class));
+        $this->assertSame([$chats[1]], $reader->newestIdsLinkedTo($task, Inbox::class, 1));
+        $this->assertSame(array_reverse($chats), $reader->newestIdsLinkedTo($task, Inbox::class, 5));
         $this->assertSame([$chats[1]], $reader->idsWithSubject($task, Inbox::class));
     }
 

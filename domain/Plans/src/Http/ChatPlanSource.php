@@ -31,7 +31,7 @@ final readonly class ChatPlanSource implements ChatRecordSource
     #[Override]
     public function recordIdsIn(string $inboxId): array
     {
-        return $this->links->idsLinkedTo(RecordReference::to(Inbox::class, $inboxId), Plan::class);
+        return $this->links->newestIdsLinkedTo(RecordReference::to(Inbox::class, $inboxId), Plan::class, self::LIMIT);
     }
 
     /**

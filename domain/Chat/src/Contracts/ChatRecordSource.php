@@ -10,7 +10,12 @@ namespace Domain\Chat\Contracts;
 interface ChatRecordSource
 {
     /**
-     * The ids of the records the chat of the inbox used.
+     * How many records a tab of a chat lists at most: those that came into it last.
+     */
+    public const int LIMIT = 200;
+
+    /**
+     * The ids of the records the chat of the inbox used last, no more than the limit.
      *
      * @param  string  $inboxId
      * @return list<string>

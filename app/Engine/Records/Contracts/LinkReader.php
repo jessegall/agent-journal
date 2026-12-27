@@ -52,6 +52,16 @@ interface LinkReader
     public function idsLinkedTo(RecordReference $record, string $class): array;
 
     /**
+     * The ids of the records of the class that were linked to the record last, either way round, the newest link first.
+     *
+     * @param  RecordReference  $record
+     * @param  class-string<DomainModel>  $class
+     * @param  int  $limit
+     * @return list<string>
+     */
+    public function newestIdsLinkedTo(RecordReference $record, string $class, int $limit): array;
+
+    /**
      * The ids of the records of the class that are linked to any of the records of the type, either way round, each once
      * and in the order of their links.
      *

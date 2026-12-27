@@ -44,8 +44,9 @@ final readonly class ChatDocumentSource implements ChatRecordSource
         $actorIds = $this->agentsIn($inboxId, new ActorIds());
         $agentIds = $this->agentsIn($inboxId, new Ids());
         $linked = $this->links->idsLinkedToAny(Agent::class, $agentIds, Document::class);
-        $mentioned = $this->links->idsLinkedTo(RecordReference::to(Inbox::class, $inboxId), Document::class);
-        $written = Document::offeredQuery()->writtenBy($actorIds)->pluck('id');
+        $inbox = RecordReference::to(Inbox::class, $inboxId);
+        $mentioned = $this->links->newestIdsLinkedTo($inbox, Document::class, self::LIMIT);
+        $written = Document::offeredQuery()->writtenBy($actorIds)->latest('id')->limit(self::LIMIT)->pluck('id');
 
         return $written->concat($linked)->concat($mentioned)->unique()->values()->all();
     }

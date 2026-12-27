@@ -24,7 +24,7 @@ final readonly class ChatQuestionSource implements ChatRecordSource
     #[Override]
     public function recordIdsIn(string $inboxId): array
     {
-        return Question::query()->inInbox($inboxId)->pluck('id')->values()->all();
+        return Question::query()->inInbox($inboxId)->latest('id')->limit(self::LIMIT)->pluck('id')->values()->all();
     }
 
     /**
