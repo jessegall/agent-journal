@@ -43,10 +43,11 @@ final class MarkToolRefusalOfDomainsTest extends EngineTestCase
         $this->assertSame(self::SAVE_MEMORY, $mark->subject->get());
         $this->assertSame(__('chat.mark_summary.request_refused'), $mark->details->toArray()[0]['value']);
 
-        $shown = $this->app->make(MarkSummary::class)->publicDetails($mark->asResource())[0];
+        $summaries = $this->app->make(MarkSummary::class);
+        [$shown] = $summaries->publicDetails($mark->asResource());
 
-        $this->assertSame(__('chat.mark.refusal_label'), $shown->label);
-        $this->assertNotSame(__('chat.mark_summary.request_refused'), $shown->value);
+        $this->assertSame(__('chat.mark_summary.request_refused'), $shown->value);
+        $this->assertNotSame($mark->text(), $summaries->title($mark->text(), $mark->calledTool()));
     }
 
     /**

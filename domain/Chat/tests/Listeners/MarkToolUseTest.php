@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -13,13 +15,17 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Http\Data\DialogReferenceData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Enums\MarkDetailType;
+use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
+use Inertia\Testing\AssertableInertia;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ListenerTest;
@@ -46,6 +52,8 @@ final class MarkToolUseTest extends EngineTestCase
 
         $this->chatId = $this->openInbox('Talk', [$this->actor()])->id;
     }
+
+    private const string REASON = 'Read your overview first.';
 
     private const string SEARCH = 'mcp__journal__search';
 
@@ -164,6 +172,39 @@ final class MarkToolUseTest extends EngineTestCase
 
         $this->assertSame(ChatMarkType::Refused, $mark->type);
         $this->assertSame(__('chat.mark_summary.request_refused'), $mark->details->toArray()[0]['value']);
+    }
+
+    public function test_a_refused_command_reads_as_its_tool_and_opens_with_the_reason(): void
+    {
+        $actor = $this->actor();
+        $chatId = $this->openInbox('Talk', [$actor])->id;
+        $runId = $this->startChatRun($actor, $chatId, driver: StreamJsonDriver::class);
+        $hooks = $this->app->make(AccountProviderRegistry::class)->hooksOfDriver(StreamJsonDriver::class);
+
+        $request = $hooks->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'Bash',
+            'tool_use_id' => 'call-1',
+            'tool_input' => ['command' => 'sleep 12'],
+        ]);
+
+        $refusal = new HookResponse(HookDecision::Deny, new Some(self::REASON));
+
+        $this->dispatch(new RecordHookCallCommand($runId, $request, $refusal));
+
+        $mark = ChatMark::query()->inInbox($chatId)->sole();
+        $title = $this->app->make(MarkSummary::class)->title($mark->text(), $mark->calledTool());
+
+        $this->assertSame(__('core.drivers.claude.account.tool_labels.bash'), $title);
+
+        $this->assertDialog(
+            "/chats/{$chatId}",
+            DialogReferenceData::forRecord(MarkDialog::class, $mark->id),
+            fn (AssertableInertia $read) => $read
+                ->where('dialog.facts.0.value', __('chat.mark_summary.request_refused'))
+                ->where('dialog.facts.1.label', __('chat.mark_dialog.reason_label'))
+                ->where('dialog.facts.1.value', self::REASON),
+        );
     }
 
     public function test_a_stopped_run_draws_nothing(): void

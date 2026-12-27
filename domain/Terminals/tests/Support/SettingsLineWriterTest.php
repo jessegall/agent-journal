@@ -63,6 +63,31 @@ final class SettingsLineWriterTest extends EngineTestCase
         $this->assertSame(['/effort high'], $this->linesFor($run));
     }
 
+    public function test_a_choice_goes_back_to_what_the_driver_still_reports_after_another_was_typed(): void
+    {
+        $run = $this->startedClaudeChat();
+
+        $this->choose($run, UpdateAgentData::new(model: 'sonnet', effort: 'low'));
+        $this->recordUse($run);
+        $this->choose($run, UpdateAgentData::new(effort: 'medium'));
+
+        $this->assertSame(['/effort medium'], $this->linesFor($run));
+
+        // The driver reports only at its next turn, so it still says low.
+        $this->choose($run, UpdateAgentData::new(effort: 'low'));
+
+        $this->assertSame(['/effort low'], $this->linesFor($run));
+        $this->assertSame([], $this->linesFor($run));
+
+        $this->choose($run, UpdateAgentData::new(model: 'opus'));
+
+        $this->assertSame(['/model opus'], $this->linesFor($run));
+
+        $this->choose($run, UpdateAgentData::new(model: 'sonnet'));
+
+        $this->assertSame(['/model sonnet'], $this->linesFor($run));
+    }
+
     public function test_a_chosen_window_is_typed_once_and_also_after_another_model_brought_its_own(): void
     {
         $run = $this->startedClaudeChat();
@@ -70,11 +95,7 @@ final class SettingsLineWriterTest extends EngineTestCase
         $this->recordUse($run);
         $this->choose($run, UpdateAgentData::new(compactWindow: 600_000));
 
-        // Nothing is typed in a driver that never reported at which size it compacts.
-        $this->assertSame([], $this->linesFor($run));
-
-        $this->reportWindow($run, 500_000, isChosen: false);
-
+        // Before its first message the driver has not reported at which size it compacts.
         $this->assertSame(['/autocompact 600000'], $this->linesFor($run));
         $this->assertSame([], $this->linesFor($run));
 

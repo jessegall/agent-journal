@@ -6,6 +6,7 @@ namespace Domain\Automation\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
+use App\Enums\Icon;
 use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Enums\TriggerType;
 use Illuminate\Support\Carbon;
@@ -89,6 +90,27 @@ final class ExampleTrigger extends JournalDto
             'type' => $this->type->value,
             ...$this->fields,
         ];
+    }
+
+    /**
+     * The icon of what it waits for: that of its event, or of its type.
+     *
+     * @param  array<string, Icon>  $eventIcons  the icon of each event, by its key
+     * @return Icon
+     */
+    public function iconAmong(array $eventIcons): Icon
+    {
+        return $this->eventKey()
+            ->flatMap(Option::fromArraysValue($eventIcons, ?))
+            ->getOrElse($this->type->icon());
+    }
+
+    /**
+     * Whether it tries a command again and again.
+     */
+    public function isCheck(): bool
+    {
+        return $this->type->is(TriggerType::Check);
     }
 
     /**

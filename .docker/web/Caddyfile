@@ -61,13 +61,16 @@
 	log_skip @terminal_work
 
 	# Only a push of Git, the files of a message, ten of 20 MB at most, and those of a plugin check are larger than this.
-	@small not path /git/github/* /git/server/* /chats /chats/*/messages /plugins/*/checks/*/files
+	@small not path /git/github/* /git/server/* /chats /chats/*/messages /plugins/*/checks/*/files /file-edits
 	request_body @small {
 		max_size 8MiB
 	}
 	@files path /chats /chats/*/messages /plugins/*/checks/*/files
 	request_body @files {
 		max_size 220MiB
+	}
+	request_body /file-edits {
+		max_size 16MiB
 	}
 
 	@websocket path /app/* /apps/*
@@ -93,6 +96,8 @@
 			dial_timeout 2s
 		}
 	}
+	# The files an agent changed go to Rust too (rust/file-edits), which hands the lines that differ to the app.
+	reverse_proxy /file-edits file-edits:54712
 	import app
 
 	# No app took the request: a page sends it again after a second, unless it carries a secret.
@@ -124,7 +129,7 @@
 # What agents call from their containers, and nothing else of the journal: their network sends them here from the usual
 # port (.docker/agent/dockerd.sh).
 :54701 {
-	@other not path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /terminal/sessions/sign /terminal/menus/v1/settings /up
+	@other not path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-edits /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /terminal/sessions/sign /terminal/menus/v1/settings /up
 	respond @other 404
 	@git path /git/github/* /git/server/*
 	request_body @git {

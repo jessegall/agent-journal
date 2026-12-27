@@ -1,0 +1,40 @@
+{{- if has .Values.stage (list "serve" "beside" "update") }}
+# Works out which lines of a file an agent changed (rust/file-edits), one report at a time for all agents. It reads what
+# agents send, so it gets as little as can be: no key, no database, no file to write and no way to the internet.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: file-edits}
+spec:
+  replicas: 1
+  strategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 0, maxUnavailable: 1}}
+  selector: {matchLabels: {journal-role: file-edits}}
+  template:
+    metadata:
+      labels: {journal-role: file-edits}
+      annotations: {journal-commit: {{ .Values.commit | quote }}}
+    spec:
+      {{- include "journal.pod" . | nindent 6 }}
+      securityContext:
+        {{- with .Values.appArmor }}
+        appArmorProfile: {type: {{ . }}}
+        {{- end }}
+      containers:
+        - name: file-edits
+          image: {{ .Values.images.hooks | quote }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          command: ["file-edits"]
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources: {{ .Values.resources.fileEdits | toJson }}
+          env:
+            - {name: APP_ENV, value: production}
+            - {name: SERVER_HOST, value: 0.0.0.0}
+            - {name: SERVER_PORT, value: "54712"}
+          ports: [{containerPort: 54712}]
+          lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
+          readinessProbe: {httpGet: {path: /up, port: 54712}, periodSeconds: 5, timeoutSeconds: 5}
+          livenessProbe: {httpGet: {path: /up, port: 54712}, periodSeconds: 30, timeoutSeconds: 10, failureThreshold: 6}
+{{- end }}

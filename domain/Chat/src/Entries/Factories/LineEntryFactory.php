@@ -51,7 +51,7 @@ final readonly class LineEntryFactory implements MarkEntryFactory
 
         $entry = ChatMarkEntryData::from([
             ...$this->authors->valuesOf($mark),
-            'text' => $this->summaries->title($mark->text(), $mark->usedTool()),
+            'text' => $this->summaries->title($mark->text(), $mark->calledTool()),
             'isByViewer' => $this->authors->isViewer($mark->actor_id),
             'icon' => $mark->shownIcon(),
             'details' => $this->summaries->publicDetails($resource),

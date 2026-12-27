@@ -73,6 +73,10 @@
 	reverse_proxy /app/* reverb:54705 {
 		import canonical
 	}
+	# The files an agent in a terminal changed go to Rust (rust/file-edits), which hands the lines that differ to the app.
+	reverse_proxy /file-edits file-edits:54712 {
+		import forwarded
+	}
 	reverse_proxy app:54706 {
 		import canonical
 	}
@@ -90,11 +94,14 @@
 	# Only a push of Git and a file of a release are larger than the rest, and they have a limit too, also when they do not
 	# say their length. Caddy decides on this before it rewrites an address, so the names of GitHub stand here themselves.
 	@small {
-		not path /git/github/* /git/server/*
+		not path /git/github/* /git/server/* /file-edits
 		not host api.github.com uploads.github.com
 	}
 	request_body @small {
 		max_size 8MiB
+	}
+	request_body /file-edits {
+		max_size 16MiB
 	}
 	@transfer {
 		not {
@@ -106,7 +113,7 @@
 		max_size 1GiB
 	}
 
-	@callback path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /up
+	@callback path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-edits /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /up
 	# When a hook came in, for the times of hooks: waiting for a free place in the app counts too.
 	request_header /hooks/* Journal-Came-At {time.now.unix_ms}
 
@@ -128,6 +135,13 @@
 			transport http {
 				dial_timeout 2s
 			}
+		}
+	}
+
+	# The files an agent changed go to Rust too (rust/file-edits), which hands the lines that differ to the app.
+	handle /file-edits {
+		reverse_proxy file-edits:54712 {
+			import forwarded
 		}
 	}
 

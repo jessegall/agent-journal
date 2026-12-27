@@ -34,6 +34,11 @@ final class HandleHookEventsTest extends EngineTestCase
     private const string TOOL_LINES = 'engine.tool_lines';
 
     /**
+     * How many hooks of work a run gets: enough for a shell command, a tool of the journal and a file read.
+     */
+    private const int WORK_HOOKS = 11;
+
+    /**
      * The ids of the journal, of a session and of a tool call.
      */
     private const string IDS = '/\b01[a-hjkmnp-tv-z0-9]{24}\b|\b[0-9a-f]{8}-[0-9a-f-]{27}\b|toolu_\w+/i';
@@ -137,7 +142,7 @@ final class HandleHookEventsTest extends EngineTestCase
     {
         $agent = new PlayedAgent($run->id, 7);
         $opening = array_slice($agent->opening(), 2);
-        $work = array_map(static fn (): array => $agent->nextHook(), range(1, 20));
+        $work = array_map(static fn (): array => $agent->nextHook(), range(1, self::WORK_HOOKS));
 
         return [...$opening, ...$work];
     }

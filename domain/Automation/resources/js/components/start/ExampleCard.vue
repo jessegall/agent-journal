@@ -28,7 +28,7 @@ defineProps<{
         <span class="mt-px text-small leading-4.5 text-text-3">{{ example.line }}</span>
         <ExampleSteps :example="example" class="mt-2.5 w-full">
             <template v-if="example.service">
-                <ExampleService :service="example.service" class="ml-auto" />
+                <ExampleService :service="example.service" :icon="example.serviceIcon" class="ml-auto" />
             </template>
         </ExampleSteps>
     </BaseButton>

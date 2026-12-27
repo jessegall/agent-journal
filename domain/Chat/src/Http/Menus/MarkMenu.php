@@ -43,7 +43,7 @@ final readonly class MarkMenu implements LazyMenu
      */
     private function ofMark(ChatMark $mark): MenuData
     {
-        $text = CopyTextMenuActionData::from(['text' => $this->summaries->title($mark->text(), $mark->usedTool())]);
+        $text = CopyTextMenuActionData::from(['text' => $this->summaries->title($mark->text(), $mark->calledTool())]);
         $copy = MenuItemData::action('copy', __('chat.mark_menu.copy'), $text, Icon::Copy);
 
         return MenuData::forSubject(self::KEY, $mark->id, [MenuGroupData::items('clipboard', [$copy])]);

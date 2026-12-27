@@ -31,13 +31,21 @@ final class CommentsIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $newest->id));
     }
 
-    private function comment(): CommentResource
+    public function test_a_comment_reads_as_plain_words(): void
+    {
+        $this->comment("**Done:** see [the site](https://example.com).\n\n| Time | Seen |\n|---|---|\n| 09:00 | One |");
+
+        $this->get('/comments')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.label', 'Done: see the site. Time Seen 09:00 One'));
+    }
+
+    private function comment(string $text = 'This needs a test.'): CommentResource
     {
         $this->actor();
 
         return $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(text: 'This needs a test.', record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(text: $text, record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
             ),
         );
     }

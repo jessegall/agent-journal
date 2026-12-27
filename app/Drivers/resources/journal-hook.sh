@@ -64,7 +64,7 @@ LAG_FILES=20
 main() {
     local protocol hook_type failure limit origin folder status
     HOOK_MOMENT='' HOOK_AGENT='' HOOK_SESSION='' HOOK_TRANSCRIPT='' HOOK_FOLDER='' HOOK_TOOL='' HOOK_CALL=''
-    HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false SHELL_LOOK=''
+    HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false
     REPLY_CODE='' REPLY_IS_READ_ONLY=false REPLY_PRINTS=false REPLY_WARNS=false
     protocol=$1
     hook_type=$2
@@ -76,12 +76,12 @@ main() {
     fi
     command -v jq > /dev/null 2>&1 || fail "jq is missing, so the hook cannot be relayed" "$failure"
     folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
-    trap 'clean_up "$folder"' EXIT
+    trap 'rm -rf "$folder"' EXIT
     cat > "$folder/payload"
     read_facts "$folder/payload"
     forget_question
-    follow_panic "$hook_type" "$folder/payload"
-    if [ "$IN_PANIC" = yes ]; then
+    if follow_panic "$hook_type" "$folder/payload"; then
+        IN_PANIC=yes
         failure=0
         limit=10
     fi
@@ -94,7 +94,6 @@ main() {
         exit 0
     fi
     origin=$(read_origin) || fail "the journal's address is not set" "$failure"
-    start_file_scan "$hook_type"
     load_driver_facts
     add_context_usage "$folder/payload"
     add_driver_facts "$folder/payload"
@@ -103,15 +102,13 @@ main() {
     merge_facts "$folder/payload"
     keep_session
     ! is_journal_tool || failure=0
-    start_shell_look "$hook_type" "$folder/payload"
     status=$(relay_until_answered "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
     # A closed session stays closed, also in a panic and for the journal's own tools.
     [ "$status" != 401 ] || failure=$(choose_failure_code "$hook_type")
     verify_status "$status" "$failure"
     keep_driver_facts "$folder/payload"
     read_reply "$folder/reply" || fail "the journal's reply was unreadable" "$failure"
-    [ "$REPLY_CODE" != 0 ] || end_shell_look "$hook_type"
-    renew_shell_look "$hook_type" "$folder/payload"
+    follow_files "$hook_type" "$folder/payload"
     play_reply "$folder/reply"
 }
 
@@ -141,12 +138,6 @@ is_nested() {
 is_unused() {
     case "$1" in PermissionRequest | PreCompact | PostCompact | Interrupt) return 0 ;; esac
     return 1
-}
-
-# Ends the hook: what still looks at the files for a tool that does not run stops, and keeps nothing.
-clean_up() {
-    drop_shell_look
-    rm -rf "$1"
 }
 
 # Every fact is empty for a hook that is no JSON; the journal then answers what is wrong with it.
@@ -179,25 +170,22 @@ merge_facts() {
 }
 
 # Starts the panic the agent asks for, or counts the tool use of the one that runs. Each use is a line of its own, so
-# tools used at the same moment are all counted.
+# tools used at the same moment are all counted. It fails when no panic runs.
 follow_panic() {
     local panic reason
-    is_journal_checkout && [ -z "$HOOK_AGENT" ] || return 0
-    case "$HOOK_SESSION" in '' | *[!A-Za-z0-9_-]*) return 0 ;; esac
+    is_journal_checkout && [ -z "$HOOK_AGENT" ] || return 1
+    case "$HOOK_SESSION" in '' | *[!A-Za-z0-9_-]*) return 1 ;; esac
     panic="${JOURNAL_ORIGIN_FILE%/*}/panics/$HOOK_SESSION"
     if [ "$1" = PreToolUse ] && [ "$HOOK_NAMES_PANIC" = true ] && reason=$(read_panic_reason "$2"); then
-        mkdir -p "$(dirname "$panic")" && : > "$panic" || return 0
-        IN_PANIC=yes
+        mkdir -p "$(dirname "$panic")" && : > "$panic" || return 1
         jq --arg reason "$reason" '. + {journal_panic: $reason}' "$2" > "$2.panic" && mv "$2.panic" "$2"
         return 0
     fi
-    [ -f "$panic" ] || return 0
+    [ -f "$panic" ] || return 1
     [ "$1" != PreToolUse ] || printf 'used\n' >> "$panic"
-    if [ "$(wc -l < "$panic")" -le "$PANIC_TOOL_USES" ]; then
-        IN_PANIC=yes
-    else
-        rm -f -- "$panic"
-    fi
+    [ "$(wc -l < "$panic")" -gt "$PANIC_TOOL_USES" ] || return 0
+    rm -f -- "$panic"
+    return 1
 }
 
 # Whether the agent works on the journal itself, the only place a panic exists.
@@ -213,7 +201,7 @@ read_panic_reason() {
 }
 
 # Passes on the next lines of what the agent writes. The driver holds them back until this ends, so it takes three
-# seconds at most, and lines the journal did not get only fail to show there. What a subagent writes is not the agent's.
+# seconds at most, and lines the journal did not get only fail to show there. What a native agent writes is left out.
 relay_shown_text() {
     local origin
     [ -z "$HOOK_AGENT" ] || return 0
@@ -237,7 +225,7 @@ is_settings_command() {
 # Blocks the prompt, and shows the settings through the terminal display or the journal's tmux; elsewhere it says how
 # to open them.
 open_settings() {
-    local reason bundle
+    local reason bundle JOURNAL_TEXTS
     bundle=${JOURNAL_BUNDLE:-/usr/local/share/journal}
     . "$bundle/lib/texts.sh"
     JOURNAL_TEXTS=$bundle/texts.tsv
@@ -284,13 +272,12 @@ choose_reply_limit() {
     esac
 }
 
-# What a driver tells no hook of is read by a script of its own beside its context reader, when it has one. That script
-# says again what these do:
-#   follow_transcript <payload> <transcript>   before the transcript is read, such as to wait for its newest line
-#   add_driver_facts <payload>                 adds to the payload what the driver wrote elsewhere
-#   keep_driver_facts <payload>                once the journal has the payload
+# What no hook of a driver holds is read by a script of its own beside its context reader, which replaces these three.
+# Before the transcript is read, such as to wait for its newest line: follow_transcript <payload> <transcript>
 follow_transcript() { :; }
+# Adds to the payload what the driver wrote elsewhere: add_driver_facts <payload>
 add_driver_facts() { :; }
+# Once the journal has the payload: keep_driver_facts <payload>
 keep_driver_facts() { :; }
 
 load_driver_facts() {
@@ -416,59 +403,83 @@ keep_session() {
     printf '%s\n' "$HOOK_SESSION" > "$JOURNAL_SESSION_FILE"
 }
 
-# After a tool finishes, the working folder is scanned for the files that changed, detached so the hook never waits.
-start_file_scan() {
-    local scanner cutoff
-    scanner=${JOURNAL_FILE_SCAN:-/usr/local/bin/journal-file-scan}
-    [ "$1" = PostToolUse ] && [ -x "$scanner" ] || return 0
-    [ -n "$HOOK_FOLDER" ] && [ -d "$HOOK_FOLDER" ] || return 0
-    cutoff=$(( $(date +%s) - 30 ))
-    nohup "$scanner" "$HOOK_FOLDER" "$cutoff" "$HOOK_CALL" > /dev/null 2>&1 &
+# Has the files a tool changes found by a script of its own (journal-file-scan.sh), which goes on beside the hook: no hook
+# and no tool waits for it. In a terminal the driver itself reports what its edit tools wrote, so there the script only
+# follows shell commands: follow_files <moment> <payload file>
+follow_files() {
+    local FILE_SCAN
+    [ "$REPLY_CODE" = 0 ] || return 0
+    FILE_SCAN=/usr/local/bin/journal-file-scan
+    [ -z "${JOURNAL_SERVER_FOLDER:-}" ] || FILE_SCAN=${JOURNAL_BUNDLE:-}/journal-file-scan.sh
+    [ -f "$FILE_SCAN" ] || return 0
+    case "$1:$HOOK_TOOL" in
+        SessionStart:*) [ -n "$HOOK_AGENT" ] || scan_beside renew "$HOOK_FOLDER" ;;
+        PreToolUse:Bash) [ "$REPLY_IS_READ_ONLY" = true ] || ! keep_call call "$2" || scan_beside before "$(name_mark)" ;;
+        PostToolUse*:Bash) ! end_call || scan_beside after "$(name_mark)" "$HOOK_FOLDER" ;;
+        PostToolUse*:Edit | PostToolUse*:Write | PostToolUse*:NotebookEdit | PostToolUse*:apply_patch)
+            if [ -n "${JOURNAL_SERVER_FOLDER:-}" ]; then
+                ! keep_call edit "$2" || scan_beside edited "$(name_mark)"
+            else
+                scan_beside after "$(name_mark)" "$HOOK_FOLDER"
+            fi
+            ;;
+        SubagentStop:*) forget_calls ;;
+        UserPromptSubmit:*)
+            forget_calls
+            # What the user changed since the last turn is not of the first command of this one.
+            [ -z "${JOURNAL_SERVER_FOLDER:-}" ] || scan_beside renew "$HOOK_FOLDER"
+            ;;
+        Stop:*)
+            forget_calls
+            # In a container, what a command in the background wrote since the last tool.
+            if [ -n "${JOURNAL_SERVER_FOLDER:-}" ]; then scan_beside send; else scan_beside after '' "$HOOK_FOLDER"; fi
+            ;;
+    esac
 }
 
-# In a terminal nothing scans the user's own folder: its state is kept before a shell command that may run, and compared once
-# it finished. The look before starts beside the question to the journal, so the command waits for the longer of the two
-# only: start_shell_look <moment> <payload file>
-start_shell_look() {
-    [ "$1" = PreToolUse ] && follows_shell || return 0
-    sh "$JOURNAL_BUNDLE/shell-changes.sh" before "$2" > /dev/null 2>&1 &
-    SHELL_LOOK=$!
+# A tool the user refused or interrupted never ends, so what is left of the calls of this agent goes with its turn. That
+# of a tool that did end stays until the script has looked what it changed.
+forget_calls() {
+    local left call
+    left=$(name_call call)
+    for call in "${left%.*}".*; do
+        [ -f "$call" ] || continue
+        [ -f "${call%/*}/ended-${call##*/call-}" ] || rm -f "$call"
+    done
 }
 
-# After a tool that writes files itself, the look before the next command is made ready, so that waits for none.
-renew_shell_look() {
-    [ "$1" = PostToolUse ] && [ -z "$HOOK_AGENT" ] || return 0
-    case "$HOOK_TOOL" in Edit | Write | NotebookEdit | apply_patch) ;; *) return 0 ;; esac
-    [ -n "${JOURNAL_SERVER_FOLDER:-}" ] && [ -f "${JOURNAL_BUNDLE:-}/shell-changes.sh" ] || return 0
-    cp "$2" "$JOURNAL_SERVER_FOLDER/shell-changes/renewed" 2> /dev/null || return 0
-    nohup sh "$JOURNAL_BUNDLE/shell-changes.sh" renew "$JOURNAL_SERVER_FOLDER/shell-changes/renewed" > /dev/null 2>&1 &
+# Notes that the tool of the call ended, and fails for one that left no call as it only reads.
+end_call() {
+    [ -f "$(name_call call)" ] && : > "$(name_call ended)"
 }
 
-# Before a command, waits until its state is kept, or drops it for one the journal's reply names as one that only reads.
-# After a command, the comparison runs detached, so the hook never waits.
-end_shell_look() {
-    if [ -n "$SHELL_LOOK" ]; then
-        [ "$REPLY_IS_READ_ONLY" != true ] || return 0
-        wait "$SHELL_LOOK" || :
-        SHELL_LOOK=''
-    fi
-    [ "$1" = PostToolUse ] && [ -n "$HOOK_CALL" ] && follows_shell || return 0
-    # In the background goes the command alone: a whole line there would keep the hook's output open until it ends, and a
-    # driver throws an answer away whose output does not close.
-    nohup sh "$JOURNAL_BUNDLE/shell-changes.sh" after "$HOOK_CALL" > /dev/null 2>&1 &
+# Leaves the call where the script finds it, and fails when it cannot. As "call" before a command runs, as what changes
+# from here on may be of that command; as "edit" after a tool whose changes the driver reports:
+# keep_call <what> <payload file>
+keep_call() {
+    local file
+    file=$(name_call "$1")
+    case "$HOOK_CALL" in '' | *[!0-9A-Za-z_-]*) return 1 ;; esac
+    case "$HOOK_SESSION$HOOK_AGENT" in *[!0-9A-Za-z_-]*) return 1 ;; esac
+    [ -d "${file%/*}" ] || (umask 077 && mkdir -p "${file%/*}") || return 1
+    (umask 077 && cp "$2" "$file") 2> /dev/null
 }
 
-# Stops the look for a command that does not run or only reads, and removes what it kept.
-drop_shell_look() {
-    [ -n "$SHELL_LOOK" ] || return 0
-    kill "$SHELL_LOOK" 2> /dev/null || :
-    wait "$SHELL_LOOK" 2> /dev/null || :
-    sh "$JOURNAL_BUNDLE/shell-changes.sh" forget "$HOOK_CALL" > /dev/null 2>&1 || :
+name_call() {
+    local folder="$HOME/.journal-scan"
+    [ -z "${JOURNAL_SERVER_FOLDER:-}" ] || folder="$JOURNAL_SERVER_FOLDER/file-scan"
+    printf '%s/%s-%s\n' "$folder" "$1" "$(name_mark)"
 }
 
-follows_shell() {
-    [ "$HOOK_TOOL" = Bash ] && [ -n "${JOURNAL_BUNDLE:-}" ] && [ -n "${JOURNAL_SERVER_FOLDER:-}" ] &&
-        [ -f "$JOURNAL_BUNDLE/shell-changes.sh" ]
+# An agent the driver runs by itself has the session of the agent that started it, so its own id stands in the mark too.
+name_mark() {
+    printf '%s.%s.%s\n' "$HOOK_SESSION" "${HOOK_AGENT:-main}" "$HOOK_CALL"
+}
+
+# In the background goes the command alone: a whole line there would keep the hook's output open until it ends, and a
+# driver throws an answer away whose output does not close.
+scan_beside() {
+    nohup sh "$FILE_SCAN" "$@" > /dev/null 2>&1 &
 }
 
 # The call's own folder names it, the same each time it is sent again, so the journal answers it once. The front door
@@ -479,10 +490,9 @@ relay_hook() {
         --data-binary "@$3/payload" --output "$3/reply" --write-out '%{http_code}' "$1/hooks/$2"
 }
 
-# A journal that starts refuses the connection, breaks it off or answers with something else than HTTP, or the server
-# before it answers 502, 503 or 504: the hook asks again every second until it is there, or until the time of the hook is
-# over by the clock. The last try gets what is left of it:
-#   relay_until_answered <origin> <protocol> <folder> <the most seconds of one try>
+# While a journal starts it refuses the connection, breaks it off or answers 502, 503 or 504. The hook asks again every
+# second until the journal is there or the time of the hook is over by the clock; the last try gets what is left of it:
+# relay_until_answered <origin> <protocol> <folder> <the most seconds of one try>
 relay_until_answered() {
     local end left limit=$4 status='' code=28 attempt=0
     end=$(($(date +%s) + HOOK_SECONDS))

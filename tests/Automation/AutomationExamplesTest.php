@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Automation;
 
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Data\CreateAutomationDraftData;
 use Domain\Automation\Support\ExampleRegistry;
@@ -41,6 +42,7 @@ final class AutomationExamplesTest extends EngineTestCase
                 'decisions',
                 'branches',
             ])
+            ->where('start.examples.0.serviceIcon', Icon::Sentry->value)
             ->where('start.examples.3.action', __('delegation.automation.start'))
             ->where('start.examples.3.tabs', ['code', 'tasks']));
     }

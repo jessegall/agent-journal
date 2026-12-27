@@ -111,6 +111,7 @@ readonly trigger: ExampleTrigger,
 readonly texts: string[],
 readonly actionKey: string,
 readonly services: string[],
+readonly serviceIcon: Icon,
 };
 export type AutomationExampleData = {
 readonly key: string,
@@ -124,6 +125,7 @@ readonly when: string,
 readonly actionIcon: Icon,
 readonly action: string,
 readonly service: string | null,
+readonly serviceIcon: Icon,
 };
 export type AutomationHistoryData = {
 readonly runs: AutomationRunItemData[],

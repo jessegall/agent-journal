@@ -90,3 +90,23 @@ it("marks the words typed in the name of a chat and of its agent, without the na
     expect(list.findAll('[role="option"]').at(-1)?.attributes("href")).toBe("/chats/new?name=a");
     list.unmount();
 });
+
+it("marks the chat Enter opens, but on a touch screen only once words are typed", async () => {
+    const marked = (list: Awaited<ReturnType<typeof show>>) => list.findAll('[aria-selected="true"]').length;
+    const withKeys = await show();
+
+    expect(marked(withKeys)).toBe(1);
+    withKeys.unmount();
+
+    vi.stubGlobal("matchMedia", (query: string) =>
+        Object.assign(new EventTarget(), { matches: query === "(pointer: coarse)" }),
+    );
+
+    const onPhone = await show();
+
+    expect(marked(onPhone)).toBe(0);
+    await onPhone.get("input").setValue("a");
+    expect(marked(onPhone)).toBe(1);
+    onPhone.unmount();
+    vi.unstubAllGlobals();
+});

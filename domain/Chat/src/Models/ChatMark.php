@@ -605,15 +605,15 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * The name of the tool the mark shows the use of; none for a refused call and for any other mark.
+     * The name of the tool the mark shows a call of, also of one that was refused; none for any other mark.
      *
      * @return Option<string>
      */
-    public function usedTool(): Option
+    public function calledTool(): Option
     {
-        $isUse = $this->type->is(ChatMarkType::Using);
+        $isCall = $this->type->isOneOf(ChatMarkType::Using, ChatMarkType::Refused);
 
-        return $this->subject->filter(static fn (): bool => $isUse);
+        return $this->subject->filter(static fn (): bool => $isCall);
     }
 
     /**

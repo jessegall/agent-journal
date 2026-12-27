@@ -5,6 +5,7 @@ set +x
 set -u
 
 . "$JOURNAL_BUNDLE/lib/menu.sh"
+. "$JOURNAL_BUNDLE/lib/show-help.sh"
 . "$JOURNAL_BUNDLE/lib/digest.sh"
 . "$JOURNAL_BUNDLE/lib/signed-request.sh"
 . "$JOURNAL_BUNDLE/lib/journal-updates.sh"
@@ -31,6 +32,7 @@ FILES_SCREEN='/terminal/menus/v1/project-files?alone=yes'
 
 main() {
     local JOURNAL_ORIGIN JOURNAL_SCREEN_KEY
+    show_help "$@"
     use_temporary_root
     # The journal's screens a choice leads to are read from here, with the folder's key.
     JOURNAL_ORIGIN=$(cat "$JOURNAL_SERVER_FOLDER/origin")

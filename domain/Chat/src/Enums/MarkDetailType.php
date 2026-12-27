@@ -27,7 +27,7 @@ enum MarkDetailType: string
         return match ($this) {
             self::Given => __('chat.mark.detail_label'),
             self::Result => __('chat.listeners.mark_tool_use.result_label'),
-            self::Refusal => __('chat.mark.refusal_label'),
+            self::Refusal => __('chat.listeners.mark_tool_use.result_label'),
             self::Failure => __('chat.listeners.mark_tool_use.result_label'),
         };
     }

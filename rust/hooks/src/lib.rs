@@ -5,12 +5,10 @@ pub mod card;
 pub mod databases;
 mod digest;
 pub mod hook;
-mod pass_on;
 mod read;
 pub mod reply;
 pub mod shell_line;
 pub mod tool;
-mod up;
 mod waiting;
 mod whole_line;
 
@@ -33,7 +31,7 @@ pub fn configure() -> ApplicationBuilder {
             routing.routes(routes).health("/up");
         })
         .with_commands(|commands, _| {
-            commands.add::<up::Up>();
+            commands.add::<service::Up>();
         })
         .with_middleware(|middleware, _| {
             middleware.trust_hosts(["*"]).append(LimitBody::megabytes(BODY_MEGABYTES)).append(Timeout::none());

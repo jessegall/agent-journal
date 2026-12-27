@@ -40,8 +40,8 @@ class LinkedFolderRequest extends ProjectRequest
 
         try {
             return $project->getTransfer($id);
-        } catch (ModelNotFoundException) {
-            throw new NotFoundHttpException();
+        } catch (ModelNotFoundException $missing) {
+            throw new NotFoundHttpException(previous: $missing);
         }
     }
 }

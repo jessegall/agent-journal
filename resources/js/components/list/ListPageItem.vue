@@ -58,6 +58,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                     <slot name="lead">
                         <ListItemIcon
                             :name="item.icon!"
+                            :image="item.image"
                             :state="item.iconStatus"
                             :state-label="item.iconStatusLabel ?? undefined"
                         />

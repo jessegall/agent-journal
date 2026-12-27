@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Automation\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
@@ -87,25 +86,12 @@ final readonly class AutomationStartReader
             ->tabs($example->tabs)
             ->name($example->text('name'))
             ->line($example->text('line'))
-            ->whenIcon(self::whenIconOf($example, $icons))
+            ->whenIcon($example->trigger->iconAmong($icons))
             ->when($example->text('when'))
             ->actionIcon($action->icon)
             ->action($action->label)
             ->service($example->shownService())
+            ->serviceIcon($example->serviceIcon)
             ->build();
-    }
-
-    /**
-     * The icon of what it waits for: that of its event, or of the type of trigger.
-     *
-     * @param  AutomationExample  $example
-     * @param  array<string, Icon>  $icons  the icon of each event, by its key
-     * @return Icon
-     */
-    private static function whenIconOf(AutomationExample $example, array $icons): Icon
-    {
-        return $example->trigger->eventKey()
-            ->flatMap(Option::fromArraysValue($icons, ?))
-            ->getOrElse($example->trigger->type->icon());
     }
 }

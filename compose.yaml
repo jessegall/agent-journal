@@ -24,7 +24,7 @@ x-worker-health: &worker-health
 # build, copy or run agents keep the ordinary weight of 1024.
 x-goes-first: &goes-first 8192
 
-# The networks of what the program for hooks talks with: the one all services share, and the one that program is alone
+# The networks of what the programs in Rust talk with: the one all services share, and the one those programs are alone
 # on, which leads nowhere else.
 x-with-hooks: &with-hooks
     default:
@@ -161,6 +161,32 @@ services:
                 condition: service_healthy
         healthcheck:
             test: ["CMD", "hooks", "up"]
+            interval: 5s
+            timeout: 5s
+            retries: 3
+            start_period: 10s
+
+    # Works out which lines of a file an agent changed (rust/file-edits), one report at a time for all agents. The front
+    # door reaches it at file-edits:54712, and it hands each result to the app. It has no key and no database.
+    file-edits:
+        labels:
+            journal.role: File edits
+        restart: unless-stopped
+        image: ${COMPOSE_PROJECT_NAME}-hooks
+        pull_policy: never
+        command: ["file-edits"]
+        cpus: 1
+        mem_limit: 512m
+        read_only: true
+        cap_drop: [ALL]
+        security_opt: ["no-new-privileges:true"]
+        networks: [hooks]
+        environment:
+            APP_ENV: production
+            SERVER_HOST: 0.0.0.0
+            SERVER_PORT: "54712"
+        healthcheck:
+            test: ["CMD", "file-edits", "up"]
             interval: 5s
             timeout: 5s
             retries: 3
@@ -560,6 +586,6 @@ networks:
         ipam:
             config:
                 - subnet: ${JOURNAL_DOCKER_SUBNET:-172.30.209.0/24}
-    # What the program for hooks is on, without a way to the internet.
+    # What the programs in Rust are on, without a way to the internet.
     hooks:
         internal: true

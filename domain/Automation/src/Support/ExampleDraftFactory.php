@@ -11,7 +11,6 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\FillsInInput;
 use Domain\Automation\Dto\AutomationExample;
 use Domain\Automation\Enums\ChangePermission;
-use Domain\Automation\Enums\TriggerType;
 
 /**
  * Fills in a draft from an example, for the place it will run in: its agent, its project and its integrations.
@@ -62,7 +61,7 @@ final readonly class ExampleDraftFactory
     {
         $fields = $example->trigger->formFields();
 
-        if (! $example->trigger->type->is(TriggerType::Check)) {
+        if (! $example->trigger->isCheck()) {
             return $fields;
         }
 

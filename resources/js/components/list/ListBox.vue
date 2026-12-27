@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUpdated, provide, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, onUpdated, provide, useTemplateRef, watch } from "vue";
 import { listBoxActiveKey } from "@components/display/listBoxActive";
 import { useShortcuts } from "@shared/shortcuts";
 import { translate } from "@shared/translate";
@@ -7,18 +7,21 @@ import { translate } from "@shared/translate";
 /**
  * A list with one active option, driven from a field that keeps the focus: the field passes its keydown to controlKeys
  * (Down, Up, Home and End move and wrap, Enter chooses) or calls moveActive and chooseActive, and names the list and
- * the active option (the activeId model) in its aria attributes.
+ * the active option (the activeId model) in its aria attributes. Without marksActive no option looks active, such as on a
+ * touch screen where no key is pressed yet.
  */
 
 // ----------[ Setup ]----------
 
-withDefaults(
+const props = withDefaults(
     defineProps<{
         label: string;
         size?: "popover" | "palette" | "bare";
+        marksActive?: boolean;
     }>(),
     {
         size: "popover",
+        marksActive: true,
     },
 );
 
@@ -27,6 +30,10 @@ const activeId = defineModel<string | null>("activeId", { default: null });
 // ----------[ State ]----------
 
 const list = useTemplateRef<HTMLElement>("list");
+
+// ----------[ Computed ]----------
+
+const markedId = computed(() => (props.marksActive ? activeId.value : null));
 
 // ----------[ Watchers ]----------
 
@@ -40,7 +47,7 @@ watch(activeId, async (id) => {
 
 // ----------[ Lifecycle ]----------
 
-provide(listBoxActiveKey, activeId);
+provide(listBoxActiveKey, markedId);
 
 useShortcuts(translate("core.frontend.list.box.menus_and_lists"), [
     { keys: ["↑", "↓"], does: translate("core.frontend.list.box.move_between_items") },

@@ -17,9 +17,9 @@ use Domain\Chat\Data\RecordCardData;
 final readonly class EntryQuote
 {
     /**
-     * The most characters of what was written.
+     * The most characters a quote takes of what was written.
      */
-    private const int TEXT_CHARACTERS = 300;
+    private const int TEXT_LIMIT = 300;
 
     /**
      * The quote of a message between agents.
@@ -37,7 +37,7 @@ final readonly class EntryQuote
         Option $text = new None(),
     ): string {
         $names = implode(', ', array_column($readers, 'name'));
-        $start = $text->map(ChatReplyData::startOf(?, self::TEXT_CHARACTERS));
+        $start = $text->map(ChatReplyData::startOf(?, self::TEXT_LIMIT));
 
         return implode("\n", ["{$writer->name} → {$names} · {$source->toText()}", ...$start]);
     }

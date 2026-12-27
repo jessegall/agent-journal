@@ -34,6 +34,7 @@ final class AutomationExampleData extends JournalData
      * @param  Icon  $actionIcon
      * @param  string  $action
      * @param  Option<string>  $service  the integration it needs
+     * @param  Icon  $serviceIcon
      */
     public function __construct(
         public readonly string $key,
@@ -47,5 +48,6 @@ final class AutomationExampleData extends JournalData
         public readonly Icon $actionIcon,
         public readonly string $action,
         public readonly Option $service,
+        public readonly Icon $serviceIcon,
     ) {}
 }

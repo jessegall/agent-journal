@@ -44,7 +44,8 @@ final readonly class SettingsLineWriter
     }
 
     /**
-     * The next line for the agent in the chat; what was typed is forgotten once the driver runs on what was chosen.
+     * The next line for the agent in the chat. The driver runs on what was typed last, which it reports only later. Once
+     * it reports what was chosen, the typed values are forgotten.
      *
      * @param  TerminalChat  $chat
      * @param  AgentContract  $agent
@@ -55,50 +56,78 @@ final readonly class SettingsLineWriter
     {
         $model = $agent->model->key();
         $effort = $agent->effort->key();
-        $used = $agent->usedChoice;
-        $isNewModel = $used->filter(static fn (UsedChoiceData $one): bool => $one->model !== $model)->isDefined();
-        $isNewEffort = $used->filter(static fn (UsedChoiceData $one): bool => $one->effort !== $effort)->isDefined();
 
-        if ($isNewModel && ! $chat->typed_model->isSameAs(new Some($model))) {
-            $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id, new Some($model)));
+        foreach ($agent->usedChoice as $used) {
+            if ($chat->typed_model->getOrElse($used->model) !== $model) {
+                $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id, new Some($model)));
 
-            return new Some($driver::modelLine($model));
+                return new Some($driver::modelLine($model));
+            }
+
+            if (! self::runsOnEffort($chat, $used, $agent)) {
+                $typed = new RecordTypedSettingsCommand($chat->id, $chat->typed_model, new Some($effort));
+
+                $this->commands->dispatch($typed);
+
+                return new Some($driver::effortLine($effort));
+            }
         }
 
-        if (($isNewModel || $isNewEffort) && ! $chat->typed_effort->isSameAs(new Some($effort))) {
-            $typed = new RecordTypedSettingsCommand($chat->id, $chat->typed_model, new Some($effort));
+        $window = self::newWindowOf($chat, $agent, $driver);
 
-            $this->commands->dispatch($typed);
-
-            return new Some($driver::effortLine($effort));
-        }
-
-        $window = self::newWindowOf($agent, $driver);
-
-        if (! $isNewModel && ! $isNewEffort && $window->isEmpty()) {
+        if ($window->isEmpty() && self::reportsChoice($agent)) {
             $this->forgetTyped($chat);
         }
 
-        return $window
-            ->filterNot(static fn (int $size): bool => $chat->typed_compact_window->isSameAs(new Some($size)))
-            ->flatMap($this->takeWindowLine($chat, ?, $driver));
+        return $window->flatMap($this->takeWindowLine($chat, ?, $driver));
     }
 
     /**
-     * The window chosen for the agent, when its driver compacts at another one; none while the driver reports none.
+     * Whether the driver runs on the effort chosen for the agent. Another model that was typed brought an effort of its
+     * own.
+     */
+    private static function runsOnEffort(TerminalChat $chat, UsedChoiceData $used, AgentContract $agent): bool
+    {
+        if ($chat->typed_effort->isDefined()) {
+            return $chat->typed_effort->isSameAs(new Some($agent->effort->key()));
+        }
+
+        return self::isChosenFor($used, $agent);
+    }
+
+    /**
+     * Whether the driver reports the model and the effort chosen for the agent, or reported none yet.
+     */
+    private static function reportsChoice(AgentContract $agent): bool
+    {
+        return $agent->usedChoice->filterNot(self::isChosenFor(?, $agent))->isEmpty();
+    }
+
+    /**
+     * Whether the model and the effort the driver reported are those chosen for the agent.
+     */
+    private static function isChosenFor(UsedChoiceData $used, AgentContract $agent): bool
+    {
+        return $used->model === $agent->model->key() && $used->effort === $agent->effort->key();
+    }
+
+    /**
+     * The window chosen for the agent, when its driver compacts at another one. While nobody knows at which one it does,
+     * that is every window but the driver's own.
      *
+     * @param  TerminalChat  $chat
      * @param  AgentContract  $agent
      * @param  class-string<TerminalDriver>  $driver
      * @return Option<int>
      */
-    private static function newWindowOf(AgentContract $agent, string $driver): Option
+    private static function newWindowOf(TerminalChat $chat, AgentContract $agent, string $driver): Option
     {
         $provider = new ($driver::provider())();
         $window = $provider->fittingCompactWindow($agent->model, $agent->compactWindow);
 
-        return $agent->usedCompactWindow
-            ->filter(static fn (int $used): bool => $used !== $window)
-            ->map(static fn (): int => $window);
+        $running = $chat->typed_compact_window->orElse($agent->usedCompactWindow)->getOrElse(0);
+
+        return Option::when($running !== $window, $window);
     }
 
     /**

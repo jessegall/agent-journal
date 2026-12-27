@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Drivers\DriverReleaseLog;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
@@ -330,6 +331,7 @@ final class SettingDeclarationRegistry
                 __('core.engine.settings.declaration_registry.engine_settings.show_context_description'),
                 SettingGroup::Developer,
             ),
+            ...DisposableAgentSettings::declarations(),
         ];
     }
 

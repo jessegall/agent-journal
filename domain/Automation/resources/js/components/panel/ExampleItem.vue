@@ -24,7 +24,7 @@ defineProps<{
         </template>
         <ExampleSteps :example="example" />
         <template v-if="example.service" #end>
-            <ExampleService :service="example.service" />
+            <ExampleService :service="example.service" :icon="example.serviceIcon" />
         </template>
     </PanelItem>
 </template>

@@ -28,6 +28,7 @@ folder-work/work.sh	domain/Projects/resources/terminal/folder-work/work.sh
 host/file-list.sh	domain/Projects/resources/file-list/list.sh
 journal-channel.sh	resources/terminal-drivers/claude/journal-channel.sh
 journal-command.sh	domain/Projects/resources/terminal/journal-command.sh
+journal-file-scan.sh	app/Drivers/resources/journal-file-scan.sh
 journal-hook.sh	app/Drivers/resources/journal-hook.sh
 launcher.sh	domain/Terminals/resources/terminal/launcher.sh
 lib/agent-folders.sh	domain/Projects/resources/terminal/lib/agent-folders.sh
@@ -76,6 +77,7 @@ lib/screen-requests.sh	domain/Terminals/resources/terminal/lib/screen-requests.s
 lib/sessions/claude.sh	resources/terminal-drivers/claude/lib/sessions/claude.sh
 lib/sessions/codex.sh	resources/terminal-drivers/codex/lib/sessions/codex.sh
 lib/share-sessions.sh	resources/terminal/lib/share-sessions.sh
+lib/show-help.sh	domain/Terminals/resources/terminal/lib/show-help.sh
 lib/sign-ins/codex.sh	resources/terminal-drivers/codex/lib/sign-ins/codex.sh
 lib/signed-request.sh	resources/terminal/lib/signed-request.sh
 lib/start-again.sh	domain/Terminals/resources/terminal/lib/start-again.sh
@@ -130,7 +132,6 @@ screen-plain-answer.jq	resources/terminal/screen-plain-answer.jq
 screen-plain-input.jq	resources/terminal/screen-plain-input.jq
 screen-plain.jq	resources/terminal/screen-plain.jq
 settings-screen.sh	domain/Terminals/resources/terminal/settings-screen.sh
-shell-changes.sh	domain/Terminals/resources/terminal/shell-changes.sh
 skip-flags	domain/Terminals/resources/terminal/skip-flags
 switch-key.sh	domain/Terminals/resources/terminal/switch-key.sh
 texts.tsv	resources/terminal/texts.tsv

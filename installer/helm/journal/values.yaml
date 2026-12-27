@@ -64,6 +64,7 @@ resources:
   web: {requests: {cpu: 25m, memory: 32Mi}}
   signals: {requests: {cpu: 5m, memory: 16Mi}}
   hooks: {requests: {cpu: 10m, memory: 32Mi}}
+  fileEdits: {requests: {cpu: 10m, memory: 32Mi}, limits: {cpu: "1", memory: 512Mi}}
   reverb: {requests: {cpu: 25m, memory: 96Mi}}
   postgres: {requests: {cpu: 100m, memory: 256Mi}}
   redis: {requests: {cpu: 25m, memory: 32Mi}}

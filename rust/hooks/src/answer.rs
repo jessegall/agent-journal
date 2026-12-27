@@ -16,7 +16,6 @@ use shell::Dialect;
 use crate::card::{Card, Decision, Response};
 use crate::digest::hash_of;
 use crate::hook::{Event, Hook, Program};
-use crate::pass_on::pass_on;
 use crate::reply::Reply;
 use crate::shell_line::{LineAnswer, RULES, Running, RunningLine, answer_to, learned_shapes};
 use crate::waiting::{MOST_ATTEMPTS, until_handled};
@@ -121,7 +120,7 @@ pub async fn answer(request: Request) -> laravel::Result<HttpResponse> {
         Err(fault) => tracing::error!(%fault, "A hook could not be answered here and goes to PHP."),
     }
 
-    pass_on(&request, provider, body).await
+    service::pass_on(&request, &format!("hooks/{provider}"), body).await
 }
 
 /// The reply that lies ready.

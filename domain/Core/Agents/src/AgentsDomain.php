@@ -13,7 +13,6 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use App\Engine\Drivers\Contracts\StartPreparationEvent;
-use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Records\Events\RecordShared;
 use App\Engine\Records\Events\RecordTransferred;
@@ -437,7 +436,6 @@ final readonly class AgentsDomain implements Domain
                 CompactionWindowReader::DEFAULT_TOKENS,
                 __('agents.settings.headless_context.unit'),
             ),
-            ...DisposableAgentSettings::declarations(),
         ];
     }
 

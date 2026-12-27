@@ -32,11 +32,3 @@ read_origin() {
     [ -s "$file" ] || return 1
     head -n 1 "$file"
 }
-
-# Tells the journal which files changed, and fails unless it took that: report_file_changes <report file>
-report_file_changes() {
-    local origin
-    origin=$(read_origin) || return 1
-    send_signed "${JOURNAL_TOKEN:-}" --show-error --fail --max-time 30 --header 'Content-Type: application/json' \
-        --data-binary "@$1" --output /dev/null "$origin/file-changes"
-}

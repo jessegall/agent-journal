@@ -133,13 +133,19 @@ final class MarkDialogData extends JournalData
     }
 
     /**
-     * The same dialog with what the tool of the mark was given and answered, and the pages on the web it found.
+     * The same dialog with what the tool of the mark was given and answered, why it was refused, and the pages on the web
+     * it found.
      */
     public function withToolCall(DriverRunToolCall $call): self
     {
         $webPages = array_values(WebPageData::collect($call->webPages));
 
+        $reason = $call->request->refusal
+            ->map(static fn (string $words): array => [__('chat.mark_dialog.reason_label') => $words])
+            ->getOrElse([]);
+
         return clone ($this, [
+            'facts' => [...$this->facts, ...ChatMarkDetailData::listOf($reason)],
             'webPages' => $webPages,
             'input' => new Some($call->input),
             'output' => $call->output,

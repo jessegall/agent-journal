@@ -3,17 +3,20 @@ import { computed } from "vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 import { CORNER_MARKS, type CornerMark } from "@components/icon/cornerMarks";
 import IconCornerMark from "@components/icon/IconCornerMark.vue";
+import SiteIcon from "@components/icon/SiteIcon.vue";
 import type { IconStatus } from "@/generated/types/core";
 
 /**
- * The icon a list item or a card leads with, in its square tile: its form shows the record's state, and a mark on the
- * corner says that somebody is needed or that it failed; small on a card's line, and bare without the tile.
+ * The icon a list item or a card leads with, in its square tile, or the image of its service: its form shows the record's
+ * state, and a mark on the corner says that somebody is needed or that it failed; small on a card's line, and bare
+ * without the tile.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     name?: IconName;
+    image?: string | null;
     state?: IconStatus | null;
     stateLabel?: string;
     tone?: "danger";
@@ -44,7 +47,10 @@ const mark = computed(() => (props.state ? CORNER_MARKS[props.state] : undefined
         ]"
     >
         <slot>
-            <template v-if="name"><Icon :name="name" :size="ICON_SIZES[size ?? 'md']" :state="state" /></template>
+            <template v-if="image"><SiteIcon :address="image" :size="ICON_SIZES[size ?? 'md']" /></template>
+            <template v-else-if="name">
+                <Icon :name="name" :size="ICON_SIZES[size ?? 'md']" :state="state" />
+            </template>
         </slot>
         <template v-if="mark && SHOWN_MARKS.includes(mark)">
             <IconCornerMark :mark="mark" :label="stateLabel" />

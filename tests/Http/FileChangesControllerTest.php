@@ -13,6 +13,7 @@ use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
@@ -65,6 +66,48 @@ final class FileChangesControllerTest extends EngineTestCase
             'path' => 'notes.md',
             'removed' => 1,
         ]);
+    }
+
+    public function test_a_report_that_comes_after_the_run_ended_is_recorded_too(): void
+    {
+        $tokenHash = DriverRun::hashOf(self::TOKEN);
+
+        $run = $this->dispatch(
+            new CreateDriverRunCommand($this->actor()->actorId(), 'chat', $tokenHash, StreamJsonDriver::class),
+        );
+
+        $this->dispatch(new EndDriverRunCommand($run->id));
+
+        $change = ['path' => 'last.md', 'type' => 'create', 'added' => 1, 'removed' => 0, 'entries' => []];
+
+        $this->withToken(self::TOKEN)
+            ->postJson('/file-changes', ['folder' => '/projects/scratch', 'changes' => [$change]])
+            ->assertNoContent();
+
+        $changes = DriverRun::query()->findOrFail($run->id)->fileChanges();
+
+        $this->assertSame(['last.md'], $changes->pluck('path')->all());
+    }
+
+    public function test_a_report_that_is_sent_again_is_recorded_once(): void
+    {
+        $this->dispatch(new CreateDriverRunCommand(
+            $this->actor()->actorId(),
+            'chat',
+            DriverRun::hashOf(self::TOKEN),
+            StreamJsonDriver::class,
+            workingFolder: None::create(),
+        ));
+
+        $change = ['path' => 'notes.md', 'type' => 'create', 'added' => 0, 'removed' => 0, 'entries' => []];
+
+        foreach (['first', 'first', 'second'] as $id) {
+            $this->withToken(self::TOKEN)
+                ->postJson('/file-changes', ['id' => $id, 'changes' => [$change]])
+                ->assertNoContent();
+        }
+
+        $this->assertDatabaseCount('driver_run_file_changes', 2);
     }
 
     public function test_what_a_command_of_a_child_changed_stands_at_that_child(): void

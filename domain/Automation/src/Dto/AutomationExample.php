@@ -28,6 +28,7 @@ final class AutomationExample extends JournalDto
      * @param  list<string>  $texts  the fields of the action that have a text of the example
      * @param  string  $actionKey  what it does; writes a message in the chat when left out
      * @param  list<string>  $services  the names of the integrations it uses
+     * @param  Icon  $serviceIcon  the icon of the first of them
      */
     public function __construct(
         public readonly string $key,
@@ -40,6 +41,7 @@ final class AutomationExample extends JournalDto
         public readonly array $texts,
         public readonly string $actionKey = SendMessage::KEY,
         public readonly array $services = [],
+        public readonly Icon $serviceIcon = Icon::Connections,
     ) {}
 
     /**

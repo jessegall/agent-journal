@@ -1162,6 +1162,7 @@ return [
     'pages.settings.services.roles.app' => 'Web app',
     'pages.settings.services.roles.background' => 'Background work',
     'pages.settings.services.roles.credentials' => 'Credential service',
+    'pages.settings.services.roles.file_edits' => 'File edits',
     'pages.settings.services.roles.hooks' => 'Hooks of agents',
     'pages.settings.services.roles.images' => 'Image worker',
     'pages.settings.services.roles.long' => 'Long jobs',

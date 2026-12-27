@@ -45,6 +45,7 @@ final readonly class ErrorExample implements ExampleSource
             trigger: ExampleTrigger::dailyAt('09:00', RepeatType::Weekdays),
             texts: ['text'],
             services: ['Sentry', 'GitHub'],
+            serviceIcon: Icon::Sentry,
         );
     }
 }

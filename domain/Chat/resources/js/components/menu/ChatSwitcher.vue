@@ -7,6 +7,7 @@ import MenuSearchField from "@components/menu/MenuSearchField.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import Popover from "@components/menu/Popover.vue";
 import { translate } from "@shared/translate";
+import { useMediaMatch } from "@shared/useMediaMatch";
 import type { ChatTabData } from "@generated/types/chat";
 import { useChatSwitcher } from "../../composables/useChatSwitcher";
 import ChatSwitcherAction from "./ChatSwitcherAction.vue";
@@ -27,6 +28,7 @@ const props = defineProps<{
 
 const open = defineModel<boolean>("open", { default: false });
 
+const TOUCH_SCREEN = "(pointer: coarse)";
 const LIST_ID = `chat-find-${useId()}`;
 const NEW_CHAT_ID = `${LIST_ID}-new`;
 const LAST_ITEM_ID = `${LIST_ID}-last`;
@@ -41,6 +43,7 @@ const activeId = ref<string | null>(null);
 // ----------[ Composables ]----------
 
 const { words, typed, choices, isLoading, start } = useChatSwitcher();
+const isTouch = useMediaMatch(TOUCH_SCREEN);
 
 // ----------[ Computed ]----------
 
@@ -119,6 +122,7 @@ function press(event: KeyboardEvent): void {
                 ref="list"
                 v-model:active-id="activeId"
                 size="bare"
+                :marks-active="!isTouch || isSearching"
                 :label="translate('chat.frontend.menu.chat_switcher.label')"
                 :aria-busy="isLoading"
             >

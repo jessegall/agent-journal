@@ -37,6 +37,7 @@ final class ReportedContainer extends JournalDto
         'app' => 'core.pages.settings.services.roles.app',
         'web' => 'core.pages.settings.services.roles.web',
         'hooks' => 'core.pages.settings.services.roles.hooks',
+        'file-edits' => 'core.pages.settings.services.roles.file_edits',
         'reverb' => 'core.pages.settings.services.roles.reverb',
         'scheduler' => 'core.pages.settings.services.roles.scheduler',
         'queue' => 'core.pages.settings.services.roles.queue',

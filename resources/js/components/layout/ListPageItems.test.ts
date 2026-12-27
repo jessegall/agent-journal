@@ -134,6 +134,13 @@ describe("ListPageItems", () => {
         expect(linesOf(drawn(results))).toEqual(["first", "second"]);
     });
 
+    it("draws the image of a row in the place of its icon", () => {
+        const items = [{ ...row("first", null), image: "/integrations/icons/1" }, row("second", null)];
+        const images = drawn(listPageLayout({ items }).results).findAll("[data-site-icon] img");
+
+        expect(images.map((image) => image.attributes("src"))).toEqual(["/integrations/icons/1"]);
+    });
+
     it("draws the head of each chat with its agent and count above its rows, and folds it", async () => {
         const view = drawn(groupedResults([group("a", 1), group("b", 1, { isFolded: true })]));
 

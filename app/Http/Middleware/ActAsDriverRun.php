@@ -22,6 +22,21 @@ use Symfony\Component\HttpFoundation;
 final readonly class ActAsDriverRun
 {
     /**
+     * The middleware for an address that also takes what is sent for a run after it ended, such as its last file changes.
+     */
+    public const string ALSO_ENDED = self::class.':'.self::ISSUED;
+
+    /**
+     * The runs that have not ended.
+     */
+    private const string OPEN = 'open';
+
+    /**
+     * The runs that have not ended and those that have.
+     */
+    private const string ISSUED = 'issued';
+
+    /**
      * The name the run stands under in the request.
      */
     private const string RUN = 'driver_run';
@@ -67,9 +82,11 @@ final readonly class ActAsDriverRun
     /**
      * Acts as the run's actor for the request, or refuses it. What the agent did before it is handled first.
      */
-    public function handle(Request $request, Closure $next): HttpFoundation\Response
+    public function handle(Request $request, Closure $next, string $runs = self::OPEN): HttpFoundation\Response
     {
-        $run = DriverRun::query()->withToken((string) $request->bearerToken())->option();
+        $token = (string) $request->bearerToken();
+        $issued = DriverRun::query()->issuedToken($token);
+        $run = $runs === self::ISSUED ? $issued->option() : $issued->notEnded()->option();
         $allowed = $run->filter(self::isOfDriver(?, $request));
 
         foreach ($allowed as $found) {

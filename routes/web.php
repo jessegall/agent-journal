@@ -9,6 +9,7 @@ use App\Http\Controllers\Accounts\StartAccountLoginController;
 use App\Http\Controllers\Accounts\SubmitAccountLoginCodeController;
 use App\Http\Controllers\Accounts\UpdateAccountController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Hooks\FileChangeAccessController;
 use App\Http\Controllers\Hooks\FileChangesController;
 use App\Http\Controllers\Hooks\HookController;
 use App\Http\Controllers\Hooks\RunTextController;
@@ -156,7 +157,12 @@ Route::withoutMiddleware([
             ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_CONTAINER)
             ->name('shell-segments.output');
 
-        Route::post('/file-changes', FileChangesController::class)->middleware(ActAsDriverRun::class)->name('file-changes');
+        Route::get('/file-changes', FileChangeAccessController::class)
+            ->middleware(ActAsDriverRun::ALSO_ENDED)
+            ->name('file-changes.access');
+        Route::post('/file-changes', FileChangesController::class)
+            ->middleware(ActAsDriverRun::ALSO_ENDED)
+            ->name('file-changes');
         Route::post('/run-texts', RunTextController::class)->middleware(ActAsDriverRun::class)->name('run-texts');
     });
 

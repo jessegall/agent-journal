@@ -95,6 +95,18 @@ final class FrontDoorTest extends EngineTestCase
         $this->assertStringNotContainsString('request_buffers', $read);
     }
 
+    #[TestWith([self::CUSTOM_SERVER])]
+    #[TestWith([self::CLUSTER])]
+    public function test_the_files_an_agent_changed_go_to_rust_and_never_straight_to_the_app(string $file): void
+    {
+        $settings = File::get(base_path($file));
+
+        $this->assertMatchesRegularExpression('/reverse_proxy (\/file-edits )?file-edits:54712\b/', $settings);
+        $this->assertMatchesRegularExpression('/request_body \/file-edits \{\s+max_size 16MiB\s+\}/', $settings);
+        $this->assertMatchesRegularExpression('/@(other not|callback) path [^\n]* \/file-edits /', $settings);
+        $this->assertStringNotContainsString('/file-changes', $settings);
+    }
+
     /**
      * What the file says between the braces of the block with the name.
      */

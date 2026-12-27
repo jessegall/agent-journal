@@ -104,7 +104,7 @@ describe("ChatPageLayout", () => {
     });
 
     it("shows the open chat alone on a phone, with how many other chats are open", async () => {
-        vi.stubGlobal("matchMedia", () => ({ matches: true }));
+        vi.stubGlobal("matchMedia", () => Object.assign(new EventTarget(), { matches: true }));
         const other = { ...layout.tabs[0]!, key: "01JBBBBBBBBBBBBBBBBBBBBBBB", label: "Other", isPinned: true };
         const twoChats = { ...layout, tabs: [...layout.tabs, other] };
         const view = mount(menuHosted(ChatPageLayout), { props: { layout: twoChats, panel }, slots });
@@ -119,7 +119,7 @@ describe("ChatPageLayout", () => {
     });
 
     it("opens the list from the button between the tabs and menu", async () => {
-        vi.stubGlobal("matchMedia", () => ({ matches: false }));
+        vi.stubGlobal("matchMedia", () => Object.assign(new EventTarget(), { matches: false }));
         const recent = { ...layout.tabs[0], key: "recent", label: "Recent chat", href: "/chats/recent", count: 4 };
         chatSwitcher = {
             groups: [

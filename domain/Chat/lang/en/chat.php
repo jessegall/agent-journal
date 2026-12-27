@@ -474,6 +474,7 @@ return [
     // ----------[ Mark Dialog ]----------
 
     'mark_dialog.dock' => 'Dock',
+    'mark_dialog.reason_label' => 'Reason',
     'mark_dialog.unavailable' => 'Content unavailable',
     'mark_dialog.unavailable_label' => 'Details',
 

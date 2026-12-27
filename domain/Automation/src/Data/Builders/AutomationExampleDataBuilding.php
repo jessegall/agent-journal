@@ -22,7 +22,18 @@ final class AutomationExampleDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['key', 'icon', 'tone', 'name', 'line', 'whenIcon', 'when', 'actionIcon', 'action'];
+    private const array REQUIRED = [
+        'key',
+        'icon',
+        'tone',
+        'name',
+        'line',
+        'whenIcon',
+        'when',
+        'actionIcon',
+        'action',
+        'serviceIcon',
+    ];
 
     /**
      * The builder with the key set.
@@ -143,6 +154,17 @@ final class AutomationExampleDataBuilding extends ValueBuilding
     public function service(mixed $service): self
     {
         return $this->with('service', $service);
+    }
+
+    /**
+     * The builder with the service icon set.
+     *
+     * @param  Icon  $serviceIcon
+     * @return self
+     */
+    public function serviceIcon(Icon $serviceIcon): self
+    {
+        return $this->with('serviceIcon', $serviceIcon);
     }
 
     /**

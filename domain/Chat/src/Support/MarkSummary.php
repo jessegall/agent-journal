@@ -24,17 +24,17 @@ final readonly class MarkSummary
     ) {}
 
     /**
-     * The title the mark's line shows and Copy gives: a used tool's words when the tool is known, a plain line for an
+     * The title the mark's line shows and Copy gives: a called tool's words when the tool is known, a plain line for an
      * unknown tool, and otherwise the mark's own words, filtered; an activity line is written by the journal itself.
      *
      * @param  string  $text  the mark's own words
-     * @param  Option<string>  $usedTool  the tool the mark shows the use of
+     * @param  Option<string>  $calledTool  the tool the mark shows a call of
      * @return string
      */
-    public function title(string $text, Option $usedTool = new None()): string
+    public function title(string $text, Option $calledTool = new None()): string
     {
-        if ($usedTool->isDefined()) {
-            return $this->toolTitle($usedTool->get());
+        if ($calledTool->isDefined()) {
+            return $this->toolTitle($calledTool->get());
         }
 
         return $this->previews->title($text);
@@ -63,7 +63,7 @@ final readonly class MarkSummary
             foreach (Option::fromValue(MarkDetailType::tryFrom($detail->label)) as $type) {
                 $shown = ChatMarkDetailData::from([
                     'label' => $type->label(),
-                    'value' => $this->publicValueOf($mark, $type, $detail->value),
+                    'value' => $this->publicValueOf($type, $detail->value),
                 ]);
 
                 if ($type->is(MarkDetailType::Failure)) {
@@ -79,23 +79,15 @@ final readonly class MarkSummary
 
     /**
      * What anyone in the chat reads of the detail: what a tool was given or gave back in a few words, that it failed, or
-     * which tool was refused.
+     * that it was refused, never with the words of the refusal, which are for the agent.
      */
-    private function publicValueOf(ChatMarkResource $mark, MarkDetailType $type, string $value): string
+    private function publicValueOf(MarkDetailType $type, string $value): string
     {
         return match ($type) {
-            MarkDetailType::Refusal => $this->refusedToolOf($mark),
+            MarkDetailType::Refusal => __('chat.mark_summary.request_refused'),
             MarkDetailType::Failure => $this->labels->failedWord(),
             default => $this->previews->title($value),
         };
-    }
-
-    /**
-     * The words of the tool that was refused, never those of the refusal, which are for the agent.
-     */
-    private function refusedToolOf(ChatMarkResource $mark): string
-    {
-        return $mark->subject->map($this->toolTitle(...))->getOrElse(__('chat.mark_summary.request_refused'));
     }
 
     /**
