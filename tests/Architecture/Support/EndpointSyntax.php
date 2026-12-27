@@ -19,6 +19,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\Property;
 use Tests\Support\ScanCache\NodeIndex;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 
@@ -30,23 +31,23 @@ final class EndpointSyntax
     private const array VERBS = ['get', 'post', 'put', 'patch', 'delete', 'options', 'any', 'match', 'fallback'];
 
     /**
-     * The class attribute written on this declaration.
+     * The attribute written on this class or property.
      *
      * @return Option<Attribute>
      */
-    public static function attribute(Class_ $class, string $name): Option
+    public static function attribute(Class_|Property $holder, string $name): Option
     {
-        return Option::fromValue(array_first(self::attributes($class, $name)));
+        return Option::fromValue(array_first(self::attributes($holder, $name)));
     }
 
     /**
-     * The occurrences of an attribute on the class.
+     * The occurrences of an attribute on the class or property.
      *
      * @return list<Attribute>
      */
-    public static function attributes(Class_ $class, string $name): array
+    public static function attributes(Class_|Property $holder, string $name): array
     {
-        $attributes = array_merge([], ...array_column($class->attrGroups, 'attrs'));
+        $attributes = array_merge([], ...array_column($holder->attrGroups, 'attrs'));
         $matches = array_filter(
             $attributes,
             static fn (Attribute $attribute): bool => CodebaseTree::resolvedNameOf($attribute->name) === $name,

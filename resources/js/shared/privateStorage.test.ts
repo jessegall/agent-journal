@@ -1,31 +1,31 @@
 // @vitest-environment happy-dom
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
+import { useRouterMiddleware } from "@/framework/routerMiddleware";
+import { PRIVATE, PrivateStorageMiddleware } from "./privateStorage";
 
-let before: (event: { detail: { visit: { url: URL } } }) => void = () => undefined;
+/** Raises the event of a visit that is about to leave, as Inertia does. */
+function visit(path: string): void {
+    const detail = { visit: { url: new URL(path, "http://journal.test") } };
 
-vi.mock("@inertiajs/vue3", () => ({
-    router: {
-        on: (_name: string, listen: typeof before) => {
-            before = listen;
+    document.dispatchEvent(new CustomEvent("inertia:before", { cancelable: true, detail }));
+}
 
-            return () => undefined;
-        },
-    },
-}));
+it("forgets only what the user wrote, only at the sign-out and only while the router has its middleware", () => {
+    const remove = useRouterMiddleware([new PrivateStorageMiddleware()]);
+    const draft = `${PRIVATE}chat-draft:a`;
 
-const { forgetPrivateAtSignOut, PRIVATE } = await import("./privateStorage");
-
-const visit = (path: string) => ({ detail: { visit: { url: new URL(path, "http://journal.test") } } });
-
-it("forgets only what the user wrote, and only at the sign-out", () => {
-    window.localStorage.setItem(`${PRIVATE}chat-draft:a`, "Half a thought");
+    window.localStorage.setItem(draft, "Half a thought");
     window.localStorage.setItem("theme", "dark");
-    forgetPrivateAtSignOut();
 
-    before(visit("/chats"));
-    expect(window.localStorage.getItem(`${PRIVATE}chat-draft:a`)).toBe("Half a thought");
+    visit("/chats");
+    expect(window.localStorage.getItem(draft)).toBe("Half a thought");
 
-    before(visit("/logout"));
-    expect(window.localStorage.getItem(`${PRIVATE}chat-draft:a`)).toBeNull();
+    visit("/logout");
+    expect(window.localStorage.getItem(draft)).toBeNull();
     expect(window.localStorage.getItem("theme")).toBe("dark");
+
+    window.localStorage.setItem(draft, "Another thought");
+    remove();
+    visit("/logout");
+    expect(window.localStorage.getItem(draft)).toBe("Another thought");
 });

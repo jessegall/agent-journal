@@ -255,12 +255,22 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         $lock->block(self::STORE_SECONDS_LIMIT, function () use ($origin, $write): void {
             $since = $this->waitingIn($origin)->since()->map(CarbonImmutable::parse(...));
 
-            foreach ($this->textsOf($origin) as $text) {
-                $writtenAt = $this->writtenAtOf($origin, $text)->orElse($since);
+            $texts = $this->textsOf($origin);
 
-                if ($write($text, $writtenAt, $this->sendKeyOf($origin, [$text]))) {
-                    $this->markWritten($origin, [$text]);
+            foreach ($texts as $text) {
+                $writtenAt = $this->writtenAtOf($origin, $text)->orElse($since);
+                $key = $this->sendKeyOf($origin, [$text]);
+
+                if (! $write($text, $writtenAt, $key)) {
+                    continue;
                 }
+
+                // The lines that still come in after a stop belong to the last text.
+                if ($text === array_last($texts)) {
+                    $this->noteStoppedMessage($origin, [$text], $key, $writtenAt);
+                }
+
+                $this->markWritten($origin, [$text]);
             }
         });
     }

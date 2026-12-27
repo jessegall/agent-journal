@@ -9,8 +9,10 @@ use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\IntegrationSource;
+use Domain\Integrations\Http\Dialogs\GitlabDialog;
 use Domain\Integrations\Http\Dialogs\GitServerDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
+use Domain\Integrations\Services\GitlabVersionControl;
 use Domain\Integrations\Services\GitServerVersionControl;
 
 /**
@@ -32,6 +34,20 @@ final class ServiceChoice extends JournalDto
     public static function ofService(IntegrationManifestData $service): self
     {
         return new self($service->key, $service->name, $service->icon(), $service->line(), $service->connectDialog());
+    }
+
+    /**
+     * Connecting an account of GitLab.
+     */
+    public static function ofGitlab(): self
+    {
+        return new self(
+            GitlabVersionControl::KEY,
+            GitlabVersionControl::NAME,
+            Icon::Branch,
+            __('integrations.gitlab.line'),
+            DialogReferenceData::to(GitlabDialog::class),
+        );
     }
 
     /**

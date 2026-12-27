@@ -30,6 +30,7 @@ cp "$root/resources/terminal-drivers/claude/lib/claude-login.sh" "$JOURNAL_BUNDL
 cp "$root/resources/terminal-drivers/claude/lib/project-instructions.sh" "$JOURNAL_BUNDLE/lib/"
 printf 'Count twice.\n' > "$JOURNAL_PROJECT_ROOT/CLAUDE.md"
 cp "$root/domain/Terminals/resources/terminal/lib/newest-script.sh" "$JOURNAL_BUNDLE/lib/"
+cp "$root/resources/terminal-drivers/claude/lib/claude-settings.sh" "$JOURNAL_BUNDLE/lib/"
 
 cat > "$JOURNAL_BUNDLE/wait-for-work.sh" <<'MOCK'
 printf 'the work' > "$JOURNAL_DISPLAY_FOLDER/wake-line.next"

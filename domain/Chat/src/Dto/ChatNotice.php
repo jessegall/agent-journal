@@ -18,10 +18,14 @@ final class ChatNotice extends JournalDto
      * @param  string  $text
      * @param  Option<string>  $command  what the user runs in a terminal
      * @param  Option<PageActionData>  $action  what the user presses in the chat
+     * @param  Option<string>  $detail  what the user compares before that, such as a code
+     * @param  Option<PageActionData>  $refusal  what the user presses to refuse it
      */
     public function __construct(
         public readonly string $text,
         public readonly Option $command = new None(),
         public readonly Option $action = new None(),
+        public readonly Option $detail = new None(),
+        public readonly Option $refusal = new None(),
     ) {}
 }

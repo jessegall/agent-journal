@@ -1,4 +1,3 @@
-import { usePage } from "@inertiajs/vue3";
 import { inject, provide, type InjectionKey } from "vue";
 
 /**
@@ -7,20 +6,25 @@ import { inject, provide, type InjectionKey } from "vue";
  */
 export type PanelListPlace = { name: string; address: string; valueName: (value: string) => string };
 
-const PANEL_LIST_PLACE: InjectionKey<PanelListPlace> = Symbol("panel-list-place");
+/** A list was drawn where nothing around it says where it stands. */
+export class PanelListPlaceMissing extends Error {
+    constructor() {
+        super("A list of a panel needs a page panel or a card around it.");
+    }
+}
 
-/** Gives the lists below the place they stand in, for a list that is not the page at the address. */
-export function providePanelListPlace(place: PanelListPlace): void {
+export const PANEL_LIST_PLACE: InjectionKey<() => PanelListPlace> = Symbol("panel-list-place");
+
+/** Gives the lists below the place they stand in, read as each of them is drawn. */
+export function providePanelListPlace(place: () => PanelListPlace): void {
     provide(PANEL_LIST_PLACE, place);
 }
 
-/** The place the list stands in: the one it was given, or else the page at the address, whose props hold its values. */
+/** The place the list stands in. */
 export function usePanelListPlace(): PanelListPlace {
-    return inject(PANEL_LIST_PLACE, placeOfPage, true);
-}
+    const place = inject(PANEL_LIST_PLACE, null);
 
-function placeOfPage(): PanelListPlace {
-    const address = usePage().url.split("?")[0];
+    if (place === null) throw new PanelListPlaceMissing();
 
-    return { name: address.split("/").pop() ?? "", address, valueName: (value) => value };
+    return place();
 }

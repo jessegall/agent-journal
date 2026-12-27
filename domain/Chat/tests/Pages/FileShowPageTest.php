@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
+use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Data\CreateUploadData;
@@ -126,7 +128,11 @@ final class FileShowPageTest extends EngineTestCase
 
         $chat = $this->chat();
         $notes = $this->upload($chat, UploadedFile::fake()->createWithContent('notes.md', 'Hello'));
-        $delete = route('chats.uploads.delete', [$chat->id, $notes->id]);
+        $delete = ReaderActionAddress::of(DeleteUploadCommand::class, $notes->id, [
+            'inbox' => $chat->id,
+            'upload' => $notes->id,
+            'notice' => __('chat.file_actions.deleted'),
+        ]);
         $menu = $this->get(route('files.show', $notes->id))->inertiaProps('reader.menu.groups');
 
         $deleteItem = array_find(

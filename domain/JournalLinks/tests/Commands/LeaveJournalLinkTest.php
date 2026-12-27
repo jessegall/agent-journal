@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Commands;
 
+use App\Http\Actions\ReaderActionAddress;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Enums\LinkEnding;
@@ -35,5 +36,18 @@ final class LeaveJournalLinkTest extends EngineTestCase
         $this->assertRaisedTimes(JournalLinkEnded::class, 1);
 
         Queue::assertNotPushed(ExchangeWithHost::class);
+    }
+
+    public function test_the_owner_leaves_the_chat_from_its_page_and_stays_there(): void
+    {
+        Queue::fake([ExchangeWithHost::class]);
+
+        $link = $this->hostLink($this->actor());
+
+        $this->from(route('chats.index'))
+            ->post(ReaderActionAddress::of(LeaveJournalLinkCommand::class, $link->id))
+            ->assertRedirect(route('chats.index'));
+
+        $this->assertSame(JournalLinkStatus::Ended, $link->refresh()->state);
     }
 }

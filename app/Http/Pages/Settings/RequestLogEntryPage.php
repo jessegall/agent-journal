@@ -10,7 +10,6 @@ use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\RequestLogEntryPanelData;
 use App\Http\Layouts\Settings\RequestLogPageLayout;
-use App\Http\Requests\RequestLogEntryRequest;
 use App\Http\Requests\SettingRequestLogShowRequest;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -39,8 +38,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(SettingRequestLogShowRequest::class)]
 final class RequestLogEntryPage extends RequestLogPageLayout
 {
-    #[Hidden, FromContainer(RequestLogEntryRequest::class)]
-    public RequestLogEntryRequest $request;
+    #[Hidden, FromContainer(SettingRequestLogShowRequest::class)]
+    public SettingRequestLogShowRequest $request;
 
     /**
      * The request the address names, with the labels of its details.
@@ -54,7 +53,7 @@ final class RequestLogEntryPage extends RequestLogPageLayout
     #[Override]
     protected function panelTabs(): array
     {
-        return [ChildScreenTabData::ofPage(self::class, ['entry' => $this->request->recordId()])];
+        return [ChildScreenTabData::ofPage(self::class, ['entry' => $this->request->entryId()])];
     }
 
     /**

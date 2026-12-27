@@ -10,7 +10,9 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Enums\KeyScope;
 use Domain\Integrations\Enums\UpdateUse;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\RepositoryImport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -48,9 +50,13 @@ final class IntegrationAccountResource extends JournalResource
      * @param  ChatAccountAccess  $newChats
      * @param  Option<string>  $server
      * @param  UpdateUse  $updateUse
+     * @param  Option<string>  $keyEndsOn
+     * @param  Option<string>  $keyEndNotedFor
+     * @param  Option<KeyScope>  $keyScope
      * @param  Option<string>  $connectCommand
      * @param  string  $recipientName
      * @param  string  $serviceName
+     * @param  Option<DescribedServiceResource>  $describedService
      * @param  Collection<int, RepositoryImportResource>  $imports
      * @param  Collection<int, RepositoryImportResource>  $newestImports
      * @param  Collection<int, RepositoryImportResource>  $waitingImports
@@ -77,9 +83,14 @@ final class IntegrationAccountResource extends JournalResource
         public readonly ChatAccountAccess $newChats,
         public readonly Option $server,
         public readonly UpdateUse $updateUse,
+        public readonly Option $keyEndsOn,
+        public readonly Option $keyEndNotedFor,
+        public readonly Option $keyScope,
         public readonly Option $connectCommand,
         public readonly string $recipientName,
         public readonly string $serviceName,
+        #[RelatedResourceOf(DescribedService::class)]
+        public readonly Option $describedService,
         #[RelatedResourceOf(RepositoryImport::class)]
         #[DataCollectionOf(RepositoryImportResource::class)]
         public readonly Collection $imports,

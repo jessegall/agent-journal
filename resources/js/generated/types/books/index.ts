@@ -110,6 +110,7 @@ readonly sharedWith: string | null,
 export type BookNewPage = {
 title: string,
 newBook: NewBookData,
+writerProject?: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
@@ -437,7 +438,6 @@ readonly isWriting: boolean,
 };
 export type BooksIndexPage = {
 types: BookTypeData[],
-helpBook: HelpBookData,
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
@@ -485,16 +485,12 @@ readonly putBackHref: string,
 readonly addPageHref: string,
 readonly pages: EditedEntryData[],
 };
-export type HelpBookData = {
-readonly title: string,
-readonly href: string,
-readonly pageCount: number,
-};
 export type NewBookData = {
 readonly type: BookType,
 readonly types: BookTypeData[],
 readonly projects: CreationOptionData[],
 readonly writers: ReceiverGroupData[],
+readonly writer: string,
 readonly createHref: string,
 };
 export type PageQuestionData = {

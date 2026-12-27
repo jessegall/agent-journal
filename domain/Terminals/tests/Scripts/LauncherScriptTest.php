@@ -498,7 +498,197 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertSame([], array_intersect(['disableAllHooks', 'apiKeyHelper'], array_keys($settings)));
     }
 
+    // ----------[ Kept flags ]----------
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function waysToGoOn(): array
+    {
+        return [
+            'journal chat with its id' => ['chat'],
+            'a chat or a session of the start screen' => ['screen'],
+            'journal --continue' => ['latest'],
+            'a restart after an update' => ['restart'],
+        ];
+    }
+
+    #[DataProvider('waysToGoOn')]
+    public function test_a_chat_that_goes_on_without_flags_gets_the_ones_it_was_started_with(string $way): void
+    {
+        $flags = ['--chrome', '--name', "the user's chat", '--add-dir', '/one', '/two words'];
+
+        $home = $this->startChat([
+            ['new', 'claude', $flags],
+            [$way, 'claude', []],
+            [$way, 'claude', []],
+        ]);
+
+        $this->assertSame($flags, $this->wordsOf($home, 1));
+        $this->assertSame($flags, $this->wordsOf($home, 2));
+    }
+
+    public function test_codex_goes_on_with_its_flags_too_but_not_with_a_choice_the_chat_remembers_itself(): void
+    {
+        $kept = ['--search', '-c', 'tui.theme="dark"'];
+
+        $home = $this->startChat([
+            ['new', 'codex', [...$kept, '-c', 'model_reasoning_effort="low"', '-s', 'read-only']],
+            ['chat', 'codex', []],
+        ]);
+
+        $this->assertSame($kept, $this->wordsOf($home, 1));
+    }
+
+    public function test_the_flags_of_a_chat_are_kept_on_this_machine_alone(): void
+    {
+        $home = $this->startChat([['new', 'claude', ['--settings', '/private/key.json']]]);
+
+        $file = "{$home}/server/chats/run0/flags-claude.json";
+
+        $this->assertSame(['--settings', '/private/key.json'], File::json($file));
+        $this->assertSame('0600', substr(sprintf('%o', fileperms($file)), -4));
+        $this->assertStringNotContainsString('/private/key.json', $this->written($home, 'requests'));
+    }
+
+    public function test_flags_given_when_a_chat_goes_on_take_the_place_of_the_kept_ones(): void
+    {
+        $home = $this->startChat([
+            ['new', 'claude', ['--chrome']],
+            ['chat', 'claude', ['--verbose']],
+            ['chat', 'claude', []],
+        ]);
+
+        $this->assertSame(['--verbose'], $this->wordsOf($home, 1));
+        $this->assertSame(['--verbose'], $this->wordsOf($home, 2));
+    }
+
+    /**
+     * @param  list<string>  $words
+     */
+    #[TestWith([['--chrome', 'Fix the login']])]
+    #[TestWith([['--chrome', '--', '--ide']])]
+    #[TestWith([['--chrome', '--brand-new', 'Fix the login']])]
+    #[TestWith([['--chrome', '--model', 'opus', '--effort=max', '--dangerously-skip-permissions']])]
+    #[TestWith([['--chrome', '--permission-mode', 'plan']])]
+    public function test_only_flags_with_their_values_are_kept(array $words): void
+    {
+        $home = $this->startChat([
+            ['new', 'claude', $words],
+            ['chat', 'claude', []],
+        ]);
+
+        $this->assertSame(['--chrome'], $this->wordsOf($home, 1));
+    }
+
+    public function test_a_message_given_when_a_chat_goes_on_reaches_the_driver_beside_the_kept_flags(): void
+    {
+        $home = $this->startChat([
+            ['new', 'claude', ['--chrome']],
+            ['chat', 'claude', ['Go on']],
+            ['chat', 'claude', ['--', 'Go on']],
+        ]);
+
+        $this->assertSame(['Go on', '--chrome'], $this->wordsOf($home, 1));
+        $this->assertSame(['--chrome', '--', 'Go on'], $this->wordsOf($home, 2));
+    }
+
+    public function test_the_flags_of_one_driver_wait_for_its_return_while_another_runs_the_chat(): void
+    {
+        $home = $this->startChat([
+            ['new', 'claude', ['--chrome']],
+            ['chat', 'codex', ['--search']],
+            ['chat', 'claude', []],
+            ['chat', 'codex', []],
+        ]);
+
+        $this->assertNotContains('--chrome', $this->wordsOf($home, 1));
+        $this->assertSame(['--chrome'], $this->wordsOf($home, 2));
+        $this->assertSame(['--search'], $this->wordsOf($home, 3));
+    }
+
+    public function test_the_terminal_names_the_kept_flags_it_uses_and_no_value_of_them(): void
+    {
+        $home = $this->startChat([
+            ['new', 'claude', ['--chrome', '--settings=/private/key.json']],
+            ['chat', 'claude', []],
+        ]);
+
+        $line = __('terminals.terminal_texts.launcher.kept_flags', ['flags' => '--chrome --settings']);
+
+        $this->assertStringNotContainsString($line, $this->written($home, 'stderr-0'));
+        $this->assertStringContainsString($line, $this->written($home, 'stderr-1'));
+        $this->assertStringNotContainsString('/private/key.json', $this->written($home, 'stderr-1'));
+    }
+
+    public function test_a_terminal_starts_again_after_an_update_when_it_was_given_nothing_but_flags_it_keeps(): void
+    {
+        $home = $this->startChat([
+            ['new', 'claude', ['--chrome']],
+            ['chat', 'claude', []],
+            ['chat', 'claude', ['Fix the login']],
+        ]);
+
+        $this->assertFileExists("{$home}/starts-again-0");
+        $this->assertFileExists("{$home}/starts-again-1");
+        $this->assertFileDoesNotExist("{$home}/starts-again-2");
+    }
+
     // ----------[ Runs ]----------
+
+    /**
+     * Starts the driver of one chat a few times after each other and gives the home folder the fixture wrote its files
+     * in.
+     *
+     * @param  list<array{string, string, list<string>}>  $runs  the way it starts, its driver and the words typed
+     * @return string
+     */
+    private function startChat(array $runs): string
+    {
+        $this->docker = RecordedDocker::missing();
+
+        $run = $this->docker->run(dirname(__DIR__, 4).'/tests/Fixtures/TerminalMenu/kept-flags.sh', [
+            'RELEASE' => dirname(__DIR__, 4),
+            'RUNS' => json_encode(array_map($this->startAsFields(...), $runs), JSON_THROW_ON_ERROR),
+        ]);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
+        return $this->docker->home;
+    }
+
+    /**
+     * One start as the fixture reads it.
+     *
+     * @param  array{string, string, list<string>}  $start
+     * @return array{way: string, driver: string, words: list<string>}
+     */
+    private function startAsFields(array $start): array
+    {
+        [$way, $driver, $words] = $start;
+
+        return [
+            'way' => $way,
+            'driver' => $driver,
+            'words' => $words,
+        ];
+    }
+
+    /**
+     * The words of the user the driver got at that start, which stand behind those of the journal.
+     *
+     * @param  string  $home
+     * @param  int  $run
+     * @return list<string>
+     */
+    private function wordsOf(string $home, int $run): array
+    {
+        $words = File::json("{$home}/words-{$run}.json");
+        $ownWords = ['sonnet', __('terminals.terminal_texts.launcher.chat_instructions')];
+        $last = max(array_keys(array_intersect($words, $ownWords)));
+
+        return array_slice($words, $last + 1);
+    }
 
     /**
      * Starts the driver in a project with skills and gives the home the run used.
@@ -519,8 +709,8 @@ final class LauncherScriptTest extends EngineTestCase
     }
 
     /**
-     * The arguments the driver got, one each, when started with the start screen's flag to skip permission questions and the
-     * flag of an agent that is kept from the web.
+     * The arguments the driver got, one each, when started with the start screen's flag to skip permission questions
+     * and the flag of an agent that is kept from the web.
      *
      * @param  string  $driver
      * @param  string  $skipFlag

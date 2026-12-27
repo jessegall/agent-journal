@@ -120,7 +120,8 @@ interface RunTextLog
 
     /**
      * Gives each text of the run that stands in no message yet to the writer, one write at a time for the run while no
-     * new piece comes in, and keeps that it stands in a message once the writer says it wrote it.
+     * new piece comes in, and keeps that it stands in a message once the writer says it wrote it. After a stop the last
+     * of them takes the lines that still come in.
      *
      * @param  RunOrigin  $origin
      * @param  Closure(string, Option<CarbonImmutable>, string): bool  $write  gets the text, when it was written and

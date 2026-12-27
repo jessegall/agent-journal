@@ -34,6 +34,7 @@ use Domain\Core\Inboxes\Mcp\Tools\ReadUploadTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\JournalLinks\Commands\CancelJournalInvite\CancelJournalInviteCommand;
 use Domain\JournalLinks\Enums\InviteRefusal;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
@@ -294,7 +295,7 @@ final class ActorUserReaderTest extends EngineTestCase
         $this->assertFalse($managed->isManagedBy($this->newActor()));
         $this->assertTrue($managed->isManagedBy($this->first));
 
-        $address = "/journal-invites/{$invite->id}/withdraw";
+        $address = ReaderActionAddress::of(CancelJournalInviteCommand::class, $invite->id);
 
         $this->assertRefused(fn () => $this->post($address));
 

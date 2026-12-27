@@ -3,7 +3,6 @@ import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { JournalInviteItemData } from "@generated/types/journallinks";
-import { withdraw } from "@generated/routes/journal-invites";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
 import { untilTime } from "../../composables/inviteTime";
@@ -32,7 +31,7 @@ function takeBack(invite: JournalInviteItemData): void {
     withdrawing.value = invite.id;
 
     router.post(
-        withdraw.url({ invite: invite.id }),
+        invite.withdrawHref,
         {},
         {
             preserveScroll: true,

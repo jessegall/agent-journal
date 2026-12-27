@@ -1,5 +1,8 @@
 # How the waiter reaches Codex: it has no channel, and takes a queued line as a turn of its own.
 
+# What Codex reads only at its start, its hooks among them.
+DRIVER_START_FILES='codex-config.toml codex-hooks.json run-with-waiter.sh lib/drivers/codex.sh'
+
 is_channel_open() {
     return 1
 }

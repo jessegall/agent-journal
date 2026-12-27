@@ -22,7 +22,7 @@ const isOpen = ref(false);
 
 // ----------[ Computed ]----------
 
-const openRecords = computed(() => props.records.filter((record) => record.group?.isFolded !== true));
+const openRecords = computed(() => props.records.filter((record) => !record.hasEnded));
 const finishedCount = computed(() => props.records.length - openRecords.value.length);
 const shownRecords = computed(() => (isOpen.value ? props.records : openRecords.value));
 </script>

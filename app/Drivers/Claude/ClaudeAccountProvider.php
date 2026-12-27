@@ -101,6 +101,8 @@ final readonly class ClaudeAccountProvider extends AccountProvider
             'Agent' => __('core.drivers.claude.account.tool_labels.agent'),
             'SendMessage' => __('core.drivers.claude.account.tool_labels.send_message'),
             'ToolSearch' => __('core.drivers.claude.account.tool_labels.tool_search'),
+            'AskUserQuestion' => __('core.drivers.claude.account.tool_labels.ask_user_question'),
+            'ExitPlanMode' => __('core.drivers.claude.account.tool_labels.exit_plan_mode'),
         ];
     }
 

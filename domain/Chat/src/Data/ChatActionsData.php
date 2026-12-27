@@ -13,9 +13,18 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Menus\Data\MenuItemData;
+use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
+use Domain\Chat\Commands\PinChat\PinChatCommand;
+use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
+use Domain\Chat\Commands\UnpinChat\UnpinChatCommand;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Chat\Http\Menus\Actions\SetChatTabPinActionData;
+use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
+use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
+use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Illuminate\Support\Str;
 
@@ -98,9 +107,9 @@ final class ChatActionsData extends RecordActionsData
     private static function pinItemOf(InboxContract $chat, bool $isPinned): MenuItemData
     {
         $text = $isPinned ? 'chat.chat_actions.unpin_tab' : 'chat.chat_actions.pin_tab';
-        $route = $isPinned ? 'chats.unpin' : 'chats.pin';
+        $command = $isPinned ? UnpinChatCommand::class : PinChatCommand::class;
         $label = __($text);
-        $page = PageActionData::post($label, route($route, $chat->id));
+        $page = PageActionData::ofCommand($label, $command, $chat->id, ReaderActionAddress::QUIET);
 
         $action = SetChatTabPinActionData::from([
             'page' => $page,
@@ -115,7 +124,9 @@ final class ChatActionsData extends RecordActionsData
      */
     private static function closeTabOf(InboxContract $chat): PageActionData
     {
-        return PageActionData::post(__('chat.chat_actions.close_tab'), route('chats.close', $chat->id))
+        $label = __('chat.chat_actions.close_tab');
+
+        return PageActionData::ofCommand($label, HideInboxCommand::class, $chat->id, ReaderActionAddress::QUIET)
             ->withIcon(Icon::Close);
     }
 
@@ -134,14 +145,20 @@ final class ChatActionsData extends RecordActionsData
     private static function favoriteActionOf(InboxContract $chat, bool $isFavorite): PageActionData
     {
         if ($isFavorite) {
-            return PageActionData::post(
+            return PageActionData::ofCommand(
                 __('chat.chat_actions.remove_from_favorites'),
-                route('chats.unfavorite', $chat->id),
+                RemoveFavoriteChatCommand::class,
+                $chat->id,
+                ReaderActionAddress::QUIET,
             )->withIcon(Icon::Favorite);
         }
 
-        return PageActionData::post(__('chat.chat_actions.add_to_favorites'), route('chats.favorite', $chat->id))
-            ->withIcon(Icon::Favorite);
+        return PageActionData::ofCommand(
+            __('chat.chat_actions.add_to_favorites'),
+            AddFavoriteChatCommand::class,
+            $chat->id,
+            ReaderActionAddress::QUIET,
+        )->withIcon(Icon::Favorite);
     }
 
     /**
@@ -160,7 +177,9 @@ final class ChatActionsData extends RecordActionsData
      */
     private static function renameFormOf(InboxContract $chat): CreationFormData
     {
-        $address = route('chats.rename', $chat->id);
+        $address = ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, [
+            'notice' => __('chat.chat_actions.renamed'),
+        ]);
 
         return CreationFormData::rename(DialogReferenceData::to(self::class), $chat->label, 'label', $address);
     }
@@ -188,12 +207,20 @@ final class ChatActionsData extends RecordActionsData
     private static function archivingOf(InboxContract $chat): PageActionData
     {
         if ($chat->isArchived) {
-            return PageActionData::post(__('chat.chat_actions.unarchive'), route('chats.unarchive', $chat->id))
-                ->withIcon(Icon::Records);
+            return PageActionData::ofCommand(
+                __('chat.chat_actions.unarchive'),
+                UnarchiveInboxCommand::class,
+                $chat->id,
+                ['notice' => __('chat.chat_actions.unarchived')],
+            )->withIcon(Icon::Records);
         }
 
-        return PageActionData::post(__('chat.chat_actions.archive'), route('chats.archive', $chat->id))
-            ->withIcon(Icon::Records);
+        return PageActionData::ofCommand(
+            __('chat.chat_actions.archive'),
+            ArchiveInboxCommand::class,
+            $chat->id,
+            ['notice' => __('chat.chat_actions.archived')],
+        )->withIcon(Icon::Records);
     }
 
     /**
@@ -201,9 +228,17 @@ final class ChatActionsData extends RecordActionsData
      */
     private static function deleteOf(InboxContract $chat): PageActionData
     {
-        return PageActionData::post(__('core.frontend.words.delete'), route('chats.delete', $chat->id))
+        $notice = ['notice' => __('chat.chat_actions.deleted')];
+
+        return PageActionData::ofCommand(
+            __('core.frontend.words.delete'),
+            DeleteInboxCommand::class,
+            $chat->id,
+            $notice,
+        )
             ->withIcon(Icon::Delete)
             ->withConfirm(__('chat.chat_actions.delete_question'))
-            ->withConfirmLine(__('chat.chat_actions.delete_line'));
+            ->withConfirmLine(__('chat.chat_actions.delete_line'))
+            ->removing($chat->id);
     }
 }

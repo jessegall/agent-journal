@@ -24,7 +24,7 @@ trait MakesPageEvents
     {
         return match ($event->group()) {
             'AccountEvent' => $this->accountEvents($event),
-            'AgentEvent' => $this->agentEvents($event),
+            'AgentChangeEvent', 'AgentEvent' => $this->agentEvents($event),
             'AgentStartEvent' => $this->agentStartEvents($event),
             'AgentWaitChangeEvent' => $this->agentWaitEvents($event),
             'AutomationEvent' => $this->automationEvents($event),
@@ -59,6 +59,7 @@ trait MakesPageEvents
             'StartedAgentWorkEvent' => $this->startedAgentEvents($event),
             'TagEvent' => $this->tagEvents($event),
             'TaskEvent' => $this->taskEvents($event),
+            'TerminalWaitEvent' => $this->terminalWaitEvents($event),
         };
     }
 }

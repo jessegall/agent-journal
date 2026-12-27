@@ -47,6 +47,7 @@ class PanelItemData extends ListPageItemData
      * @param  Option<string>  $noteLine  the quietest words of such an item, such as what an agent runs on
      * @param  Option<string>  $version  what the panel sends back to say it holds this item; none outside such a list
      * @param  Option<CarbonImmutable>  $wordsHoldUntil  when its words about an age change; none without such words
+     * @param  bool  $hasEnded  whether its record is over, which makes the item quiet
      */
     public function __construct(
         string $key,
@@ -67,6 +68,7 @@ class PanelItemData extends ListPageItemData
         public readonly Option $version = new None(),
         #[Hidden]
         public readonly Option $wordsHoldUntil = new None(),
+        public readonly bool $hasEnded = false,
     ) {
         parent::__construct(
             key: $key,
@@ -86,6 +88,14 @@ class PanelItemData extends ListPageItemData
     public function inGroup(ListItemGroupData $group): static
     {
         return clone ($this, ['group' => new Some($group)]);
+    }
+
+    /**
+     * The item, quiet when its record is over.
+     */
+    public function endedWhen(bool $hasEnded): static
+    {
+        return clone ($this, ['hasEnded' => $hasEnded]);
     }
 
     /**

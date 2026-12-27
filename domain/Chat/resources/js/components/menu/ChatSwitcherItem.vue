@@ -7,8 +7,7 @@ import type { ChatTabData } from "@generated/types/chat";
 import UnreadBadge from "../display/UnreadBadge.vue";
 
 /**
- * One chat in the list of chats: its agent's mark, its name, a word for what it is doing, its unread count and a
- * circle, filled in the open one.
+ * A chat in the list with its agent's mark, status and unread count.
  */
 
 // ----------[ Setup ]----------
@@ -33,11 +32,11 @@ const word = computed(() => {
 </script>
 
 <template>
-    <MenuItem :id="id" option radio :checked="isCurrent" :href="chat.href">
+    <MenuItem :id="id" option :aria-current="isCurrent ? 'page' : undefined" :href="chat.href">
         <template v-if="chat.agent" #leading>
             <DriverMark :mark="chat.agent.mark" :size="12" :state="chat.displayStatus ?? undefined" />
         </template>
-        <span class="truncate">{{ chat.label }}</span>
+        <span class="truncate" :class="{ 'font-medium text-text': isCurrent }">{{ chat.label }}</span>
         <template #trailing>
             <span class="flex items-center gap-2 text-small text-text-3">
                 {{ word }}

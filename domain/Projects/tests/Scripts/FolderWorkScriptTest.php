@@ -150,6 +150,7 @@ final class FolderWorkScriptTest extends EngineTestCase
 
         File::copyDirectory("{$scripts}/folder-work", "{$this->home}/scripts/folder-work");
         File::copyDirectory("{$scripts}/lib", "{$this->home}/scripts/lib");
+        File::copy(dirname($scripts).'/checkout/lib/plain-settings.sh', "{$this->home}/scripts/lib/plain-settings.sh");
         File::copy(resource_path('terminal/lib/signed-request.sh'), "{$this->home}/scripts/lib/signed-request.sh");
 
         $script = "{$this->home}/scripts/folder-work/work.sh";

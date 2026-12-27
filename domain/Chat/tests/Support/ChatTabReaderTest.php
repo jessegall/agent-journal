@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
+use App\Engine\Presence\Events\PresenceEvent;
+use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Support\ChatTabReader;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\CountsDatabaseQueries;
@@ -15,6 +19,7 @@ use Tests\Support\EngineTestCase;
 final class ChatTabReaderTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
+    use SeedsAccounts;
     use SeedsInbox;
 
     public function test_only_the_messages_of_the_chats_beside_the_open_one_are_counted(): void
@@ -40,5 +45,29 @@ final class ChatTabReaderTest extends EngineTestCase
 
         $this->assertEquals([$open->id => 0, $beside->id => 2], $counts);
         $this->assertSame(2, $read);
+    }
+
+    public function test_only_an_agent_in_a_container_is_followed_by_whether_it_is_online(): void
+    {
+        $viewer = $this->actor();
+        $inContainer = $this->agentActor();
+        $atTerminal = $this->terminalAgent();
+        $open = $this->openInbox('Container', [$viewer, $inContainer]);
+
+        $this->openInbox('Terminal', [$viewer, $atTerminal]);
+
+        $reader = $this->app->make(ChatTabReader::class);
+        $events = $reader->reloadEventsOf($viewer, $reader->tabsOf($viewer, $open->id));
+
+        $this->assertContains($this->onlineEventOf($inContainer->actorId()), $events);
+        $this->assertNotContains($this->onlineEventOf($atTerminal->actorId), $events);
+    }
+
+    /**
+     * The broadcast that the actor came online or went offline.
+     */
+    private function onlineEventOf(string $actorId): string
+    {
+        return DataResolver::broadcastNameAt(PresenceEvent::class, RecordReference::toActor($actorId));
     }
 }

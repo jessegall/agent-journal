@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Http;
 
 use App\Engine\RequestLog\Models\RequestLogEntry;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Http\Controllers\ExchangeController;
@@ -96,7 +97,7 @@ final class ExchangeControllerTest extends EngineTestCase
 
         JournalLink::query()->whereKey($ended->id)->update(['state' => JournalLinkStatus::Ended]);
 
-        $this->domain(InboxesApi::class)->delete($deleted->inbox_id->get());
+        $this->dispatch(new DeleteInboxCommand($deleted->inbox_id->get()));
 
         foreach ([$ended, $deleted] as $link) {
             $this->exchange($link, $key, $this->question('exchange-question'))

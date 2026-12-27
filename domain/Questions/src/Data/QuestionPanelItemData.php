@@ -32,6 +32,7 @@ final class QuestionPanelItemData extends PanelItemData
             ->withIconStatus($question->status->iconStatus(), $question->status->label())
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($question)))
             ->inGroup($question->status->group())
+            ->endedWhen($question->status->isEnded())
             ->withNumber($question->number);
 
         if ($question->status->is(QuestionStatus::Revoked)) {

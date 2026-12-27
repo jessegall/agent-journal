@@ -131,7 +131,8 @@ final readonly class UsersDataResolver implements PageResolver
         return PageActionData::post(__('core.frontend.words.delete'), route('users.delete', $user->id))
             ->withConfirm(__('core.pages.users.delete.confirm', ['name' => $user->name]))
             ->withConfirmLine($line)
-            ->asDangerous();
+            ->asDangerous()
+            ->removing((string) $user->id);
     }
 
     /**

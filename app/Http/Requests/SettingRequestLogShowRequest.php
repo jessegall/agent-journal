@@ -7,4 +7,4 @@ namespace App\Http\Requests;
 use Illuminate\Container\Attributes\Scoped;
 
 #[Scoped]
-final class SettingRequestLogShowRequest extends SettingRequest {}
+final class SettingRequestLogShowRequest extends SettingRequestLogRequest {}

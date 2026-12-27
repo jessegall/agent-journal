@@ -39,8 +39,7 @@ final readonly class ShellDataResolver implements PageResolver
     public function resolve(): ShellData
     {
         $signOut = $this->urls->route('logout', absolute: false);
-        $help = $this->urls->route('help', absolute: false);
-        $menu = JournalMenu::of($this->pages(), $help, $signOut);
+        $menu = JournalMenu::of($this->pages(), $signOut);
 
         $owners = array_map(
             static fn (Domain $domain): string => DomainFolder::of($domain::class),

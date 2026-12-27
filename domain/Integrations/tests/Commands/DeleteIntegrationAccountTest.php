@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Http\Actions\ReaderActionAddress;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
@@ -111,6 +112,34 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
             'account_id' => null,
             'repository' => self::READABLE_REPOSITORY,
         ]);
+    }
+
+    public function test_the_owner_disconnects_it_from_its_page_and_ends_on_the_list(): void
+    {
+        $this->fakeSecrets();
+
+        $account = $this->waitingAccount($this->actor());
+        $address = ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $account->id, ['notice' => 'Gone.']);
+
+        $this->from(route('integrations.show', $account->id))
+            ->post($address)
+            ->assertRedirect(route('integrations.index'))
+            ->assertInertiaFlash('notice', 'Gone.');
+
+        $this->assertDatabaseMissing('integration_accounts', ['id' => $account->id]);
+    }
+
+    public function test_nobody_else_disconnects_it(): void
+    {
+        $this->fakeSecrets();
+
+        $account = $this->waitingAccount($this->newActor());
+
+        $this->actor();
+        $this->withExceptionHandling();
+        $this->post(ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $account->id))->assertNotFound();
+
+        $this->assertDatabaseHas('integration_accounts', ['id' => $account->id]);
     }
 
     public function test_a_waiting_account_goes_with_no_secret_to_erase(): void

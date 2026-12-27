@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 /**
  * An agent was deleted; its actor stays.
  */
-final readonly class AgentDeleted implements AgentEvent
+final readonly class AgentDeleted implements AgentChangeEvent, AgentEvent
 {
     /**
      * @param  string  $agentId

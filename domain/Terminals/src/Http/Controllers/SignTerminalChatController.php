@@ -6,6 +6,7 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Middleware\ActAsDriverRun;
+use Domain\Terminals\Commands\EndTerminalQuestion\EndTerminalQuestionCommand;
 use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Files\TerminalBundle;
@@ -36,6 +37,10 @@ final readonly class SignTerminalChatController
 
         foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
             $this->commands->dispatch(new RenewTerminalChatConnectionCommand($chat->id));
+
+            if ($request->endsQuestion()) {
+                $this->commands->dispatch(new EndTerminalQuestionCommand($chat->id));
+            }
 
             foreach ($request->updateState($this->bundle) as $state) {
                 // The offer reads what was asked since the last sign, which this one then replaces.

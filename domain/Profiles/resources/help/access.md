@@ -18,7 +18,7 @@ Under **Access**, a profile says what its agents may use and change. An empty li
 
 ## Addresses
 
-On a server, an agent in a container reaches websites and nothing else. Does it need another address, such as SSH on a machine of yours? Add that address with its port.
+An agent on the server reaches websites and nothing else. Does it need another address, such as SSH on a machine of yours? Add that address with its port.
 
 An agent can also ask for one. You then get a card in the chat with **Allow** and **Deny**. With **Open addresses without asking** it no longer has to.
 

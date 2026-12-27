@@ -10,6 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Domain\Integrations\Services\GitlabVersionControl;
 use Domain\Integrations\Services\GitServerVersionControl;
 
 /**
@@ -33,6 +34,7 @@ final readonly class ServiceSwitchReader
     private const array SETTINGS = [
         IntegrationManifestData::GITHUB => self::GITHUB,
         GitServerVersionControl::KEY => self::GIT_SERVER,
+        GitlabVersionControl::KEY => self::GIT_SERVER,
     ];
 
     public function __construct(private Settings $settings) {}
@@ -69,10 +71,10 @@ final readonly class ServiceSwitchReader
      */
     private static function nameOf(string $provider): string
     {
-        if ($provider === GitServerVersionControl::KEY) {
-            return __('integrations.git_server.name');
-        }
-
-        return GithubSignInLine::SERVICE_NAME;
+        return match ($provider) {
+            GitServerVersionControl::KEY => __('integrations.git_server.name'),
+            GitlabVersionControl::KEY => GitlabVersionControl::NAME,
+            default => GithubSignInLine::SERVICE_NAME,
+        };
     }
 }

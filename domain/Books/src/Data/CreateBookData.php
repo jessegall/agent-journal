@@ -20,7 +20,8 @@ final class CreateBookData extends CommandData
     /**
      * @param  string  $title
      * @param  Option<string>  $summary  what it is about; none for a book made without a line
-     * @param  Option<string>  $project  the project it is about; none for the one its writer works in, if any
+     * @param  Option<string>  $project  the project it is about; none for the one its maker works in, if any. A book an
+     *                                   agent writes is always about the project of that agent
      * @param  BookType  $type
      * @param  list<string>  $chapters  the titles of its chapters in their order; empty for those of its type
      * @param  Option<string>  $writer  the id of who writes it; none for whoever makes it

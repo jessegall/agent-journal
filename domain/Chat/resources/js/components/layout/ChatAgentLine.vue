@@ -4,9 +4,8 @@ import ToolButton from "@components/button/ToolButton.vue";
 import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatAgentMenu from "../display/ChatAgentMenu.vue";
 import ChatWorkMenu from "./ChatWorkMenu.vue";
-import type { ShownAgentBar } from "../../exports/shownAgentBar";
 import type { PageActionData } from "@generated/types/core";
-import type { ChatShowPage, ChatWorkOptionData } from "@generated/types/chat";
+import type { ChatAgentTurnData, ChatShowPage, ChatWorkOptionData } from "@generated/types/chat";
 
 /**
  * The line under a chat's composer: what its agent does, the project it works in with the Git branch it is on, what its
@@ -16,7 +15,8 @@ import type { ChatShowPage, ChatWorkOptionData } from "@generated/types/chat";
 // ----------[ Setup ]----------
 
 defineProps<{
-    bar: ShownAgentBar;
+    bar: ChatShowPage["agentBar"];
+    turn: ChatAgentTurnData;
     activity: ChatShowPage["agentActivity"];
     menu: ChatShowPage["agentMenu"];
     usage: ChatShowPage["agentUsage"];
@@ -28,7 +28,7 @@ defineProps<{
 
 <template>
     <div class="flex h-7 min-w-0 items-center gap-3 px-1" data-chat-agent-line>
-        <ChatAgentBar :bar="bar" :activity="activity" :is-start-in-sight="isStartInSight" />
+        <ChatAgentBar :bar="bar" :turn="turn" :activity="activity" :is-start-in-sight="isStartInSight" />
         <template v-if="bar.location">
             <ToolButton
                 icon="folder"

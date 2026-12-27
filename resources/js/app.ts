@@ -15,7 +15,7 @@ import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { markLiveReloadsAutomatic } from "@shared/automaticRequests";
 import { liveReloads } from "@shared/liveReloadQueue";
 import { followWrittenLinks } from "@shared/writtenLinks";
-import { forgetPrivateAtSignOut } from "@shared/privateStorage";
+import { PrivateStorageMiddleware } from "@shared/privateStorage";
 import { RequestBurstMiddleware } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
 import { historyClaimRegistry } from "@/framework/historyClaims";
@@ -40,7 +40,6 @@ pressedControlRegistry.watchPresses();
 historyClaimRegistry.watchHistory();
 followWrittenLinks();
 versionReloader.watchTyping();
-forgetPrivateAtSignOut();
 
 const developmentMiddleware = import.meta.env.DEV ? [new RequestBurstMiddleware()] : [];
 
@@ -53,6 +52,8 @@ tabValues.watchHistory();
 
 // Everything that changes how Inertia's router works, each a small class of its own.
 useRouterMiddleware([
+    liveReloads,
+    new PrivateStorageMiddleware(),
     tabValues,
     childPages,
     new ActionResponseMiddleware(isLive, liveReloads, childPages),

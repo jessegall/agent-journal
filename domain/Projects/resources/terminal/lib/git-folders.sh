@@ -1,12 +1,6 @@
 # Git runs the programs the settings and hooks of a repository name, also when somebody only looks at it. So a command of
-# an agent gets those in a linked folder read-only, and a repository it made loses them. Sourced by the script that runs
-# the commands.
-
-# The settings a new repository keeps: how it stores its files, and which remotes and branches it has.
-SAFE_CORE='core\.(repositoryformatversion|bare|filemode|logallrefupdates|ignorecase|precomposeunicode|symlinks|autocrlf|eol)'
-SAFE_NAMES='extensions\.(objectformat|refstorage)|init\.defaultbranch|user\.(name|email)|submodule\..*\.(url|active)'
-SAFE_REMOTES='remote\..*\.(url|pushurl|fetch|push|prune|tagopt)|branch\..*\.(remote|merge|rebase|journalbase)'
-SAFE_LINES_LIMIT=1000
+# an agent gets those in a linked folder read-only, and a repository it made keeps only the plain ones. Sourced by the
+# script that runs the commands, after plain-settings.sh.
 
 NEWLINE='
 '
@@ -159,23 +153,13 @@ tame_git_folder() {
     for name in config.worktree commondir modules worktrees; do put_aside "$path/$name"; done
     [ ! -L "$path/hooks" ] && [ -z "$(find "$path/hooks" ! -type d ! -name '*.sample' 2> /dev/null)" ] ||
         put_aside "$path/hooks"
-    keep_safe_settings "$path"
+    keep_plain_settings "$path"
 }
 
-keep_safe_settings() {
-    local name value tab
-    tab=$(printf '\t')
-    rm -rf "$1/config.safe" && : > "$1/config.safe" || return 0
-    if [ -f "$1/config" ] && [ ! -L "$1/config" ]; then
-        # Each name and its value come on one line, with a tab between them.
-        (cd / && git config --no-includes --file "$1/config" --null --list 2> /dev/null) | tr '\n\0' '\t\n' |
-            grep -E "^($SAFE_CORE|$SAFE_NAMES|$SAFE_REMOTES)$tab" | head -n "$SAFE_LINES_LIMIT" |
-            while IFS=$tab read -r name value; do
-                (cd / && git config --file "$1/config.safe" --add "$name" "$value")
-            done
-    fi
+keep_plain_settings() {
+    copy_plain_settings "$1/config" "$1/config.plain" || return 0
     put_aside "$1/config"
-    mv "$1/config.safe" "$1/config"
+    mv "$1/config.plain" "$1/config"
 }
 
 put_links_back() {

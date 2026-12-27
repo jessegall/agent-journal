@@ -8,13 +8,18 @@ use Domain\Books\Commands\CreateBook\CreateBookCommand;
 use Domain\Books\Enums\BookType;
 use Domain\Books\Http\Pages\BookNewPage;
 use Domain\Books\Models\Book;
+use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SwitchesPages;
 
 #[PageTest(BookNewPage::class)]
 final class BookNewPageTest extends EngineTestCase
 {
+    use SeedsAgentProjects;
+    use SwitchesPages;
+
     public function test_the_form_starts_with_the_type_of_its_address(): void
     {
         $actor = $this->actor();
@@ -26,7 +31,44 @@ final class BookNewPageTest extends EngineTestCase
             ->where('newBook.types.2.chapters', BookType::Research->chapterTitles())
             ->where('newBook.types.3.chapters', [])
             ->where('newBook.writers.0.choices.0.value', $actor->actorId())
+            ->where('newBook.writers.0.choices.0.isAgent', false)
+            ->where('newBook.writer', $actor->actorId())
+            ->missing('writerProject')
             ->etc());
+    }
+
+    public function test_the_user_writes_the_book_until_an_agent_is_chosen(): void
+    {
+        $actor = $this->actor();
+        $agent = $this->agentActor();
+
+        $this->get('/books/new/empty')->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('newBook.writer', $actor->actorId())
+            ->where('newBook.writers.0.choices.0.value', $agent->actorId())
+            ->where('newBook.writers.0.choices.0.isAgent', true)
+            ->etc());
+    }
+
+    public function test_the_page_names_the_project_of_the_agent_that_is_chosen(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject('/projects/atlas');
+        $agent = $this->agentWithProjects($project);
+
+        $this->assertSame($project->name, $this->writerProject($agent->actorId));
+        $this->assertNull($this->writerProject($this->agentActor()->actorId()));
+    }
+
+    public function test_the_page_names_no_project_of_an_agent_the_user_cannot_choose(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentWithProjects($this->readyProject('/projects/atlas'));
+
+        $this->actor();
+
+        $this->assertNull($this->writerProject($agent->actorId));
     }
 
     public function test_a_type_that_does_not_exist_is_not_found(): void
@@ -57,5 +99,17 @@ final class BookNewPageTest extends EngineTestCase
         $this->assertSame($actor->actorId(), $book->actor_id);
         $this->assertSame(BookType::Research, $book->type);
         $this->assertSame(['The question', 'Sources'], $book->allChaptersInOrder()->pluck('title')->all());
+    }
+
+    /**
+     * The project the page names once the agent is chosen.
+     */
+    private function writerProject(string $actorId): string|null
+    {
+        $shown = $this->openWhole('/books/new/empty');
+
+        return $this->reload($shown, 'writerProject', "/books/new/empty?writer={$actorId}")
+            ->assertOk()
+            ->json('props.writerProject');
     }
 }

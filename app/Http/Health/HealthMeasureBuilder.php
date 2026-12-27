@@ -7,7 +7,7 @@ namespace App\Http\Health;
 use App\Engine\Health\Dto\MeasureState;
 use App\Engine\Health\Models\HealthPoint;
 use App\Http\Data\Health\HealthMeasureData;
-use App\Http\Requests\HealthMeasureRequest;
+use App\Http\Requests\SettingHealthRequest;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -28,7 +28,7 @@ final class HealthMeasureBuilder
 
     public function __construct(
         private readonly HealthLineReader $lines,
-        private readonly HealthMeasureRequest $request,
+        private readonly SettingHealthRequest $request,
     ) {}
 
     /**

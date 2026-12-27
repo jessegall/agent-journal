@@ -241,7 +241,7 @@ function changedLinesOf(string $root, string $base, array $files): array
     $ranges = [];
     $file = null;
 
-    $arguments = escapeshellarg($root)." diff -U0 ".escapeshellarg($base)." -- {$paths}";
+    $arguments = escapeshellarg($root).' diff -U0 '.escapeshellarg($base)." -- {$paths}";
 
     exec("{$gitCommand} -C {$arguments} 2>/dev/null", $lines);
 

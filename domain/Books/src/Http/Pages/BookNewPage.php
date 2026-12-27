@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Books\Http\Pages;
 
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\AppContext\BreadcrumbData;
+use App\Http\Data\ReceiverGroupData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
@@ -15,7 +18,10 @@ use Domain\Books\Commands\CreateBook\CreateBookCommand;
 use Domain\Books\Data\BookTypeData;
 use Domain\Books\Data\NewBookData;
 use Domain\Books\Http\Requests\BookNewRequest;
+use Domain\Books\Support\BookProjectFinder;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectFinder;
+use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -41,6 +47,12 @@ final class BookNewPage extends PageObject implements Screen
     #[Hidden, FromContainer(ReceiverChoiceReader::class)]
     public ReceiverChoiceReader $writers;
 
+    #[Hidden, FromContainer(BookProjectFinder::class)]
+    public BookProjectFinder $bookProjects;
+
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
+
     /**
      * The name of the page in the tab of the browser.
      */
@@ -52,6 +64,16 @@ final class BookNewPage extends PageObject implements Screen
     #[Computed]
     public ClosureLazy|NewBookData $newBook {
         get => Lazy::closure($this->newBook(...));
+    }
+
+    /**
+     * The name of the project the chosen agent brings to the book, read once an agent is chosen.
+     *
+     * @var OptionalProp|Option<string>
+     */
+    #[Computed]
+    public OptionalProp|Option $writerProject {
+        get => new OptionalProp(fn (): Option => $this->writerProject());
     }
 
     /**
@@ -100,7 +122,36 @@ final class BookNewPage extends PageObject implements Screen
             'types' => BookTypeData::ofAll(),
             'projects' => $this->projects->choices(),
             'writers' => $this->writers->receivers(),
+            'writer' => $this->current->actor()->actorId(),
             'createHref' => ReaderActionAddress::withoutRecord(CreateBookCommand::class),
         ]);
+    }
+
+    /**
+     * The name of the project of the chosen agent; none for one in no project, or that the viewer cannot choose.
+     *
+     * @return Option<string>
+     */
+    private function writerProject(): Option
+    {
+        return $this->request->writer()
+            ->filter($this->isOffered(...))
+            ->flatMap($this->bookProjects->ofWork(...))
+            ->map(static fn (ProjectContract $project): string => $project->name);
+    }
+
+    /**
+     * Whether the viewer can choose who has the id to write a book.
+     */
+    private function isOffered(string $writerId): bool
+    {
+        return array_any(
+            $this->writers->receivers(),
+            static fn (ReceiverGroupData $group): bool => in_array(
+                $writerId,
+                array_column($group->choices, 'value'),
+                true,
+            ),
+        );
     }
 }

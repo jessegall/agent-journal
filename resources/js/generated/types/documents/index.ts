@@ -1,5 +1,5 @@
 import { RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, EditorTextData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, EditorDetailData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { CommentPanelData } from '../comments';
 export type ChatDocumentPage = {
 record: RecordReaderData,
@@ -14,7 +14,7 @@ cardContents?: Record<string, Record<string, unknown> | undefined>,
 panel: PagePanelData,
 openPanel: ChatPanelData | null,
 agentBar: ChatAgentBarData,
-agentStop: ChatStopData | null,
+agentTurn: ChatAgentTurnData,
 agentStarts: AgentStartsData | null,
 entries: ChatEntryListData,
 newestEntries: ChatEntryChangesData | null,
@@ -44,7 +44,7 @@ cardContents?: Record<string, Record<string, unknown> | undefined>,
 panel: PagePanelData,
 openPanel: ChatPanelData | null,
 agentBar: ChatAgentBarData,
-agentStop: ChatStopData | null,
+agentTurn: ChatAgentTurnData,
 agentStarts: AgentStartsData | null,
 entries: ChatEntryListData,
 newestEntries: ChatEntryChangesData | null,
@@ -170,6 +170,7 @@ readonly mark: PanelItemMarkData | null,
 readonly aside: string | null,
 readonly noteLine: string | null,
 readonly version: string | null,
+readonly hasEnded: boolean,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,

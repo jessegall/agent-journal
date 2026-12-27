@@ -12,6 +12,7 @@ use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Jobs\EraseAccountToken;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\IntegrationClient;
+use Domain\Integrations\Support\KeyDetailsFinder;
 use Generator;
 
 #[Handles(RenewIntegrationAccountCommand::class)]
@@ -20,6 +21,7 @@ final readonly class RenewIntegrationAccountHandler extends CommandHandler
     public function __construct(
         private IntegrationClient $client,
         private SecretStorage $secrets,
+        private KeyDetailsFinder $keys,
     ) {}
 
     /**
@@ -35,8 +37,9 @@ final readonly class RenewIntegrationAccountHandler extends CommandHandler
         $service = $account->takingToken($data);
         $identity = $this->client->identityOf($service, $data->token);
         $owner = $account->secretOwnerFor($identity);
+        $details = $this->keys->detailsOf($service->key, $service->host, $data->token);
         $reference = $this->secrets->seal($data->token, $owner);
-        $sealed = new SealedIntegrationToken($identity, $reference);
+        $sealed = new SealedIntegrationToken($identity, $reference, $details);
 
         yield new EraseAccountToken($account->renew($data, $sealed));
 

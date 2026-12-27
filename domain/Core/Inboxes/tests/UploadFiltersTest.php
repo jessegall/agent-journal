@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Tests;
 use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Domains\Paginated;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\MessageFilters;
@@ -119,7 +120,7 @@ final class UploadFiltersTest extends EngineTestCase
 
         $this->assertFalse($upload->isShared());
 
-        $inboxes->shareUpload($upload->inboxId, $upload->id);
+        $this->dispatch(new UpdateUploadCommand($upload->inboxId, $upload->id));
 
         $this->assertTrue($inboxes->findUploadById($upload->id)->get()->isShared());
         $this->assertDatabaseCount('uploads', 1);

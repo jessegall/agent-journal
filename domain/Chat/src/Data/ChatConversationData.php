@@ -32,6 +32,7 @@ final class ChatConversationData extends JournalData
      * @param  string  $composerPlaceholder
      * @param  string  $sendLabel
      * @param  DialogReferenceData  $markDialog  opens one mark of the chat
+     * @param  string  $changeMessageHref  where a changed message is sent, with its id in the form
      * @param  bool  $mayWrite
      */
     public function __construct(
@@ -45,6 +46,7 @@ final class ChatConversationData extends JournalData
         public readonly string $composerPlaceholder,
         public readonly string $sendLabel,
         public readonly DialogReferenceData $markDialog,
+        public readonly string $changeMessageHref,
         public readonly bool $mayWrite = true,
     ) {}
 }

@@ -7,17 +7,17 @@ namespace Domain\Integrations\Http\Resolvers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Integrations\Data\GithubRepositoryData;
+use Domain\Integrations\Data\AccountRepositoryData;
 use Domain\Integrations\Data\RepositoryPickerData;
 use Domain\Integrations\Http\Requests\GithubRepositoriesRequest;
-use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\AccountRepositoryReader;
 use Domain\Integrations\Support\UserAccess;
 use Override;
 
 /**
  * The repositories the setup's account reads whose names hold the words a partial reload sends.
  *
- * @implements PageResolver<array{repositories: list<GithubRepositoryData>, failure: string|null, note: string|null}>
+ * @implements PageResolver<array{repositories: list<AccountRepositoryData>, failure: string|null, note: string|null}>
  */
 final readonly class GithubRepositoriesResolver implements PageResolver
 {
@@ -26,7 +26,7 @@ final readonly class GithubRepositoriesResolver implements PageResolver
     public function __construct(
         private GithubRepositoriesRequest $request,
         private SetupGithubAccountResolver $setup,
-        private GithubRepositoryReader $repositories,
+        private AccountRepositoryReader $repositories,
         private UserAccess $access,
         private CurrentActor $current,
     ) {}
@@ -34,7 +34,7 @@ final readonly class GithubRepositoriesResolver implements PageResolver
     /**
      * The repositories, or why GitHub did not list them, and a note once the account reads more than are listed.
      *
-     * @return array{repositories: list<GithubRepositoryData>, failure: string|null, note: string|null}
+     * @return array{repositories: list<AccountRepositoryData>, failure: string|null, note: string|null}
      */
     #[Override]
     public function resolve(): array

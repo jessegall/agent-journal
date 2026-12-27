@@ -36,6 +36,16 @@ final class NewProjectFormData extends JournalData
     }
 
     #[Computed]
+    public string $choiceLabel {
+        get => __('projects.pages.setups.new.choice_label');
+    }
+
+    #[Computed]
+    public string $choiceSearchLabel {
+        get => __('projects.pages.setups.new.choice_search_label');
+    }
+
+    #[Computed]
     public string $branchLabel {
         get => __('projects.pages.setups.new.branch_label');
     }

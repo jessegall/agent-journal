@@ -2,14 +2,18 @@
 import type { NextStepData, SetupStepLayoutData } from "@generated/types/core";
 import { postToStep } from "@shared/nextStep";
 import { useForm } from "@inertiajs/vue3";
+import GhostButton from "@components/button/GhostButton.vue";
 import Field from "@components/form/Field.vue";
+import FieldNote from "@components/form/FieldNote.vue";
 import SetupStepBody from "@components/form/SetupStepBody.vue";
+import Icon from "@components/icon/Icon.vue";
 import type { GithubTokenData } from "@generated/types/integrations";
 import { provideSetupSubmission } from "@shared/setupSubmission";
 
 /**
  * The personal access token form, in the setup and in the add project dialog: the name the connection goes by and its
- * token. Connect checks the token with GitHub and goes on to the repositories.
+ * token, with the page of GitHub that makes one for some repositories alone. Connect checks the token with GitHub and
+ * goes on to the repositories.
  */
 
 // ----------[ Setup ]----------
@@ -65,5 +69,12 @@ function connect(): void {
             secret
             data-github-token
         />
+        <div class="flex flex-col items-start gap-1" data-limit-token>
+            <GhostButton :href="token.limitHref" target="_blank">
+                <Icon name="pop-out" :size="14" />
+                {{ token.limitLabel }}
+            </GhostButton>
+            <FieldNote tone="hint">{{ token.limitHint }}</FieldNote>
+        </div>
     </SetupStepBody>
 </template>

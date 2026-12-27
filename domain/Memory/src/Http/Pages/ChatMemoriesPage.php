@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One chat with the memories of its agents listed in the panel beside it.
  */
 #[TypeScript]
-#[ListsRecords(Memory::class)]
+#[ListsRecords(Memory::class, 'memories.show')]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ChildScreen('memories', 'chats.memories', 'memory.chat_panel.label', Icon::Bulb, 30, isTab: false)]
 #[EmptyNotice('memory.chat_panel.empty_notice.title', 'memory.chat_panel.empty_notice.text')]

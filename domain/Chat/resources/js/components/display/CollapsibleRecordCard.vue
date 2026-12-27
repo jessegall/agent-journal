@@ -53,18 +53,20 @@ const { shown } = useShownPaths();
 const action = useCardAction(() => props.card);
 const bodyId = useId();
 
-provide(recordCardOpenKey, isOpen);
-
 // ----------[ Computed ]----------
 
 const isDone = computed(() => props.card.status === "ended" && props.card.iconStatus !== "failed");
-const isWaiting = computed(() => props.card.value?.tone === "waiting");
+const isWaiting = computed(() => props.card.value?.isWaitingForViewer === true);
 const state = computed(() => (isWaiting.value ? props.card.value?.text : props.card.badge.label));
 const toggleLabel = computed(() => `${props.card.label}: ${props.card.title}, ${state.value}`);
 
 // ----------[ Watchers ]----------
 
 watch(() => `${props.card.iconStatus}:${props.card.badge.label}`, wash);
+
+// ----------[ Lifecycle ]----------
+
+provide(recordCardOpenKey, isOpen);
 
 // ----------[ Methods ]----------
 

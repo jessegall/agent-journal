@@ -6,7 +6,6 @@ namespace Domain\Plugins\Http\Pages;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
-use App\Engine\Records\RecordReference;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\PageRequest;
@@ -48,9 +47,10 @@ final class PluginShowPage extends PluginsPageLayout
      */
     #[Computed]
     public LiveProp|PluginRecordData $plugin {
-        get => DataResolver::liveReadOfNamedEvents(
+        get => DataResolver::liveReadAt(
             fn (): PluginRecordData => $this->records->read($this->request->plugin()),
-            $this->updateEvents(...),
+            [PluginEvent::class, PluginUpdateEvent::class],
+            $this->request->place(),
         );
     }
 
@@ -87,20 +87,5 @@ final class PluginShowPage extends PluginsPageLayout
     protected function stepsAbove(): array
     {
         return [BreadcrumbData::to(__('plugins.domain.title'), route('plugins.index'))];
-    }
-
-    /**
-     * The events that refresh this plugin, including its own update check.
-     *
-     * @return list<string>
-     */
-    private function updateEvents(): array
-    {
-        $place = RecordReference::to(Plugin::class, $this->request->plugin()->id);
-
-        return [
-            DataResolver::broadcastNameOf(PluginEvent::class),
-            DataResolver::broadcastNameAt(PluginUpdateEvent::class, $place),
-        ];
     }
 }

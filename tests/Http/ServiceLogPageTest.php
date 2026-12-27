@@ -8,7 +8,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Http\Pages\Settings\ServiceLogPage;
-use App\Http\Requests\ServiceLogRequest;
+use App\Http\Requests\SettingServiceLogRequest;
 use App\Http\Screens\Attributes\ChildScreen;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -85,7 +85,7 @@ final class ServiceLogPageTest extends EngineTestCase
 
         $values = [
             'container' => $probe->name,
-            ServiceLogRequest::AGENT => '1',
+            SettingServiceLogRequest::AGENT => '1',
         ];
 
         $this->get(route('settings.services.log', $values))->assertInertia(fn (AssertableInertia $page) => $page

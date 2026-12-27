@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BaseButton from "@components/button/BaseButton.vue";
+import Icon from "@components/icon/Icon.vue";
 import type { ChatTabData } from "@generated/types/chat";
 import ChatTabLabel from "./ChatTabLabel.vue";
 import HiddenTabsCount from "./HiddenTabsCount.vue";
@@ -29,17 +30,18 @@ function open(event: MouseEvent): void {
 <template>
     <BaseButton
         class="inline-flex h-11 min-w-0 items-center gap-1.5 rounded-lg px-1.5 text-card font-semibold text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-        aria-haspopup="listbox"
+        aria-haspopup="dialog"
+        data-chat-switcher-trigger
         :data-chat-tab="tab.key"
         :data-context-menu="tab.contextMenu?.mark"
         @click="open"
     >
-        <ChatTabLabel :tab="tab" is-open>
-            <template v-if="hiddenTabs.length > 0">
-                <span class="inline-flex flex-none items-center gap-1.5 font-normal text-text-3">
-                    <HiddenTabsCount :tabs="hiddenTabs" />
-                </span>
-            </template>
-        </ChatTabLabel>
+        <ChatTabLabel :tab="tab" />
+        <template v-if="hiddenTabs.length > 0">
+            <span class="inline-flex flex-none items-center gap-1.5 font-normal text-text-3">
+                <HiddenTabsCount :tabs="hiddenTabs" />
+            </span>
+        </template>
+        <Icon name="chevron-down" size="sm" class="text-text-3" />
     </BaseButton>
 </template>

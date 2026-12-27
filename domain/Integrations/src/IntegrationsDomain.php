@@ -52,6 +52,7 @@ use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusal
 use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
 use Domain\Integrations\Commands\LimitChats\LimitChatsCommand;
 use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
+use Domain\Integrations\Commands\NoteKeyEnd\NoteKeyEndCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Commands\RemoveChatGithubAccounts\RemoveChatGithubAccountsCommand;
@@ -103,6 +104,7 @@ use Domain\Integrations\Http\ProjectRepositorySource;
 use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
+use Domain\Integrations\Jobs\NoteEndingKeys;
 use Domain\Integrations\Jobs\ResumeCloneWork;
 use Domain\Integrations\Jobs\UpdateUseRequester;
 use Domain\Integrations\JournalLinks\SharedChatWorkSource;
@@ -129,11 +131,14 @@ use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Models\RepositoryRefusal;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Services\GithubVersionControl;
+use Domain\Integrations\Services\GitlabVersionControl;
 use Domain\Integrations\Services\GitServerVersionControl;
 use Domain\Integrations\Support\ConnectedServerSource;
+use Domain\Integrations\Support\GithubHostSource;
 use Domain\Integrations\Support\GitRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
+use Domain\Integrations\Support\ServerRepositoryList;
 use Domain\Integrations\Support\ServiceFileValidator;
 use Domain\Integrations\Support\ServiceSwitchReader;
 use Domain\Integrations\Support\TransferSlotKeeper;
@@ -172,6 +177,7 @@ use Override;
         SetNewChatAccessCommand::class,
         SetUpdateUseCommand::class,
         RequestUpdateUseCommand::class,
+        NoteKeyEndCommand::class,
         TurnOffChatAccountCommand::class,
         CreateIntegrationAccountCommand::class,
         ConnectGitServerCommand::class,
@@ -241,12 +247,15 @@ use Override;
     ],
     extensions: [
         GithubVersionControl::class,
+        GitlabVersionControl::class,
         GitServerVersionControl::class,
         ConnectedServerSource::class,
         RunningCloneWork::class,
         GithubSetupOption::class,
         GithubRepositoriesMenu::class,
         GitRemoteSettings::class,
+        GithubHostSource::class,
+        ServerRepositoryList::class,
         ServiceFileValidator::class,
         RecloneMenuExtension::class,
         PublishProjectMenuExtension::class,
@@ -258,6 +267,7 @@ use Override;
         ProjectRepositorySource::class,
         ResumeCloneWork::class,
         UpdateUseRequester::class,
+        NoteEndingKeys::class,
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
         ProfileActionLimit::class,

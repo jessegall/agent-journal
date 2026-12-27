@@ -24,10 +24,8 @@ final class ProjectListItemData extends ListPageItemData
         $source = ProjectSource::from($project);
         $item = $item->withTypedLine($source->type->label(), $source->location);
 
-        foreach ($project->remote as $remote) {
-            $isOnGithub = ProjectSource::siteOf($remote)->isDefined();
-
-            return $item->withIcon($isOnGithub ? Icon::Github : Icon::Branch);
+        if ($project->remote->isDefined()) {
+            return $item->withIcon(Icon::Branch);
         }
 
         foreach ($project->linkStatus() as $status) {

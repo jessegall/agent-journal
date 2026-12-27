@@ -42,6 +42,7 @@ function markedItem(iconStatus: IconStatus, isDashed = false): PanelItemData {
         aside: "Interface builder",
         noteLine: "Local · Native · Sonnet · High",
         version: null,
+        hasEnded: false,
     };
 }
 
@@ -169,4 +170,18 @@ it("leaves an item without a mark with its line below its title and its note at 
     expect(view.get("[title]").attributes("title")).toBe("Wren");
     expect(view.text()).toContain("Runs a command");
     expect(wordsOf(view, "note")).toBe("2 min");
+});
+
+it.each(SIZES)("is quiet in %s only once its record is over, whatever its fold, its icon and its words are", (size) => {
+    const isQuiet = (item: PanelItemData): boolean =>
+        [...draw(item, size).get("a").element.querySelectorAll(".font-medium, .text-text-3")]
+            .filter((word) => word.textContent.trim() === item.label)
+            .some((word) => word.classList.contains("text-text-3"));
+
+    const item = markedItem("working");
+    const folded = { key: "finished", label: "Finished", isFolded: true };
+    const open = { ...folded, isFolded: false };
+
+    expect(isQuiet({ ...item, group: folded, iconStatus: "done", iconStatusLabel: "Finished" })).toBe(false);
+    expect(isQuiet({ ...item, group: open, hasEnded: true })).toBe(true);
 });

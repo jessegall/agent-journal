@@ -26,7 +26,9 @@ use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
@@ -106,7 +108,7 @@ trait MakesChatEvents
 
         yield 'a message is pinned';
 
-        $this->inboxes()->updateMessage($chatId, $question->id, 'Did they pass?');
+        $this->dispatch(new UpdateMessageCommand($chatId, $question->id, UpdateMessageData::new('Did they pass?')));
 
         yield 'a message is changed';
 

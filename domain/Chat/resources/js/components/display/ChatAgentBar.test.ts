@@ -32,7 +32,6 @@ const modelAction = {
 };
 
 const bar = {
-    isWorking: true,
     restingLabel: "Idle",
     agent: {
         actorId: "01JACTORAAAAAAAAAAAAAAAAAA",
@@ -50,16 +49,21 @@ const bar = {
     },
     workingLabel: "Working",
     thinkingLabel: "Thinking",
-    stop: { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false },
     waitingLabel: "Waiting",
     stoppingLabel: "Stopping",
     isOffline: false,
     waitingFor: null,
+    isStarting: false,
     startLine: null,
 };
 
+const stop = { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false };
+const resting = { isWorking: false, isThinking: false, stop: null };
+const usingTool = { isWorking: true, isThinking: false, stop };
+const thinking = { isWorking: true, isThinking: true, stop };
+
 it("shows what the agent is doing, with no menu of its own", () => {
-    const view = mount(hosted(ChatAgentBar), { props: { bar } });
+    const view = mount(hosted(ChatAgentBar), { props: { bar, turn: usingTool } });
 
     expect(view.get("[data-running-command]").text()).toBe("Working");
     expect(view.find("[data-agent-menu-trigger]").exists()).toBe(false);
@@ -68,8 +72,8 @@ it("shows what the agent is doing, with no menu of its own", () => {
 
 it("says in one quiet colour that the turn stops, with no command and nothing to click", () => {
     const started = { key: "seg_1", actorId: bar.agent.actorId, title: "npm", subject: "test" };
-    const stopping = { ...bar, stop: { ...bar.stop, isRequested: true } };
-    const view = mount(hosted(ChatAgentBar), { props: { bar: stopping, activity: [started] } });
+    const stopping = { ...usingTool, stop: { ...stop, isRequested: true } };
+    const view = mount(hosted(ChatAgentBar), { props: { bar, turn: stopping, activity: [started] } });
 
     expect(view.get("[data-running-command]").text()).toBe("Stopping");
     expect(view.get("[data-running-command]").findAll("button")).toHaveLength(0);
@@ -77,38 +81,54 @@ it("says in one quiet colour that the turn stops, with no command and nothing to
 });
 
 it("hollows the dot of an agent that is offline", () => {
-    const away = { ...bar, isWorking: false, stop: null, restingLabel: "Offline", isOffline: true };
-    const view = mount(hosted(ChatAgentBar), { props: { bar: away } });
+    const away = { ...bar, restingLabel: "Offline", isOffline: true };
+    const view = mount(hosted(ChatAgentBar), { props: { bar: away, turn: resting } });
 
     expect(view.get("[data-chat-state]").text()).toBe("Offline");
     expect(view.get("[data-chat-state] span").classes()).toContain("bg-transparent");
     view.unmount();
 });
 
-it("rolls each command the agent starts into place, title and subject apart, then shows thinking", async () => {
+it("rolls each command the agent starts into place, title and subject apart, and never says it thinks meanwhile", async () => {
     vi.useFakeTimers();
-    const view = mount(hosted(ChatAgentBar), { props: { bar }, attachTo: document.body });
+    const view = mount(hosted(ChatAgentBar), { props: { bar, turn: thinking }, attachTo: document.body });
     const started = { key: "seg_1", actorId: bar.agent.actorId, title: "npm", subject: "test --watch" };
 
-    await view.setProps({ activity: [started] });
+    await view.setProps({ activity: [started], turn: usingTool });
     await nextTick();
     expect(view.get("[data-chat-activity-title]").text()).toBe("npm");
     expect(view.get("[data-chat-activity-subject]").text()).toBe("test --watch");
 
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(view.get("[data-chat-state]").text()).toBe("Working");
+    expect(view.get("[data-chat-activity-title]").text()).toBe("npm");
+    view.unmount();
+    vi.useRealTimers();
+});
+
+it("says that the agent thinks once the server does, after the last command settled", async () => {
+    vi.useFakeTimers();
+    const started = { key: "seg_1", actorId: bar.agent.actorId, title: "npm", subject: "test" };
+    const view = mount(hosted(ChatAgentBar), { props: { bar, turn: usingTool, activity: [started] } });
+
+    await view.setProps({ turn: thinking });
     expect(view.get("[data-chat-state]").text()).toBe("Working");
 
-    await vi.advanceTimersByTimeAsync(5600);
+    await vi.advanceTimersByTimeAsync(1600);
     expect(view.get("[data-running-command]").text()).toBe("Thinking");
 
     await view.setProps({ activity: [started, { ...started, key: "seg_2", actorId: "01JOTHERAAAAAAAAAAAAAAAAAA" }] });
     expect(view.get("[data-running-command]").text()).toBe("Thinking");
+
+    await view.setProps({ turn: usingTool });
+    expect(view.get("[data-chat-state]").text()).toBe("Working");
     view.unmount();
     vi.useRealTimers();
 });
 
 it("shows that the agent waits and, smaller, what it waits for", () => {
-    const waitingBar = { ...bar, isWorking: false, stop: null, waitingFor: "the test suite" };
-    const view = mount(hosted(ChatAgentBar), { props: { bar: waitingBar } });
+    const waitingBar = { ...bar, waitingFor: "the test suite" };
+    const view = mount(hosted(ChatAgentBar), { props: { bar: waitingBar, turn: resting } });
 
     expect(view.get("[data-chat-state]").text()).toBe("Waiting");
     expect(view.get("[data-chat-agent-note]").text()).toBe("the test suite");
@@ -116,9 +136,8 @@ it("shows that the agent waits and, smaller, what it waits for", () => {
 });
 
 it("says what a start is at, and leaves it to the chat while that shows it", async () => {
-    const resting = { ...bar, isWorking: false, stop: null, restingLabel: "Starting" };
-    const starting = { ...resting, startLine: "Making its container" };
-    const view = mount(hosted(ChatAgentBar), { props: { bar: starting } });
+    const starting = { ...bar, restingLabel: "Starting", isStarting: true, startLine: "Making its container" };
+    const view = mount(hosted(ChatAgentBar), { props: { bar: starting, turn: { ...resting, stop } } });
 
     expect(view.get("[data-chat-agent-note]").text()).toBe("Making its container");
 
@@ -127,31 +146,32 @@ it("says what a start is at, and leaves it to the chat while that shows it", asy
     view.unmount();
 });
 
-it("shows what a turn already runs when the page opens, and thinking when a turn runs nothing for five seconds", async () => {
-    vi.useFakeTimers();
+it("shows the words of a start as the server gives them, also when they are those of its state", () => {
+    const starting = { ...bar, restingLabel: "Starting", isStarting: true, startLine: "Starting" };
+    const view = mount(hosted(ChatAgentBar), { props: { bar: starting, turn: resting } });
+
+    expect(view.get("[data-chat-agent-note]").text()).toBe("Starting");
+    view.unmount();
+});
+
+it("shows what a turn already runs when the page opens", () => {
     const earlier = { key: "seg_1", actorId: bar.agent.actorId, title: "ls", subject: null };
     const latest = { key: "tool_2", actorId: bar.agent.actorId, title: "Read", subject: "app/Agent.php" };
-    const opened = mount(hosted(ChatAgentBar), { props: { bar, activity: [earlier, latest] } });
-    const quiet = mount(hosted(ChatAgentBar), { props: { bar } });
+    const opened = mount(hosted(ChatAgentBar), { props: { bar, turn: usingTool, activity: [earlier, latest] } });
 
     expect(opened.get("[data-chat-activity-title]").text()).toBe("Read");
-
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(quiet.get("[data-running-command]").text()).toBe("Thinking");
     opened.unmount();
-    quiet.unmount();
-    vi.useRealTimers();
 });
 
 it("leaves the last command once the turn ends, for what the agent waits for or its rest", async () => {
     const started = { key: "seg_1", actorId: bar.agent.actorId, title: "npm", subject: "test" };
-    const view = mount(hosted(ChatAgentBar), { props: { bar, activity: [started] } });
+    const view = mount(hosted(ChatAgentBar), { props: { bar, turn: usingTool, activity: [started] } });
 
-    await view.setProps({ bar: { ...bar, isWorking: false, stop: null, waitingFor: "the test suite" } });
+    await view.setProps({ bar: { ...bar, waitingFor: "the test suite" }, turn: resting });
     expect(view.get("[data-running-command]").text()).toContain("the test suite");
     expect(view.find("[data-chat-activity-title]").exists()).toBe(false);
 
-    await view.setProps({ bar: { ...bar, isWorking: false, stop: null } });
+    await view.setProps({ bar });
     expect(view.get("[data-running-command]").text()).toBe("Idle");
     view.unmount();
 });

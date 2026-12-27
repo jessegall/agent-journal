@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Options\Option;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
+use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
+use Domain\Chat\Commands\UnpinChat\UnpinChatCommand;
 use Domain\Chat\Http\Menus\Actions\OpenChatMenuActionData;
 use Domain\Chat\Http\Menus\ChatMenu;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -48,8 +53,16 @@ final class ChatMenuTest extends EngineTestCase
         $this->assertSame(['pin', 'close', 'tab'], array_column($tab['items'], 'icon'));
         $this->assertSame('trash', $delete['items'][0]['icon']);
         $this->assertSame(['chat' => $chat->id, 'type' => OpenChatMenuActionData::TYPENAME], $opening);
-        $this->assertSame(route('chats.favorite', $chat->id), $related['items'][0]['action']['page']['href']);
-        $this->assertSame(route('chats.archive', $chat->id), $related['items'][4]['action']['page']['href']);
+        $this->assertSame(
+            ReaderActionAddress::of(AddFavoriteChatCommand::class, $chat->id, ReaderActionAddress::QUIET),
+            $related['items'][0]['action']['page']['href'],
+        );
+        $this->assertSame(
+            ReaderActionAddress::of(ArchiveInboxCommand::class, $chat->id, [
+                'notice' => __('chat.chat_actions.archived'),
+            ]),
+            $related['items'][4]['action']['page']['href'],
+        );
 
         $this->assertSame(
             [
@@ -64,10 +77,18 @@ final class ChatMenuTest extends EngineTestCase
             [route('chats.integrations', $chat->id), route('chats.settings', $chat->id)],
             array_column($cards['items'], 'key'),
         );
-        $this->assertSame(route('chats.pin', $chat->id), $tab['items'][0]['action']['page']['href']);
+        $this->assertSame(
+            ReaderActionAddress::of(PinChatCommand::class, $chat->id, ReaderActionAddress::QUIET),
+            $tab['items'][0]['action']['page']['href'],
+        );
         $this->assertSame('chat.set-tab-pin', $tab['items'][0]['action']['type']);
         $this->assertTrue($tab['items'][0]['action']['isPinned']);
-        $this->assertSame(route('chats.delete', $chat->id), $page['href']);
+        $this->assertSame(
+            ReaderActionAddress::of(DeleteInboxCommand::class, $chat->id, [
+                'notice' => __('chat.chat_actions.deleted'),
+            ]),
+            $page['href'],
+        );
         $this->assertSame(__('chat.chat_actions.delete_question'), $page['confirm']);
         $this->assertSame(__('chat.chat_actions.delete_line'), $page['confirmLine']);
     }
@@ -104,14 +125,18 @@ final class ChatMenuTest extends EngineTestCase
 
     public function test_an_archived_chat_offers_to_come_back(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
         $chat = $this->openInbox('Talk', [$this->actor()]);
 
-        $inboxes->archive($chat->id);
+        $this->dispatch(new ArchiveInboxCommand($chat->id));
 
         [, , $related] = $this->open($chat->id)->get()->toArray()['groups'];
 
-        $this->assertSame(route('chats.unarchive', $chat->id), $related['items'][4]['action']['page']['href']);
+        $this->assertSame(
+            ReaderActionAddress::of(UnarchiveInboxCommand::class, $chat->id, [
+                'notice' => __('chat.chat_actions.unarchived'),
+            ]),
+            $related['items'][4]['action']['page']['href'],
+        );
     }
 
     public function test_a_favorite_offers_to_be_taken_off_the_favorites(): void
@@ -125,7 +150,10 @@ final class ChatMenuTest extends EngineTestCase
         [, , $related] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
 
         $this->assertSame(__('chat.chat_actions.remove_from_favorites'), $related['items'][0]['label']);
-        $this->assertSame(route('chats.unfavorite', $chat->id), $related['items'][0]['action']['page']['href']);
+        $this->assertSame(
+            ReaderActionAddress::of(RemoveFavoriteChatCommand::class, $chat->id, ReaderActionAddress::QUIET),
+            $related['items'][0]['action']['page']['href'],
+        );
     }
 
     public function test_a_pinned_tab_offers_to_be_unpinned(): void
@@ -139,16 +167,18 @@ final class ChatMenuTest extends EngineTestCase
         [, , , $tab] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
 
         $this->assertSame(__('chat.chat_actions.unpin_tab'), $tab['items'][0]['label']);
-        $this->assertSame(route('chats.unpin', $chat->id), $tab['items'][0]['action']['page']['href']);
+        $this->assertSame(
+            ReaderActionAddress::of(UnpinChatCommand::class, $chat->id, ReaderActionAddress::QUIET),
+            $tab['items'][0]['action']['page']['href'],
+        );
         $this->assertFalse($tab['items'][0]['action']['isPinned']);
     }
 
     public function test_a_chat_that_is_gone_has_no_menu(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
         $chat = $this->openInbox('Talk', [$this->actor()]);
 
-        $inboxes->delete($chat->id);
+        $this->dispatch(new DeleteInboxCommand($chat->id));
 
         $this->assertTrue($this->open($chat->id)->isEmpty());
     }

@@ -68,8 +68,10 @@ final class QuestionsChatPageTest extends EngineTestCase
         )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('items.items.0.key', $open->id)
             ->where('items.items.0.group.isFolded', false)
+            ->where('items.items.0.hasEnded', false)
             ->where('items.items.1.key', $answered->id)
             ->where('items.items.1.group.isFolded', true)
+            ->where('items.items.1.hasEnded', true)
             ->where('items.items.1.line', null));
     }
 

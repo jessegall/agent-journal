@@ -218,7 +218,7 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The item of the start screen that lists this folder's earlier chats, one of which can go on here.
+     * The item of the start screen that lists the chats of the project, one of which can go on here.
      */
     private static function chatsItem(): TerminalMenuItemData
     {
@@ -352,7 +352,7 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The keys of the start screen, with the one of the sessions only for a driver that resumes them.
+     * The keys of the start screen: start, the chats, the sessions only for a driver that resumes them, and quit.
      *
      * @param  StartOptions  $options
      * @return list<MenuAction>
@@ -360,10 +360,10 @@ final readonly class StartMenuReader
     private static function startKeysOf(StartOptions $options): array
     {
         if (! $options->resumesSessions()) {
-            return [MenuAction::start(), MenuAction::quit()];
+            return [MenuAction::start(), self::continueConversation(), MenuAction::quit()];
         }
 
-        return [MenuAction::start(), self::resumeSession(), MenuAction::quit()];
+        return [MenuAction::start(), self::continueConversation(), self::resumeSession(), MenuAction::quit()];
     }
 
     /**
@@ -377,7 +377,7 @@ final readonly class StartMenuReader
     }
 
     /**
-     * Goes on with an earlier conversation.
+     * The action that lists the chats of the project, with C as its key.
      */
     private static function continueConversation(): MenuAction
     {

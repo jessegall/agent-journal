@@ -92,7 +92,7 @@ keep_changes() {
         printf 'The loose files of %s, on commit %s\n\n' "$2" "$COPY_HEAD"
         GIT_INDEX_FILE="$index/index" run_git_in "$1" read-tree HEAD &&
             GIT_INDEX_FILE="$index/index" run_git_in "$1" add --all &&
-            GIT_INDEX_FILE="$index/index" run_git_in "$1" diff --cached --binary HEAD
+            GIT_INDEX_FILE="$index/index" run_git_in "$1" diff --cached --binary --no-ext-diff --no-textconv HEAD
     } > "$file" || status=1
     rm -rf -- "$index"
     [ "$status" -eq 0 ] && printf '%s\n' "$file"

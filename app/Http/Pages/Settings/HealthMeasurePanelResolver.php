@@ -17,7 +17,7 @@ use App\Http\Data\Health\HealthRelatedData;
 use App\Http\Health\HealthActionAddress;
 use App\Http\Health\HealthMeasureBuilder;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Requests\HealthMeasureRequest;
+use App\Http\Requests\SettingHealthRequest;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -36,7 +36,7 @@ final readonly class HealthMeasurePanelResolver implements PageResolver
     public function __construct(
         private HealthStateReader $states,
         private HealthMeasureBuilder $measures,
-        private HealthMeasureRequest $request,
+        private SettingHealthRequest $request,
     ) {}
 
     /**

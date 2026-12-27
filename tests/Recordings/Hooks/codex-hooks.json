@@ -1,5 +1,5 @@
 {
-    "source": "Captured from codex-cli 0.165.0 on 2026-11-17 under an isolated CODEX_HOME with trusted hooks (codex exec), redacted; stop continuing is the captured stop with stop_hook_active set to true, and pre-compaction and unknown tool are still documented shapes, since codex exec raised neither; subagent launch, start, stop and launched captured from codex-cli 0.177.4 on 2026-12-17 (codex exec, spawn_agent), redacted",
+    "source": "Captured from codex-cli 0.165.0 on 2026-11-17 under an isolated CODEX_HOME with trusted hooks (codex exec), redacted; stop continuing is the captured stop with stop_hook_active set to true, and pre-compaction and unknown tool are still documented shapes, since codex exec raised neither; subagent launch, start, stop and launched captured from codex-cli 0.177.4 on 2026-12-17 (codex exec, spawn_agent), redacted; web search and web search finished: the input and the answer as codex-cli 0.180.0 gave them on 2026-12-26, two of its pages, shortened, and the start of a third, cut off as the last one was in the journal; the fields around them as in the other tools; a message to a subagent from codex-native-delegation.json",
     "payloads": {
         "session start": {
             "session_id": "session-redacted",
@@ -178,6 +178,60 @@
             "agent_id": "agent-redacted",
             "agent_type": "default",
             "last_assistant_message": "pear"
+        },
+        "web search": {
+            "session_id": "session-redacted",
+            "turn_id": "turn-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "model": "gpt-6-luna",
+            "permission_mode": "default",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "webrun",
+            "tool_input": {
+                "search_query": [
+                    {
+                        "q": "official PHP programming language website"
+                    }
+                ],
+                "response_length": "short"
+            },
+            "tool_use_id": "call-redacted"
+        },
+        "web search finished": {
+            "session_id": "session-redacted",
+            "turn_id": "turn-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "model": "gpt-6-luna",
+            "permission_mode": "default",
+            "hook_event_name": "PostToolUse",
+            "tool_name": "webrun",
+            "tool_input": {
+                "search_query": [
+                    {
+                        "q": "official PHP programming language website"
+                    }
+                ],
+                "response_length": "short"
+            },
+            "tool_response": "php.net · GitHub (https://github.com/php.html)\nciteturn0search0 [wordlim: 200] Crawled: yesterday; PHP is a popular general-purpose scripting language\nLearn more about verified organizations\n  * https://www.php.net\n--------------------------------------------------------------------------------\nphp.net · GitHub (https://github.com/php)\nciteturn0search1 [wordlim: 200] Crawled: today; PHP is a popular general-purpose scripting language\n--------------------------------------------------------------------------------\nWhat is PHP and where to st",
+            "tool_use_id": "call-redacted"
+        },
+        "message to a subagent": {
+            "session_id": "session-redacted",
+            "turn_id": "turn-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "model": "gpt-6-luna",
+            "permission_mode": "default",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "collaborationsend_message",
+            "tool_input": {
+                "target": "/root/ada",
+                "message": "(encrypted)"
+            },
+            "tool_use_id": "call-redacted"
         }
     }
 }

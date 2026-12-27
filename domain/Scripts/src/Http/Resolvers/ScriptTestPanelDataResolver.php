@@ -7,9 +7,12 @@ namespace Domain\Scripts\Http\Resolvers;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Scripts\Data\ScriptTestPanelData;
 use Domain\Scripts\Http\Requests\ScriptRunSelectionRequest;
+use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptTestRun;
 use Override;
 
@@ -18,7 +21,7 @@ use Override;
  *
  * @implements PageResolver<Option<ScriptTestPanelData>>
  */
-final readonly class ScriptTestPanelDataResolver implements PageResolver
+final readonly class ScriptTestPanelDataResolver implements PageResolver, PlacedResolver
 {
     /**
      * The most test runs to choose from.
@@ -26,6 +29,15 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver
     private const int RUNS_LIMIT = 20;
 
     public function __construct(private ScriptRunSelectionRequest $request, private ActorNameReader $names) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::to(Script::class, $this->request->recordId());
+    }
 
     /**
      * The Test tab's content; none without a test run.

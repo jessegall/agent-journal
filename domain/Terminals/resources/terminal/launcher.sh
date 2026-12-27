@@ -21,6 +21,7 @@ set -u
 . "$JOURNAL_BUNDLE/lib/live-screen.sh"
 . "$JOURNAL_BUNDLE/lib/start-screen.sh"
 . "$JOURNAL_BUNDLE/lib/continue-chat.sh"
+. "$JOURNAL_BUNDLE/lib/driver-flags.sh"
 . "$JOURNAL_BUNDLE/lib/start-again.sh"
 . "$JOURNAL_BUNDLE/lib/running-chats.sh"
 . "$JOURNAL_BUNDLE/lib/run-driver.sh"

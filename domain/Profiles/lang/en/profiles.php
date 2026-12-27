@@ -221,7 +221,7 @@ return [
     'refused.agent_of_hidden' => 'This agent\'s profile cannot be changed.',
     'refused.chosen_once' => 'This agent works by :name and keeps that profile. Start a new chat for another one.',
     'refused.hidden' => 'There is no such profile.',
-    'refused.journal_required' => 'Native subagents need Journal subagents on as well.',
+    'refused.journal_required' => 'Subagents of Claude Code or Codex need subagents of the journal.',
     'refused.moved_by_agent' => 'A user gave :name addresses, secrets or integrations, so only a user puts a working agent on it.',
     'refused.shipped' => ':name is built-in and can\'t be changed. Duplicate it to make your own.',
 

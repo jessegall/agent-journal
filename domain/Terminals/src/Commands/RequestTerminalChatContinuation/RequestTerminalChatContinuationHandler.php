@@ -6,12 +6,12 @@ namespace Domain\Terminals\Commands\RequestTerminalChatContinuation;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Terminals\Jobs\DockWaitingTerminal;
+use Domain\Terminals\Jobs\EndLongWait;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
 
 /**
- * Records a continuation request and docks a terminal that waits for the owner.
+ * Records a continuation request, and ends the wait for its owner after a while.
  */
 #[Handles(RequestTerminalChatContinuationCommand::class)]
 final readonly class RequestTerminalChatContinuationHandler extends CommandHandler
@@ -21,14 +21,14 @@ final readonly class RequestTerminalChatContinuationHandler extends CommandHandl
      *
      * @param  RequestTerminalChatContinuationCommand  $command
      * @param  TerminalChat  $terminalChat
-     * @return Generator<int, DockWaitingTerminal, mixed, TerminalChat>
+     * @return Generator<int, EndLongWait, mixed, TerminalChat>
      */
     public function handle(RequestTerminalChatContinuationCommand $command, TerminalChat $terminalChat): Generator
     {
         $terminalChat->requestToContinue($command->data);
 
         if ($terminalChat->isWaitingForOwner()) {
-            yield new DockWaitingTerminal($command->terminalChatId);
+            yield new EndLongWait($command->terminalChatId, $command->data->continueSecretDigest);
         }
 
         return $terminalChat;

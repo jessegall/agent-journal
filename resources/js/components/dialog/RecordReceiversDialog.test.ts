@@ -28,7 +28,7 @@ const REFERENCE = { key: "core.share", recordId: "note:1", component: { path: "c
 let view: VueWrapper | undefined;
 
 function choice(value: string, label: string, detail: string, isChosen = false): ReceiverChoiceData {
-    return { value, label, detail, isChosen, icon: "agents", mark: null };
+    return { value, label, detail, isChosen, icon: "agents", mark: null, isAgent: true };
 }
 
 function content(given: Partial<RecordReceiversData> = {}): RecordReceiversData {

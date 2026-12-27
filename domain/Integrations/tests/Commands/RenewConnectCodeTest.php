@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Http\Actions\ReaderActionAddress;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
@@ -43,6 +44,36 @@ final class RenewConnectCodeTest extends EngineTestCase
 
         $this->assertSame($account->connect_command->get(), $account->fresh()->connect_command->get());
         $this->assertNotRaised(ConnectCodeRenewed::class);
+    }
+
+    public function test_the_owner_renews_it_from_the_page_and_stays_there(): void
+    {
+        $account = $this->waitingAccount();
+        $command = $account->connect_command->get();
+
+        $this->travel(11)->minutes();
+
+        $this->from('/setup/github')
+            ->post(ReaderActionAddress::of(RenewConnectCodeCommand::class, $account->id))
+            ->assertRedirect('/setup/github')
+            ->assertInertiaFlashMissing('notice');
+
+        $this->assertNotSame($command, $account->fresh()->connect_command->get());
+    }
+
+    public function test_nobody_else_renews_it(): void
+    {
+        $account = $this->waitingAccount();
+        $stranger = $this->newActor();
+
+        $this->travel(11)->minutes();
+        $this->actingAs($stranger);
+        $this->current()->actAs($stranger);
+
+        $this->withExceptionHandling();
+        $this->post(ReaderActionAddress::of(RenewConnectCodeCommand::class, $account->id))->assertNotFound();
+
+        $this->assertTrue($account->fresh()->connect_command->isEmpty());
     }
 
     /**

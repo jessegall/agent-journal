@@ -1,6 +1,5 @@
 import { useForm } from "@inertiajs/vue3";
 import { computed, nextTick, shallowRef, type Ref } from "vue";
-import { update as updateMessage } from "@generated/routes/chats/messages";
 import type { ChatMessageEntryData } from "@generated/types/chat";
 import { isViewerMessage, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
@@ -13,7 +12,7 @@ type EditedMessage = {
 };
 
 type MessageEditsOptions = {
-    chatKey: () => string;
+    changeHref: () => string;
     entries: () => readonly ChatEntry[];
     changeMessage: (id: string, changes: Partial<ChatMessageEntryData>) => void;
     body: Ref<string>;
@@ -22,7 +21,7 @@ type MessageEditsOptions = {
 };
 
 /** Edits a sent or queued message and restores the draft when the edit ends. */
-export function useMessageEdits({ chatKey, entries, changeMessage, body, focus, queue }: MessageEditsOptions) {
+export function useMessageEdits({ changeHref, entries, changeMessage, body, focus, queue }: MessageEditsOptions) {
     const { sendingEntry, lastUnsent, changeUnsent, resume } = queue;
     const { isWindow, nameOf } = useConversationHost();
     const editing = shallowRef<EditedMessage | null>(null);
@@ -77,7 +76,7 @@ export function useMessageEdits({ chatKey, entries, changeMessage, body, focus, 
         const restore = (): void => changeMessage(entry.id, { text: entry.text, isEdited: entry.isEdited });
 
         changeMessage(entry.id, { text: body, isEdited: true });
-        useForm({ body }).submit(updateMessage({ inbox: chatKey(), message: entry.id }), {
+        useForm({ message: entry.id, body }).post(changeHref(), {
             only: isWindow ? [nameOf("newestEntries")] : [],
             async: true,
             preserveScroll: true,

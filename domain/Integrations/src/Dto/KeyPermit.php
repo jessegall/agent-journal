@@ -75,6 +75,14 @@ final class KeyPermit extends JournalDto
     }
 
     /**
+     * The first server the key may go to, which for a Git server is the only one.
+     */
+    public function host(): string
+    {
+        return array_first($this->hosts) ?? throw IntegrationAccountRefused::unavailable();
+    }
+
+    /**
      * Where the key is sealed that goes to the server; refused for a server of another service, and without a key.
      */
     public function referenceFor(string $host): string

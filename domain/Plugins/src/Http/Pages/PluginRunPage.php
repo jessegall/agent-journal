@@ -73,9 +73,10 @@ final class PluginRunPage extends PluginsPageLayout
      */
     #[Computed]
     public LiveProp|PluginRunPageData $run {
-        get => DataResolver::liveReadOf(
+        get => DataResolver::liveReadAt(
             fn (): PluginRunPageData => $this->runs->read($this->request->record()),
             [PluginEvent::class, ProcessLineEvent::class],
+            $this->request->place(),
         );
     }
 
@@ -84,9 +85,10 @@ final class PluginRunPage extends PluginsPageLayout
      */
     #[Computed]
     public LiveProp|FindingOverviewData|null $findings {
-        get => DataResolver::liveReadOf(
+        get => DataResolver::liveReadAt(
             fn (): Option => $this->overview->read($this->request->record()),
             [PluginEvent::class],
+            $this->request->place(),
         );
     }
 
@@ -95,9 +97,10 @@ final class PluginRunPage extends PluginsPageLayout
      */
     #[Computed]
     public LiveProp|PluginRunReviewData|null $review {
-        get => DataResolver::liveReadOf(
+        get => DataResolver::liveReadAt(
             fn (): Option => $this->reviews->read($this->request->record()),
             [PluginEvent::class],
+            $this->request->place(),
         );
     }
 

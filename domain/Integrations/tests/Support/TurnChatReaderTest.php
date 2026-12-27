@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Data\SetChatAccountData;
@@ -72,14 +73,16 @@ final class TurnChatReaderTest extends EngineTestCase
     {
         $account = $this->connectedAccount($this->user);
 
-        $this->dispatch(new SetChatAccountCommand($account->id, SetChatAccountData::new($this->madeId, ChatAccountAccess::All)));
+        $access = SetChatAccountData::new($this->madeId, ChatAccountAccess::All);
+
+        $this->dispatch(new SetChatAccountCommand($account->id, $access));
 
         $this->assertChats($this->madeId, [$this->madeId], []);
     }
 
     public function test_a_made_chat_allows_nothing_once_the_chat_it_was_made_in_is_gone(): void
     {
-        $this->domain(InboxesApi::class)->delete($this->chatId);
+        $this->dispatch(new DeleteInboxCommand($this->chatId));
 
         $this->assertChats($this->madeId, [], [$this->chatId, $this->madeId]);
     }

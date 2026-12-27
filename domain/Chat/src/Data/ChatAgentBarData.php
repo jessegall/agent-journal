@@ -13,8 +13,8 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The status at the bottom of a chat's message box: what the agent is doing now, or that it is idle, and which agent it
- * is.
+ * The status at the bottom of a chat's message box: the words for what the agent does, what it starts with or waits for,
+ * and which agent it is.
  */
 #[Buildable]
 #[TypeScript]
@@ -27,12 +27,12 @@ final class ChatAgentBarData extends JournalData
      * @param  Option<ChatAgentData>  $agent  the chat's agent; none for a chat without one
      * @param  string  $workingLabel
      * @param  string  $thinkingLabel
-     * @param  Option<ChatStopData>  $stop  the way to stop the agent, which also says that it works; none while it is idle
      * @param  string  $waitingLabel
      * @param  Option<string>  $waitingFor  what the agent says it waits for; none while it waits for nothing
      * @param  string  $stoppingLabel
      * @param  bool  $isOffline
-     * @param  Option<string>  $startLine  what the start of the agent does now; none while it does not start
+     * @param  bool  $isStarting  whether the agent starts and does not read its message yet
+     * @param  Option<string>  $startLine  what that start does now; none when it is no more than starting
      * @param  Option<ProjectLocationData>  $location  the project the agent works in; none while it works in none
      * @param  Option<string>  $branch  the Git branch the agent works on; none outside Git
      * @param  Option<AgentChangeData>  $change  the change of the agent its next turn runs on; none when it goes on as it was
@@ -42,11 +42,11 @@ final class ChatAgentBarData extends JournalData
         public readonly Option $agent,
         public readonly string $workingLabel,
         public readonly string $thinkingLabel,
-        public readonly Option $stop,
         public readonly string $waitingLabel,
         public readonly Option $waitingFor,
         public readonly string $stoppingLabel,
         public readonly bool $isOffline,
+        public readonly bool $isStarting,
         public readonly Option $startLine,
         #[WithCastAndTransformer(OptionCast::class, ProjectLocationData::class)]
         public readonly Option $location,

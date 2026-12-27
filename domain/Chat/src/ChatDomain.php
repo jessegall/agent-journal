@@ -320,7 +320,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             DriverRunShownEvent::class => [ShowAgentTurn::class, ShowStartedAgentWork::class],
             ShellSegmentStarted::class => [LogAgentShellSegment::class],
             AgentEvent::class => [ShowStartedAgentWork::class],
-            AgentStartEvent::class => [ShowStartedAgentWork::class],
+            AgentStartEvent::class => [ShowAgentTurn::class, ShowStartedAgentWork::class],
             AgentWaitChangeEvent::class => [ShowStartedAgentWork::class],
             SessionReplyPrepared::class => [MarkSessionCompaction::class, MarkSessionStart::class],
             ToolRefused::class => [MarkToolRefusal::class],

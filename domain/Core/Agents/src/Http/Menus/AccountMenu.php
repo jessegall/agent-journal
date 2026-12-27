@@ -88,7 +88,9 @@ final readonly class AccountMenu implements LazyMenu
             'consequence' => self::consequenceOf($account),
         ]);
 
-        return PageActionData::post(__('core.frontend.words.delete'), $href)->withConfirm($confirm);
+        return PageActionData::post(__('core.frontend.words.delete'), $href)
+            ->withConfirm($confirm)
+            ->removing($account->id);
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Actions\ActionApprovalGrant;
@@ -114,7 +115,7 @@ final class AllowIntegrationChangeTest extends EngineTestCase
         $change = $this->preparedChange();
 
         $this->takeActionsAway();
-        $this->domain(InboxesApi::class)->delete($this->chatId);
+        $this->dispatch(new DeleteInboxCommand($this->chatId));
         $this->dispatch(new AllowIntegrationChangeCommand($change->id));
 
         $this->assertSame(IntegrationChangeStatus::NotSent, $change->fresh()->status);

@@ -66,6 +66,6 @@ final class DeletionData extends JournalData
         array $sections,
         PageActionData $delete,
     ): self {
-        return new self($recordId, $title, $line, $sections, $delete->asDangerous());
+        return new self($recordId, $title, $line, $sections, $delete->asDangerous()->removing($recordId));
     }
 }

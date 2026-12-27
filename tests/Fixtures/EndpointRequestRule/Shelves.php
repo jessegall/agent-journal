@@ -13,6 +13,7 @@ use App\Http\Screens\Attributes\Route as PageRoute;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Route;
+use Spatie\LaravelData\Attributes\FromContainer;
 
 #[Scoped]
 class ShelfRequest extends FormRequest {}
@@ -24,6 +25,9 @@ final class IndexShelfRequest extends ShelfRequest {}
 final class OtherRequest extends FormRequest {}
 
 final class ShowShelfRequest extends ShelfRequest {}
+
+#[Scoped]
+final class BorrowingShelfRequest extends ShelfRequest {}
 
 #[PageRoute('/shelves', 'shelves.index')]
 #[PageRequest(IndexShelfRequest::class)]
@@ -62,3 +66,14 @@ abstract class ShelfLayout extends PageObject {}
 #[ChildScreen('details', 'shelves.details', 'Details', Icon::Page, 1)]
 #[PageRequest(OtherRequest::class)]
 final class ShelfDetailsPage extends ShelfLayout {}
+
+#[PageRoute('/shelves/borrowing', 'shelves.borrowing')]
+#[PageRequest(BorrowingShelfRequest::class)]
+final class BorrowingPage extends PageObject
+{
+    #[FromContainer(OtherRequest::class)]
+    public OtherRequest $borrowed;
+
+    #[FromContainer(ShelfRequest::class)]
+    public ShelfRequest $shared;
+}

@@ -6,11 +6,13 @@ subject: Chats
 
 Talk with your agents, share files with them and follow their work as it happens.
 
+Use **+** beside the chat tabs to find, open or start a chat. On a phone, tap the chat name.
+
 ## A new chat
 
 A new chat starts a new agent. It knows only what you write in your first message, and what its project and profile tell it.
 
-You choose where it works: in a container of the journal, or in a terminal on your own machine. In a terminal you run one command in the folder of your project, and the chat opens by itself.
+You choose where it works: on the server, or in a terminal on your own machine. In a terminal you run one command in the folder of your project, and the chat opens by itself. Press C there to go on with an earlier chat of the project. Flags you start it with, such as `--chrome`, stay with the chat, so it goes on with them later.
 
 ## While an agent works
 

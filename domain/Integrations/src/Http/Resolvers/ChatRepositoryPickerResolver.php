@@ -7,15 +7,14 @@ namespace Domain\Integrations\Http\Resolvers;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
 use Domain\Integrations\Commands\RemoveChatRepository\RemoveChatRepositoryCommand;
+use Domain\Integrations\Data\AccountRepositoryData;
 use Domain\Integrations\Data\ChatRepositoryPickerData;
-use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Data\RepositoryGroupData;
 use Domain\Integrations\Data\RepositoryOptionData;
 use Domain\Integrations\Dto\RepositoryAddress;
@@ -26,7 +25,7 @@ use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Policies\ChatRepositoryPolicy;
-use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\AccountRepositoryReader;
 use Domain\Integrations\Support\LookUpLimiter;
 use Domain\Integrations\Support\UserAccess;
 use Domain\Integrations\Support\VersionControlFinder;
@@ -49,7 +48,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         private ChatAccountLineReader $accounts,
         private ChatRepositoryPolicy $policy,
         private UserAccess $access,
-        private GithubRepositoryReader $repositories,
+        private AccountRepositoryReader $repositories,
         private VersionControlFinder $services,
         private LookUpLimiter $limiter,
     ) {}
@@ -70,13 +69,12 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         }
 
         $ofGithub = array_filter($accounts, static fn (IntegrationAccount $account): bool => $account->isOfGithub());
-        $listing = array_values($ofGithub);
 
-        $groups = $this->projectGroup($listing);
+        $groups = $this->projectGroup(array_values($ofGithub));
         $isCutOff = false;
 
         try {
-            foreach ($listing as $account) {
+            foreach ($accounts as $account) {
                 $permit = $this->access->permitFor($this->current->actor(), $account);
                 $groups = [...$groups, ...$this->groupsOf($account, $this->repositories->repositoriesOf($permit))];
                 $isCutOff = $isCutOff || $this->repositories->isCutOff($permit);
@@ -160,31 +158,31 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
      * What the account reads by owner, each group beginning with everything of that owner.
      *
      * @param  IntegrationAccount  $account
-     * @param  list<GithubRepositoryData>  $repositories
+     * @param  list<AccountRepositoryData>  $repositories
      * @return list<RepositoryGroupData>
      */
     private function groupsOf(IntegrationAccount $account, array $repositories): array
     {
         $byOwner = new Collection($repositories)->groupBy(
-            static fn (GithubRepositoryData $repository): string => Str::before($repository->fullName, '/'),
+            static fn (AccountRepositoryData $repository): string => Str::beforeLast($repository->fullName, '/'),
         );
 
         return $byOwner->map(fn (Collection $found, string $owner): RepositoryGroupData => new RepositoryGroupData(
             "{$account->id}/{$owner}",
             $owner,
             $this->addHrefOf($account),
-            [$this->wholeOwnerOf($owner), ...$found->map($this->optionIn(...))],
+            [$this->wholeOwnerOf($account->repositoryHost(), $owner), ...$found->map($this->optionIn(...))],
         ))->values()->all();
     }
 
     /**
      * One repository of an owner, by its name alone.
      */
-    private function optionIn(GithubRepositoryData $repository): RepositoryOptionData
+    private function optionIn(AccountRepositoryData $repository): RepositoryOptionData
     {
         return $this->optionOf(
             $repository->fullName,
-            Str::after($repository->fullName, '/'),
+            Str::afterLast($repository->fullName, '/'),
             $repository->line,
             $repository->isReadOnly ? __('integrations.chat_panel.read_only') : '',
         );
@@ -210,14 +208,18 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
     }
 
     /**
-     * Every repository of the owner to tick.
+     * Every repository of the owner at the server to tick.
      */
-    private function wholeOwnerOf(string $owner): RepositoryOptionData
+    private function wholeOwnerOf(string $host, string $owner): RepositoryOptionData
     {
-        $listed = $this->listed()->first(static fn (ChatRepository $line): bool => $line->isForAllOf($owner));
+        $repository = Str::after($owner, "{$host}/");
+
+        $listed = $this->listed()->first(
+            static fn (ChatRepository $line): bool => $line->isForAllOf($host, $repository),
+        );
 
         return new RepositoryOptionData(
-            $owner,
+            $repository,
             __('integrations.chat_panel.of_owner', ['owner' => $owner]),
             true,
             __('integrations.chat_panel.new_ones_too'),

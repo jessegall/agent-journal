@@ -28,6 +28,7 @@ final class TaskPanelItemData extends PanelItemData
             ->withIconStatus($task->status->iconStatus(), $task->status->label())
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($task)))
             ->inGroup($task->status->group())
+            ->endedWhen($task->hasEnded())
             ->withNumber($task->number);
 
         if ($task->status->is(TaskStatus::Cancelled)) {

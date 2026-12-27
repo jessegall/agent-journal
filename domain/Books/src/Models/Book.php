@@ -16,6 +16,7 @@ use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Concerns\TransfersToActor;
 use App\Engine\Records\Contracts\TransferableRecord;
+use App\Engine\Records\RecordReference;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
@@ -403,6 +404,27 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
         return $this->allChaptersWithTexts()->toBase()
             ->flatMap(static fn (BookChapter $chapter): Collection => $chapter->pagesInOrder)
             ->values();
+    }
+
+    /**
+     * What an agent that writes the book is given: its title, what it is about and its chapters, and how to start.
+     */
+    public function prompt(): string
+    {
+        $about = $this->summary
+            ->map(static fn (string $summary): string => __('books.prompts.about', ['summary' => $summary]))
+            ->getOrCall(static fn (): string => __('books.prompts.about_nothing'));
+
+        $titles = $this->allChaptersInOrder()->pluck('title')->all();
+        $lines = array_map(static fn (string $title): string => "- {$title}", $titles);
+        $chapters = implode("\n", $lines);
+
+        return __('books.prompts.write', [
+            'title' => $this->title,
+            'book' => RecordReference::of($this)->toText(),
+            'about' => $about,
+            'chapters' => $chapters,
+        ]);
     }
 
     /**

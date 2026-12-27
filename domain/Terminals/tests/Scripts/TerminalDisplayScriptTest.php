@@ -40,6 +40,17 @@ final class TerminalDisplayScriptTest extends EngineTestCase
         $this->assertStringContainsString('typed /effort high', $result->output());
     }
 
+    #[TimeLimit(seconds: 10, reason: 'It starts a terminal and waits for the display to go on with other lines.')]
+    public function test_a_display_goes_on_with_the_lines_of_a_newer_client_while_its_driver_runs(): void
+    {
+        $result = $this->shownDriver('newer-client-driver.sh');
+
+        $this->assertSame(7, $result->exitCode(), $result->output());
+        $this->assertStringContainsString('goes on', $result->output());
+        $this->assertStringContainsString('the same display', $result->output());
+        $this->assertStringContainsString('typed work waits', $result->output());
+    }
+
     #[TimeLimit(seconds: 10, reason: 'It starts a terminal and waits for a driver to end.')]
     public function test_the_driver_ends_with_its_terminal(): void
     {

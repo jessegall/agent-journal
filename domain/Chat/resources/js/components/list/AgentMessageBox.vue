@@ -19,15 +19,13 @@ const props = defineProps<{
     compact?: boolean;
 }>();
 
+// ----------[ Composables ]----------
+
 const page = usePage();
 
 // ----------[ Computed ]----------
 
-const isOpen = computed(() => {
-    const { pathname, search } = new URL(props.entry.href, window.location.origin);
-
-    return page.url === `${pathname}${search}`;
-});
+const isOpen = computed(() => page.url === props.entry.href);
 const box = computed(() => props.entry.box);
 const writer = computed(() => ({ name: props.entry.author.name, author: props.entry.author }));
 

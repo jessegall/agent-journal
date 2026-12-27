@@ -16,7 +16,7 @@ final readonly class ServiceChoiceReader
     public function __construct(private IntegrationRegistry $services) {}
 
     /**
-     * The services that come with the journal, a Git server, and a service of one's own.
+     * The services that come with the journal, GitLab, any other Git server, and a service of one's own.
      *
      * @return list<ServiceChoice>
      */
@@ -24,6 +24,7 @@ final readonly class ServiceChoiceReader
     {
         $choices = array_map(ServiceChoice::ofService(...), $this->services->all());
 
+        $choices[] = ServiceChoice::ofGitlab();
         $choices[] = ServiceChoice::ofGitServer();
 
         foreach (IntegrationSource::cases() as $source) {

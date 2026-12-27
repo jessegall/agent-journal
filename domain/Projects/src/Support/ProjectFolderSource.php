@@ -68,6 +68,10 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         $checkouts = ProjectCheckout::query()->activeOf($actor->actorId())->get();
         $others = $checkouts->skip(1)->filter(self::isReady(...))->values()->all();
 
+        $withRepository = array_values(array_filter($others, self::hasRepositoryInFolder(...)));
+
+        $this->assertGitSettings($withRepository);
+
         $folder = Option::fromValue($checkouts->first())->map($this->folderOf($actor, ?));
 
         return $folder->map($this->withProjectsBeside(?, $actor, $others));
@@ -111,7 +115,11 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
             $this->recordVolumeLoss($checkout, $storage, $loss->get());
 
             throw ProjectRefused::folderChanged();
-        } elseif ($checkout->isInProjectFolder() && ! $checkout->isReadOnly()) {
+        }
+
+        $this->assertGitSettings([$checkout]);
+
+        if ($checkout->isInProjectFolder() && ! $checkout->isReadOnly()) {
             $this->lockProjectFolder($actor, $checkout);
         }
 
@@ -165,7 +173,26 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     }
 
     /**
-     * The checkout's storage mounted at the path, with the journal's connection in it hidden.
+     * Has Git settings laid out for those that lack them, such as every checkout from before agents had their own, and
+     * refuses the turn until they are there.
+     *
+     * @param  list<ProjectCheckout>  $checkouts
+     */
+    private function assertGitSettings(array $checkouts): void
+    {
+        $lacking = array_filter($checkouts, static fn (ProjectCheckout $one): bool => $one->needsGitSettings());
+
+        foreach ($lacking as $checkout) {
+            $this->commands->dispatch(new RestartProjectCheckoutCommand($checkout->project_id, $checkout->id));
+        }
+
+        if ($lacking !== []) {
+            throw FolderPreparing::refusal();
+        }
+    }
+
+    /**
+     * The checkout's storage mounted at the path, with the journal's connection in it hidden and its own Git settings.
      *
      * @param  string  $path
      * @param  ProjectCheckout  $checkout
@@ -174,9 +201,14 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
      */
     private function mountsAt(string $path, ProjectCheckout $checkout, bool $isReadOnly): array
     {
-        $mount = $this->folderSources->sourceOf($checkout->storage->asResource())->mountAt($path, $isReadOnly);
+        $source = $this->folderSources->sourceOf($checkout->storage->asResource());
+        $mounts = [$source->mountAt($path, $isReadOnly), ...$this->connectionMasksOf($path, $checkout)];
 
-        return [$mount, ...$this->connectionMasksOf($path, $checkout)];
+        if (! $checkout->has_git_settings || ! self::hasRepositoryInFolder($checkout)) {
+            return $mounts;
+        }
+
+        return [...$mounts, ...GitSettingsLayout::mountsInFolder($source, $path, $checkout->settingsId(), $isReadOnly)];
     }
 
     /**
@@ -201,7 +233,19 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     private function worktreeFolderOf(ProjectCheckout $checkout, ProjectStorage $storage): WorkingFolder
     {
         $source = $this->folderSources->sourceOf($checkout->sharedStorage()->asResource());
-        $mounts = WorktreeLayout::mountsOf($source, $storage->location, $storage->id, $checkout->isReadOnly());
+        $isReadOnly = $checkout->isReadOnly();
+        $mounts = WorktreeLayout::mountsOf($source, $storage->location, $storage->id, $isReadOnly);
+
+        if ($checkout->has_git_settings) {
+            $settings = GitSettingsLayout::mountsInWorktree(
+                $source,
+                $storage->id,
+                $checkout->settingsId(),
+                $isReadOnly,
+            );
+
+            array_push($mounts, ...$settings);
+        }
 
         return self::folderAt(WorktreeLayout::folderOf($storage->id), $mounts, $checkout);
     }
@@ -316,6 +360,14 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         $storage = $checkout->project->getStorage($checkout->storage_id);
 
         return $checkout->status->is(ProjectCheckoutStatus::Ready) && $storage->status->is(ProjectStorageStatus::Ready);
+    }
+
+    /**
+     * Whether the checkout's folder holds its repository, which a worktree shares with another folder.
+     */
+    private static function hasRepositoryInFolder(ProjectCheckout $checkout): bool
+    {
+        return $checkout->mode->isNot(FolderMode::Worktree);
     }
 
     /**

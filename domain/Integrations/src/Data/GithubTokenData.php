@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class GithubTokenData extends JournalData
 {
+    private const string NEW_LIMITED_TOKEN = 'https://github.com/settings/personal-access-tokens/new';
+
     #[Computed]
     public string $nameLabel {
         get => __('integrations.pages.setups.github_token.name_label');
@@ -34,6 +36,29 @@ final class GithubTokenData extends JournalData
     #[Computed]
     public string $tokenHint {
         get => __('integrations.pages.setups.github_token.token_hint');
+    }
+
+    /**
+     * The page of GitHub that makes a token for some repositories alone, with the rights filled in.
+     */
+    #[Computed]
+    public string $limitHref {
+        get => self::NEW_LIMITED_TOKEN.'?'.http_build_query([
+            'name' => __('integrations.pages.setups.github_token.limit_name'),
+            'contents' => 'write',
+            'pull_requests' => 'write',
+            'issues' => 'write',
+        ]);
+    }
+
+    #[Computed]
+    public string $limitLabel {
+        get => __('integrations.pages.setups.github_token.limit_label');
+    }
+
+    #[Computed]
+    public string $limitHint {
+        get => __('integrations.pages.setups.github_token.limit_hint');
     }
 
     #[Computed]

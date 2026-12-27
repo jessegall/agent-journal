@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use Domain\Chat\ChatDomain;
@@ -25,15 +26,19 @@ use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
 use Domain\Terminals\Commands\DisconnectChatOfEndedRun\DisconnectChatOfEndedRunCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\EndQuietTerminalRun\EndQuietTerminalRunCommand;
+use Domain\Terminals\Commands\EndTerminalQuestion\EndTerminalQuestionCommand;
+use Domain\Terminals\Commands\OpenTerminalQuestion\OpenTerminalQuestionCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
 use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
 use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
+use Domain\Terminals\Commands\RefuseTerminalChatContinuation\RefuseTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\StartLocalAgent\StartLocalAgentCommand;
 use Domain\Terminals\Commands\StartLocalAgentAgain\StartLocalAgentAgainCommand;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use Domain\Terminals\Commands\WithdrawTerminalChatContinuation\WithdrawTerminalChatContinuationCommand;
 use Domain\Terminals\Files\ClientFilesFile;
 use Domain\Terminals\Files\LoginFilesFile;
 use Domain\Terminals\Files\SkipFlagsFile;
@@ -43,9 +48,9 @@ use Domain\Terminals\Http\Extensions\TerminalChatNotice;
 use Domain\Terminals\Http\Extensions\TerminalFolderShell;
 use Domain\Terminals\Http\Extensions\TerminalProjectAgents;
 use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
-use Domain\Terminals\Http\TerminalChatCard;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
+use Domain\Terminals\Listeners\FollowTerminalQuestion;
 use Domain\Terminals\Listeners\SignalSettingsChange;
 use Domain\Terminals\Menus\ConnectionMenu;
 use Domain\Terminals\Menus\DisconnectedMenu;
@@ -89,11 +94,15 @@ use Override;
         DeleteTerminalChatCommand::class,
         RequestTerminalChatContinuationCommand::class,
         AllowTerminalChatContinuationCommand::class,
+        RefuseTerminalChatContinuationCommand::class,
+        WithdrawTerminalChatContinuationCommand::class,
         ReconnectTerminalChatCommand::class,
         RecordTypedSettingsCommand::class,
         RecordTerminalUpdateCommand::class,
         RecordFailedRestartCommand::class,
         AskAboutTerminalUpdatesCommand::class,
+        OpenTerminalQuestionCommand::class,
+        EndTerminalQuestionCommand::class,
     ],
     states: [TerminalChatState::class, ClosingWordsState::class],
     pages: [ConnectionMenu::class, ProjectFilesMenu::class, ProfileMenu::class],
@@ -123,7 +132,6 @@ use Override;
         TemporarySizeGauge::class,
         ChatFolderSizeGauge::class,
         UnsentTextWriter::class,
-        TerminalChatCard::class,
     ],
 )]
 final readonly class TerminalsDomain implements Domain
@@ -161,6 +169,7 @@ final readonly class TerminalsDomain implements Domain
         return [
             DriverRunEnded::class => [DisconnectChatOfEndedRun::class],
             AgentUpdated::class => [SignalSettingsChange::class],
+            HookCalled::class => [FollowTerminalQuestion::class],
         ];
     }
 

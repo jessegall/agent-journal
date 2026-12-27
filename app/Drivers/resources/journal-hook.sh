@@ -70,7 +70,7 @@ main() {
     hook_type=$2
     failure=$(choose_failure_code "$hook_type")
     limit=$(choose_reply_limit "$hook_type")
-    if is_nested "$hook_type"; then
+    if is_nested "$hook_type" || is_unused "$hook_type"; then
         cat > /dev/null
         exit 0
     fi
@@ -134,6 +134,13 @@ forget_question() {
 is_nested() {
     [ -n "${JOURNAL_SEGMENT:-}" ] || return 1
     case "$1" in PreToolUse | PostToolUse*) return 1 ;; esac
+}
+
+# Whether the journal does nothing with the hook. A driver that reads its hooks only at its start names these all the same,
+# so that a later version of this script can use them in a terminal that runs.
+is_unused() {
+    case "$1" in PermissionRequest | PreCompact | PostCompact | Interrupt) return 0 ;; esac
+    return 1
 }
 
 # Ends the hook: what still looks at the files for a tool that does not run stops, and keeps nothing.

@@ -32,22 +32,19 @@ it("shows a choice as chosen at once, and the old one again when it did not come
     expect(chosenAmong([low, high])).toBe(low);
 });
 
-it.each(["/chats/1/messages/01ABC/delete", "/actions/DeleteTaskCommand/01ABC"])(
-    "takes a record away while %s is on its way",
-    (href) => {
-        const { onFinish } = rememberAsked(actionTo(href));
+it("takes a record away while an action that removes it is on its way, whatever its address is called", () => {
+    const { onFinish } = rememberAsked({ ...actionTo("/actions/ClearShelfCommand/7"), removes: "01ABC" });
 
-        expect(isBeingDeleted("01ABC")).toBe(true);
-        expect(isBeingDeleted("01ABD")).toBe(false);
+    expect(isBeingDeleted("01ABC")).toBe(true);
+    expect(isBeingDeleted("01ABD")).toBe(false);
 
-        onFinish?.({} as never);
+    onFinish?.({} as never);
 
-        expect(isBeingDeleted("01ABC")).toBe(false);
-    },
-);
+    expect(isBeingDeleted("01ABC")).toBe(false);
+});
 
-it("keeps a record whose other action is on its way", () => {
-    const { onFinish } = rememberAsked(actionTo("/tasks/01ABC/start"));
+it("keeps a record whose other action is on its way, also at the address of a delete", () => {
+    const { onFinish } = rememberAsked(actionTo("/actions/DeleteTaskCommand/01ABC"));
 
     expect(isBeingDeleted("01ABC")).toBe(false);
 

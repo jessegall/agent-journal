@@ -65,4 +65,14 @@ final class CodexAccountProviderTest extends EngineTestCase
 
         $this->assertSame(3, data_get($hooks, 'hooks.SessionEnd.0.hooks.0.timeout'));
     }
+
+    public function test_codex_names_every_hook_that_does_not_run_with_each_request_to_its_model(): void
+    {
+        $hooks = json_decode(File::get(app_path('Drivers/Codex/resources/hooks.json')), true)['hooks'];
+
+        $this->assertEqualsCanonicalizing([
+            'SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PermissionRequest', 'PostToolUse', 'PreCompact',
+            'PostCompact', 'SubagentStart', 'SubagentStop', 'Stop', 'Interrupt', 'SessionEnd',
+        ], array_keys($hooks));
+    }
 }

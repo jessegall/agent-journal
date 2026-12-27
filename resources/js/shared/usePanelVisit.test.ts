@@ -149,7 +149,13 @@ describe("usePanelVisit", () => {
 
     it("keeps the open record while another page of it comes, and lets it go for another record", async () => {
         page.url = "/pages/1/second/7/chat";
-        const open = { ...closed, openKey: "second", heading: "Seven", backHref: "/pages/1/second" };
+        const open = {
+            ...closed,
+            openKey: "second",
+            heading: "Seven",
+            backHref: "/pages/1/second",
+            recordHref: "/pages/1/second/7",
+        };
         const state = mounted(open);
 
         await ask("/pages/1/second/7/files");

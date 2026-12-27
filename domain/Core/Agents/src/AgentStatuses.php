@@ -84,6 +84,7 @@ final readonly class AgentStatuses implements ResultFormat
             static fn (ActorState $state): bool => $state instanceof ReplyOwingState && $state->awaitsTurnIn($inboxId),
         );
 
+        $start = $this->starts->runningStartOf($actorId, $inboxId);
         $awaited = Option::fromValue($wait)->map(static fn (WaitingState $state): string => $state->title);
 
         return new AgentStatus(
@@ -92,7 +93,8 @@ final readonly class AgentStatuses implements ResultFormat
             $isOnline,
             $isAway,
             $awaited,
-            $this->starts->lineOf($actorId, $inboxId),
+            $start->isDefined(),
+            $start->flatMap(AgentStartsReader::lineOf(...)),
             $this->starts->hasFailed($actorId, $inboxId),
         );
     }

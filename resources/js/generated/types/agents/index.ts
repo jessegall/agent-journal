@@ -319,6 +319,7 @@ readonly owesReply: boolean,
 readonly isOnline: boolean,
 readonly isAway: boolean,
 readonly awaited: string | null,
+readonly isStarting: boolean,
 readonly startLine: string | null,
 readonly hasFailedStart: boolean,
 };

@@ -229,6 +229,38 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::BRANCH, $this->git(['branch', '--list', self::BRANCH])->output());
     }
 
+    public function test_a_worktree_that_goes_starts_no_program_the_repository_names(): void
+    {
+        $ran = "{$this->root}/ran";
+        $named = "sh -c 'echo ran >> {$ran}; cat'";
+
+        foreach ([
+            'filter.named.clean' => $named,
+            'filter.named.smudge' => $named,
+            'filter.named.process' => $named,
+            'filter.named.required' => 'true',
+            'diff.external' => $named,
+            'diff.named.command' => $named,
+            'diff.named.textconv' => $named,
+        ] as $name => $value) {
+            $this->git(['config', $name, $value]);
+        }
+
+        File::put("{$this->root}/project/.git/info/attributes", "* filter=named diff=named\n");
+
+        $this->runScript('worktree', self::LOCK_REASON)->throw();
+
+        File::put("{$this->root}/tree/work.txt", "unsaved\n");
+
+        $this->runScript('unmerged', self::LOCK_REASON)->throw();
+        $this->runScript('unregister', self::LOCK_REASON)->throw();
+
+        $changes = File::glob("{$this->root}/project/.git/journal-changes/*.patch");
+
+        $this->assertFileDoesNotExist($ran);
+        $this->assertStringContainsString("+unsaved\n", File::get($changes[0]));
+    }
+
     public function test_the_room_a_worktree_takes_counts_what_git_ignores_too(): void
     {
         $this->runScript('worktree', self::LOCK_REASON);
@@ -333,7 +365,7 @@ final class CheckoutScriptTest extends EngineTestCase
         $kept = trim($this->git(['rev-parse', 'refs/remotes/origin/main'])->output());
 
         $this->assertSame($newest, $kept);
-        $this->assertStringNotContainsString(self::KEY, File::exists($seen) ? File::get($seen) : '');
+        $this->assertFileDoesNotExist($seen);
     }
 
     public function test_a_fetch_reads_the_remote_it_is_given_and_not_the_one_in_the_folder(): void
@@ -518,7 +550,7 @@ final class CheckoutScriptTest extends EngineTestCase
         ])->run(['sh', base_path(self::SCRIPT)]);
     }
 
-    public function test_a_program_the_settings_of_a_repository_name_never_runs_as_root(): void
+    public function test_a_program_the_settings_of_a_repository_name_never_runs(): void
     {
         $folder = "{$this->root}/project";
 
@@ -550,13 +582,7 @@ final class CheckoutScriptTest extends EngineTestCase
 
         $this->assertStringContainsString('changed file.txt', $result->output());
 
-        $actual = array_values(array_unique(explode("\n", trim(File::get("{$folder}/filter-ran")))));
-
-        $this->assertSame(
-            ['10001'],
-            $actual,
-        );
-
+        $this->assertFileDoesNotExist("{$folder}/filter-ran");
         $this->assertFileDoesNotExist("{$folder}/watcher-ran");
     }
 

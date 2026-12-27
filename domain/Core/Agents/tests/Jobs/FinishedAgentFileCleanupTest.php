@@ -13,7 +13,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\FinishedAgentFileCleanup;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
 use RuntimeException;
@@ -61,7 +61,7 @@ final class FinishedAgentFileCleanupTest extends EngineTestCase
         $this->travel(90)->days();
         $this->assertSame([], $this->finishedAmong([$parent->actorId]));
 
-        $this->domain(InboxesApi::class)->delete($inboxId);
+        $this->dispatch(new DeleteInboxCommand($inboxId));
         $this->assertSame([$parent->actorId], $this->finishedAmong([$parent->actorId]));
     }
 

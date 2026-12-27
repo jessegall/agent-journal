@@ -43,6 +43,7 @@ interface ChildScreenRegistry
      * @param  array<string, string>  $parameters
      * @param  string  $pageRoute
      * @param  Option<class-string>  $openPage
+     * @param  array<string, string>  $openParameters  the route values of the open page, for one that shows a record
      * @return PagePanelData
      */
     public function panelOf(
@@ -52,5 +53,6 @@ interface ChildScreenRegistry
         array $parameters,
         string $pageRoute,
         Option $openPage = new None(),
+        array $openParameters = [],
     ): PagePanelData;
 }

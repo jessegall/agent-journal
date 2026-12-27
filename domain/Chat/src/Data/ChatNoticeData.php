@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
+use Domain\Chat\Dto\ChatNotice;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The line above a chat that says what keeps its agent from going on, with what the user does about it.
+ */
+#[TypeScript]
+final class ChatNoticeData extends JournalData
+{
+    /**
+     * @param  string  $text
+     * @param  Option<string>  $detail  what the user compares before they press, such as a code
+     * @param  Option<string>  $command  what the user runs in a terminal
+     * @param  Option<PageActionData>  $action  the button that solves it
+     * @param  Option<PageActionData>  $refusal  the quiet button beside it that refuses it
+     */
+    public function __construct(
+        public readonly string $text,
+        public readonly Option $detail,
+        public readonly Option $command,
+        public readonly Option $action,
+        public readonly Option $refusal,
+    ) {}
+
+    /**
+     * The line of the notice.
+     */
+    public static function fromChatNotice(ChatNotice $notice): self
+    {
+        return new self($notice->text, $notice->detail, $notice->command, $notice->action, $notice->refusal);
+    }
+}

@@ -4,13 +4,13 @@ import { computed, onUnmounted, ref, watch } from "vue";
 import { runTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
-import { isAgentWorking } from "@domain/chat/exports/shownAgentBar";
 import type { ChatShowPage } from "@generated/types/chat";
 import type { CurrentTaskData, CurrentTaskLineData } from "@generated/types/tasks";
 
 /**
  * What the agents of the chat work on now, one small line each above the list: who, the task, and how long it has been
- * at it, each in a column as wide as its longest. It stays calm: a faint band while the agent works, plain while it rests.
+ * at it, each in a column as wide as its longest. It stays calm: a faint band while the agent works, plain once it rests
+ * for three seconds, so it does not blink between two turns.
  */
 
 // ----------[ Setup ]----------
@@ -19,35 +19,36 @@ const props = defineProps<{
     task: CurrentTaskData;
 }>();
 
-/** How long the agent rests before the band shows it, so it does not blink between two turns. */
 const REST = 3000;
 
 // ----------[ State ]----------
 
-const page = usePage<Pick<ChatShowPage, "agentBar" | "agentStop">>();
-const isWorking = computed(() => isAgentWorking(page.props.agentBar, page.props.agentStop));
-const isAlive = ref(isWorking.value);
-
+const isAlive = ref(false);
 let timer: number | undefined;
 
 // ----------[ Composables ]----------
 
+const page = usePage<Pick<ChatShowPage, "agentTurn">>();
 const now = useNow();
 
 // ----------[ Computed ]----------
 
+const isWorking = computed(() => page.props.agentTurn.isWorking);
 const lines = computed<CurrentTaskLineData[]>(() => [props.task, ...props.task.others]);
-
 const verb = computed(() => translate(`tasks.frontend.panel.current_task.${isAlive.value ? "working_on" : "last_on"}`));
 
 // ----------[ Watchers ]----------
 
-watch(isWorking, (works) => {
-    window.clearTimeout(timer);
+watch(
+    isWorking,
+    (works) => {
+        window.clearTimeout(timer);
 
-    if (works) isAlive.value = true;
-    else timer = window.setTimeout(() => (isAlive.value = false), REST);
-});
+        if (works) isAlive.value = true;
+        else timer = window.setTimeout(() => (isAlive.value = false), REST);
+    },
+    { immediate: true },
+);
 
 // ----------[ Lifecycle ]----------
 

@@ -43,9 +43,7 @@ function keyOf(item: EngineServiceItemData): string {
 }
 
 function toneOf(item: EngineServiceItemData): StateTone {
-    if (item.isRunning) return "good";
-
-    return item.statusLabel === props.labels.notReported ? "waiting" : "danger";
+    return item.isRunning ? "good" : "danger";
 }
 
 function hrefOf(item: EngineServiceItemData): string {

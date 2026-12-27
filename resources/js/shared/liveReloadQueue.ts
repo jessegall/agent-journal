@@ -1,4 +1,5 @@
 import { router } from "@inertiajs/vue3";
+import type { RouterHandlers, RouterMiddleware } from "@/framework/routerMiddleware";
 import { forgetStaleNames, reloadAutomatically } from "./automaticRequests";
 import { belongsToTab } from "./tabProps";
 
@@ -17,7 +18,7 @@ const SETTLED_LIMIT = 20;
  * Updates that bring no values are gathered and read together in one reload at most once a second, so props that
  * different updates make stale do not each go out on their own.
  */
-export class LiveReloadQueue {
+export class LiveReloadQueue implements RouterMiddleware {
     /** The props a reload is reading now, each with how many reloads read it. */
     private readonly loading = new Map<string, number>();
 
@@ -39,20 +40,28 @@ export class LiveReloadQueue {
     private isCatchingUp = false;
 
     /**
-     * Follows the live updates, the reloads and the pages of this tab from now on.
+     * Follows the live updates of this tab from now on, and whether anybody looks at it.
      */
     start(): void {
         this.address = window.location.pathname;
         router.on("live", (event) => {
             if (this.takesOver(event.detail.props, event.detail.payload)) event.preventDefault();
         });
-        router.on("start", (event) => this.noteLoading(event.detail.visit.only));
-        router.on("finish", (event) => this.readWaitingAfter(event.detail.visit.only));
-        router.on("navigate", ({ detail }) => this.enter(new URL(detail.page.url, window.location.origin).pathname));
         document.addEventListener("visibilitychange", () => {
             if (document.hidden) this.isCatchingUp = true;
             else this.readGathered();
         });
+    }
+
+    /**
+     * Follows the reloads and the pages of this tab.
+     */
+    handlers(): RouterHandlers {
+        return {
+            start: ({ visit }) => this.noteLoading(visit.only),
+            finish: ({ visit }) => this.readWaitingAfter(visit.only),
+            navigate: ({ page }) => this.enter(new URL(page.url, window.location.origin).pathname),
+        };
     }
 
     /**

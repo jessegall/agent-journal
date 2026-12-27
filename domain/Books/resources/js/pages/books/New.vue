@@ -15,9 +15,11 @@ import BookTypeField from "../../components/BookTypeField.vue";
 import NewBookChapters from "../../components/NewBookChapters.vue";
 import NewBookProject from "../../components/NewBookProject.vue";
 import NewBookWriter from "../../components/NewBookWriter.vue";
+import { useWriterProject } from "../../composables/useWriterProject";
 
 /**
- * The page a book is made on: its title, what it is about, its project and writer, and the chapters it starts with.
+ * The page a book is made on: its title, what it is about, who writes it and the chapters it starts with. A user who
+ * writes it chooses its project; an agent brings its own.
  */
 
 // ----------[ Setup ]----------
@@ -26,19 +28,31 @@ const props = defineProps<BookNewPage>();
 
 // ----------[ State ]----------
 
+const titleField = useTemplateRef<InstanceType<typeof Input>>("titleField");
+
 const form = useForm({
     title: "",
     summary: "",
     project: "",
-    writer: props.newBook.writers[0]?.choices[0]?.value ?? "",
+    writer: props.newBook.writer,
     type: props.newBook.type,
     chapters: chaptersOf(props.newBook.type),
 });
 
-const titleField = useTemplateRef<InstanceType<typeof Input>>("titleField");
+// ----------[ Composables ]----------
+
+const { answeredFor } = useWriterProject(
+    () => form.writer,
+    () => isWrittenByAgent.value,
+);
 
 // ----------[ Computed ]----------
 
+const isWrittenByAgent = computed(() =>
+    props.newBook.writers.some(({ choices }) => choices.some(({ value, isAgent }) => isAgent && value === form.writer)),
+);
+
+const writerProject = computed(() => (answeredFor.value === form.writer ? (props.writerProject ?? null) : null));
 const canCreate = computed(() => form.title.trim() !== "" && !form.processing);
 
 // ----------[ Watchers ]----------
@@ -113,8 +127,15 @@ function create(): void {
                     />
                 </Field>
                 <div class="flex flex-wrap gap-7">
-                    <NewBookProject v-model="form.project" :projects="newBook.projects" />
-                    <NewBookWriter v-model="form.writer" :writers="newBook.writers" :error="form.errors.writer" />
+                    <NewBookWriter
+                        v-model="form.writer"
+                        :writers="newBook.writers"
+                        :project="writerProject"
+                        :error="form.errors.writer"
+                    />
+                    <template v-if="!isWrittenByAgent">
+                        <NewBookProject v-model="form.project" :projects="newBook.projects" />
+                    </template>
                 </div>
                 <div class="flex flex-col">
                     <FieldLabel>{{ translate("books.frontend.new.start_from") }}</FieldLabel>

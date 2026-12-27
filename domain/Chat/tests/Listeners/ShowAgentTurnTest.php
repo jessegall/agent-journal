@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\Dto\StartObservation;
+use Domain\Core\Agents\Enums\StartCause;
+use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
@@ -21,6 +25,7 @@ final class ShowAgentTurnTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
     use SeedsInbox;
+    use SeedsStarts;
     use SeedsToolCalls;
 
     public function test_the_viewers_get_the_turn_and_who_they_are_is_kept_no_longer_than_the_run(): void
@@ -60,7 +65,39 @@ final class ShowAgentTurnTest extends EngineTestCase
 
         Event::assertDispatched(
             ChatAgentTurnShown::class,
-            static fn (ChatAgentTurnShown $shown): bool => str_starts_with($shown->stop->get()->url, '/actions/'),
+            static fn (ChatAgentTurnShown $shown): bool => str_starts_with($shown->turn->stop->get()->url, '/actions/'),
         );
+    }
+
+    public function test_the_viewers_are_told_at_each_tool_whether_the_agent_works_or_thinks(): void
+    {
+        $agent = $this->newActor();
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
+        $runId = $this->startChatRun($agent, $chatId);
+
+        Event::fake([ChatAgentTurnShown::class]);
+
+        $this->finishTool($runId, 'one', ['command' => 'npm test'], []);
+
+        $isThinking = Event::dispatched(ChatAgentTurnShown::class)
+            ->map(static fn (array $sent): bool => $sent[0]->turn->isThinking);
+
+        $this->assertSame([false, true], $isThinking->values()->all());
+    }
+
+    public function test_the_viewers_are_told_when_the_start_is_over_and_the_agent_works(): void
+    {
+        $agent = $this->agentStartingAt(StartStep::StartDriver, $this->actor());
+        $chatId = $this->startOf($agent)->inbox_id;
+
+        $this->startChatRun($agent, $chatId);
+
+        Event::fake([ChatAgentTurnShown::class]);
+
+        $this->startFor($agent, $chatId, StartObservation::running([StartStep::ReadPrompt], StartCause::First));
+
+        $shown = Event::dispatched(ChatAgentTurnShown::class)->last()[0];
+
+        $this->assertTrue($shown->turn->isWorking);
     }
 }

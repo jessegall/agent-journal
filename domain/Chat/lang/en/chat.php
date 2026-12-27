@@ -21,8 +21,9 @@ return [
 
     'agent_bar.idle' => 'Idle',
     'agent_bar.line' => ':driver · :model',
-    'agent_bar.local_line' => ':driver · :model · local',
+    'agent_bar.local_line' => ':driver · :model · Your machine',
     'agent_bar.menu_label' => 'Agent menu',
+    'agent_bar.needs_you' => 'Needs you',
     'agent_bar.offline' => 'Offline',
     'agent_bar.stopping_label' => 'Stopping',
     'agent_bar.thinking_label' => 'Thinking',
@@ -92,13 +93,17 @@ return [
 
     'chat_actions.add_to_favorites' => 'Add to Favorites',
     'chat_actions.archive' => 'Archive',
+    'chat_actions.archived' => 'Chat archived',
     'chat_actions.close_other_tabs' => 'Close other tabs',
     'chat_actions.close_tab' => 'Close tab',
     'chat_actions.delete_line' => 'With all its messages · Cannot be undone',
     'chat_actions.delete_question' => 'Delete this chat?',
+    'chat_actions.deleted' => 'Chat deleted',
     'chat_actions.pin_tab' => 'Pin tab',
     'chat_actions.remove_from_favorites' => 'Remove from Favorites',
+    'chat_actions.renamed' => 'Chat renamed',
     'chat_actions.unarchive' => 'Unarchive',
+    'chat_actions.unarchived' => 'Chat unarchived',
     'chat_actions.unpin_tab' => 'Unpin tab',
 
     // ----------[ Chat Mark Refused ]----------
@@ -155,15 +160,6 @@ return [
     'command_card.stopped_at' => 'Stopped at :percentage% · :time',
     'command_card.stopping' => 'Stopping · :time',
 
-    // ----------[ Controllers ]----------
-
-    'controllers.archive_chat.invoke.back_with_notice' => 'Chat archived',
-    'controllers.delete_chat.invoke.after_delete' => 'Chat deleted',
-    'controllers.delete_upload.invoke.after_delete' => 'File deleted',
-    'controllers.rename_chat.invoke.back_with_notice' => 'Chat renamed',
-    'controllers.share_upload.invoke.back_with_notice' => 'Moved to shared folder',
-    'controllers.unarchive_chat.invoke.back_with_notice' => 'Chat unarchived',
-
     // ----------[ Dock ]----------
 
     'dock.close_finished_label' => 'Close finished',
@@ -206,8 +202,10 @@ return [
     // ----------[ File Actions ]----------
 
     'file_actions.delete_confirm' => 'Delete this file? This cannot be undone.',
+    'file_actions.deleted' => 'File deleted',
     'file_actions.download' => 'Download',
     'file_actions.move_to_shared' => 'Move to shared folder',
+    'file_actions.moved_to_shared' => 'Moved to shared folder',
     'file_actions.open_chat' => 'Open chat',
 
     // ----------[ File Menu ]----------

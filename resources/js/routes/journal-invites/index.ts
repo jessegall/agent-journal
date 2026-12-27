@@ -31,55 +31,6 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Domain\JournalLinks\Http\Controllers\CancelJournalInviteController::__invoke
-* @route '/journal-invites/{invite}/withdraw'
-*/
-export const withdraw = (args: { invite: string | number } | [invite: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: withdraw.url(args, options),
-    method: 'post',
-})
-
-withdraw.definition = {
-    methods: ["post"],
-    url: '/journal-invites/{invite}/withdraw',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\JournalLinks\Http\Controllers\CancelJournalInviteController::__invoke
-* @route '/journal-invites/{invite}/withdraw'
-*/
-withdraw.url = (args: { invite: string | number } | [invite: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { invite: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            invite: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        invite: args.invite,
-    }
-
-    return withdraw.definition.url
-            .replace('{invite}', parsedArgs.invite.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\JournalLinks\Http\Controllers\CancelJournalInviteController::__invoke
-* @route '/journal-invites/{invite}/withdraw'
-*/
-withdraw.post = (args: { invite: string | number } | [invite: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: withdraw.url(args, options),
-    method: 'post',
-})
-
-/**
 * @see \Domain\JournalLinks\Http\Controllers\ShowJournalInviteController::__invoke
 * @route '/journal-invites/{code}'
 */
@@ -201,7 +152,6 @@ preview.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 const journalInvites = {
     store: Object.assign(store, store),
-    withdraw: Object.assign(withdraw, withdraw),
     show: Object.assign(show, show),
     accept: Object.assign(accept, accept),
     preview: Object.assign(preview, preview),

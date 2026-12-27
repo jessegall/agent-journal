@@ -299,7 +299,7 @@ describe("ListPageLayout", () => {
         await vi.dynamicImportSettled();
         await flushPromises();
 
-        const deleting = { label: "Delete", href: "/actions/DeleteRowCommand/agent", method: "post" };
+        const deleting = { label: "Delete", href: "/actions/ClearRowCommand", method: "post", removes: "agent" };
         const { onFinish } = rememberAsked(deleting as unknown as PageActionData);
         await nextTick();
 
@@ -314,7 +314,7 @@ describe("ListPageLayout", () => {
         const pageProps = { landing: { ...landing, line: "3 to review" } };
         const list = { ...notices, items: [...rows] };
         const opened = { ...listPageLayout({ ...list, slotComponent, selectedKey: "agent" }), pageProps };
-        const deleting = { label: "Delete", href: "/actions/DeleteRowCommand/agent", method: "post" };
+        const deleting = { label: "Delete", href: "/actions/ClearRowCommand", method: "post", removes: "agent" };
         const fromList = mount(hosted(ListPage), { props: { ...listPageLayout({ ...list, landing }), pageProps } });
         const direct = mount(hosted(ListPage), { props: opened });
 

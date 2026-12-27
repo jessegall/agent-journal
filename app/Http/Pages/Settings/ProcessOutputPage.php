@@ -11,7 +11,6 @@ use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ProcessOutputData;
 use App\Http\Layouts\Settings\ProcessesPageLayout;
-use App\Http\Requests\ProcessOutputRequest;
 use App\Http\Requests\SettingProcessShowRequest;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -34,8 +33,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ChildScreen('output', 'settings.processes.show', 'core.pages.settings.processes.output_label', Icon::Terminal, 10)]
 final class ProcessOutputPage extends ProcessesPageLayout
 {
-    #[Hidden, FromContainer(ProcessOutputRequest::class)]
-    public ProcessOutputRequest $request;
+    #[Hidden, FromContainer(SettingProcessShowRequest::class)]
+    public SettingProcessShowRequest $request;
 
     /**
      * The process as it stands now, read again as it starts and ends.
@@ -49,7 +48,7 @@ final class ProcessOutputPage extends ProcessesPageLayout
     #[Override]
     protected function panelTabs(): array
     {
-        return [ChildScreenTabData::ofPage(self::class, ['process' => $this->request->recordId()])];
+        return [ChildScreenTabData::ofPage(self::class, ['process' => $this->request->processId()])];
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\Subagents\NativeSubagentIdentity;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -27,6 +28,21 @@ final class HookProtocolTest extends EngineTestCase
     private const string SAMPLE_WRAPPED_LS = 'journal-command-executor 1 ls';
 
     private const string SAMPLE_LIST_FILES = 'List files';
+
+    public function test_what_claude_asks_its_user_comes_from_its_own_tools_alone(): void
+    {
+        $questions = ['questions' => [['question' => 'Which colour?'], ['question' => 'Which size?']]];
+
+        $this->assertSame('Which colour?', $this->questionOf('AskUserQuestion', $questions)->get());
+
+        $this->assertSame(
+            __('core.drivers.claude.plan_question'),
+            $this->questionOf('ExitPlanMode', ['plan' => '# The plan'])->get(),
+        );
+
+        $this->assertTrue($this->questionOf('Bash', ['command' => 'ls'])->isEmpty());
+        $this->assertTrue($this->questionOf('AskUserQuestion', [])->isEmpty());
+    }
 
     public function test_task_notifications_report_finished_commands_in_order(): void
     {
@@ -702,5 +718,22 @@ final class HookProtocolTest extends EngineTestCase
         ]);
 
         $this->assertSame($paths, $call->filePaths);
+    }
+
+    /**
+     * What Claude asks its user with the tool.
+     *
+     * @param  string  $tool
+     * @param  array<string, mixed>  $input
+     * @return Option<string>
+     */
+    private function questionOf(string $tool, array $input): Option
+    {
+        return new HookProtocol()->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'session_id' => 'one',
+            'tool_name' => $tool,
+            'tool_input' => $input,
+        ])->question;
     }
 }

@@ -146,6 +146,7 @@ final readonly class HookCall
      * @param  list<WrappedSegmentData>  $givenSegments  the parts of its shell line that run in the wrapper since that response
      * @param  Option<CarbonInterface>  $cameAt  when it reached the journal; none for one that is handled at once
      * @param  list<ToolFailure>  $toolFailures  results reported without a finish hook
+     * @param  Option<string>  $question  what the driver itself asks its user with the tool, in the terminal
      */
     public function __construct(
         public string $event,
@@ -170,6 +171,7 @@ final readonly class HookCall
         public array $givenSegments = [],
         public Option $cameAt = new None(),
         public array $toolFailures = [],
+        public Option $question = new None(),
     ) {}
 
     /**

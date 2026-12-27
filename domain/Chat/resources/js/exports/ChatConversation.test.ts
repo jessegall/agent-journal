@@ -81,6 +81,7 @@ const conversation = {
     title: "Talk",
     reactions: ["👍"],
     messageControls: [],
+    changeMessageHref: "/actions/UpdateMessageCommand/chat",
     emptyText: "No messages yet",
     composerPlaceholder: "Write a message",
     sendLabel: "Send",
@@ -92,11 +93,11 @@ const agentBar: ChatAgentBarData = {
     agent: null,
     workingLabel: "Working",
     thinkingLabel: "Thinking",
-    stop: null,
     waitingLabel: "Waiting",
     waitingFor: null,
     stoppingLabel: "Stopping",
     isOffline: false,
+    isStarting: false,
     startLine: null,
     location: null,
     branch: null,
@@ -108,7 +109,7 @@ const chat = {
     conversation,
     newestEntries: null,
     agentBar,
-    agentStop: null,
+    agentTurn: { isWorking: false, isThinking: false, stop: null },
     agentMenu: null,
     agentUsage: null,
     agentActivity: [],
@@ -439,17 +440,14 @@ it("lets go of a message the server took", async () => {
 });
 
 it("says at once that the turn stops, before the server answers", async () => {
-    const working = {
-        ...agentBar,
-        stop: { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false },
-    };
+    const stop = { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false };
     const page = shallowMount(ChatConversation, {
-        props: { ...chat, entries: list(), agentBar: working, agentStop: working.stop },
+        props: { ...chat, entries: list(), agentTurn: { isWorking: true, isThinking: false, stop } },
     });
 
     await page.findComponent(ChatComposer).vm.$emit("stop");
 
-    expect(page.findComponent(ChatComposer).props("stop")).toEqual({ ...working.stop, isRequested: true });
+    expect(page.findComponent(ChatComposer).props("stop")).toEqual({ ...stop, isRequested: true });
     expect(post.mock.calls[0][0]).toBe("/actions/StopDriverRunCommand/r1");
     // On its own, or the message sent right after it cuts it off and the agent writes on.
     expect(post.mock.calls[0][2]).toMatchObject({ async: true });
@@ -486,17 +484,20 @@ it("draws a change the agent did not run on yet above the first message it did n
     expect(placesOf()).toEqual(["m1", "m2"]);
 });
 
-it("shows Working when a stop action arrives on its own", async () => {
+it("follows the turn that arrives on its own, also while the agent starts and there is only a stop", async () => {
     const page = shallowMount(ChatConversation, { props: { ...chat, entries: list() } });
     const line = page.findComponent({ name: "ChatAgentLine" });
     const stop = { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false };
 
-    expect(line.props("bar").isWorking).toBe(false);
-    await page.setProps({ agentStop: stop });
-    expect(line.props("bar").isWorking).toBe(true);
+    expect(line.props("turn").isWorking).toBe(false);
+    await page.setProps({ agentTurn: { isWorking: false, isThinking: false, stop } });
+    expect(line.props("turn").isWorking).toBe(false);
     expect(page.findComponent(ChatComposer).props("stop")).toEqual(stop);
-    await page.setProps({ agentStop: null });
-    expect(line.props("bar").isWorking).toBe(false);
+    await page.setProps({ agentTurn: { isWorking: true, isThinking: false, stop } });
+    expect(line.props("turn").isWorking).toBe(true);
+    expect(page.findComponent(ChatComposer).props("stop")).toEqual(stop);
+    await page.setProps({ agentTurn: chat.agentTurn });
+    expect(line.props("turn").isWorking).toBe(false);
 });
 
 it("draws the card of a record and reads its place in the chat again once the card changed the record", async () => {
@@ -869,7 +870,7 @@ it("sends again, with the same key, what was still on its way when the page was 
 });
 
 it("takes the last message sent back into the box, saves the change and gives back what was being written", async () => {
-    submit.mockClear();
+    post.mockClear();
     const mine = entry("mine", "message", { isByViewer: true, text: "Helo" });
     const page = shallowMount(ChatConversation, {
         props: { ...chat, entries: list([mine, entry("theirs", "message", { text: "Hi" })]) },
@@ -890,11 +891,15 @@ it("takes the last message sent back into the box, saves the change and gives ba
     composer.vm.$emit("send");
     await nextTick();
 
-    expect(submit.mock.calls[0][0]).toMatchObject({ method: "patch" });
+    expect(post).toHaveBeenCalledWith(
+        conversation.changeMessageHref,
+        { message: mine.id, body: "Hello" },
+        expect.anything(),
+    );
     expect(composer.props()).toMatchObject({ modelValue: "Half a thought", isEditing: false });
     expect(page.findAllComponents(ChatTurn)[0].props("turn").entry.text).toBe("Hello");
 
-    submit.mock.calls[0][1].onError({});
+    post.mock.calls[0][2].onError({});
     await nextTick();
 
     expect(page.findAllComponents(ChatTurn)[0].props("turn").entry.text).toBe("Helo");

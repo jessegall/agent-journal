@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import SearchField from "@components/form/SearchField.vue";
+import { panelHosted } from "@shared/testing/panelHost";
 import type { ChatRepositoryPickerData } from "@generated/types/integrations";
 
 const router = vi.hoisted(() => ({ reload: vi.fn(), post: vi.fn() }));
@@ -39,7 +40,7 @@ function pickerOf(repository: string): ChatRepositoryPickerData {
 
 it("looks up each address that is not among all of them, whatever stood there before", async () => {
     const props = { picker: pickerOf("acme/site"), count: 0, manageHref: "/integrations" };
-    const page = mount(ChatRepositoryPicker, { props });
+    const page = mount(panelHosted(ChatRepositoryPicker), { props });
     const field = page.findComponent(SearchField);
     const addresses = () => router.reload.mock.calls.map(([options]) => options.data.address);
 

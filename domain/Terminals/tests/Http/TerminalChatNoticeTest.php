@@ -4,29 +4,44 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Http;
 
+use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Http\Attributes\DataResolver;
 use Domain\Chat\Dto\ChatNotice;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
+use Domain\Terminals\Commands\EndTerminalQuestion\EndTerminalQuestionCommand;
+use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RefuseTerminalChatContinuation\RefuseTerminalChatContinuationCommand;
+use Domain\Terminals\Data\AllowTerminalChatContinuationData;
+use Domain\Terminals\Data\RefuseTerminalChatContinuationData;
 use Domain\Terminals\Enums\UpdateFailure;
+use Domain\Terminals\Events\TerminalWaitEvent;
 use Domain\Terminals\Http\Extensions\TerminalChatNotice;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TerminalUpdateOffer;
+use Domain\Terminals\Tests\Concerns\AsksInTerminals;
 use Domain\Terminals\Tests\Concerns\SignsTerminals;
-use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Domain\Terminals\Tests\Concerns\WaitsForOwner;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(TerminalChatNotice::class)]
 final class TerminalChatNoticeTest extends EngineTestCase
 {
+    use AsksInTerminals;
     use SeedsInbox;
     use SignsTerminals;
-    use StartsTerminalChats;
+    use WaitsForOwner;
 
     private const string TOKEN = 'a-token-of-the-driver-in-the-terminal';
 
@@ -46,6 +61,133 @@ final class TerminalChatNoticeTest extends EngineTestCase
 
         $this->assertSame(__('terminals.chat_notice.offline'), $notice->text);
         $this->assertStringContainsString($terminal->inbox_id, $notice->command->get());
+    }
+
+    public function test_a_terminal_that_waits_is_allowed_in_the_line_and_the_command_comes_back_once_it_is_denied(): void
+    {
+        $chat = $this->waitingChat();
+        $waiting = $this->noticeOf($chat)->get();
+
+        $this->assertSame(__('terminals.chat_notice.waiting', ['machine' => 'laptop']), $waiting->text);
+        $this->assertSame(__('terminals.continuation.code', ['code' => 'ABC123']), $waiting->detail->get());
+        $this->assertSame(__('terminals.continuation.allow'), $waiting->action->get()->label);
+        $this->assertSame(__('terminals.continuation.deny'), $waiting->refusal->get()->label);
+        $this->assertTrue($waiting->command->isEmpty());
+
+        $refusal = RefuseTerminalChatContinuationData::new('ABC123');
+
+        $this->dispatch(new RefuseTerminalChatContinuationCommand($chat->id, $refusal));
+
+        $offline = $this->noticeOf($chat)->get();
+
+        $this->assertSame(__('terminals.chat_notice.offline'), $offline->text);
+        $this->assertTrue($offline->command->isDefined());
+        $this->assertTrue($offline->action->isEmpty());
+    }
+
+    public function test_a_terminal_that_only_went_quiet_lets_another_be_allowed_in_the_line_too(): void
+    {
+        $chat = $this->terminalChat();
+
+        $this->travel(TerminalChat::QUIET_MINUTES + 1)->minutes();
+        $this->requestWith($chat, 'ABC123');
+
+        $this->assertSame(
+            __('terminals.chat_notice.waiting', ['machine' => 'laptop']),
+            $this->noticeOf($chat)->get()->text,
+        );
+    }
+
+    public function test_an_allowed_terminal_connects_until_it_took_up_the_chat(): void
+    {
+        $chat = $this->waitingChat();
+        $allow = AllowTerminalChatContinuationData::new('ABC123');
+
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $allow));
+
+        $coming = $this->noticeOf($chat)->get();
+
+        $this->assertSame(__('terminals.chat_notice.coming'), $coming->text);
+        $this->assertTrue($coming->command->isEmpty());
+
+        $this->dispatch(new ReconnectTerminalChatCommand(
+            $chat->id,
+            $chat->project_id,
+            DriverRun::hashOf('a-new-token'),
+            TerminalDriver::class,
+            self::proofOf('ABC123'),
+        ));
+
+        $this->assertTrue($this->noticeOf($chat)->isEmpty());
+    }
+
+    public function test_a_later_terminal_shows_its_own_code_and_one_that_waited_too_long_none(): void
+    {
+        $chat = $this->waitingChat();
+
+        $this->requestWith($chat, 'XYZ789');
+
+        $this->assertSame(
+            __('terminals.continuation.code', ['code' => 'XYZ789']),
+            $this->noticeOf($chat)->get()->detail->get(),
+        );
+
+        $this->travel(TerminalChat::CONTINUE_MINUTES + 1)->minutes();
+
+        $this->assertSame(__('terminals.chat_notice.offline'), $this->noticeOf($chat)->get()->text);
+    }
+
+    public function test_another_user_of_the_chat_sees_the_terminal_wait_without_allow_and_deny(): void
+    {
+        $chat = $this->waitingChat();
+        $notice = $this->asActor($this->newActor(), fn (): ChatNotice => $this->noticeOf($chat)->get());
+
+        $this->assertSame(__('terminals.chat_notice.waiting', ['machine' => 'laptop']), $notice->text);
+        $this->assertTrue($notice->action->isEmpty());
+        $this->assertTrue($notice->refusal->isEmpty());
+    }
+
+    public function test_only_a_chat_with_a_waiting_terminal_waits_and_hears_of_it(): void
+    {
+        $chat = $this->waitingChat();
+        $talk = $this->openInbox('Talk', [$this->actor()]);
+        $notices = $this->app->make(TerminalChatNotice::class);
+        $event = DataResolver::broadcastNameAt(
+            TerminalWaitEvent::class,
+            RecordReference::to(Inbox::class, $chat->inbox_id),
+        );
+
+        $this->assertSame([$chat->inbox_id], $notices->waitingAmong([$chat->inbox_id, $talk->id]));
+        $this->assertSame([$event], $notices->reloadEventsOf([$chat->inbox_id, $talk->id]));
+    }
+
+    public function test_the_page_of_a_chat_shows_the_line_and_marks_its_tab_and_docks_nothing(): void
+    {
+        $chat = $this->waitingChat();
+
+        $this->get("/chats/{$chat->inbox_id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.notice.detail', __('terminals.continuation.code', ['code' => 'ABC123']))
+            ->where('layout.tabs.0.isWaiting', true)
+            ->has('dock.items', 0));
+    }
+
+    public function test_a_question_in_the_terminal_shows_above_the_chat_on_its_tab_and_below_the_box(): void
+    {
+        $chat = $this->askingChat();
+
+        $this->get("/chats/{$chat->inbox_id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.notice.text', __('terminals.chat_notice.question', ['question' => 'Which colour?']))
+            ->where('layout.notice.detail', __('terminals.chat_notice.answer_in_terminal'))
+            ->where('layout.tabs.0.isWaiting', true)
+            ->where('agentBar.workingLabel', __('chat.agent_bar.needs_you'))
+            ->where('agentBar.thinkingLabel', __('chat.agent_bar.needs_you')));
+
+        $this->dispatch(new EndTerminalQuestionCommand($chat->id));
+
+        $this->get("/chats/{$chat->inbox_id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.notice', null)
+            ->where('layout.tabs.0.isWaiting', false)
+            ->where('agentBar.workingLabel', __('chat.agent_bar.working_label')));
     }
 
     public function test_a_chat_whose_user_chose_always_says_that_its_terminal_updates_by_itself(): void

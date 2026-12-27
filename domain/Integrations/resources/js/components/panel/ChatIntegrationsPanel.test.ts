@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { rememberAsked } from "@shared/askedActions";
+import { panelHosted } from "@shared/testing/panelHost";
 import type {
     ChatIntegrationData,
     ChatIntegrationsData,
@@ -73,7 +74,7 @@ function draw(values: Partial<ChatIntegrationsData>, picker?: ChatRepositoryPick
         ...values,
     };
 
-    return mount(ChatIntegrationsPanel, { props: { integrations, picker } });
+    return mount(panelHosted(ChatIntegrationsPanel), { props: { integrations, picker } });
 }
 
 it("saves another access with one press, and nothing for the one it has", async () => {
@@ -90,7 +91,9 @@ it("shows the pressed access at once, until the journal answered", async () => {
     const panel = draw({});
     const chosen = () => panel.find("[data-access-control] [aria-checked='true']").text();
 
-    const { onFinish } = rememberAsked(panel.props("integrations")!.accounts[0].choices[2].action);
+    const { onFinish } = rememberAsked(
+        panel.getComponent(ChatIntegrationsPanel).props("integrations")!.accounts[0].choices[2].action,
+    );
     await nextTick();
     expect(chosen()).toBe("All");
 
@@ -103,7 +106,12 @@ it("keeps a removed repository in its place with Undo", async () => {
     const panel = draw({});
 
     await panel.find("[data-chat-repository='shop'] [data-remove-repository]").trigger("click");
-    await panel.setProps({ integrations: { ...panel.props("integrations")!, repositories: [lineOf("tools")] } });
+    await panel.setProps({
+        integrations: {
+            ...panel.getComponent(ChatIntegrationsPanel).props("integrations")!,
+            repositories: [lineOf("tools")],
+        },
+    });
 
     const rows = panel.findAll("[data-chat-repository]").map((row) => row.attributes("data-chat-repository"));
     expect(rows).toEqual(["shop", "tools"]);

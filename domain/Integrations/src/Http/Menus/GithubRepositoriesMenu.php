@@ -18,10 +18,10 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
-use Domain\Integrations\Data\GithubRepositoryData;
+use Domain\Integrations\Data\AccountRepositoryData;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\AccountRepositoryReader;
 use Domain\Integrations\Support\UserAccess;
 use Override;
 
@@ -44,7 +44,7 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
      */
     private const string ACCOUNTS = 'accounts';
 
-    public function __construct(private GithubRepositoryReader $repositories, private UserAccess $access) {}
+    public function __construct(private AccountRepositoryReader $repositories, private UserAccess $access) {}
 
     /**
      * {@inheritDoc}
@@ -142,7 +142,7 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
     /**
      * The action that chooses the repository of the account.
      */
-    private static function choiceOf(IntegrationAccount $account, GithubRepositoryData $repository): PageActionData
+    private static function choiceOf(IntegrationAccount $account, AccountRepositoryData $repository): PageActionData
     {
         $href = route('setup.connect.github.account.repository.choose', [
             'integration' => $account->id,

@@ -8,6 +8,8 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Carbon\CarbonImmutable;
+use Domain\Integrations\Contracts\RepositoryListReader;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RepositoryBranchData;
 use Domain\Integrations\Data\RepositoryPreviewData;
@@ -27,9 +29,9 @@ use SensitiveParameter;
 final readonly class GithubClient
 {
     /**
-     * The most repositories that are listed: ten answers of GitHub.
+     * The header GitHub names the end of a token in; it is left out for a token without one.
      */
-    public const int REPOSITORY_COUNT_LIMIT = 1000;
+    private const string TOKEN_END_HEADER = 'GitHub-Authentication-Token-Expiration';
 
     /**
      * The most repositories GitHub gives in one answer.
@@ -119,6 +121,20 @@ final readonly class GithubClient
         $canWrite = $this->client->objectOf($github, $response)['permissions']['push'] ?? true;
 
         return new Some($canWrite === true ? RepositoryRights::Write : RepositoryRights::Read);
+    }
+
+    /**
+     * The day the token ends; none for one without an end.
+     *
+     * @param  string  $token
+     * @return Option<CarbonImmutable>
+     */
+    public function endOf(#[SensitiveParameter] string $token): Option
+    {
+        $response = $this->client->get($this->github(), ServiceRequest::record('user'), $token);
+
+        return Option::fromValue($response->header(self::TOKEN_END_HEADER))
+            ->map(CarbonImmutable::parse(?));
     }
 
     /**
@@ -271,7 +287,7 @@ final readonly class GithubClient
             $answered = array_values($this->repositoryPage($token, $page));
             $listed = [...$listed, ...$answered];
             $page++;
-        } while (count($answered) === self::REPOSITORIES_PER_PAGE && count($listed) < self::REPOSITORY_COUNT_LIMIT);
+        } while (count($answered) === self::REPOSITORIES_PER_PAGE && count($listed) < RepositoryListReader::COUNT_LIMIT);
 
         return $listed;
     }

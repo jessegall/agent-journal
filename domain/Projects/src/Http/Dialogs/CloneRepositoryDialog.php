@@ -17,10 +17,10 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\FormDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
-use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\RemoteSettingsReader;
+use Domain\Projects\Support\RepositoryHostReader;
 use Domain\Projects\Support\TransferApplier;
 use Override;
 
@@ -36,6 +36,7 @@ final readonly class CloneRepositoryDialog extends FormDialog
         private TransferApplier $applier,
         private RemoteSettingsReader $remotes,
         private CurrentActor $current,
+        private RepositoryHostReader $hosts,
     ) {}
 
     /**
@@ -48,17 +49,15 @@ final readonly class CloneRepositoryDialog extends FormDialog
         $address = $this->addressOf($project)->getOrThrow(ProjectRefused::noRepository());
 
         $dialog = DialogReferenceData::forRecord(self::class, $project->id);
-        $title = __('projects.actions.clone');
         $branch = $this->branchFieldOf($project, $address);
-        $submit = __('projects.clone_repository_dialog.submit');
         $cloning = self::cloningOf($project);
         $notice = new Some($this->noticeOf($address));
 
         return CreationFormData::of(
             $dialog,
-            $title,
+            __('projects.actions.clone'),
             [$branch],
-            $submit,
+            __('projects.clone_repository_dialog.submit'),
             $cloning,
             $notice,
         );
@@ -87,7 +86,7 @@ final readonly class CloneRepositoryDialog extends FormDialog
         $accounts = $this->remotes->accountNamesFor($address, $this->current->actor()->actorId());
 
         return trans_choice('projects.clone_repository_dialog.notice', $accounts, [
-            'repository' => ProjectSource::repositoryOf($address),
+            'repository' => $this->hosts->nameOf($address),
             'accounts' => implode(', ', $accounts),
         ]);
     }

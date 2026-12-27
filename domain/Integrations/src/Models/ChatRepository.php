@@ -31,25 +31,27 @@ use Override;
  * @property string $owner
  * @property ClearableOption<string> $name
  * @property ClearableOption<string> $project_id
- * @property ClearableOption<Carbon> $removed_at
- * @property ClearableOption<string> $removed_by_actor_id
  * @property string $actor_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $removed_at
+ * @property ClearableOption<string> $removed_by_actor_id
+ * @property-read Inbox $inbox
+ * @property-read Project|null $project
  *
- * @method static \App\Engine\Domains\ModelQuery<static> covering(\Domain\Integrations\Dto\RepositoryAddress $address)
- * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
- * @method static \App\Engine\Domains\ModelQuery<static> listedIn(string $inboxId)
- * @method static \App\Engine\Domains\ModelQuery<static> removedIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> addedBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> addedByOthers(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> covering(\Domain\Integrations\Dto\RepositoryAddress $address)
+ * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forWholeOwner(string $host, string $owner)
+ * @method static \App\Engine\Domains\ModelQuery<static> listedIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> named(\Domain\Integrations\Dto\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> namedLike(\Domain\Integrations\Dto\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> forWholeOwner(string $host, string $owner)
  * @method static \App\Engine\Domains\ModelQuery<static> onServer(string $host)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> removedIn(string $inboxId)
  *
  * @mixin \Eloquent
  */
@@ -188,11 +190,13 @@ final class ChatRepository extends RootModel
     }
 
     /**
-     * Whether the line stands for every repository of the owner.
+     * Whether the line stands for every repository of the owner at the server.
      */
-    public function isForAllOf(string $owner): bool
+    public function isForAllOf(string $host, string $owner): bool
     {
-        return $this->name->isEmpty() && $this->owner === RepositoryAddress::anyOf($this->host, $owner)->owner;
+        return $this->name->isEmpty()
+            && $this->host === $host
+            && $this->owner === RepositoryAddress::anyOf($host, $owner)->owner;
     }
 
     // ----------[ Getters ]----------

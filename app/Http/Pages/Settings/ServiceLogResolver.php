@@ -13,7 +13,7 @@ use App\Engine\Options\Some;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Http\Data\ServiceLogData;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Requests\ServiceLogRequest;
+use App\Http\Requests\SettingServiceLogRequest;
 use Override;
 
 /**
@@ -30,7 +30,7 @@ final readonly class ServiceLogResolver implements PageResolver
     private const int LINE_LIMIT = 1000;
 
     public function __construct(
-        private ServiceLogRequest $request,
+        private SettingServiceLogRequest $request,
         private UpdateFolder $folder,
         private DockerService $docker,
     ) {}

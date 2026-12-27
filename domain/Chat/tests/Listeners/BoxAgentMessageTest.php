@@ -147,7 +147,7 @@ final class BoxAgentMessageTest extends EngineTestCase
         return route('chats.agent-messages.show', [
             'inbox' => $this->chatId,
             'record' => $this->sharedId,
-        ]);
+        ], absolute: false);
     }
 
     /**

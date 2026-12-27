@@ -35,7 +35,7 @@ final readonly class ReconnectTerminalChatController
     {
         $chat = $request->chat();
 
-        if ($chat->isWaitingForOwner()) {
+        if ($chat->isWaitingWith($request->proof())) {
             return new JsonResponse(['waiting' => true], JsonResponse::HTTP_ACCEPTED);
         }
 

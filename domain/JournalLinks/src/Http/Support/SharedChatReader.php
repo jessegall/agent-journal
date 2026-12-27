@@ -10,6 +10,7 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\StateTone;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Data\SharedChatData;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
@@ -106,9 +107,11 @@ final readonly class SharedChatReader
                 __('journal-links.shared.again'),
                 DialogReferenceData::forRecord(InviteJournalDialog::class, $link->id),
             )),
-            'leave' => Option::when(! $hasEnded, PageActionData::post(
+            'leave' => Option::when(! $hasEnded, PageActionData::ofCommand(
                 __('journal-links.leave.label'),
-                route('journal-links.leave', $link->id),
+                LeaveJournalLinkCommand::class,
+                $link->id,
+                ['notice' => __('journal-links.link.left')],
             )->withConfirm(__('journal-links.leave.confirm'))->withConfirmLine(__('journal-links.leave.line'))),
         ]);
     }

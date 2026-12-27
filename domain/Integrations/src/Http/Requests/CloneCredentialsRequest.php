@@ -31,16 +31,16 @@ class CloneCredentialsRequest extends IntegrationRequest
     }
 
     /**
-     * Whether Git requests the login of that repository on GitHub.
+     * Whether Git requests the login of that repository at the server.
      */
-    public function isFor(string $repository): bool
+    public function isFor(string $host, string $repository): bool
     {
         $lines = $this->linesOfGit();
 
         return isset(
             $lines['host'],
             $lines['path'],
-        ) && $lines['host'] === 'github.com' && $lines['path'] === "{$repository}.git";
+        ) && $lines['host'] === $host && $lines['path'] === "{$repository}.git";
     }
 
     /**

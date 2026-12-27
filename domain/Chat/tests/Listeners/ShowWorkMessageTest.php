@@ -101,19 +101,21 @@ final class ShowWorkMessageTest extends EngineTestCase
         $this->write($this->parent, 'Start with German.');
         $this->write($this->child, 'All **five** are ready.');
 
+        $job = route('chats.subagents.show', [$this->chatId, $this->child->id], absolute: false);
+
         $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.text', 'Write the texts.')
             ->where('entries.items.0.message.type', 'job')
             ->where('entries.items.0.message.agentId', $this->child->id)
             ->where('entries.items.0.message.state.status', WorkStatus::Finished->value)
             ->where('entries.items.1.message.state', null)
-            ->where('entries.items.0.href', route('chats.subagents.show', [$this->chatId, $this->child->id]))
+            ->where('entries.items.0.href', $job)
             ->where('entries.items.1.message.isByAssignee', false)
             ->where('entries.items.1.href', fn (string $href): bool => $href === route('chats.subagents.chat', [
                 $this->chatId,
                 $this->child->id,
                 'at' => $page->toArray()['props']['entries']['items'][1]['id'],
-            ]))
+            ], absolute: false))
             ->where('entries.items.2.message.type', 'report')
             ->where('entries.items.2.author.name', $this->child->name)
             ->where(
@@ -141,6 +143,12 @@ final class ShowWorkMessageTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($this->dispatch($open)->id));
 
         $this->assertSame(WorkStatus::Stopped->value, $status());
+
+        [$listed] = $this->cardIn($this->chatId, StartedAgentsCard::class)['items']['items'];
+
+        $this->assertSame(WorkStatus::Stopped->value, $listed['group']['key']);
+        $this->assertFalse($listed['group']['isFolded']);
+        $this->assertTrue($listed['hasEnded']);
     }
 
     public function test_a_request_for_an_answer_is_shown_on_the_report_and_its_history(): void

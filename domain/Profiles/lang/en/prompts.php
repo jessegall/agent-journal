@@ -25,7 +25,7 @@ return [
 
     // ----------[ Native Dispatch Off ]----------
 
-    'native_dispatch_off' => 'This profile does not let its agents start subagents of their own driver. Start one with agents_dispatch, or turn on Native subagents in the profile.',
+    'native_dispatch_off' => 'This profile does not let its agents start subagents of their own driver. Start one with agents_dispatch, or turn on “Subagents of Claude Code or Codex” in the profile.',
 
     // ----------[ Requirements ]----------
 

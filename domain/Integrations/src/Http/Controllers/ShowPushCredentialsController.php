@@ -27,10 +27,11 @@ final readonly class ShowPushCredentialsController
             ->option()
             ->getOrCall(static fn (): never => abort(404));
 
-        $isForRepository = $publication->repository->filter($request->isFor(...))->isDefined();
+        $host = $publication->account->repositoryHost();
+        $isForRepository = $publication->repository->filter($request->isFor($host, ?))->isDefined();
 
         abort_unless($isForRepository, 404);
 
-        return $this->logins->loginAt($publication->account->repositoryHost(), $this->access->permitForPublication($publication));
+        return $this->logins->loginAt($host, $this->access->permitForPublication($publication));
     }
 }

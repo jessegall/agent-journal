@@ -79,7 +79,10 @@ final readonly class RepositoryCloner
     public function startPush(PushAttempt $attempt): string
     {
         $login = $this->loginWith($attempt->loginToken, 'integrations.publications.credentials');
-        $environment = $login->with('MODE', 'push')->with('REPOSITORY', $attempt->repository);
+        $environment = $login
+            ->with('MODE', 'push')
+            ->with('GIT_HOST', self::addressOf($attempt->host))
+            ->with('REPOSITORY', $attempt->repository);
 
         $mount = Mount::readOnly($attempt->volume, self::CONTAINER_CLONE_FOLDER);
 
@@ -89,10 +92,11 @@ final readonly class RepositoryCloner
     /**
      * Makes the repository the origin of the volume that was pushed to it, in a container without a login or a network.
      */
-    public function followPushed(string $repository, string $volume): void
+    public function followPushed(string $host, string $repository, string $volume): void
     {
         $environment = new EnvironmentVariableBag()
             ->with('MODE', 'follow')
+            ->with('GIT_HOST', self::addressOf($host))
             ->with('REPOSITORY', $repository);
 
         $mounts = [Mount::writable($volume, self::CONTAINER_CLONE_FOLDER)];
@@ -126,6 +130,14 @@ final readonly class RepositoryCloner
         $this->docker->removeContainer($containerId);
 
         return $exitCode;
+    }
+
+    /**
+     * The address of the server the container reaches its repository at.
+     */
+    private static function addressOf(string $host): string
+    {
+        return "https://{$host}";
     }
 
     /**

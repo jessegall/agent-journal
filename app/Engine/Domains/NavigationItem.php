@@ -26,6 +26,7 @@ final readonly class NavigationItem implements NavigationEntry
      * @param  bool  $isInSidebar  false for a page the sidebar opens in another way, such as from the bell
      * @param  Option<string>  $entryRoute  the route a press leads to; the page itself without one
      * @param  list<string>  $tabRoutes  the routes of its tabs whose address does not stand under its own
+     * @param  bool  $isAtBottom  true for a page outside every section, at the bottom of the sidebar
      */
     public function __construct(
         public string $routeName,
@@ -37,6 +38,7 @@ final readonly class NavigationItem implements NavigationEntry
         public bool $isInSidebar = true,
         public Option $entryRoute = new None(),
         public array $tabRoutes = [],
+        public bool $isAtBottom = false,
     ) {}
 
     #[Override]

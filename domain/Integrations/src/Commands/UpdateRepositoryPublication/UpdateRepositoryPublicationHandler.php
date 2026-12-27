@@ -30,11 +30,7 @@ final readonly class UpdateRepositoryPublicationHandler extends CommandHandler
         foreach ($publication->remoteAddress() as $remote) {
             $this->projects->changeRemote($publication->project_id, $remote);
 
-            ProjectGithubAccount::create(
-                $publication->account,
-                $publication->project_id,
-                $publication->repository->get(),
-            );
+            $this->keepAccountOf($publication);
 
             foreach (ChatProject::query()->forProject($publication->project_id)->get() as $given) {
                 $given->listRepository($remote);
@@ -42,5 +38,17 @@ final readonly class UpdateRepositoryPublicationHandler extends CommandHandler
         }
 
         return $publication;
+    }
+
+    /**
+     * Keeps the account the project reaches GitHub with. At another server every account of its user there counts.
+     */
+    private function keepAccountOf(RepositoryPublication $publication): void
+    {
+        $account = $publication->account;
+
+        if ($account->isOfGithub()) {
+            ProjectGithubAccount::create($account, $publication->project_id, $publication->repository->get());
+        }
     }
 }

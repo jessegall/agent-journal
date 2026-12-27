@@ -15,7 +15,7 @@ use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Events\ChatTabMoved;
 use Domain\Chat\Exceptions\ChatPreferenceRefused;
 use Domain\Chat\Support\ChatTabReader;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -57,13 +57,12 @@ final class MoveChatTabTest extends EngineTestCase
     public function test_a_tab_is_not_moved_beside_an_inbox_that_is_gone_or_left(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
         $first = $this->openInbox('First', $actor);
         $deleted = $this->openInbox('Second', $actor);
         $left = $this->openInbox('Third', $this->newActor());
         $order = $this->tabOrder($actor);
 
-        $inboxes->delete($deleted->id);
+        $this->dispatch(new DeleteInboxCommand($deleted->id));
 
         $this->assertThrows(
             fn () => $this->dispatch(new MoveChatTabCommand($first->id, new Some($deleted->id))),

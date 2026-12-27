@@ -10,7 +10,6 @@ use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Toolkits\Http\Layouts\ToolkitCataloguePageLayout;
-use Domain\Toolkits\Http\Requests\ToolkitEntryRequest;
 use Domain\Toolkits\Http\Requests\ToolkitShowRequest;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -27,12 +26,12 @@ final class ToolkitEntryShowPage extends ToolkitCataloguePageLayout
 {
     use HasRecordReader;
 
-    #[Hidden, FromContainer(ToolkitEntryRequest::class)]
-    public ToolkitEntryRequest $request;
+    #[Hidden, FromContainer(ToolkitShowRequest::class)]
+    public ToolkitShowRequest $request;
 
     /**
      * The entry the address names, as its reader shows it.
      */
-    #[RecordReader(ToolkitEntryRequest::class)]
+    #[RecordReader(ToolkitShowRequest::class)]
     public LiveProp|RecordReaderData $reader;
 }

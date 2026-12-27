@@ -26,6 +26,7 @@ final class PlanPanelItemData extends PanelItemData
             ->withIconStatus($plan->status->iconStatus(), $plan->status->label())
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($plan)))
             ->inGroup($plan->status->group())
+            ->endedWhen($plan->status->isEnded())
             ->withNumber($plan->number);
 
         if ($plan->status->is(PlanStatus::Cancelled)) {

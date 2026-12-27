@@ -26,6 +26,14 @@ print_usage_reader() {
     printf '%s\n' "$JOURNAL_BUNDLE/codex-context-usage.jq"
 }
 
+# What a chat keeps of the flags its user starts Codex with, as driver-flags.sh reads them.
+SWITCH_FLAGS='--oss --search --strict-config --no-alt-screen --no-daemon'
+VALUE_FLAGS='-c --config --enable --disable --remote --remote-auth-token-env --local-provider -p --profile --add-dir'
+LIST_FLAGS=
+ONCE_FLAGS='-i --image -C --cd --worktree --cloud --env -h --help -V --version -s --sandbox -a --ask-for-approval'
+ONCE_FLAGS="$ONCE_FLAGS --approve-for-me --dangerously-bypass-hook-trust"
+OWN_SETTINGS='model model_reasoning_effort approval_policy sandbox_mode model_auto_compact_token_limit'
+
 prepare_driver() {
     local config=$1 origin=$2 mcp_url authentication
     link_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$config/skills" || return 1

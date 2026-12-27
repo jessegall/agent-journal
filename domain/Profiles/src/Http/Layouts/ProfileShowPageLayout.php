@@ -7,6 +7,7 @@ namespace Domain\Profiles\Http\Layouts;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
 use App\Http\Attributes\RecordReader;
@@ -23,6 +24,7 @@ use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Domain\Profiles\Http\Support\ProfilePageReader;
+use Domain\Profiles\Models\Profile;
 use Domain\Toolkits\Events\ToolkitImageEvent;
 use Inertia\LiveProp;
 use Override;
@@ -60,9 +62,10 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
      */
     #[Computed]
     public LiveProp|ProfilePageData $profile {
-        get => DataResolver::liveReadOf(
+        get => DataResolver::liveReadAt(
             $this->readProfile(...),
             [ProfileEvent::class, ToolkitImageEvent::class, AddressRequestEvent::class],
+            RecordReference::to(Profile::class, $this->request->recordId()),
         );
     }
 

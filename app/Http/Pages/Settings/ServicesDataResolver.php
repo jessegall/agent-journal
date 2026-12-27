@@ -21,7 +21,7 @@ use App\Http\Data\EngineServiceItemData;
 use App\Http\Data\ServicesData;
 use App\Http\Data\ServicesLabelsData;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Requests\ServiceLogRequest;
+use App\Http\Requests\SettingServiceLogRequest;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Override;
@@ -155,7 +155,7 @@ final readonly class ServicesDataResolver implements PageResolver
             'createdAt' => $createdAt,
             'logHref' => route('settings.services.log', [
                 'container' => $name,
-                ServiceLogRequest::AGENT => '1',
+                SettingServiceLogRequest::AGENT => '1',
             ]),
         ]);
     }
@@ -251,7 +251,6 @@ final readonly class ServicesDataResolver implements PageResolver
             ->container(__('core.pages.settings.services.labels.container'))
             ->purpose(__('core.pages.settings.services.labels.purpose'))
             ->reported(__('core.pages.settings.services.labels.reported'))
-            ->notReported(__('core.pages.settings.services.labels.not_reported'))
             ->noAgentsTitle($noAgentsTitle)
             ->noAgentsText($noAgentsText)
             ->copyLog(__('core.pages.settings.services.labels.copy_log'))

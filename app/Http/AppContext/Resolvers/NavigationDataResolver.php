@@ -71,6 +71,7 @@ final readonly class NavigationDataResolver implements PageResolver
         usort($entries, self::compareEntries(...));
 
         $appPages = [
+            new NavigationItem('help', __('core.http.help.title'), Icon::Help, isAtBottom: true),
             new NavigationItem(
                 'settings',
                 __('core.app_context.navigation.navigation_of.label.settings'),
@@ -176,6 +177,7 @@ final readonly class NavigationDataResolver implements PageResolver
             'key' => $page->routeName,
             'label' => $page->label,
             'children' => $children,
+            'isAtBottom' => $page->isAtBottom,
             'isInSidebar' => $page->isInSidebar,
             'icon' => $page->icon,
             'url' => $url,

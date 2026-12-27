@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One chat with the questions put in it listed in the panel beside it.
  */
 #[TypeScript]
-#[ListsRecords(Question::class)]
+#[ListsRecords(Question::class, 'questions.show')]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ChildScreen('questions', 'chats.questions', 'questions.panel.label', Icon::Speech, 80)]
 #[EmptyNotice('questions.panel.empty_notice.title', 'questions.panel.empty_notice.text')]

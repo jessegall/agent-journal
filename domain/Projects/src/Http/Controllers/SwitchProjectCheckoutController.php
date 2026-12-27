@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -17,8 +18,6 @@ use Domain\Projects\Http\Requests\ProjectCheckoutRequest;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
-use Inertia\ResponseFactory;
 
 /**
  * Gives an agent the other folder choice in its project, as that agent, while it runs no turn.
@@ -26,17 +25,11 @@ use Inertia\ResponseFactory;
 #[Policy(ProjectCheckout::class, Authorize::Update)]
 final readonly class SwitchProjectCheckoutController
 {
-    /**
-     * The flash key the frame shows as a toast.
-     */
-    private const string NOTICE = 'notice';
-
     public function __construct(
         private CommandBus $commands,
         private CurrentActor $current,
         private DriverRunStore $runs,
-        private Redirector $redirect,
-        private ResponseFactory $inertia,
+        private PageActionResponder $responder,
     ) {}
 
     /**
@@ -53,9 +46,7 @@ final readonly class SwitchProjectCheckoutController
             fn (): ProjectCheckoutResource => $this->createOpposite($checkout),
         );
 
-        $this->inertia->flash(self::NOTICE, __('projects.checkout_menu.switched'));
-
-        return $this->redirect->back();
+        return $this->responder->backWithNotice(__('projects.checkout_menu.switched'));
     }
 
     /**

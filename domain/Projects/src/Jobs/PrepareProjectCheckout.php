@@ -14,6 +14,7 @@ use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Dto\CheckoutStart;
+use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\StorageType;
@@ -63,7 +64,7 @@ final class PrepareProjectCheckout extends StorageJob
     ): StorageStepResultData {
         $checkout = self::checkoutOf($operation);
 
-        if ($checkout->mode->is(FolderMode::ProjectFolder)) {
+        if ($checkout->mode->is(FolderMode::ProjectFolder) && ! $checkout->wasPrepared()) {
             $storage = $project->getStorage($checkout->storage_id);
 
             if ($storage->type->is(StorageType::Volume)) {
@@ -99,7 +100,19 @@ final class PrepareProjectCheckout extends StorageJob
     }
 
     /**
-     * Reads where the checkout starts; a separate copy also gives the facts of its volume.
+     * Gives the checkout Git settings of its own, so nothing another agent sets starts a program at its agent.
+     */
+    private static function layOutSettings(ProjectCheckout $checkout, GitFolder $folder, CheckoutGitRunner $git): bool
+    {
+        $others = ProjectCheckout::query()->inRepositoryOf($checkout->repositoryStorage())->notEnded()->get();
+        $settingsIds = $others->map->settingsId()->unique()->values()->all();
+        $isNew = $checkout->settingsId() === $checkout->id && $checkout->settings_generation->isEmpty();
+
+        return $git->layOutSettings($folder, $checkout->settingsId(), $isNew, $settingsIds);
+    }
+
+    /**
+     * Reads where the checkout starts and gives it its Git settings; a separate copy also gives the facts of its volume.
      */
     private function readCheckout(
         Project $project,
@@ -110,12 +123,14 @@ final class PrepareProjectCheckout extends StorageJob
     ): StorageStepResultData {
         $checkout = self::checkoutOf($operation);
         $storage = $project->getStorage($checkout->storage_id);
-        $start = $git->read($folders->gitFolderOf($storage->asResource()));
+        $folder = $folders->gitFolderOf($storage->asResource());
+        $start = $git->read($folder);
 
         $prepared = PreparedCheckoutData::from([
             'commit' => $start->commit,
             'branch' => $start->branch,
             'isRemoteUnread' => $this->isRemoteUnread,
+            'hasGitSettings' => self::layOutSettings($checkout, $folder, $git),
         ]);
 
         if ($checkout->mode->is(FolderMode::ProjectFolder)) {

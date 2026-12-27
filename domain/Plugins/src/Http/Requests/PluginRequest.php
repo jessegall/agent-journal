@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Requests;
 
+use App\Engine\Records\RecordReference;
 use App\Http\Requests\RecordRequest;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -36,6 +37,14 @@ class PluginRequest extends RecordRequest
         $plugin = (string) $this->route('plugin', $this->route('record'));
 
         return once(fn (): Plugin => Plugin::query()->findOrFail($plugin));
+    }
+
+    /**
+     * The plugin the address names as the record whose changes alone reload what a page shows of it.
+     */
+    final public function place(): RecordReference
+    {
+        return RecordReference::to(Plugin::class, (string) $this->route('plugin'));
     }
 
     /**

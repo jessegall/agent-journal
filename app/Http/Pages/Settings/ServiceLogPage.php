@@ -10,7 +10,6 @@ use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ServiceLogData;
 use App\Http\Layouts\Settings\ServicesPageLayout;
-use App\Http\Requests\ServiceLogRequest;
 use App\Http\Requests\SettingServiceLogRequest;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -33,8 +32,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(SettingServiceLogRequest::class)]
 final class ServiceLogPage extends ServicesPageLayout
 {
-    #[Hidden, FromContainer(ServiceLogRequest::class)]
-    public ServiceLogRequest $request;
+    #[Hidden, FromContainer(SettingServiceLogRequest::class)]
+    public SettingServiceLogRequest $request;
 
     /**
      * The last lines of the log of the container the address names.

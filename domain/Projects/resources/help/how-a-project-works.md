@@ -8,7 +8,7 @@ A project gives agents a folder or a repository to work in, on this machine or i
 ## Make one
 
 - **A folder on your machine.** Run one command in it. It links the folder and starts a chat there.
-- **A repository.** The journal clones it, and agents work on it in their containers.
+- **A repository.** The journal clones it, and agents work with it on the server.
 
 ## Copies
 

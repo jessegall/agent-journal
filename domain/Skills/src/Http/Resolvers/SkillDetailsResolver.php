@@ -6,8 +6,10 @@ namespace Domain\Skills\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Publishing\Models\AgentPublication;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\EditorDetailData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Skills\Http\Requests\SkillRequest;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\SkillFileSource;
@@ -18,9 +20,18 @@ use Override;
  *
  * @implements PageResolver<list<EditorDetailData>>
  */
-final readonly class SkillDetailsResolver implements PageResolver
+final readonly class SkillDetailsResolver implements PageResolver, PlacedResolver
 {
     public function __construct(private SkillRequest $request, private ActorNameReader $names) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::to(Skill::class, $this->request->recordId());
+    }
 
     /**
      * {@inheritDoc}

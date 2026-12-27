@@ -80,7 +80,7 @@ end_start_screen() {
     esac
 }
 
-# Earlier chats on the start screen: the earlier conversations of this folder; one chosen there ends the start screen.
+# C on the start screen: the chats of the project; one chosen there goes on as journal chat <id> does.
 action_continue_conversation() {
     continue_chat "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" > "$START_FOLDER/continued" || :
     [ -s "$START_FOLDER/continued" ] || return 3

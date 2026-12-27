@@ -6,6 +6,7 @@ namespace Domain\Automation\Http\Pages;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
@@ -45,12 +46,7 @@ final class AutomationDraftPage extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|AutomationDraftData $draft {
-        get => DataResolver::liveReadAt(
-            $this->readDraft(...),
-            [DriverRunShownEvent::class],
-            $this->request->record()->homeReference(),
-            globalSignals: [AutomationDraftEvent::class],
-        );
+        get => DataResolver::liveReadOfNamedEvents($this->readDraft(...), $this->draftEvents(...));
     }
 
     /**
@@ -95,5 +91,20 @@ final class AutomationDraftPage extends PageObject implements Screen
     private function readDraft(): AutomationDraftData
     {
         return $this->reader->dataOf($this->request->record());
+    }
+
+    /**
+     * The changes of this draft, and the turns in the chat it stands in, as an agent may write in it there.
+     *
+     * @return list<string>
+     */
+    private function draftEvents(): array
+    {
+        $draft = $this->request->record();
+
+        return [
+            DataResolver::broadcastNameAt(AutomationDraftEvent::class, RecordReference::of($draft)),
+            DataResolver::broadcastNameAt(DriverRunShownEvent::class, $draft->homeReference()),
+        ];
     }
 }

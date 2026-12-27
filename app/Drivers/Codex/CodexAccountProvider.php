@@ -100,6 +100,9 @@ final readonly class CodexAccountProvider extends AccountProvider
             'apply_patch' => __('core.drivers.codex.account.tool_labels.apply_patch'),
             'spawn_agent' => __('core.drivers.codex.account.tool_labels.spawn_agent'),
             'web_search' => __('core.drivers.codex.account.tool_labels.web_search'),
+            'webrun' => __('core.drivers.codex.account.tool_labels.web_search'),
+            'collaborationsend_message' => __('core.drivers.codex.account.tool_labels.send_message'),
+            'collaborationfollowup_task' => __('core.drivers.codex.account.tool_labels.send_message'),
             'collaborationspawn_agent' => __('core.drivers.codex.account.tool_labels.spawn_agent'),
         ];
     }
@@ -110,7 +113,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function toolsWithPublicDetail(): array
     {
-        return ['web_search'];
+        return ['web_search', 'webrun', 'collaborationsend_message', 'collaborationfollowup_task'];
     }
 
     /**

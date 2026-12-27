@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Models;
 
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\JournalLinks\Dto\JournalReport;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
@@ -66,7 +66,7 @@ final class JournalLinkTest extends EngineTestCase
 
         $this->assertFalse($link->hasEnded());
 
-        $this->domain(InboxesApi::class)->delete($link->inbox_id->get());
+        $this->dispatch(new DeleteInboxCommand($link->inbox_id->get()));
 
         $this->assertTrue($link->refresh()->hasEnded());
     }

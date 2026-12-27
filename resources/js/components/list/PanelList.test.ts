@@ -4,6 +4,7 @@ import { nextTick } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
+import { PANEL_LIST_PLACE, type PanelListPlace } from "@shared/panelListPlace";
 import { panelHosted, panelViewOptions } from "@shared/testing/panelHost";
 
 let url = "/list";
@@ -47,6 +48,7 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
         aside: null,
         noteLine: null,
         version: null,
+        hasEnded: group?.isFolded === true,
     };
 }
 
@@ -55,7 +57,14 @@ function settingOf(mark: "priority" | "complexity"): PanelItemData["settings"][n
 }
 
 function draw(items: PanelItemData[], olderCounts: Record<string, number> = {}) {
-    return mount(PanelList, { props: { items, olderCounts }, attachTo: document.body });
+    const name = url.split("/").at(-1) ?? "";
+    const place: PanelListPlace = { name, address: url, valueName: (value) => value };
+
+    return mount(PanelList, {
+        props: { items, olderCounts },
+        attachTo: document.body,
+        global: { provide: { [PANEL_LIST_PLACE as symbol]: () => place } },
+    });
 }
 
 function keysOf(view: ReturnType<typeof draw>): (string | undefined)[] {

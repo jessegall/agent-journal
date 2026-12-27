@@ -113,6 +113,20 @@ final class ObservedHookCall extends JournalDto
     }
 
     /**
+     * What the driver asks its user with the call, as it may be kept: none for a sensitive call.
+     *
+     * @return Option<string>
+     */
+    public function keptQuestion(): Option
+    {
+        if ($this->isSensitive) {
+            return None::create();
+        }
+
+        return $this->call->question;
+    }
+
+    /**
      * The text the tool gave back, as it may be kept: none for a sensitive call.
      *
      * @return Option<string>

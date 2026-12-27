@@ -12,9 +12,12 @@ use App\Engine\Records\RecordReference;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\SharedTab;
+use App\Http\Screens\Data\ChildScreenTabData;
 use Domain\Chat\Attributes\ListsRecords;
+use Domain\Chat\Data\RecordAddressData;
 use Domain\Chat\Http\Layouts\ChatRecordPanelPageLayout;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Str;
 
 /**
  * The tabs the domains add beside a chat for their records, and the address a record opens at in the panel.
@@ -22,6 +25,11 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class RecordPanelRegistry
 {
+    /**
+     * What stands at the end of an address in place of the id of a record.
+     */
+    private const string ANY_RECORD = 'record';
+
     /**
      * The tab each route opens, as its list or with one of its records.
      *
@@ -111,5 +119,42 @@ final readonly class RecordPanelRegistry
         return $this->records->findClassOf($record->type)
             ->flatMap(Option::fromArraysValue($this->recordRoutes, ?))
             ->map(route(?, $parameters));
+    }
+
+    /**
+     * The addresses of each sort of record that opens beside the chat, for those whose tab is among the given ones.
+     *
+     * @param  string  $inboxId
+     * @param  list<ChildScreenTabData>  $tabs
+     * @return list<RecordAddressData>
+     */
+    public function addressesIn(string $inboxId, array $tabs): array
+    {
+        $tabKeys = array_column($tabs, 'key');
+        $addresses = [];
+
+        foreach (array_unique($this->listPages) as $listPage) {
+            if (in_array(ChildScreen::of($listPage)->key, $tabKeys, true)) {
+                $addresses[] = $this->addressesOf($inboxId, ListsRecords::of($listPage));
+            }
+        }
+
+        return $addresses;
+    }
+
+    /**
+     * The start of both addresses of the records a tab lists.
+     */
+    private function addressesOf(string $inboxId, ListsRecords $listed): RecordAddressData
+    {
+        $parameters = [
+            'inbox' => $inboxId,
+            'record' => self::ANY_RECORD,
+        ];
+
+        $own = route($listed->route, self::ANY_RECORD, absolute: false);
+        $beside = route($this->recordRoutes[$listed->model], $parameters, absolute: false);
+
+        return new RecordAddressData(Str::chopEnd($own, self::ANY_RECORD), Str::chopEnd($beside, self::ANY_RECORD));
     }
 }

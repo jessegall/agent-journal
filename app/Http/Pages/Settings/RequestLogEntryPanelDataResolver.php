@@ -17,7 +17,7 @@ use App\Http\Data\RequestActorData;
 use App\Http\Data\RequestLogEntryPanelData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\RequestActorSource;
-use App\Http\Requests\RequestLogEntryRequest;
+use App\Http\Requests\SettingRequestLogRequest;
 use Override;
 
 /**
@@ -28,7 +28,7 @@ use Override;
 final readonly class RequestLogEntryPanelDataResolver implements PageResolver
 {
     public function __construct(
-        private RequestLogEntryRequest $request,
+        private SettingRequestLogRequest $request,
         private ActorResolver $actors,
         private UserActorType $users,
         private Journal $journal,

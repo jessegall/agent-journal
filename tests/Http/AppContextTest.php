@@ -39,6 +39,16 @@ final class AppContextTest extends TestDomainTestCase
             ->has('navigation.items'));
     }
 
+    public function test_only_help_stands_at_the_bottom_of_the_sidebar(): void
+    {
+        $user = $this->user();
+
+        $items = $this->actingAs($user)->get('/settings')->inertiaProps('navigation.items');
+        $atBottom = array_filter($items, static fn (array $item): bool => $item['isAtBottom'] && $item['isInSidebar']);
+
+        $this->assertSame([route('help', absolute: false)], array_column($atBottom, 'url'));
+    }
+
     public function test_a_partial_reload_of_another_prop_leaves_the_navigation_out(): void
     {
         $user = $this->user();

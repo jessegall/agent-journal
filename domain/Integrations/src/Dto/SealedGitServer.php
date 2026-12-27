@@ -12,8 +12,10 @@ use App\Engine\Data\JournalDto;
 final class SealedGitServer extends JournalDto
 {
     public function __construct(
+        public readonly string $provider,
         public readonly string $server,
         public readonly string $username,
         public readonly string $reference,
+        public readonly KeyDetails $details = new KeyDetails(),
     ) {}
 }

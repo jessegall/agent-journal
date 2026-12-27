@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Pages;
 
 use App\Engine\Options\Option;
+use App\Http\Attributes\RecordReader;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildCard;
@@ -23,6 +24,8 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\Property;
+use Spatie\LaravelData\Attributes\FromContainer;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -33,22 +36,34 @@ use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 
 /**
- * Requires each HTTP endpoint to own a scoped request from its route family.
+ * Requires each HTTP endpoint to own a scoped request from its route family. A page takes that one or a request it
+ * extends, so it shares one object with its layout, whose own request may be about another subject, such as the step of
+ * a setup.
  *
  * @phpstan-type ClassFact array{
  *   kind: 'class', name: string, parent: string, location: string, abstract: bool, scoped: bool,
  *   path: string, routed: bool, child: bool, childPath: string, parentPage: string, pageRequest: string,
- *   methods: array<string, list<string>>
+ *   methods: array<string, list<string>>, taken: list<string>
  * }
  * @phpstan-type RouteFact array{
  *   kind: 'route', class: string, method: string, location: string, path: string, verb: string
  * }
- * @phpstan-type Endpoint array{location: string, label: string, path: string, requests: list<string>}
+ * @phpstan-type Endpoint array{
+ *   location: string, label: string, path: string, requests: list<string>, taken: list<string>
+ * }
  *
  * @extends CodeValidator<ClassFact|RouteFact>
  */
 final readonly class EndpointRequestValidator extends CodeValidator
 {
+    /**
+     * The attributes by which a property of a page takes a request, each with the parameter that names it.
+     */
+    private const array TAKING_ATTRIBUTES = [
+        FromContainer::class => 'dependency',
+        RecordReader::class => 'request',
+    ];
+
     #[Override]
     public function paths(): array
     {
@@ -145,6 +160,10 @@ final readonly class EndpointRequestValidator extends CodeValidator
             }
 
             $used[$own] ??= $label;
+
+            foreach (self::strangersAmong($endpoint['taken'], [$own, ...$ancestors], $forms) as $stranger) {
+                $findings[] = "{$where} takes {$stranger} and not the request it names.";
+            }
         }
 
         return $findings;
@@ -196,7 +215,41 @@ final readonly class EndpointRequestValidator extends CodeValidator
             'parentPage' => self::namedClass($class, ParentPage::class, 'page'),
             'pageRequest' => self::namedClass($class, PageRequest::class, 'class'),
             'methods' => $methods,
+            'taken' => self::takenBy($class),
         ];
+    }
+
+    /**
+     * The classes the properties of a page take from the container or read their record with.
+     *
+     * @return list<string>
+     */
+    private static function takenBy(Class_ $class): array
+    {
+        $taken = [];
+
+        foreach ($class->getProperties() as $property) {
+            foreach (self::TAKING_ATTRIBUTES as $attribute => $parameter) {
+                $taken = [...$taken, ...self::namedClassOf($property, $attribute, $parameter)];
+            }
+        }
+
+        return array_values(array_unique($taken));
+    }
+
+    /**
+     * The short names of the requests taken that the page's own request does not stand in for.
+     *
+     * @param  list<string>  $taken
+     * @param  list<string>  $lineage  the page's own request and those it extends
+     * @param  array<string, true>  $forms
+     * @return list<string>
+     */
+    private static function strangersAmong(array $taken, array $lineage, array $forms): array
+    {
+        $requests = array_filter($taken, static fn (string $name): bool => isset($forms[$name]));
+
+        return array_map(ClassNameText::shortName(...), array_values(array_diff($requests, $lineage)));
     }
 
     /**
@@ -217,10 +270,19 @@ final readonly class EndpointRequestValidator extends CodeValidator
      */
     private static function namedClass(Class_ $class, string $attribute, string $parameter): string
     {
-        return EndpointSyntax::attribute($class, $attribute)
+        return self::namedClassOf($class, $attribute, $parameter)->getOrElse('');
+    }
+
+    /**
+     * The class named by an attribute on a class or a property; none when it names none.
+     *
+     * @return Option<string>
+     */
+    private static function namedClassOf(Class_|Property $holder, string $attribute, string $parameter): Option
+    {
+        return EndpointSyntax::attribute($holder, $attribute)
             ->flatMap(static fn (Attribute $value) => EndpointSyntax::argument($value->args, 0, $parameter))
-            ->flatMap(EndpointSyntax::className(...))
-            ->getOrElse('');
+            ->flatMap(EndpointSyntax::className(...));
     }
 
     /**
@@ -268,6 +330,7 @@ final readonly class EndpointRequestValidator extends CodeValidator
                         'label' => ClassNameText::shortName($name),
                         'path' => self::pagePath($name, $classes),
                         'requests' => $class['pageRequest'] === '' ? [] : [$class['pageRequest']],
+                        'taken' => $class['taken'],
                     ];
 
                     break;
@@ -284,6 +347,7 @@ final readonly class EndpointRequestValidator extends CodeValidator
                 'label' => strtoupper($route['verb']).' '.$route['path'],
                 'path' => $route['path'],
                 'requests' => array_values($requests),
+                'taken' => [],
             ];
         }
     }
@@ -356,13 +420,14 @@ final readonly class EndpointRequestValidator extends CodeValidator
                         'each routed page and action needs its own scoped request beneath the family base',
                         [$shelves],
                         [
-                            "{$shelves}:32\tMissingRequestPage needs exactly one concrete form request of its own.",
-                            "{$shelves}:35\tWrongFamilyPage needs a request that extends ShelfRequest.",
-                            "{$shelves}:39\tUnscopedPage needs #[Scoped] on its request.",
-                            "{$shelves}:62\tShelfDetailsPage needs a request that extends ShelfRequest.",
-                            "{$shelves}:62\tShelfDetailsPage shares its request with WrongFamilyPage.",
-                            "{$shelves}:48\tPOST /shelves shares its request with ShelfIndexPage.",
-                            "{$shelves}:56\tPATCH /shelves/{shelf} needs exactly one concrete form request of its own.",
+                            "{$shelves}:36\tMissingRequestPage needs exactly one concrete form request of its own.",
+                            "{$shelves}:39\tWrongFamilyPage needs a request that extends ShelfRequest.",
+                            "{$shelves}:43\tUnscopedPage needs #[Scoped] on its request.",
+                            "{$shelves}:66\tShelfDetailsPage needs a request that extends ShelfRequest.",
+                            "{$shelves}:66\tShelfDetailsPage shares its request with WrongFamilyPage.",
+                            "{$shelves}:70\tBorrowingPage takes OtherRequest and not the request it names.",
+                            "{$shelves}:52\tPOST /shelves shares its request with ShelfIndexPage.",
+                            "{$shelves}:60\tPATCH /shelves/{shelf} needs exactly one concrete form request of its own.",
                         ],
                     ),
                 ];

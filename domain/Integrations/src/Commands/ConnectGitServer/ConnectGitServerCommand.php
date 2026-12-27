@@ -9,7 +9,9 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\SignIns\Dto\SignIn;
 use Domain\Integrations\Commands\IntegrationAccountCommand;
+use Domain\Integrations\Dto\KeyDetails;
 use Domain\Integrations\Resources\IntegrationAccountResource;
+use Domain\Integrations\Services\GitServerVersionControl;
 use SensitiveParameter;
 
 /**
@@ -22,8 +24,15 @@ final readonly class ConnectGitServerCommand extends IntegrationAccountCommand i
 {
     use HasAuthenticatedActor;
 
+    /**
+     * @param  SignIn  $signIn
+     * @param  string  $provider  the short name of the service the server runs
+     * @param  KeyDetails  $details  what that service says of the key
+     */
     public function __construct(
         #[SensitiveParameter]
         public SignIn $signIn,
+        public string $provider = GitServerVersionControl::KEY,
+        public KeyDetails $details = new KeyDetails(),
     ) {}
 }

@@ -1,6 +1,7 @@
 import StartTerminalSessionController from './StartTerminalSessionController'
 import RequestTerminalChatContinuationController from './RequestTerminalChatContinuationController'
 import ReconnectTerminalChatController from './ReconnectTerminalChatController'
+import WithdrawTerminalChatContinuationController from './WithdrawTerminalChatContinuationController'
 import ChooseStartMenuController from './ChooseStartMenuController'
 import ShowStartMenuController from './ShowStartMenuController'
 import ShowTerminalChatsMenuController from './ShowTerminalChatsMenuController'
@@ -26,6 +27,7 @@ const Controllers = {
     StartTerminalSessionController: Object.assign(StartTerminalSessionController, StartTerminalSessionController),
     RequestTerminalChatContinuationController: Object.assign(RequestTerminalChatContinuationController, RequestTerminalChatContinuationController),
     ReconnectTerminalChatController: Object.assign(ReconnectTerminalChatController, ReconnectTerminalChatController),
+    WithdrawTerminalChatContinuationController: Object.assign(WithdrawTerminalChatContinuationController, WithdrawTerminalChatContinuationController),
     ChooseStartMenuController: Object.assign(ChooseStartMenuController, ChooseStartMenuController),
     ShowStartMenuController: Object.assign(ShowStartMenuController, ShowStartMenuController),
     ShowTerminalChatsMenuController: Object.assign(ShowTerminalChatsMenuController, ShowTerminalChatsMenuController),

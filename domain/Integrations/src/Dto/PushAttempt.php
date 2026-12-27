@@ -14,6 +14,7 @@ final class PushAttempt extends JournalDto
 {
     public function __construct(
         public readonly string $containerName,
+        public readonly string $host,
         public readonly string $repository,
         public readonly string $volume,
         #[SensitiveParameter]

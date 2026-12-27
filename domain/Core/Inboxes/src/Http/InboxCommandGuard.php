@@ -12,7 +12,6 @@ use App\Http\Contracts\PageCommandGuard;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
-use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
@@ -32,7 +31,6 @@ final readonly class InboxCommandGuard implements PageCommandGuard
      * The commands that change nothing for the other members.
      */
     private const array OWN = [
-        HideInboxCommand::class,
         OpenInboxCommand::class,
         ReadMessageCommand::class,
         ReadMessagesCommand::class,

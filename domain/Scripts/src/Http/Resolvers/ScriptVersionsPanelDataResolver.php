@@ -7,10 +7,13 @@ namespace Domain\Scripts\Http\Resolvers;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Scripts\Data\ScriptVersionData;
 use Domain\Scripts\Data\ScriptVersionsPanelData;
 use Domain\Scripts\Http\Requests\ScriptRequest;
+use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptRevision;
 use Override;
 
@@ -19,9 +22,18 @@ use Override;
  *
  * @implements PageResolver<ScriptVersionsPanelData>
  */
-final readonly class ScriptVersionsPanelDataResolver implements PageResolver
+final readonly class ScriptVersionsPanelDataResolver implements PageResolver, PlacedResolver
 {
     public function __construct(private ScriptRequest $request, private ActorResolver $actors) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::to(Script::class, $this->request->recordId());
+    }
 
     /**
      * The Versions panel's content.

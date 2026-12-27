@@ -108,7 +108,7 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
 
     /**
      * Where the card of what was written leads: the job to the child agent, everything after it to that message in its
-     * chat.
+     * chat. It names no host, so a page finds it in its own address.
      */
     private static function addressOf(ChatMark $mark, WorkMessageContent $content): string
     {
@@ -118,12 +118,12 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
         ];
 
         if ($content->type->is(WorkMessageType::Job)) {
-            return route('chats.subagents.show', $parameters);
+            return route('chats.subagents.show', $parameters, absolute: false);
         }
 
         return route('chats.subagents.chat', [
             ...$parameters,
             AgentMessagesRequest::OPENED_MESSAGE => $mark->id,
-        ]);
+        ], absolute: false);
     }
 }

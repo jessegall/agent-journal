@@ -17,42 +17,43 @@ import type { ChatShowPage } from "@generated/types/chat";
  * that panel names with what its page sends. While the start of its agent plays alone, nothing stands around it.
  */
 
+// ----------[ Types ]----------
+
+type ShownParts = Pick<
+    ChatShowPage,
+    | "layout"
+    | "panel"
+    | "cards"
+    | "cardBadges"
+    | "cardContents"
+    | "openPanel"
+    | "conversation"
+    | "wordsOffers"
+    | "messageExtensions"
+    | "entries"
+    | "newestEntries"
+    | "agentBar"
+    | "agentTurn"
+    | "agentMenu"
+    | "agentUsage"
+    | "agentActivity"
+    | "agentText"
+    | "agentStarts"
+    | "connection"
+    | "childStates"
+    | "dock"
+    | "pins"
+    | "agentMessageStates"
+    | "missedReplies"
+>;
+
 // ----------[ Setup ]----------
+
+const props = defineProps<ShownParts>();
 
 defineOptions({
     inheritAttrs: false,
 });
-
-const props =
-    defineProps<
-        Pick<
-            ChatShowPage,
-            | "layout"
-            | "panel"
-            | "cards"
-            | "cardBadges"
-            | "cardContents"
-            | "openPanel"
-            | "conversation"
-            | "wordsOffers"
-            | "messageExtensions"
-            | "entries"
-            | "newestEntries"
-            | "agentBar"
-            | "agentStop"
-            | "agentMenu"
-            | "agentUsage"
-            | "agentActivity"
-            | "agentText"
-            | "agentStarts"
-            | "connection"
-            | "childStates"
-            | "dock"
-            | "pins"
-            | "agentMessageStates"
-            | "missedReplies"
-        >
-    >();
 
 // ----------[ State ]----------
 
@@ -100,7 +101,7 @@ function followStartShow(isAlone: boolean): void {
             :entries="entries"
             :newest-entries="newestEntries"
             :agent-bar="agentBar"
-            :agent-stop="agentStop"
+            :agent-turn="agentTurn"
             :agent-menu="agentMenu"
             :agent-usage="agentUsage"
             :agent-activity="agentActivity"

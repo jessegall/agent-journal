@@ -3,6 +3,7 @@ import { computed, ref, useTemplateRef, watch } from "vue";
 import BesidePanel from "@components/layout/BesidePanel.vue";
 import Splitter from "@components/layout/Splitter.vue";
 import PanelContent from "@components/panel/PanelContent.vue";
+import { providePanelListPlace, type PanelListPlace } from "@shared/panelListPlace";
 import { provideRecordPageVisit } from "@shared/recordPageVisit";
 import { usePanelVisit } from "@shared/usePanelVisit";
 import { useStoredNumber } from "@shared/useStoredNumber";
@@ -49,8 +50,6 @@ const { shownPanel, isLoading, hasFailed, recordPageVisit, tryAgain, close } = u
     () => props.namedPages,
 );
 
-provideRecordPageVisit({ visit: recordPageVisit, tryAgain });
-
 // ----------[ Computed ]----------
 
 const isOpen = computed(() => shownPanel.value.openKey !== undefined);
@@ -71,7 +70,19 @@ const dragged = computed({
 
 watch(isBesidePanel, () => (isMoving.value = true), { flush: "pre" });
 
+// ----------[ Lifecycle ]----------
+
+provideRecordPageVisit({ visit: recordPageVisit, tryAgain });
+providePanelListPlace(placeOfOpenPage);
+
 // ----------[ Methods ]----------
+
+function placeOfOpenPage(): PanelListPlace {
+    const { openKey = "", tabs } = props.panel;
+    const address = tabs.find((tab) => tab.key === openKey)?.href ?? openKey;
+
+    return { name: openKey, address, valueName: (value) => value };
+}
 
 function endMove(): void {
     isMoving.value = false;

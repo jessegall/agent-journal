@@ -51,7 +51,8 @@ final class ChatPlansPageTest extends EngineTestCase
 
         $this->get(route('chats.plans', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('items.items.0.key', $recordId)
-            ->where('items.items.0.group.isFolded', true));
+            ->where('items.items.0.group.isFolded', true)
+            ->where('items.items.0.hasEnded', true));
     }
 
     public function test_the_tab_is_empty_for_a_chat_without_docked_plans(): void

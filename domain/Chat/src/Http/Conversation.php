@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -17,6 +20,7 @@ use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Broadcasts\ChatAgentUsageShown;
 use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatAgentMenuData;
+use Domain\Chat\Data\ChatAgentTurnData;
 use Domain\Chat\Data\ChatAgentUsageData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatEntryListData;
@@ -35,12 +39,16 @@ use Domain\Chat\Http\Resolvers\MissedRepliesResolver;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\StartedAgentStatesResolver;
 use Domain\Chat\Policies\ChatPolicy;
+use Domain\Chat\Support\ChatAgentTurnReader;
 use Domain\Chat\Support\ChatAgentUsageReader;
 use Domain\Chat\Support\ChatConnections;
+use Domain\Chat\Support\ChatNoticeReader;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
+use Domain\Core\Agents\Events\AgentChangeEvent;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\MessageListEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\InboxEvent;
@@ -71,7 +79,10 @@ final class Conversation
         private readonly ChatPolicy $policy,
         private readonly RecordCardRegistry $recordCards,
         private readonly ChatAgentUsageReader $agentUsages,
+        private readonly ChatAgentTurnReader $turns,
         private readonly ChatConnections $connections,
+        private readonly ChatNoticeReader $notices,
+        private readonly UserReader $users,
     ) {}
 
     /**
@@ -86,14 +97,11 @@ final class Conversation
     }
 
     /**
-     * The action that stops the current turn, sent with the broadcast when the turn changes.
+     * The turn of the agent as it is now, sent with the broadcast when it changes.
      */
-    public function agentStop(): LiveProp
+    public function agentTurn(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents(
-            fn (): Option => $this->agentBars()->stopInChat(),
-            $this->agentStopEvents(...),
-        );
+        return DataResolver::liveReadOfNamedEvents($this->turnForViewer(...), $this->agentTurnEvents(...));
     }
 
     /**
@@ -336,7 +344,22 @@ final class Conversation
         return [
             ...DataResolver::broadcastNamesAt($ofChat, [$this->chat->place()]),
             ...$this->agentEvents(...$ofAgent),
+            ...$this->notices->reloadEventsOf([$this->chat->recordId()]),
         ];
+    }
+
+    /**
+     * The turn that runs for the chat; without its tools for whoever reads along, as no broadcast brings them those.
+     */
+    private function turnForViewer(): ChatAgentTurnData
+    {
+        $turn = $this->turns->turnIn($this->chat->recordId());
+
+        if ($this->isViewerMember()) {
+            return $turn;
+        }
+
+        return $turn->withoutTools();
     }
 
     /**
@@ -344,30 +367,42 @@ final class Conversation
      *
      * @return list<string>
      */
-    private function agentStopEvents(): array
+    private function agentTurnEvents(): array
     {
-        $viewerId = $this->current->actor()->actorId();
-
-        if (in_array($viewerId, $this->chat->record()->memberActorIds(), true)) {
+        if ($this->isViewerMember()) {
             return ['.'.ChatAgentTurnShown::nameAt($this->chat->runSubject())];
         }
 
-        return [DataResolver::broadcastNameAt(DriverRunShownEvent::class, $this->chat->place())];
+        $groups = [DriverRunShownEvent::class, AgentStartEvent::class];
+
+        return DataResolver::broadcastNamesAt($groups, [$this->chat->place()]);
     }
 
     /**
-     * The menu of the agent changes with the agent itself and with who is in the chat. It goes by the members of the chat,
-     * as a deleted agent is no longer found there while its actor stays.
+     * Whether the viewer is in the chat, rather than reading along.
+     */
+    private function isViewerMember(): bool
+    {
+        $viewerId = $this->current->actor()->actorId();
+
+        return in_array($viewerId, $this->chat->record()->memberActorIds(), true);
+    }
+
+    /**
+     * The menu of the agent changes with the agent itself and with who is in the chat, and not with its work. It goes by
+     * the members of the chat that are no users, as a deleted agent is no longer found there while its actor stays.
      *
      * @return list<string>
      */
     private function agentMenuEvents(): array
     {
-        $members = array_map(RecordReference::toActor(...), $this->chat->record()->memberActorIds());
+        $memberIds = $this->chat->record()->memberActorIds();
+        $userIds = array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among($memberIds));
+        $agents = array_map(RecordReference::toActor(...), array_values(array_diff($memberIds, $userIds)));
 
         return [
             DataResolver::broadcastNameAt(InboxEvent::class, $this->chat->place()),
-            ...DataResolver::broadcastNamesAt([AgentEvent::class], $members),
+            ...DataResolver::broadcastNamesAt([AgentChangeEvent::class], $agents),
         ];
     }
 
@@ -397,6 +432,8 @@ final class Conversation
         $inbox = $this->chat->record();
         $mayWrite = $this->policy->write($inbox->id);
 
+        $changeHref = ReaderActionAddress::of(UpdateMessageCommand::class, $inbox->id, ReaderActionAddress::QUIET);
+
         return ChatConversationData::builder()
             ->key($inbox->id)
             ->title($inbox->label)
@@ -406,6 +443,7 @@ final class Conversation
             ->composerPlaceholder(__('chat.has_conversation.conversation_of.composer_placeholder'))
             ->sendLabel(__('chat.has_conversation.conversation_of.send_label'))
             ->markDialog(DialogReferenceData::to(MarkDialog::class))
+            ->changeMessageHref($changeHref)
             ->mayWrite($mayWrite)
             ->build();
     }

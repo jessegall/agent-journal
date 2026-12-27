@@ -140,6 +140,39 @@ final class JournalUpdatesScriptTest extends EngineTestCase
         $this->assertSame([str_repeat('a', 64), str_repeat('b', 64), str_repeat('c', 64)], $left);
     }
 
+    #[TestWith(['start.sh', 'run', "# why\nrun\n\n    # how"])]
+    #[TestWith(['start.json', '{"a": 1, "b": 2}', "{\n  \"b\": 2,\n  \"a\": 1\n}"])]
+    #[TestWith(['display.sh', 'run', 'walk'])]
+    public function test_a_change_that_changes_nothing_at_the_start_asks_for_none(
+        string $file,
+        string $before,
+        string $after,
+    ): void {
+        $this->assertSame('', $this->neededStart($file, $before, $after));
+    }
+
+    #[TestWith(['start.sh', 'run', 'walk'])]
+    #[TestWith(['start.json', '{"timeout": 600}', '{"timeout": 3}'])]
+    public function test_a_change_of_what_is_read_at_the_start_asks_for_one(
+        string $file,
+        string $before,
+        string $after,
+    ): void {
+        $this->assertSame("asks for a start\n", $this->neededStart($file, $before, $after));
+    }
+
+    /**
+     * What the step prints for two clients of which this file alone differs.
+     */
+    private function neededStart(string $file, string $before, string $after): string
+    {
+        return $this->runStep('needs_start', [
+            'CHANGED' => $file,
+            'BEFORE' => $before,
+            'AFTER' => $after,
+        ]);
+    }
+
     /**
      * Has the journal answer with the files.
      *

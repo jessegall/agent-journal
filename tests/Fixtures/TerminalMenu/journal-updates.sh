@@ -48,6 +48,15 @@ not_chosen() {
     ! fetch
 }
 
+# Two clients that differ in the file CHANGED alone, which held BEFORE and holds AFTER; the terminal reads start.sh and
+# start.json at its start.
+needs_start() {
+    mkdir -p "$HOME/old" "$HOME/new"
+    printf '%s\n' "$BEFORE" > "$HOME/old/$CHANGED"
+    printf '%s\n' "$AFTER" > "$HOME/new/$CHANGED"
+    ! needs_new_start "$HOME/old" "$HOME/new" 'start.sh start.json' || echo 'asks for a start' >&2
+}
+
 # The yes was for the address before this one.
 other_address() {
     keep_always https://elsewhere.example

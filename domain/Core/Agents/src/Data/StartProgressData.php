@@ -42,6 +42,14 @@ final class StartProgressData extends JournalData
     }
 
     /**
+     * Whether the agent runs by now and reads its prompt.
+     */
+    public function isReadingPrompt(): bool
+    {
+        return $this->step->is(StartStep::ReadPrompt) && $this->status->is(StartStepStatus::Running);
+    }
+
+    /**
      * What the start is doing now or the step at which it failed.
      *
      * @param  AgentStartStatus  $status
@@ -54,14 +62,27 @@ final class StartProgressData extends JournalData
             return __('agents.starts.ready');
         }
 
-        $stepStatus = $status->is(AgentStartStatus::Failed) ? StartStepStatus::Failed : StartStepStatus::Running;
-        $matching = array_filter($steps, static fn (self $step): bool => $step->status->is($stepStatus));
-        $step = array_last($matching)->step ?? StartStep::StartDriver;
+        $step = self::stepOf($status, $steps);
 
         if ($status->is(AgentStartStatus::Failed)) {
             return __("agents.starts.failed.{$step->value}");
         }
 
         return __("agents.starts.doing.{$step->value}");
+    }
+
+    /**
+     * The step the start is at or failed at; that of its program while no step says so.
+     *
+     * @param  AgentStartStatus  $status
+     * @param  list<self>  $steps
+     * @return StartStep
+     */
+    public static function stepOf(AgentStartStatus $status, array $steps): StartStep
+    {
+        $stepStatus = $status->is(AgentStartStatus::Failed) ? StartStepStatus::Failed : StartStepStatus::Running;
+        $matching = array_filter($steps, static fn (self $step): bool => $step->status->is($stepStatus));
+
+        return array_last($matching)->step ?? StartStep::StartDriver;
     }
 }

@@ -5,12 +5,15 @@ declare(strict_types=1);
 return [
     // ----------[ Chat Notice ]----------
 
+    'chat_notice.answer_in_terminal' => 'Answer in the terminal',
     'chat_notice.ask_with_command' => 'Newer files for this terminal · Run in the project folder:',
     'chat_notice.asking' => 'Newer files for this terminal · Question opens in the terminal',
+    'chat_notice.coming' => 'Terminal allowed · Connecting',
     'chat_notice.command' => 'journal chat :chat',
     'chat_notice.newer_files' => 'Newer files for this terminal',
     'chat_notice.offline' => 'Terminal offline · Run in the project folder to continue:',
     'chat_notice.older_files' => 'Terminal runs older files · Close it and run in the project folder:',
+    'chat_notice.question' => 'Needs you · :question',
     'chat_notice.restart_failed' => 'Terminal restart failed · :reason · Run in the project folder:',
     'chat_notice.restarting' => 'Terminal updated · Restarts when the agent rests',
     'chat_notice.update' => 'Update',
@@ -18,6 +21,7 @@ return [
     'chat_notice.updates_command' => 'journal updates',
     'chat_notice.updates_off' => 'Newer files for this terminal · Updates are off in Settings',
     'chat_notice.updating' => 'Newer files for this terminal · Updating',
+    'chat_notice.waiting' => 'Terminal waiting · :machine',
 
     // ----------[ Containers ]----------
 
@@ -31,13 +35,13 @@ return [
     'continuation.another_request' => 'Another terminal asks now · Check its code',
     'continuation.changed' => 'Conversation changed · Choose it again in the terminal',
     'continuation.code' => 'Code :code',
-    'continuation.ended' => 'No longer waiting',
+    'continuation.deny' => 'Deny',
     'continuation.line' => ':chat in the terminal on :machine',
     'continuation.not_allowed' => 'This terminal may not continue this conversation.',
     'continuation.not_requested' => 'No terminal is waiting · Try again from the terminal',
     'continuation.notice_title' => 'Terminal waiting',
+    'continuation.refused' => 'Denied in the chat',
     'continuation.still_open' => 'Open in another terminal',
-    'continuation.waiting' => 'Waiting',
 
     // ----------[ Domain ]----------
 
@@ -54,14 +58,14 @@ return [
 
     // ----------[ Menus ]----------
 
-    'menus.actions.continue_conversation' => 'continue',
+    'menus.actions.continue_conversation' => 'chats',
     'menus.actions.resume_session' => 'sessions',
     'menus.actions.work_without_journal' => 'Without the journal',
     'menus.chats.open_elsewhere' => 'Already open in another terminal',
-    'menus.chats.title' => 'Earlier chats',
+    'menus.chats.title' => 'Chats',
     'menus.chats.today' => 'Today, :time',
     'menus.chats.yesterday' => 'Yesterday, :time',
-    'menus.chats.yours' => 'Chats in this folder',
+    'menus.chats.yours' => 'Chats of this project',
     'menus.choice.account.hint' => 'Driver account for this chat',
     'menus.choice.account.title' => 'Choose an account',
     'menus.choice.available' => 'Available',
@@ -127,7 +131,7 @@ return [
     'menus.start.account_not_usable' => 'Account cannot run this driver · Choose another',
     'menus.start.changed.text' => 'Choices changed · Review and retry',
     'menus.start.changed.title' => 'Choices changed',
-    'menus.start.chats' => 'Earlier chats',
+    'menus.start.chats' => 'Chats',
     'menus.start.chats_line' => 'Continue one',
     'menus.start.driver' => 'Driver',
     'menus.start.effort' => 'Effort',
@@ -148,7 +152,7 @@ return [
     'menus.start.refused.text' => 'One of your choices is not offered. Check them and start again.',
     'menus.start.refused.title' => 'The chat was not started',
     'menus.start.resume' => 'Sessions',
-    'menus.start.resume_line' => 'Resume a chat',
+    'menus.start.resume_line' => 'Resume one',
     'menus.start.skip' => 'Permissions',
     'menus.start.skip_off' => 'Ask each time',
     'menus.start.skip_on' => 'Skip (recommended)',
@@ -238,6 +242,7 @@ return [
     'terminal_texts.launcher.copy_failed' => 'journal: a separate copy of this folder could not be made. Nothing was started.',
     'terminal_texts.launcher.driver_unknown' => 'journal: this version of the journal command cannot start that driver; link the folder again to update it.',
     'terminal_texts.launcher.gone' => 'this is no longer there',
+    'terminal_texts.launcher.kept_flags' => 'Flags: :flags',
     'terminal_texts.launcher.login_unsent' => 'The journal did not send the sign-in of its account.',
     'terminal_texts.launcher.no_driver' => 'journal: there is no driver called :driver. Run journal to choose one.',
     'terminal_texts.launcher.no_panic' => 'journal: no panic started. An agent that works on the journal itself runs it alone on the line: journal panic "<why>"',

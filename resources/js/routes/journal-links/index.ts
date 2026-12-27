@@ -63,55 +63,6 @@ preview.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Domain\JournalLinks\Http\Controllers\LeaveJournalLinkController::__invoke
-* @route '/journal-links/{link}/leave'
-*/
-export const leave = (args: { link: string | number } | [link: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: leave.url(args, options),
-    method: 'post',
-})
-
-leave.definition = {
-    methods: ["post"],
-    url: '/journal-links/{link}/leave',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\JournalLinks\Http\Controllers\LeaveJournalLinkController::__invoke
-* @route '/journal-links/{link}/leave'
-*/
-leave.url = (args: { link: string | number } | [link: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { link: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            link: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        link: args.link,
-    }
-
-    return leave.definition.url
-            .replace('{link}', parsedArgs.link.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\JournalLinks\Http\Controllers\LeaveJournalLinkController::__invoke
-* @route '/journal-links/{link}/leave'
-*/
-leave.post = (args: { link: string | number } | [link: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: leave.url(args, options),
-    method: 'post',
-})
-
-/**
 * @see \Domain\JournalLinks\Http\Controllers\ExchangeController::__invoke
 * @route '/journal-links/{link}/exchange'
 */
@@ -163,7 +114,6 @@ exchange.post = (args: { link: string | number } | [link: string | number ] | st
 const journalLinks = {
     store: Object.assign(store, store),
     preview: Object.assign(preview, preview),
-    leave: Object.assign(leave, leave),
     exchange: Object.assign(exchange, exchange),
     files: Object.assign(files, files),
 }

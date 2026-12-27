@@ -6,10 +6,12 @@ namespace Domain\Plugins\Http\Requests;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Requests\Concerns\ChecksChatInput;
 use Domain\Plugins\Http\Support\ChatDashboardFinder;
+use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
@@ -43,6 +45,14 @@ final class ChatDashboardRequest extends ChatRequest implements ChecksChatInput
         return once(fn (): ProjectPlugin => $this->makeApi(ChatDashboardFinder::class)
             ->choiceIn($this->record(), (string) $this->route('plugin'))
             ->getOrThrow(new NotFoundHttpException()));
+    }
+
+    /**
+     * The plugin the address names as the record whose changes alone reload its dashboard.
+     */
+    public function pluginPlace(): RecordReference
+    {
+        return RecordReference::to(Plugin::class, (string) $this->route('plugin'));
     }
 
     /**

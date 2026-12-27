@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { hasEnded } from "@components/list/hasEnded";
 import PanelItemNote from "@components/list/PanelItemNote.vue";
 import PanelItemStep from "@components/list/PanelItemStep.vue";
 import type { PanelItemData } from "@/generated/types/core";
@@ -30,7 +29,7 @@ const { shown } = useShownPaths();
     >
         <span
             class="max-w-[62%] flex-none truncate text-field font-medium"
-            :class="hasEnded(item) ? 'text-text-3' : 'text-text'"
+            :class="item.hasEnded ? 'text-text-3' : 'text-text'"
         >
             {{ shown(item.label) }}
         </span>

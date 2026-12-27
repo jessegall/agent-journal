@@ -11,7 +11,7 @@ use App\Engine\RequestLog\Resources\RequestLogEntryResource;
 use App\Http\Data\RequestLogData;
 use App\Http\Data\RequestLogItemData;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Requests\RequestLogEntryRequest;
+use App\Http\Requests\SettingRequestLogRequest;
 use Override;
 
 /**
@@ -26,7 +26,7 @@ final readonly class RequestLogDataResolver implements PageResolver
      */
     private const int SHOWN_ENTRIES = 200;
 
-    public function __construct(private RequestLogEntryRequest $request, private ActorNameReader $names) {}
+    public function __construct(private SettingRequestLogRequest $request, private ActorNameReader $names) {}
 
     /**
      * The newest requests, newest first, the one whose details are open marked.
@@ -75,7 +75,7 @@ final readonly class RequestLogDataResolver implements PageResolver
             'entry' => $entry,
             'actorName' => $actorName->getOrElse(__('core.pages.settings.request_log.no_actor')),
             'href' => route('settings.request-log.show', $entry->id),
-            'isOpen' => $entry->id === $this->request->recordId(),
+            'isOpen' => $entry->id === $this->request->entryId(),
         ]);
     }
 }

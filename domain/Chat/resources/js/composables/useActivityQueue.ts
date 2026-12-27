@@ -23,8 +23,8 @@ export const SHORTENING_FROM_LENGTH = 5;
 /** The most commands the queue holds; the oldest is dropped past it. */
 export const QUEUE_LIMIT = 20;
 
-/** How long the last command shows with nothing new before the agent is taken to be thinking. */
-export const THINKING_AFTER_MS = 5000;
+/** How long the last command stands with nothing new before the line is still. */
+export const STILL_AFTER_MS = 1000;
 
 /**
  * The time a command shows while this many wait behind it: 250 ms, 50 ms less for each from the fifth on, never under
@@ -41,26 +41,26 @@ export function showingTime(waiting: number): number {
 }
 
 /**
- * What an agent runs in its turn, shown one at a time for a least time each, and whether it is thinking: nothing new
- * came for five seconds after the turn started or after the last one.
+ * What an agent runs in its turn, shown one at a time for a least time each, and whether the line is still: nothing new
+ * came for a second after the turn started or after the last one. It says nothing of what the agent does.
  */
 export function useActivityQueue(): {
     shown: Ref<ShownActivity | null>;
-    isThinking: Ref<boolean>;
+    isStill: Ref<boolean>;
     start: () => void;
     push: (activity: ShownActivity) => void;
     clear: () => void;
 } {
     const shown = ref<ShownActivity | null>(null);
-    const isThinking = ref(false);
+    const isStill = ref(false);
     const waiting: ShownActivity[] = [];
     let showingTimer: ReturnType<typeof setTimeout> | null = null;
-    let thinkingTimer: ReturnType<typeof setTimeout> | null = null;
+    let stillTimer: ReturnType<typeof setTimeout> | null = null;
 
     /** Starts a turn in which the agent ran nothing yet. */
     function start(): void {
         if (shown.value === null) {
-            startThinkingTimer();
+            startStillTimer();
         }
     }
 
@@ -81,36 +81,36 @@ export function useActivityQueue(): {
 
         if (next === undefined) {
             showingTimer = null;
-            startThinkingTimer();
+            startStillTimer();
 
             return;
         }
 
         shown.value = next;
-        isThinking.value = false;
-        stopThinkingTimer();
+        isStill.value = false;
+        stopStillTimer();
         showingTimer = setTimeout(showNext, ROLL_MS + showingTime(waiting.length));
     }
 
-    function startThinkingTimer(): void {
-        stopThinkingTimer();
-        thinkingTimer = setTimeout(() => {
-            isThinking.value = true;
-        }, THINKING_AFTER_MS);
+    function startStillTimer(): void {
+        stopStillTimer();
+        stillTimer = setTimeout(() => {
+            isStill.value = true;
+        }, STILL_AFTER_MS);
     }
 
-    function stopThinkingTimer(): void {
-        if (thinkingTimer !== null) {
-            clearTimeout(thinkingTimer);
-            thinkingTimer = null;
+    function stopStillTimer(): void {
+        if (stillTimer !== null) {
+            clearTimeout(stillTimer);
+            stillTimer = null;
         }
     }
 
     function clear(): void {
         waiting.length = 0;
         shown.value = null;
-        isThinking.value = false;
-        stopThinkingTimer();
+        isStill.value = false;
+        stopStillTimer();
 
         if (showingTimer !== null) {
             clearTimeout(showingTimer);
@@ -120,5 +120,5 @@ export function useActivityQueue(): {
 
     onBeforeUnmount(clear);
 
-    return { shown, isThinking, start, push, clear };
+    return { shown, isStill, start, push, clear };
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Pages;
 
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -15,7 +16,11 @@ use Domain\Scripts\Events\ScriptStoreValueEvent;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\Http\Requests\ScriptStoreRequest;
 use Domain\Scripts\Http\Resolvers\ScriptStorePanelDataResolver;
+use Domain\Scripts\Models\Script;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -27,12 +32,31 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(ScriptStoreRequest::class)]
 final class ScriptStorePage extends ScriptPanelPageLayout
 {
+    #[Hidden, FromContainer(ScriptStorePanelDataResolver::class)]
+    public ScriptStorePanelDataResolver $storePanel;
+
     /**
-     * @var LiveProp|ScriptStorePanelData
+     * The values the script keeps, and the shared ones it uses.
      */
-    #[DataResolver(ScriptStorePanelDataResolver::class, reloadSignals: [
-        ScriptEvent::class,
-        ScriptStoreValueEvent::class,
-    ])]
-    public LiveProp|ScriptStorePanelData $store;
+    #[Computed]
+    public LiveProp|ScriptStorePanelData $store {
+        get => DataResolver::liveReadOfNamedEvents($this->storePanel->resolve(...), $this->storeEvents(...));
+    }
+
+    /**
+     * The events that change the values: of every script for one with a shared value, as each can start to use it.
+     *
+     * @return list<string>
+     */
+    private function storeEvents(): array
+    {
+        $groups = [ScriptEvent::class, ScriptStoreValueEvent::class];
+        $script = $this->request->record();
+
+        if ($script->sharedStores() === []) {
+            return DataResolver::broadcastNamesAt($groups, [RecordReference::to(Script::class, $script->id)]);
+        }
+
+        return array_map(DataResolver::broadcastNameOf(...), $groups);
+    }
 }

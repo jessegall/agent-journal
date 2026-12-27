@@ -128,7 +128,7 @@ final class Account extends RootModel
         $account->fillFromData($data);
 
         $account->id = $id;
-        $account->label = __('core.engine.drivers.accounts.local_label_prefix').$data->provider->label();
+        $account->label = __('core.engine.drivers.accounts.local_label', ['provider' => $data->provider->label()]);
 
         $account->save();
 

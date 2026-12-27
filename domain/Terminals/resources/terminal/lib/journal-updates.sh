@@ -8,10 +8,11 @@ UPDATE_BYTES_LIMIT=8388608
 UPDATE_FILES_LIMIT=1000
 # The minutes before files that could not be fetched are asked for again, and those a fetch may take.
 UPDATE_RETRY_MINUTES=5
-# What only a new start of a terminal takes over: the settings its driver reads, the display around it and what starts it.
-START_FILES='claude-channel.json claude-mcp.json claude-settings.json codex-config.toml codex-hooks.json journal-channel.sh
-    launcher.sh run-provider.sh run-with-waiter.sh lib/drivers/claude.sh lib/drivers/codex.sh lib/project-instructions.sh
-    lib/run-driver.sh lib/switch-key.sh lib/terminal-display.sh lib/unsent-text.jq'
+# What only a new start of a terminal takes over, whatever its driver; what a driver itself reads at its start alone stands
+# in its wake file.
+START_FILES='launcher.sh run-provider.sh lib/project-instructions.sh lib/run-driver.sh lib/driver-flags.sh'
+# The display around the driver, for one that cannot go on with newer lines while it runs.
+DISPLAY_FILES='lib/switch-key.sh lib/terminal-display.sh lib/unsent-text.jq'
 
 # The folder of the files of one address: print_updates_folder <origin>
 print_updates_folder() {
@@ -208,15 +209,23 @@ remove_old_clients() {
     done
 }
 
-# Whether the newer client changes something that only a new start of the terminal takes:
-# needs_new_start <client it started with> <newer client>
+# Whether the newer client changes one of the files that only a new start of the terminal takes:
+# needs_new_start <client it started with> <newer client> <files>
 needs_new_start() {
-    [ -d "$1" ] && [ -d "$2" ] && [ "$1" != "$2" ] && [ "$(print_start_digest "$1")" != "$(print_start_digest "$2")" ]
+    [ -d "$1" ] && [ -d "$2" ] && [ "$1" != "$2" ] &&
+        [ "$(print_start_digest "$1" "$3")" != "$(print_start_digest "$2" "$3")" ]
 }
 
+# The digest of what the files do: a comment, an empty line or the layout of a JSON file changes nothing:
+# print_start_digest <client> <files>
 print_start_digest() (
     cd "$1" || exit 0
-    for file in $START_FILES; do
-        [ ! -f "$file" ] || { printf '%s\n' "$file"; cat "$file"; }
+    for file in $2; do
+        [ -f "$file" ] || continue
+        printf '%s\n' "$file"
+        case "$file" in
+            *.json) jq -cS . "$file" ;;
+            *) grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$file" ;;
+        esac
     done | sha256_of
 )

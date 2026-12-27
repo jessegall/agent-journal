@@ -81,7 +81,8 @@ final class AgentActionsData extends RecordActionsData
             ->withConfirm(__('agents.actions.delete_busy_question', [
                 'name' => $agent->name,
                 'reason' => $reason,
-            ]));
+            ]))
+            ->removing($agent->id);
     }
 
     /**

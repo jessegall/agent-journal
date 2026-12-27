@@ -100,7 +100,7 @@ return [
     'example.branches.when' => 'Mondays',
     'example.branches.profile' => 'Developer',
     'example.branches.role' => 'Developer',
-    'example.branches.work' => "Remove local branches that are merged.\nList what you removed.",
+    'example.branches.work' => "Remove branches that are merged.\nList what you removed.",
 
     // ----------[ Example Tab ]----------
 

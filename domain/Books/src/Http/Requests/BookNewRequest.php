@@ -17,14 +17,24 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class BookNewRequest extends BookRequest
 {
     /**
-     * The page has no input of its own to check.
+     * The agent whose project the page asks for.
      *
      * @return array<string, mixed>
      */
     #[Override]
     public function rules(): array
     {
-        return [];
+        return ['writer' => ['sometimes', 'string', 'max:191']];
+    }
+
+    /**
+     * The id of the agent chosen to write the book; none before one is chosen.
+     *
+     * @return Option<string>
+     */
+    public function writer(): Option
+    {
+        return Option::fromValue($this->validated('writer'));
     }
 
     /**

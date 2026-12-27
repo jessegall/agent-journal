@@ -7,7 +7,6 @@ import Dialog from "@components/dialog/Dialog.vue";
 import Field from "@components/form/Field.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { MadeInviteData } from "@generated/types/journallinks";
-import { withdraw } from "@generated/routes/journal-invites";
 import { translate } from "@shared/translate";
 import { useCopy } from "@shared/useCopy";
 import { useNow } from "@shared/useNow";
@@ -48,7 +47,7 @@ const copyIcon = computed(() => (outcome.value === "copied" ? "tick" : "copy"));
 // ----------[ Methods ]----------
 
 function takeBack(): void {
-    withdrawal.post(withdraw.url({ invite: props.invite.id }), {
+    withdrawal.post(props.invite.withdrawHref, {
         preserveScroll: true,
         onSuccess: () => emit("close"),
     });

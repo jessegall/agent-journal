@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One chat with the notes docked in it listed in the panel beside it: the page a note beside a chat goes back to.
  */
 #[TypeScript]
-#[ListsRecords(Note::class)]
+#[ListsRecords(Note::class, 'notes.show')]
 #[PageRequest(ChatNotesRequest::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[EmptyNotice('notes.chat_panel.empty_notice.title', 'notes.chat_panel.empty_notice.text')]

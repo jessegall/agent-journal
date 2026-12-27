@@ -28,6 +28,7 @@ use Domain\Terminals\Http\Controllers\TakeAgentLoginController;
 use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
 use Domain\Terminals\Http\Controllers\TakeWaitingAgentsController;
 use Domain\Terminals\Http\Controllers\WakeTerminalDriverController;
+use Domain\Terminals\Http\Controllers\WithdrawTerminalChatContinuationController;
 use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Domain\Terminals\Http\Middleware\StopWorkOfEndedRunMiddleware;
 use Domain\Terminals\Http\Middleware\UndrawableScreenMiddleware;
@@ -48,6 +49,9 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
 
         Route::post('/terminal/chats/{chat}/reconnect', ReconnectTerminalChatController::class)
             ->name('terminals.chats.reconnect');
+
+        Route::post('/terminal/chats/{chat}/withdraw', WithdrawTerminalChatContinuationController::class)
+            ->name('terminals.chats.withdraw');
 
         Route::post('/terminal/menus/v1/start', ChooseStartMenuController::class)
             ->middleware(UndrawableScreenMiddleware::class)

@@ -13,7 +13,9 @@ use App\Http\Data\NextStepData;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use Domain\Projects\Data\NewProjectFormData;
 use Domain\Projects\Data\RemoteBranchesData;
+use Domain\Projects\Data\RepositoryChoicesData;
 use Domain\Projects\Http\Resolvers\RemoteBranchesResolver;
+use Domain\Projects\Http\Resolvers\RepositoryChoicesResolver;
 use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -29,6 +31,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[StepComponent('components/setups/NewProjectStep')]
 final class NewProjectDialog extends AddProjectStepDialog
 {
+    /**
+     * The repositories to choose from, read once the step shows.
+     */
+    #[DataResolver(RepositoryChoicesResolver::class)]
+    public OptionalProp|RepositoryChoicesData $repositoryChoices;
+
     /**
      * The branches of the remote typed in the form, read only when a remote is typed.
      */

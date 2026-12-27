@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Wording;
 
 use Override;
+use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\FrontendTextScan;
 use Tests\Architecture\Support\ScriptLabelReader;
 use Tests\Support\ScanCache\NodeIndex;
@@ -17,7 +19,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * Every text a user reads on screen, for review: a .vue template's text and label-like attributes, label-like keys in
  * .vue and .ts scripts, and the strings a PHP method named for a screen text returns. Each fact is "line<TAB>text"; the
- * texts not on the reviewed list are the faults, and the accept-screen-texts tool records them as reviewed.
+ * texts not on the reviewed list are the faults, and the accept-screen-texts tool records them as reviewed. A language
+ * file holds texts only, so of those the ones with a word the journal has a name of its own for are found.
  *
  * @extends CodeValidator<string>
  */
@@ -38,7 +41,21 @@ final readonly class ScreenTextValidator extends CodeValidator
         'messages',
     ];
 
-    private const array SKIPPED_PATH_SEGMENTS = ['/generated/', '.test.', '/node_modules/'];
+    private const array SKIPPED_PATH_SEGMENTS = ['/generated/', '.test.', '/node_modules/', '/prompts.php'];
+
+    private const string LANGUAGE_FOLDER = '/lang/en/';
+
+    /**
+     * The words a screen says in another way: Your machine for what is local or native, and Built-in for what is
+     * shipped. A keyword of a script, written in capitals, is none of them.
+     */
+    private const string REFUSED_WORDS = '/(?<!:)\b(?:[Ll]ocal(?:ly)?|[Nn]ative(?:ly)?'
+        .'|[Ss]hipped|[Ss]hips with|[Cc]omes with the journal)\b/';
+
+    /**
+     * What the keys of the texts for an agent hold.
+     */
+    private const string AGENT_KEYS = '/(?:^|\.)mcp\./';
 
     // ----------[ Rule ]----------
 
@@ -48,7 +65,7 @@ final readonly class ScreenTextValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'screen-texts:1';
+        return 'screen-texts:2';
     }
 
     /**
@@ -71,6 +88,8 @@ final readonly class ScreenTextValidator extends CodeValidator
             base_path('app'),
             ...self::domainCode(),
             ...self::domainFolders('resources/js'),
+            base_path('lang'),
+            ...self::domainFolders('lang'),
         ];
     }
 
@@ -102,7 +121,8 @@ final readonly class ScreenTextValidator extends CodeValidator
     public function message(): string
     {
         return 'Read each screen text aloud, rewrite what a user would not say (a label is the short word a dashboard '
-            .'shows, an explanation a plain sentence), then record them with: php tools/refactor accept-screen-texts';
+            .'shows, an explanation a plain sentence), then record them with: php tools/refactor accept-screen-texts. '
+            .'In a language file say Your machine, not local or native, and Built-in, not shipped.';
     }
 
     /**
@@ -215,13 +235,17 @@ final readonly class ScreenTextValidator extends CodeValidator
     }
 
     /**
-     * The strings a PHP method named for a screen text holds.
+     * The strings a PHP method named for a screen text holds, or the refused texts of a language file.
      *
      * @param  ParsedFile  $file
      * @return list<array{int, string}>
      */
     private static function inPhp(ParsedFile $file): array
     {
+        if (str_contains($file->path, self::LANGUAGE_FOLDER)) {
+            return self::inLanguageFile($file);
+        }
+
         $texts = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassMethod::class) as $method) {
@@ -237,6 +261,31 @@ final readonly class ScreenTextValidator extends CodeValidator
         }
 
         return array_values(array_filter($texts));
+    }
+
+    /**
+     * The texts of a language file that a user reads with a word the journal has a name of its own for.
+     *
+     * @param  ParsedFile  $file
+     * @return list<array{int, string}>
+     */
+    private static function inLanguageFile(ParsedFile $file): array
+    {
+        $texts = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, ArrayItem::class) as $item) {
+            if (! $item->key instanceof String_ || ! $item->value instanceof String_) {
+                continue;
+            }
+
+            $isForAgent = self::regexMatch(self::AGENT_KEYS, $item->key->value) === 1;
+
+            if (! $isForAgent && self::regexMatch(self::REFUSED_WORDS, $item->value->value) === 1) {
+                $texts[] = [$item->value->getStartLine(), FrontendTextScan::oneLine($item->value->value)];
+            }
+        }
+
+        return $texts;
     }
 
     /**
@@ -259,12 +308,28 @@ final readonly class ScreenTextValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * Its own tests, for what its fixtures cannot say: none written yet.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends CodeValidatorTestCase {};
+        return new class($this) extends CodeValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            #[Override]
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a text that says local or shipped is found, and a keyword or a text for an agent is not',
+                        ['tests/Fixtures/ScreenTextWords/lang/en/crates.php'],
+                        [
+                            "8\tOn a local machine",
+                            "9\tShipped with the journal",
+                        ],
+                    ),
+                ];
+            }
+        };
     }
 }

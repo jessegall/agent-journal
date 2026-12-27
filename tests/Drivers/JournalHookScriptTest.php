@@ -162,6 +162,24 @@ final class JournalHookScriptTest extends EngineTestCase
         File::delete($received);
     }
 
+    #[TestWith(['PermissionRequest'])]
+    #[TestWith(['PreCompact'])]
+    #[TestWith(['PostCompact'])]
+    #[TestWith(['Interrupt'])]
+    public function test_a_hook_the_journal_does_nothing_with_ends_without_a_request(string $hookType): void
+    {
+        $received = sys_get_temp_dir().'/journal-received-'.Str::random(8);
+        $refusal = [
+            'stderr' => 'Go on.',
+            'exitCode' => 2,
+        ];
+
+        $result = $this->relay($refusal, $hookType, received: $received);
+
+        $this->assertSame([0, '', ''], [$result->exitCode(), $result->output(), $result->errorOutput()]);
+        $this->assertFileDoesNotExist($received);
+    }
+
     public function test_the_tools_of_a_program_the_agent_starts_in_its_shell_follow_the_rules_of_the_agent(): void
     {
         $refusal = [

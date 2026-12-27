@@ -10,14 +10,12 @@ use Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
 use Domain\Integrations\Http\Controllers\ConnectGitServerController;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
-use Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController;
 use Domain\Integrations\Http\Controllers\FinishRemoteSignInController;
 use Domain\Integrations\Http\Controllers\ReadProposedServiceController;
 use Domain\Integrations\Http\Controllers\ReadServiceController;
 use Domain\Integrations\Http\Controllers\RelayGitController;
 use Domain\Integrations\Http\Controllers\RelayGithubApiController;
 use Domain\Integrations\Http\Controllers\RelayGitServerController;
-use Domain\Integrations\Http\Controllers\RenewConnectCodeController;
 use Domain\Integrations\Http\Controllers\RenewIntegrationAccountController;
 use Domain\Integrations\Http\Controllers\ReviewProposalController;
 use Domain\Integrations\Http\Controllers\SaveServiceController;
@@ -34,7 +32,6 @@ use Domain\Integrations\Http\Middleware\ActAsGitCaller;
 use Domain\Integrations\Http\Middleware\ActAsGithubCaller;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 // The connect script runs on the user's own machine with no session: the one-time code is its only way in.
 Route::get('/github/{code}', ShowConnectScriptController::class)
@@ -115,7 +112,7 @@ Route::post('/integrations/{integration}/approve', RenewIntegrationAccountContro
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.approve.store');
 
-Route::post('/integrations/git-servers', ConnectGitServerController::class)
+Route::post('/integrations/git-servers/{service}', ConnectGitServerController::class)
     ->middleware('throttle:20,1')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.git-servers.store');
@@ -174,7 +171,3 @@ Route::post(
     '/setup/github/account/{integration}/repository',
     ChooseGithubRepositorySetupController::class,
 )->name('setup.connect.github.account.repository.choose');
-Route::post('/actions/RenewConnectCodeCommand/{target}', RenewConnectCodeController::class)
-    ->missing(static fn () => throw new NotFoundHttpException());
-Route::post('/actions/DeleteIntegrationAccountCommand/{target}', DeleteIntegrationAccountController::class)
-    ->missing(static fn () => throw new NotFoundHttpException());

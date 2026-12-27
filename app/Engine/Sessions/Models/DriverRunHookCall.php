@@ -193,6 +193,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             refusedCallIds: $call->refusedCallIds,
             stoppedBackgroundId: $call->stoppedBackgroundId,
             isFailedTool: $call->isFailedTool,
+            question: $observed->keptQuestion(),
             changesWhatShows: self::changesWhatShows($run, $call),
             changesTurn: $run->wasChanged(['is_in_turn', 'current_turn_id']),
         );
@@ -802,14 +803,19 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
-     * Limits the query to the requests whose tool still runs: let through, and not finished.
+     * Limits the query to the requests whose tool still runs: let through, and not finished. One saved before its decision
+     * was kept counts as let through.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function stillRunning(Builder $query): void
     {
-        $query->unrefused()->whereNotExists(self::finishOfSameCall(...));
+        $query->unrefused()
+            ->where(static fn (Builder $kept): Builder => $kept
+                ->whereNull('decision')
+                ->orWhereNotIn('decision', [HookDecision::Deny, HookDecision::Stop]))
+            ->whereNotExists(self::finishOfSameCall(...));
     }
 
     /**

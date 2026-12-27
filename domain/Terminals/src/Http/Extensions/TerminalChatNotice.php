@@ -6,23 +6,29 @@ namespace Domain\Terminals\Http\Extensions;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use Domain\Chat\Contracts\ChatNoticeSource;
 use Domain\Chat\Dto\ChatNotice;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
 use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Enums\UpdateFailure;
+use Domain\Terminals\Events\TerminalWaitEvent;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\ContinuationApproval;
 use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Override;
 
 /**
- * Has a chat say that its terminal is closed, with the command that opens it again, or how it takes the newer files of
- * the journal: by itself, or once its user asks for that. A child agent takes them by itself.
+ * Has a chat say that its terminal is closed, with the command that opens it again; that a terminal waits to go on with it,
+ * with Allow; what its driver asks its user there; or how it takes the newer files of the journal: by itself, or once its user asks for that. A child agent
+ * takes them by itself.
  */
 final readonly class TerminalChatNotice implements ChatNoticeSource
 {
@@ -30,6 +36,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
         private TerminalUpdateLog $terminals,
         private TerminalUpdateOffer $offers,
         private DriverRunStore $runs,
+        private ContinuationApproval $approval,
     ) {}
 
     /**
@@ -40,17 +47,112 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     {
         $terminalInboxId = self::terminalInboxOf($agentActorId, $inboxId);
 
-        $filters = DriverRunFilters::byActors($agentActorId)->forSubjects(InboxSubject::of($terminalInboxId));
+        // A terminal may ask to go on with a chat whose own only went quiet, so this comes before what that one says.
+        return TerminalChat::query()->forAgent($agentActorId)->inInbox($terminalInboxId)->option()
+            ->flatMap($this->requestNoticeOf(...))
+            ->orElse($this->terminalNoticeOf($agentActorId, $terminalInboxId));
+    }
+
+    /**
+     * That the terminal of the chat is closed, what its driver asks there, or how it takes newer files; none while it has
+     * nothing to say.
+     *
+     * @param  string  $agentActorId
+     * @param  string  $inboxId
+     * @return Option<ChatNotice>
+     */
+    private function terminalNoticeOf(string $agentActorId, string $inboxId): Option
+    {
+        $filters = DriverRunFilters::byActors($agentActorId)->forSubjects(InboxSubject::of($inboxId));
 
         if (! $this->runs->exists($filters->open())) {
-            return new Some(self::noticeWith($this->offlineTextOf($agentActorId, $terminalInboxId), $terminalInboxId));
+            return new Some(self::noticeWith($this->offlineTextOf($agentActorId, $inboxId), $inboxId));
         }
 
-        return TerminalChat::query()->forAgent($agentActorId)->inInbox($terminalInboxId)->connected()->option()
+        return TerminalChat::query()->forAgent($agentActorId)->inInbox($inboxId)->connected()->option()
             ->filter(static fn (TerminalChat $chat): bool => $chat->parent_actor_id->isEmpty())
-            ->flatMap(fn (TerminalChat $chat): Option => $this->terminals->stateOf($chat->driver_run_id)
-                ->filter(static fn (TerminalUpdateData $state): bool => $state->isBehind())
-                ->map(fn (TerminalUpdateData $state): ChatNotice => $this->updateNoticeOf($chat, $state)));
+            ->flatMap(fn (TerminalChat $chat): Option => $chat->open_question
+                ->map(self::openQuestionNoticeOf(...))
+                ->orElse($this->filesNoticeOf($chat)));
+    }
+
+    /**
+     * What the driver asks its user, who can only answer in the terminal.
+     */
+    private static function openQuestionNoticeOf(string $question): ChatNotice
+    {
+        return new ChatNotice(
+            __('terminals.chat_notice.question', ['question' => $question]),
+            detail: new Some(__('terminals.chat_notice.answer_in_terminal')),
+        );
+    }
+
+    /**
+     * How the terminal takes the newer files of the journal; none when it works with the newest.
+     *
+     * @param  TerminalChat  $chat
+     * @return Option<ChatNotice>
+     */
+    private function filesNoticeOf(TerminalChat $chat): Option
+    {
+        return $this->terminals->stateOf($chat->driver_run_id)
+            ->filter(static fn (TerminalUpdateData $state): bool => $state->isBehind())
+            ->map($this->updateNoticeOf($chat, ?));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function waitingAmong(array $inboxIds): array
+    {
+        return TerminalChat::query()->inInboxes($inboxIds)->waitingForUser()->pluck('inbox_id')->values()->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reloadEventsOf(array $inboxIds): array
+    {
+        $terminals = TerminalChat::query()->inInboxes($inboxIds)->pluck('inbox_id')
+            ->unique()
+            ->map(RecordReference::to(Inbox::class, ?))
+            ->values()
+            ->all();
+
+        return DataResolver::broadcastNamesAt([TerminalWaitEvent::class], $terminals);
+    }
+
+    /**
+     * The terminal that waits to go on with the chat, by its machine and its code, with Allow and Deny for the owner; once
+     * it is allowed, that it comes. None when no terminal requested it.
+     *
+     * @param  TerminalChat  $chat
+     * @return Option<ChatNotice>
+     */
+    private function requestNoticeOf(TerminalChat $chat): Option
+    {
+        if ($chat->isTerminalComing()) {
+            return new Some(new ChatNotice(__('terminals.chat_notice.coming')));
+        }
+
+        return $chat->continue_machine
+            ->filter(static fn (): bool => $chat->isWaitingForOwner())
+            ->map(fn (string $machine): ChatNotice => new ChatNotice(
+                __('terminals.chat_notice.waiting', ['machine' => $machine]),
+                action: $this->approval->actionFor($chat),
+                detail: $chat->continue_code->map(self::codeLineOf(...)),
+                refusal: $this->approval->refusalFor($chat),
+            ));
+    }
+
+    /**
+     * The code the terminal shows, which the user compares.
+     */
+    private static function codeLineOf(string $code): string
+    {
+        return __('terminals.continuation.code', ['code' => $code]);
     }
 
     /**

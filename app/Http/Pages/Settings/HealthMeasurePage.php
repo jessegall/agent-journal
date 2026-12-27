@@ -12,7 +12,6 @@ use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\Health\HealthMeasurePanelData;
 use App\Http\Layouts\Settings\HealthPageLayout;
-use App\Http\Requests\HealthMeasureRequest;
 use App\Http\Requests\SettingHealthShowRequest;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -35,8 +34,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ChildScreen('check', 'settings.health.show', 'core.pages.settings.health.check_label', Icon::Activity, 10)]
 final class HealthMeasurePage extends HealthPageLayout
 {
-    #[Hidden, FromContainer(HealthMeasureRequest::class)]
-    public HealthMeasureRequest $request;
+    #[Hidden, FromContainer(SettingHealthShowRequest::class)]
+    public SettingHealthShowRequest $request;
 
     /**
      * The measure the address names.
@@ -51,7 +50,7 @@ final class HealthMeasurePage extends HealthPageLayout
     protected function panelTabs(): array
     {
         $measure = $this->request->measure();
-        $tab = ChildScreenTabData::ofPage(self::class, [HealthMeasureRequest::MEASURE => $measure->value]);
+        $tab = ChildScreenTabData::ofPage(self::class, [SettingHealthShowRequest::MEASURE => $measure->value]);
 
         return [$tab->named($measure->label())];
     }

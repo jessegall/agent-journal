@@ -12,19 +12,12 @@ use Tests\Support\EngineTestCase;
 #[Tests(ProjectSource::class)]
 final class ProjectSourceTest extends EngineTestCase
 {
-    #[TestWith(['https://github.com/acme/shop.git'])]
-    #[TestWith(['git@github.com:acme/shop.git'])]
-    public function test_a_repository_on_github_has_its_page_there(string $remote): void
-    {
-        $this->assertSame('https://github.com/acme/shop', ProjectSource::siteOf($remote)->get());
-    }
-
     #[TestWith(['https://git.example.com/acme/shop.git'])]
-    #[TestWith(['https://git.example.com/mirrors/github.com/acme/shop'])]
-    #[TestWith(['git@github.com.example.org:acme/shop.git'])]
-    public function test_one_elsewhere_has_none_also_with_the_name_of_github_in_its_address(string $remote): void
+    #[TestWith(['https://ada:word@git.example.com/acme/shop/'])]
+    #[TestWith(['git@git.example.com:acme/shop.git'])]
+    public function test_a_repository_shows_with_its_host_however_its_address_is_written(string $remote): void
     {
-        $this->assertTrue(ProjectSource::siteOf($remote)->isEmpty());
+        $this->assertSame('git.example.com/acme/shop', ProjectSource::repositoryOf($remote));
     }
 
     #[TestWith(['git@git.example.com:acme/shop.git', 'https://git.example.com/acme/shop.git'])]

@@ -6,7 +6,7 @@ const LINES = "[data-record-card-toggle], [data-done-cards-toggle]";
 
 /** Whether the record of the card waits for the viewer. */
 export function waitsForViewer(item: DockItemData): boolean {
-    return item.card.value?.tone === "waiting";
+    return item.card.value?.isWaitingForViewer === true;
 }
 
 /**

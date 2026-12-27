@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import StateBadge from "@components/feedback/StateBadge.vue";
 import type { EngineServiceItemData, ServicesLabelsData } from "@/generated/types/core";
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -22,7 +23,6 @@ const labels: ServicesLabelsData = {
     container: "Container",
     purpose: "Purpose",
     reported: "Reported",
-    notReported: "Not reported",
     noAgentsTitle: "No agent containers",
     noAgentsText: "None run now.",
     copyLog: "Copy log",
@@ -53,5 +53,17 @@ describe("ServicesEngineList", () => {
     it("shows every column, and only the first three while a service's log is open beside it", () => {
         expect(headingsOf(null)).toEqual(["Service", "Status", "Health", "Since", "CPU", "Memory", "Restarts"]);
         expect(headingsOf("journal-app-1")).toEqual(["Service", "Status", "Health"]);
+    });
+
+    it("shows a service that runs apart from one that does not, whatever its state is called", () => {
+        const toneOf = (isRunning: boolean): string => {
+            const item = { ...app, isRunning, statusLabel: "Resting" };
+            const list = mount(ServicesEngineList, { props: { items: [item], labels, chosen: null } });
+
+            return list.getComponent(StateBadge).props("tone");
+        };
+
+        expect(toneOf(true)).toBe("good");
+        expect(toneOf(false)).toBe("danger");
     });
 });

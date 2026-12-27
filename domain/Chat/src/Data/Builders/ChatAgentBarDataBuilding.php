@@ -11,7 +11,6 @@ use App\Engine\Options\Option;
 use Domain\Chat\Data\AgentChangeData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
-use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\ProjectLocationData;
 
 /**
@@ -70,17 +69,6 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the stop set.
-     *
-     * @param  Option<ChatStopData>|ChatStopData  $stop
-     * @return self
-     */
-    public function stop(mixed $stop): self
-    {
-        return $this->with('stop', $stop);
-    }
-
-    /**
      * The builder with the waiting label set.
      *
      * @param  string  $waitingLabel
@@ -122,6 +110,17 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     public function isOffline(bool $isOffline): self
     {
         return $this->with('isOffline', $isOffline);
+    }
+
+    /**
+     * The builder with the is starting set.
+     *
+     * @param  bool  $isStarting
+     * @return self
+     */
+    public function isStarting(bool $isStarting): self
+    {
+        return $this->with('isStarting', $isStarting);
     }
 
     /**

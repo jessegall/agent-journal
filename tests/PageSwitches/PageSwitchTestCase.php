@@ -6,8 +6,8 @@ namespace Tests\PageSwitches;
 
 use App\Engine\Reflection\Reflector;
 use App\Http\Controllers\RenderPageController;
-use App\Http\Requests\RecordRequest;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 use Inertia\AlwaysProp;
 use Inertia\ResponseFactory;
@@ -200,7 +200,7 @@ abstract class PageSwitchTestCase extends PageTestCase
      */
     private static function isOfRecordRequest(array $call): bool
     {
-        return Reflector::of($call['class'])->is(RecordRequest::class);
+        return Reflector::of($call['class'])->is(FormRequest::class);
     }
 
     /**

@@ -33,6 +33,14 @@ final class ShippedInstructionRequest extends FormRequest
      */
     public function piece(): Instruction
     {
+        return once($this->namedPiece(...));
+    }
+
+    /**
+     * The piece with the key of the address, among all that is shipped.
+     */
+    private function namedPiece(): Instruction
+    {
         $key = $this->route('piece');
         $actor = $this->container->make(CurrentActor::class)->actor();
         $pieces = $this->container->make(InstructionComposer::class)->shippedPieces($actor);

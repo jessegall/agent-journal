@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { useRouterMiddleware } from "@/framework/routerMiddleware";
 
 const reload = vi.fn();
 
@@ -10,9 +11,14 @@ vi.mock("./automaticRequests", () => ({
 
 const { liveReloads } = await import("./liveReloadQueue");
 
-/** Tells the page of a live update as Inertia does, and gives whether the page may still use its values. */
+/** Raises a live update on the page as Inertia does, and gives whether the page may still use its values. */
 function isLeftToInertia(props: string[], payload: unknown): boolean {
     return document.dispatchEvent(new CustomEvent("inertia:live", { cancelable: true, detail: { props, payload } }));
+}
+
+/** Raises the start or the end of a reload of the props, as Inertia does. */
+function tellOfReload(name: "start" | "finish", only: string[]): void {
+    document.dispatchEvent(new CustomEvent(`inertia:${name}`, { detail: { visit: { only } } }));
 }
 
 describe("liveReloadQueue", () => {
@@ -44,6 +50,25 @@ describe("liveReloadQueue", () => {
         expect(reload).toHaveBeenCalledWith({ only: ["entries"] });
     });
 
+    it("follows the reloads of the router until its middleware is taken off", () => {
+        const remove = useRouterMiddleware([liveReloads]);
+
+        tellOfReload("start", ["entries"]);
+        liveReloads.takesOver(["entries"], {});
+        vi.runOnlyPendingTimers();
+        expect(reload).not.toHaveBeenCalled();
+
+        tellOfReload("finish", ["entries"]);
+        expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["entries"] });
+
+        remove();
+        reload.mockClear();
+        tellOfReload("start", ["pins"]);
+        liveReloads.takesOver(["pins"], {});
+        vi.runOnlyPendingTimers();
+        expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["pins"] });
+    });
+
     it("reads nothing again when no update came during the reload", () => {
         liveReloads.noteLoading(["members"]);
         liveReloads.readWaitingAfter(["members"]);
@@ -63,10 +88,10 @@ describe("liveReloadQueue", () => {
     });
 
     it("applies Working and the end of the turn from the payload without reading", () => {
-        const stop = { url: "/stop", label: "Stop", isRequested: false };
+        const agentTurn = { isWorking: true, isThinking: false, stop: null };
 
-        expect(liveReloads.takesOver(["agentStop"], { __inertia: { props: { agentStop: stop } } })).toBe(false);
-        expect(liveReloads.takesOver(["agentStop"], { __inertia: { props: { agentStop: null } } })).toBe(false);
+        expect(liveReloads.takesOver(["agentTurn"], { __inertia: { props: { agentTurn } } })).toBe(false);
+        expect(liveReloads.takesOver(["agentTurn"], { __inertia: { props: { agentTurn: null } } })).toBe(false);
         vi.runOnlyPendingTimers();
 
         expect(reload).not.toHaveBeenCalled();

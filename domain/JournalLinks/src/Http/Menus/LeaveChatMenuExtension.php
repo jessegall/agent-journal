@@ -14,6 +14,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Menus\ChatMenu;
+use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Policies\JournalLinkPolicy;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
@@ -53,7 +54,12 @@ final readonly class LeaveChatMenuExtension implements MenuExtension
      */
     private static function leaving(JournalLink $link): PageActionData
     {
-        return PageActionData::post(__('journal-links.leave.label'), route('journal-links.leave', $link->id))
+        return PageActionData::ofCommand(
+            __('journal-links.leave.label'),
+            LeaveJournalLinkCommand::class,
+            $link->id,
+            ['notice' => __('journal-links.link.left')],
+        )
             ->withConfirm(__('journal-links.leave.confirm'))
             ->withConfirmLine(__('journal-links.leave.line'))
             ->withIcon(Icon::SignOut)

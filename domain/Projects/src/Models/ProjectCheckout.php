@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use Carbon\CarbonImmutable;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -63,6 +64,8 @@ use Override;
  * @property string $source_generation
  * @property CarbonImmutable $chosen_at
  * @property bool $is_remote_unread
+ * @property bool $has_git_settings
+ * @property ClearableOption<string> $settings_generation
  * @property-read Inbox|null $assignmentInbox
  * @property-read Project $project
  * @property-read ProjectCheckout|null $sharedFrom
@@ -76,6 +79,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forAssignment(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inRepositoryOf(ProjectStorage $storage)
  * @method static \App\Engine\Domains\ModelQuery<static> mountedBy(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -85,6 +89,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> separateCopy()
  * @method static \App\Engine\Domains\ModelQuery<static> sharedForOccurrence(string $actorId, string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Projects\Enums\ProjectCheckoutStatus $status)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutGitSettings()
  * @method static \App\Engine\Domains\ModelQuery<static> worktreesOf(string $storageId)
  *
  * @mixin \Eloquent
@@ -109,6 +114,7 @@ final class ProjectCheckout extends RootModel
         'start_commit' => Option::NONE,
         'branch' => Option::NONE,
         'is_remote_unread' => false,
+        'has_git_settings' => false,
         'status' => ProjectCheckoutStatus::Preparing,
         'role' => CheckoutRole::Ordinary,
     ];
@@ -129,6 +135,8 @@ final class ProjectCheckout extends RootModel
             'start_commit' => ClearableOption::class,
             'branch' => ClearableOption::class,
             'is_remote_unread' => 'boolean',
+            'has_git_settings' => 'boolean',
+            'settings_generation' => ClearableOption::class,
             'chosen_at' => 'immutable_datetime',
         ];
     }
@@ -195,7 +203,8 @@ final class ProjectCheckout extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Takes where the prepared checkout starts; one that ended while it was prepared stays ended.
+     * Takes where the prepared checkout starts; one that ended while it was prepared stays ended, and one that was only
+     * given its Git settings keeps the start it had.
      */
     public function confirm(Project $project, PreparedCheckoutData $data): void
     {
@@ -203,15 +212,22 @@ final class ProjectCheckout extends RootModel
             return;
         }
 
-        $this->start_commit = $data->commit;
+        if (! $this->wasPrepared()) {
+            $this->start_commit = $data->commit;
+            $this->branch = $data->branch;
+            $this->is_remote_unread = $data->isRemoteUnread;
+        }
 
-        $this->branch = $data->branch;
-
-        $this->is_remote_unread = $data->isRemoteUnread;
+        $this->has_git_settings = $data->hasGitSettings;
+        $this->settings_generation = new Some($this->repositoryStorage()->generation);
 
         $this->status = ProjectCheckoutStatus::Ready;
 
         $this->save();
+
+        if ($this->has_git_settings) {
+            $this->lookAgainElsewhere();
+        }
 
         $this->raise(new ProjectCheckoutConfirmed($project->id, $project->number, $this->id));
     }
@@ -255,11 +271,12 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
-     * Has the checkout prepared again by the operation; refused unless the work before it failed.
+     * Has the checkout prepared again by the operation; refused unless the work before it failed or its Git settings are
+     * missing.
      */
     public function restart(Project $project, StorageOperation $operation): void
     {
-        $this->assertFailed();
+        $this->assertUnprepared();
 
         $this->operation_id = $operation->id;
         $this->status = ProjectCheckoutStatus::Preparing;
@@ -369,7 +386,31 @@ final class ProjectCheckout extends RootModel
         return $this->mode->is(FolderMode::ProjectFolder);
     }
 
+    /**
+     * Whether the journal still has to look whether the repository the checkout has now needs Git settings for it.
+     */
+    public function needsGitSettings(): bool
+    {
+        return $this->settings_generation->select($this->repositoryStorage()->generation)->isEmpty();
+    }
+
+    /**
+     * Whether the checkout was ready before, so it has a branch or a commit it started from.
+     */
+    public function wasPrepared(): bool
+    {
+        return $this->branch->isDefined();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The checkout whose Git settings this one uses: its own, or those of the one whose folder it shares.
+     */
+    public function settingsId(): string
+    {
+        return $this->shared_from_id->getOrElse($this->id);
+    }
 
     /**
      * What a run calls the folder it mounts: the checkout and the generation of its storage.
@@ -433,12 +474,30 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
-     * Refuses a checkout that is ready, ended or still being prepared.
+     * Refuses a checkout that has all it needs, ended or is still being prepared.
      */
-    private function assertFailed(): void
+    private function assertUnprepared(): void
     {
-        if ($this->status->isNot(ProjectCheckoutStatus::Failed)) {
+        $lacksSettings = $this->status->is(ProjectCheckoutStatus::Ready) && $this->needsGitSettings();
+
+        if ($this->status->isNot(ProjectCheckoutStatus::Failed) && ! $lacksSettings) {
             throw ProjectRefused::checkoutNotFailed();
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Has the journal look again for those that work in the same folder and found no repository there before.
+     */
+    private function lookAgainElsewhere(): void
+    {
+        $others = self::query()->inRepositoryOf($this->repositoryStorage())->notEnded()->withoutGitSettings()->get();
+
+        foreach ($others as $other) {
+            $other->settings_generation->clear();
+
+            $other->save();
         }
     }
 
@@ -454,6 +513,31 @@ final class ProjectCheckout extends RootModel
     protected function activeOf(Builder $query, string $actorId): void
     {
         $query->forActor($actorId)->notEnded()->orderByDesc('chosen_at')->orderByDesc('id');
+    }
+
+    /**
+     * The checkouts that work with the repository in the storage: in that folder, or in a worktree of it.
+     *
+     * @param  Builder<self>  $query
+     * @param  ProjectStorage  $storage
+     */
+    #[Scope]
+    protected function inRepositoryOf(Builder $query, ProjectStorage $storage): void
+    {
+        $query->where(static fn (Builder $either): Builder => $either
+            ->where('storage_id', $storage->id)
+            ->orWhere('source_id', $storage->id));
+    }
+
+    /**
+     * The checkouts whose folder had no repository when the journal looked, or that it did not look at yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutGitSettings(Builder $query): void
+    {
+        $query->where('has_git_settings', false);
     }
 
     /**

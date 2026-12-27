@@ -15,6 +15,7 @@ use App\Http\Middleware\RequestQueryRecorder;
 use App\Http\Middleware\ResumeUnfinishedSetup;
 use App\Http\Middleware\SecurityHeaderMiddleware;
 use App\Http\Middleware\ServedRequestRecorder;
+use App\Http\Middleware\StartSession;
 use App\Http\Responses\FieldLabeller;
 use App\Http\Responses\NotFoundResponder;
 use App\Http\Responses\RefusalResponder;
@@ -25,6 +26,7 @@ use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\Request;
+use Illuminate\Session;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -69,6 +71,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 KeepSensitiveResponsesPrivate::class,
             ],
             prepend: [TrimStrings::class, ConvertEmptyStringsToNull::class],
+            // Laravel's own saves the whole session after every request, also after a slow read.
+            replace: [Session\Middleware\StartSession::class => StartSession::class],
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

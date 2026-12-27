@@ -26,6 +26,7 @@ final class MemoryPanelItemData extends PanelItemData
         $item = self::atRoute($memory->id, $memory->text, Icon::Bulb, 'memories.show')
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($memory)))
             ->inGroup($status->group())
+            ->endedWhen($status->is(MemoryStatus::Faded))
             ->withNumber($memory->number);
 
         if ($status->is(MemoryStatus::Permanent)) {

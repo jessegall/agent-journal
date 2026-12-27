@@ -60,16 +60,16 @@ it("drops the oldest waiting command past twenty", () => {
     expect(queue.shown.value?.key).toBe("w1");
 });
 
-it("turns to thinking five seconds after the last command with nothing new", () => {
+it("is still a second after the last command with nothing new", () => {
     const queue = mountedQueue();
 
     queue.push(command("a"));
-    vi.advanceTimersByTime(ROLL_MS + 250 + 4999);
-    expect(queue.isThinking.value).toBe(false);
+    vi.advanceTimersByTime(ROLL_MS + 250 + 999);
+    expect(queue.isStill.value).toBe(false);
 
     vi.advanceTimersByTime(1);
-    expect(queue.isThinking.value).toBe(true);
+    expect(queue.isStill.value).toBe(true);
 
     queue.push(command("b"));
-    expect(queue.isThinking.value).toBe(false);
+    expect(queue.isStill.value).toBe(false);
 });

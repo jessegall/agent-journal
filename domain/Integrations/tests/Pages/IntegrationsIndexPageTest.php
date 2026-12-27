@@ -14,6 +14,7 @@ use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Services\GitlabVersionControl;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -129,7 +130,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
             $option['dialog'],
         ])->all() == $offered;
 
-        $this->assertCount(4, $offered);
+        $this->assertCount(5, $offered);
         $this->assertDialog(route('integrations.index'), DialogReferenceData::to(
             AddIntegrationDialog::class,
         ), static fn (AssertableInertia $page) => $page->where('dialog.choice.layout.options', $isTheSame));
@@ -141,10 +142,11 @@ final class IntegrationsIndexPageTest extends EngineTestCase
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('integrations.actions.label'))
-            ->has('landing.ways', 4)
-            ->where('landing.ways.1.title', __('integrations.git_server.name'))
-            ->where('landing.ways.2.title', IntegrationSource::OpenApi->label())
-            ->where('landing.ways.3.title', IntegrationSource::Mcp->label())
+            ->has('landing.ways', 5)
+            ->where('landing.ways.1.title', GitlabVersionControl::NAME)
+            ->where('landing.ways.2.title', __('integrations.git_server.name'))
+            ->where('landing.ways.3.title', IntegrationSource::OpenApi->label())
+            ->where('landing.ways.4.title', IntegrationSource::Mcp->label())
             ->where('landing.sections', []));
     }
 }

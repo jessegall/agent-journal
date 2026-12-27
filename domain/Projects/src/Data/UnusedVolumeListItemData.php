@@ -55,6 +55,7 @@ final class UnusedVolumeListItemData extends ListPageItemData
 
         return PageActionData::post(__('projects.unknown_volume.delete'), $address)
             ->withConfirm(__('projects.unknown_volume.delete_question', ['name' => $volume->label()]))
-            ->asDangerous();
+            ->asDangerous()
+            ->removing($volume->id);
     }
 }

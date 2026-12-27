@@ -8,7 +8,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\StepComponent;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\NextStepData;
-use Domain\Integrations\Data\GithubRepositoryData;
+use Domain\Integrations\Data\AccountRepositoryData;
 use Domain\Integrations\Data\RepositoryPickerData;
 use Domain\Integrations\Http\Resolvers\GithubRepositoriesResolver;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
@@ -44,7 +44,7 @@ final class GithubRepositoriesDialog extends GithubStepDialog
      * The repositories the account reads, read after the page shows, or why GitHub did not list them; the note says that
      * the account reads more than are listed.
      *
-     * @var OptionalProp|array{repositories: list<GithubRepositoryData>, failure: string|null, note: string|null}
+     * @var OptionalProp|array{repositories: list<AccountRepositoryData>, failure: string|null, note: string|null}
      */
     #[DataResolver(GithubRepositoriesResolver::class)]
     public OptionalProp|array $listing;

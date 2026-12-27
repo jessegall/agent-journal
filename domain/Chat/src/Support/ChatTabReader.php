@@ -12,6 +12,7 @@ use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Http\Attributes\DataResolver;
+use Domain\Chat\Data\ChatAgentMarkData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Events\ChatPreferenceEvent;
 use Domain\Chat\Events\DockItemEvent;
@@ -42,6 +43,7 @@ final readonly class ChatTabReader
         private InboxesApi $inboxes,
         private ChatAgentMarkReader $agentMarks,
         private WaitingChatReader $waiting,
+        private ChatNoticeReader $notices,
     ) {}
 
     /**
@@ -95,7 +97,7 @@ final readonly class ChatTabReader
                 $chats[$tab->key] = RecordReference::to(Inbox::class, $tab->key);
             }
 
-            foreach ($tab->agent as $agent) {
+            foreach ($tab->agent->filter(self::followsPresence(...)) as $agent) {
                 $agents[$agent->actorId] = RecordReference::toActor($agent->actorId);
             }
         }
@@ -106,6 +108,7 @@ final readonly class ChatTabReader
             ...DataResolver::broadcastNamesAt(self::TAB_EVENTS, array_values($chats)),
             ...DataResolver::broadcastNamesAt([PresenceEvent::class], array_values($agents)),
             ...DataResolver::broadcastNamesAt([MessageCountEvent::class], array_values($countedChats)),
+            ...$this->notices->reloadEventsOf(array_keys($chats)),
             DataResolver::broadcastNameAt(InboxEvent::class, RecordReference::toActor($actor->actorId())),
         ];
     }
@@ -145,6 +148,14 @@ final readonly class ChatTabReader
         usort($tabs, self::compareTabs(...));
 
         return $tabs;
+    }
+
+    /**
+     * Whether the tab shows the agent as offline once it gives no sign of life; one with a terminal goes by that.
+     */
+    private static function followsPresence(ChatAgentMarkData $agent): bool
+    {
+        return $agent->followsPresence;
     }
 
     /**

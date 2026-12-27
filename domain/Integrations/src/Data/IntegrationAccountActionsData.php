@@ -158,7 +158,8 @@ final class IntegrationAccountActionsData extends RecordActionsData
             $resource->id,
             $values,
         )
-            ->withConfirm($confirm);
+            ->withConfirm($confirm)
+            ->removing($resource->id);
     }
 
     /**

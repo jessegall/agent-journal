@@ -48,6 +48,7 @@ use App\Http\Screens\PageRouteRegistrar;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
+use Domain\Chat\Data\ChatAgentTurnData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
@@ -81,6 +82,7 @@ use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
+use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -131,7 +133,8 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('entries.items.1.type', 'mark')
             ->where('entries.items.1.icon', ChatMarkType::Working->icon()->value)
             ->where('entries.items.2.text', 'Done')
-            ->where('agentBar.stop', null));
+            ->where('agentTurn.isWorking', false)
+            ->where('agentTurn.stop', null));
     }
 
     public function test_the_header_offers_the_chats_menu_and_panels_and_no_project_without_an_agent(): void
@@ -208,10 +211,12 @@ final class ChatShowPageTest extends EngineTestCase
         $stopUrl = ChatStopData::ofRun(DriverRun::query()->findOrFail($runId)->asResource())->url;
 
         $working->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentBar.stop.url', $stopUrl));
+            ->where('agentTurn.isWorking', true)
+            ->where('agentTurn.stop.url', $stopUrl));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentBar.stop', null));
+            ->where('agentTurn.isWorking', false)
+            ->where('agentTurn.stop', null));
     }
 
     public function test_a_run_sends_the_working_state_to_its_own_chat_without_reloading_the_bar(): void
@@ -236,21 +241,24 @@ final class ChatShowPageTest extends EngineTestCase
         $event = Event::dispatched(ChatAgentTurnShown::class)->first()[0];
         $signal = '.'.$event->broadcastAs();
 
-        $this->assertContains($signal, $here['agentStop']['listeners'][0]['events']);
-        $this->assertNotContains($signal, $away['agentStop']['listeners'][0]['events']);
+        $this->assertContains($signal, $here['agentTurn']['listeners'][0]['events']);
+        $this->assertNotContains($signal, $away['agentTurn']['listeners'][0]['events']);
         $this->assertNotContains($signal, $here['agentBar']['listeners'][0]['events']);
         $this->assertSame([$actor->actorId()], $event->viewerIds);
 
         $button = ChatStopData::ofRun(DriverRun::query()->findOrFail($run)->asResource());
 
-        $this->assertEquals($button, $event->broadcastWith()['__inertia']['props']['agentStop']);
+        $sent = $event->broadcastWith()['__inertia']['props']['agentTurn'];
+
+        $this->assertTrue($sent['isWorking']);
+        $this->assertEquals($button->toArray(), $sent['stop']);
 
         $this->dispatch(new EndDriverRunCommand($run));
 
         $end = Event::dispatched(ChatAgentTurnShown::class)->last()[0];
 
         $this->assertSame($signal, '.'.$end->broadcastAs());
-        $this->assertNull($end->broadcastWith()['__inertia']['props']['agentStop']);
+        $this->assertEquals(ChatAgentTurnData::none(), $end->turn);
     }
 
     public function test_a_new_message_invalidates_the_entries_of_its_chat_and_arrives_on_that_read(): void
@@ -298,13 +306,27 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentStarts.starts.0.steps.0.secondsRunning', 90)
             ->where('agentStarts.starts.0.steps.1.status', 'waiting')
             ->where('agentBar.restingLabel', RestingStatus::Starting->label())
+            ->where('agentBar.isStarting', true)
             ->where('agentBar.startLine', __('agents.starts.doing.container')));
 
         $this->startFor($agent, $chatId, StartObservation::finished());
 
         $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentStarts', null)
+            ->where('agentBar.isStarting', false)
             ->where('agentBar.startLine', null));
+    }
+
+    public function test_the_bar_says_nothing_beside_starting_while_only_the_program_starts(): void
+    {
+        $agent = $this->agentStartingAt(StartStep::StartDriver, $this->actor());
+
+        $this->get("/chats/{$this->startOf($agent)->inbox_id}")->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->where('agentBar.restingLabel', RestingStatus::Starting->label())
+                ->where('agentBar.isStarting', true)
+                ->where('agentBar.startLine', null),
+        );
     }
 
     public function test_a_later_start_stands_only_in_the_bar_until_it_fails(): void
@@ -378,13 +400,13 @@ final class ChatShowPageTest extends EngineTestCase
         $runId = $this->startChatRun($actor, $chat->id);
 
         $this->get("/chats/{$chat->id}")->assertInertia(
-            fn (AssertableInertia $page) => $page->where('agentBar.stop.isRequested', false),
+            fn (AssertableInertia $page) => $page->where('agentTurn.stop.isRequested', false),
         );
 
         $this->dispatch(new StopDriverRunCommand($runId));
 
         $this->get("/chats/{$chat->id}")->assertInertia(
-            fn (AssertableInertia $page) => $page->where('agentBar.stop.isRequested', true),
+            fn (AssertableInertia $page) => $page->where('agentTurn.stop.isRequested', true),
         );
     }
 
@@ -684,16 +706,20 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringNotContainsString('.MessageEvent"', $listeners);
     }
 
-    public function test_the_agents_menu_reloads_on_its_chats_members_and_on_no_turn_or_mark(): void
+    public function test_the_agents_menu_reloads_on_the_agents_of_its_chat_and_on_no_user_turn_mark_or_work(): void
     {
         $actor = $this->actor();
-        $chat = $this->openInbox('Talk', [$actor]);
+        $agent = $this->agentActor();
+        $chat = $this->openInbox('Talk', [$actor, $agent]);
         $place = RecordReference::to(Inbox::class, $chat->id)->toText();
 
         $page = $this->get("/chats/{$chat->id}")->viewData('page');
         $listeners = json_encode($page['liveProps']['agentMenu'], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
         $this->assertStringContainsString(".InboxEvent@{$place}\"", $listeners);
+        $this->assertStringContainsString(".AgentChangeEvent@actor:{$agent->actorId()}\"", $listeners);
+        $this->assertStringNotContainsString(".AgentChangeEvent@actor:{$actor->actorId()}", $listeners);
+        $this->assertStringNotContainsString('.AgentEvent', $listeners);
         $this->assertStringNotContainsString('.DriverRunShownEvent', $listeners);
         $this->assertStringNotContainsString('.ChatEvent', $listeners);
     }
@@ -928,7 +954,10 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$kept->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('layout.tabs', 1)
             ->where('layout.tabs.0.key', $kept->id)
-            ->where('layout.tabs.0.closeUrl', route('chats.close', $kept->id)));
+            ->where(
+                'layout.tabs.0.closeUrl',
+                ReaderActionAddress::of(HideInboxCommand::class, $kept->id, ReaderActionAddress::QUIET),
+            ));
     }
 
     public function test_a_tool_mark_reads_in_the_words_of_its_owner(): void
@@ -1197,21 +1226,21 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->get("/chats/{$terminalChat['chat']}")
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('layout.offlineNotice', $notice)
-                ->where('layout.offlineCommand', $command));
+                ->where('layout.notice.text', $notice)
+                ->where('layout.notice.command', $command));
 
         $runId = $this->startChatRun($terminalChat['agent'], $terminalChat['chat']);
 
         $this->get("/chats/{$terminalChat['chat']}")
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.offlineNotice', null));
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.notice', null));
 
         $this->dispatch(new EndDriverRunCommand($runId));
 
         $this->get("/chats/{$terminalChat['chat']}")
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.offlineNotice', $notice));
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.notice.text', $notice));
 
         $this->get("/chats/{$headlessChat['chat']}")
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.offlineNotice', null));
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.notice', null));
     }
 
     public function test_the_agent_menu_shows_how_full_its_agents_context_is_once_its_run_reports_it(): void

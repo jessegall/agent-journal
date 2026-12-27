@@ -159,7 +159,7 @@ export function usePanelVisit(
 
     function panelVisitTo(url: URL, id: string): PanelVisit | null {
         const path = url.pathname;
-        const { openKey, closeHref, backHref, tabs } = panel();
+        const { openKey, closeHref, recordHref, tabs } = panel();
         const ownPath = closeHref === undefined ? undefined : pathOf(closeHref);
 
         // A card that is a tab is open at the page's own path, so that path closes it too.
@@ -172,8 +172,7 @@ export function usePanelVisit(
 
         if (named === undefined && !isBelowPage) return null;
 
-        const record = backHref === undefined ? undefined : recordPathOf(pathOf(page.url), pathOf(backHref));
-        const isWithinRecord = record !== undefined && isAtOrBelow(path, record);
+        const isWithinRecord = recordHref !== undefined && isAtOrBelow(path, pathOf(recordHref));
 
         return { id, href: url.href, isClosing: false, isWithinRecord, page: named };
     }
@@ -197,21 +196,19 @@ export function usePanelVisit(
     return { shownPanel, isLoading, hasFailed, recordPageVisit, tryAgain, close };
 }
 
-/** The address of the record a page belongs to, given the address of the list the record stands in. */
-function recordPathOf(path: string, listPath: string): string | undefined {
-    if (!path.startsWith(`${listPath}/`)) return undefined;
-
-    const [record] = path.slice(listPath.length + 1).split("/");
-
-    return record ? `${listPath}/${record}` : undefined;
-}
-
 function isAtOrBelow(path: string, parent: string): boolean {
     return path === parent || path.startsWith(`${parent}/`);
 }
 
 function closedPanel(panel: PagePanelData): PagePanelData {
-    return { ...panel, openKey: undefined, heading: undefined, backHref: undefined, hasCustomHeader: false };
+    return {
+        ...panel,
+        openKey: undefined,
+        heading: undefined,
+        backHref: undefined,
+        recordHref: undefined,
+        hasCustomHeader: false,
+    };
 }
 
 /** The panel with the page open; one whose page is not named has no name yet either. */
@@ -221,6 +218,7 @@ function openedPanel(panel: PagePanelData, page: ChildScreenTabData | undefined)
         openKey: page?.key ?? "",
         heading: page?.label ?? "",
         backHref: undefined,
+        recordHref: undefined,
         hasCustomHeader: false,
     };
 }

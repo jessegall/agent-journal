@@ -132,6 +132,7 @@ readonly journalName: string,
 readonly knownTypes: string[],
 };
 export type JournalInviteItemData = {
+withdrawHref: string,
 readonly id: string,
 readonly label: string,
 readonly expiresAt: string,
@@ -247,6 +248,7 @@ readonly expiresAt: string,
 readonly cancel: PageActionData,
 };
 export type MadeInviteData = {
+withdrawHref: string,
 readonly id: string,
 readonly label: string,
 readonly link: string,

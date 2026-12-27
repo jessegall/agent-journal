@@ -108,6 +108,7 @@ export type AgentSessionResource = {
 readonly id: string,
 readonly actorId: string,
 readonly providerSessionId: string,
+readonly accountId: string | null,
 readonly driver: string,
 readonly createdAt: string,
 readonly updatedAt: string,
@@ -2041,6 +2042,7 @@ readonly confirmLine?: string,
 readonly method: PageActionMethod,
 readonly adds: AddedItemData | null,
 readonly confirmLabel?: string,
+readonly removes?: string,
 };
 export type PageActionMethod = 'get' | 'post';
 export type PageActionSetData = {
@@ -2098,6 +2100,7 @@ readonly closeHref?: string,
 readonly heading?: string,
 readonly backHref?: string,
 readonly hasCustomHeader?: boolean,
+readonly recordHref?: string,
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type PanelItemData = {
@@ -2109,6 +2112,7 @@ readonly mark: PanelItemMarkData | null,
 readonly aside: string | null,
 readonly noteLine: string | null,
 readonly version: string | null,
+readonly hasEnded: boolean,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -2537,6 +2541,7 @@ readonly isChosen: boolean,
 readonly detail: string | null,
 readonly icon: Icon | null,
 readonly mark: DriverMarkData | null,
+readonly isAgent: boolean,
 };
 export type ReceiverGroupData = {
 readonly title: string,
@@ -3048,7 +3053,6 @@ readonly memory: string,
 readonly container: string,
 readonly purpose: string,
 readonly reported: string,
-readonly notReported: string,
 readonly noAgentsTitle: string,
 readonly noAgentsText: string,
 readonly copyLog: string,

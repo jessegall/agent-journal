@@ -46,4 +46,12 @@ final class AgentStartResource extends JournalResource
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
     ) {}
+
+    /**
+     * Whether the start has come to the prompt of the agent.
+     */
+    public function isReadingPrompt(): bool
+    {
+        return array_any($this->steps, static fn (StartProgressData $progress): bool => $progress->isReadingPrompt());
+    }
 }

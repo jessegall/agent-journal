@@ -35,7 +35,7 @@ WAKE_RETRY_SECONDS=61
 main() {
     local driver folder root driver_pid origin response status delay takes_wake last_sign last_times times now
     local client_digest needs_restart signal revision next_probe poll_fast last_poll wake_retry live interval times_reader
-    local memory last_memory
+    local memory last_memory asks question_ended
     driver=$1
     folder=$2
     root=$(real_folder "${3:-}")
@@ -47,7 +47,10 @@ main() {
     trap "release_lock '$folder'" EXIT
     client_digest=$(print_client_digest "$JOURNAL_BUNDLE")
     needs_restart=no
-    ! can_start_again "$folder" || ! needs_new_start "$(cat "$folder/started-with")" "$JOURNAL_BUNDLE" || needs_restart=yes
+    renew_display
+    ! can_start_again "$folder" ||
+        ! needs_new_start "$(cat "$folder/started-with")" "$JOURNAL_BUNDLE" "$(print_start_files)" || needs_restart=yes
+    ! command -v renew_settings > /dev/null || renew_settings "$folder" || :
     response="$folder/wake.response"
     delay=2
     last_sign=0
@@ -59,8 +62,11 @@ main() {
     wake_retry=0
     next_probe=0
     poll_fast=no
+    asks=no
+    question_ended=no
     while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
         now=$(date +%s)
+        ! follow_question || last_sign=0
         if [ $(( now - last_sign )) -ge "$SIGN_SECONDS" ]; then
             sign_connection "$origin" "$folder"
             last_sign=$now
@@ -149,6 +155,25 @@ take_newer_files() {
     shift 2
     release_lock "$2"
     exec sh "$newest/wait-for-work.sh" "$@"
+}
+
+# Has the display around the driver go on with the lines of this client, when it runs those of another one. The name is
+# written whole before the display can see it.
+renew_display() {
+    can_renew_display && [ "$(cat "$JOURNAL_DISPLAY_FOLDER/client")" != "$JOURNAL_BUNDLE" ] || return 0
+    printf '%s\n' "$JOURNAL_BUNDLE" > "$JOURNAL_DISPLAY_FOLDER/newer-client.next"
+    mv "$JOURNAL_DISPLAY_FOLDER/newer-client.next" "$JOURNAL_DISPLAY_FOLDER/newer-client"
+}
+
+# The files this terminal takes over only when it starts again: those of its driver, and the display of an older client.
+print_start_files() {
+    printf '%s %s' "$START_FILES" "${DRIVER_START_FILES:-}"
+    ! is_behind_display || can_renew_display || printf ' %s' "$DISPLAY_FILES"
+}
+
+# Whether the display can take newer lines while it runs: it then names its client, as one of an older client does not.
+can_renew_display() {
+    is_behind_display && [ -s "$JOURNAL_DISPLAY_FOLDER/client" ]
 }
 
 # Does what the answer to a sign asks: fetches the files the journal has now, beside this waiter, and has the display ask
@@ -438,6 +463,17 @@ post_with_token() {
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
 }
 
+# Follows whether the driver asks its user something, by a file in the display folder; ends with 0 once that is over, also
+# after Escape, for which there is no hook.
+follow_question() {
+    local asked=$asks
+    asks=no
+    [ ! -e "${JOURNAL_DISPLAY_FOLDER:-}/asks" ] || asks=yes
+    [ "$asks" = no ] || question_ended=no
+    [ "$asked$asks" = yesno ] || return 1
+    question_ended=yes
+}
+
 # Renews the terminal chat's connection and says how this terminal takes newer files; the headers of the answer stay in
 # the chat folder: sign_connection <origin> <chat folder>
 sign_connection() {
@@ -450,9 +486,10 @@ sign_connection() {
         [ -z "$failure" ] || printf 'header = "Journal-Update-Failure: %s"\n' "$failure"
         [ "$needs_restart" != yes ] || printf 'header = "Journal-Needs-Restart: yes"\n'
         ! asks_updates || printf 'header = "Journal-Shows-Updates: yes"\n'
+        [ "$question_ended" != yes ] || printf 'header = "Journal-Question-Ended: yes"\n'
         [ -z "${client_digest:-}" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$client_digest"
     } | send_signed_lines "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 10 --request POST \
-        --dump-header "$2/sign.headers" --output /dev/null "$1/terminal/sessions/sign"
+        --dump-header "$2/sign.headers" --output /dev/null "$1/terminal/sessions/sign" && question_ended=no
 }
 
 # The way the journal's answer names; the driver's own way when it names none or one the driver cannot take yet.

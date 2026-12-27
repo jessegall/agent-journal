@@ -47,9 +47,11 @@ final class MenuDataTest extends EngineTestCase
 
     public function test_a_delete_is_dangerous_and_the_record_keeps_it_apart(): void
     {
-        $actions = RecordActionsData::of([])->withDelete(DeleteLinkCommand::class, '01jd8x0g9m3qz6v4k2t7r5w1ca', 'Delete?', 'Deleted.');
+        $linkId = '01jd8x0g9m3qz6v4k2t7r5w1ca';
+        $actions = RecordActionsData::of([])->withDelete(DeleteLinkCommand::class, $linkId, 'Delete?', 'Deleted.');
 
         $this->assertSame([], $actions->actions);
         $this->assertTrue($actions->delete->get()->isDangerous);
+        $this->assertSame($linkId, $actions->delete->get()->removes);
     }
 }

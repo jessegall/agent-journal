@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Data;
 
 use App\Engine\Data\JournalData;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\JournalLinks\Commands\CancelJournalInvite\CancelJournalInviteCommand;
 use Illuminate\Support\Carbon;
 use SensitiveParameter;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,6 +19,16 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class MadeInviteData extends JournalData
 {
+    /**
+     * The address that withdraws the invite.
+     */
+    #[Computed]
+    public string $withdrawHref {
+        get => ReaderActionAddress::of(CancelJournalInviteCommand::class, $this->id, [
+            'notice' => __('journal-links.invite.withdrawn'),
+        ]);
+    }
+
     /**
      * @param  string  $id
      * @param  string  $label

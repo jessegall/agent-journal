@@ -25,6 +25,7 @@ final class ReceiverChoiceData extends JournalData
      * @param  Option<string>  $detail  what stands beside its name, such as the chat of an agent
      * @param  Option<Icon>  $icon
      * @param  Option<DriverMarkData>  $mark  the mark of an agent's driver, in place of the icon
+     * @param  bool  $isAgent
      */
     public function __construct(
         public readonly string $value,
@@ -33,6 +34,7 @@ final class ReceiverChoiceData extends JournalData
         public readonly Option $detail = new None(),
         public readonly Option $icon = new None(),
         public readonly Option $mark = new None(),
+        public readonly bool $isAgent = false,
     ) {}
 
     /**
@@ -40,7 +42,7 @@ final class ReceiverChoiceData extends JournalData
      */
     public static function ofAgent(string $value, string $label, string $detail, DriverMarkData $mark): self
     {
-        return new self($value, $label, detail: new Some($detail), mark: new Some($mark));
+        return new self($value, $label, detail: new Some($detail), mark: new Some($mark), isAgent: true);
     }
 
     /**

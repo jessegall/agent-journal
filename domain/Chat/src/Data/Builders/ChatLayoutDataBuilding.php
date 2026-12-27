@@ -8,9 +8,9 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
-use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Data\ChatLayoutData;
+use Domain\Chat\Data\ChatNoticeData;
 
 /**
  * Builds a ChatLayoutData one value at a time; written by data-builder, do not edit by hand.
@@ -143,36 +143,25 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the offline notice set.
+     * The builder with the notice set.
      *
-     * @param  Option<string>|string  $offlineNotice
+     * @param  Option<ChatNoticeData>|ChatNoticeData  $notice
      * @return self
      */
-    public function offlineNotice(mixed $offlineNotice): self
+    public function notice(mixed $notice): self
     {
-        return $this->with('offlineNotice', $offlineNotice);
+        return $this->with('notice', $notice);
     }
 
     /**
-     * The builder with the offline command set.
+     * The builder with the record addresses set.
      *
-     * @param  Option<string>|string  $offlineCommand
+     * @param  array<mixed>  $recordAddresses
      * @return self
      */
-    public function offlineCommand(mixed $offlineCommand): self
+    public function recordAddresses(array $recordAddresses): self
     {
-        return $this->with('offlineCommand', $offlineCommand);
-    }
-
-    /**
-     * The builder with the offline action set.
-     *
-     * @param  Option<PageActionData>|PageActionData  $offlineAction
-     * @return self
-     */
-    public function offlineAction(mixed $offlineAction): self
-    {
-        return $this->with('offlineAction', $offlineAction);
+        return $this->with('recordAddresses', $recordAddresses);
     }
 
     /**

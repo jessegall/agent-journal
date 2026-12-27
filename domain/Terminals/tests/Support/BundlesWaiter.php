@@ -56,6 +56,18 @@ trait BundlesWaiter
             "{$bundle}/lib/wake/{$driver}.sh",
         );
 
+        if ($driver === 'claude') {
+            File::copy(
+                base_path('domain/Terminals/resources/terminal/lib/newest-script.sh'),
+                "{$bundle}/lib/newest-script.sh",
+            );
+
+            File::copy(
+                base_path('resources/terminal-drivers/claude/lib/claude-settings.sh'),
+                "{$bundle}/lib/claude-settings.sh",
+            );
+        }
+
         return "{$bundle}/wait-for-work.sh";
     }
 }

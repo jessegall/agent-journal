@@ -27,8 +27,10 @@ final readonly class ShowCloneCredentialsController
             ->option()
             ->getOrCall(static fn (): never => abort(404));
 
-        abort_unless($request->isFor($import->repository), 404);
+        $host = $import->account->repositoryHost();
 
-        return $this->logins->loginAt($import->account->repositoryHost(), $this->access->permitForImport($import));
+        abort_unless($request->isFor($host, $import->repository), 404);
+
+        return $this->logins->loginAt($host, $this->access->permitForImport($import));
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\Http\Controllers\MoveChatTabController;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -20,11 +20,10 @@ final class MoveChatTabControllerTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
         $chat = $this->openInbox('Talk', $viewer);
         $deleted = $this->openInbox('Gone', $viewer);
 
-        $inboxes->delete($deleted->id);
+        $this->dispatch(new DeleteInboxCommand($deleted->id));
 
         $this->from("/chats/{$chat->id}")
             ->post(route('chats.move', $chat->id), ['after' => $deleted->id])

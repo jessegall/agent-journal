@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Http\Actions\PageActionAccess;
+use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildPlace;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\SharedTab;
@@ -87,6 +88,7 @@ final readonly class ChildScreenRegistry implements Contracts\ChildScreenRegistr
         array $parameters,
         string $pageRoute,
         Option $openPage = new None(),
+        array $openParameters = [],
     ): PagePanelData {
         $tabs = $this->tabsOf($parent, $parameters);
         $closeHref = route($pageRoute, $parameters);
@@ -96,7 +98,10 @@ final readonly class ChildScreenRegistry implements Contracts\ChildScreenRegistr
         foreach ($openPage->filter(self::isUnderSharedTab(...)) as $page) {
             $listHref = route(ChildPlace::of($page)->route, $parameters);
 
-            return $panel->withBackHref($listHref);
+            $address = Reflector::of($page)->attribute(ChildAddress::class);
+            $recordHref = route($address->name, [...$parameters, ...$openParameters]);
+
+            return $panel->withRecord($recordHref, $listHref);
         }
 
         return $panel;

@@ -228,51 +228,63 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
     }
 
     /**
-     * The page with GitHub as an empty place, which says that the project is being published or offers to do so.
+     * The page with an empty place for the repository, which says that the project is being published or offers to do so.
      */
     private function withPublishing(ProjectPageData $page, string $projectId): ProjectPageData
     {
-        $isPublishing = RepositoryPublication::query()->runningFor($projectId)->exists();
+        foreach (RepositoryPublication::query()->runningFor($projectId)->option() as $publication) {
+            $account = $publication->account;
+            $note = __('integrations.project_page.publishing', ['service' => $account->service_name]);
 
-        if ($isPublishing) {
-            return self::withGithub($page, __('integrations.project_page.publishing'));
+            return self::withEmptyPlace($page, $account->icon(), $account->service_name, $note);
         }
 
-        if (! $this->isPublishOffered($projectId)) {
+        $accounts = $this->publishable->accountsOf($this->current->actor());
+
+        if ($accounts === [] || $this->publishable->find($projectId)->isEmpty()) {
             return $page;
         }
 
         $publish = PageActionData::dialog(
-            __('integrations.publish_form.label'),
+            $this->publishable->publishLabelFor($accounts),
             DialogReferenceData::to(CreateRepositoryPublicationCommand::class),
         );
 
-        return self::withGithub($page, __('integrations.project_page.not_on_github'), $publish);
+        foreach ($this->publishable->serviceOf($accounts) as $service) {
+            $note = __('integrations.project_page.not_at_service', ['service' => $service]);
+
+            return self::withEmptyPlace($page, $accounts[0]->icon(), $service, $note, $publish);
+        }
+
+        return self::withEmptyPlace(
+            $page,
+            Icon::Branch,
+            __('integrations.form.clone_form.label'),
+            __('integrations.project_page.no_repository'),
+            $publish,
+        );
     }
 
     /**
-     * Whether the project can go to GitHub, through an account that is connected.
+     * The page with a place for a repository that holds nothing yet.
      */
-    private function isPublishOffered(string $projectId): bool
-    {
-        return $this->publishable->find($projectId)->isDefined() && $this->hasAccounts();
-    }
-
-    /**
-     * The page with GitHub as a place that holds nothing yet.
-     */
-    private static function withGithub(ProjectPageData $page, string $note, PageActionData ...$actions): ProjectPageData
-    {
-        $github = ProjectPlaceData::from([
+    private static function withEmptyPlace(
+        ProjectPageData $page,
+        Icon $icon,
+        string $name,
+        string $note,
+        PageActionData ...$actions,
+    ): ProjectPageData {
+        $place = ProjectPlaceData::from([
             'key' => ProjectPlaceData::REPOSITORY,
-            'icon' => Icon::Github,
-            'name' => __('projects.page.places.github'),
+            'icon' => $icon,
+            'name' => $name,
             'isEmpty' => true,
             'note' => $note,
             'actions' => array_values($actions),
         ]);
 
-        return $page->changingPlaces(static fn (array $places): array => [...$places, $github]);
+        return $page->changingPlaces(static fn (array $places): array => [...$places, $place]);
     }
 
     /**

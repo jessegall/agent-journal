@@ -1,5 +1,4 @@
-import { TerminalMenuItemData, MenuNoticeData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData } from '../core';
-import { RecordCardStatus, RecordCardValueData } from '../chat';
+import { TerminalMenuItemData, MenuNoticeData } from '../core';
 import { TransferChangeData, TransferDirection, TransferStep } from '../projects';
 export type AgentLoginData = {
 readonly refusal: string,
@@ -48,6 +47,9 @@ readonly run: undefined,
 readonly token: string,
 };
 export type PermissionSkip = 'on' | 'off';
+export type RefuseTerminalChatContinuationData = {
+readonly continueCode: string,
+};
 export type RequestTerminalChatContinuationData = {
 readonly continueCode: string,
 readonly continueSecretDigest: string,
@@ -106,22 +108,6 @@ readonly startBranch: string,
 readonly previousRun: string,
 readonly loginKey: string | null,
 readonly webFlag: string | null,
-};
-export type TerminalChatCardData = {
-readonly label: string,
-readonly title: string,
-readonly icon: Icon,
-readonly badge: ReaderStateData,
-readonly status: RecordCardStatus,
-readonly href: string,
-readonly body?: PageComponentData,
-readonly contextMenu: MenuReferenceData | null,
-readonly value?: RecordCardValueData,
-readonly iconStatus: IconStatus | null,
-readonly action: PageActionData | null,
-readonly standsInChat?: boolean,
-readonly isActionForWriters: boolean,
-readonly author?: PageLinkData,
 };
 export type TerminalChatResource = {
 readonly id: string,

@@ -6,7 +6,7 @@ namespace App\Http\Pages\Settings;
 
 use App\Http\Data\SystemLogEntryPanelData;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Requests\SystemLogEntryRequest;
+use App\Http\Requests\SettingSystemLogShowRequest;
 use Override;
 
 /**
@@ -16,7 +16,7 @@ use Override;
  */
 final readonly class SystemLogEntryPanelDataResolver implements PageResolver
 {
-    public function __construct(private SystemLogEntryRequest $request) {}
+    public function __construct(private SettingSystemLogShowRequest $request) {}
 
     /**
      * The entry with what the panel calls each of its details.

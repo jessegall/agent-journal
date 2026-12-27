@@ -45,6 +45,14 @@ final class TerminalChatContinuationRefused extends ConflictHttpException
     }
 
     /**
+     * The refusal of a terminal its owner refused in the chat.
+     */
+    public static function refused(): self
+    {
+        return new self(__('terminals.continuation.refused'));
+    }
+
+    /**
      * The refusal of a terminal that showed an earlier version of the chat.
      */
     public static function changed(): self

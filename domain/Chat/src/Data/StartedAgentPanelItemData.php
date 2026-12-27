@@ -36,6 +36,7 @@ final class StartedAgentPanelItemData extends PanelItemData
             ->withMark(self::markOf($progress, $driver))
             ->withAside($agent->role)
             ->inGroup($progress->status->group())
+            ->endedWhen($progress->status->isOver())
             ->withLine(self::lineOf($progress))
             ->withContextMenu(StartedAgentMenu::reference($agent->id))
             ->withNoteLine(StartedAgentFactWriter::ofModel($agent));

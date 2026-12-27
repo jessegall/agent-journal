@@ -8,6 +8,7 @@ use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
+use Domain\Integrations\Http\Dialogs\GitlabDialog;
 use Domain\Integrations\Http\Dialogs\GitServerDialog;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
@@ -26,13 +27,14 @@ final class AddIntegrationDialogTest extends EngineTestCase
             ->where('dialog.dialogTitle', __('integrations.actions.label'))
             ->where('dialog.step.owner', null)
             ->where('dialog.step.path', 'components/dialog/DialogChoice')
-            ->has('dialog.choice.layout.options', 4)
+            ->has('dialog.choice.layout.options', 5)
             ->where(
                 'dialog.choice.layout.options.0.dialog.key',
                 DialogReferenceData::to(GithubProjectDialog::class)->key,
             )
-            ->where('dialog.choice.layout.options.1.dialog.key', DialogReferenceData::to(GitServerDialog::class)->key)
-            ->where('dialog.choice.layout.options.2.dialog.recordId', IntegrationSource::OpenApi->value)
-            ->where('dialog.choice.layout.options.3.dialog.recordId', IntegrationSource::Mcp->value));
+            ->where('dialog.choice.layout.options.1.dialog.key', DialogReferenceData::to(GitlabDialog::class)->key)
+            ->where('dialog.choice.layout.options.2.dialog.key', DialogReferenceData::to(GitServerDialog::class)->key)
+            ->where('dialog.choice.layout.options.3.dialog.recordId', IntegrationSource::OpenApi->value)
+            ->where('dialog.choice.layout.options.4.dialog.recordId', IntegrationSource::Mcp->value));
     }
 }

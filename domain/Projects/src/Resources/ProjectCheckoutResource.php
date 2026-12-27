@@ -39,13 +39,15 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
      * @param  string  $generation
      * @param  Option<string>  $startCommit
      * @param  Option<string>  $branch
-     * @param  bool  $isRemoteUnread
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  CheckoutRole  $role
      * @param  Option<string>  $occurrence
      * @param  string  $sourceGeneration
      * @param  CarbonImmutable  $chosenAt
+     * @param  bool  $isRemoteUnread
+     * @param  bool  $hasGitSettings
+     * @param  Option<string>  $settingsGeneration
      * @param  Option<ProjectResource>  $project
      * @param  Option<ProjectCheckoutResource>  $sharedFrom
      * @param  Option<ProjectStorageResource>  $source
@@ -66,13 +68,15 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
         public readonly string $generation,
         public readonly Option $startCommit,
         public readonly Option $branch,
-        public readonly bool $isRemoteUnread,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly CheckoutRole $role,
         public readonly Option $occurrence,
         public readonly string $sourceGeneration,
         public readonly CarbonImmutable $chosenAt,
+        public readonly bool $isRemoteUnread,
+        public readonly bool $hasGitSettings,
+        public readonly Option $settingsGeneration,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $project,
         #[RelatedResourceOf(ProjectCheckout::class)]

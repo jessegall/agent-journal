@@ -12,15 +12,17 @@ use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Support\RepositoryProjectReader;
+use Domain\Integrations\Support\VersionControlFinder;
 use Generator;
 
 #[Handles(CreateRepositoryPublicationCommand::class)]
 final readonly class CreateRepositoryPublicationHandler extends CommandHandler
 {
-    public function __construct(private RepositoryProjectReader $projects) {}
+    public function __construct(private RepositoryProjectReader $projects, private VersionControlFinder $services) {}
 
     /**
-     * The publication, whose repository is made and filled after the commit.
+     * The publication, whose repository is made and filled after the commit; refused for an account at a service the
+     * journal makes no repositories at.
      */
     public function handle(
         CreateRepositoryPublicationCommand $command,
@@ -28,6 +30,8 @@ final readonly class CreateRepositoryPublicationHandler extends CommandHandler
         Actor $actor,
         CreateRepositoryPublicationData $data,
     ): Generator {
+        $this->services->creatorAt($account->provider);
+
         $project = $this->projects->findOrFail($command->projectId);
         $publication = RepositoryPublication::create($account, $actor, $project, $data);
 

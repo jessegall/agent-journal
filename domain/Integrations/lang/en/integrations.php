@@ -11,6 +11,7 @@ return [
     'account.from_integration_account.with_field_when_set.run_this_line' => 'Run this command to connect',
     'account.from_integration_account.with_meta' => 'Integration :number',
     'account.imports' => 'Imports',
+    'account.key' => 'Key',
     'account.proposed' => 'Set up by :agent · Approved by :name',
     'account.recipient' => 'For',
     'account.set_up' => 'Set up by :name',
@@ -52,6 +53,11 @@ return [
     'account_refused.token_refused' => ':provider does not accept the token.',
     'account_refused.unavailable' => 'This service is not offered right now, or its file changed how it signs in. Connect the account again.',
     'account_refused.wrong_answer' => ':provider answered in a way the journal cannot use. Try again later.',
+
+    // ----------[ Account Repository ]----------
+
+    'account_repository.line_of' => 'Private · :updated',
+    'account_repository.listed.updated' => 'updated :ago',
 
     // ----------[ Account Resource ]----------
 
@@ -294,7 +300,7 @@ return [
 
     'git_server.key' => 'Key',
     'git_server.key_note' => 'An access token or app password that can read and write repositories',
-    'git_server.line' => 'GitLab, Gitea, Forgejo, Bitbucket or your own',
+    'git_server.line' => 'Gitea, Forgejo, Bitbucket or your own',
     'git_server.name' => 'Git server',
     'git_server.refused.busy' => 'Still trying the last one. Try again in a moment.',
     'git_server.refused.github' => 'GitHub has a card of its own under New integration',
@@ -308,6 +314,20 @@ return [
     'git_server.title' => 'Connect a Git server',
     'git_server.username' => 'User name',
 
+    // ----------[ Gitlab ]----------
+
+    'gitlab.key' => 'Access token',
+    'gitlab.key_note' => 'In GitLab: Preferences, Access tokens. Scope api, or read_api and write_repository without new repositories',
+    'gitlab.line' => 'gitlab.com or your own server · Pick repositories from a list, publish a project',
+    'gitlab.refused.github' => 'GitHub has a card of its own under New integration',
+    'gitlab.refused.key' => 'GitLab refused this token',
+    'gitlab.refused.no_address' => 'Give the address of the server, such as gitlab.example.com',
+    'gitlab.refused.no_gitlab' => 'No GitLab answers here',
+    'gitlab.refused.scope' => 'This token needs the scope api or read_api',
+    'gitlab.server' => 'Server (optional)',
+    'gitlab.server_note' => 'Empty for :server',
+    'gitlab.title' => 'Connect GitLab',
+
     // ----------[ Github Issue ]----------
 
     'github_issue.description' => 'Creates an issue on GitHub with the account of the chat. Your user sees the exact title and text in a card first, and allows or refuses it there: do not ask in words too.',
@@ -316,11 +336,6 @@ return [
     // ----------[ Github Line ]----------
 
     'github_line.nothing_found' => 'No GitHub sign-in here. Install gh from https://cli.github.com and run gh auth login.',
-
-    // ----------[ Github Repository ]----------
-
-    'github_repository.from_array.updated' => 'updated :ago',
-    'github_repository.line_of' => 'Private · :updated',
 
     // ----------[ Given Client ]----------
 
@@ -351,6 +366,21 @@ return [
     // ----------[ Installation Address Refused ]----------
 
     'installation_address_refused' => 'The journal\'s address :address is not a plain HTTPS address, so it cannot be sent as a link. Set APP_URL to it.',
+
+    // ----------[ Key End ]----------
+
+    'key_end.ended' => 'Ended :day',
+    'key_end.ends' => 'Ends :day',
+    'key_end.text' => ':end. Make a new key and connect it on [the page of the account](:href).',
+    'key_end.title_ended' => 'The key of :account ended',
+    'key_end.title_ends' => 'The key of :account ends soon',
+
+    // ----------[ Key Scope ]----------
+
+    'key_scope.full' => 'Read, push and new repositories',
+    'key_scope.limited' => 'Limited at GitHub',
+    'key_scope.push' => 'Read and push',
+    'key_scope.read' => 'Read only',
 
     // ----------[ Label ]----------
 
@@ -565,12 +595,15 @@ return [
     'pages.setups.github_repository_preview.search_label' => 'Search branches',
     'pages.setups.github_repository_preview.title' => 'Clone :repository?',
     'pages.setups.github_token.connecting_label' => 'Connecting',
+    'pages.setups.github_token.limit_hint' => 'Limits every agent and this journal: choose Only select repositories there',
+    'pages.setups.github_token.limit_label' => 'Make a limited token at GitHub',
+    'pages.setups.github_token.limit_name' => 'Agent journal',
     'pages.setups.github_token.line' => 'Paste a token from GitHub.',
     'pages.setups.github_token.name_hint' => 'Such as Build checker',
     'pages.setups.github_token.name_label' => 'Name (optional)',
     'pages.setups.github_token.primary.label' => 'Connect',
     'pages.setups.github_token.title' => 'Personal access token',
-    'pages.setups.github_token.token_hint' => 'From GitHub > Settings > Developer settings. Fine-grained: Contents, read, or read and write to push. Classic: the repo scope.',
+    'pages.setups.github_token.token_hint' => 'Fine-grained: Contents, read, or read and write to push. Classic: the repo scope.',
     'pages.setups.github_token.token_label' => 'Token',
 
     // ----------[ Project Account ]----------
@@ -685,7 +718,8 @@ return [
     // ----------[ Publish Form ]----------
 
     'publish_form.account_label' => 'Account',
-    'publish_form.label' => 'Publish to GitHub',
+    'publish_form.label' => 'Publish',
+    'publish_form.label_with_service' => 'Publish to :service',
     'publish_form.name_label' => 'Repository name',
     'publish_form.submit_label' => 'Publish',
     'publish_form.visibility_label' => 'Visibility',
@@ -916,8 +950,9 @@ return [
     'project_page.failed.no_reason' => 'No reason provided',
     'project_page.fetched' => 'Fetched :time',
     'project_page.fetched_moment' => 'Fetched from GitHub, branch :branch',
-    'project_page.not_on_github' => 'Not on GitHub',
-    'project_page.publishing' => 'Publishing to GitHub',
+    'project_page.no_repository' => 'No repository',
+    'project_page.not_at_service' => 'Not on :service',
+    'project_page.publishing' => 'Publishing to :service',
     'project_page.state.coming' => 'Cloning…',
     'project_page.state.failed' => 'No files',
     'project_page.way.title' => 'On GitHub',

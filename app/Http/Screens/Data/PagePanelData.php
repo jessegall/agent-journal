@@ -68,6 +68,7 @@ final class PagePanelData extends JournalData
      * @param  string|Optional  $closeHref
      * @param  string|Optional  $heading  the open panel's name, shown in place of the tabs of a panel with fewer than two
      * @param  string|Optional  $backHref  the address of the list the open record stands in; left out for any other page
+     * @param  string|Optional  $recordHref  the address the pages of the open record stand below
      * @param  bool|Optional  $hasCustomHeader  whether the open page draws the header of the panel itself
      */
     public function __construct(
@@ -81,14 +82,18 @@ final class PagePanelData extends JournalData
         public readonly string|Optional $heading = new Optional(),
         public readonly string|Optional $backHref = new Optional(),
         public readonly bool|Optional $hasCustomHeader = new Optional(),
+        public readonly string|Optional $recordHref = new Optional(),
     ) {}
 
     /**
-     * The same panel with the way back to the list the open record stands in.
+     * The same panel with a record open at its address, and the way back to the list it stands in.
      */
-    public function withBackHref(string $href): self
+    public function withRecord(string $recordHref, string $listHref): self
     {
-        return clone ($this, ['backHref' => $href]);
+        return clone ($this, [
+            'recordHref' => $recordHref,
+            'backHref' => $listHref,
+        ]);
     }
 
     /**

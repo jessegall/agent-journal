@@ -49,11 +49,12 @@ final class TerminalUpdateTest extends EngineTestCase
     private const int SETTLED_MICROSECONDS = 300_000;
 
     /**
-     * A driver that notes the files it was started with, and runs until something ends it.
+     * A driver that notes its client and the folder of its display, and runs until something ends it.
      */
     private const string DRIVER = <<<'SHELL'
         #!/bin/sh
         [ "$1" != app-server ] || exit 0
+        printf '%s\n' "${JOURNAL_DISPLAY_FOLDER:-}" > "$HOME/display"
         printf '%s\n' "$JOURNAL_BUNDLE" >> "$HOME/starts"
         exec tail -f /dev/null
         SHELL;
@@ -113,6 +114,22 @@ final class TerminalUpdateTest extends EngineTestCase
         $this->assertCount(1, array_keys($this->asked, '/hooks/journal/client-files', true));
         $this->assertSame(1, $this->allowedCount);
         $this->assertStringNotContainsString(self::TOKEN, File::get("{$this->journalFolder()}/current"));
+    }
+
+    public function test_a_terminal_whose_display_changed_goes_on_with_the_newer_lines_without_a_restart(): void
+    {
+        $this->chatWithOlderClient(changedFile: 'lib/terminal-display.sh');
+
+        $this->chooseAlwaysFor($this->server->origin());
+        $this->openTerminal();
+
+        $display = trim(File::get("{$this->machine->world->home}/display"));
+        $fetched = "{$this->journalFolder()}/{$this->app->make(TerminalBundle::class)->digest()}";
+
+        $this->waitUntil(static fn (): bool => File::get("{$display}/client") === "{$fetched}\n");
+
+        $this->assertSame([$this->installedClient()], $this->starts());
+        $this->assertSame(1, $this->allowedCount);
     }
 
     public function test_the_yes_for_another_address_fetches_nothing_and_the_terminal_goes_on(): void
@@ -176,10 +193,13 @@ final class TerminalUpdateTest extends EngineTestCase
     }
 
     /**
-     * A closed chat on a machine whose client is older than the journal's in what only a new start takes over.
+     * A closed chat on a machine whose client is older in one file than the journal, which only a new start takes over
+     * unless the test names another.
      */
-    private function chatWithOlderClient(bool $hasDisplay = true): TerminalChat
-    {
+    private function chatWithOlderClient(
+        bool $hasDisplay = true,
+        string $changedFile = 'run-with-waiter.sh',
+    ): TerminalChat {
         $key = $this->linkedFolderKey($this->actor());
         $chat = $this->closedChat($key);
 
@@ -194,7 +214,7 @@ final class TerminalUpdateTest extends EngineTestCase
             File::put("{$this->machine->world->home}/.config/journal/switch-key", "off\n");
         }
 
-        File::append($this->installedClient().'/lib/terminal-display.sh', "# older\n");
+        File::append("{$this->installedClient()}/{$changedFile}", "OLDER=yes\n");
 
         return $chat;
     }

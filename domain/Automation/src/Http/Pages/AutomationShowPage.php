@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\PageRequest;
@@ -49,7 +50,7 @@ final class AutomationShowPage extends AutomationsPageLayout
      */
     #[Computed]
     public LiveProp|array $automationReader {
-        get => DataResolver::liveReadOf($this->readerData(...), [AutomationEvent::class]);
+        get => DataResolver::liveReadAt($this->readerData(...), [AutomationEvent::class], $this->shownAutomation());
     }
 
     /**
@@ -57,9 +58,10 @@ final class AutomationShowPage extends AutomationsPageLayout
      */
     #[Computed]
     public LiveProp|AutomationHistoryData $automationHistory {
-        get => DataResolver::liveReadOf(
+        get => DataResolver::liveReadAt(
             fn (): AutomationHistoryData => $this->history->historyOf($this->request->record()),
             [AutomationEvent::class],
+            $this->shownAutomation(),
         );
     }
 
@@ -120,5 +122,13 @@ final class AutomationShowPage extends AutomationsPageLayout
         $home = $this->request->record()->homeReference();
 
         return $this->places->forType($home->type)->getOrThrow(new NotFoundHttpException());
+    }
+
+    /**
+     * The automation the address names, whose changes alone are followed.
+     */
+    private function shownAutomation(): RecordReference
+    {
+        return RecordReference::to(Automation::class, $this->request->recordId());
     }
 }

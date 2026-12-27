@@ -32,6 +32,7 @@ use Domain\Integrations\Enums\IntegrationSection;
 use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
 use Domain\Integrations\Http\Dialogs\ChangeReviewDialog;
+use Domain\Integrations\Http\Dialogs\GitlabDialog;
 use Domain\Integrations\Http\Dialogs\GitServerDialog;
 use Domain\Integrations\Http\Dialogs\LimitChatsDialog;
 use Domain\Integrations\Http\Dialogs\ProposalReadingDialog;
@@ -57,6 +58,7 @@ use Spatie\LaravelData\Attributes\Hidden;
 #[Dialog(
     AddIntegrationDialog::class,
     ServiceTokenDialog::class,
+    GitlabDialog::class,
     GitServerDialog::class,
     AccountTokenDialog::class,
     LimitChatsDialog::class,

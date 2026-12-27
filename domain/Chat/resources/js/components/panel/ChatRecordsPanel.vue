@@ -30,7 +30,7 @@ const shownItems = computed(() => shownItemsOf(props.items));
 // ----------[ Methods ]----------
 
 function hasAllEnded(items: PanelItemData[]): boolean {
-    return items.every((item) => item.group?.isFolded === true);
+    return items.every((item) => item.hasEnded);
 }
 </script>
 

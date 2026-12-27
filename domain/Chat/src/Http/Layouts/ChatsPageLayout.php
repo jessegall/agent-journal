@@ -14,6 +14,7 @@ use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListSectionData;
@@ -23,6 +24,8 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Menus\Data\MenuReferenceData;
+use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
+use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Data\ChatAgentMarkData;
 use Domain\Chat\Data\ChatListItemData;
 use Domain\Chat\Enums\ChatSection;
@@ -218,7 +221,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     {
         $href = route('chats.show', $record->id);
         $isFavorite = $this->isFavorite($record);
-        $favoriteRoute = $isFavorite ? 'chats.unfavorite' : 'chats.favorite';
+        $change = $isFavorite ? RemoveFavoriteChatCommand::class : AddFavoriteChatCommand::class;
         $isTheirs = $this->isTheirs($record);
         $othersMark = __('chat.list.others_mark');
 
@@ -229,7 +232,7 @@ abstract class ChatsPageLayout extends ListPageLayout
             'agent' => Option::fromArraysValue($this->agents, $record->id),
             'href' => $href,
             'isFavorite' => $isFavorite,
-            'favoriteHref' => route($favoriteRoute, $record->id),
+            'favoriteHref' => ReaderActionAddress::of($change, $record->id, ReaderActionAddress::QUIET),
             'lineType' => Option::when(! $isTheirs, $othersMark),
         ]);
 

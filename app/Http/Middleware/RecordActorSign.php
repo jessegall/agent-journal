@@ -46,7 +46,7 @@ final readonly class RecordActorSign
     {
         $response = $next($request);
 
-        if ($request->header(self::CAUSE_HEADER) === self::AUTOMATIC) {
+        if (self::isAutomatic($request)) {
             return $response;
         }
 
@@ -61,6 +61,14 @@ final readonly class RecordActorSign
         }
 
         return $response;
+    }
+
+    /**
+     * Whether the page or the terminal made the request on its own.
+     */
+    public static function isAutomatic(Request $request): bool
+    {
+        return $request->header(self::CAUSE_HEADER) === self::AUTOMATIC;
     }
 
     /**

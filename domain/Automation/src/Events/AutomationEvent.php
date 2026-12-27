@@ -6,11 +6,13 @@ namespace Domain\Automation\Events;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Records\Attributes\PlacedIn;
+use Domain\Automation\Models\Automation;
 
 /**
  * Something happened to an automation or to one of its runs.
  */
 #[PlacedIn(property: 'place')]
+#[PlacedIn(Automation::class, 'automationId')]
 interface AutomationEvent extends BusMessage
 {
     /**

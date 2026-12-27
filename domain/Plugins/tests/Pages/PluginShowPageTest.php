@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Pages;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Http\Live\LiveGroup;
 use App\Http\Menus\ContextMenuRegistry;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Enums\PluginUpdateStatus;
+use Domain\Plugins\Events\PluginReleaseStaged;
 use Domain\Plugins\Http\Pages\PluginShowPage;
 use Domain\Plugins\Jobs\CheckPluginUpdate;
 use Domain\Plugins\Models\Plugin;
@@ -249,6 +251,16 @@ final class PluginShowPageTest extends PluginPageTestCase
         $this->assertHiddenFromOthers([route('plugins.show', $release->pluginId)]);
     }
 
+    public function test_the_page_is_read_again_for_a_change_of_its_own_plugin_and_not_of_another(): void
+    {
+        $pluginId = $this->approvedImport($this->owner, '1.0.0', ['project.read'])->pluginId;
+        $page = $this->get(route('plugins.show', $pluginId))->viewData('page');
+        $heard = $page['liveProps']['plugin']['listeners'][0]['events'];
+
+        $this->assertCount(1, array_intersect($heard, $this->namesOfChangeOf($pluginId)));
+        $this->assertSame([], array_intersect($heard, $this->namesOfChangeOf('01JAAAAAAAAAAAAAAAAAAAAAAB')));
+    }
+
     /**
      * An approved Git release at the test repository.
      */
@@ -335,5 +347,17 @@ final class PluginShowPageTest extends PluginPageTestCase
         $this->app->call([Queue::pushed(CheckPluginUpdate::class)->sole(), 'handle']);
 
         $this->assertGitRequests();
+    }
+
+    /**
+     * The names a page can listen for to be told of a change of the plugin.
+     *
+     * @return list<string>
+     */
+    private function namesOfChangeOf(string $pluginId): array
+    {
+        $names = LiveGroup::broadcastNamesOf(new PluginReleaseStaged($pluginId, 'release'));
+
+        return array_map(static fn (string $name): string => ".{$name}", $names);
     }
 }

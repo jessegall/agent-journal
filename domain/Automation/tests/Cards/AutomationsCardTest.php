@@ -23,6 +23,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
@@ -217,7 +218,7 @@ final class AutomationsCardTest extends EngineTestCase
 
         $this->assertSame(1, $automation->runs()->count());
 
-        $inboxes->delete($source->id);
+        $this->dispatch(new DeleteInboxCommand($source->id));
 
         $this->assertSame(AutomationStatus::NeedsYou, $automation->refresh()->status);
     }

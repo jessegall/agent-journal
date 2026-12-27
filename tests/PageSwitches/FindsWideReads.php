@@ -8,6 +8,7 @@ use App\Engine\Records\Attributes\PlacedIn;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Engine\Reflection\Reflector;
+use Illuminate\Support\Str;
 use Symfony\Component\Finder\Finder;
 
 /**
@@ -16,9 +17,17 @@ use Symfony\Component\Finder\Finder;
 trait FindsWideReads
 {
     /**
-     * The parts of the list beside a record, which show every record.
+     * The parts that show every record: those of the list beside a record, and the bell above every page.
      */
-    private const array LIST_PARTS = ['results', 'frame', 'landing', 'sections', 'messageExtensions'];
+    private const array LIST_PARTS = [
+        'results',
+        'frame',
+        'landing',
+        'sections',
+        'messageExtensions',
+        'recentNotificationItems',
+        'unreadNotifications',
+    ];
 
     /**
      * What hears of too much, as the page itself names it: the data, the event and the record it could keep to.
@@ -68,24 +77,35 @@ trait FindsWideReads
     }
 
     /**
-     * Whether the page hears the event wherever it happens, while it is also sent for the record alone.
+     * Whether the page hears the event wherever it happens, while the event says that it happened to a record of this type:
+     * it is sent for the record alone too, or it is sent for no record at all while it carries the id of this one.
      */
     private function canKeepTo(string $event, RecordReference $place): bool
     {
-        $group = self::placedGroups()[ltrim($event, '.')] ?? null;
+        $group = self::eventGroups()[ltrim($event, '.')] ?? null;
 
-        return $group !== null && array_any(
-            [...Reflector::of($group)->attributes(PlacedIn::class)],
+        if ($group === null) {
+            return false;
+        }
+
+        $places = [...Reflector::of($group)->attributes(PlacedIn::class)];
+
+        if ($places === []) {
+            return Reflector::of($group)->hasProperty(Str::camel($place->type).'Id');
+        }
+
+        return array_any(
+            $places,
             static fn (PlacedIn $placedIn): bool => is_string($placedIn->model) && $placedIn->canHold($place),
         );
     }
 
     /**
-     * Every group of events that names the record it happens in, by its name.
+     * Every group of events a page can hear, by its name.
      *
      * @return array<string, class-string>
      */
-    private static function placedGroups(): array
+    private static function eventGroups(): array
     {
         static $groups = [];
 
@@ -94,7 +114,7 @@ trait FindsWideReads
         }
 
         $root = dirname(__DIR__, 2);
-        $files = Finder::create()->files()->in(["{$root}/app", "{$root}/domain"])->name('*Event.php')->contains('#[PlacedIn(');
+        $files = Finder::create()->files()->in(["{$root}/app", "{$root}/domain"])->name('*Event.php')->contains('/^interface /m');
 
         foreach ($files as $file) {
             preg_match('/^namespace (.+);$/m', $file->getContents(), $namespace);

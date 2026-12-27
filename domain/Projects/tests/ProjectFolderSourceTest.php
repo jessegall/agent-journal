@@ -4,24 +4,35 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests;
 
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Sessions\Contracts\SessionRunner;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
+use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Exceptions\FolderPreparing;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ProjectFolderSource::class)]
@@ -102,6 +113,90 @@ final class ProjectFolderSourceTest extends EngineTestCase
         $folders->folderFor($host);
     }
 
+    #[TestWith([FolderMode::ProjectFolder, '/projects/current/.git'])]
+    #[TestWith([FolderMode::Worktree, '/projects/common/.git'])]
+    public function test_an_agent_has_git_settings_of_its_own(FolderMode $mode, string $repository): void
+    {
+        [$agent, $checkout] = $this->agentWithSettings($mode);
+
+        $folder = $this->app->make(ProjectFolderSource::class)->folderFor($agent)->get();
+
+        $this->assertSame(
+            ".git/journal/agents/{$checkout->id}",
+            $this->mountAt($folder, "{$repository}/journal")->subpath->get(),
+        );
+
+        $this->assertTrue($this->mountAt($folder, "{$repository}/config")->isReadOnly);
+    }
+
+    public function test_an_agent_that_only_reads_uses_the_settings_of_the_one_whose_folder_it_shares(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        [$agent, $checkout] = $this->agentWithSettings(FolderMode::ProjectFolder);
+
+        $reader = $this->readerOf($agent, $this->mountedRunOf($agent, 'claude'));
+        $folder = $this->app->make(ProjectFolderSource::class)->folderFor($reader)->get();
+        $settings = $this->mountAt($folder, '/projects/current/.git/journal');
+
+        $this->assertSame(".git/journal/agents/{$checkout->id}", $settings->subpath->get());
+        $this->assertTrue($settings->isReadOnly);
+    }
+
+    #[WritesRecords('a checkout from before agents had Git settings of their own')]
+    public function test_an_older_checkout_gets_its_settings_before_the_next_turn_and_keeps_its_start(): void
+    {
+        [$agent, $checkout] = $this->agentWithSettings(FolderMode::ProjectFolder);
+
+        $checkout->forceFill([
+            'has_git_settings' => false,
+            'settings_generation' => null,
+        ])->save();
+
+        $folders = $this->app->make(ProjectFolderSource::class);
+
+        $this->assertNotEmpty($folders->readableFolderFor($agent)->get()->mounts);
+
+        try {
+            $folders->folderFor($agent);
+            $this->fail('The turn started without the settings.');
+        } catch (FolderPreparing) {
+            $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->fresh()->status);
+        }
+
+        $this->prepare($checkout->fresh(), str_repeat('b', 40));
+
+        $this->assertSame(str_repeat('a', 40), $checkout->fresh()->start_commit->get());
+        $this->assertTrue($checkout->fresh()->has_git_settings);
+        $this->assertTrue($folders->folderFor($agent)->isDefined());
+    }
+
+    #[WritesRecords('files replaced under a checkout happen outside the journal; no command makes that')]
+    public function test_the_settings_are_laid_out_again_in_a_folder_that_was_replaced(): void
+    {
+        [$agent, $checkout] = $this->agentWithSettings(FolderMode::ProjectFolder);
+
+        $checkout->storage->forceFill(['generation' => '01jz0000000000000000000000'])->save();
+
+        $this->expectException(FolderPreparing::class);
+
+        $this->app->make(ProjectFolderSource::class)->folderFor($agent);
+    }
+
+    public function test_a_folder_without_a_repository_is_looked_at_again_once_another_agent_finds_one(): void
+    {
+        [$first, $withoutGit] = $this->agentWithSettings(FolderMode::ProjectFolder, hasGit: false);
+
+        $this->assertFalse($withoutGit->needsGitSettings());
+        $this->assertTrue($this->app->make(ProjectFolderSource::class)->folderFor($first)->isDefined());
+
+        $this->dispatch(new DeleteStorageLocksCommand($first->actorId()));
+
+        $this->agentWithSettings(FolderMode::ProjectFolder, $withoutGit->project);
+
+        $this->assertTrue($withoutGit->fresh()->needsGitSettings());
+    }
+
     public function test_a_second_project_stands_beside_the_one_the_agent_works_in_and_is_only_read_while_another_agent_writes_there(): void
     {
         $this->actor();
@@ -127,6 +222,48 @@ final class ProjectFolderSourceTest extends EngineTestCase
         ));
 
         $this->assertTrue($this->mountAt($folders->folderFor($agent)->get(), $besidePath)->isReadOnly);
+    }
+
+    /**
+     * An agent with a checkout in the mode that was prepared, with Git settings of its own when the folder has Git.
+     *
+     * @param  FolderMode  $mode
+     * @param  Project|null  $project
+     * @param  bool  $hasGit
+     * @return array{AgentResource, ProjectCheckout}
+     */
+    private function agentWithSettings(
+        FolderMode $mode,
+        Project|null $project = null,
+        bool $hasGit = true,
+    ): array {
+        $this->actor();
+
+        $agent = $this->host();
+        $project ??= $this->readyProject();
+
+        $this->agentsDocker();
+
+        $command = new CreateProjectCheckoutCommand($project->id, CreateProjectCheckoutData::fromFolderMode($mode));
+        $created = $this->asActor($agent, fn () => $this->dispatch($command));
+        $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
+
+        $this->prepare($checkout, str_repeat('a', 40), $hasGit);
+
+        return [$agent, $checkout->fresh()];
+    }
+
+    /**
+     * Prepares the checkout on the agents' Docker, whose Git prints the commit.
+     */
+    private function prepare(ProjectCheckout $checkout, string $commit, bool $hasGit = true): void
+    {
+        $settings = $hasGit ? "settings-ready\n" : '';
+        $job = new PrepareProjectCheckout($checkout->project_id, $checkout->operation_id);
+
+        $this->app->make(DockerService::class)->output = "commit {$commit}\nbranch main\n{$settings}";
+
+        $this->app->call($job->handle(...));
     }
 
     /**

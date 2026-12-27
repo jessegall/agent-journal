@@ -13,7 +13,7 @@ import ChatSwitcherAction from "./ChatSwitcherAction.vue";
 import ChatSwitcherItem from "./ChatSwitcherItem.vue";
 
 /**
- * The list of chats under the open chat's tab: find a chat by its name, start a new one, and the chats that need you, the
+ * The list of chats: find a chat by its name, start a new one, and the chats that need you, the
  * open ones and a few recent ones. The chat you were in before is the one Enter opens. The words you typed make a new
  * chat when no chat has that name.
  */

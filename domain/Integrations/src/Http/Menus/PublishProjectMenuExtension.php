@@ -26,7 +26,7 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * Adds Publish to GitHub to the menu of a project the journal keeps that has no repository elsewhere yet.
+ * Adds Publish to the menu of a project the journal keeps that has no repository elsewhere yet.
  */
 #[ExtendsMenu(RecordMenu::KEY)]
 final readonly class PublishProjectMenuExtension implements MenuExtension
@@ -43,11 +43,14 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     {
         $reference = RecordReference::findInText($request->subject)->filter(self::isProject(...));
         $project = $reference->flatMap($this->projectOf(...));
-        $accounts = $this->projects->githubAccountsOf($request->actor);
+        $accounts = $this->projects->accountsOf($request->actor);
 
         foreach ($project as $publishable) {
             if ($accounts !== []) {
-                return $menu->withForm(__('integrations.publish_form.label'), self::formOf($publishable, $accounts));
+                $label = $this->projects->publishLabelFor($accounts);
+                $form = $this->formOf($publishable, $accounts);
+
+                return $menu->withForm($label, $form);
             }
         }
 
@@ -61,9 +64,9 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
      * @param  list<IntegrationAccount>  $accounts
      * @return CreationFormData
      */
-    private static function formOf(ProjectContract $project, array $accounts): CreationFormData
+    private function formOf(ProjectContract $project, array $accounts): CreationFormData
     {
-        $label = __('integrations.publish_form.label');
+        $label = $this->projects->publishLabelFor($accounts);
 
         $url = ReaderActionAddress::withoutRecord(
             CreateRepositoryPublicationCommand::class,

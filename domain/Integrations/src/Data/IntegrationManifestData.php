@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\ReaderLineData;
+use Domain\Integrations\Dto\ServiceServer;
 use Domain\Integrations\Enums\IntegrationConnect;
 use Domain\Integrations\Enums\IntegrationFormat;
 use Domain\Integrations\Enums\ManifestProblem;
@@ -194,6 +195,14 @@ final class IntegrationManifestData extends JournalData
     public function signsInWithBearer(): bool
     {
         return $this->signIn->format->is(IntegrationFormat::BearerGet);
+    }
+
+    /**
+     * The server its requests go to.
+     */
+    public function server(): ServiceServer
+    {
+        return new ServiceServer($this->name, $this->host);
     }
 
     /**

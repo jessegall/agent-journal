@@ -110,6 +110,7 @@ final class StartedAgentsCardTest extends EngineTestCase
         $this->assertSame(IconStatus::Done->value, $done['iconStatus']);
         $this->assertSame(WorkStatus::Finished->value, $done['group']['key']);
         $this->assertTrue($done['group']['isFolded']);
+        $this->assertSame([false, true], [$busy['hasEnded'], $done['hasEnded']]);
     }
 
     public function test_a_child_shows_the_mark_of_its_driver_and_the_model_it_was_asked_to_run_on(): void
@@ -168,6 +169,8 @@ final class StartedAgentsCardTest extends EngineTestCase
         $this->assertTrue($child['mark']['isDashed']);
         $this->assertSame(IconStatus::Failed->value, $child['iconStatus']);
         $this->assertSame(WorkStatus::Interrupted->value, $child['group']['key']);
+        $this->assertFalse($child['group']['isFolded']);
+        $this->assertTrue($child['hasEnded']);
     }
 
     public function test_more_finished_children_take_no_more_queries_to_place(): void

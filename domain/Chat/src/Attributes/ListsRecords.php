@@ -16,8 +16,9 @@ final readonly class ListsRecords
 {
     /**
      * @param  class-string<RootModel>  $model
+     * @param  string  $route  the route of the page one of them has of its own
      */
-    public function __construct(public string $model) {}
+    public function __construct(public string $model, public string $route) {}
 
     /**
      * What the tab lists.

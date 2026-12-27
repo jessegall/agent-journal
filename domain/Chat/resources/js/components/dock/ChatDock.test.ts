@@ -66,6 +66,17 @@ function item(key: string, isPinned = false): DockItemData {
     };
 }
 
+const WAITS = {
+    text: "Waits",
+    elapsedMs: null,
+    isCounting: false,
+    phrase: null,
+    tone: "quiet" as const,
+    progress: null,
+    processId: null,
+    isWaitingForViewer: true,
+};
+
 function dock(items: DockItemData[], chatKey = "chat-1"): ChatDockData {
     return {
         items,
@@ -79,6 +90,14 @@ describe("ChatDock", () => {
     beforeEach(() => {
         localStorage.clear();
         visit.mockClear();
+    });
+
+    it("counts no card that only looks as one that waits", () => {
+        const value = { ...WAITS, tone: "waiting" as const, isWaitingForViewer: false };
+        const looksWaiting = { ...item("2"), card: { ...item("2").card, value } };
+        const shown = mount(hosted(ChatDock), { props: { dock: dock([item("1"), looksWaiting]) } });
+
+        expect(shown.find("[data-dock-waiting]").exists()).toBe(false);
     });
 
     it("shows nothing when nothing is docked", () => {
@@ -106,15 +125,7 @@ describe("ChatDock", () => {
             ...item("2"),
             card: {
                 ...item("2").card,
-                value: {
-                    text: "Waits",
-                    elapsedMs: null,
-                    isCounting: false,
-                    phrase: null,
-                    tone: "waiting" as const,
-                    progress: null,
-                    processId: null,
-                },
+                value: WAITS,
             },
         };
         const several = mount(hosted(ChatDock), { props: { dock: dock([item("1"), waiting]) } });

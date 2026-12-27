@@ -47,6 +47,8 @@ use Domain\Integrations\Data\RenewSignInData;
 use Domain\Integrations\Data\SetUpdateUseData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Dto\IntegrationIdentity;
+use Domain\Integrations\Dto\KeyDetails;
+use Domain\Integrations\Dto\KeyEnd;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Dto\SealedGitServer;
 use Domain\Integrations\Dto\SealedIntegration;
@@ -54,6 +56,7 @@ use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Enums\KeyScope;
 use Domain\Integrations\Enums\UpdateUse;
 use Domain\Integrations\Events\ConnectCodeRenewed;
 use Domain\Integrations\Events\IntegrationAccountCreated;
@@ -63,13 +66,13 @@ use Domain\Integrations\Events\IntegrationAccountRenamed;
 use Domain\Integrations\Events\IntegrationAccountRenewed;
 use Domain\Integrations\Events\IntegrationAccountReviewed;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
+use Domain\Integrations\Events\IntegrationKeyEndNoted;
 use Domain\Integrations\Events\UpdateUseChosen;
 use Domain\Integrations\Events\UpdateUseRequested;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\Concerns\Api\IntegrationAccountRelationApi;
 use Domain\Integrations\Resources\IntegrationAccountResource;
-use Domain\Integrations\Services\GitServerVersionControl;
 use Domain\Integrations\Support\ConnectedGitServer;
 use Domain\Integrations\Support\InstallationAddress;
 use Domain\Integrations\Support\ShippedService;
@@ -109,8 +112,11 @@ use Override;
  * @property ClearableOption<string> $sign_in_refused_at
  * @property ClearableOption<string> $key_token
  * @property ChatAccountAccess $new_chats
- * @property UpdateUse $update_use
  * @property ClearableOption<string> $server
+ * @property UpdateUse $update_use
+ * @property ClearableOption<string> $key_ends_on
+ * @property ClearableOption<string> $key_end_noted_for
+ * @property ClearableOption<KeyScope> $key_scope
  * @property-read Option<string> $connect_command
  * @property-read DescribedService|null $describedService
  * @property-read Collection<int, RepositoryImport> $imports
@@ -132,20 +138,21 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forOwnersOrIds(list<string> $ownerIds, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> loadingDescribedService()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
- * @method static \App\Engine\Domains\ModelQuery<static> onGitServers()
- * @method static \App\Engine\Domains\ModelQuery<static> onServer(string $server)
- * @method static \App\Engine\Domains\ModelQuery<static> onServerAs(string $server, string $username)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> onGitServers()
+ * @method static \App\Engine\Domains\ModelQuery<static> onServer(string $server)
+ * @method static \App\Engine\Domains\ModelQuery<static> onServerAs(string $server, string $username)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
- * @method static \App\Engine\Domains\ModelQuery<static> loadingDescribedService()
+ * @method static \App\Engine\Domains\ModelQuery<static> whereUpdateUse(\Domain\Integrations\Enums\UpdateUse $use)
+ * @method static \App\Engine\Domains\ModelQuery<static> withKeyEndingBy(\Illuminate\Support\Carbon $day)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Integrations\Enums\IntegrationAccountStatus $status)
- * @method static \App\Engine\Domains\ModelQuery<static> whereUpdateUse(UpdateUse $use)
  *
  * @mixin \Eloquent
  */
@@ -198,6 +205,8 @@ final class IntegrationAccount extends RootModel implements
     ];
 
     /**
+     * @column key_scope \App\Engine\Options\ClearableOption<\Domain\Integrations\Enums\KeyScope>
+     *
      * @return array<string, mixed>
      */
     #[Override]
@@ -218,6 +227,9 @@ final class IntegrationAccount extends RootModel implements
             'name' => ClearableOption::class,
             'key_token' => ClearableOption::class,
             'sign_in_refused_at' => ClearableOption::class,
+            'key_ends_on' => ClearableOption::class,
+            'key_end_noted_for' => ClearableOption::class,
+            'key_scope' => ClearableOption::asCast(KeyScope::class),
         ];
     }
 
@@ -343,10 +355,12 @@ final class IntegrationAccount extends RootModel implements
         $account->server = $sealed->server;
         $account->login = $sealed->username;
         $account->secret_reference = $sealed->reference;
-        $account->provider = GitServerVersionControl::KEY;
+        $account->provider = $sealed->provider;
         $account->status = IntegrationAccountStatus::Connected;
         $account->new_chats = ChatAccountAccess::Chosen;
         $account->code_expires_at = now();
+
+        $account->takeKeyDetails($sealed->details);
 
         $account->save();
 
@@ -359,19 +373,40 @@ final class IntegrationAccount extends RootModel implements
 
     /**
      * Puts the sealed copy of a new key in the place of the one it held, and gives back the reference it no longer
-     * uses.
+     * uses. The account is from then on of the service the key was tried at.
      */
     public function takeKeyOf(SealedGitServer $sealed): string
     {
         $previous = $this->secret_reference->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
 
+        $this->provider = $sealed->provider;
         $this->secret_reference = $sealed->reference;
+
+        $this->takeKeyDetails($sealed->details);
 
         $this->save();
 
         $this->raise(new IntegrationAccountRenewed($this->id, $this->number, $this->actor_id));
 
         return $previous;
+    }
+
+    /**
+     * Keeps that its user is notified of the day its key ends; answers whether that was not done for this day yet.
+     */
+    public function noteKeyEnd(): bool
+    {
+        if ($this->key_ends_on->isEmpty() || $this->key_end_noted_for->isSameAs($this->key_ends_on)) {
+            return false;
+        }
+
+        $this->key_end_noted_for = $this->key_ends_on->get();
+
+        $this->save();
+
+        $this->raise(new IntegrationKeyEndNoted($this->id, $this->number, $this->actor_id));
+
+        return true;
     }
 
     /**
@@ -490,6 +525,8 @@ final class IntegrationAccount extends RootModel implements
         $this->secret_reference = $sealed->reference;
         $this->update_use = UpdateUse::NotRequested;
 
+        $this->takeKeyDetails($sealed->details);
+
         $this->code_digest->clear();
 
         foreach ($data->approvedReads() as $approval) {
@@ -517,6 +554,8 @@ final class IntegrationAccount extends RootModel implements
         $this->login = $sealed->identity->login;
         $this->secret_reference = $sealed->reference;
         $this->reads_hash = $data->approval;
+
+        $this->takeKeyDetails($sealed->details);
 
         $this->save();
 
@@ -827,6 +866,18 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * Whether a repository can be made with the account: Git signs in with it, and its key is not known to reach less
+     * far.
+     */
+    public function canPublish(): bool
+    {
+        return $this->givesGitAccess()
+            && Option::fromOption($this->key_scope)
+                ->filter(static fn (KeyScope $scope): bool => $scope->isOneOf(KeyScope::Read, KeyScope::Push))
+                ->isEmpty();
+    }
+
+    /**
      * Whether the account can give Git access for GitHub projects: connected under a file that still grants it.
      */
     public function canClone(): bool
@@ -1018,6 +1069,30 @@ final class IntegrationAccount extends RootModel implements
         }
 
         return __('integrations.account.title', $values);
+    }
+
+    /**
+     * The end of its key; none when its service names no day.
+     *
+     * @return Option<KeyEnd>
+     */
+    public function keyEnd(): Option
+    {
+        return Option::fromOption($this->key_ends_on)->map(KeyEnd::on(...));
+    }
+
+    /**
+     * How far its key reaches and the day it ends, as a user reads it; none when its service says neither.
+     *
+     * @return Option<string>
+     */
+    public function keyLine(): Option
+    {
+        $scope = Option::fromOption($this->key_scope)->map(static fn (KeyScope $known): string => $known->label());
+        $end = $this->keyEnd()->map(static fn (KeyEnd $known): string => $known->line());
+        $parts = [...$scope, ...$end];
+
+        return Option::when($parts !== [], implode(' · ', $parts));
     }
 
     /**
@@ -1229,6 +1304,14 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * Refuses an account no repository can be made with.
+     */
+    public function assertPublishes(): void
+    {
+        throw_unless($this->canPublish(), IntegrationAccountRefused::unavailable());
+    }
+
+    /**
      * Refuses an account Git cannot sign in with.
      */
     public function assertGivesGitAccess(): void
@@ -1337,6 +1420,23 @@ final class IntegrationAccount extends RootModel implements
 
         foreach ($keyToken as $token) {
             $this->key_token = $token;
+        }
+    }
+
+    /**
+     * Puts what is known of the new key in the place of what was known of the one before.
+     */
+    private function takeKeyDetails(KeyDetails $details): void
+    {
+        $this->key_ends_on->clear();
+        $this->key_scope->clear();
+
+        foreach ($details->endsOn as $day) {
+            $this->key_ends_on = $day->toDateString();
+        }
+
+        foreach ($details->scope as $scope) {
+            $this->key_scope = $scope;
         }
     }
 
@@ -1593,6 +1693,22 @@ final class IntegrationAccount extends RootModel implements
     protected function onServerAs(Builder $query, string $server, string $username): void
     {
         $query->onServer($server)->where('login', $username);
+    }
+
+    /**
+     * Limits the query to the accounts whose key ends by the day and whose user is not notified of that yet.
+     *
+     * @param  Builder<self>  $query
+     * @param  Carbon  $day
+     */
+    #[Scope]
+    protected function withKeyEndingBy(Builder $query, Carbon $day): void
+    {
+        $query->where('status', IntegrationAccountStatus::Connected)
+            ->where('key_ends_on', '<=', $day->toDateString())
+            ->where(static fn (Builder $either) => $either
+                ->whereNull('key_end_noted_for')
+                ->orWhereColumn('key_end_noted_for', '!=', 'key_ends_on'));
     }
 
     /**

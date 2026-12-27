@@ -54,7 +54,8 @@ is_continuation() {
     while [ "$#" -gt 0 ]; do
         case "$1" in
             --) return 1 ;;
-            --continue | -c) return 0 ;;
+            --continue) return 0 ;;
+            -c) is_setting "${2:-}" || return 0 ;;
         esac
         shift
     done
@@ -98,20 +99,30 @@ request_continuation() {
 
 # Shows the code and where to allow this terminal, and asks the journal every two seconds whether it may go on. Ends
 # with 0 once a new run of the chat's agent is bound to it, written to run.json, and with 1 when it was not allowed.
-wait_for_owner() {
+wait_for_owner() (
     local origin=$1 key=$2 chat=$3 folder=$4 poller choice
     make_secret > "$folder/token"
     jq --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{code, address, project: $project, started: (now | floor)}' \
         "$folder/continue.json" > "$folder/waiting.json" || return 1
     poll_reconnect "$origin" "$key" "$chat" "$folder" &
     poller=$!
+    trap 'kill "$poller" 2> /dev/null; withdraw_request "$origin" "$key" "$chat" "$folder"; exit 129' HUP TERM
     choice=$(run_one_screen "$JOURNAL_BUNDLE/continue/waiting-for-owner.json" "$folder/waiting.json" < /dev/tty 2> /dev/tty) ||
         choice=
     kill "$poller" 2> /dev/null
-    [ "$(printf '%s\n' "$choice" | jq -r '.action // ""' 2> /dev/null)" = finished ] || return 1
+    if [ "$(printf '%s\n' "$choice" | jq -r '.action // ""' 2> /dev/null)" != finished ]; then
+        withdraw_request "$origin" "$key" "$chat" "$folder"
+        return 1
+    fi
     [ "$(jq -r '.ended' "$folder/waiting.json")" = 0 ] && return 0
     show_refusal "$folder/run.json"
     return 1
+)
+
+# Withdraws the request of this terminal at the journal, so the chat no longer offers to allow it.
+withdraw_request() {
+    send_signed "$2" --max-time 5 --output /dev/null --data-urlencode "secret=$(jq -r '.secret' "$4/continue.json")" \
+        "$1/terminal/chats/$3/withdraw" || :
 }
 
 # Asks to go on with the chat until the owner allows it; then ends the waiting screen, with 0 for a run bound to the

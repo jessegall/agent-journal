@@ -2,12 +2,12 @@
 import type { NextStepData, SetupStepLayoutData } from "@generated/types/core";
 import { postToStep } from "@shared/nextStep";
 import { useForm } from "@inertiajs/vue3";
-import { computed, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import Select from "@components/form/Select.vue";
 import SetupStepBody from "@components/form/SetupStepBody.vue";
-import type { NewProjectFormData, RemoteBranchesData } from "@generated/types/projects";
+import type { NewProjectFormData, RemoteBranchesData, RepositoryChoicesData } from "@generated/types/projects";
 import { provideSetupSubmission } from "@shared/setupSubmission";
 import { useHostValues } from "@shared/useHostValues";
 
@@ -29,21 +29,19 @@ defineOptions({
     inheritAttrs: false,
 });
 
-/**
- * The milliseconds the remote stays the same before its branches are read.
- */
 const BRANCHES_DELAY = 500;
 
 // ----------[ State ]----------
+
+const chosen = ref<string | null>(null);
+let branchesTimer: ReturnType<typeof setTimeout> | undefined;
+let cancelBranchesRead: (() => void) | null = null;
 
 const project = useForm({
     name: "",
     remote: "",
     branch: "",
 });
-
-let branchesTimer: ReturnType<typeof setTimeout> | undefined;
-let cancelBranchesRead: (() => void) | null = null;
 
 // ----------[ Composables ]----------
 
@@ -63,9 +61,15 @@ const branchOptions = computed(() =>
     (remoteBranches.value?.branches ?? []).map((name) => ({ value: name, label: name })),
 );
 
+const choices = computed(() => host.values.value.repositoryChoices as RepositoryChoicesData | undefined);
 const isReadingBranches = computed(() => remote.value !== "" && remoteBranches.value === undefined);
-
 const isBranchMissing = computed(() => remote.value !== "" && project.branch === "");
+
+// ----------[ Watchers ]----------
+
+watch(chosen, takeChoice);
+watch(remote, readBranchesSoon);
+watch(remoteBranches, (read) => (project.branch = read?.branches[0] ?? ""));
 
 // ----------[ Lifecycle ]----------
 
@@ -75,15 +79,19 @@ provideSetupSubmission(() => ({
     isDisabled: !project.name.trim() || isBranchMissing.value,
 }));
 
-watch(remote, readBranchesSoon);
-
-watch(remoteBranches, (read) => (project.branch = read?.branches[0] ?? ""));
+onMounted(() => host.reload({ only: ["repositoryChoices"], preserveUrl: true, preserveErrors: true }));
 
 // ----------[ Methods ]----------
 
-/**
- * Reads the branches of the remote once it stayed the same a moment, and drops a read of the remote before it.
- */
+function takeChoice(address: string | null): void {
+    const choice = choices.value?.choices.find((offered) => offered.value === address);
+
+    if (choice === undefined) return;
+
+    project.remote = choice.value;
+    project.name ||= choice.label.split("/").at(-1) ?? "";
+}
+
 function readBranchesSoon(typed: string): void {
     clearTimeout(branchesTimer);
     cancelBranchesRead?.();
@@ -93,9 +101,6 @@ function readBranchesSoon(typed: string): void {
     branchesTimer = setTimeout(() => readBranches(typed), BRANCHES_DELAY);
 }
 
-/**
- * Reads the branches of the remote, its default branch first.
- */
 function readBranches(typed: string): void {
     host.reload({
         only: ["remoteBranches"],
@@ -120,6 +125,21 @@ function create(): void {
             :error="project.errors.name"
             data-new-project-name
         />
+        <template v-if="choices?.choices.length">
+            <Field v-slot="{ id, describedBy }" :label="form.choiceLabel" data-repository-choice>
+                <Select
+                    :id="id"
+                    v-model="chosen"
+                    :options="choices.choices"
+                    :search-label="form.choiceSearchLabel"
+                    :aria-label="form.choiceLabel"
+                    :aria-describedby="describedBy"
+                />
+            </Field>
+        </template>
+        <template v-if="choices?.failure">
+            <FieldNote tone="error" role="alert">{{ choices.failure }}</FieldNote>
+        </template>
         <Field
             v-model="project.remote"
             :label="form.remoteLabel"

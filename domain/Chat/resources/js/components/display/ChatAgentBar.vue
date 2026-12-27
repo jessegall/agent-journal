@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
-import type { ChatAgentActivityData } from "@generated/types/chat";
+import type { ChatAgentActivityData, ChatAgentBarData, ChatAgentTurnData } from "@generated/types/chat";
 import AgentStatusLine from "./AgentStatusLine.vue";
-import type { ShownAgentBar } from "../../exports/shownAgentBar";
 import { useActivityQueue } from "../../composables/useActivityQueue";
 import { useLiveConnection } from "@/composables/useLiveConnection";
 import { translate } from "@shared/translate";
@@ -18,7 +17,8 @@ import { translate } from "@shared/translate";
 
 const props = withDefaults(
     defineProps<{
-        bar: ShownAgentBar;
+        bar: ChatAgentBarData;
+        turn: ChatAgentTurnData;
         activity?: ChatAgentActivityData[];
         isStartInSight?: boolean;
     }>(),
@@ -41,28 +41,22 @@ const { isLost } = useLiveConnection();
 
 // ----------[ Computed ]----------
 
-const isStopping = computed(() => props.bar.isWorking && props.bar.stop?.isRequested === true);
-const waitingFor = computed(() => (props.bar.isWorking ? null : props.bar.waitingFor));
-const isOffline = computed(() => !props.bar.isWorking && waitingFor.value === null && props.bar.isOffline);
+const isStopping = computed(() => props.turn.isWorking && props.turn.stop?.isRequested === true);
+const waitingFor = computed(() => (props.turn.isWorking ? null : props.bar.waitingFor));
+const isThinking = computed(() => props.turn.isThinking && queue.isStill.value);
+const isOffline = computed(() => !props.turn.isWorking && waitingFor.value === null && props.bar.isOffline);
 
 const state = computed(() => {
     if (isLost.value) return RECONNECTING;
     if (isStopping.value) return props.bar.stoppingLabel;
-    if (props.bar.isWorking) return queue.isThinking.value ? props.bar.thinkingLabel : props.bar.workingLabel;
+    if (props.turn.isWorking) return isThinking.value ? props.bar.thinkingLabel : props.bar.workingLabel;
 
     return waitingFor.value === null ? props.bar.restingLabel : props.bar.waitingLabel;
 });
 
-const isStartShown = computed(() => props.isStartInSight && props.bar.startLine !== null && !isLost.value);
-
-const startLine = computed(() =>
-    isStartShown.value || props.bar.startLine === props.bar.restingLabel ? null : props.bar.startLine,
-);
-
-const isCommandShown = computed(
-    () => !isLost.value && props.bar.isWorking && !isStopping.value && !queue.isThinking.value,
-);
-
+const isStartShown = computed(() => props.isStartInSight && props.bar.isStarting && !isLost.value);
+const startLine = computed(() => (isStartShown.value ? null : props.bar.startLine));
+const isCommandShown = computed(() => !isLost.value && props.turn.isWorking && !isStopping.value && !isThinking.value);
 const command = computed(() => (isCommandShown.value ? queue.shown.value : null));
 
 // ----------[ Watchers ]----------
@@ -70,7 +64,7 @@ const command = computed(() => (isCommandShown.value ? queue.shown.value : null)
 watch(() => props.activity, queueNew, { deep: true });
 
 watch(
-    () => props.bar.isWorking,
+    () => props.turn.isWorking,
     (isWorking) => (isWorking ? queue.start() : queue.clear()),
     { immediate: true },
 );
@@ -99,7 +93,7 @@ function queueNew(activities: ChatAgentActivityData[]): void {
         <AgentStatusLine
             :label="state"
             :tone="isOffline || isLost ? 'waiting' : 'quiet'"
-            :pulses="bar.isWorking"
+            :pulses="turn.isWorking"
             :badge-class="[isLost ? 'w-28' : 'w-16', { 'opacity-0': isStartShown }]"
             :command="command"
             :note="startLine ?? waitingFor"

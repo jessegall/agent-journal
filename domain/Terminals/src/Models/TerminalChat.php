@@ -21,14 +21,18 @@ use Domain\Projects\Models\Project;
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\CreateTerminalChatData;
+use Domain\Terminals\Data\RefuseTerminalChatContinuationData;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Events\TerminalChatConnectionRenewed;
 use Domain\Terminals\Events\TerminalChatContinuationAllowed;
+use Domain\Terminals\Events\TerminalChatContinuationEnded;
 use Domain\Terminals\Events\TerminalChatContinuationRequested;
 use Domain\Terminals\Events\TerminalChatCreated;
 use Domain\Terminals\Events\TerminalChatDeleted;
 use Domain\Terminals\Events\TerminalChatDisconnected;
 use Domain\Terminals\Events\TerminalChatReconnected;
+use Domain\Terminals\Events\TerminalQuestionEnded;
+use Domain\Terminals\Events\TerminalQuestionOpened;
 use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\Concerns\Api\TerminalChatRelationApi;
@@ -38,6 +42,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -70,11 +75,13 @@ use Override;
  * @property ClearableOption<string> $typed_effort
  * @property ClearableOption<string> $offline_since
  * @property ClearableOption<int> $typed_compact_window
+ * @property ClearableOption<string> $open_question
  * @property-read Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox
  * @property-read Project $project
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> askingUser()
  * @method static \App\Engine\Domains\ModelQuery<static> childrenGoneSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> forAgent(string $actorId)
@@ -87,6 +94,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forRunOrFolder(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> goneAt(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inInboxes(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> inLinkedFolder()
  * @method static \App\Engine\Domains\ModelQuery<static> latestUsed(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $id, string $inboxId)
@@ -99,6 +107,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> signedAfter(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> startedByUsers()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForUser()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
  * @method static \App\Engine\Domains\ModelQuery<static> withStartCode(string $startCode)
  *
@@ -138,11 +147,11 @@ final class TerminalChat extends RootModel
     ];
 
     /**
-     * What its user typed for the model and since when it is offline are internal to the domain.
+     * What its user typed for the model, since when it is offline and what its driver asks are internal to the domain.
      *
      * @var list<string>
      */
-    protected $hidden = ['typed_model', 'typed_effort', 'typed_compact_window', 'offline_since'];
+    protected $hidden = ['typed_model', 'typed_effort', 'typed_compact_window', 'offline_since', 'open_question'];
 
     /**
      * {@inheritDoc}
@@ -155,6 +164,7 @@ final class TerminalChat extends RootModel
      * @column typed_model \App\Engine\Options\ClearableOption<string>
      * @column typed_effort \App\Engine\Options\ClearableOption<string>
      * @column typed_compact_window \App\Engine\Options\ClearableOption<int>
+     * @column open_question \App\Engine\Options\ClearableOption<string>
      */
     #[Override]
     protected function casts(): array
@@ -177,6 +187,7 @@ final class TerminalChat extends RootModel
             'typed_model' => ClearableOption::class,
             'typed_effort' => ClearableOption::class,
             'typed_compact_window' => ClearableOption::class,
+            'open_question' => ClearableOption::class,
         ];
     }
 
@@ -252,12 +263,53 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Keeps what the driver asks its user in the terminal, in place of an earlier question. Raises the event for it.
+     */
+    public function openQuestion(string $question): void
+    {
+        $this->open_question = new Some(Str::squish($question));
+
+        $this->save();
+
+        $this->raise(new TerminalQuestionOpened(
+            $this->id,
+            $this->agent_actor_id,
+            $this->project_id,
+            $this->inbox_id,
+        ));
+    }
+
+    /**
+     * Ends the question the driver asked its user in the terminal; nothing changes when none is open. Raises the event
+     * for it.
+     */
+    public function endQuestion(): void
+    {
+        if ($this->open_question->isEmpty()) {
+            return;
+        }
+
+        $this->open_question->clear();
+
+        $this->save();
+
+        $this->raise(new TerminalQuestionEnded(
+            $this->id,
+            $this->agent_actor_id,
+            $this->project_id,
+            $this->inbox_id,
+        ));
+    }
+
+    /**
      * Marks the chat offline: its driver closed or went quiet, and the work for its agent waits.
      */
     public function disconnect(): void
     {
         $this->is_connected = false;
         $this->offline_since = now()->toIso8601String();
+
+        $this->open_question->clear();
 
         $this->save();
 
@@ -278,7 +330,12 @@ final class TerminalChat extends RootModel
 
         $this->save();
 
-        $this->raise(new TerminalChatContinuationRequested($this->id, $this->agent_actor_id, $this->project_id));
+        $this->raise(new TerminalChatContinuationRequested(
+            $this->id,
+            $this->agent_actor_id,
+            $this->project_id,
+            $this->inbox_id,
+        ));
     }
 
     /**
@@ -288,13 +345,48 @@ final class TerminalChat extends RootModel
     public function allowContinuation(AllowTerminalChatContinuationData $data): void
     {
         $this->assertRequested();
-        $this->assertSameRequest($data);
+        $this->assertSameRequest($data->continueCode);
 
         $this->is_continue_allowed = true;
 
         $this->save();
 
-        $this->raise(new TerminalChatContinuationAllowed($this->id, $this->agent_actor_id, $this->project_id));
+        $this->raise(new TerminalChatContinuationAllowed(
+            $this->id,
+            $this->agent_actor_id,
+            $this->project_id,
+            $this->inbox_id,
+        ));
+    }
+
+    /**
+     * Refuses the terminal whose request the owner saw, which reads that as it asks again; refused when another request
+     * came in since. Raises the event for it.
+     */
+    public function refuseContinuation(RefuseTerminalChatContinuationData $data): void
+    {
+        $this->assertRequested();
+        $this->assertSameRequest($data->continueCode);
+
+        // The digest stays, so the terminal can still ask and finds that it was refused.
+        $this->clearAll($this->continue_code, $this->continue_machine, $this->continue_until);
+
+        $this->endContinuation();
+    }
+
+    /**
+     * Ends the wait of the terminal with this secret, also when it was allowed and did not come; nothing changes when
+     * another terminal waits, or none. Raises the event for it.
+     */
+    public function withdrawContinuation(string $secretDigest): void
+    {
+        if ($this->continue_until->isEmpty() || ! $this->hasContinueSecret($secretDigest)) {
+            return;
+        }
+
+        $this->clearContinuation();
+
+        $this->endContinuation();
     }
 
     /**
@@ -304,6 +396,7 @@ final class TerminalChat extends RootModel
     public function reconnect(DriverRun $run, ContinuationProofData $proof): void
     {
         $this->assertOffline();
+        $this->assertNotRefused($proof);
         $this->assertRequested();
         $this->assertAllowedFor($proof);
 
@@ -316,14 +409,7 @@ final class TerminalChat extends RootModel
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
         $this->version += 1;
 
-        $this->clearAll(
-            $this->continue_code,
-            $this->continue_secret_digest,
-            $this->continue_machine,
-            $this->continue_until,
-        );
-
-        $this->is_continue_allowed = false;
+        $this->clearContinuation();
 
         $this->save();
 
@@ -435,6 +521,30 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Whether a terminal waited to take up the chat for as long as it may, and still stands there.
+     */
+    public function isWaitOver(): bool
+    {
+        return $this->continue_until->isDefined() && ! $this->isRequested();
+    }
+
+    /**
+     * Whether it is the terminal with this proof that waits, and no later one.
+     */
+    public function isWaitingWith(ContinuationProofData $proof): bool
+    {
+        return $this->isWaitingForOwner() && $this->hasContinueSecret($proof->secretDigest);
+    }
+
+    /**
+     * Whether the owner allowed a terminal to take up the chat, which has not come yet.
+     */
+    public function isTerminalComing(): bool
+    {
+        return $this->isRequested() && $this->is_continue_allowed;
+    }
+
+    /**
      * Whether a terminal has the chat open: it is connected and its driver gave a sign within the quiet minutes.
      */
     public function isOpen(): bool
@@ -511,11 +621,21 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Refuses to allow a request other than the one the owner saw.
+     * Refuses the terminal its owner refused, of which only the digest of its secret is left.
      */
-    private function assertSameRequest(AllowTerminalChatContinuationData $data): void
+    private function assertNotRefused(ContinuationProofData $proof): void
     {
-        $isAnotherRequest = $this->continue_code->get() !== $data->continueCode;
+        if ($this->continue_until->isEmpty() && $this->hasContinueSecret($proof->secretDigest)) {
+            throw TerminalChatContinuationRefused::refused();
+        }
+    }
+
+    /**
+     * Refuses to answer a request other than the one the owner saw.
+     */
+    private function assertSameRequest(string $shownCode): void
+    {
+        $isAnotherRequest = $this->continue_code->get() !== $shownCode;
 
         if ($isAnotherRequest) {
             throw TerminalChatContinuationRefused::anotherRequest();
@@ -527,9 +647,7 @@ final class TerminalChat extends RootModel
      */
     private function assertAllowedFor(ContinuationProofData $proof): void
     {
-        $isSameSecret = $this->continue_secret_digest->get() === $proof->secretDigest;
-
-        if (! $this->isAllowedTerminal($isSameSecret)) {
+        if (! $this->is_continue_allowed || ! $this->hasContinueSecret($proof->secretDigest)) {
             throw TerminalChatContinuationRefused::notAllowed();
         }
 
@@ -543,6 +661,38 @@ final class TerminalChat extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * Forgets the terminal that requested to take up the chat.
+     */
+    private function clearContinuation(): void
+    {
+        $this->clearAll(
+            $this->continue_code,
+            $this->continue_secret_digest,
+            $this->continue_machine,
+            $this->continue_until,
+        );
+
+        $this->is_continue_allowed = false;
+    }
+
+    /**
+     * Keeps that no terminal waits any more, and raises the event for it.
+     */
+    private function endContinuation(): void
+    {
+        $this->is_continue_allowed = false;
+
+        $this->save();
+
+        $this->raise(new TerminalChatContinuationEnded(
+            $this->id,
+            $this->agent_actor_id,
+            $this->project_id,
+            $this->inbox_id,
+        ));
+    }
+
+    /**
      * The moment a chat's connection must have lasted until for its terminal to still be awaited at the time.
      */
     private static function latestReturnAt(CarbonInterface $time): CarbonInterface
@@ -551,11 +701,11 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Whether the user allowed this very terminal to go on with the chat.
+     * Whether the terminal that requested to take up the chat last has this secret.
      */
-    private function isAllowedTerminal(bool $isSameSecret): bool
+    private function hasContinueSecret(string $secretDigest): bool
     {
-        return $this->is_continue_allowed && $isSameSecret;
+        return $this->continue_secret_digest->isSameAs(new Some($secretDigest));
     }
 
     /**
@@ -625,6 +775,18 @@ final class TerminalChat extends RootModel
     protected function inInbox(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * Limits the chats to those in one of the inboxes.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $inboxIds
+     */
+    #[Scope]
+    protected function inInboxes(Builder $query, array $inboxIds): void
+    {
+        $query->whereIn('inbox_id', $inboxIds);
     }
 
     /**
@@ -829,6 +991,30 @@ final class TerminalChat extends RootModel
     protected function waitingToContinue(Builder $query): void
     {
         $query->where('continue_until', '>', now())->where('is_continue_allowed', false);
+    }
+
+    /**
+     * Keeps the chats that wait for their user: until a terminal may go on with them, or for an answer in the terminal.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waitingForUser(Builder $query): void
+    {
+        $query->where(static fn (Builder $waiting): Builder => $waiting
+            ->where(static fn (Builder $requested): Builder => $requested->waitingToContinue())
+            ->orWhere(static fn (Builder $asking): Builder => $asking->askingUser()));
+    }
+
+    /**
+     * Keeps the chats whose driver waits for an answer of its user in the terminal.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function askingUser(Builder $query): void
+    {
+        $query->whereNotNull('open_question');
     }
 
     /**

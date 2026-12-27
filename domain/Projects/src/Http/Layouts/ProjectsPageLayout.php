@@ -10,6 +10,7 @@ use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -18,10 +19,12 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Contracts\SetupOptionReader;
 use Domain\Projects\Data\FolderListingData;
 use Domain\Projects\Data\FolderMatchesData;
+use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Http\Dialogs\AddProjectDialog;
 use Domain\Projects\Http\Resolvers\FolderListingResolver;
 use Domain\Projects\Http\Resolvers\FolderMatchesResolver;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Support\RepositoryHostReader;
 use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -50,6 +53,9 @@ abstract class ProjectsPageLayout extends ListPageLayout
     #[Hidden, FromContainer(SetupOptionReader::class)]
     public SetupOptionReader $setupOptions;
 
+    #[Hidden, FromContainer(RepositoryHostReader::class)]
+    public RepositoryHostReader $hosts;
+
     /**
      * The heading of the projects page.
      */
@@ -66,6 +72,25 @@ abstract class ProjectsPageLayout extends ListPageLayout
     final protected function query(): ListSource
     {
         return new ListQuery(Project::query()->newestNumberFirst()->listable());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function itemOf(object $record): ListPageItemData
+    {
+        $item = parent::itemOf($record);
+
+        foreach ($record->remote as $remote) {
+            foreach ($this->hosts->hostOf($remote) as $host) {
+                $source = $this->hosts->namedSourceOf(ProjectSource::from($record), $record->remoteAddress());
+
+                return $item->withIcon($host->icon)->withTypedLine($source->type->label(), $source->location);
+            }
+        }
+
+        return $item;
     }
 
     /**

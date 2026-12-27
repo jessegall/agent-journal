@@ -23,17 +23,16 @@ use App\Http\Screens\Data\ChildCardBadgeData;
 use App\Http\Screens\Data\ChildCardData;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
-use Domain\Chat\Contracts\ChatNoticeSource;
 use Domain\Chat\Contracts\MessageExtension;
 use Domain\Chat\Contracts\WordsOffer;
 use Domain\Chat\Data\ChatLayoutData;
+use Domain\Chat\Data\ChatNoticeData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatPinData;
 use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\MessageExtensionData;
 use Domain\Chat\Data\WordsOfferData;
-use Domain\Chat\Dto\ChatNotice;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\ChatPinEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
@@ -46,13 +45,16 @@ use Domain\Chat\Http\Resolvers\ChatSwitcherResolver;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatCardPlaces;
+use Domain\Chat\Support\ChatNoticeReader;
 use Domain\Chat\Support\ChatTabReader;
 use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Chat\Support\RecordPanelRegistry;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageContentEvent;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
+use Illuminate\Routing\Route;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
@@ -92,11 +94,17 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     #[Hidden, FromContainer(RecordCardRegistry::class)]
     public RecordCardRegistry $recordCards;
 
+    #[Hidden, FromContainer(RecordPanelRegistry::class)]
+    public RecordPanelRegistry $recordPanels;
+
     #[Hidden, FromContainer(ChatAgentReader::class)]
     public ChatAgentReader $chatAgents;
 
     #[Hidden, FromContainer(ChatTabReader::class)]
     public ChatTabReader $tabs;
+
+    #[Hidden, FromContainer(ChatNoticeReader::class)]
+    public ChatNoticeReader $notices;
 
     #[Hidden, FromContainer(ChatPinsDataResolver::class)]
     public ChatPinsDataResolver $pinsResolver;
@@ -264,7 +272,6 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     {
         $inbox = $this->chatRequest->record();
         $listHref = route('chats.index');
-        $notice = $this->noticeOf($inbox);
 
         return ChatLayoutData::builder()
             ->title($inbox->label)
@@ -277,9 +284,8 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
             ->inputLabel(__('chat.layout_of.input_label'))
             ->outputLabel(__('chat.layout_of.output_label'))
             ->noOutputText(__('chat.layout_of.no_output_text'))
-            ->offlineNotice($notice->map(static fn (ChatNotice $said): string => $said->text))
-            ->offlineCommand($notice->flatMap(static fn (ChatNotice $said): Option => $said->command))
-            ->offlineAction($notice->flatMap(static fn (ChatNotice $said): Option => $said->action))
+            ->notice($this->noticeOf($inbox))
+            ->recordAddresses($this->recordPanels->addressesIn($inbox->id, $this->panels()))
             ->build();
     }
 
@@ -421,9 +427,25 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
             ['inbox' => $inboxId],
             'chats.show',
             $this->openPanelPage(),
+            $this->openAddressValues(),
         );
 
         return $panel->withCards(array_values($cards));
+    }
+
+    /**
+     * What stands in the address of the page that is open, by name, such as the chat and the record; empty without a route.
+     *
+     * @return array<string, string>
+     */
+    private function openAddressValues(): array
+    {
+        return Option::fromValue($this->chatRequest->route())
+            ->map(static fn (Route $route): array => array_intersect_key(
+                $route->originalParameters(),
+                array_flip($route->parameterNames()),
+            ))
+            ->getOrElse([]);
     }
 
     /**
@@ -431,21 +453,14 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
      * none otherwise.
      *
      * @param  InboxContract  $inbox
-     * @return Option<ChatNotice>
+     * @return Option<ChatNoticeData>
      */
     private function noticeOf(InboxContract $inbox): Option
     {
-        $sources = $this->journal->extensions()->implementing(ChatNoticeSource::class);
-
-        foreach ($this->chatAgents->agentOf($inbox)->filter(self::isLocalAgent(...)) as $agent) {
-            foreach ($sources->make() as $source) {
-                foreach ($source->noticeOf($inbox->id, $agent->actorId) as $notice) {
-                    return new Some($notice);
-                }
-            }
-        }
-
-        return new None();
+        return $this->chatAgents->agentOf($inbox)
+            ->filter(self::isLocalAgent(...))
+            ->flatMap(fn (AgentContract $agent): Option => $this->notices->noticeOf($inbox->id, $agent->actorId))
+            ->map(ChatNoticeData::fromChatNotice(...));
     }
 
     /**

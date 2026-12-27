@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Support;
 
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\FinishedChatReader;
@@ -55,7 +55,7 @@ final class FinishedChatReaderTest extends EngineTestCase
         $this->travel(90)->days();
         $this->assertSame([], $reader->doneAmong($runIds, []));
 
-        $this->domain(InboxesApi::class)->delete($chat->inbox_id);
+        $this->dispatch(new DeleteInboxCommand($chat->inbox_id));
         $this->travel(6)->minutes();
         $this->assertSame($runIds, $reader->doneAmong($runIds, []));
     }

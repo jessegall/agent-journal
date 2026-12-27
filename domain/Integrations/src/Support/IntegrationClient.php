@@ -4,12 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Engine\Http\Contracts\PrivateHttpClient;
-use App\Engine\Http\Exceptions\PublicAddressRefused;
-use App\Engine\Http\Exceptions\TransportFailure;
-use App\Engine\Http\ResponseSizeLimit;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Closure;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\IntegrationToolData;
@@ -17,10 +12,7 @@ use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\IntegrationItem;
 use Domain\Integrations\Dto\ServiceRequest;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
-use GuzzleHttp\Exception\TransferException;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use SensitiveParameter;
 
@@ -71,16 +63,6 @@ final readonly class IntegrationClient
     private const int DETAIL_CHARACTER_LIMIT = 120;
 
     /**
-     * The seconds the journal waits for the service to answer.
-     */
-    private const int SECONDS_LIMIT = 20;
-
-    /**
-     * The deepest nesting a JSON answer may have.
-     */
-    private const int JSON_DEPTH_LIMIT = 32;
-
-    /**
      * The most characters of an account's id at the service.
      */
     private const int ID_CHARACTER_LIMIT = 64;
@@ -95,7 +77,7 @@ final readonly class IntegrationClient
      */
     private const string HIDDEN_CHARACTERS = '/[\p{Cc}\p{Cf}]/u';
 
-    public function __construct(private PrivateHttpClient $http) {}
+    public function __construct(private ServiceTransport $transport) {}
 
     /**
      * Who the service says the token belongs to; refused when it does not accept the token or answers without a
@@ -221,17 +203,7 @@ final readonly class IntegrationClient
      */
     public function objectOf(IntegrationManifestData $service, Response $response): array
     {
-        if (! json_validate($response->body(), self::JSON_DEPTH_LIMIT)) {
-            throw IntegrationAccountRefused::unusableResponse($service->name);
-        }
-
-        $decoded = $response->json();
-
-        if (! is_array($decoded)) {
-            throw IntegrationAccountRefused::unusableResponse($service->name);
-        }
-
-        return $decoded;
+        return $this->transport->valuesOf($service->server(), $response);
     }
 
     /**
@@ -434,8 +406,7 @@ final readonly class IntegrationClient
     }
 
     /**
-     * The service's answer to the request the call sends; refused with Try again when it limits the journal or cannot
-     * be reached, and as a wrong answer when it redirects or answers with more than the read's limit.
+     * The service's answer to the request the call sends; refused as the transport refuses it.
      *
      * @param  IntegrationManifestData  $service
      * @param  ServiceRequest  $read
@@ -444,19 +415,7 @@ final readonly class IntegrationClient
      */
     private function send(IntegrationManifestData $service, ServiceRequest $read, Closure $call): Response
     {
-        $limit = new ResponseSizeLimit($read->byteLimit);
-
-        try {
-            $response = $call($this->request($service, $limit));
-        } catch (ConnectionException|RequestException|TransferException $failed) {
-            $this->assertWithinLimit($service, $limit);
-
-            throw IntegrationAccountRefused::unreachable($service->name, new Some(TransportFailure::of($failed)));
-        }
-
-        $this->assertUsable($service, $response, $read->byteLimit);
-
-        return $response;
+        return $this->transport->send($service->server(), $read->byteLimit, $call);
     }
 
     /**
@@ -469,65 +428,5 @@ final readonly class IntegrationClient
         }
 
         return $this->textOf($service, $value, self::ID_CHARACTER_LIMIT, $token);
-    }
-
-    /**
-     * A request to the service's host, tied to the public address it was checked at, that follows no redirect, uses
-     * no proxy or kept connection and stops past the limit; refused when the host does not lead to the public internet.
-     */
-    private function request(IntegrationManifestData $service, ResponseSizeLimit $limit): PendingRequest
-    {
-        try {
-            return $this->http->toPublicUrl("https://{$service->host}", $limit, self::SECONDS_LIMIT)
-                ->acceptJson()
-                ->withOptions(['decode_content' => true]);
-        } catch (PublicAddressRefused $refused) {
-            throw IntegrationAccountRefused::notPublic($service->name, $refused);
-        }
-    }
-
-    /**
-     * Refuses an answer the journal does not use: a limit, a failure of the service, a redirect or one too large.
-     */
-    private function assertUsable(IntegrationManifestData $service, Response $response, int $byteLimit): void
-    {
-        if ($this->isThrottled($response)) {
-            throw IntegrationAccountRefused::throttled($service->name);
-        }
-
-        if ($response->serverError()) {
-            throw IntegrationAccountRefused::unreachable($service->name);
-        }
-
-        $isRedirect = $response->redirect();
-        $isTooLarge = strlen($response->body()) > $byteLimit;
-
-        if ($isRedirect || $isTooLarge) {
-            throw IntegrationAccountRefused::unusableResponse($service->name);
-        }
-    }
-
-    /**
-     * Refuses an answer that grew past its limit as a wrong answer.
-     */
-    private function assertWithinLimit(IntegrationManifestData $service, ResponseSizeLimit $limit): void
-    {
-        if ($limit->wasExceeded()) {
-            throw IntegrationAccountRefused::unusableResponse($service->name);
-        }
-    }
-
-    /**
-     * Whether the service requires the journal to wait: too many requests, no quota left, or a limit on bursts that
-     * answers 403 while quota is left.
-     */
-    private function isThrottled(Response $response): bool
-    {
-        $isForbidden = $response->status() === 403;
-        $hasWait = Option::fromValue($response->header('Retry-After'))->isDefined();
-        $hasNoQuota = $response->header('X-RateLimit-Remaining') === '0';
-        $namesLimit = str_contains(mb_strtolower($response->body()), 'rate limit');
-
-        return $response->tooManyRequests() || ($isForbidden && ($hasWait || $hasNoQuota || $namesLimit));
     }
 }

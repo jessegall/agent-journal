@@ -18,10 +18,12 @@ final readonly class IntegrationTokenSealer
         private IntegrationClient $client,
         private SecretStorage $secrets,
         private ServiceSwitchReader $switches,
+        private KeyDetailsFinder $keys,
     ) {}
 
     /**
-     * The token's identity at the service and the reference of its sealed copy; refused for a service that is off.
+     * The token's identity at the service, the reference of its sealed copy and what the service says of it; refused for
+     * a service that is off.
      */
     public function seal(
         IntegrationManifestData $service,
@@ -31,8 +33,9 @@ final readonly class IntegrationTokenSealer
         $this->switches->assertOn($service->key);
 
         $identity = $this->client->identityOf($service, $token);
+        $details = $this->keys->detailsOf($service->key, $service->host, $token);
         $reference = $this->secrets->seal($token, $owner);
 
-        return new SealedIntegrationToken($identity, $reference);
+        return new SealedIntegrationToken($identity, $reference, $details);
     }
 }

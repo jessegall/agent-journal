@@ -12,7 +12,7 @@ use Domain\Chat\Support\ChatChoiceReader;
 use Override;
 
 /**
- * Reads the list of chats that opens from the open chat's tab, when it opens or when the viewer types in it.
+ * Reads the list of chats when it opens or when the viewer types in it.
  *
  * @implements PageResolver<ChatSwitcherData>
  */

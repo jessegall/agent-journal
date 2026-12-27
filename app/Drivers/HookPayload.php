@@ -316,6 +316,24 @@ final readonly class HookPayload
     }
 
     /**
+     * The texts under the key in each entry of a list the tool was given; none when the input holds no such list.
+     *
+     * @param  string  $list
+     * @param  string  $key
+     * @return list<string>
+     */
+    public function toolInputTexts(string $list, string $key): array
+    {
+        $texts = [];
+
+        foreach ($this->line->entries(self::TOOL_INPUT, $list) as $entry) {
+            array_push($texts, ...$entry->text($key));
+        }
+
+        return $texts;
+    }
+
+    /**
      * Everything the tool was given, as JSON text.
      */
     public function toolInputJson(): string

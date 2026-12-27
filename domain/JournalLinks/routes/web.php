@@ -5,13 +5,11 @@ declare(strict_types=1);
 use App\Http\Middleware\MachineRoute;
 use App\Http\Middleware\SensitiveRoute;
 use Domain\JournalLinks\Http\Controllers\AcceptJournalInviteController;
-use Domain\JournalLinks\Http\Controllers\CancelJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\CreateJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ExchangeController;
 use Domain\JournalLinks\Http\Controllers\GiveLinkFileController;
 use Domain\JournalLinks\Http\Controllers\JoinJournalController;
 use Domain\JournalLinks\Http\Controllers\KeepLinkFileController;
-use Domain\JournalLinks\Http\Controllers\LeaveJournalLinkController;
 use Domain\JournalLinks\Http\Controllers\PreviewJournalController;
 use Domain\JournalLinks\Http\Controllers\PreviewJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ShowJournalInviteController;
@@ -31,8 +29,6 @@ Route::post('/journal-invites', CreateJournalInviteController::class)
     ->middleware('throttle:20,1,journal-invites')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('journal-invites.store');
-Route::post('/journal-invites/{invite}/withdraw', CancelJournalInviteController::class)
-    ->name('journal-invites.withdraw');
 Route::post('/journal-links', JoinJournalController::class)
     ->middleware('throttle:20,1,journal-links')
     ->defaults(SensitiveRoute::DEFAULT, true)
@@ -41,7 +37,6 @@ Route::post('/journal-links/preview', PreviewJournalController::class)
     ->middleware('throttle:60,1,journal-link-preview')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('journal-links.preview');
-Route::post('/journal-links/{link}/leave', LeaveJournalLinkController::class)->name('journal-links.leave');
 Route::post('/journal-tunnels/{provider}/sign-in', SignInToTunnelController::class)
     ->middleware('throttle:60,1,journal-tunnels')
     ->defaults(SensitiveRoute::DEFAULT, true)

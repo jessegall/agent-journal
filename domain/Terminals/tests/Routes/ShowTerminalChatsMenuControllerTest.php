@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
@@ -58,6 +58,26 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $this->assertSame([$name], array_column($items, 'label'));
     }
 
+    public function test_conversations_with_the_same_name_have_the_name_of_their_agent_beside_it(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->startChat($key, 'first-token', 'Fix the login', 'a1b2c3');
+        $this->startChat($key, 'second-token', 'Fix the login', 'd4e5f6');
+        $this->startChat($key, 'third-token', 'Release', 'g7h8i9');
+
+        $items = $this->withToken($key)->getJson(self::CHATS_ADDRESS)->assertOk()->json('sections.1.items');
+        $labels = array_column($items, 'label', 'key');
+
+        $this->assertNotSame($this->agentNameIn('a1b2c3'), $this->agentNameIn('d4e5f6'));
+
+        $this->assertEquals([
+            $this->chatOf('a1b2c3')->id => "Fix the login · {$this->agentNameIn('a1b2c3')}",
+            $this->chatOf('d4e5f6')->id => "Fix the login · {$this->agentNameIn('d4e5f6')}",
+            $this->chatOf('g7h8i9')->id => 'Release',
+        ], $labels);
+    }
+
     public function test_a_conversation_whose_chat_was_deleted_leaves_the_others_on_the_list(): void
     {
         $key = $this->linkedFolderKey($this->actor());
@@ -67,7 +87,7 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
 
         $deleted = TerminalChat::query()->withStartCode('a1b2c3')->firstOrFail();
 
-        $this->domain(InboxesApi::class)->delete($deleted->inbox_id);
+        $this->dispatch(new DeleteInboxCommand($deleted->inbox_id));
 
         $items = $this->withToken($key)->getJson(self::CHATS_ADDRESS)->assertOk()->json('sections.1.items');
 
@@ -147,6 +167,22 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->withToken(str_repeat('0', 64))->getJson(self::CHATS_ADDRESS)->assertUnauthorized();
+    }
+
+    /**
+     * The chat that was started with the code.
+     */
+    private function chatOf(string $startCode): TerminalChat
+    {
+        return TerminalChat::query()->withStartCode($startCode)->firstOrFail();
+    }
+
+    /**
+     * The name of the agent of the chat that was started with the code.
+     */
+    private function agentNameIn(string $startCode): string
+    {
+        return DB::table('agents')->where('actor_id', $this->chatOf($startCode)->agent_actor_id)->value('name');
     }
 
     /**

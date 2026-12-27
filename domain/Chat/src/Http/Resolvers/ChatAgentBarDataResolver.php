@@ -10,8 +10,6 @@ use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
 use App\Http\Actions\PageActionAccess;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Menus\RecordMenu;
@@ -24,9 +22,9 @@ use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentChoicesData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAgentMenuData;
-use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Support\AgentAccountReader;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\ChatNoticeReader;
 use Domain\Chat\Support\PendingChangeReader;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\AgentFilters;
@@ -47,18 +45,12 @@ use Override;
 final class ChatAgentBarDataResolver implements PageResolver
 {
     /**
-     * @var Option<ChatStopData>
-     */
-    private Option $stop;
-
-    /**
      * @var Option<AgentContract>
      */
     private Option $foundAgent;
 
     public function __construct(
         private readonly ConversationChat $chat,
-        private readonly DriverRunStore $runs,
         private readonly DriverRegistry $drivers,
         private readonly ChatAgentReader $chatAgents,
         private readonly AgentsApi $agents,
@@ -69,6 +61,7 @@ final class ChatAgentBarDataResolver implements PageResolver
         private readonly PendingChangeReader $changes,
         private readonly PageActionAccess $access,
         private readonly CurrentActor $current,
+        private readonly ChatNoticeReader $notices,
     ) {}
 
     /**
@@ -131,7 +124,7 @@ final class ChatAgentBarDataResolver implements PageResolver
      */
     private function barOf(InboxContract $inbox, Option $foundAgent = new None()): ChatAgentBarData
     {
-        $stop = $this->stopInChat();
+        $needsUser = $this->notices->waitingAmong([$inbox->id]) !== [];
 
         $agentStatus = $foundAgent->map(
             fn (AgentContract $agent): AgentStatus => $this->agents->findMany(
@@ -143,22 +136,27 @@ final class ChatAgentBarDataResolver implements PageResolver
         $status = $agentStatus->map(static fn (AgentStatus $status): RestingStatus => $status->resting())
             ->getOrElse(RestingStatus::Idle);
 
+        $isStarting = $agentStatus->filter(static fn (AgentStatus $status): bool => $status->isStarting)->isDefined();
         $startLine = $agentStatus->flatMap(static fn (AgentStatus $status): Option => $status->startLine);
 
         $location = $foundAgent->flatMap(
             fn (AgentContract $agent): Option => $this->projectChoices->locationOf($agent->actorId),
         );
 
+        $needsUserLabel = __('chat.agent_bar.needs_you');
+        $workingLabel = $needsUser ? $needsUserLabel : __('chat.agent_bar.working_label');
+        $thinkingLabel = $needsUser ? $needsUserLabel : __('chat.agent_bar.thinking_label');
+
         return ChatAgentBarData::builder()
             ->restingLabel($status->label())
             ->agent($foundAgent->map($this->chatAgentOf(...)))
-            ->workingLabel(__('chat.agent_bar.working_label'))
-            ->thinkingLabel(__('chat.agent_bar.thinking_label'))
-            ->stop($stop)
+            ->workingLabel($workingLabel)
+            ->thinkingLabel($thinkingLabel)
             ->waitingLabel(__('chat.agent_bar.waiting_label'))
             ->waitingFor($agentStatus->flatMap($this->waitingForOf(...)))
             ->stoppingLabel(__('chat.agent_bar.stopping_label'))
             ->isOffline($status->is(RestingStatus::Offline))
+            ->isStarting($isStarting)
             ->startLine($startLine)
             ->location($location)
             ->branch($foundAgent->flatMap(static fn (AgentContract $agent): Option => $agent->branch))
@@ -179,19 +177,6 @@ final class ChatAgentBarDataResolver implements PageResolver
 
         return $status->awaited
             ->orElse(Option::when($awaitsReturn, static fn (): string => __('chat.agent_bar.until_back')));
-    }
-
-    /**
-     * The way to stop the turn that works for the chat; none when no turn runs.
-     *
-     * @return Option<ChatStopData>
-     */
-    public function stopInChat(): Option
-    {
-        $subject = $this->chat->runSubject();
-
-        return $this->stop ??= $this->runs->findFirst(DriverRunFilters::bySubjects($subject)->working())
-            ->map(ChatStopData::ofRun(...));
     }
 
     /**

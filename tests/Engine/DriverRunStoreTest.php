@@ -176,6 +176,28 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->assertSame([false, false, true], $actual);
     }
 
+    public function test_a_run_uses_a_tool_while_one_of_its_own_agent_runs_in_this_turn(): void
+    {
+        $runId = $this->startRun('chat', 'token');
+        $usingTool = DriverRunFilters::all()->only($runId)->usingTool();
+
+        $this->recordRead($runId, 'PreToolUse', [
+            'session_id' => 'session',
+            'agent_id' => 'child',
+            'tool_use_id' => 'of_child',
+        ]);
+
+        $this->assertTrue($this->runs()->findFirst($usingTool)->isEmpty());
+
+        $this->recordRead($runId, 'PreToolUse', ['tool_use_id' => 'long']);
+        $this->recordRead($runId, 'PreToolUse', ['tool_use_id' => 'short']);
+        $this->recordRead($runId, 'PostToolUse', ['tool_use_id' => 'short']);
+        $this->assertTrue($this->runs()->findFirst($usingTool)->isDefined());
+
+        $this->recordRead($runId, 'PostToolUse', ['tool_use_id' => 'long']);
+        $this->assertTrue($this->runs()->findFirst($usingTool)->isEmpty());
+    }
+
     public function test_the_paths_an_actor_changed_are_found_over_all_its_runs_and_since_a_time(): void
     {
         $actorId = $this->actor()->actorId();

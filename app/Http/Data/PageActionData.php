@@ -56,6 +56,7 @@ final class PageActionData extends JournalData
      * @param  string|Optional  $confirmLabel  the words of the button that confirms, when they differ from the action's
      * @param  PageActionMethod  $method
      * @param  Option<AddedItemData>  $adds  what the action adds to a list of the page, shown there while it is asked
+     * @param  string|Optional  $removes  the record the action deletes, which leaves the page while it is asked
      */
     public function __construct(
         public readonly string $label,
@@ -75,6 +76,7 @@ final class PageActionData extends JournalData
         public readonly PageActionMethod $method = PageActionMethod::Get,
         public readonly Option $adds = new None(),
         public readonly string|Optional $confirmLabel = new Optional(),
+        public readonly string|Optional $removes = new Optional(),
     ) {}
 
     /**
@@ -201,7 +203,8 @@ final class PageActionData extends JournalData
     {
         return self::ofCommand(__('core.frontend.words.delete'), $command, $recordId, ['notice' => $notice])
             ->withConfirm($confirm)
-            ->asDangerous();
+            ->asDangerous()
+            ->removing($recordId);
     }
 
     /**
@@ -277,5 +280,13 @@ final class PageActionData extends JournalData
             'list' => $list,
             'text' => $text,
         ]))]);
+    }
+
+    /**
+     * The action, deleting the record, which leaves each list of the page while the action runs.
+     */
+    public function removing(string $recordId): self
+    {
+        return clone ($this, ['removes' => $recordId]);
     }
 }

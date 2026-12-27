@@ -53,7 +53,7 @@ final readonly class AgentMessageEntryFactory implements MarkEntryFactory
             'inbox' => $mark->inbox_id,
             'record' => $newest->inboxId,
             AgentMessagesRequest::OPENED_MESSAGE => $newest->id,
-        ]);
+        ], absolute: false);
 
         return AgentMessageEntryData::from([
             ...$this->authors->valuesOf($mark),

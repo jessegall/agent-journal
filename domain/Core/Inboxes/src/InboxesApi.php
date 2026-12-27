@@ -17,12 +17,9 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
-use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
-use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
-use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\GiveInbox\GiveInboxCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
@@ -31,9 +28,6 @@ use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
-use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
-use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
-use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -43,7 +37,6 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageHeaderData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
-use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -120,33 +113,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     public function rename(string $inboxId, string $label, Option $expectedRevision = new None()): void
     {
         $this->commands->dispatch(new RenameInboxCommand($inboxId, RenameInboxData::new($label), $expectedRevision));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function archive(string $inboxId): void
-    {
-        $this->commands->dispatch(new ArchiveInboxCommand($inboxId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function unarchive(string $inboxId): void
-    {
-        $this->commands->dispatch(new UnarchiveInboxCommand($inboxId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function delete(string $inboxId): void
-    {
-        $this->commands->dispatch(new DeleteInboxCommand($inboxId));
     }
 
     /**
@@ -284,15 +250,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi
      * {@inheritDoc}
      */
     #[Override]
-    public function updateMessage(string $inboxId, string $messageId, string $body): void
-    {
-        $this->commands->dispatch(new UpdateMessageCommand($inboxId, $messageId, UpdateMessageData::new($body)));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function deleteMessage(string $inboxId, string $messageId): void
     {
         $this->commands->dispatch(new DeleteMessageCommand($inboxId, $messageId));
@@ -350,24 +307,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi
             Upload::queryUnder(Inbox::query()),
             static fn (Upload $upload): UploadContract => $upload->asResource(),
         );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function shareUpload(string $inboxId, string $uploadId): void
-    {
-        $this->commands->dispatch(new UpdateUploadCommand($inboxId, $uploadId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function deleteUpload(string $inboxId, string $uploadId): void
-    {
-        $this->commands->dispatch(new DeleteUploadCommand($inboxId, $uploadId));
     }
 
     // ----------[ Internals ]----------

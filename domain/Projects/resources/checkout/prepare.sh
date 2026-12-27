@@ -1,7 +1,7 @@
 #!/bin/sh
-# Works on the repository SOURCE as MODE says: read or newest (commit and branch), forward (to its newest commit), copy (to
-# COPY), worktree, verify, unregister, unmerged (worktree SOURCE of COMMON on BRANCH), status (changed files), contents (what
-# is lost with it), size (bytes) or fetch (commits of REMOTE, by fetch.sh). Exits 3 no Git, 4 no commit, 5 refused worktree.
+# Works on the repository SOURCE as MODE says: read or newest (commit and branch), forward (to its newest), copy (to COPY),
+# worktree, verify, unregister, unmerged (SOURCE of COMMON on BRANCH), status (changes), contents (lost with it), size,
+# settings (of CHECKOUT) or fetch (of REMOTE, by fetch.sh). Exits 3 no Git, 4 no commit, 5 refused worktree.
 set -eu
 
 # The ref that marks the commit a separate copy was made at.
@@ -13,7 +13,9 @@ COMMON=${COMMON:-/projects/common/.git}
 . "$(dirname "$0")/lib/agent-guides.sh"
 . "$(dirname "$0")/lib/contents.sh"
 . "$(dirname "$0")/lib/copy-state.sh"
+. "$(dirname "$0")/lib/git-settings.sh"
 . "$(dirname "$0")/lib/newest.sh"
+. "$(dirname "$0")/lib/plain-settings.sh"
 . "$(dirname "$0")/lib/worktree.sh"
 
 main() {
@@ -22,7 +24,7 @@ main() {
     if [ "${MODE:-read}" = fetch ]; then
         exec "$(dirname "$0")/fetch.sh"
     fi
-    turn_off_repository_hooks
+    turn_off_repository_commands
     case "${MODE:-read}" in
         status)
             print_changes "$SOURCE"
@@ -50,6 +52,10 @@ main() {
             require_commit "$SOURCE"
             make_copy
             folder=$COPY
+            ;;
+        settings)
+            lay_out_git_settings
+            return 0
             ;;
         worktree)
             add_worktree
@@ -83,13 +89,28 @@ go_on_as_agent() {
     HOME=/tmp exec setpriv --reuid="${AGENT_OWNER%:*}" --regid="${AGENT_OWNER#*:}" --clear-groups "$0"
 }
 
-# What a repository's settings would run: a watcher of its files and its hooks. These go after the settings the journal
-# gives, so they always hold.
-turn_off_repository_hooks() {
+# What the settings of the repository would run: a watcher of its files, its hooks, what cleans up, and the filters its files
+# go through. What is set here goes after those settings, so it always holds.
+turn_off_repository_commands() {
+    local repository names name
+    set_git_option core.fsmonitor false
+    set_git_option core.hooksPath /dev/null
+    set_git_option core.alternateRefsCommand true
+    set_git_option gc.auto 0
+    set_git_option maintenance.auto false
+    repository=$(find_shared_repository) || return 0
+    names=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
+    git --git-dir="$repository" config --includes --name-only --null --list 2> /dev/null | tr '\0' '\n' |
+        grep -E '^filter\..*\.(clean|smudge|process|required)$' | sort -u > "$names" || :
+    while IFS= read -r name; do
+        case "$name" in *.required) set_git_option "$name" false ;; *) set_git_option "$name" '' ;; esac
+    done < "$names"
+    rm -f "$names"
+}
+
+set_git_option() {
     local count=${GIT_CONFIG_COUNT:-0}
-    export "GIT_CONFIG_KEY_$count=core.fsmonitor" "GIT_CONFIG_VALUE_$count=false"
-    count=$((count + 1))
-    export "GIT_CONFIG_KEY_$count=core.hooksPath" "GIT_CONFIG_VALUE_$count=/dev/null"
+    export "GIT_CONFIG_KEY_$count=$1" "GIT_CONFIG_VALUE_$count=$2"
     export GIT_CONFIG_COUNT=$((count + 1))
 }
 

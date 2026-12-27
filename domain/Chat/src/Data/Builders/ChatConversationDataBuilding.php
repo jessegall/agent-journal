@@ -19,7 +19,15 @@ final class ChatConversationDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['key', 'title', 'emptyText', 'composerPlaceholder', 'sendLabel', 'markDialog'];
+    private const array REQUIRED = [
+        'key',
+        'title',
+        'emptyText',
+        'composerPlaceholder',
+        'sendLabel',
+        'markDialog',
+        'changeMessageHref',
+    ];
 
     /**
      * The builder with the key set.
@@ -107,6 +115,17 @@ final class ChatConversationDataBuilding extends ValueBuilding
     public function markDialog(DialogReferenceData $markDialog): self
     {
         return $this->with('markDialog', $markDialog);
+    }
+
+    /**
+     * The builder with the change message href set.
+     *
+     * @param  string  $changeMessageHref
+     * @return self
+     */
+    public function changeMessageHref(string $changeMessageHref): self
+    {
+        return $this->with('changeMessageHref', $changeMessageHref);
     }
 
     /**

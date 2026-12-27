@@ -100,6 +100,25 @@ final class ReconnectTerminalChatControllerTest extends EngineTestCase
         $this->withToken($key)->postJson($reconnectAddress, $reconnect)->assertAccepted();
     }
 
+    public function test_a_terminal_whose_place_a_later_one_took_gets_a_conflict(): void
+    {
+        $key = $this->folderWithClosedChat();
+        $chat = self::closedChat();
+        $continueAddress = route('terminals.chats.continue', $chat->id);
+        $secret = $this->withToken($key)->postJson($continueAddress, ['machine' => 'laptop'])->json('secret');
+
+        $this->withToken($key)->postJson($continueAddress, ['machine' => 'desktop'])->assertOk();
+        $this->withExceptionHandling();
+
+        $this->withToken($key)->postJson(route('terminals.chats.reconnect', $chat->id), [
+            'secret' => $secret,
+            'version' => 1,
+            'token_digest' => DriverRun::hashOf(self::NEW_TOKEN),
+        ])->assertConflict();
+
+        $this->assertTrue($chat->fresh()->isWaitingForOwner());
+    }
+
     public function test_a_terminal_whose_request_ran_out_gets_a_conflict(): void
     {
         $key = $this->folderWithClosedChat();

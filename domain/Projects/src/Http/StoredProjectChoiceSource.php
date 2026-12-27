@@ -27,6 +27,7 @@ use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
 use Domain\Projects\Support\FolderAgentReader;
+use Domain\Projects\Support\RepositoryHostReader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Override;
@@ -42,6 +43,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         private SetupOptionReader $setupOptions,
         private LocalChatStart $localChat,
         private FolderAgentReader $folderAgents,
+        private RepositoryHostReader $hosts,
     ) {}
 
     /**
@@ -118,7 +120,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $localProjects = Project::query()->linkedWithoutReadySource()->get()->load('link')->all();
         $unreadyProjects = Project::query()->unlinkedWithoutReadySource()->get()->load('runningOperations')->all();
 
-        $readyChoices = array_map(self::choiceOf(?, $locks), $projects);
+        $readyChoices = array_map($this->choiceOf(?, $locks), $projects);
         $localChoices = array_map(self::localChoiceOf(...), $localProjects);
 
         $unreadyChoices = array_map(self::unreadyChoiceOf(...), $unreadyProjects);
@@ -175,14 +177,14 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      * @param  Collection<int, StorageLock>  $locks
      * @return ProjectChoiceData
      */
-    private static function choiceOf(Project $project, Collection $locks): ProjectChoiceData
+    private function choiceOf(Project $project, Collection $locks): ProjectChoiceData
     {
         $link = Option::fromValue($project->link);
         $remote = $project->remoteAddress();
         $isFolderOffered = ! $locks->contains(self::isLockNear(?, $project->readySources->firstOrFail()));
         $isCopyOffered = self::isCopyOffered($link, $remote);
         $isUnavailable = ! $isFolderOffered && ! $isCopyOffered;
-        $source = ProjectSource::from($project);
+        $source = $this->hosts->namedSourceOf(ProjectSource::from($project), $remote);
         $line = self::shownLineOf($source->line(), $isUnavailable);
         $icon = $source->type->icon();
 

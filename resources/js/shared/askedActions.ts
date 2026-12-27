@@ -1,10 +1,9 @@
 import type { VisitOptions } from "@inertiajs/core";
 import { reactive } from "vue";
 import type { AddedItemData, PageActionData } from "@/generated/types/core";
-import { pathOf } from "@shared/pathOf";
 
-/** Each action that was chosen and that the server has not answered yet, with the path of its address. */
-const asked = reactive(new Map<string, { path: string; action: PageActionData }>());
+/** Each action that was chosen and that the server has not answered yet. */
+const asked = reactive(new Map<string, PageActionData>());
 
 /**
  * Remembers that the action was chosen until the server answered and the page shows what came of it, or the server
@@ -13,7 +12,7 @@ const asked = reactive(new Map<string, { path: string; action: PageActionData }>
 export function rememberAsked(action: PageActionData): Pick<VisitOptions, "onFinish"> {
     const key = keyOf(action);
 
-    asked.set(key, { path: pathOf(action.href ?? ""), action });
+    asked.set(key, action);
 
     return { onFinish: () => asked.delete(key) };
 }
@@ -30,18 +29,14 @@ export function chosenAmong<Choice extends { action: PageActionData; isCurrent: 
     return choices.find(({ action }) => isAsked(action)) ?? choices.find(({ isCurrent }) => isCurrent);
 }
 
-/** Whether the record is being deleted, as the address of a delete names what goes: by its command, or as its last word. */
+/** Whether an action on its way deletes the record. */
 export function isBeingDeleted(id: string): boolean {
-    return [...asked.values()].some(({ path }) => path.endsWith(`/${id}/delete`) || isDeleteCommand(path, id));
+    return [...asked.values()].some(({ removes }) => removes === id);
 }
 
 /** What the actions on their way add to the list with the key, in the order they were chosen; shown until answered. */
 export function askedAdditions(list: string): AddedItemData[] {
-    return [...asked.values()].flatMap(({ action }) => (action.adds?.list === list ? [action.adds] : []));
-}
-
-function isDeleteCommand(path: string, id: string): boolean {
-    return path.includes("/actions/Delete") && path.endsWith(`/${id}`);
+    return [...asked.values()].flatMap(({ adds }) => (adds?.list === list ? [adds] : []));
 }
 
 function keyOf(action: PageActionData): string {

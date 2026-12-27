@@ -45,6 +45,19 @@ final class TerminalSignRequest extends TerminalRequest
     public const string QUESTION_HEADER = 'Journal-Shows-Updates';
 
     /**
+     * The header that says a question of the driver to its user is no longer open in the terminal, however it ended.
+     */
+    public const string ENDED_ASKING_HEADER = 'Journal-Question-Ended';
+
+    /**
+     * Whether the user is done with what the driver asked, as after Escape no hook says so.
+     */
+    public function endsQuestion(): bool
+    {
+        return $this->hasHeader(self::ENDED_ASKING_HEADER);
+    }
+
+    /**
      * How the terminal stands with the files of the journal; none from one that no release installed.
      *
      * @param  TerminalBundle  $bundle

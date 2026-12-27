@@ -1,22 +1,20 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import PageActionButton from "@components/button/PageActionButton.vue";
-import CopyableText from "@components/display/CopyableText.vue";
-import NoticeBar from "@components/feedback/NoticeBar.vue";
-import SlidingBar from "@components/layout/SlidingBar.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
-import { ref } from "vue";
+import { ref, useTemplateRef } from "vue";
 import ChatSwitcher from "../components/menu/ChatSwitcher.vue";
 import ChatHeader from "../components/layout/ChatHeader.vue";
+import ChatNoticeBar from "../components/layout/ChatNoticeBar.vue";
 import { useChatTabs } from "../composables/useChatTabs";
 import { useChatSwitcherShortcut } from "../composables/useChatSwitcherShortcut";
+import { besideAddressOf } from "../recordAddresses";
 import { pressedJournalLink } from "@shared/writtenLinks";
 import type { ChatLayoutData } from "@generated/types/chat";
 import type { PagePanelData } from "@generated/types/core";
 
 /**
  * The chat page's frame: the header with the chats you have open, what is pinned below it, the conversation in the
- * reading width, and the chat's child pages in the panel beside it. The list of chats opens from the open chat's tab.
+ * reading width, and the chat's child pages in the panel beside it.
  * A record a text links to opens beside the chat too, in the tab its sort of record has there. Alone, only the
  * conversation shows: the header, the notice, the pins and the panel come in once it is no longer.
  */
@@ -38,6 +36,7 @@ const props = withDefaults(
 
 const isSwitcherOpen = ref(false);
 const switcherAnchor = ref<HTMLElement | null>(null);
+const page = useTemplateRef<HTMLElement>("page");
 
 // ----------[ Composables ]----------
 
@@ -51,13 +50,12 @@ useChatSwitcherShortcut(openSwitcherFromKeyboard);
 
 function openBesideChat(event: MouseEvent): void {
     const url = pressedJournalLink(event);
-    const [, list, record, ...rest] = url?.pathname.split("/") ?? [];
-    const tab = props.panel.tabs.find(({ href }) => list && href.endsWith(`/${list}`));
+    const href = url === null ? undefined : besideAddressOf(url.pathname, props.layout.recordAddresses);
 
-    if (!url || !tab || !record || rest.length > 0) return;
+    if (href === undefined) return;
 
     event.preventDefault();
-    router.visit(`${tab.href}/${record}`, { preserveScroll: true, preserveState: true });
+    router.visit(href, { preserveScroll: true, preserveState: true });
 }
 
 function openSwitcher(anchor: HTMLElement): void {
@@ -66,17 +64,17 @@ function openSwitcher(anchor: HTMLElement): void {
 }
 
 function openSwitcherFromKeyboard(): void {
-    const tab = document.querySelector<HTMLElement>(`[data-chat-tab="${props.layout.currentKey}"]`);
+    const trigger = page.value?.querySelector<HTMLElement>("[data-chat-switcher-trigger]");
 
-    if (tab !== null) {
-        switcherAnchor.value = tab;
+    if (trigger) {
+        switcherAnchor.value = trigger;
         isSwitcherOpen.value = true;
     }
 }
 </script>
 
 <template>
-    <div class="flex h-full min-h-0 flex-col" data-chat-page @click="openBesideChat">
+    <div ref="page" class="flex h-full min-h-0 flex-col" data-chat-page @click="openBesideChat">
         <PagePanelLayout :panel="panel">
             <template #default="{ panel: panelButtons }">
                 <div
@@ -93,16 +91,7 @@ function openSwitcherFromKeyboard(): void {
                     >
                         <slot name="cards" />
                     </ChatHeader>
-                    <SlidingBar :is-shown="Boolean(layout.offlineNotice)">
-                        <NoticeBar :text="layout.offlineNotice ?? ''">
-                            <template v-if="layout.offlineCommand">
-                                <CopyableText :text="layout.offlineCommand" />
-                            </template>
-                            <template v-if="layout.offlineAction">
-                                <PageActionButton :action="layout.offlineAction" />
-                            </template>
-                        </NoticeBar>
-                    </SlidingBar>
+                    <ChatNoticeBar :notice="layout.notice" />
                     <slot name="pins" />
                 </div>
                 <div

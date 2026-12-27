@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Support;
+
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Domain\Chat\Contracts\ChatNoticeSource;
+use Domain\Chat\Dto\ChatNotice;
+
+/**
+ * Reads what a chat says above its messages, from every domain that has something to say there.
+ */
+final readonly class ChatNoticeReader
+{
+    public function __construct(private Journal $journal) {}
+
+    /**
+     * The first notice of the chat with the agent; none when there is nothing to do.
+     *
+     * @param  string  $inboxId
+     * @param  string  $agentActorId
+     * @return Option<ChatNotice>
+     */
+    public function noticeOf(string $inboxId, string $agentActorId): Option
+    {
+        foreach ($this->sources() as $source) {
+            foreach ($source->noticeOf($inboxId, $agentActorId) as $notice) {
+                return new Some($notice);
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * Those of the chats whose notice waits for the user.
+     *
+     * @param  list<string>  $inboxIds
+     * @return list<string>
+     */
+    public function waitingAmong(array $inboxIds): array
+    {
+        $waitingIds = [];
+
+        foreach ($this->sources() as $source) {
+            array_push($waitingIds, ...$source->waitingAmong($inboxIds));
+        }
+
+        return $waitingIds;
+    }
+
+    /**
+     * The broadcasts after which the notice of one of the chats is another.
+     *
+     * @param  list<string>  $inboxIds
+     * @return list<string>
+     */
+    public function reloadEventsOf(array $inboxIds): array
+    {
+        $events = [];
+
+        foreach ($this->sources() as $source) {
+            array_push($events, ...$source->reloadEventsOf($inboxIds));
+        }
+
+        return $events;
+    }
+
+    /**
+     * Those who have something to say above a chat.
+     *
+     * @return list<ChatNoticeSource>
+     */
+    private function sources(): array
+    {
+        return $this->journal->extensions()->implementing(ChatNoticeSource::class)->make();
+    }
+}

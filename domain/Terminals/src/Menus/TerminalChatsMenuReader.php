@@ -7,6 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
@@ -55,7 +56,7 @@ final readonly class TerminalChatsMenuReader
 
     /**
      * The items of the conversations on the driver requested, without those whose inbox was deleted; their agents and
-     * accounts are read once. One that only has the name of the project shows that of its agent.
+     * accounts are read once. One that shares its name with another has the name of its agent beside it.
      *
      * @param  list<TerminalChat>  $chats
      * @param  ProjectContract  $project
@@ -71,26 +72,67 @@ final readonly class TerminalChatsMenuReader
     ): array {
         $agents = $this->chatAgents->agentsOf($chats);
         $selections = $this->chatAgents->selectionsOf($agents);
-        $inboxIds = array_map(self::inboxIdOf(...), $chats);
-        $inboxes = $this->inboxes->findManyById($inboxIds);
-        $items = [];
+        $shown = [];
 
         foreach ($chats as $chat) {
-            $selection = $selections[$chat->agent_actor_id];
-
-            if (! self::isShownFor($driver, $selection)) {
-                continue;
+            if (self::isShownFor($driver, $selections[$chat->agent_actor_id])) {
+                $shown[] = $chat;
             }
+        }
 
-            foreach (Option::fromValue($inboxes->get($chat->inbox_id)) as $inbox) {
+        $names = $this->namesOf($shown, $agents, $project);
+        $uses = array_count_values($names);
+        $items = [];
+
+        foreach ($shown as $chat) {
+            foreach (Option::fromValue($names[$chat->id] ?? null) as $name) {
+                $isShared = $uses[$name] > 1;
                 $agentName = $agents[$chat->agent_actor_id]->name;
-                $name = $inbox->label === $project->name ? $agentName : $inbox->label;
+                $label = $isShared ? self::nameWithAgent($name, $agentName) : $name;
 
-                $items[] = self::itemOf($chat, $name, $timeZone);
+                $items[] = self::itemOf($chat, $label, $timeZone);
             }
         }
 
         return $items;
+    }
+
+    /**
+     * The name of each conversation by its id, without those whose inbox was deleted. One that only has the name of the
+     * project gets that of its agent.
+     *
+     * @param  list<TerminalChat>  $chats
+     * @param  array<string, AgentContract>  $agents
+     * @param  ProjectContract  $project
+     * @return array<string, string>
+     */
+    private function namesOf(array $chats, array $agents, ProjectContract $project): array
+    {
+        $inboxIds = array_map(self::inboxIdOf(...), $chats);
+        $inboxes = $this->inboxes->findManyById($inboxIds);
+        $names = [];
+
+        foreach ($chats as $chat) {
+            foreach (Option::fromValue($inboxes->get($chat->inbox_id)) as $inbox) {
+                $isNamedAfterProject = $inbox->label === $project->name;
+
+                $names[$chat->id] = $isNamedAfterProject ? $agents[$chat->agent_actor_id]->name : $inbox->label;
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * The name of a conversation with that of its agent beside it, unless it already is that name.
+     */
+    private static function nameWithAgent(string $name, string $agentName): string
+    {
+        if ($name === $agentName) {
+            return $name;
+        }
+
+        return "{$name} · {$agentName}";
     }
 
     /**

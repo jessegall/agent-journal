@@ -7,4 +7,4 @@ namespace App\Http\Requests;
 use Illuminate\Container\Attributes\Scoped;
 
 #[Scoped]
-final class SettingHealthShowRequest extends SettingRequest {}
+final class SettingHealthShowRequest extends SettingHealthRequest {}

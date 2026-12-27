@@ -74,21 +74,6 @@ interface InboxesApi extends ResourceApi
     public function rename(string $inboxId, string $label, Option $expectedRevision = new None()): void;
 
     /**
-     * Puts the inbox in the archive, out of the list of active ones.
-     */
-    public function archive(string $inboxId): void;
-
-    /**
-     * Takes the inbox out of the archive.
-     */
-    public function unarchive(string $inboxId): void;
-
-    /**
-     * Deletes the inbox with its messages and files.
-     */
-    public function delete(string $inboxId): void;
-
-    /**
      * Shows the inbox among the acting member's open inboxes, as the one it opened last.
      */
     public function open(string $inboxId): void;
@@ -168,11 +153,6 @@ interface InboxesApi extends ResourceApi
     public function removeMember(string $inboxId, string $memberId): void;
 
     /**
-     * Gives a message its new text, as the actor who is acting.
-     */
-    public function updateMessage(string $inboxId, string $messageId, string $body): void;
-
-    /**
      * Deletes a message, as the actor who is acting.
      */
     public function deleteMessage(string $inboxId, string $messageId): void;
@@ -215,14 +195,4 @@ interface InboxesApi extends ResourceApi
         UploadFilters $filters,
         ResultFormat $format = new ById(),
     ): Collection|LengthAwarePaginator|array;
-
-    /**
-     * Moves a file of the inbox to the shared folder, where every agent finds it.
-     */
-    public function shareUpload(string $inboxId, string $uploadId): void;
-
-    /**
-     * Deletes a file of the inbox with its stored copy.
-     */
-    public function deleteUpload(string $inboxId, string $uploadId): void;
 }

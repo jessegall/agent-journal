@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Http\Actions\ReaderActionAddress;
 use App\Models\User;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
+use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -65,7 +68,7 @@ final class ChatsIndexPageTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        $this->domain(InboxesApi::class)->archive($chat->id);
+        $this->dispatch(new ArchiveInboxCommand($chat->id));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 0)
@@ -104,10 +107,16 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $favorite->id)
             ->where('results.items.0.section', 'favorites')
             ->where('results.items.0.isFavorite', true)
-            ->where('results.items.0.favoriteHref', route('chats.unfavorite', $favorite->id))
+            ->where(
+                'results.items.0.favoriteHref',
+                ReaderActionAddress::of(RemoveFavoriteChatCommand::class, $favorite->id, ReaderActionAddress::QUIET),
+            )
             ->where('results.items.1.key', $newest->id)
             ->where('results.items.1.section', 'others')
-            ->where('results.items.1.favoriteHref', route('chats.favorite', $newest->id))
+            ->where(
+                'results.items.1.favoriteHref',
+                ReaderActionAddress::of(AddFavoriteChatCommand::class, $newest->id, ReaderActionAddress::QUIET),
+            )
             ->where('results.items.2.key', $chat->id)
             ->where('results.sections', [
                 [

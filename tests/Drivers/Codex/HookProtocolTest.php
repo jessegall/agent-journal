@@ -143,7 +143,7 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $types = [];
 
-        foreach (['apply_patch', 'Bash', 'mcp__journal__memory_weigh', 'web_search'] as $toolName) {
+        foreach (['apply_patch', 'Bash', 'mcp__journal__memory_weigh', 'web_search', 'webrun'] as $toolName) {
             $types[$toolName] = $hooks->callOf([
                 'hook_event_name' => 'PreToolUse',
                 'tool_name' => $toolName,
@@ -155,6 +155,7 @@ final class HookProtocolTest extends EngineTestCase
             'Bash' => ToolType::Shell,
             'mcp__journal__memory_weigh' => ToolType::Journal,
             'web_search' => ToolType::Web,
+            'webrun' => ToolType::Web,
         ], $types);
     }
 
@@ -221,6 +222,70 @@ final class HookProtocolTest extends EngineTestCase
 
         $this->assertSame(ToolType::Agent, $hooks->callOf($start, None::create())->toolType);
         $this->assertTrue($hooks->nativeOf($start)->isEmpty());
+    }
+
+    public function test_a_recorded_web_search_names_its_words_and_the_pages_it_found(): void
+    {
+        $hooks = new HookProtocol();
+        $call = $hooks->callOf(self::recordedPayload('web search'), None::create());
+        $pages = $hooks->toolUseOf(self::recordedPayload('web search finished'))->webPages;
+
+        $this->assertSame('official PHP programming language website', $call->toolSummary->get());
+
+        $this->assertSame('php.net · GitHub', $pages[0]->title);
+        $this->assertSame(['https://github.com/php.html', 'https://github.com/php'], array_column($pages, 'url'));
+    }
+
+    public function test_the_web_tool_names_every_search_and_the_addresses_it_opens(): void
+    {
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'webrun',
+            'tool_input' => [
+                'search_query' => [['q' => 'php 8.6'], ['q' => 'php release']],
+                'image_query' => [['q' => 'elephant']],
+                'open' => [['ref_id' => 'turn0search0'], ['ref_id' => 'https://www.php.net']],
+            ],
+        ], None::create());
+
+        $this->assertSame('php 8.6, php release, elephant, https://www.php.net', $call->toolSummary->get());
+    }
+
+    public function test_only_the_web_tool_finds_pages_and_only_those_on_the_web(): void
+    {
+        $answerOf = static fn (string $toolName, string $answer): array => [
+            'tool_name' => $toolName,
+            'tool_response' => $answer,
+        ];
+
+        $printed = $answerOf('Bash', 'Read this (https://www.php.net)');
+        $script = $answerOf('webrun', "Run (javascript:alert(1))\nSee also (https://www.php.net)");
+
+        $this->assertSame([], new HookProtocol()->toolUseOf($printed)->webPages);
+        $this->assertSame([], new HookProtocol()->toolUseOf($script)->webPages);
+    }
+
+    public function test_a_page_keeps_the_brackets_of_its_title_and_its_address(): void
+    {
+        $pages = new HookProtocol()->toolUseOf([
+            'tool_name' => 'webrun',
+            'tool_response' => 'PHP (language) (https://en.wikipedia.org/wiki/PHP_(language))',
+        ])->webPages;
+
+        $this->assertSame('PHP (language)', $pages[0]->title);
+        $this->assertSame('https://en.wikipedia.org/wiki/PHP_(language)', $pages[0]->url);
+    }
+
+    public function test_a_recorded_message_names_who_gets_it_and_not_its_encrypted_words(): void
+    {
+        $hooks = new HookProtocol();
+        $message = self::recordedPayload('message to a subagent');
+
+        $this->assertSame('ada', $hooks->callOf($message, None::create())->toolSummary->get());
+
+        $message['tool_input']['target'] = '/root';
+
+        $this->assertTrue($hooks->callOf($message, None::create())->toolSummary->isEmpty());
     }
 
     /**

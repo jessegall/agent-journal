@@ -55,6 +55,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  bool  $changesTurn  whether a turn starts or ends with the call
      * @param  Option<string>  $stoppedBackgroundId  the driver's id of the background work the agent just stopped
      * @param  bool  $isFailedTool  whether the call reports a tool that failed
+     * @param  Option<string>  $question  what the driver itself asks its user with the tool, in the terminal
      */
     public function __construct(
         public string $runId,
@@ -87,6 +88,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
         public bool $changesTurn = false,
         public Option $stoppedBackgroundId = new None(),
         public bool $isFailedTool = false,
+        public Option $question = new None(),
     ) {}
 
     /**

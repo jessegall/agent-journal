@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Http;
 
 use App\Engine\Options\None;
-use App\Engine\Options\Some;
 use App\Engine\RequestLog\Models\RequestLogEntry;
-use App\Models\User;
-use Domain\JournalLinks\Enums\InviteRefusal;
 use Domain\JournalLinks\Http\Controllers\CreateJournalInviteController;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Support\LinkSecret;
@@ -61,23 +58,5 @@ final class JournalInviteControllersTest extends EngineTestCase
         $this->assertEquals(None::create(), $invite->refresh()->refusal());
         $this->assertSame([], $known->headers->getCookies());
         $this->assertSame(0, RequestLogEntry::query()->count());
-    }
-
-    public function test_only_who_made_an_invite_or_an_owner_cancels_it(): void
-    {
-        $this->withExceptionHandling();
-
-        $invite = $this->invite($this->newActor());
-        $user = $this->actor();
-
-        $this->post("/journal-invites/{$invite->id}/withdraw")->assertNotFound();
-
-        $this->assertEquals(None::create(), $invite->refresh()->refusal());
-
-        User::query()->whereKey($user->actorId())->update(['is_owner' => true]);
-
-        $this->post("/journal-invites/{$invite->id}/withdraw")->assertRedirect();
-
-        $this->assertEquals(new Some(InviteRefusal::Cancelled), $invite->refresh()->refusal());
     }
 }

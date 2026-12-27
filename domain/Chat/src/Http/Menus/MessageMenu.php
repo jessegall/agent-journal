@@ -8,6 +8,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
@@ -23,6 +24,7 @@ use Domain\Chat\Http\Menus\Actions\QuoteMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReactToMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReplyToMessageMenuActionData;
 use Domain\Chat\Policies\ChatPolicy;
+use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -166,14 +168,15 @@ final readonly class MessageMenu implements LazyMenu
             Icon::Lines,
         );
 
-        $address = route('chats.messages.delete', [
-            'inbox' => $message->inboxId,
+        $address = ReaderActionAddress::of(DeleteMessageCommand::class, $message->inboxId, [
             'message' => $message->id,
+            ...ReaderActionAddress::QUIET,
         ]);
 
         $delete = PageActionData::post(__('core.frontend.words.delete'), $address)
             ->withConfirm(__('chat.message_menu.delete_question'))
-            ->withConfirmLine(__('chat.message_menu.delete_line'));
+            ->withConfirmLine(__('chat.message_menu.delete_line'))
+            ->removing($message->id);
 
         return [MenuGroupData::items('own', [$edit]), MenuGroupData::ofActions('delete', [$delete])];
     }

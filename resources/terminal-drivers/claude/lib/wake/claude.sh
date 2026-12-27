@@ -1,5 +1,15 @@
 # How the waiter reaches Claude: through its channel once it took it, else through the exit of its background hook.
 
+. "$JOURNAL_BUNDLE/lib/claude-settings.sh"
+
+# What Claude reads only at its start.
+DRIVER_START_FILES='claude-channel.json claude-mcp.json journal-channel.sh lib/drivers/claude.sh'
+
+# Claude takes changed settings while it runs: renew_settings <chat folder>
+renew_settings() {
+    renew_claude_settings "$1"
+}
+
 # The channel beside Claude says it is open once Claude took it.
 is_channel_open() {
     [ -f "$1/channel-open" ]

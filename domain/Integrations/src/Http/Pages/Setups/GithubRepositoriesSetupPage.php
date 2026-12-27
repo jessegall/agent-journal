@@ -11,7 +11,7 @@ use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Domain\Integrations\Data\GithubRepositoryData;
+use Domain\Integrations\Data\AccountRepositoryData;
 use Domain\Integrations\Data\RepositoryPickerData;
 use Domain\Integrations\Http\Requests\SetupConnectGithubRepositoriesRequest;
 use Domain\Integrations\Http\Resolvers\GithubRepositoriesResolver;
@@ -49,7 +49,7 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
      * The repositories the account reads, read after the page shows, or why GitHub did not list them; the note says that
      * the account reads more than are listed.
      *
-     * @var OptionalProp|array{repositories: list<GithubRepositoryData>, failure: string|null, note: string|null}
+     * @var OptionalProp|array{repositories: list<AccountRepositoryData>, failure: string|null, note: string|null}
      */
     #[DataResolver(GithubRepositoriesResolver::class)]
     public OptionalProp|array $listing;

@@ -6,6 +6,7 @@ import MenuItem from "@components/menu/MenuItem.vue";
 import MenuItemIcon from "@components/menu/MenuItemIcon.vue";
 import MenuNameField from "@components/menu/MenuNameField.vue";
 import MenuSubmenu from "@components/menu/MenuSubmenu.vue";
+import { newMethod as newChat } from "@/routes/chats";
 import { translate } from "@shared/translate";
 import type { ProjectChoiceData } from "@generated/types/chat";
 import ProjectOptionItem from "./ProjectOptionItem.vue";
@@ -33,7 +34,7 @@ const emit = defineEmits<{
 
 const creation = useForm({
     name: "",
-    next: "/chats/new",
+    next: newChat.url(),
 });
 
 // ----------[ Computed ]----------

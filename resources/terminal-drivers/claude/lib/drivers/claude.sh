@@ -2,23 +2,31 @@
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 . "$JOURNAL_BUNDLE/lib/project-instructions.sh"
 . "$JOURNAL_BUNDLE/lib/project-skills.sh"
-. "$JOURNAL_BUNDLE/lib/newest-script.sh"
+. "$JOURNAL_BUNDLE/lib/claude-settings.sh"
 
 # The reader of how full the driver's context is, which the hook relay runs.
 print_usage_reader() {
     printf '%s\n' "$JOURNAL_BUNDLE/claude-context-usage.jq"
 }
 
+# What a chat keeps of the flags its user starts Claude with, as driver-flags.sh reads them.
+SWITCH_FLAGS='--chrome --no-chrome --ide --verbose --brief --bare --restricted --safe-mode --ax-screen-reader'
+SWITCH_FLAGS="$SWITCH_FLAGS --disable-slash-commands --strict-mcp-config --exclude-dynamic-system-prompt-sections"
+VALUE_FLAGS='--agent --agents --append-system-prompt --debug-file --fallback-model -n --name --plugin-dir --plugin-url'
+VALUE_FLAGS="$VALUE_FLAGS --setting-sources --settings --system-prompt --system-prompt-snapshot"
+VALUE_FLAGS="$VALUE_FLAGS --remote-control-session-name-prefix"
+LIST_FLAGS='--add-dir --allowedTools --allowed-tools --disallowedTools --disallowed-tools --betas --mcp-config --tools'
+ONCE_FLAGS='-r --resume --from-pr --fork-session --session-id --teleport --cloud --environment --file -w --worktree --tmux'
+ONCE_FLAGS="$ONCE_FLAGS --bg --background -p --print --desktop -h --help -v --version --permission-mode --autocompact"
+ONCE_FLAGS="$ONCE_FLAGS --allow-dangerously-skip-permissions"
+OWN_SETTINGS=
+
 prepare_driver() {
     local config=$1 origin=$2
     link_project_skills "$JOURNAL_PROJECT_ROOT/.claude/skills" "$config/skills" || return 1
     write_project_commands "$config/commands" || return 1
     cp "$JOURNAL_BUNDLE/claude-journal-command.md" "$config/commands/journal.md" || return 1
-    jq --arg hook "$(print_script_command journal-hook.sh)" --arg wake "$(print_script_command wait-for-work.sh)" \
-        --arg status "$(print_script_command claude-status-line.sh)" '
-        walk(if type == "object" and has("command")
-            then .command |= (sub("__HOOK__"; $hook) | sub("__WAKE__"; $wake) | sub("__STATUS__"; $status)) else . end)
-    ' "$JOURNAL_BUNDLE/claude-settings.json" > "$config/settings.json" || return 1
+    print_claude_settings > "$config/settings.json" || return 1
     jq --arg origin "$origin" '.mcpServers.journal.url |= sub("^__ORIGIN__"; $origin)' \
         "$JOURNAL_BUNDLE/claude-mcp.json" > "$config/journal-mcp.json" || return 1
     write_project_instructions "$JOURNAL_PROJECT_ROOT" "$config/CLAUDE.md" || return 1

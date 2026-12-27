@@ -52,7 +52,11 @@ final class ChatDashboardPage extends ChatPanelPageLayout
      */
     #[Computed]
     public LiveProp|ProjectDashboardData $dashboard {
-        get => DataResolver::liveReadOf($this->readDashboard(...), [PluginEvent::class]);
+        get => DataResolver::liveReadAt(
+            $this->readDashboard(...),
+            [PluginEvent::class],
+            $this->dashboardRequest->pluginPlace(),
+        );
     }
 
     /**

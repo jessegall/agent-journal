@@ -31,7 +31,6 @@ final class ServicesLabelsData extends JournalData
         public readonly string $container,
         public readonly string $purpose,
         public readonly string $reported,
-        public readonly string $notReported,
         public readonly string $noAgentsTitle,
         public readonly string $noAgentsText,
         public readonly string $copyLog,

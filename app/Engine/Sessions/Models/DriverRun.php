@@ -141,6 +141,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContextWindow()
  * @method static \App\Engine\Domains\ModelQuery<static> toGoOn()
+ * @method static \App\Engine\Domains\ModelQuery<static> usingTool()
  * @method static \App\Engine\Domains\ModelQuery<static> withActivity()
  * @method static \App\Engine\Domains\ModelQuery<static> withHookCall(string $hookCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
@@ -1787,6 +1788,24 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             ->whereDoesntHave('hookCalls', static fn (Builder $calls): Builder => $calls
                 ->where('event', HookType::ToolRequested->value)
                 ->stillRunning());
+    }
+
+    /**
+     * Limits the runs to those with a tool of their own agent still running in the turn they are in; of several tools
+     * used at once, one is enough.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function usingTool(Builder $query): void
+    {
+        $query->whereHas('hookCalls', static fn (Builder $calls): Builder => $calls
+            ->whereColumn('driver_run_hook_calls.turn_id', 'driver_runs.current_turn_id')
+            ->where('event', HookType::ToolRequested->value)
+            ->where(static fn (Builder $own): Builder => $own
+                ->whereNull('driver_run_hook_calls.native_key')
+                ->orWhereNotNull('driver_runs.host_run_id'))
+            ->stillRunning());
     }
 
     /**

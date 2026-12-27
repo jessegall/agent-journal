@@ -12,6 +12,7 @@ use Domain\Chat\Broadcasts\ChatAgentWordsWritten;
 use Domain\Chat\Listeners\ForgetChatMembership;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
@@ -71,7 +72,7 @@ final class ForgetChatMembershipTest extends EngineTestCase
     {
         $this->receiversOfNextWords();
 
-        $this->domain(InboxesApi::class)->delete($this->chatId);
+        $this->dispatch(new DeleteInboxCommand($this->chatId));
 
         $this->assertSame([], $this->receiversOfNextWords());
     }

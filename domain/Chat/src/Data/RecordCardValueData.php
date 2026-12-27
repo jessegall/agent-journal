@@ -14,7 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The one value a card shows beside its title: a text, such as 12 of 30, or how long its record ran, counted on while it
- * runs, in words such as Passed · :time. Its tone says that the record is busy, waits for the viewer or failed.
+ * runs, in words such as Passed · :time. Its tone is only how it looks: whether the record waits for the viewer is a fact of
+ * its own.
  */
 #[TypeScript]
 final class RecordCardValueData extends JournalData
@@ -27,6 +28,7 @@ final class RecordCardValueData extends JournalData
      * @param  StateTone  $tone
      * @param  Option<ProcessProgressData>  $progress  how far a running process is, shown as a bar
      * @param  Option<string>  $processId  the running process whose progress the page keeps reading
+     * @param  bool  $isWaitingForViewer  whether the record goes on only once the viewer did something
      */
     private function __construct(
         public readonly Option $text,
@@ -36,6 +38,7 @@ final class RecordCardValueData extends JournalData
         public readonly StateTone $tone = StateTone::Quiet,
         public readonly Option $progress = new None(),
         public readonly Option $processId = new None(),
+        public readonly bool $isWaitingForViewer = false,
     ) {}
 
     /**
@@ -51,7 +54,13 @@ final class RecordCardValueData extends JournalData
      */
     public static function waitsForViewer(): self
     {
-        return new self(new Some(__('chat.card_value.waits_for_you')), new None(), false, tone: StateTone::Waiting);
+        return new self(
+            new Some(__('chat.card_value.waits_for_you')),
+            new None(),
+            false,
+            tone: StateTone::Waiting,
+            isWaitingForViewer: true,
+        );
     }
 
     /**

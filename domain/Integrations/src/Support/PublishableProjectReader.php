@@ -6,8 +6,6 @@ namespace Domain\Integrations\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
-use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Projects\Contracts\ProjectContract;
@@ -19,7 +17,7 @@ final readonly class PublishableProjectReader
 {
     public function __construct(
         private RepositoryProjectReader $projects,
-        private IntegrationRegistry $services,
+        private VersionControlFinder $services,
     ) {}
 
     /**
@@ -34,34 +32,69 @@ final readonly class PublishableProjectReader
     }
 
     /**
-     * The connected GitHub accounts of the actor that give Git access, newest first.
+     * The connected accounts of the actor a repository can be made with, newest first.
+     *
+     * @param  Actor  $actor
+     * @return list<IntegrationAccount>
+     */
+    public function accountsOf(Actor $actor): array
+    {
+        $providers = $this->services->creatingProviders();
+
+        return IntegrationAccount::query()
+            ->forActor($actor->actorId())
+            ->newestNumberFirst()
+            ->get()
+            ->filter(static fn (IntegrationAccount $account): bool => (
+                $account->canPublish() && in_array($account->provider, $providers, true)
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Those of them at GitHub.
      *
      * @param  Actor  $actor
      * @return list<IntegrationAccount>
      */
     public function githubAccountsOf(Actor $actor): array
     {
-        return $this->services->find(IntegrationManifestData::GITHUB)
-            ->map(self::accountsOf($actor, ?))
-            ->getOrElse([]);
+        return array_values(array_filter(
+            $this->accountsOf($actor),
+            static fn (IntegrationAccount $account): bool => $account->isOfGithub(),
+        ));
     }
 
     /**
-     * The connected accounts of the actor the service's file grants, newest first.
+     * The service all of the accounts are of, as a user reads it; none when they are of several.
      *
-     * @param  Actor  $actor
-     * @param  IntegrationManifestData  $service
-     * @return list<IntegrationAccount>
+     * @param  list<IntegrationAccount>  $accounts
+     * @return Option<string>
      */
-    private static function accountsOf(Actor $actor, IntegrationManifestData $service): array
+    public function serviceOf(array $accounts): Option
     {
-        return IntegrationAccount::query()
-            ->forActor($actor->actorId())
-            ->approvedFor($service)
-            ->newestNumberFirst()
-            ->get()
-            ->values()
-            ->all();
+        $names = array_values(array_unique(array_map(
+            static fn (IntegrationAccount $account): string => $account->service_name,
+            $accounts,
+        )));
+
+        return Option::when(count($names) === 1, static fn (): string => $names[0]);
+    }
+
+    /**
+     * What publishing with one of the accounts is called: with the service when all are of the same one.
+     *
+     * @param  list<IntegrationAccount>  $accounts
+     * @return string
+     */
+    public function publishLabelFor(array $accounts): string
+    {
+        return $this->serviceOf($accounts)
+            ->map(static fn (string $service): string => __('integrations.publish_form.label_with_service', [
+                'service' => $service,
+            ]))
+            ->getOrElse(__('integrations.publish_form.label'));
     }
 
     /**

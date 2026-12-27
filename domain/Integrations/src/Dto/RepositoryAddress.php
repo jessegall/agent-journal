@@ -9,6 +9,7 @@ use App\Engine\Domains\Concerns\ComparesInstances;
 use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Services\GitServerVersionControl;
@@ -34,6 +35,11 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
      */
     private const string SSH_PATTERN = '#^(?|ssh://(?:[^@/]+@)?([a-z0-9][a-z0-9.-]*)(?::\d+)?[/:](.+)'
         .'|[^@/:]+@([a-z0-9][a-z0-9.-]*):(.+))$#Di';
+
+    /**
+     * A server alone: its name with a dot, and its port.
+     */
+    private const string SERVER_PATTERN = '#^(?:https://)?([a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)+)(?::(\d{1,5}))?/?$#Di';
 
     /**
      * One step of a path. A step with a percent sign is refused, as a server may read another path in it.
@@ -89,6 +95,29 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
         }
 
         return new None();
+    }
+
+    /**
+     * The server a text names by its address on the web, or by its name with or without a port; none for another text.
+     *
+     * @param  string  $text
+     * @return Option<string>
+     */
+    public static function serverIn(string $text): Option
+    {
+        if (preg_match(self::SERVER_PATTERN, trim($text), $matches, PREG_UNMATCHED_AS_NULL) !== 1) {
+            return new None();
+        }
+
+        return new Some(self::serverOf((string) $matches[1], (int) $matches[2]));
+    }
+
+    /**
+     * Whether the server is that of GitHub.
+     */
+    public static function isServerOfGithub(string $server): bool
+    {
+        return in_array($server, [IntegrationManifestData::GIT_HOST, 'www.'.IntegrationManifestData::GIT_HOST], true);
     }
 
     /**

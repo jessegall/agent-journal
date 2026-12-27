@@ -20,6 +20,7 @@ use Domain\Integrations\Http\Cards\IntegrationsCard;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
+use Domain\Integrations\Tests\Support\PlaysGitlab;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -32,6 +33,7 @@ use Tests\Support\EngineTestCase;
 final class IntegrationsCardTest extends EngineTestCase
 {
     use OpensCards;
+    use PlaysGitlab;
     use SeedsAccounts;
     use SeedsIntegrations;
     use SeedsServices;
@@ -177,6 +179,30 @@ final class IntegrationsCardTest extends EngineTestCase
         $this->post($options[1]['removeHref'])->assertRedirect();
 
         $this->assertFalse(ChatRepository::query()->listedIn($chatId)->exists());
+    }
+
+    public function test_the_picker_lists_the_projects_of_gitlab_by_group_and_a_tick_opens_one(): void
+    {
+        $this->fakeSecrets();
+        $this->playGitlab();
+
+        $owner = $this->actor();
+
+        $this->gitlabAccount($owner);
+
+        $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->agentActor()])->id;
+        $groups = $this->pickerIn($chatId)['groups'];
+
+        $this->assertSame(['gitlab.com/ada', 'gitlab.com/acme/web'], array_column($groups, 'name'));
+        $this->assertSame(['acme/web', 'gitlab.com/acme/web/site'], array_column($groups[1]['options'], 'repository'));
+
+        $this->post($groups[1]['addHref'], ['repository' => 'gitlab.com/acme/web/site'])->assertRedirect();
+        $this->post($groups[0]['addHref'], ['repository' => 'ada', 'isWholeOwner' => true])->assertRedirect();
+
+        $listed = $this->pickerIn($chatId)['groups'];
+
+        $this->assertSame([true, false], array_column($listed[0]['options'], 'isListed'));
+        $this->assertSame([false, true], array_column($listed[1]['options'], 'isListed'));
     }
 
     public function test_the_picker_opens_with_the_repositories_of_the_projects_first(): void

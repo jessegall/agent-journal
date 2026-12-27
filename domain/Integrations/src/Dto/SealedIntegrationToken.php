@@ -14,5 +14,6 @@ final class SealedIntegrationToken extends JournalDto
     public function __construct(
         public readonly IntegrationIdentity $identity,
         public readonly string $reference,
+        public readonly KeyDetails $details = new KeyDetails(),
     ) {}
 }

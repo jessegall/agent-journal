@@ -21,4 +21,20 @@ interface ChatNoticeSource
      * @return Option<ChatNotice>
      */
     public function noticeOf(string $inboxId, string $agentActorId): Option;
+
+    /**
+     * Those of the chats whose notice waits until the user answers it.
+     *
+     * @param  list<string>  $inboxIds
+     * @return list<string>
+     */
+    public function waitingAmong(array $inboxIds): array;
+
+    /**
+     * The broadcasts after which the notice of one of the chats is another.
+     *
+     * @param  list<string>  $inboxIds
+     * @return list<string>
+     */
+    public function reloadEventsOf(array $inboxIds): array;
 }

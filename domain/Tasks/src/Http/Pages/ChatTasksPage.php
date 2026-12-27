@@ -31,7 +31,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
  * One chat with the tasks linked to it listed in the panel beside it, and what its agent works on now above them.
  */
 #[TypeScript]
-#[ListsRecords(Task::class)]
+#[ListsRecords(Task::class, 'tasks.show')]
 #[PageRequest(ChatTasksRequest::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PanelComponent('components/panel/ChatTasksPanel')]

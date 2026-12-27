@@ -41,6 +41,23 @@ final class DescribedServiceTest extends EngineTestCase
     use SeedsIntegrations;
     use SeedsProposedChanges;
 
+    public function test_an_account_and_its_service_each_hold_the_other_once(): void
+    {
+        $this->approvedChange();
+
+        $account = $this->account->refresh();
+        $service = $account->describedService;
+
+        $this->assertTrue($service->relationLoaded('account'));
+
+        $fromAccount = $account->asResource()->describedService->get();
+        $fromService = $service->asResource()->account->get();
+
+        $this->assertSame($service->id, $fromAccount->id);
+        $this->assertTrue($fromAccount->account->isEmpty());
+        $this->assertSame($account->id, $fromService->id);
+    }
+
     #[WritesRecords('the chats of a service in the columns an older version kept them in')]
     public function test_the_migration_moves_the_service_with_its_versions_and_proposals_and_leaves_the_account(): void
     {

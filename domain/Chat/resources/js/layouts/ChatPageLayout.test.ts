@@ -3,10 +3,11 @@ import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import { h } from "vue";
-import type { ChatLayoutData } from "@generated/types/chat";
+import type { ChatLayoutData, ChatSwitcherData } from "@generated/types/chat";
 import type { PageActionData, PagePanelData } from "@generated/types/core";
 
 const visit = vi.fn();
+const reload = vi.fn();
 type Answers = { onSuccess?: () => void; onHttpException?: () => void; onFinish?: () => void };
 const post = vi.fn((_url: string, _data: unknown, options: Answers) => {
     options.onSuccess?.();
@@ -17,10 +18,11 @@ const optimistic = vi.fn((_update: (props: { layout: ChatLayoutData }) => { layo
     post: pinPost,
 }));
 let currentLayout: ChatLayoutData | undefined;
+let chatSwitcher: ChatSwitcherData | undefined;
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
-    usePage: () => ({ props: { shell, layout: currentLayout }, url: "/chats/1" }),
-    router: { visit, optimistic, on: () => () => undefined },
+    usePage: () => ({ props: { shell, layout: currentLayout, chatSwitcher }, url: "/chats/1" }),
+    router: { visit, reload, optimistic, on: () => () => undefined },
     useForm: (data: unknown) => ({
         post: (url: string, options: Answers) => post(url, data, options),
     }),
@@ -59,10 +61,11 @@ const layout: ChatLayoutData = {
     inputLabel: "Input",
     outputLabel: "Output",
     noOutputText: "No output yet.",
-    offlineNotice: null,
-    offlineCommand: null,
-    offlineAction: null,
+    notice: null,
+    recordAddresses: [],
 };
+
+const notice = { text: "", detail: null, command: null, action: null, refusal: null };
 
 const panel: PagePanelData = {
     key: "chat",
@@ -87,10 +90,12 @@ const slots = { default: () => h("p", "Conversation") };
 describe("ChatPageLayout", () => {
     beforeEach(() => {
         visit.mockClear();
+        reload.mockClear();
         post.mockClear();
         pinPost.mockClear();
         optimistic.mockClear();
         currentLayout = undefined;
+        chatSwitcher = undefined;
     });
 
     afterEach(() => {
@@ -104,6 +109,46 @@ describe("ChatPageLayout", () => {
         const view = mount(menuHosted(ChatPageLayout), { props: { layout: twoChats, panel }, slots });
 
         expect(view.findAll("[data-chat-tab]").map((tab) => tab.text())).toEqual(["Talk+1"]);
+        expect(view.get("[data-chat-switcher-trigger]").attributes("data-chat-tab")).toBe(layout.currentKey);
+
+        await view.get("[data-chat-switcher-trigger]").trigger("click");
+
+        expect(reload).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ only: ["chatSwitcher"] }));
+        view.unmount();
+    });
+
+    it("opens the list from the button between the tabs and menu", async () => {
+        vi.stubGlobal("matchMedia", () => ({ matches: false }));
+        const recent = { ...layout.tabs[0], key: "recent", label: "Recent chat", href: "/chats/recent", count: 4 };
+        chatSwitcher = {
+            groups: [
+                { label: "Open chats", items: layout.tabs },
+                { label: "Recent", items: [recent] },
+            ],
+            previousKey: null,
+            chatCount: 2,
+            newChatHref: "/chats/new",
+            listHref: "/chats",
+        };
+        const page = mount(menuHosted(ChatPageLayout), { props: { layout, panel }, slots });
+        const tab = page.get('[role="tab"][aria-selected="true"]');
+
+        expect(tab.attributes("aria-haspopup")).toBeUndefined();
+        await tab.trigger("click");
+        await tab.trigger("keydown", { key: "ArrowDown" });
+        expect(reload).not.toHaveBeenCalled();
+
+        const trigger = page.get("[data-chat-switcher-trigger]");
+        expect(trigger.element.previousElementSibling?.querySelector('[role="tablist"]')).not.toBeNull();
+        expect(trigger.element.nextElementSibling?.hasAttribute("data-chat-toolbar-menu")).toBe(true);
+        await trigger.trigger("click");
+
+        expect(reload).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ only: ["chatSwitcher"] }));
+        const choices = page.get("[data-chat-choices]");
+        expect(choices.find("[data-choice-mark]").exists()).toBe(false);
+        expect(choices.get('[aria-current="page"]').text()).toBe("Talk");
+        expect(choices.get('[href="/chats/recent"] [data-unread-badge]').text()).toBe("4");
+        page.unmount();
     });
 
     it("draws one header with the chat's name and menu, and at the right Undock and then the panel button", () => {
@@ -189,7 +234,7 @@ describe("ChatPageLayout", () => {
 
     it("shows the offline notice across the page only while the chat has one", () => {
         const offline = mount(menuHosted(ChatPageLayout), {
-            props: { layout: { ...layout, offlineNotice: "Offline", offlineCommand: "journal chat a" }, panel },
+            props: { layout: { ...layout, notice: { ...notice, text: "Offline", command: "journal chat a" } }, panel },
             slots,
         });
         const online = mount(menuHosted(ChatPageLayout), { props: { layout, panel }, slots });
@@ -201,22 +246,41 @@ describe("ChatPageLayout", () => {
     });
 
     it("shows the button that solves the notice in the place of a command", () => {
-        const offlineAction = {
+        const update = {
             label: "Update",
             href: "/ask",
             method: "post",
             options: [],
             only: [],
-        } as unknown;
+        } as unknown as PageActionData;
         const page = mount(hosted(ChatPageLayout), {
             props: {
-                layout: { ...layout, offlineNotice: "Newer files", offlineAction: offlineAction as PageActionData },
+                layout: { ...layout, notice: { ...notice, text: "Newer files", action: update } },
                 panel,
             },
             slots,
         });
 
         expect(page.get("[data-notice-bar] button").text()).toBe("Update");
+        expect(page.find("[data-notice-bar] [data-copyable-text]").exists()).toBe(false);
+    });
+
+    it("shows a waiting terminal with its code, Allow and a quiet Deny", () => {
+        const answer = { href: "/answer", method: "post", options: [], only: [] };
+        const waiting = {
+            ...notice,
+            text: "Terminal waiting · laptop",
+            detail: "Code ABC123",
+            action: { ...answer, label: "Allow" } as unknown as PageActionData,
+            refusal: { ...answer, label: "Deny" } as unknown as PageActionData,
+        };
+        const page = mount(hosted(ChatPageLayout), {
+            props: { layout: { ...layout, notice: waiting }, panel },
+            slots,
+        });
+
+        expect(page.get("[data-notice-detail]").text()).toBe("Code ABC123");
+        expect(page.findAll("[data-notice-bar] button").map((button) => button.text())).toEqual(["Allow", "Deny"]);
         expect(page.find("[data-notice-bar] [data-copyable-text]").exists()).toBe(false);
     });
 
@@ -298,13 +362,13 @@ describe("ChatPageLayout", () => {
 
     it("opens a record a text links to in its tab beside the chat, and leaves any other link alone", async () => {
         const chat = "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA";
-        const tab = { key: "documents", label: "Documents", icon: "documents" as const, href: `${chat}/documents` };
-        const withTab = { ...panel, tabs: [...panel.tabs, tab] };
+        const documents = { ownStart: "/papers/", besideStart: `${chat}/documents/` };
+        const withDocuments = { ...layout, recordAddresses: [documents] };
         const shown = mount(menuHosted(ChatPageLayout), {
-            props: { layout, panel: withTab },
+            props: { layout: withDocuments, panel },
             slots: {
                 default: () => [
-                    h("a", { href: "/documents/5", "data-record": "" }, "Document 5"),
+                    h("a", { href: "/papers/5", "data-record": "" }, "Document 5"),
                     h("a", { href: "/notes/2", "data-other": "", onClick: (event: Event) => event.preventDefault() }),
                 ],
             },

@@ -43,7 +43,11 @@ final class ProjectDashboardPage extends PluginsPageLayout
      */
     #[Computed]
     public LiveProp|ProjectDashboardData $dashboard {
-        get => DataResolver::liveReadOf($this->readDashboard(...), [PluginEvent::class]);
+        get => DataResolver::liveReadAt(
+            $this->readDashboard(...),
+            [PluginEvent::class],
+            $this->request->place(),
+        );
     }
 
     /**

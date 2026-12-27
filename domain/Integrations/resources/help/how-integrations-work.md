@@ -27,9 +27,32 @@ Chats from before this choice keep what they had. **Limit** on the same page lim
 
 It is refused and goes on with other work. A card in the chat names the repository, with **Deny** and **Allow**. Allow puts that one repository on the list. The agent hears your answer.
 
+## A key limited at GitHub
+
+The list of a chat is kept by the journal. A **fine-grained token** is limited by GitHub itself, so nothing here can reach more with it: no agent, no terminal, no mistake in the journal.
+
+- **Choose it** for work at a client, for an account that reaches much more than you need here, or when others use this journal too.
+- **Stay with the command or a classic token** when your repositories change often: a limited token needs a visit to GitHub for each new one.
+
+Go to **New integration**, **GitHub**, **Personal access token** and press **Make a limited token at GitHub**. The rights are filled in there. Choose **Only select repositories**, make the token and paste it. The page of the account then says **Limited at GitHub** and the day the token ends.
+
+## GitLab
+
+**GitLab** takes an access token, for gitlab.com or for a server of your own. You pick its repositories from a list, in **New project** and on the card of a chat, and **Publish** puts a project there.
+
+| Scope of the token | What works |
+|---|---|
+| api | Everything: the lists, clone, push and publish |
+| read_api and write_repository | The lists, clone and push |
+| read_api and read_repository | The lists and clone |
+
+The page of the account shows how far the token reaches and the day it ends. You get a notification 7 days before. Made a new one? Connect GitLab again: it takes the place of the old one. Disconnecting does not end the token at GitLab, as something else may use it.
+
+A GitLab you connected before as a Git server goes on as it did. Connect it as GitLab, with the same user name, to get the lists.
+
 ## A Git server of your own
 
-**Git server** connects GitLab, Gitea, Forgejo, Bitbucket or any other server that takes a user name and a key over https. Give the address of one repository on it: the journal tries your key there at once. Agents then clone, fetch and push with it, by the same choices as for GitHub.
+**Git server** connects Gitea, Forgejo, Bitbucket or any other server that takes a user name and a key over https. Give the address of one repository on it: the journal tries your key there at once. Agents then clone, fetch and push with it, by the same choices as for GitHub.
 
 - The server needs an address on the internet. One on your home network is refused.
 - Your key goes to that server alone, and to no other.

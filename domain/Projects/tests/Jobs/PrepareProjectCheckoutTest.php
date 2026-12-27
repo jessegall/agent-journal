@@ -165,7 +165,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $started = array_slice($docker->startedContainers, $before);
 
-        $this->assertSame(['read', 'fetch', 'forward', 'read'], self::modesOf($started));
+        $this->assertSame(['read', 'fetch', 'forward', 'read', 'settings'], self::modesOf($started));
         $this->assertFalse($started[2]->mounts[0]->isReadOnly);
         $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit->get());
     }
@@ -231,7 +231,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertTrue($checkout->fresh()->start_commit->isEmpty());
     }
 
-    public function test_a_project_folder_of_the_user_is_only_read_and_confirmed(): void
+    public function test_a_project_folder_of_the_user_stays_on_its_commit_and_gets_settings_for_the_agent(): void
     {
         $this->actor();
 
@@ -241,7 +241,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->runJob($project, $checkout);
 
-        $this->assertSame(['read'], self::modesOf($docker->startedContainers));
+        $this->assertSame(['read', 'settings'], self::modesOf($docker->startedContainers));
         $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit->get());
 
         // An agent starts only after this read, so nothing in the folder may hold it up for long.
@@ -309,8 +309,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->runJob($project, $checkout);
 
-        $this->assertCount(1, $docker->startedContainers);
-        $this->assertSame('read', $docker->startedContainers[0]->environment->valueOf('MODE')->get());
+        $this->assertSame(['read', 'settings'], self::modesOf($docker->startedContainers));
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
     }
 

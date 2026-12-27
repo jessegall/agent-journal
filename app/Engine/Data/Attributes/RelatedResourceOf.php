@@ -56,24 +56,26 @@ final readonly class RelatedResourceOf implements InjectsPropertyValue
             return self::unloadedValueOf($dataProperty);
         }
 
-        return self::resourcesOf($payload->getRelation($dataProperty->name), $dataProperty);
+        return self::resourcesOf($payload, $dataProperty);
     }
 
     /**
      * What the property holds for the loaded relation: the resource of one record, or the records of many.
      *
-     * @param  mixed  $related
+     * @param  Model  $model
      * @param  DataProperty  $property
      * @return Option<\Spatie\LaravelData\Resource>|Option<Collection<int, mixed>>|Collection<array-key, mixed>
      */
-    private static function resourcesOf(mixed $related, DataProperty $property): Option|Collection
+    private static function resourcesOf(Model $model, DataProperty $property): Option|Collection
     {
+        $related = $model->getRelation($property->name);
+
         if ($related instanceof DomainModel) {
-            return new Some($related->asResource());
+            return new Some(self::resourceBeside($model, $related));
         }
 
         if ($related instanceof Collection && $property->type->acceptsType(Option::class)) {
-            $resources = $related->toBase()->map(static fn (DomainModel $model): Resource => $model->asResource());
+            $resources = $related->toBase()->map(self::resourceBeside($model, ?));
 
             return new Some($resources->values());
         }
@@ -83,6 +85,20 @@ final readonly class RelatedResourceOf implements InjectsPropertyValue
         }
 
         return self::emptyOf($property);
+    }
+
+    /**
+     * The resource of a related record without its way back to the model, as the two would hold each other without end.
+     */
+    private static function resourceBeside(Model $model, DomainModel $related): Resource
+    {
+        $waysBack = array_filter($related->getRelations(), static fn (mixed $loaded): bool => $loaded === $model);
+
+        if ($waysBack === []) {
+            return $related->asResource();
+        }
+
+        return $related->withoutRelation(array_keys($waysBack))->asResource();
     }
 
     /**

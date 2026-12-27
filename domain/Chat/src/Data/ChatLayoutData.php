@@ -7,7 +7,6 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
-use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Data\Builders\ChatLayoutDataBuilder;
@@ -35,9 +34,8 @@ final class ChatLayoutData extends JournalData implements Contextual
      * @param  string  $inputLabel
      * @param  string  $outputLabel
      * @param  string  $noOutputText
-     * @param  Option<string>  $offlineNotice  what the chat says while its terminal is closed or old; none otherwise
-     * @param  Option<string>  $offlineCommand  the command that opens the chat's terminal again; none without one
-     * @param  Option<PageActionData>  $offlineAction  the button that solves it; none without one
+     * @param  Option<ChatNoticeData>  $notice  what keeps the agent of the chat from going on; none otherwise
+     * @param  list<RecordAddressData>  $recordAddresses  the records a text links to that open beside the chat
      */
     public function __construct(
         public readonly string $title,
@@ -51,8 +49,8 @@ final class ChatLayoutData extends JournalData implements Contextual
         public readonly string $inputLabel,
         public readonly string $outputLabel,
         public readonly string $noOutputText,
-        public readonly Option $offlineNotice,
-        public readonly Option $offlineCommand,
-        public readonly Option $offlineAction,
+        public readonly Option $notice,
+        #[DataCollectionOf(RecordAddressData::class)]
+        public readonly array $recordAddresses = [],
     ) {}
 }

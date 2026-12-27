@@ -15,8 +15,10 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\NewProjectFormData;
 use Domain\Projects\Data\RemoteBranchesData;
+use Domain\Projects\Data\RepositoryChoicesData;
 use Domain\Projects\Http\Requests\SetupConnectNewRequest;
 use Domain\Projects\Http\Resolvers\RemoteBranchesResolver;
+use Domain\Projects\Http\Resolvers\RepositoryChoicesResolver;
 use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -33,6 +35,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(SetupConnectNewRequest::class)]
 final class NewProjectSetupPage extends SetupStepPageLayout
 {
+    /**
+     * The repositories to choose from, read once the step shows.
+     */
+    #[DataResolver(RepositoryChoicesResolver::class)]
+    public OptionalProp|RepositoryChoicesData $repositoryChoices;
+
     /**
      * The branches of the remote typed in the form, read only when a remote is typed.
      */

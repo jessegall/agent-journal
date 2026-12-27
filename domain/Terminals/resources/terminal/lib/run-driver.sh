@@ -28,6 +28,7 @@ start_driver() {
         copy_previous_session "$config" "$(start_value "$values" previousRun)"
         copy_previous_choices "$config" "$(start_value "$values" previousRun)"
     fi
+    copy_flags "$config" "$(start_value "$values" previousRun)" || :
     name_temporary_folder "$config" "$(print_chats_folder)" "$(start_value "$values" previousRun)"
     run_driver "$driver" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
         "$(start_value "$values" skipFlag)" "$(start_value "$values" webFlag)" "$@"
@@ -130,6 +131,7 @@ print_chats_folder() {
 run_driver() {
     local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first outside
     local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER JOURNAL_WEB_FLAG JOURNAL_COMMANDS_FOLDER
+    local WITH_FLAGS
     JOURNAL_TOKEN=$3
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
     JOURNAL_CONTEXT_USAGE_READER=$(print_usage_reader)
@@ -156,7 +158,14 @@ run_driver() {
                 remaining=$((remaining - 1))
                 ;;
             --model=*|--effort=*) ;;
-            --continue|-c) ;;
+            --continue) ;;
+            -c)
+                if [ "$remaining" -gt 0 ] && is_setting "$1"; then
+                    set -- "$@" "$argument" "$1"
+                    shift
+                    remaining=$((remaining - 1))
+                fi
+                ;;
             resume)
                 if [ "$first" = yes ] && [ "$remaining" -gt 0 ] && [ "$1" = --last ]; then
                     shift
@@ -178,8 +187,12 @@ run_driver() {
         esac
     done
 
-    # Words of the user can hold a prompt, which would be sent twice, so a driver started with some is not started again.
-    [ "$#" -gt 0 ] || [ "${JOURNAL_HEADLESS:-}" = yes ] || printf '%s\n' "$JOURNAL_BUNDLE" > "$config/started-with"
+    if [ "${JOURNAL_HEADLESS:-}" != yes ]; then
+        # A new start gets the kept flags and nothing else, so a driver given more than those is not started again.
+        holds_more "$@" || printf '%s\n' "$JOURNAL_BUNDLE" > "$config/started-with"
+        take_flags "$config" "$driver" "$@"
+        eval "set -- $WITH_FLAGS"
+    fi
     # The start screen's switch decides, and the driver gets its own spelling of the flag once.
     [ -z "$skip_flag" ] || set -- "$skip_flag" "$@"
     cd "$JOURNAL_PROJECT_ROOT" || stop_unconfigured

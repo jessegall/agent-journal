@@ -232,10 +232,12 @@ final class ActionReloadTest extends PageTestCase
 
         $chat = "/chats/{$chatId}";
         $message = "{$chat}/messages/{$written['id']}";
+        $changeAddress = $page['props']['conversation']['changeMessageHref'];
+        $change = ['message' => $written['id'], 'body' => 'Changed'];
 
         return [
             new PressedAction('post', "{$chat}/messages", ['body' => 'Hello']),
-            new PressedAction('patch', $message, ['body' => 'Changed']),
+            new PressedAction('post', $changeAddress, $change),
             new PressedAction('post', "{$message}/reactions", ['reaction' => Reaction::Party->value]),
             new PressedAction('delete', "{$message}/reactions", ['reaction' => Reaction::Party->value]),
             new PressedAction('post', "{$chat}/settings", ['notifiesWhenBehind' => false]),

@@ -15,8 +15,8 @@ use Domain\Terminals\Http\Controllers\SignTerminalChatController;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TerminalUpdateOffer;
+use Domain\Terminals\Tests\Concerns\AsksInTerminals;
 use Domain\Terminals\Tests\Concerns\SignsTerminals;
-use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -24,8 +24,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(SignTerminalChatController::class)]
 final class SignTerminalChatControllerTest extends EngineTestCase
 {
+    use AsksInTerminals;
     use SignsTerminals;
-    use StartsTerminalChats;
 
     private const string TOKEN = 'a-token-of-the-driver-in-the-terminal';
 
@@ -40,6 +40,17 @@ final class SignTerminalChatControllerTest extends EngineTestCase
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->assertTrue($chat->connected_until->isFuture());
+    }
+
+    public function test_a_question_the_user_left_in_the_terminal_ends_with_the_sign_that_says_so(): void
+    {
+        $chat = $this->askingChat();
+
+        $this->signWith('a-terminal-token');
+        $this->assertTrue($chat->fresh()->open_question->isDefined());
+
+        $this->signWith('a-terminal-token', [TerminalSignRequest::ENDED_ASKING_HEADER => 'yes']);
+        $this->assertTrue($chat->fresh()->open_question->isEmpty());
     }
 
     public function test_a_sign_without_a_live_run_is_refused(): void

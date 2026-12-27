@@ -88,6 +88,20 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string SEARCH_TOOL = 'ToolSearch';
 
     /**
+     * The tool that puts questions to the user, the input that holds them and the words of each.
+     */
+    private const string ASKING_TOOL = 'AskUserQuestion';
+
+    private const string QUESTIONS = 'questions';
+
+    private const string QUESTION = 'question';
+
+    /**
+     * The tool that has the user approve a plan.
+     */
+    private const string PLAN_TOOL = 'ExitPlanMode';
+
+    /**
      * The names Claude has used for the tool that stops a background command.
      */
     private const array STOP_TOOLS = ['TaskStop', 'KillShell', 'KillBash'];
@@ -159,6 +173,19 @@ final readonly class HookProtocol extends JsonHookProtocol
         'Skill' => 'skill',
         'SendMessage' => 'summary',
     ];
+
+    /**
+     * The first question Claude puts to its user, or whether the user approves its plan.
+     */
+    #[Override]
+    protected function questionOf(HookPayload $hook): Option
+    {
+        return $hook->toolName()->flatMap(static fn (string $tool): Option => match ($tool) {
+            self::ASKING_TOOL => Option::fromArraysValue($hook->toolInputTexts(self::QUESTIONS, self::QUESTION), 0),
+            self::PLAN_TOOL => new Some(__('core.drivers.claude.plan_question')),
+            default => new None(),
+        });
+    }
 
     /**
      * The call with Claude's reports of background commands, in a prompt or in the transcript of an agent at work, and

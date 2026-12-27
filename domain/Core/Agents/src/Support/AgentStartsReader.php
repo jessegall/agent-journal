@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Enums\AgentStartStatus;
-use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Models\AgentStart;
+use Domain\Core\Agents\Resources\AgentStartResource;
 
 /**
  * Reads the current start of an agent in an inbox.
@@ -17,21 +19,21 @@ use Domain\Core\Agents\Models\AgentStart;
 final readonly class AgentStartsReader
 {
     /**
-     * What the start of the agent for the inbox does now, for one that runs and does not read its message yet.
+     * The start of the agent for the inbox that runs now and does not read its message yet.
      *
      * @param  string  $actorId
      * @param  string  $inboxId
-     * @return Option<string>
+     * @return Option<AgentStartResource>
      */
-    public function lineOf(string $actorId, string $inboxId): Option
+    public function runningStartOf(string $actorId, string $inboxId): Option
     {
         return AgentStart::query()
             ->forActorId($actorId)
             ->inInbox($inboxId)
             ->withStatus(AgentStartStatus::Running)
             ->option()
-            ->filterNot(self::readsPrompt(...))
-            ->map(self::lineFor(...));
+            ->map(static fn (AgentStart $start): AgentStartResource => $start->asResource())
+            ->filterNot(static fn (AgentStartResource $start): bool => $start->isReadingPrompt());
     }
 
     /**
@@ -47,20 +49,17 @@ final readonly class AgentStartsReader
     }
 
     /**
-     * Whether the agent is reading its prompt.
+     * What the start does now; none while it is at the program itself, which is what starting means.
+     *
+     * @param  AgentStartResource  $start
+     * @return Option<string>
      */
-    private static function readsPrompt(AgentStart $start): bool
+    public static function lineOf(AgentStartResource $start): Option
     {
-        return in_array(StartStep::ReadPrompt, $start->stepsThatAre(StartStepStatus::Running), true);
-    }
+        if (StartProgressData::stepOf($start->status, $start->steps)->is(StartStep::StartDriver)) {
+            return new None();
+        }
 
-    /**
-     * What the agent is doing now.
-     */
-    private static function lineFor(AgentStart $start): string
-    {
-        $steps = $start->steps->items();
-
-        return StartProgressData::lineOf($start->status, $steps);
+        return new Some(StartProgressData::lineOf($start->status, $start->steps));
     }
 }

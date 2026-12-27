@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Dialogs;
 
 use App\Http\Data\DialogReferenceData;
+use Domain\Integrations\Contracts\RepositoryListReader;
 use Domain\Integrations\Data\RepositoryPickerData;
 use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
 use Domain\Integrations\Http\Dialogs\GithubRepositoryPreviewDialog;
-use Domain\Integrations\Support\GithubClient;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Contracts\Cache\Repository;
@@ -100,7 +100,7 @@ final class GithubRepositoriesDialogTest extends EngineTestCase
         $this->repositoryCount = 1200;
 
         $this->assertDialog(route('integrations.index'), $dialog, fn (AssertableInertia $page) => $page
-            ->has('dialog.listing.repositories', GithubClient::REPOSITORY_COUNT_LIMIT)
+            ->has('dialog.listing.repositories', RepositoryListReader::COUNT_LIMIT)
             ->where('dialog.listing.note', RepositoryPickerData::cutOffNote()), only: 'listing');
     }
 

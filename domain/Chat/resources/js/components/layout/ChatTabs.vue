@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useTemplateRef, watch } from "vue";
 import { PHONE_WIDTH } from "@/composables/useSidebar";
+import IconButton from "@components/button/IconButton.vue";
 import Tab from "@components/tabs/Tab.vue";
 import Tabs from "@components/tabs/Tabs.vue";
+import { translate } from "@shared/translate";
 import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
 import ChatTabLabel from "./ChatTabLabel.vue";
 import HiddenTabsButton from "./HiddenTabsButton.vue";
 import PhoneChatName from "./PhoneChatName.vue";
 
 /**
- * The chats you have open, each a tab that can be closed or dragged to another place. The tabs that do not fit go behind
- * a number at the end, the one opened longest ago first, but never a chat that needs you. A phone shows the open chat
- * alone. What the slot gives stands right after them.
+ * The open chats and the button for the list of chats. The oldest tabs that do not fit go behind a number, while the
+ * current and pinned tabs stay in the strip. A phone shows only the current chat's name.
  */
 
 // ----------[ Setup ]----------
@@ -59,6 +60,7 @@ watch(bandWidth, fit);
 onMounted(() => {
     if (band.value) {
         observer.observe(band.value);
+        remember();
         measureBand();
     }
 });
@@ -70,7 +72,8 @@ onBeforeUnmount(() => observer.disconnect());
 
 function measureBand(): void {
     isPhone.value = window.matchMedia(PHONE_WIDTH).matches;
-    bandWidth.value = Math.max(0, (band.value?.clientWidth ?? 0) - BUTTON_WIDTH);
+    const buttons = props.layout.contextMenu ? 2 : 1;
+    bandWidth.value = Math.max(0, (band.value?.clientWidth ?? 0) - buttons * BUTTON_WIDTH);
 }
 
 function remember(): void {
@@ -111,15 +114,8 @@ function fit(): void {
     void nextTick(remember);
 }
 
-function openSwitcher(event: Event): void {
+function openSwitcher(event: MouseEvent): void {
     emit("openSwitcher", event.currentTarget as HTMLElement);
-}
-
-function openSwitcherFromKey(event: KeyboardEvent): void {
-    if (event.key === "ArrowDown") {
-        event.preventDefault();
-        openSwitcher(event);
-    }
 }
 </script>
 
@@ -152,11 +148,8 @@ function openSwitcherFromKey(event: KeyboardEvent): void {
                             :label="tab.label"
                             :href="tab.key === layout.currentKey ? undefined : tab.href"
                             :data-chat-tab="tab.key"
-                            :aria-haspopup="tab.key === layout.currentKey ? 'listbox' : undefined"
-                            @click="tab.key === layout.currentKey && openSwitcher($event)"
-                            @keydown="tab.key === layout.currentKey && openSwitcherFromKey($event)"
                         >
-                            <ChatTabLabel :tab="tab" :is-open="tab.key === layout.currentKey" />
+                            <ChatTabLabel :tab="tab" />
                         </Tab>
                     </template>
                 </template>
@@ -164,6 +157,18 @@ function openSwitcherFromKey(event: KeyboardEvent): void {
                     <HiddenTabsButton :tabs="hiddenTabs" @open="emit('openSwitcher', $event)" />
                 </template>
             </Tabs>
+            <IconButton
+                icon="plus"
+                size="lg"
+                round
+                bold
+                :icon-size="14"
+                :label="translate('chat.frontend.composables.use_chat_switcher_shortcut.find_a_chat')"
+                haspopup="dialog"
+                :tooltip="false"
+                data-chat-switcher-trigger
+                @click="openSwitcher"
+            />
         </template>
         <slot />
     </div>

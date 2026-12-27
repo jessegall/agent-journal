@@ -6,7 +6,6 @@ namespace Domain\Books\Http\Pages;
 
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
-use App\Engine\Help\HelpLibrary;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
@@ -20,7 +19,6 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Books\Data\BookListItemData;
 use Domain\Books\Data\BookTypeData;
-use Domain\Books\Data\HelpBookData;
 use Domain\Books\Enums\BookType;
 use Domain\Books\Http\Requests\BookIndexRequest;
 use Domain\Books\Http\Support\BookFactsReader;
@@ -39,8 +37,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The books, the last changed first, each with how many of its pages are written and who works on it, and the help of
- * the journal below them.
+ * The books, the last changed first, each with how many of its pages are written and who works on it.
  *
  * @extends ListPageLayout<Book>
  */
@@ -65,9 +62,6 @@ final class BooksIndexPage extends ListPageLayout
     #[Hidden, FromContainer(ProjectFinder::class)]
     public ProjectFinder $projects;
 
-    #[Hidden, FromContainer(HelpLibrary::class)]
-    public HelpLibrary $help;
-
     /**
      * What a first book can start from.
      *
@@ -77,11 +71,6 @@ final class BooksIndexPage extends ListPageLayout
     #[DataCollectionOf(BookTypeData::class)]
     public ClosureLazy|array $types {
         get => Lazy::closure(BookTypeData::ofAll(...));
-    }
-
-    #[Computed]
-    public ClosureLazy|HelpBookData $helpBook {
-        get => Lazy::closure($this->helpBook(...));
     }
 
     /**
@@ -204,19 +193,5 @@ final class BooksIndexPage extends ListPageLayout
         if ($project !== self::ALL) {
             $query->scopes(['forProject' => [$project]]);
         }
-    }
-
-    /**
-     * The help with how many pages it has.
-     */
-    private function helpBook(): HelpBookData
-    {
-        $pageCount = count($this->help->pages());
-
-        return HelpBookData::from([
-            'title' => __('core.http.help.title'),
-            'href' => route('help'),
-            'pageCount' => $pageCount,
-        ]);
     }
 }

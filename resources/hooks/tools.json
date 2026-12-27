@@ -30,6 +30,7 @@
             "apply_patch": "write",
             "Bash": "shell",
             "web_search": "web",
+            "webrun": "web",
             "spawn_agent": "subagent",
             "collaborationspawn_agent": "subagent"
         },

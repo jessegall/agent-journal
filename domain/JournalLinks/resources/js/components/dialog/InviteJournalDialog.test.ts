@@ -23,7 +23,15 @@ const content: InviteJournalContentData = {
     title: "Invite a journal",
     address: "https://journal.example",
     isPublic: true,
-    invites: [{ id: "01invite", label: "Release planning", expiresAt: TOMORROW, closed: null }],
+    invites: [
+        {
+            id: "01invite",
+            label: "Release planning",
+            expiresAt: TOMORROW,
+            closed: null,
+            withdrawHref: "/withdraw/01invite",
+        },
+    ],
     settingsHref: null,
     label: null,
 };
@@ -34,6 +42,7 @@ const made: MadeInviteData = {
     link: "https://journal.example/journal-invites/secret",
     expiresAt: TOMORROW,
     isTemporary: false,
+    withdrawHref: "/withdraw/01made",
 };
 
 let view: VueWrapper;
@@ -86,7 +95,7 @@ describe("inviting a journal", () => {
 
         button("Withdraw").click();
 
-        expect(visits[0].href).toBe("/journal-invites/01invite/withdraw");
+        expect(visits[0].href).toBe("/withdraw/01invite");
     });
 
     it("offers no invite while nobody outside can reach the journal", async () => {

@@ -13,6 +13,7 @@ use Domain\Integrations\Enums\RepositoryVisibility;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Models\RepositoryPublication;
+use Domain\Integrations\Tests\Support\PlaysGitlab;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Models\Project;
@@ -33,6 +34,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(PublishRepository::class)]
 final class PublishRepositoryTest extends EngineTestCase
 {
+    use PlaysGitlab;
     use SeedsIntegrations;
 
     private const string NAME = 'garden-planner';
@@ -71,6 +73,26 @@ final class PublishRepositoryTest extends EngineTestCase
             static fn (
                 Request $request,
             ): bool => $request->method() === 'POST' && $request['name'] === self::NAME && $request['private'] === true,
+        );
+    }
+
+    public function test_a_project_goes_to_gitlab_with_an_account_there(): void
+    {
+        $this->fakeSecrets();
+        $this->playGitlab();
+
+        $account = $this->gitlabAccount($this->actor());
+        $project = $this->publishableProject();
+
+        $this->runJob($this->publicationWith($account->id, $project, self::NAME));
+
+        $push = $this->startedIn('push')[0]->environment;
+
+        $this->assertSame('https://gitlab.com', $push->valueOf('GIT_HOST')->get());
+        $this->assertSame('ada/'.self::NAME, $push->valueOf('REPOSITORY')->get());
+        $this->assertSame(
+            'https://gitlab.com/ada/'.self::NAME.'.git',
+            Project::query()->findOrFail($project->id)->remoteAddress()->get(),
         );
     }
 
@@ -165,6 +187,26 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->assertStringNotContainsString('credential', File::get("{$folder}/.git/config"));
     }
 
+    public function test_each_agent_that_works_in_the_project_gets_the_origin_too(): void
+    {
+        $folder = $this->repositoryWithCommit();
+        $host = $this->temporaryFolder();
+        $settings = "{$folder}/.git/journal/agents/c1/config";
+
+        File::ensureDirectoryExists(dirname($settings));
+        File::put($settings, "[user]\n\tname = Ada\n");
+
+        Process::run(['git', 'init', '--quiet', '--bare', "{$host}/".self::MADE_REPOSITORY.'.git'])->throw();
+
+        $this->runGitScripts("file://{$host}", $folder)->throw();
+
+        $kept = Process::run(['git', 'config', '--file', $settings, '--list'])->throw()->output();
+
+        $this->assertStringContainsString("remote.origin.url=file://{$host}/".self::MADE_REPOSITORY.".git\n", $kept);
+        $this->assertStringContainsString("branch.main.merge=refs/heads/main\n", $kept);
+        $this->assertStringContainsString("user.name=Ada\n", $kept);
+    }
+
     public function test_nothing_the_project_holds_runs_beside_the_login(): void
     {
         $folder = $this->repositoryWithCommit();
@@ -236,13 +278,21 @@ final class PublishRepositoryTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
 
+        return [$project, $this->publicationWith($account->id, $project, $name)];
+    }
+
+    /**
+     * A publication of the project with the account to a private repository of the name, waiting for its job.
+     */
+    private function publicationWith(string $accountId, ProjectResource $project, string $name): RepositoryPublication
+    {
         $data = CreateRepositoryPublicationData::new($name, RepositoryVisibility::Private);
 
         Queue::fake([PublishRepository::class]);
 
-        $created = $this->dispatch(new CreateRepositoryPublicationCommand($account->id, $project->id, $data));
+        $created = $this->dispatch(new CreateRepositoryPublicationCommand($accountId, $project->id, $data));
 
-        return [$project, RepositoryPublication::query()->findOrFail($created->id)];
+        return RepositoryPublication::query()->findOrFail($created->id);
     }
 
     /**

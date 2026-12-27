@@ -5,15 +5,13 @@ import type { ChatTabData } from "@generated/types/chat";
 import UnreadBadge from "../display/UnreadBadge.vue";
 
 /**
- * What a chat's tab holds: its agent's mark, a pin when you pinned it, its name, how many messages you have not read,
- * what the slot gives, and a small arrow on the open chat's tab, which opens the list of chats.
+ * The marks, name and unread count of a chat tab.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
     tab: ChatTabData;
-    isOpen: boolean;
 }>();
 </script>
 
@@ -29,8 +27,4 @@ defineProps<{
     </template>
     <span class="min-w-0 truncate">{{ tab.label }}</span>
     <UnreadBadge :count="tab.count" />
-    <slot />
-    <template v-if="isOpen">
-        <Icon name="chevron-down" size="sm" class="text-text-3" />
-    </template>
 </template>

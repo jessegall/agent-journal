@@ -343,6 +343,7 @@ export type MoveProjectStorageData = {
 readonly location: string,
 };
 export type NewProjectDialog = {
+repositoryChoices?: RepositoryChoicesData,
 remoteBranches?: RemoteBranchesData,
 form: NewProjectFormData,
 createHref: string,
@@ -358,12 +359,15 @@ nameLabel: string,
 nameHint: string,
 remoteLabel: string,
 remoteHint: string,
+choiceLabel: string,
+choiceSearchLabel: string,
 branchLabel: string,
 branchSearchLabel: string,
 readingBranchesLabel: string,
 creatingLabel: string,
 };
 export type NewProjectSetupPage = {
+repositoryChoices?: RepositoryChoicesData,
 remoteBranches?: RemoteBranchesData,
 form: NewProjectFormData,
 createHref: string,
@@ -377,6 +381,7 @@ export type PreparedCheckoutData = {
 readonly commit: string | null,
 readonly branch: string | null,
 readonly isRemoteUnread: boolean,
+readonly hasGitSettings: boolean,
 };
 export type ProjectActionsData = {
 readonly actions: PageActionData[],
@@ -461,6 +466,8 @@ readonly generation: string,
 readonly startCommit: string | null,
 readonly branch: string | null,
 readonly isRemoteUnread: boolean,
+readonly hasGitSettings: boolean,
+readonly settingsGeneration: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly role: CheckoutRole,
@@ -792,6 +799,21 @@ export type RemoteBranchesData = {
 readonly remote: string,
 readonly branches: string[],
 readonly failure: string | null,
+};
+export type RepositoryChoiceData = {
+readonly value: string,
+readonly label: string,
+readonly note: string,
+};
+export type RepositoryChoicesData = {
+readonly choices: RepositoryChoiceData[],
+readonly failure: string | null,
+};
+export type RepositoryHost = {
+readonly name: string,
+readonly icon: Icon,
+readonly repository: string,
+readonly href: string,
 };
 export type RequestFolderAccessData = {
 readonly folder: string,

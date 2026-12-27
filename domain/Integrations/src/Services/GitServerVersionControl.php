@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Services;
 
 use App\Engine\Http\Exceptions\PublicAddressRefused;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\SignIns\Contracts\OutsideService;
@@ -21,8 +20,8 @@ use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\GitServerReply;
 use Domain\Integrations\Enums\GitService;
-use Domain\Integrations\Enums\RepositoryRights;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Domain\Integrations\Support\GitRightsReader;
 use Domain\Integrations\Support\GitServerClient;
 use Domain\Integrations\Support\IntegrationSecretReader;
 use Domain\Integrations\Support\ServiceSwitchReader;
@@ -49,6 +48,7 @@ final readonly class GitServerVersionControl implements OutsideService, VersionC
 
     public function __construct(
         private GitServerClient $server,
+        private GitRightsReader $rights,
         private IntegrationSecretReader $credentials,
         private ServiceSwitchReader $switches,
     ) {}
@@ -131,15 +131,7 @@ final readonly class GitServerVersionControl implements OutsideService, VersionC
     {
         $login = $this->loginWith($permit, $this->credentials->open($permit, $address->host));
 
-        if ($this->server->replyFor($address, GitService::ReceivePack, $login)->is(GitServerReply::Open)) {
-            return new Some(RepositoryRights::Write);
-        }
-
-        if ($this->server->replyFor($address, GitService::UploadPack, $login)->is(GitServerReply::Open)) {
-            return new Some(RepositoryRights::Read);
-        }
-
-        return new None();
+        return $this->rights->rightsOf($address, $login);
     }
 
     /**

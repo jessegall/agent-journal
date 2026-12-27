@@ -87,6 +87,50 @@
                     }
                 ]
             }
+        ],
+        "PermissionRequest": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "journal-hook codex PermissionRequest",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "PreCompact": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "journal-hook codex PreCompact",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "PostCompact": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "journal-hook codex PostCompact",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "Interrupt": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "journal-hook codex Interrupt",
+                        "timeout": 3
+                    }
+                ]
+            }
         ]
     }
 }

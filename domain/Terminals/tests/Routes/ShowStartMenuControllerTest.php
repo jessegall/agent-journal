@@ -10,6 +10,7 @@ use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -89,6 +90,23 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertSame('here', $plain->json('values.folder'));
         $this->assertSame('copy', $git->json('values.folder'));
         $this->assertSame('yes', $git->json('values.git'));
+    }
+
+    #[TestWith(['claude', ['Enter', 'C', 'S', 'Esc']])]
+    #[TestWith(['codex', ['Enter', 'C', 'Esc']])]
+    public function test_c_opens_the_chats_and_stands_beside_the_key_of_the_sessions(string $driver, array $keys): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $sections = $this->withToken($key)
+            ->getJson("/terminal/menus/v1/start?driver={$driver}")
+            ->assertOk()
+            ->json('sections');
+
+        $hints = collect($sections)->firstWhere('type', 'keys')['keys'];
+
+        $this->assertSame($keys, array_column($hints, 'key'));
+        $this->assertSame(__('terminals.menus.actions.continue_conversation'), $hints[1]['label']);
     }
 
     public function test_resume_a_session_is_offered_only_for_a_driver_that_resumes_its_earlier_sessions(): void

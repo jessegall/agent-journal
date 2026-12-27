@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Drivers\Contracts\DriverRegistry;
-use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -27,7 +26,6 @@ use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartCause;
-use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Domain\Core\Agents\TurnDeliveryFilters;
@@ -215,23 +213,13 @@ final readonly class AgentStartsDataResolver implements PageResolver
             return trans_choice('agents.starts.title.several_failed', $failed, ['total' => $total]);
         }
 
-        $readsPrompt = array_any($first->steps, self::readsPrompt(...));
-
         $key = match (true) {
             $failed > 0 => 'failed',
-            $readsPrompt => 'ready',
+            $first->isReadingPrompt() => 'ready',
             default => 'preparing',
         };
 
         return __("agents.starts.title.{$key}", ['name' => $name]);
-    }
-
-    /**
-     * Whether the prompt is being read.
-     */
-    private static function readsPrompt(StartProgressData $progress): bool
-    {
-        return $progress->step->is(StartStep::ReadPrompt) && $progress->status->is(StartStepStatus::Running);
     }
 
     /**

@@ -14,6 +14,8 @@ main() {
     # shellcheck disable=SC1091
     . "$(dirname "$0")/../lib/git-folders.sh"
     # shellcheck disable=SC1091
+    . "$(dirname "$0")/../lib/plain-settings.sh"
+    # shellcheck disable=SC1091
     . "$(dirname "$0")/../lib/run-locked.sh"
     # shellcheck disable=SC1091
     . "$(dirname "$0")/../lib/signed-request.sh"

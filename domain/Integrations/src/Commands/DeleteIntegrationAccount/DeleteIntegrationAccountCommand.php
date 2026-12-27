@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\DeleteIntegrationAccount;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Atomic;
-use App\Engine\Bus\Attributes\InternalCommand;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Integrations\Commands\IntegrationAccountCommand;
 use Domain\Integrations\Models\IntegrationAccount;
 
@@ -18,7 +21,8 @@ use Domain\Integrations\Models\IntegrationAccount;
  * @extends IntegrationAccountCommand<null>
  */
 #[Atomic]
-#[InternalCommand]
+#[PageCommand(outcome: PageOutcome::List)]
+#[Policy(IntegrationAccount::class, Authorize::Delete)]
 final readonly class DeleteIntegrationAccountCommand extends IntegrationAccountCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

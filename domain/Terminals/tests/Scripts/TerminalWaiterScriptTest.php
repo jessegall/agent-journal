@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
@@ -89,6 +90,111 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertSame("codex {$folder}/chat {$folder}\n", File::get("{$folder}/taken"));
         $this->assertStringNotContainsString('wake.lock', File::get("{$folder}/left"));
+    }
+
+    #[TestWith(['claude'])]
+    #[TestWith(['codex'])]
+    public function test_a_display_of_an_older_client_is_named_the_newer_one_and_asks_for_no_new_start(
+        string $driver,
+    ): void {
+        $folder = $this->folderWithDisplay();
+        $waiter = $this->waiterIn($folder, $driver);
+        $older = $this->olderClientIn($folder, 'lib/terminal-display.sh');
+
+        File::put("{$folder}/display/client", "{$older}\n");
+
+        $needsRestart = $this->needsRestartBeside($folder, $driver, $waiter);
+
+        $this->assertFalse($needsRestart);
+        $this->assertSame("{$folder}/bundle\n", File::get("{$folder}/display/newer-client"));
+    }
+
+    public function test_a_display_that_already_runs_this_client_is_named_no_other(): void
+    {
+        $folder = $this->folderWithDisplay();
+        $waiter = $this->waiterIn($folder, 'codex');
+
+        $this->olderClientIn($folder, 'lib/terminal-display.sh');
+
+        File::put("{$folder}/display/client", "{$folder}/bundle\n");
+
+        $this->assertFalse($this->needsRestartBeside($folder, 'codex', $waiter));
+        $this->assertFileDoesNotExist("{$folder}/display/newer-client");
+    }
+
+    public function test_a_changed_display_that_names_no_client_asks_for_a_new_start(): void
+    {
+        $folder = $this->folderWithDisplay();
+        $waiter = $this->waiterIn($folder, 'codex');
+
+        $this->olderClientIn($folder, 'lib/terminal-display.sh');
+
+        $this->assertTrue($this->needsRestartBeside($folder, 'codex', $waiter));
+        $this->assertFileDoesNotExist("{$folder}/display/newer-client");
+    }
+
+    public function test_the_files_only_codex_reads_at_its_start_ask_for_a_new_start_of_codex_alone(): void
+    {
+        $codex = $this->folderWithDisplay();
+        $claude = $this->folderWithDisplay();
+        $waiterOfCodex = $this->waiterIn($codex, 'codex');
+        $waiterOfClaude = $this->waiterIn($claude, 'claude');
+
+        $this->olderClientIn($codex, 'run-with-waiter.sh');
+        $this->olderClientIn($claude, 'run-with-waiter.sh');
+
+        $this->assertTrue($this->needsRestartBeside($codex, 'codex', $waiterOfCodex));
+        $this->assertFalse($this->needsRestartBeside($claude, 'claude', $waiterOfClaude));
+    }
+
+    public function test_claude_gets_the_hooks_of_this_client_beside_what_the_user_chose(): void
+    {
+        $folder = $this->folderWithDisplay();
+        $waiter = $this->waiterIn($folder, 'claude');
+
+        $hook = static fn (string $command): array => ['hooks' => ['Stop' => [['command' => $command]]]];
+
+        File::put("{$folder}/bundle/claude-settings.json", json_encode($hook('__HOOK__ claude Stop')));
+        $this->olderClientIn($folder, 'claude-settings.json');
+        File::put("{$folder}/chat/settings.json", json_encode(['theme' => 'dark', ...$hook('older')]));
+
+        $this->assertFalse($this->needsRestartBeside($folder, 'claude', $waiter));
+
+        $settings = File::json("{$folder}/chat/settings.json");
+
+        $this->assertSame('dark', $settings['theme']);
+        $this->assertStringContainsString('journal-hook.sh', data_get($settings, 'hooks.Stop.0.command'));
+        $this->assertFileDoesNotExist("{$folder}/chat/settings.json.new");
+    }
+
+    public function test_a_question_that_is_gone_from_the_terminal_is_told_with_one_sign(): void
+    {
+        $folder = $this->folderWithDisplay();
+        $report = "{$folder}/report.jsonl";
+        $waiter = $this->waiterIn($folder, 'codex');
+        $journal = MockServer::start(
+            base_path('tests/Fixtures/Terminals/process-journal.php'),
+            ['REPORT_FILE' => $report],
+        );
+
+        File::put("{$folder}/functions.sh", Str::beforeLast(File::get($waiter), 'main "$@"'));
+        File::put("{$folder}/display/asks", "AskUserQuestion\n");
+
+        // The functions of the waiter, with a sign as often as its loop may give one.
+        $script = 'cd "$1/bundle"; . "$1/functions.sh"; needs_restart=no; asks=no; question_ended=no; '
+            .'follow_question; sign_connection "$2" "$1/chat"; rm "$1/display/asks"; '
+            .'follow_question && sign_connection "$2" "$1/chat"; follow_question; sign_connection "$2" "$1/chat"';
+
+        $result = Process::env([
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+            'JOURNAL_DISPLAY_FOLDER' => "{$folder}/display",
+        ])->run(['sh', '-c', $script, "{$folder}/bundle/wait-for-work.sh", $folder, $journal->address()]);
+
+        $journal->stop();
+
+        $signs = $this->requestsTo($report, '/terminal/sessions/sign');
+
+        $this->assertSame(['', 'yes', ''], $signs->pluck('questionEnded')->all(), $result->errorOutput());
     }
 
     public function test_a_missing_signal_returns_to_polling_without_disconnecting(): void
@@ -488,6 +594,63 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertDirectoryDoesNotExist("{$folder}/chat");
+    }
+
+    /**
+     * A folder for a waiter, with the folder of a chat and that of the display around its driver.
+     */
+    private function folderWithDisplay(): string
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/display");
+
+        return $folder;
+    }
+
+    /**
+     * The client the terminal of the chat started with, which differs from the one of the waiter in this file only.
+     */
+    private function olderClientIn(string $folder, string $changedFile): string
+    {
+        $older = "{$folder}/older";
+
+        File::copyDirectory("{$folder}/bundle", $older);
+        File::put("{$older}/{$changedFile}", "{}\n");
+        File::put("{$folder}/chat/started-with", "{$older}\n");
+
+        return $older;
+    }
+
+    /**
+     * Whether the waiter says in its first sign that the terminal has to start again.
+     */
+    private function needsRestartBeside(string $folder, string $driver, string $waiter): bool
+    {
+        $report = "{$folder}/report.jsonl";
+        $journal = MockServer::start(
+            base_path('tests/Fixtures/Terminals/process-journal.php'),
+            ['REPORT_FILE' => $report],
+        );
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+
+        // The waiter ends by itself a moment after its driver, and nothing here reads what it prints.
+        $script = 'sh "$0" "$1" "$2" "$3" > /dev/null 2>&1 & until grep -qF "sessions\\/sign" "$4"; do sleep 0.1; done';
+        $command = ['sh', '-c', $script, $waiter, $driver, "{$folder}/chat", $folder, $report];
+
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+            'JOURNAL_DISPLAY_FOLDER' => "{$folder}/display",
+        ])->timeout(30)->run($command);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        return $this->requestsTo($report, '/terminal/sessions/sign')->first()['needsRestart'] === 'yes';
     }
 
     /**

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Resolvers;
 
+use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Scripts\Data\ScriptCompilationData;
 use Domain\Scripts\Http\Requests\ScriptRequest;
+use Domain\Scripts\Models\Script;
 use Override;
 
 /**
@@ -14,9 +17,18 @@ use Override;
  *
  * @implements PageResolver<ScriptCompilationData>
  */
-final readonly class ScriptCompilationDataResolver implements PageResolver
+final readonly class ScriptCompilationDataResolver implements PageResolver, PlacedResolver
 {
     public function __construct(private ScriptRequest $request) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::to(Script::class, $this->request->recordId());
+    }
 
     /**
      * The check of the working copy.

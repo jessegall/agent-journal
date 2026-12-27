@@ -76,6 +76,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             toolSummary: $this->detailOf($hook),
             filePaths: $this->filePathsOf($hook),
             toolFailures: $hook->toolFailures(),
+            question: $this->questionOf($hook),
         );
     }
 
@@ -137,6 +138,17 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * @return Option<string>
      */
     protected function purposeOf(HookPayload $hook): Option
+    {
+        return new None();
+    }
+
+    /**
+     * What the driver asks its user with the tool; none for any other tool, or for a driver without such a tool.
+     *
+     * @param  HookPayload  $hook
+     * @return Option<string>
+     */
+    protected function questionOf(HookPayload $hook): Option
     {
         return new None();
     }
@@ -367,7 +379,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * @param  HookPayload  $hook
      * @return Option<string>
      */
-    private function detailOf(HookPayload $hook): Option
+    protected function detailOf(HookPayload $hook): Option
     {
         foreach ($this->detailKeysOf($hook->toolName()) as $key) {
             $detail = $hook->toolInputText($key)->filterNot($this->isBlank(...));

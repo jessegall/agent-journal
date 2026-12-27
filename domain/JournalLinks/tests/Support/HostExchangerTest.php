@@ -8,11 +8,15 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Http\Actions\ReaderActionAddress;
 use Closure;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageReactionContract;
 use Domain\Core\Inboxes\Contracts\UploadContract;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
@@ -65,7 +69,9 @@ final class HostExchangerTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $question = $this->write($this->guest, 'Which feilds?');
 
-        $inboxes->updateMessage($this->guest->inbox_id->get(), $question, 'Which fields?');
+        $change = UpdateMessageData::new('Which fields?');
+
+        $this->dispatch(new UpdateMessageCommand($this->guest->inbox_id->get(), $question, $change));
 
         $shown = $this->messagesIn($this->host)[0];
 
@@ -179,7 +185,7 @@ final class HostExchangerTest extends EngineTestCase
 
         $this->broken = 100;
 
-        $this->as($this->guest, fn () => $this->domain(InboxesApi::class)->delete($this->guest->inbox_id->get()));
+        $this->as($this->guest, fn () => $this->dispatch(new DeleteInboxCommand($this->guest->inbox_id->get())));
 
         dispatch_sync(new QuietLinkSweeper());
 
@@ -198,7 +204,7 @@ final class HostExchangerTest extends EngineTestCase
         $this->connect();
 
         $this->actor();
-        $this->post(route('journal-links.leave', $this->guest->id))->assertNotFound();
+        $this->post(ReaderActionAddress::of(LeaveJournalLinkCommand::class, $this->guest->id))->assertNotFound();
 
         $this->assertTrue($this->guest->refresh()->state->is(JournalLinkStatus::Active));
     }
@@ -289,8 +295,13 @@ final class HostExchangerTest extends EngineTestCase
 
         $this->assertFalse($this->awaitsOthers($this->guest));
 
-        $this->as($this->guest, fn () => $this->domain(InboxesApi::class)
-            ->updateMessage($this->guest->inbox_id->get(), $question, 'Which fields?'));
+        $change = new UpdateMessageCommand(
+            $this->guest->inbox_id->get(),
+            $question,
+            UpdateMessageData::new('Which fields?'),
+        );
+
+        $this->as($this->guest, fn () => $this->dispatch($change));
 
         $this->exchange();
 

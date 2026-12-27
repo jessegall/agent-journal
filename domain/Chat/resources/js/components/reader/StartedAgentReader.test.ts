@@ -164,7 +164,8 @@ function task(key: string, isFinished: boolean): PanelItemData {
         isOutputLeftOut: false,
         settings: [],
         pills: [],
-        group: { key: "status", label: "", isFolded: isFinished },
+        group: { key: "status", label: "", isFolded: false },
+        hasEnded: isFinished,
     } as unknown as PanelItemData;
 }
 

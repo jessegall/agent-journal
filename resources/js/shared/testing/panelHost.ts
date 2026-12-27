@@ -1,5 +1,6 @@
 import { defineComponent, h, shallowRef, type Component, type ShallowRef } from "vue";
 import { providePanelViewOptions } from "@shared/panelViewOptions";
+import { providePanelListPlace } from "@shared/panelListPlace";
 import type { ViewOption } from "@shared/useViewOption";
 
 /** The panel the hosted tab is open in, with the view options it shows in the panel's menu. */
@@ -11,6 +12,7 @@ export function panelHosted(inner: Component): Component {
         inheritAttrs: false,
         setup: (_props, { attrs, slots }) => {
             hosted.options = providePanelViewOptions();
+            providePanelListPlace(() => ({ name: "list", address: "/list", valueName: (value) => value }));
 
             return () => h(inner, attrs, slots);
         },

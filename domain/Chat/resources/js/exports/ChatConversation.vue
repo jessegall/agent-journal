@@ -28,7 +28,6 @@ import { mayWriteInChat } from "../chatWriting";
 import MissedReplies from "../components/conversation/MissedReplies.vue";
 import AgentStarts from "../components/start/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
-import { shownAgentBarOf } from "./shownAgentBar";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
 import ChatComposer from "../components/form/ChatComposer.vue";
@@ -59,7 +58,7 @@ const props = defineProps<
         | "entries"
         | "newestEntries"
         | "agentBar"
-        | "agentStop"
+        | "agentTurn"
         | "agentMenu"
         | "agentUsage"
         | "agentActivity"
@@ -137,7 +136,7 @@ const { replyingTo, addFiles, putBackRefused, replyTo, takeReply, quote, quoteWo
 });
 
 const { editingKey, isEditing, startEdit, editLast, saveChange, endEdit } = useMessageEdits({
-    chatKey: () => props.conversation.key,
+    changeHref: () => props.conversation.changeMessageHref,
     entries: () => shownEntries.value,
     changeMessage,
     body: draftBody,
@@ -215,11 +214,13 @@ const {
 
 // ----------[ Computed ]----------
 
-const shownStop = computed(
-    () => props.agentStop && { ...props.agentStop, isRequested: props.agentStop.isRequested || stopping.processing },
-);
+const shownStop = computed(() => {
+    const { stop } = props.agentTurn;
 
-const shownAgentBar = computed(() => shownAgentBarOf(props.agentBar, shownStop.value));
+    return stop && { ...stop, isRequested: stop.isRequested || stopping.processing };
+});
+
+const shownTurn = computed(() => ({ ...props.agentTurn, stop: shownStop.value }));
 const typedWords = computed(() => (isEditing.value || draftFiles.value.length > 0 ? "" : draftBody.value));
 const isDraftKept = computed(() => !isEditing.value && replyingTo.value === null);
 
@@ -345,12 +346,12 @@ function tellOfArrivals(): void {
 }
 
 function stopTurn(): void {
-    const stop = props.agentStop;
+    const { stop } = props.agentTurn;
 
     if (!stop) return;
 
     stopping.post(stop.url, {
-        only: isWindow ? [nameOf("agentStop"), nameOf("agentBar")] : [],
+        only: isWindow ? [nameOf("agentTurn"), nameOf("agentBar")] : [],
         async: true,
         preserveScroll: true,
         preserveState: true,
@@ -623,7 +624,8 @@ defineExpose({
             </template>
             <template v-if="!connection?.ending">
                 <ChatAgentLine
-                    :bar="shownAgentBar"
+                    :bar="agentBar"
+                    :turn="shownTurn"
                     :activity="activity"
                     :menu="agentMenu"
                     :usage="agentUsage"

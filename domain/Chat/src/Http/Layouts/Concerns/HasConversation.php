@@ -11,13 +11,13 @@ use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatAgentTextData;
+use Domain\Chat\Data\ChatAgentTurnData;
 use Domain\Chat\Data\ChatAgentUsageData;
 use Domain\Chat\Data\ChatConnectionData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Data\ChatEntryListData;
-use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\MissedReplyData;
 use Domain\Chat\Data\StartedAgentStateData;
 use Domain\Chat\Http\Conversation;
@@ -48,14 +48,11 @@ trait HasConversation
     }
 
     /**
-     * The current turn's stop action, sent with the broadcast when the turn changes.
-     *
-     * @var LiveProp|Option<ChatStopData>
+     * The turn of the agent as it is now, sent with the broadcast when it changes.
      */
     #[Computed]
-    #[TypeScriptType(Option::class.'<'.ChatStopData::class.'>')]
-    public LiveProp|Option $agentStop {
-        get => $this->shownConversation->agentStop();
+    public LiveProp|ChatAgentTurnData $agentTurn {
+        get => $this->shownConversation->agentTurn();
     }
 
     /**

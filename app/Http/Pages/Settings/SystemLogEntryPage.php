@@ -11,7 +11,6 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\SystemLogEntryPanelData;
 use App\Http\Layouts\Settings\SystemLogPageLayout;
 use App\Http\Requests\SettingSystemLogShowRequest;
-use App\Http\Requests\SystemLogEntryRequest;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
@@ -33,8 +32,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(SettingSystemLogShowRequest::class)]
 final class SystemLogEntryPage extends SystemLogPageLayout
 {
-    #[Hidden, FromContainer(SystemLogEntryRequest::class)]
-    public SystemLogEntryRequest $request;
+    #[Hidden, FromContainer(SettingSystemLogShowRequest::class)]
+    public SettingSystemLogShowRequest $request;
 
     /**
      * The entry the address names, with the labels of its details.
@@ -48,7 +47,7 @@ final class SystemLogEntryPage extends SystemLogPageLayout
     #[Override]
     protected function panelTabs(): array
     {
-        return [ChildScreenTabData::ofPage(self::class, ['entry' => $this->request->recordId()])];
+        return [ChildScreenTabData::ofPage(self::class, ['entry' => $this->request->entryId()])];
     }
 
     /**

@@ -16,10 +16,9 @@ use Domain\Integrations\Data\UpdateRepositoryPublicationData;
 use Domain\Integrations\Dto\PushAttempt;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Models\RepositoryPublication;
-use Domain\Integrations\Support\GithubClient;
-use Domain\Integrations\Support\IntegrationSecretReader;
 use Domain\Integrations\Support\RepositoryCloner;
 use Domain\Integrations\Support\RepositoryProjectReader;
+use Domain\Integrations\Support\VersionControlFinder;
 use Domain\Integrations\Support\WorkAccess;
 use Illuminate\Bus\Queueable;
 use Illuminate\Container\Container;
@@ -31,8 +30,8 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Str;
 
 /**
- * Makes the publication's repository on GitHub, unless it is made already, and pushes the project's files to it, on the
- * worker for long jobs.
+ * Makes the publication's repository at the service of its account, unless it is made already, and pushes the project's
+ * files to it, on the worker for long jobs.
  */
 #[Queue('long'), Connection('long')]
 final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
@@ -70,15 +69,14 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
      */
     public function handle(
         CommandBus $commands,
-        GithubClient $github,
-        IntegrationSecretReader $credentials,
+        VersionControlFinder $services,
         WorkAccess $access,
         RepositoryCloner $git,
         RepositoryProjectReader $projects,
     ): void {
         foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isRunning(...)) as $publication) {
             try {
-                $this->makeRepository($publication, $github, $credentials, $access, $projects, $commands);
+                $this->makeRepository($publication, $services, $access, $projects, $commands);
 
                 $this->pushFiles($publication->refresh(), $git, $projects, $commands);
             } catch (DomainRefusal $refusal) {
@@ -101,13 +99,12 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Makes the repository with the account's token, unless an earlier try made it or the project can no longer be
+     * Makes the repository with the account's key, unless an earlier try made it or the project can no longer be
      * published.
      */
     private function makeRepository(
         RepositoryPublication $publication,
-        GithubClient $github,
-        IntegrationSecretReader $credentials,
+        VersionControlFinder $services,
         WorkAccess $access,
         RepositoryProjectReader $projects,
         CommandBus $commands,
@@ -120,9 +117,10 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
             throw RepositoryPublicationRefused::notPublishable();
         }
 
-        $token = $credentials->open($access->permitForPublication($publication), $github->host());
+        $permit = $access->permitForPublication($publication);
         $isPrivate = $publication->visibility->isPrivate();
-        $repository = $github->createRepository($token, $publication->name, $isPrivate);
+        $service = $services->creatorAt($permit->provider);
+        $repository = $service->createRepository($permit, $publication->name, $isPrivate);
         $data = UpdateRepositoryPublicationData::made($repository);
 
         $commands->dispatch(new UpdateRepositoryPublicationCommand($publication->id, $data));
@@ -143,7 +141,9 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         $exitCode = $this->runAttempt($publication, $volume, $git, $commands);
 
         if ($exitCode === 0) {
-            $git->followPushed($publication->refresh()->repository->get(), $volume);
+            $publication->refresh();
+
+            $git->followPushed($publication->account->repositoryHost(), $publication->repository->get(), $volume);
         }
 
         $data = self::outcomeOf($exitCode);
@@ -171,8 +171,13 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
 
         $publication->refresh();
 
-        $repository = $publication->repository->get();
-        $attempt = new PushAttempt($publication->containerName(), $repository, $volume, $loginToken);
+        $attempt = new PushAttempt(
+            $publication->containerName(),
+            $publication->account->repositoryHost(),
+            $publication->repository->get(),
+            $volume,
+            $loginToken,
+        );
 
         return $git->resultOf($git->startPush($attempt));
     }

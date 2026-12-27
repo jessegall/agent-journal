@@ -1,7 +1,7 @@
 #!/bin/sh
-# Shows a driver run behind the terminal, and its settings in its place when the switch key is pressed; one loop reads
-# every key.
-# Usage: terminal-display.sh <driver> [arguments...]
+# Shows a driver run behind the terminal, and its settings in its place at the switch key. One loop reads every key, and
+# goes on with the lines of a newer client between two of them, its driver and pipes kept. Usage: terminal-display.sh
+# <driver> [arguments...], or terminal-display.sh --go-on <folder> <driver process> <terminal mode>.
 set -u
 
 . "$(dirname "$0")/switch-key.sh"
@@ -14,7 +14,16 @@ ESCAPE_KEY=$(printf '\033')
 CANCEL_KEY=$(printf '\003')
 
 main() {
-    local folder saved_mode driver_pid status
+    if [ "$1" = --go-on ]; then
+        shift
+        go_on "$@"
+    else
+        start_display "$@"
+    fi
+}
+
+start_display() {
+    local folder saved_mode
     folder=$(make_private_folder)
     # The waiter beside the driver leaves a waiting line here for the display to type.
     export JOURNAL_DISPLAY_FOLDER="$folder"
@@ -23,19 +32,45 @@ main() {
     # Says that this display can ask the user whether the terminal updates by itself.
     export JOURNAL_DISPLAY_ASKS_UPDATES=yes
     saved_mode=$(stty -g < /dev/tty)
-    trap 'stop_driver "$folder"; restore_terminal "$saved_mode" "$folder"; exit 130' INT HUP TERM
+    trap_ends "$folder" "$saved_mode"
     make_pipes "$folder"
     write_window_size "$folder"
+    name_client "$folder"
     start_driver "$folder" "$@"
-    driver_pid=$(cat "$folder/driver")
     show_driver "$folder"
-    trap 'pass_window_size "$folder"' WINCH
+    show_until_end "$folder" "$(cat "$folder/driver")" "$saved_mode"
+}
+
+# Goes on with a driver the display of an older client started: go_on <folder> <driver process> <terminal mode>
+go_on() {
+    trap_ends "$1" "$3"
+    name_client "$1"
+    [ "$(stty size < /dev/tty)" = "$(cat "$1/size")" ] || pass_window_size "$1"
+    show_until_end "$@"
+}
+
+# Reads the keys until the driver ended, and ends as it did: show_until_end <folder> <driver process> <terminal mode>
+show_until_end() {
+    local status
+    trap 'pass_window_size "$FOLDER"' WINCH
     use_raw_keys
-    read_keys "$folder" "$driver_pid"
-    stop_driver "$folder"
-    status=$(exit_status_of "$folder")
-    restore_terminal "$saved_mode" "$folder"
+    read_keys "$@"
+    stop_driver "$1"
+    status=$(exit_status_of "$1")
+    restore_terminal "$3" "$1"
     exit "$status"
+}
+
+# A closed terminal or a stop ends the driver too: trap_ends <folder> <terminal mode>
+trap_ends() {
+    FOLDER=$1
+    SAVED_MODE=$2
+    trap 'stop_driver "$FOLDER"; restore_terminal "$SAVED_MODE" "$FOLDER"; exit 130' INT HUP TERM
+}
+
+# Names the client whose lines this display runs, which says as well that it can go on with those of a newer one.
+name_client() {
+    (cd "$(dirname "$0")/.." && pwd) > "$1/client"
 }
 
 # Only the user may read the pipes and what the driver wrote.
@@ -159,7 +194,7 @@ use_raw_keys() {
 # they are left.
 # Large reads and the shell's own matching keep a long paste fast.
 read_keys() {
-    local folder=$1 driver_pid=$2 is_pasting=no empty_reads=0 empty_second='' text typed
+    local folder=$1 driver_pid=$2 saved_mode=$3 is_pasting=no empty_reads=0 empty_second='' text typed
     while kill -0 "$driver_pid" 2>/dev/null; do
         keep_driver_shown "$folder"
         dd bs=65536 count=1 < /dev/tty > "$folder/chunk" 2>/dev/null || break
@@ -184,7 +219,20 @@ read_keys() {
         open_requested_settings "$folder"
         ask_about_updates "$folder"
         stop_disconnected_driver "$folder" "$driver_pid"
+        [ "$is_pasting" = yes ] || take_newer_lines "$folder" "$driver_pid" "$saved_mode"
     done
+}
+
+# Goes on as the display of the client the waiter names, in this same process, so the driver, its pipes and what was typed
+# stay: take_newer_lines <folder> <driver process> <terminal mode>
+take_newer_lines() {
+    local client
+    [ -s "$1/newer-client" ] || return 0
+    read -r client < "$1/newer-client"
+    rm -f "$1/newer-client"
+    [ -f "$client/lib/terminal-display.sh" ] || return 0
+    export JOURNAL_BUNDLE="$client"
+    exec sh "$client/lib/terminal-display.sh" --go-on "$@"
 }
 
 # Ends the driver when it still runs, such as after its terminal closed, so none goes on unseen. The script command waits

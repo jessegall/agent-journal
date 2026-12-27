@@ -42,6 +42,7 @@ final class IntegrationAccountReaderData extends RecordReaderData
                 __('integrations.account.from_integration_account.with_field_when_set.run_this_line'),
                 $integrationAccount->connect_command,
             )
+            ->withFieldWhenSet(__('integrations.account.key'), $integrationAccount->keyLine())
             ->withField(__('integrations.account.state'), $integrationAccount->readiness()->label())
             ->withSectionWhenSet(__('integrations.lists.title'), self::listLinesOf($integrationAccount));
 

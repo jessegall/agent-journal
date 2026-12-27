@@ -63,7 +63,7 @@ enum JournalCommandWorld: string
             self::ProjectFiles,
             self::RunningChat,
             self::AllowAgents => [],
-            self::AllowedChat => ['start' => 'item:chats'],
+            self::AllowedChat => ['start' => 'key:text:c'],
             self::UnknownFolder => ['start' => 'key:escape'],
             self::LeftoverLogins, self::EndedChat => ['start' => 'item:start'],
             self::UnsentFiles => ['project-files' => 'item:send'],

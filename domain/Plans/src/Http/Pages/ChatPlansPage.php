@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One chat with the plans docked in it listed in the panel beside it.
  */
 #[TypeScript]
-#[ListsRecords(Plan::class)]
+#[ListsRecords(Plan::class, 'plans.show')]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ChildScreen('plans', 'chats.plans', 'plans.chat_panel.label', Icon::Flag, 70)]
 #[EmptyNotice('plans.chat_panel.empty_notice.title', 'plans.chat_panel.empty_notice.text')]

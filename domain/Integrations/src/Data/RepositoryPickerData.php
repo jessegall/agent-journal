@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Integrations\Contracts\RepositoryListReader;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\GithubClient;
 use Illuminate\Support\Number;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -52,7 +52,7 @@ final class RepositoryPickerData extends JournalData
     public static function cutOffNote(): string
     {
         return __('integrations.pages.setups.github_repositories.cut_off_note', [
-            'count' => Number::format(GithubClient::REPOSITORY_COUNT_LIMIT),
+            'count' => Number::format(RepositoryListReader::COUNT_LIMIT),
         ]);
     }
 

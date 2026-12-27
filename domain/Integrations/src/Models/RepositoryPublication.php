@@ -66,11 +66,6 @@ final class RepositoryPublication extends RootModel
     use RepositoryPublicationRelationApi;
 
     /**
-     * The address of every repository the journal publishes to, before its owner and name.
-     */
-    public const string GITHUB_ADDRESS = 'https://github.com/';
-
-    /**
      * {@inheritDoc}
      */
     protected $attributes = [
@@ -107,7 +102,7 @@ final class RepositoryPublication extends RootModel
         CreateRepositoryPublicationData $data,
     ): self {
         $account->assertUsedBy($actor);
-        $account->assertCanClone();
+        $account->assertPublishes();
 
         self::assertPublishable($project);
 
@@ -219,7 +214,7 @@ final class RepositoryPublication extends RootModel
     public function remoteAddress(): Option
     {
         return $this->repository->map(
-            static fn (string $repository): string => self::GITHUB_ADDRESS."{$repository}.git",
+            fn (string $repository): string => "https://{$this->account->repositoryHost()}/{$repository}.git",
         );
     }
 

@@ -81,6 +81,8 @@ final readonly class CheckoutGitRunner
 
     private const string SIZE = 'size ';
 
+    private const string SETTINGS_READY = 'settings-ready';
+
     public function __construct(
         private ShortLivedContainerRunner $containers,
         private AccountProviderRegistry $providers,
@@ -268,6 +270,33 @@ final readonly class CheckoutGitRunner
         }
 
         throw ProjectRefused::worktreeNotRemoved();
+    }
+
+    /**
+     * Whether the checkout has Git settings of its own now in the repository of the folder; false for a folder without one.
+     *
+     * @param  GitFolder  $folder
+     * @param  string  $checkoutId
+     * @param  bool  $isNew  whether what stands there under its name was not written by the journal
+     * @param  list<string>  $checkoutIds  every checkout that has settings in the repository; those of others go after a day
+     * @return bool
+     */
+    public function layOutSettings(GitFolder $folder, string $checkoutId, bool $isNew, array $checkoutIds): bool
+    {
+        $newness = $isNew ? 'yes' : 'no';
+
+        $environment = new EnvironmentVariableBag()
+            ->with('CHECKOUT', $checkoutId)
+            ->with('CHECKOUTS', implode("\n", $checkoutIds))
+            ->with('IS_NEW', $newness);
+
+        $result = $this->run('settings', $folder->writable(), [], $environment, self::READ_SECONDS_LIMIT);
+
+        if (! $result->hasExitedWith(0)) {
+            throw ProjectRefused::checkoutNotPrepared();
+        }
+
+        return str_contains($result->output, self::SETTINGS_READY);
     }
 
     /**

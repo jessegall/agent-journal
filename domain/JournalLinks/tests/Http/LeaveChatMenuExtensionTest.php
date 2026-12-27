@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Http;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\ChatMenu;
+use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Http\Menus\LeaveChatMenuExtension;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
@@ -28,8 +30,12 @@ final class LeaveChatMenuExtensionTest extends EngineTestCase
 
         $this->assertSame('Leave', $leave['label']);
 
+        $expected = ReaderActionAddress::of(LeaveJournalLinkCommand::class, $link->id, [
+            'notice' => __('journal-links.link.left'),
+        ]);
+
         $this->assertStringContainsString(
-            route('journal-links.leave', $link->id, false),
+            $expected,
             json_encode($leave, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
         );
 

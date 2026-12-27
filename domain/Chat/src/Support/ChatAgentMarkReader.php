@@ -110,6 +110,7 @@ final readonly class ChatAgentMarkReader
             'mark' => $mark,
             'status' => $status,
             'line' => $line,
+            'followsPresence' => $agent->worksInAgentContainer,
         ]);
     }
 

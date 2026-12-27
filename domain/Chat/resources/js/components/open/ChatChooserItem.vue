@@ -26,7 +26,7 @@ const emit = defineEmits<{
 
 // ----------[ Computed ]----------
 
-const state = computed(() => (props.chat.isWaiting ? "waiting" : props.chat.agent?.status));
+const state = computed(() => props.chat.displayStatus);
 
 const tone = computed(() => {
     if (state.value === "waiting") return "text-tone-warn";

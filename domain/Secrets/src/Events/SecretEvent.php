@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Domain\Secrets\Events;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Records\Attributes\PlacedIn;
+use Domain\Secrets\Models\Secret;
 
 /**
  * Something happened to a secret.
  */
+#[PlacedIn(Secret::class, 'secretId')]
 interface SecretEvent extends BusMessage
 {
     /**

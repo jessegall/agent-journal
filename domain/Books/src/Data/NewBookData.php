@@ -22,6 +22,7 @@ final class NewBookData extends JournalData
      * @param  list<BookTypeData>  $types
      * @param  list<CreationOptionData>  $projects
      * @param  list<ReceiverGroupData>  $writers
+     * @param  string  $writer  who writes the book until another is chosen
      * @param  string  $createHref
      */
     public function __construct(
@@ -32,6 +33,7 @@ final class NewBookData extends JournalData
         public readonly array $projects,
         #[DataCollectionOf(ReceiverGroupData::class)]
         public readonly array $writers,
+        public readonly string $writer,
         public readonly string $createHref,
     ) {}
 }

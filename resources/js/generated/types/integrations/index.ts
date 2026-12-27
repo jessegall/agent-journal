@@ -1,4 +1,4 @@
-import { PageActionData, ReaderChoiceData, PageComponentData, StepProgressData, DialogChoiceData, Icon, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, DialogReferenceData, SignInFieldData } from '../core';
+import { PageActionData, ReaderChoiceData, Icon, PageComponentData, StepProgressData, DialogChoiceData, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, DialogReferenceData, SignInFieldData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountChatLineData = {
 readonly key: string,
@@ -23,6 +23,12 @@ readonly key: string,
 readonly name: string,
 readonly line: string,
 readonly stop: PageActionData,
+};
+export type AccountRepositoryData = {
+readonly fullName: string,
+readonly line: string,
+readonly icon: Icon,
+readonly isReadOnly: boolean,
 };
 export type AccountRequestLineData = {
 readonly key: string,
@@ -228,6 +234,13 @@ continueLabel: string,
 failedText: string,
 tryAgainLabel: string,
 };
+export type ConnectGitDialog = {
+signInForm: SignInFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
 export type CreateIntegrationAccountData = {
 readonly provider: string,
 readonly token: string | null,
@@ -395,7 +408,7 @@ closeValues: Record<string, string>,
 export type GithubRepositoriesDialog = {
 picker: RepositoryPickerData,
 listing?: {
-repositories: GithubRepositoryData[],
+repositories: AccountRepositoryData[],
 failure: string | null,
 note: string | null,
 },
@@ -409,7 +422,7 @@ closeValues: Record<string, string>,
 export type GithubRepositoriesSetupPage = {
 picker: RepositoryPickerData,
 listing?: {
-repositories: GithubRepositoryData[],
+repositories: AccountRepositoryData[],
 failure: string | null,
 note: string | null,
 },
@@ -418,12 +431,6 @@ header: SetupHeaderData,
 layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
-};
-export type GithubRepositoryData = {
-readonly fullName: string,
-readonly line: string,
-readonly icon: Icon,
-readonly isReadOnly: boolean,
 };
 export type GithubRepositoryPreviewDialog = {
 preview: RepositoryPreviewData,
@@ -482,6 +489,9 @@ nameLabel: string,
 nameHint: string,
 tokenLabel: string,
 tokenHint: string,
+limitHref: string,
+limitLabel: string,
+limitHint: string,
 connectingLabel: string,
 };
 export type GithubTokenDialog = {
@@ -502,6 +512,13 @@ header: SetupHeaderData,
 layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type GitlabDialog = {
+signInForm: SignInFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type GivenClientData = {
 readonly name: string,
@@ -636,11 +653,15 @@ readonly name: string | null,
 readonly signInRefusedAt: string | null,
 readonly keyToken: string | null,
 readonly newChats: ChatAccountAccess,
-readonly server: string | null,
 readonly updateUse: UpdateUse,
+readonly server: string | null,
+readonly keyEndsOn: string | null,
+readonly keyEndNotedFor: string | null,
+readonly keyScope: KeyScope | null,
 readonly connectCommand: string | null,
 readonly recipientName: string,
 readonly serviceName: string,
+readonly describedService: DescribedServiceResource | null,
 readonly imports: RepositoryImportResource[],
 readonly newestImports: RepositoryImportResource[],
 readonly waitingImports: RepositoryImportResource[],
@@ -1053,6 +1074,11 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type KeyDetails = {
+readonly endsOn: undefined | null,
+readonly scope: KeyScope | null,
+};
+export type KeyEnd = object;
 export type KeyPermit = {
 readonly accountId: string,
 readonly provider: string,
@@ -1061,6 +1087,7 @@ readonly reference: string | null,
 readonly owner: string,
 readonly hosts: string[],
 };
+export type KeyScope = 'read' | 'push' | 'full' | 'limited';
 export type LeftOutAction = {
 readonly key: string,
 readonly reason: string,
@@ -1207,6 +1234,7 @@ readonly leftOut: LeftOutAction[],
 };
 export type PushAttempt = {
 readonly containerName: string,
+readonly host: string,
 readonly repository: string,
 readonly volume: string,
 readonly loginToken: string,
@@ -1413,9 +1441,11 @@ readonly grant: OAuthGrantData | null,
 readonly linkedKeys: LinkedKeyData[],
 };
 export type SealedGitServer = {
+readonly provider: string,
 readonly server: string,
 readonly username: string,
 readonly reference: string,
+readonly details: KeyDetails,
 };
 export type SealedIntegration = {
 readonly service: DescribedServiceData,
@@ -1425,6 +1455,7 @@ readonly keyToken: string | null,
 export type SealedIntegrationToken = {
 readonly identity: IntegrationIdentity,
 readonly reference: string,
+readonly details: KeyDetails,
 };
 export type SentFile = {
 readonly content: undefined,
@@ -1492,6 +1523,10 @@ readonly noneLabel: string,
 readonly note: string,
 readonly submit: string,
 readonly saveHref: string,
+};
+export type ServiceServer = {
+readonly name: string,
+readonly host: string,
 };
 export type ServiceSignInDialog = {
 signInForm: ServiceSignInFormData,

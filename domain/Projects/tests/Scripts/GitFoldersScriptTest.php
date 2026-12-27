@@ -217,10 +217,11 @@ final class GitFoldersScriptTest extends EngineTestCase
     private function sh(string $lines): string
     {
         $script = base_path('domain/Projects/resources/terminal/lib/git-folders.sh');
+        $settings = base_path('domain/Projects/resources/checkout/lib/plain-settings.sh');
 
         return Process::path($this->folder)
             ->env($this->environment())
-            ->run(['sh', '-c', ". '{$script}'\n{$lines}"])
+            ->run(['sh', '-c', ". '{$settings}'\n. '{$script}'\n{$lines}"])
             ->output();
     }
 

@@ -23,8 +23,6 @@ import ConnectGithubTokenSetupController from './ConnectGithubTokenSetupControll
 import CreateRepositoryImportSetupController from './CreateRepositoryImportSetupController'
 import ChooseGithubAccountSetupController from './ChooseGithubAccountSetupController'
 import ChooseGithubRepositorySetupController from './ChooseGithubRepositorySetupController'
-import RenewConnectCodeController from './RenewConnectCodeController'
-import DeleteIntegrationAccountController from './DeleteIntegrationAccountController'
 
 const Controllers = {
     ShowConnectScriptController: Object.assign(ShowConnectScriptController, ShowConnectScriptController),
@@ -52,8 +50,6 @@ const Controllers = {
     CreateRepositoryImportSetupController: Object.assign(CreateRepositoryImportSetupController, CreateRepositoryImportSetupController),
     ChooseGithubAccountSetupController: Object.assign(ChooseGithubAccountSetupController, ChooseGithubAccountSetupController),
     ChooseGithubRepositorySetupController: Object.assign(ChooseGithubRepositorySetupController, ChooseGithubRepositorySetupController),
-    RenewConnectCodeController: Object.assign(RenewConnectCodeController, RenewConnectCodeController),
-    DeleteIntegrationAccountController: Object.assign(DeleteIntegrationAccountController, DeleteIntegrationAccountController),
 }
 
 export default Controllers

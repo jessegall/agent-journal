@@ -36,11 +36,11 @@ const { shown, isRefreshing } = useKeptContent(
 
 // ----------[ Lifecycle ]----------
 
-providePanelListPlace({
+providePanelListPlace(() => ({
     name: props.card.key,
     address: props.card.href,
     valueName: (value) => cardValueName(props.card.key, value),
-});
+}));
 </script>
 
 <template>

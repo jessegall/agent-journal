@@ -12,7 +12,6 @@ use Domain\Integrations\Dto\SealedGitServer;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Jobs\EraseAccountToken;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Services\GitServerVersionControl;
 use Generator;
 
 #[Handles(ConnectGitServerCommand::class)]
@@ -34,10 +33,10 @@ final readonly class ConnectGitServerHandler extends CommandHandler
         $server = $details->server->getOrThrow($refusal);
         $username = $details->username->getOrThrow($refusal);
 
-        $owner = IntegrationAccount::secretOwnerOf($actor->actorId(), GitServerVersionControl::KEY);
+        $owner = IntegrationAccount::secretOwnerOf($actor->actorId(), $command->provider);
         $reference = $this->secrets->seal($command->signIn->key, $owner);
 
-        $sealed = new SealedGitServer($server, $username, $reference);
+        $sealed = new SealedGitServer($command->provider, $server, $username, $reference, $command->details);
         $accounts = IntegrationAccount::query()->forActorId($actor->actorId())->onServerAs($server, $username);
 
         foreach ($accounts->option() as $account) {

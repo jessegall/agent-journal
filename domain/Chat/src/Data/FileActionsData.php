@@ -6,6 +6,8 @@ namespace Domain\Chat\Data;
 
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
+use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 
 /**
@@ -39,10 +41,14 @@ final class FileActionsData extends RecordActionsData
      */
     private static function deleteOf(UploadContract $upload): PageActionData
     {
-        $href = route('chats.uploads.delete', [$upload->inboxId, $upload->id]);
-        $delete = PageActionData::post(__('core.frontend.words.delete'), $href);
+        $delete = PageActionData::ofCommand(
+            __('core.frontend.words.delete'),
+            DeleteUploadCommand::class,
+            $upload->id,
+            self::valuesOf($upload, __('chat.file_actions.deleted')),
+        );
 
-        return $delete->withConfirm(__('chat.file_actions.delete_confirm'));
+        return $delete->withConfirm(__('chat.file_actions.delete_confirm'))->removing($upload->id);
     }
 
     /**
@@ -57,8 +63,29 @@ final class FileActionsData extends RecordActionsData
             return [];
         }
 
-        $href = route('chats.uploads.share', [$upload->inboxId, $upload->id]);
+        $share = PageActionData::ofCommand(
+            __('chat.file_actions.move_to_shared'),
+            UpdateUploadCommand::class,
+            $upload->id,
+            self::valuesOf($upload, __('chat.file_actions.moved_to_shared')),
+        );
 
-        return [PageActionData::post(__('chat.file_actions.move_to_shared'), $href, ['results', 'reader'])];
+        return [$share->reading(['results', 'reader'])];
+    }
+
+    /**
+     * What an action on the file sends: its chat, the file itself and the notice.
+     *
+     * @param  UploadContract  $upload
+     * @param  string  $notice
+     * @return array<string, string>
+     */
+    private static function valuesOf(UploadContract $upload, string $notice): array
+    {
+        return [
+            'inbox' => $upload->inboxId,
+            'upload' => $upload->id,
+            'notice' => $notice,
+        ];
     }
 }

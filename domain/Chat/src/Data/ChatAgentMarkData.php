@@ -24,5 +24,7 @@ final class ChatAgentMarkData extends JournalData
         public readonly DriverMarkData $mark,
         public readonly ChatAgentStatus $status,
         public readonly string $line,
+        #[Hidden]
+        public readonly bool $followsPresence,
     ) {}
 }

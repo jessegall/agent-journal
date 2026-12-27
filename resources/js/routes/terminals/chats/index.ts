@@ -97,9 +97,59 @@ reconnect.post = (args: { chat: string | number } | [chat: string | number ] | s
     method: 'post',
 })
 
+/**
+* @see \Domain\Terminals\Http\Controllers\WithdrawTerminalChatContinuationController::__invoke
+* @route '/terminal/chats/{chat}/withdraw'
+*/
+export const withdraw = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: withdraw.url(args, options),
+    method: 'post',
+})
+
+withdraw.definition = {
+    methods: ["post"],
+    url: '/terminal/chats/{chat}/withdraw',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\WithdrawTerminalChatContinuationController::__invoke
+* @route '/terminal/chats/{chat}/withdraw'
+*/
+withdraw.url = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { chat: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            chat: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        chat: args.chat,
+    }
+
+    return withdraw.definition.url
+            .replace('{chat}', parsedArgs.chat.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\WithdrawTerminalChatContinuationController::__invoke
+* @route '/terminal/chats/{chat}/withdraw'
+*/
+withdraw.post = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: withdraw.url(args, options),
+    method: 'post',
+})
+
 const chats = {
     continue: Object.assign(continueMethod, continueMethod),
     reconnect: Object.assign(reconnect, reconnect),
+    withdraw: Object.assign(withdraw, withdraw),
 }
 
 export default chats

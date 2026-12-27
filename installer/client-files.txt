@@ -33,6 +33,7 @@ launcher.sh	domain/Terminals/resources/terminal/launcher.sh
 lib/agent-folders.sh	domain/Projects/resources/terminal/lib/agent-folders.sh
 lib/agent-guides.sh	domain/Projects/resources/checkout/lib/agent-guides.sh
 lib/claude-login.sh	resources/terminal-drivers/claude/lib/claude-login.sh
+lib/claude-settings.sh	resources/terminal-drivers/claude/lib/claude-settings.sh
 lib/client-update.sh	domain/Terminals/resources/terminal/lib/client-update.sh
 lib/command-memory.sh	resources/terminal/lib/command-memory.sh
 lib/command-times.sh	resources/terminal/lib/command-times.sh
@@ -42,6 +43,7 @@ lib/continue-chat.sh	domain/Terminals/resources/terminal/lib/continue-chat.sh
 lib/copies-folder.sh	resources/terminal/lib/copies-folder.sh
 lib/copy-state.sh	domain/Projects/resources/checkout/lib/copy-state.sh
 lib/digest.sh	domain/Terminals/resources/terminal/lib/digest.sh
+lib/driver-flags.sh	domain/Terminals/resources/terminal/lib/driver-flags.sh
 lib/drivers/claude.sh	resources/terminal-drivers/claude/lib/drivers/claude.sh
 lib/drivers/codex.sh	resources/terminal-drivers/codex/lib/drivers/codex.sh
 lib/end-orphans.sh	resources/terminal/lib/end-orphans.sh
@@ -58,6 +60,7 @@ lib/machine-memory.sh	domain/Terminals/resources/terminal/lib/machine-memory.sh
 lib/mark-line.sh	resources/terminal/lib/mark-line.sh
 lib/menu.sh	resources/terminal/lib/menu.sh
 lib/newest-script.sh	domain/Terminals/resources/terminal/lib/newest-script.sh
+lib/plain-settings.sh	domain/Projects/resources/checkout/lib/plain-settings.sh
 lib/private-paths.sh	domain/Projects/resources/file-transfer/private-paths.sh
 lib/processor-times.sh	domain/Terminals/resources/terminal/lib/processor-times.sh
 lib/project-guides/claude.txt	resources/terminal-drivers/claude/lib/project-guides/claude.txt

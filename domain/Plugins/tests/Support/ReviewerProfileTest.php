@@ -43,7 +43,9 @@ final class ReviewerProfileTest extends EngineTestCase
             $this->assertSame(HookDecision::Deny, $this->decisionOn(new ClaudeAccountProvider(), $toolName, $agent));
         }
 
-        $this->assertSame(HookDecision::Deny, $this->decisionOn(new CodexAccountProvider(), 'web_search', $agent));
+        foreach (['web_search', 'webrun'] as $toolName) {
+            $this->assertSame(HookDecision::Deny, $this->decisionOn(new CodexAccountProvider(), $toolName, $agent));
+        }
     }
 
     public function test_its_driver_starts_without_the_tools_that_open_web_pages(): void

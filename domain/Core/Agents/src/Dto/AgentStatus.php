@@ -20,7 +20,8 @@ final class AgentStatus extends JournalDto
      * @param  bool  $isOnline  whether it is there to work
      * @param  bool  $isAway  whether it runs in a place of its own, such as a terminal, and is not there
      * @param  Option<string>  $awaited  what it says it waits for
-     * @param  Option<string>  $startLine  what its start does now; none once it reads its message
+     * @param  bool  $isStarting  whether it starts and does not read its message yet
+     * @param  Option<string>  $startLine  what its start does now; none when that is no more than starting
      * @param  bool  $hasFailedStart  whether it could not start and was not tried again
      */
     public function __construct(
@@ -30,6 +31,7 @@ final class AgentStatus extends JournalDto
         public readonly bool $isOnline,
         public readonly bool $isAway,
         public readonly Option $awaited,
+        public readonly bool $isStarting,
         public readonly Option $startLine,
         public readonly bool $hasFailedStart,
     ) {}
@@ -48,7 +50,7 @@ final class AgentStatus extends JournalDto
             return RestingStatus::Waiting;
         }
 
-        if ($this->owesReply || $this->startLine->isDefined()) {
+        if ($this->owesReply || $this->isStarting) {
             return RestingStatus::Starting;
         }
 

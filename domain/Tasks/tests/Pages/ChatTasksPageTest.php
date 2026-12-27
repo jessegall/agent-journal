@@ -250,6 +250,7 @@ final class ChatTasksPageTest extends EngineTestCase
         );
 
         $this->assertSame([false, false, false, false, true, true], array_column($groups, 'isFolded'));
+        $this->assertSame([false, false, false, false, true, true], array_column($items, 'hasEnded'));
         $this->assertStringStartsWith('Tester · ', $items[0]['line']);
         $this->assertStringNotContainsString('Half way.', $items[0]['line']);
         $this->assertSame('Tester', $items[3]['line']);

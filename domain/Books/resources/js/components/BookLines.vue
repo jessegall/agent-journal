@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import { translate } from "@shared/translate";
-import type { BookListItemData, HelpBookData } from "@generated/types/books";
+import type { BookListItemData } from "@generated/types/books";
 import { BOOK_COLUMNS } from "../bookColumns";
 import BookLine from "./BookLine.vue";
-import HelpBookLine from "./HelpBookLine.vue";
 
 /**
- * The books of the list under the names of their columns, with the help of the journal below a line.
+ * The books of the list under the names of their columns.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
     items: BookListItemData[];
-    help: HelpBookData | null;
 }>();
 </script>
 
@@ -29,10 +27,6 @@ defineProps<{
         </div>
         <template v-for="item in items" :key="item.key">
             <BookLine :item="item" />
-        </template>
-        <template v-if="help">
-            <div class="mx-4 my-2 border-t border-line @min-[860px]:mx-7" />
-            <HelpBookLine :help="help" />
         </template>
     </div>
 </template>

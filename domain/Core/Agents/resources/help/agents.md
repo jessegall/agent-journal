@@ -7,7 +7,7 @@ The agents that work for you, each with its own name, memory and work.
 
 ## Where an agent runs
 
-- **In a container of the journal.** It has its own programs, and reaches your machine only when you give it a folder there.
+- **On the server.** It has its own programs, and reaches your machine only when you give it a folder there.
 - **On your own machine**, in a terminal. It works in the folder you started it in.
 
 ## Subagents

@@ -10,6 +10,7 @@ const conversation = {
     title: "Talk",
     reactions: [],
     messageControls: [],
+    changeMessageHref: "/actions/UpdateMessageCommand/chat",
     emptyText: "No messages yet",
     composerPlaceholder: "Write a message",
     sendLabel: "Send",

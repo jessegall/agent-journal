@@ -6,7 +6,9 @@ namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Attributes\DataResolver;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
@@ -14,7 +16,10 @@ use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
+use Domain\Scripts\Events\ScriptEvent;
 use Domain\Scripts\Http\Pages\ScriptStorePage;
+use Domain\Scripts\Models\Script;
+use Domain\Scripts\Resources\ScriptResource;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -118,6 +123,23 @@ final class ScriptStorePageTest extends EngineTestCase
             ->etc());
     }
 
+    public function test_the_store_loads_again_for_another_script_only_with_a_shared_value(): void
+    {
+        $this->actor();
+
+        $hook = "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
+        $sharing = $this->scriptOf('Counting', "GLOBAL STORE reviews = 0\n\n{$hook}");
+        $plain = $this->scriptOf('Plain', $hook);
+        $everyScript = DataResolver::broadcastNameOf(ScriptEvent::class);
+
+        $this->assertContains($everyScript, $this->storeEventsOf($sharing));
+        $this->assertNotContains($everyScript, $this->storeEventsOf($plain));
+
+        $itself = DataResolver::broadcastNamesAt([ScriptEvent::class], [RecordReference::to(Script::class, $plain->id)]);
+
+        $this->assertSame($itself, array_values(array_intersect($this->storeEventsOf($plain), $itself)));
+    }
+
     public function test_the_clear_of_a_shared_value_runs_through_the_action_address_and_clears_it(): void
     {
         $this->actor();
@@ -171,5 +193,25 @@ final class ScriptStorePageTest extends EngineTestCase
     private static function valueOf(string $name, int $value): SetScriptStoreValueData
     {
         return SetScriptStoreValueData::new($name, StoreValueData::from(['value' => $value]));
+    }
+
+    /**
+     * Creates a script with the source.
+     */
+    private function scriptOf(string $name, string $source): ScriptResource
+    {
+        return $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::new(name: $name, source: $source)));
+    }
+
+    /**
+     * The events that load the store of the script again.
+     *
+     * @return list<string>
+     */
+    private function storeEventsOf(ScriptResource $script): array
+    {
+        $page = $this->get(route('scripts.store', ['script' => $script->id]))->viewData('page');
+
+        return array_merge(...array_column($page['liveProps']['store']['listeners'], 'events'));
     }
 }

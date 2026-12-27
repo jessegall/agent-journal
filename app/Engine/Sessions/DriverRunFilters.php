@@ -219,6 +219,14 @@ final readonly class DriverRunFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the runs whose own agent uses a tool in the turn it is in.
+     */
+    public function usingTool(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->usingTool());
+    }
+
+    /**
      * Locks the runs for the rest of the transaction, so none ends or stops meanwhile.
      */
     public function locked(): self

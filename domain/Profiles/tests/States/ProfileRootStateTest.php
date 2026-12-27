@@ -100,7 +100,7 @@ final class ProfileRootStateTest extends EngineTestCase
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $this->agent->actorId()));
 
-        foreach (['WebFetch', 'WebSearch', 'web_search'] as $toolName) {
+        foreach (['WebFetch', 'WebSearch', 'web_search', 'webrun'] as $toolName) {
             $this->assertSame(HookDecision::Neutral, $this->request($toolName, ToolType::Web)->decision);
         }
     }

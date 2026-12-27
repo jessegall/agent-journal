@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Policies;
 
 use App\Engine\Actors\Exceptions\ActorMissing;
 use App\Http\Actions\ReaderActionAddress;
+use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -13,6 +14,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
@@ -139,9 +141,13 @@ final class ChatPolicyTest extends EngineTestCase
             ->where('conversation.mayWrite', false)
             ->has('conversation.messageControls', 1));
 
-        $this->post("/chats/{$chat->id}/pin")->assertRedirect();
+        $this->post(ReaderActionAddress::of(PinChatCommand::class, $chat->id))->assertRedirect();
 
-        foreach (['messages', 'agent', 'rename', 'archive', 'delete', "messages/{$message->id}/reactions"] as $change) {
+        foreach ([ArchiveInboxCommand::class, RenameInboxCommand::class, DeleteInboxCommand::class] as $command) {
+            $this->post(ReaderActionAddress::of($command, $chat->id, ['label' => 'Ours']))->assertNotFound();
+        }
+
+        foreach (['messages', 'agent', "messages/{$message->id}/reactions"] as $change) {
             $this->post("/chats/{$chat->id}/{$change}", ['body' => 'Hi', 'reaction' => '👍'])->assertForbidden();
         }
 
@@ -187,13 +193,13 @@ final class ChatPolicyTest extends EngineTestCase
         $member = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $this->openInbox('Shared', [$owner, $member]);
+        $renaming = ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']);
 
         $this->withExceptionHandling()->actingAs($member);
         $this->current()->actAs($member);
 
-        $this->post(route('chats.rename', $chat->id), ['label' => 'Ours'])->assertForbidden();
         $this->post(route('chats.settings.update', $chat->id), ['notifiesWhenBehind' => false])->assertForbidden();
-        $this->post(route('chats.delete', $chat->id))->assertForbidden();
+        $this->post($renaming)->assertNotFound();
         $this->post(ReaderActionAddress::of(DeleteInboxCommand::class, $chat->id))->assertNotFound();
 
         $this->assertSame('Shared', $inboxes->findMany(InboxFilters::all()->only($chat->id))[$chat->id]->label);
@@ -201,8 +207,8 @@ final class ChatPolicyTest extends EngineTestCase
         $this->actingAs($owner);
         $this->current()->actAs($owner);
 
-        $this->post(route('chats.rename', $chat->id), ['label' => 'Mine'])->assertRedirect();
-        $this->post(route('chats.delete', $chat->id))->assertRedirect();
+        $this->post($renaming)->assertRedirect();
+        $this->post(ReaderActionAddress::of(DeleteInboxCommand::class, $chat->id))->assertRedirect();
         $this->assertEmpty($inboxes->findMany(InboxFilters::all()->only($chat->id)));
     }
 

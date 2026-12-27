@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Http\Live\LiveGroup;
+use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxUnarchived;
@@ -24,7 +25,7 @@ final class UnarchiveInboxTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->openInbox('Talk', [$actor]);
 
-        $inboxes->archive($inbox->id);
+        $this->dispatch(new ArchiveInboxCommand($inbox->id));
 
         $this->recordEvents();
 

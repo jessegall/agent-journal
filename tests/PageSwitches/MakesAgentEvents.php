@@ -49,7 +49,11 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Data\AssignTaskData;
+use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
+use Domain\Terminals\Data\AllowTerminalChatContinuationData;
+use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
 use Illuminate\Support\Collection;
@@ -237,6 +241,32 @@ trait MakesAgentEvents
         $this->dispatch(new EndDriverRunCommand($runId, new Some(40)));
 
         yield 'a run ends';
+    }
+
+    /**
+     * A terminal that requests to go on with a closed chat, and is allowed.
+     *
+     * @return Generator<int, string>
+     */
+    private function terminalWaitEvents(PageEvent $event): Generator
+    {
+        $chat = TerminalChat::query()->inInbox($this->chatOf($event))->sole();
+
+        $this->dispatch(new EndDriverRunCommand($chat->driver_run_id));
+
+        yield 'a terminal closes';
+
+        $request = RequestTerminalChatContinuationData::new('ABC123', hash('sha256', 'a-secret'), 'laptop');
+
+        $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $request));
+
+        yield 'a terminal waits to go on with a chat';
+
+        $allowed = AllowTerminalChatContinuationData::new('ABC123');
+
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $allowed));
+
+        yield 'a user allows the terminal';
     }
 
     /**

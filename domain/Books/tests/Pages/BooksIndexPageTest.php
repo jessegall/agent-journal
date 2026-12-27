@@ -87,7 +87,7 @@ final class BooksIndexPageTest extends EngineTestCase
         $this->assertSame([$orders->id], $this->listedIds("/books?project={$projectId}"));
     }
 
-    public function test_a_journal_without_books_offers_the_types_and_the_help(): void
+    public function test_a_journal_without_books_offers_the_types(): void
     {
         $this->actor();
 
@@ -95,8 +95,7 @@ final class BooksIndexPageTest extends EngineTestCase
             ->where('results.isBlank', true)
             ->has('types', 4)
             ->where('types.0.href', route('books.new', 'functional_design'))
-            ->where('helpBook.href', route('help'))
-            ->where('helpBook.pageCount', static fn (int $count): bool => $count > 0)
+            ->missing('helpBook')
             ->etc());
     }
 

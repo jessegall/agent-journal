@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
-import { hasEnded } from "@components/list/hasEnded";
 import HoverItemMenu from "@components/list/HoverItemMenu.vue";
 import ListItem from "@components/list/ListItem.vue";
 import PanelItemColumns from "@components/list/PanelItemColumns.vue";
@@ -78,7 +77,7 @@ const settingsPosition = computed(() =>
                 static
                 :class="markedHeight"
                 :selected="selected"
-                :dim="hasEnded(item)"
+                :dim="item.hasEnded"
                 :title="item.mark ? undefined : shown(item.label)"
             >
                 <template v-if="item.mark || item.icon" #lead>

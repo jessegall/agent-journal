@@ -19,6 +19,7 @@ final readonly class ProjectMachineFileSource implements MachineFileSource
         'host/file-list.sh' => 'file-list/list.sh',
         'lib/agent-guides.sh' => 'checkout/lib/agent-guides.sh',
         'lib/copy-state.sh' => 'checkout/lib/copy-state.sh',
+        'lib/plain-settings.sh' => 'checkout/lib/plain-settings.sh',
         'lib/private-paths.sh' => 'file-transfer/private-paths.sh',
     ];
 

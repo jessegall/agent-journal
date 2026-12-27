@@ -12,7 +12,7 @@ use App\Http\Data\ProcessItemData;
 use App\Http\Data\ProcessOutputData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
-use App\Http\Requests\ProcessOutputRequest;
+use App\Http\Requests\SettingProcessShowRequest;
 use Override;
 
 /**
@@ -28,7 +28,7 @@ final readonly class ProcessOutputDataResolver implements PageResolver, PlacedRe
     private const int LINE_LIMIT = 2000;
 
     public function __construct(
-        private ProcessOutputRequest $request,
+        private SettingProcessShowRequest $request,
         private ProcessReader $processes,
         private ActorNameReader $names,
     ) {}
@@ -58,6 +58,6 @@ final readonly class ProcessOutputDataResolver implements PageResolver, PlacedRe
     #[Override]
     public function place(): RecordReference
     {
-        return RecordReference::to(Process::class, $this->request->recordId());
+        return RecordReference::to(Process::class, $this->request->processId());
     }
 }

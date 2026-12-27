@@ -20,7 +20,7 @@ use Domain\Projects\Data\ProjectFilesData;
 use Domain\Projects\Data\ProjectMovesData;
 use Domain\Projects\Data\ProjectPlaceData;
 use Domain\Projects\Data\ProjectRowData;
-use Domain\Projects\Dto\ProjectSource;
+use Domain\Projects\Dto\RepositoryHost;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
@@ -30,6 +30,7 @@ use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\ProjectTransfer;
 use Domain\Projects\Support\FolderWorkQueue;
+use Domain\Projects\Support\RepositoryHostReader;
 use Illuminate\Support\Number;
 use Spatie\LaravelData\Optional;
 
@@ -44,7 +45,11 @@ final readonly class ProjectPlaceReader
      */
     private const string OPEN_LINE = 'journal';
 
-    public function __construct(private FolderWorkQueue $queue, private ActorNameReader $names) {}
+    public function __construct(
+        private FolderWorkQueue $queue,
+        private ActorNameReader $names,
+        private RepositoryHostReader $hosts,
+    ) {}
 
     /**
      * The files of the project; none while it has no place for them.
@@ -75,7 +80,7 @@ final readonly class ProjectPlaceReader
             ...$link->map($this->computerOf($project, ?)),
             $storage->map(self::serverOf($project, ?))
                 ->getOrCall(static fn (): ProjectPlaceData => self::emptyServerOf($project)),
-            ...$project->remoteAddress()->map(self::repositoryAt(...)),
+            ...$project->remoteAddress()->map($this->repositoryAt(...)),
         ];
 
         $owners = $this->worktreeOwnersOf($project);
@@ -339,22 +344,23 @@ final readonly class ProjectPlaceReader
     }
 
     /**
-     * The repository at the address, which opens on its site when that is known.
+     * The repository at the address, which opens at its service when that is known.
      */
-    private static function repositoryAt(string $address): ProjectPlaceData
+    private function repositoryAt(string $address): ProjectPlaceData
     {
-        $location = ProjectSource::repositoryOf($address);
-        $site = ProjectSource::siteOf($address);
+        $host = $this->hosts->hostOf($address);
 
         return ProjectPlaceData::from([
             'key' => ProjectPlaceData::REPOSITORY,
-            'icon' => $site->isDefined() ? Icon::Github : Icon::Branch,
-            'name' => $site->isDefined() ? __('projects.page.places.github') : __('projects.source.git'),
-            'location' => $location,
+            'icon' => $host->map(static fn (RepositoryHost $at): Icon => $at->icon)->getOrElse(Icon::Branch),
+            'name' => $host
+                ->map(static fn (RepositoryHost $at): string => $at->name)
+                ->getOrElse(__('projects.source.git')),
+            'location' => $this->hosts->nameOf($address),
             'actions' => [
-                ...$site->map(static fn (string $href): PageActionData => PageActionData::visit(
+                ...$host->map(static fn (RepositoryHost $at): PageActionData => PageActionData::visit(
                     __('core.frontend.words.open'),
-                    $href,
+                    $at->href,
                 )->withIcon(Icon::OpenOutside)),
             ],
         ]);

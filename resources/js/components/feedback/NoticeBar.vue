@@ -16,7 +16,7 @@ defineProps<{
 <template>
     <div
         role="status"
-        class="flex flex-none items-baseline gap-2.5 border-b border-border-2 bg-bg-2 px-4 py-2 text-small text-text"
+        class="@container flex flex-none items-baseline gap-2.5 border-b border-border-2 bg-bg-2 px-4 py-2 text-small text-text"
         data-notice-bar
     >
         <span class="relative top-[3px] flex flex-none text-tone-warn"><Icon name="help" :size="16" /></span>
