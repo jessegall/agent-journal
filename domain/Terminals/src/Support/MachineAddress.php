@@ -6,6 +6,7 @@ namespace Domain\Terminals\Support;
 
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Some;
+use App\Engine\Updates\NetworkAddress;
 use Domain\Terminals\Contracts\MachineAddressSource;
 use Domain\Terminals\Dto\MachineSite;
 use Illuminate\Container\Attributes\Config;
@@ -23,6 +24,7 @@ final readonly class MachineAddress
         private MachineNetwork $network,
         private Filesystem $files,
         private Journal $journal,
+        private NetworkAddress $pages,
         #[Config('app.url')]
         private string $address,
         #[Config('journal.updates.folder')]
@@ -88,10 +90,10 @@ final readonly class MachineAddress
         $origin = "https://{$ip}:54719";
 
         if (! is_string($name) || ! preg_match('/\A[a-z0-9-]{1,63}\.local\z/i', $name)) {
-            return new MachineSite($origin, pin: new Some($pin));
+            return new MachineSite($origin, pin: new Some($pin), page: $this->pages->opened());
         }
 
-        return new MachineSite("https://{$name}:54719", new Some($origin), new Some($pin));
+        return new MachineSite("https://{$name}:54719", new Some($origin), new Some($pin), $this->pages->opened());
     }
 
     /**

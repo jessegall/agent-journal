@@ -143,6 +143,9 @@ main() {
     local key address code status name offline last_status='' started='' state="$folder/state" asked_at
     local worker_lock="$folder/worker" worker_digest is_waiting=false
     umask 077
+    # The installer brought the programs this machine lacked; the agents it starts find them too.
+    PATH="$folder/bin:$PATH"
+    export PATH
 
     key=$(jq -er '.key | select(test("^[a-f0-9]{64}$"))' "$file")
     address=$(jq -er '.address | strings' "$file")
@@ -156,7 +159,7 @@ main() {
         worker=$(cat "$worker_lock/id")
     else
         claim_worker "$worker_lock" || return 1
-        worker=$(openssl rand -hex 16)
+        worker=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')
         printf '%s\n' "$worker" > "$worker_lock/id"
     fi
     [ -f "$state/dashboard.json" ] || printf '{}\n' > "$state/dashboard.json"

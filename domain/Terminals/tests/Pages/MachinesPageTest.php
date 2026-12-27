@@ -7,6 +7,7 @@ namespace Domain\Terminals\Tests\Pages;
 use Domain\Terminals\Http\Pages\MachinesPage;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\ReportsMachineNetwork;
+use Illuminate\Support\Facades\File;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -45,7 +46,7 @@ final class MachinesPageTest extends EngineTestCase
         $this->actor();
         $machine = $this->offerMachine();
         $code = $machine->oneTimeCode()->get();
-        $line = "curl -fsSL 'https://journal.example/install/{$code}' | sh";
+        $line = "curl -fsSL https://journal.example/install/{$code} | sh";
 
         foreach (range(1, 2) as $visit) {
             $this->get('/settings/machines')->assertInertia(static fn (AssertableInertia $page) => $page
@@ -77,22 +78,37 @@ final class MachinesPageTest extends EngineTestCase
         $this->assertNull($this->get('/settings/machines')->inertiaProps('line'));
     }
 
-    public function test_on_the_home_network_the_line_waits_for_the_address_and_names_its_certificate(): void
+    public function test_on_the_home_network_the_line_waits_for_the_address_and_is_short(): void
     {
         $this->openMachineNetwork();
         $code = $this->offerMachine()->oneTimeCode()->get();
 
         $waiting = $this->get('/settings/machines')->inertiaProps('line');
-        $pin = $this->reportMachineNetwork();
+        $this->reportMachineNetwork();
         $given = $this->get('/settings/machines')->inertiaProps('line');
 
         $this->assertNull($waiting['command']);
         $this->assertNotNull($waiting['notice']);
 
         $this->assertSame(
-            "curl -fsSk --pinnedpubkey '{$pin}' 'https://192.168.10.2:54719/install/{$code}' | sh",
+            "curl -sk https://192.168.10.2:54719/install/{$code} | sh",
             $given['command'],
         );
+    }
+
+    public function test_the_line_uses_the_name_of_the_journal_on_the_home_network_once_its_pages_open_there(): void
+    {
+        $this->openMachineNetwork();
+        $this->reportMachineNetwork();
+        $code = $this->offerMachine()->oneTimeCode()->get();
+
+        $folder = config('journal.updates.folder').'/network';
+        File::ensureDirectoryExists($folder);
+        File::put($folder.'/address', "https://journal.local\n");
+
+        $command = $this->get('/settings/machines')->inertiaProps('line')['command'];
+
+        $this->assertSame("curl -sk https://journal.local/install/{$code} | sh", $command);
     }
 
     public function test_a_visitor_cannot_open_machine_settings(): void

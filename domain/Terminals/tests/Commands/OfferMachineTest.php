@@ -30,13 +30,13 @@ final class OfferMachineTest extends EngineTestCase
         $this->assertRaised(MachineChanged::class);
     }
 
-    public function test_a_line_is_no_longer_valid_after_ten_minutes(): void
+    public function test_a_line_is_no_longer_valid_after_five_minutes(): void
     {
         $this->actor();
         $machine = $this->offerMachine();
         $code = $machine->oneTimeCode()->get();
 
-        $this->travel(10)->minutes();
+        $this->travel(5)->minutes();
 
         $this->assertTrue($machine->oneTimeCode()->isEmpty());
         $this->assertFalse(Machine::query()->withOpenCode($code)->exists());

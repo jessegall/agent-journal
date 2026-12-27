@@ -194,6 +194,8 @@ main() {
     window_lock="$folder/window"
     JOURNAL_BUNDLE="$folder/menu"
     umask 077
+    PATH="$folder/bin:$PATH"
+    export PATH
     mkdir -p "$state"
     claim_window "$window_lock" || return 1
     if read_window_files; then

@@ -60,6 +60,26 @@ final readonly class NetworkAddress
     }
 
     /**
+     * The address the pages open at on the home network; none while they are closed.
+     *
+     * @return Option<string>
+     */
+    public function opened(): Option
+    {
+        return $this->reported()->filter(static fn (string $address): bool => $address !== self::PORTS_IN_USE);
+    }
+
+    /**
+     * The certificate the pages show there, for a machine to trust; none while they are closed.
+     *
+     * @return Option<string>
+     */
+    public function certificate(): Option
+    {
+        return $this->shared->textOf("{$this->folder}/network/certificate.pem")->map(trim(...));
+    }
+
+    /**
      * Where the pages open, or what is in the way.
      */
     private function description(): string

@@ -3,7 +3,7 @@ position: 1260
 ---
 # Journal Connect
 
-Open [Machines](page:settings.machines) and set **Machines may ask from** to **My network** when the other machine is on the same network. Choose **Connect machine**, and run the line on the machine you want to use. It works once, for 10 minutes. Give the machine a name and agree there. Agents working there have the file and command access of the person running the worker.
+Open [Machines](page:settings.machines) and set **Machines may ask from** to **My network** when the other machine is on the same network. Choose **Connect machine**, and run the line on the machine you want to use. It works once, for 5 minutes, and brings what the machine lacks. Give the machine a name and agree there. A Mac then asks for your password, so its browser opens `https://journal.local` without a warning. Agents working there have the file and command access of the person running the worker.
 
 ## Start work
 

@@ -49,7 +49,7 @@ final class MachineInstallerTest extends EngineTestCase
     {
         $this->actor();
         $code = $this->offerMachine()->oneTimeCode()->get();
-        $this->travel(10)->minutes();
+        $this->travel(5)->minutes();
         $this->signOut();
 
         $script = $this->get("/install/{$code}")->assertOk()->getContent();

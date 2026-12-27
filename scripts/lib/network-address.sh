@@ -30,6 +30,7 @@ update_network_address() {
     fi
 
     announce_network_name "$kept" "$name" "$ip" || return 1
+    cp "$kept/certificate.pem" "$network/certificate.pem" && chmod 644 "$network/certificate.pem"
     report_network_address "$network" "https://$name"
 }
 
@@ -116,7 +117,8 @@ stop_announcing() {
 # A certificate for the name, which a browser asks about once. It is made anew for another name and before it ends.
 prepare_network_certificate() {
     local kept=$1 name=$2
-    if [ "$(cat "$kept/certified" 2> /dev/null)" = "$name" ] &&
+    # The number is that of the certificate's own form: another form makes it anew.
+    if [ "$(cat "$kept/certified" 2> /dev/null)" = "$name 2" ] &&
         openssl x509 -in "$kept/certificate.pem" -noout -checkend 604800 > /dev/null 2>&1; then
         return 0
     fi
@@ -124,13 +126,31 @@ prepare_network_certificate() {
     (
         umask 077
         openssl ecparam -name prime256v1 -genkey -noout -out "$kept/key.new" || exit 1
-        openssl req -new -x509 -key "$kept/key.new" -days 800 -subj "/CN=$name" \
-            -addext "subjectAltName=DNS:$name" -out "$kept/certificate.new" || exit 1
+        print_certificate_form "$name" > "$kept/form"
+        openssl req -new -x509 -key "$kept/key.new" -days 800 -config "$kept/form" \
+            -out "$kept/certificate.new" || exit 1
         mv -f "$kept/key.new" "$kept/key.pem"
         mv -f "$kept/certificate.new" "$kept/certificate.pem"
     ) || return 1
     rm -f "$kept/opened"
-    printf '%s\n' "$name" > "$kept/certified"
+    printf '%s\n' "$name 2" > "$kept/certified"
+}
+
+# What the certificate says: good for a page under this one name, and never to vouch for another certificate.
+print_certificate_form() {
+    cat << FORM
+[req]
+prompt = no
+distinguished_name = name
+x509_extensions = page
+[name]
+CN = $1
+[page]
+subjectAltName = DNS:$1
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature
+extendedKeyUsage = serverAuth
+FORM
 }
 
 open_network_door() {
@@ -164,7 +184,7 @@ report_network_address() {
 close_network_address() {
     local folder=$1 network=$2 kept=$3
     stop_announcing "$kept"
-    rm -f "$network/address" "$kept/refused"
+    rm -f "$network/address" "$network/certificate.pem" "$kept/refused"
     [ -f "$kept/opened" ] || return 0
     (cd "$folder" && docker compose --profile network-door stop network-door) || return 1
     rm -f "$kept/opened"

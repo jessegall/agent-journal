@@ -18,11 +18,13 @@ final class MachineSite extends JournalDto
      * @param  string  $origin
      * @param  Option<string>  $fallback
      * @param  Option<string>  $pin
+     * @param  Option<string>  $page  where the pages of the journal open on the home network
      */
     public function __construct(
         public readonly string $origin,
         public readonly Option $fallback = new None(),
         public readonly Option $pin = new None(),
+        public readonly Option $page = new None(),
     ) {}
 
     /**
@@ -36,21 +38,15 @@ final class MachineSite extends JournalDto
     }
 
     /**
-     * The line that fetches the script of the code and runs it. On the home network it takes the address by number, which
-     * every machine there finds, and only from the journal with this certificate.
+     * The line that fetches the script of the code and runs it. On the home network the machine does not know the
+     * certificate of the journal yet, so the script it fetches brings what to expect.
      */
     public function command(#[SensitiveParameter] string $code): string
     {
-        $origin = $this->fallback->getOrElse($this->origin);
-        $path = route('installer.show', $code, absolute: false);
-        $address = escapeshellarg($origin.$path);
+        $origin = $this->page->getOrElse($this->fallback->getOrElse($this->origin));
+        $address = $origin.route('installer.show', $code, absolute: false);
+        $options = $this->pin->isEmpty() ? '-fsSL' : '-sk';
 
-        foreach ($this->pin as $pin) {
-            $certificate = escapeshellarg($pin);
-
-            return "curl -fsSk --pinnedpubkey {$certificate} {$address} | sh";
-        }
-
-        return "curl -fsSL {$address} | sh";
+        return "curl {$options} {$address} | sh";
     }
 }

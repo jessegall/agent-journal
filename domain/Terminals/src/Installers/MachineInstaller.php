@@ -9,6 +9,7 @@ use App\Engine\Installers\Dto\InstallerCode;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Updates\NetworkAddress;
 use Domain\Terminals\Files\MachineWindowFile;
 use Domain\Terminals\Files\MachineWorkerFile;
 use Domain\Terminals\Models\Machine;
@@ -23,11 +24,17 @@ final readonly class MachineInstaller implements Installer
 {
     private const string FOLDER = 'domain/Terminals/resources/terminal/';
 
+    /**
+     * What the script uses of the journal's own shell library: bringing jq, and random values.
+     */
+    private const array LIBRARIES = ['scripts/lib/jq.sh', 'scripts/lib/random.sh'];
+
     public function __construct(
         private Filesystem $files,
         private MachineWorkerFile $worker,
         private MachineWindowFile $windowFiles,
         private MachineAddress $address,
+        private NetworkAddress $network,
     ) {}
 
     /**
@@ -60,6 +67,7 @@ final readonly class MachineInstaller implements Installer
             '@ADDRESSES@' => implode(' ', $addresses),
             '@CODE@' => escapeshellarg($code->code),
             '@PIN@' => implode(array_map(escapeshellarg(...), [...$site->pin])),
+            '@PAGE_CERTIFICATE@' => implode(array_map(escapeshellarg(...), [...$this->network->certificate()])),
         ];
     }
 
@@ -75,6 +83,7 @@ final readonly class MachineInstaller implements Installer
         $windowFiles = json_encode($this->windowFiles->contents(), JSON_THROW_ON_ERROR);
 
         return [
+            '@LIBRARY@' => implode(PHP_EOL, array_map($this->libraryOf(...), self::LIBRARIES)),
             '@TITLE@' => escapeshellarg(__('terminals.machines.connect_title')),
             '@NAME@' => escapeshellarg(__('terminals.machines.enter_name')),
             '@CONSENT@' => escapeshellarg(__('terminals.machines.consent')),
@@ -82,6 +91,8 @@ final readonly class MachineInstaller implements Installer
             '@CONNECTED@' => escapeshellarg(__('terminals.machines.connected')),
             '@EXISTS@' => escapeshellarg(__('terminals.machines.already_connected')),
             '@REQUIRED@' => escapeshellarg(__('terminals.machines.required_tools')),
+            '@TRUST@' => escapeshellarg(__('terminals.machines.trust')),
+            '@TRUST_LATER@' => escapeshellarg(__('terminals.machines.trust_later')),
             '@UNREACHABLE@' => escapeshellarg(__('terminals.machines.unreachable')),
             '@WORKER@' => escapeshellarg($this->worker->contents()),
             '@WINDOW@' => escapeshellarg($window),
@@ -89,6 +100,14 @@ final readonly class MachineInstaller implements Installer
             '@COMMAND@' => escapeshellarg($this->fileOf('connect-command.sh')),
             '@COMMAND_PATH@' => escapeshellarg(__('terminals.machines.command_path')),
         ];
+    }
+
+    /**
+     * The contents of a script of the journal's own shell library.
+     */
+    private function libraryOf(string $path): string
+    {
+        return $this->files->get(base_path($path));
     }
 
     /**

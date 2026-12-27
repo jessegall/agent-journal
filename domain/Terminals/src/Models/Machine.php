@@ -76,7 +76,7 @@ final class Machine extends RootModel
     use BelongsToOneActor;
     use HoldsOneTimeCode;
 
-    private const int CODE_MINUTES = 10;
+    private const int CODE_MINUTES = 5;
 
     private const int ONLINE_MINUTES = 2;
 

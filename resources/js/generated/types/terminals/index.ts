@@ -195,6 +195,7 @@ export type MachineSite = {
 readonly origin: string,
 readonly fallback: string | null,
 readonly pin: string | null,
+readonly page: string | null,
 };
 export type MachineStatus = 'online' | 'offline' | 'duplicate';
 export type MachineWorkerUpdateData = {

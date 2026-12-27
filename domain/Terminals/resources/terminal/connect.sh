@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 
+@LIBRARY@
 confirm_connection() {
     local answer
     printf '\n%s\n\n' @TITLE@
@@ -17,8 +18,9 @@ confirm_connection() {
 connect_machine() {
     local address=$1 line=$2 name=$3 key=$4 pin=$5
     local digest body
-    digest=$(printf '%s' "$key" | openssl dgst -sha256 -r)
-    digest=${digest%% *}
+    printf '%s' "$key" > "$connection_lock/key"
+    digest=$(sha256_of "$connection_lock/key")
+    rm -f "$connection_lock/key"
     body=$(jq -nc --arg code "$line" --arg name "$name" --arg keyDigest "$digest" \
         '{code: $code, name: $name, keyDigest: $keyDigest, accepted: true}')
     set -- --header 'Content-Type: application/json' --header 'Accept: application/json' "$address/machines/connect"
@@ -60,6 +62,18 @@ reachable_address() {
     return 1
 }
 
+# Lets this user's browser trust the page of the journal. The certificate is good for the name of the journal alone, so it
+# vouches for no other site. A user who gives no password goes on, and the browser asks once.
+trust_journal_page() {
+    local folder=$1 certificate=${2:-} keychain="$HOME/Library/Keychains/login.keychain-db"
+    [ -n "$certificate" ] && [ "$(uname -s)" = Darwin ] && [ -f "$keychain" ] || return 0
+    printf '%s\n' "$certificate" > "$folder/page.pem"
+    printf '\n%s\n' @TRUST@
+    if ! security add-trusted-cert -r trustRoot -p ssl -k "$keychain" "$folder/page.pem" < /dev/null > /dev/null 2>&1; then
+        printf '%s\n' @TRUST_LATER@
+    fi
+}
+
 fetch_quietly() {
     local url=$1 pin=$2
     set -- --connect-timeout 4 --max-time 30 --output /dev/null "$url"
@@ -73,7 +87,11 @@ main() {
     local address key reply id machine_name
     umask 077
 
-    if ! command -v jq >/dev/null || ! command -v openssl >/dev/null; then
+    mkdir -p "$folder"
+    PATH="$folder/bin:$PATH"
+    export PATH
+    provide_jq "$folder" > /dev/null
+    if ! command -v jq > /dev/null 2>&1; then
         printf '%s\n' @REQUIRED@ >&2
         return 1
     fi
@@ -85,8 +103,6 @@ main() {
 
     confirm_connection || return 1
 
-    mkdir -p "$folder"
-
     connection_lock=$folder/connecting
 
     if ! mkdir "$connection_lock"; then
@@ -94,14 +110,14 @@ main() {
         return 1
     fi
 
-    trap 'rm -f "$connection_lock/machine.json"; rmdir "$connection_lock"' 0
+    trap 'rm -f "$connection_lock/machine.json" "$connection_lock/key"; rmdir "$connection_lock"' 0
 
     if [ -e "$folder/machine.json" ]; then
         printf '%s\n' @EXISTS@ >&2
         return 1
     fi
 
-    key=$(openssl rand -hex 32)
+    key=$(random_hex 32)
     reply=$(connect_machine "$address" "$line" "$machine_name" "$key" "$pin")
     id=$(printf '%s' "$reply" | jq -er '.id')
     printf '%s' "$key" | jq -Rs --arg id "$id" --arg address "$address" --arg name "$machine_name" --arg pin "$pin" \
@@ -111,6 +127,7 @@ main() {
     install_machine_window "$folder" @WINDOW_FILES@
     mv "$connection_lock/machine.json" "$folder/machine.json"
     install_machine_command || :
+    trust_journal_page "$folder" @PAGE_CERTIFICATE@
     printf '\n%s\n' @CONNECTED@
 
     # The line gives this script to the shell on its input, so the window reads the keys from the terminal itself.
