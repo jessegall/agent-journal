@@ -4,6 +4,8 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Deserializer, Serialize};
 
+use crate::folder::may_leave;
+use crate::hook::Event;
 use crate::tool::{ToolType, ToolUse};
 
 /// Where the name of the tool comes in a text.
@@ -71,6 +73,9 @@ struct Condition {
     is_tool_search_left_out: bool,
     except_tools_given: Vec<String>,
     given_value: Option<String>,
+    /// The folder the agent stays in: the rule is about a tool that may leave it.
+    #[serde(default)]
+    own_folder: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
@@ -133,19 +138,21 @@ impl Card {
     /// the states below it along.
     ///
     /// The verdict is that on its shell line: whether it is refused. It is none for a line PHP has to look at.
-    pub fn response_to(&self, tool: &ToolUse, is_line_refused: Option<bool>) -> Option<Response> {
+    ///
+    /// Once a tool is done nothing is left to decide about it, so only a state that sees every tool still looks itself.
+    pub fn response_to(&self, tool: &ToolUse, event: Event, is_line_refused: Option<bool>) -> Option<Response> {
         let mut gathered = Gathered::default();
 
         for frame in &self.frames {
             let rules: Vec<&Rule> = frame.rules.iter().filter(|rule| rule.condition.holds_for(tool)).collect();
 
-            if rules.iter().any(|rule| rule.effect == Effect::LeaveToStates || rule.condition.is_unsure_of(tool)) {
+            if rules.iter().any(|rule| rule.is_for_states(event) || rule.condition.is_unsure_of(tool)) {
                 return None;
             }
 
             let mut answer = FrameAnswer::default();
 
-            for rule in rules {
+            for rule in rules.into_iter().filter(|rule| rule.effect != Effect::LeaveToStates) {
                 rule.apply(tool, is_line_refused, &mut answer, &mut gathered)?;
             }
 
@@ -205,6 +212,11 @@ fn joined(refusals: &[String], title: &str) -> Option<String> {
 }
 
 impl Rule {
+    /// Whether the states have to see the tool at this moment.
+    fn is_for_states(&self, event: Event) -> bool {
+        self.effect == Effect::LeaveToStates && (event == Event::ToolRequested || self.condition.types.is_empty())
+    }
+
     /// Adds what the rule says to the answer of its state, and its text to the lines; none for a rule without the text
     /// it needs.
     fn apply(
@@ -260,6 +272,7 @@ impl Condition {
             && (self.journal_tools.is_empty() || is_named_in(tool, &self.journal_tools))
             && !self.leaves_out(tool)
             && (self.folders.is_empty() || self.is_unsure_of(tool) || self.file_outside(tool).is_some())
+            && self.own_folder.as_deref().is_none_or(|folder| may_leave(folder, tool))
     }
 
     /// Whether the rule looks at the files of the tool, and only PHP can tell which those are.

@@ -259,3 +259,76 @@ async fn the_program_cannot_open_what_it_does_not_need(_app: Application) -> lar
 
     Ok(())
 }
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn an_agent_that_stays_in_its_folder_is_answered_here(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+
+    agent.prepare(folder_rules(), false).await;
+
+    let inside = agent.run(&app, "one", "cat src/a.go /work/app/go.mod").await;
+
+    assert_ne!(inside["stdout"], "PHP");
+    assert_eq!(agent.waiting().await.len(), 1);
+
+    // Nothing is left to decide about a tool that is done, wherever it reached.
+    let finished = agent
+        .send_tool(&app, "PostToolUse", "two", "Bash", json!({ "command": "cat /etc/hosts" }))
+        .await
+        .assert_ok()
+        .json();
+
+    assert_eq!(finished, json!({ "exitCode": 0 }));
+
+    php.assert_nothing_sent();
+
+    agent.handle().await;
+
+    assert_eq!(agent.run(&app, "three", "cat /etc/hosts").await["stdout"], "PHP");
+
+    php.assert_sent_count(1);
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn tools_of_one_moment_wait_for_no_lock_and_bring_a_text_once(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+
+    agent.prepare(rule("text", Some("A message waits.")), false).await;
+
+    let lock = format!("actor-stack:{}", agent.actor_id);
+    let held = db::connection(common::PHP).unwrap();
+    let replies = held
+        .transaction(async |held| {
+            db::query!(held, "SELECT pg_advisory_xact_lock(hashtextextended({lock}, 0))").statement().await?;
+
+            Ok(tokio::join!(agent.send(&app, "PreToolUse", "one"), agent.send(&app, "PreToolUse", "two")))
+        })
+        .await?;
+    let texts = [replies.0, replies.1]
+        .into_iter()
+        .filter(|reply| reply.json().to_string().contains("A message waits."))
+        .count();
+
+    assert_eq!(texts, 1);
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+/// The rules for the shell of an agent that stays in its folder.
+fn folder_rules() -> Value {
+    let mut left = rule("leave_to_states", None);
+
+    left[0]["condition"]["types"] = json!(["shell"]);
+    left[0]["condition"]["ownFolder"] = json!("/work/app");
+
+    let rules = [left, shell_rule()].iter().flat_map(|rules| rules.as_array().cloned().unwrap()).collect::<Vec<_>>();
+
+    json!(rules)
+}

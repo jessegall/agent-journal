@@ -71,7 +71,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     #[Override]
     public function toolRules(ToolCaller $caller): array
     {
-        $rules = [$this->shellRule()];
+        $rules = $this->shellRules();
         $starters = $this->tools->namesWith(RunsShellCommand::class);
 
         if ($starters !== []) {
@@ -113,17 +113,30 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     // ----------[ Internals ]----------
 
     /**
-     * The rule for the shell; for an agent that has to stay in its folder also for the files it names.
+     * The rule for the shell. For an agent that has to stay in its folder the states also see the files it names, and a
+     * line that may leave the folder.
+     *
+     * @return list<ToolRuleData>
      */
-    private function shellRule(): ToolRuleData
+    private function shellRules(): array
     {
+        $line = ToolRuleData::shellLine(__('agents.prompts.start_as_process'));
+
         if (! $this->folderGuard->holdsInFolder($this->actorId)) {
-            return ToolRuleData::shellLine(__('agents.prompts.start_as_process'));
+            return [$line];
         }
 
-        return ToolRuleData::leaveToStates(
-            ToolConditionData::ofTypes(ToolType::Shell, ToolType::Read, ToolType::Write),
-        );
+        $anyLine = ToolConditionData::ofTypes(ToolType::Shell);
+
+        $leavingLine = $this->folderGuard->folderOf($this->actorId)
+            ->map($anyLine->leaving(...))
+            ->getOrElse($anyLine);
+
+        return [
+            ToolRuleData::leaveToStates(ToolConditionData::ofTypes(ToolType::Read, ToolType::Write)),
+            ToolRuleData::leaveToStates($leavingLine),
+            $line,
+        ];
     }
 
     /**

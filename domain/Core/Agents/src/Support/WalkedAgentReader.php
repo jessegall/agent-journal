@@ -11,6 +11,7 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\Contracts\CurrentWalk;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\AgentAssignment;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -35,6 +36,13 @@ final class WalkedAgentReader
     private array $runs = [];
 
     /**
+     * Whether each agent was given work by another, by actor id.
+     *
+     * @var array<string, bool>
+     */
+    private array $assigned = [];
+
+    /**
      * The number of the walk they were read in.
      *
      * @var Option<int>
@@ -57,6 +65,16 @@ final class WalkedAgentReader
         $this->forgetEarlierWalk();
 
         return $this->agents[$actorId] ??= self::read($actorId);
+    }
+
+    /**
+     * Whether the agent with the actor id was given its work by another agent.
+     */
+    public function isAssigned(string $actorId): bool
+    {
+        $agent = $this->agentOf($actorId);
+
+        return $this->assigned[$actorId] ??= $agent->flatMap(self::assignmentOf(...))->isDefined();
     }
 
     /**
@@ -87,7 +105,19 @@ final class WalkedAgentReader
 
         $this->agents = [];
         $this->runs = [];
+        $this->assigned = [];
         $this->walkNumber = $number;
+    }
+
+    /**
+     * The work the agent was given; none when it was given none.
+     *
+     * @param  Agent  $agent
+     * @return Option<AgentAssignment>
+     */
+    private static function assignmentOf(Agent $agent): Option
+    {
+        return $agent->findAssignment();
     }
 
     /**

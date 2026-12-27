@@ -315,7 +315,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -362,7 +363,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -411,7 +413,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -459,7 +462,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -506,7 +510,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -553,7 +558,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -600,7 +606,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -647,7 +654,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -694,7 +702,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -741,7 +750,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -788,7 +798,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -833,7 +844,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -878,7 +890,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -893,7 +906,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Half full.",
                             "key": "two"
@@ -912,7 +926,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> has to wait.",
                             "key": null
@@ -927,7 +942,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen too.",
                             "key": "three"
@@ -946,7 +962,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen as well.",
                             "key": "four"
@@ -996,7 +1013,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -1011,7 +1029,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Half full.",
                             "key": "two"
@@ -1030,7 +1049,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> has to wait.",
                             "key": null
@@ -1045,7 +1065,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen too.",
                             "key": "three"
@@ -1064,7 +1085,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen as well.",
                             "key": "four"
@@ -1116,7 +1138,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -1131,7 +1154,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Half full.",
                             "key": "two"
@@ -1150,7 +1174,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> has to wait.",
                             "key": null
@@ -1165,7 +1190,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen too.",
                             "key": "three"
@@ -1184,7 +1210,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen as well.",
                             "key": "four"
@@ -1235,7 +1262,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -1250,7 +1278,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Half full.",
                             "key": "two"
@@ -1269,7 +1298,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> has to wait.",
                             "key": null
@@ -1284,7 +1314,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen too.",
                             "key": "three"
@@ -1303,7 +1334,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen as well.",
                             "key": "four"
@@ -1353,7 +1385,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -1368,7 +1401,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Half full.",
                             "key": "two"
@@ -1387,7 +1421,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> has to wait.",
                             "key": null
@@ -1402,7 +1437,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen too.",
                             "key": "three"
@@ -1421,7 +1457,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen as well.",
                             "key": "four"
@@ -1471,7 +1508,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -1486,7 +1524,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Half full.",
                             "key": "two"
@@ -1505,7 +1544,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> has to wait.",
                             "key": null
@@ -1520,7 +1560,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen too.",
                             "key": "three"
@@ -1539,7 +1580,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen as well.",
                             "key": "four"
@@ -1589,7 +1631,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -1604,7 +1647,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Half full.",
                             "key": "two"
@@ -1623,7 +1667,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> has to wait.",
                             "key": null
@@ -1638,7 +1683,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen too.",
                             "key": "three"
@@ -1657,7 +1703,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen as well.",
                             "key": "four"
@@ -1707,7 +1754,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -1722,7 +1770,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Half full.",
                             "key": "two"
@@ -1741,7 +1790,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> has to wait.",
                             "key": null
@@ -1756,7 +1806,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen too.",
                             "key": "three"
@@ -1775,7 +1826,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen as well.",
                             "key": "four"
@@ -1825,7 +1877,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -1840,7 +1893,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Half full.",
                             "key": "two"
@@ -1859,7 +1913,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> has to wait.",
                             "key": null
@@ -1874,7 +1929,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen too.",
                             "key": "three"
@@ -1893,7 +1949,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen as well.",
                             "key": "four"
@@ -1943,7 +2000,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -1958,7 +2016,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Half full.",
                             "key": "two"
@@ -1977,7 +2036,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> has to wait.",
                             "key": null
@@ -1992,7 +2052,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen too.",
                             "key": "three"
@@ -2011,7 +2072,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen as well.",
                             "key": "four"
@@ -2061,7 +2123,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -2076,7 +2139,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Half full.",
                             "key": "two"
@@ -2095,7 +2159,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> has to wait.",
                             "key": null
@@ -2110,7 +2175,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen too.",
                             "key": "three"
@@ -2129,7 +2195,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen as well.",
                             "key": "four"
@@ -2177,7 +2244,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -2192,7 +2260,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Half full.",
                             "key": "two"
@@ -2211,7 +2280,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> has to wait.",
                             "key": null
@@ -2226,7 +2296,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen too.",
                             "key": "three"
@@ -2245,7 +2316,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Seen as well.",
                             "key": "four"
@@ -2293,7 +2365,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -2310,7 +2383,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No shell.",
                             "key": null
@@ -2331,7 +2405,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -2350,7 +2425,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -2369,7 +2445,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Answer first.",
                             "key": null
@@ -2414,7 +2491,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -2431,7 +2509,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No shell.",
                             "key": null
@@ -2452,7 +2531,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -2471,7 +2551,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -2490,7 +2571,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Answer first.",
                             "key": null
@@ -2537,7 +2619,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -2554,7 +2637,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No shell.",
                             "key": null
@@ -2575,7 +2659,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -2594,7 +2679,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -2613,7 +2699,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Answer first.",
                             "key": null
@@ -2659,7 +2746,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -2676,7 +2764,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No shell.",
                             "key": null
@@ -2697,7 +2786,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -2716,7 +2806,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -2735,7 +2826,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Answer first.",
                             "key": null
@@ -2780,7 +2872,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -2797,7 +2890,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No shell.",
                             "key": null
@@ -2818,7 +2912,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -2837,7 +2932,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -2856,7 +2952,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Answer first.",
                             "key": null
@@ -2901,7 +2998,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -2918,7 +3016,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No shell.",
                             "key": null
@@ -2939,7 +3038,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -2958,7 +3058,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -2977,7 +3078,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Answer first.",
                             "key": null
@@ -3022,7 +3124,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3039,7 +3142,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No shell.",
                             "key": null
@@ -3060,7 +3164,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -3079,7 +3184,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3098,7 +3204,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Answer first.",
                             "key": null
@@ -3143,7 +3250,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3160,7 +3268,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No shell.",
                             "key": null
@@ -3181,7 +3290,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -3200,7 +3310,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3219,7 +3330,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Answer first.",
                             "key": null
@@ -3264,7 +3376,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3281,7 +3394,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No shell.",
                             "key": null
@@ -3302,7 +3416,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -3321,7 +3436,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3340,7 +3456,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Answer first.",
                             "key": null
@@ -3385,7 +3502,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3402,7 +3520,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No shell.",
                             "key": null
@@ -3423,7 +3542,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -3442,7 +3562,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3461,7 +3582,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Answer first.",
                             "key": null
@@ -3506,7 +3628,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3523,7 +3646,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No shell.",
                             "key": null
@@ -3544,7 +3668,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -3563,7 +3688,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3582,7 +3708,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Answer first.",
                             "key": null
@@ -3625,7 +3752,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3642,7 +3770,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No shell.",
                             "key": null
@@ -3663,7 +3792,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -3682,7 +3812,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3701,7 +3832,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Answer first.",
                             "key": null
@@ -3744,7 +3876,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3763,7 +3896,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -3782,7 +3916,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Never shown.",
                             "key": null
@@ -3827,7 +3962,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3846,7 +3982,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -3865,7 +4002,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Never shown.",
                             "key": null
@@ -3912,7 +4050,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -3931,7 +4070,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -3950,7 +4090,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Never shown.",
                             "key": null
@@ -3996,7 +4137,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -4015,7 +4157,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -4034,7 +4177,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Never shown.",
                             "key": null
@@ -4079,7 +4223,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -4098,7 +4243,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -4117,7 +4263,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Never shown.",
                             "key": null
@@ -4162,7 +4309,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -4181,7 +4329,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -4200,7 +4349,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Never shown.",
                             "key": null
@@ -4245,7 +4395,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -4264,7 +4415,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -4283,7 +4435,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Never shown.",
                             "key": null
@@ -4328,7 +4481,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -4347,7 +4501,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -4366,7 +4521,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Never shown.",
                             "key": null
@@ -4411,7 +4567,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -4430,7 +4587,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -4449,7 +4607,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Never shown.",
                             "key": null
@@ -4494,7 +4653,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -4513,7 +4673,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -4532,7 +4693,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Never shown.",
                             "key": null
@@ -4577,7 +4739,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -4596,7 +4759,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -4615,7 +4779,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Never shown.",
                             "key": null
@@ -4658,7 +4823,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -4677,7 +4843,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -4696,7 +4863,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Never shown.",
                             "key": null
@@ -4739,7 +4907,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "First.",
                             "key": null
@@ -4754,7 +4923,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Second.",
                             "key": null
@@ -4769,7 +4939,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -4814,7 +4985,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "First.",
                             "key": null
@@ -4829,7 +5001,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Second.",
                             "key": null
@@ -4844,7 +5017,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -4891,7 +5065,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "First.",
                             "key": null
@@ -4906,7 +5081,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Second.",
                             "key": null
@@ -4921,7 +5097,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -4967,7 +5144,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "First.",
                             "key": null
@@ -4982,7 +5160,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Second.",
                             "key": null
@@ -4997,7 +5176,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -5042,7 +5222,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "First.",
                             "key": null
@@ -5057,7 +5238,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Second.",
                             "key": null
@@ -5072,7 +5254,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -5117,7 +5300,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "First.",
                             "key": null
@@ -5132,7 +5316,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Second.",
                             "key": null
@@ -5147,7 +5332,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -5192,7 +5378,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "First.",
                             "key": null
@@ -5207,7 +5394,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Second.",
                             "key": null
@@ -5222,7 +5410,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -5267,7 +5456,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "First.",
                             "key": null
@@ -5282,7 +5472,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Second.",
                             "key": null
@@ -5297,7 +5488,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -5342,7 +5534,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "First.",
                             "key": null
@@ -5357,7 +5550,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Second.",
                             "key": null
@@ -5372,7 +5566,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -5417,7 +5612,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "First.",
                             "key": null
@@ -5432,7 +5628,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Second.",
                             "key": null
@@ -5447,7 +5644,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -5492,7 +5690,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "First.",
                             "key": null
@@ -5507,7 +5706,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Second.",
                             "key": null
@@ -5522,7 +5722,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -5565,7 +5766,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "First.",
                             "key": null
@@ -5580,7 +5782,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Second.",
                             "key": null
@@ -5595,7 +5798,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Stopped.",
                             "key": null
@@ -5640,7 +5844,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -5659,7 +5864,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No.",
                             "key": null
@@ -5706,7 +5912,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -5725,7 +5932,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No.",
                             "key": null
@@ -5774,7 +5982,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -5793,7 +6002,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No.",
                             "key": null
@@ -5841,7 +6051,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -5860,7 +6071,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No.",
                             "key": null
@@ -5907,7 +6119,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -5926,7 +6139,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No.",
                             "key": null
@@ -5973,7 +6187,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -5992,7 +6207,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No.",
                             "key": null
@@ -6039,7 +6255,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -6058,7 +6275,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No.",
                             "key": null
@@ -6105,7 +6323,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -6124,7 +6343,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No.",
                             "key": null
@@ -6171,7 +6391,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -6190,7 +6411,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No.",
                             "key": null
@@ -6237,7 +6459,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -6256,7 +6479,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No.",
                             "key": null
@@ -6303,7 +6527,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -6322,7 +6547,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No.",
                             "key": null
@@ -6367,7 +6593,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -6386,7 +6613,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "No.",
                             "key": null
@@ -6431,7 +6659,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Write a log line first.",
                             "key": null
@@ -6452,7 +6681,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -6471,7 +6701,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -6513,7 +6744,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Write a log line first.",
                             "key": null
@@ -6534,7 +6766,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -6553,7 +6786,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -6604,7 +6838,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Write a log line first.",
                             "key": null
@@ -6625,7 +6860,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -6644,7 +6880,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -6694,7 +6931,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Write a log line first.",
                             "key": null
@@ -6715,7 +6953,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -6734,7 +6973,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -6783,7 +7023,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Write a log line first.",
                             "key": null
@@ -6804,7 +7045,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -6823,7 +7065,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -6872,7 +7115,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Write a log line first.",
                             "key": null
@@ -6893,7 +7137,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -6912,7 +7157,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -6961,7 +7207,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Write a log line first.",
                             "key": null
@@ -6982,7 +7229,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -7001,7 +7249,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -7050,7 +7299,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Write a log line first.",
                             "key": null
@@ -7071,7 +7321,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -7090,7 +7341,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -7139,7 +7391,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Write a log line first.",
                             "key": null
@@ -7160,7 +7413,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -7179,7 +7433,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -7228,7 +7483,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Write a log line first.",
                             "key": null
@@ -7249,7 +7505,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -7268,7 +7525,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -7317,7 +7575,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Write a log line first.",
                             "key": null
@@ -7338,7 +7597,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -7357,7 +7617,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -7404,7 +7665,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Write a log line first.",
                             "key": null
@@ -7425,7 +7687,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": null,
                             "key": null
@@ -7444,7 +7707,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "A message waits.",
                             "key": "one"
@@ -7492,7 +7756,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> is not yours.",
                             "key": null
@@ -7540,7 +7805,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> is not yours.",
                             "key": null
@@ -7590,7 +7856,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> is not yours.",
                             "key": null
@@ -7639,7 +7906,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> is not yours.",
                             "key": null
@@ -7687,7 +7955,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> is not yours.",
                             "key": null
@@ -7735,7 +8004,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> is not yours.",
                             "key": null
@@ -7783,7 +8053,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> is not yours.",
                             "key": null
@@ -7831,7 +8102,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> is not yours.",
                             "key": null
@@ -7879,7 +8151,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> is not yours.",
                             "key": null
@@ -7927,7 +8200,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> is not yours.",
                             "key": null
@@ -7975,7 +8249,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> is not yours.",
                             "key": null
@@ -8021,7 +8296,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<tool>> is not yours.",
                             "key": null
@@ -8066,7 +8342,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Only talk.",
                             "key": null
@@ -8113,7 +8390,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Only talk.",
                             "key": null
@@ -8162,7 +8440,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Only talk.",
                             "key": null
@@ -8210,7 +8489,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Only talk.",
                             "key": null
@@ -8257,7 +8537,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Only talk.",
                             "key": null
@@ -8304,7 +8585,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Only talk.",
                             "key": null
@@ -8351,7 +8633,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Only talk.",
                             "key": null
@@ -8398,7 +8681,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Only talk.",
                             "key": null
@@ -8445,7 +8729,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Only talk.",
                             "key": null
@@ -8492,7 +8777,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Only talk.",
                             "key": null
@@ -8539,7 +8825,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Only talk.",
                             "key": null
@@ -8584,7 +8871,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Only talk.",
                             "key": null
@@ -8627,7 +8915,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": true,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -8672,7 +8961,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": true,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -8719,7 +9009,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": true,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -8765,7 +9056,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": true,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -8810,7 +9102,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": true,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -8855,7 +9148,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": true,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -8900,7 +9194,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": true,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -8945,7 +9240,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": true,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -8990,7 +9286,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": true,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -9035,7 +9332,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": true,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -9080,7 +9378,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": true,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -9123,7 +9422,8 @@
                                 "folders": [],
                                 "isToolSearchLeftOut": true,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "Read first.",
                             "key": null
@@ -9168,7 +9468,8 @@
                                 "exceptToolsGiven": [
                                     "messages_read"
                                 ],
-                                "givenValue": "message-1"
+                                "givenValue": "message-1",
+                                "ownFolder": null
                             },
                             "text": "Answer message-1 first.",
                             "key": null
@@ -9215,7 +9516,8 @@
                                 "exceptToolsGiven": [
                                     "messages_read"
                                 ],
-                                "givenValue": "message-1"
+                                "givenValue": "message-1",
+                                "ownFolder": null
                             },
                             "text": "Answer message-1 first.",
                             "key": null
@@ -9264,7 +9566,8 @@
                                 "exceptToolsGiven": [
                                     "messages_read"
                                 ],
-                                "givenValue": "message-1"
+                                "givenValue": "message-1",
+                                "ownFolder": null
                             },
                             "text": "Answer message-1 first.",
                             "key": null
@@ -9312,7 +9615,8 @@
                                 "exceptToolsGiven": [
                                     "messages_read"
                                 ],
-                                "givenValue": "message-1"
+                                "givenValue": "message-1",
+                                "ownFolder": null
                             },
                             "text": "Answer message-1 first.",
                             "key": null
@@ -9359,7 +9663,8 @@
                                 "exceptToolsGiven": [
                                     "messages_read"
                                 ],
-                                "givenValue": "message-1"
+                                "givenValue": "message-1",
+                                "ownFolder": null
                             },
                             "text": "Answer message-1 first.",
                             "key": null
@@ -9406,7 +9711,8 @@
                                 "exceptToolsGiven": [
                                     "messages_read"
                                 ],
-                                "givenValue": "message-1"
+                                "givenValue": "message-1",
+                                "ownFolder": null
                             },
                             "text": "Answer message-1 first.",
                             "key": null
@@ -9453,7 +9759,8 @@
                                 "exceptToolsGiven": [
                                     "messages_read"
                                 ],
-                                "givenValue": "message-1"
+                                "givenValue": "message-1",
+                                "ownFolder": null
                             },
                             "text": "Answer message-1 first.",
                             "key": null
@@ -9500,7 +9807,8 @@
                                 "exceptToolsGiven": [
                                     "messages_read"
                                 ],
-                                "givenValue": "message-1"
+                                "givenValue": "message-1",
+                                "ownFolder": null
                             },
                             "text": "Answer message-1 first.",
                             "key": null
@@ -9547,7 +9855,8 @@
                                 "exceptToolsGiven": [
                                     "messages_read"
                                 ],
-                                "givenValue": "message-1"
+                                "givenValue": "message-1",
+                                "ownFolder": null
                             },
                             "text": "Answer message-1 first.",
                             "key": null
@@ -9594,7 +9903,8 @@
                                 "exceptToolsGiven": [
                                     "messages_read"
                                 ],
-                                "givenValue": "message-1"
+                                "givenValue": "message-1",
+                                "ownFolder": null
                             },
                             "text": "Answer message-1 first.",
                             "key": null
@@ -9641,7 +9951,8 @@
                                 "exceptToolsGiven": [
                                     "messages_read"
                                 ],
-                                "givenValue": "message-1"
+                                "givenValue": "message-1",
+                                "ownFolder": null
                             },
                             "text": "Answer message-1 first.",
                             "key": null
@@ -9686,7 +9997,8 @@
                                 "exceptToolsGiven": [
                                     "messages_read"
                                 ],
-                                "givenValue": "message-1"
+                                "givenValue": "message-1",
+                                "ownFolder": null
                             },
                             "text": "Answer message-1 first.",
                             "key": null
@@ -9734,7 +10046,8 @@
                                 ],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<file>> is outside your folders.",
                             "key": null
@@ -9784,7 +10097,8 @@
                                 ],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<file>> is outside your folders.",
                             "key": null
@@ -9836,7 +10150,8 @@
                                 ],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<file>> is outside your folders.",
                             "key": null
@@ -9887,7 +10202,8 @@
                                 ],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<file>> is outside your folders.",
                             "key": null
@@ -9937,7 +10253,8 @@
                                 ],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<file>> is outside your folders.",
                             "key": null
@@ -9987,7 +10304,8 @@
                                 ],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<file>> is outside your folders.",
                             "key": null
@@ -10037,7 +10355,8 @@
                                 ],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<file>> is outside your folders.",
                             "key": null
@@ -10087,7 +10406,8 @@
                                 ],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<file>> is outside your folders.",
                             "key": null
@@ -10137,7 +10457,8 @@
                                 ],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<file>> is outside your folders.",
                             "key": null
@@ -10187,7 +10508,8 @@
                                 ],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<file>> is outside your folders.",
                             "key": null
@@ -10237,7 +10559,8 @@
                                 ],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<file>> is outside your folders.",
                             "key": null
@@ -10285,7 +10608,8 @@
                                 ],
                                 "isToolSearchLeftOut": false,
                                 "exceptToolsGiven": [],
-                                "givenValue": null
+                                "givenValue": null,
+                                "ownFolder": null
                             },
                             "text": "<<file>> is outside your folders.",
                             "key": null

@@ -106,8 +106,16 @@ impl Hook {
         let input = payload.get("tool_input").cloned().unwrap_or_default();
         let tools = PROGRAMS.get(program.name())?;
 
-        let mut tool =
-            ToolUse { name, sort: ToolType::Other, target_files: Some(Vec::new()), is_tool_search: false, input };
+        let folder = payload.get("cwd").and_then(Value::as_str).map(str::to_owned);
+
+        let mut tool = ToolUse {
+            name,
+            sort: ToolType::Other,
+            target_files: Some(Vec::new()),
+            folder,
+            is_tool_search: false,
+            input,
+        };
 
         tool.sort = tools.sort_of(&tool, journal_types);
         tool.is_tool_search = tool.name.is_some() && tool.name == tools.search_tool;

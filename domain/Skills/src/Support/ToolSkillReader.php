@@ -51,8 +51,10 @@ final readonly class ToolSkillReader
 
         $toolsBySkill = [];
 
-        foreach (Skill::query()->shippedUnder(array_keys($toolsByKey))->get() as $skill) {
-            $toolsBySkill[$skill->id] = $toolsByKey[(string) $skill->shipped_key];
+        $keys = Skill::query()->shippedUnder(array_keys($toolsByKey))->pluck('shipped_key', 'id');
+
+        foreach ($keys as $skillId => $key) {
+            $toolsBySkill[$skillId] = $toolsByKey[$key];
         }
 
         return $toolsBySkill;

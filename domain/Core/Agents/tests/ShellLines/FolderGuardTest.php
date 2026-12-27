@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\ShellLines;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ShellLineReader;
@@ -40,6 +41,16 @@ final class FolderGuardTest extends EngineTestCase
 
         $this->assertTrue($this->isRefused($child, $command));
         $this->assertFalse($this->isRefused($this->terminalAgent(), $command));
+    }
+
+    public function test_the_card_of_a_child_names_the_copy_it_stays_in(): void
+    {
+        [$child] = $this->childWithRun();
+
+        $guard = $this->app->make(FolderGuard::class);
+
+        $this->assertSame(self::FOLDER, $guard->folderOf($child->actorId())->get());
+        $this->assertTrue($guard->folderOf($this->terminalAgent()->actorId())->isEmpty());
     }
 
     public function test_what_the_driver_of_an_agent_splits_off_stays_where_that_agent_has_to_stay(): void
@@ -153,6 +164,7 @@ final class FolderGuardTest extends EngineTestCase
             $inbox->id,
             DriverRun::hashOf('token'),
             $child->driver,
+            workingFolder: new Some(self::FOLDER),
         ));
 
         return [$child, DriverRun::query()->where('actor_id', $child->actorId())->sole()->id];

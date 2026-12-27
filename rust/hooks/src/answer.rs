@@ -15,6 +15,7 @@ use shell::Dialect;
 
 use crate::card::{Card, Decision, Response};
 use crate::digest::hash_of;
+use crate::given::without_given;
 use crate::hook::{Event, Hook, Program};
 use crate::reply::Reply;
 use crate::shell_line::{LineAnswer, RULES, Running, RunningLine, answer_to, learned_shapes};
@@ -197,14 +198,12 @@ async fn run_of(token_hash: &str) -> laravel::Result<Option<Run>> {
 }
 
 impl Sending<'_> {
-    /// Answers for the run, and writes down what PHP has to handle; in one transaction, under the lock PHP takes for the
-    /// states of the agent.
+    /// Answers for the run, and writes down what PHP has to handle; in one transaction, and without a lock: the card is
+    /// only read, and PHP writes it together with letting go of the tools it handled.
     async fn answer_for(&self, run: &Run) -> laravel::Result<Ready> {
-        let lock = format!("actor-stack:{}", run.actor_id);
-
-        db::query!("SELECT pg_advisory_xact_lock(hashtextextended({lock}, 0))").statement().await?;
-
-        let Some(card) = card_of(run).await? else {
+        // Asked before the card is read, so a card read after it holds all PHP was done with.
+        let is_behind = is_behind(run).await?;
+        let Some((card, digest)) = card_of(run).await? else {
             return Ok(Err(LeftToPhp::NoCard));
         };
         let root = run.working_folder.as_deref();
@@ -221,16 +220,17 @@ impl Sending<'_> {
         }
 
         let is_line_refused = self.line.as_ref().map(|line| matches!(line, LineAnswer::Refused));
-        let Some(response) = card.response_to(&hook.tool, is_line_refused) else {
+        let Some(response) = card.response_to(&hook.tool, hook.event, is_line_refused) else {
             return Ok(Err(LeftToPhp::ForStates));
         };
         // After a tool nobody waits for a word of the journal: what its states say comes with the next tool.
         let response = if hook.event == Event::ToolFinished { Response::default() } else { response };
 
-        if hook.event == Event::ToolRequested && is_behind(run).await? {
+        if hook.event == Event::ToolRequested && is_behind {
             return Ok(Err(LeftToPhp::Behind));
         }
 
+        let response = without_given(&run.id, &digest, response);
         let line = self.running_line().filter(|_| response.decision < Decision::Deny);
 
         self.save(run, &hook, &response, line).await?;
@@ -345,14 +345,19 @@ impl StoredResponse {
     }
 }
 
-/// The card that holds for the run now; none when there is none, or one that is stale or that cannot be read here.
-async fn card_of(run: &Run) -> laravel::Result<Option<Card>> {
+/// The card that holds for the run now, with its digest; none when there is none, or one that is stale or that cannot be
+/// read here.
+async fn card_of(run: &Run) -> laravel::Result<Option<(Card, String)>> {
     let actor_id = &run.actor_id;
     let prepared: Option<Prepared> =
         db::query!("SELECT card FROM tool_cards WHERE actor_id = {actor_id} AND NOT is_stale").select_one_as().await?;
-    let card = prepared.and_then(|prepared| serde_json::from_value::<Card>(prepared.card).ok());
+    let card = prepared.and_then(|prepared| {
+        let digest = hash_of(prepared.card.to_string().as_bytes());
 
-    Ok(card.filter(|card| card.run_id == run.id))
+        Some((serde_json::from_value::<Card>(prepared.card).ok()?, digest))
+    });
+
+    Ok(card.filter(|(card, _)| card.run_id == run.id))
 }
 
 /// Whether PHP is not done yet with the tools the agent used before.

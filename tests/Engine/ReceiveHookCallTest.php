@@ -287,7 +287,7 @@ final class ReceiveHookCallTest extends EngineTestCase
                 $queries[] = $query->sql;
             }
 
-            $isLocked = $isLocked || str_contains($query->sql, 'pg_advisory_xact_lock');
+            $isLocked = $isLocked || str_contains($query->sql, 'advisory_xact_lock');
         });
         Event::listen(TransactionCommitted::class, static function () use (&$isCommitted, &$isLocked): void {
             $isCommitted = $isCommitted || $isLocked;

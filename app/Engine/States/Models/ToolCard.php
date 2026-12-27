@@ -70,14 +70,26 @@ final class ToolCard extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Writes what holds now in place of what the card held.
+     * Writes what holds now in place of what the card held; one that says the same already stays as it is.
      */
     public function rewrite(ToolCardData $card): void
     {
+        if ($this->exists && ! $this->is_stale && $this->says($card)) {
+            return;
+        }
+
         $this->card = $card;
         $this->is_stale = false;
 
         $this->save();
+    }
+
+    /**
+     * Whether the card holds the same rules already. The database gives the keys back in an order of its own.
+     */
+    private function says(ToolCardData $card): bool
+    {
+        return $this->fromJson($this->getRawOriginal('card')) == $this->fromJson($card->toJson());
     }
 
     /**

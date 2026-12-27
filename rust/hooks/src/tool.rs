@@ -41,6 +41,9 @@ pub struct ToolUse {
     /// The files it changes, each from the folder of the project; none when only PHP can tell.
     #[serde(default)]
     pub target_files: Option<Vec<String>>,
+    /// The folder the program stands in when it uses the tool; none when the program does not say it.
+    #[serde(default)]
+    pub folder: Option<String>,
     /// Whether it looks for other tools of the program.
     #[serde(default)]
     pub is_tool_search: bool,

@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\TransactionLock;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
+use App\Engine\States\Exceptions\StackBusy;
 use App\Engine\States\StackLock;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use Override;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -46,6 +49,51 @@ final class StackLockTest extends EngineTestCase
         } finally {
             $database->rollBack();
         }
+    }
+
+    public function test_a_few_calls_wait_and_the_next_one_is_asked_to_come_again(): void
+    {
+        $actor = $this->strangerActor();
+        $database = $this->secondConnection();
+
+        $database->beginTransaction();
+
+        new StackLock($database)->acquire($actor);
+
+        foreach (range(1, StackLock::WAITING_LIMIT) as $place) {
+            TransactionLock::named($database, "actor-stack-place:{$actor->actorId()}:{$place}")->acquire();
+        }
+
+        try {
+            $this->app->make(StackLock::class)->acquireAsOneOfFew($actor);
+
+            $this->fail();
+        } catch (StackBusy $busy) {
+            $this->assertSame(Response::HTTP_SERVICE_UNAVAILABLE, $busy->getStatusCode());
+        } finally {
+            $database->rollBack();
+        }
+
+        $this->app->make(StackLock::class)->acquireAsOneOfFew($actor);
+    }
+
+    public function test_a_wait_ends_when_the_lock_is_not_free_in_time(): void
+    {
+        $database = $this->secondConnection();
+
+        $database->beginTransaction();
+
+        TransactionLock::named($this->connection(), 'a-lock')->acquire();
+
+        $this->assertFalse(TransactionLock::named($database, 'a-lock')->acquireWithin(1));
+
+        $database->rollBack();
+        $database->beginTransaction();
+
+        $this->assertTrue(TransactionLock::named($database, 'a-free-lock')->acquireWithin(1));
+        $this->assertSame('0', $database->selectOne('show lock_timeout')->lock_timeout);
+
+        $database->rollBack();
     }
 
     public function test_the_stack_of_another_actor_is_free(): void
