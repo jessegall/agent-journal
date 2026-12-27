@@ -618,6 +618,7 @@ final class MenuScreenScriptTest extends EngineTestCase
 
         $this->assertSame('1', $this->plainAnswerOn('install-replace', '1'));
         $this->assertSame('0', $this->plainAnswerOn('install-replace', '2'));
+        $this->assertSame('1', $this->plainAnswerOn('install-replace', ''));
     }
 
     public function test_plain_lines_keep_each_notice_with_its_sign_and_each_step_as_a_line(): void

@@ -274,6 +274,25 @@ final class JournalHookScriptTest extends EngineTestCase
         File::deleteDirectory($folder);
     }
 
+    public function test_the_messages_claude_wrote_down_as_given_to_its_agent_are_sent_along(): void
+    {
+        $words = static fn (string $messageId): string => '[inbox='.str_repeat('a', 26).", message={$messageId}, from=Ada]";
+
+        $line = static fn (string $type, string $messageId): string => json_encode([
+            'type' => 'attachment',
+            'attachment' => [
+                'type' => $type,
+                'content' => [$words($messageId)],
+            ],
+        ], JSON_THROW_ON_ERROR);
+
+        $givenId = str_repeat('1', 26);
+
+        $received = $this->receivedWith("{$line('hook_additional_context', $givenId)}\n{$line('hook_success', str_repeat('2', 26))}\n");
+
+        $this->assertSame([$givenId], $received['journal_shown_messages']);
+    }
+
     public function test_only_the_last_lines_of_a_transcript_are_read(): void
     {
         $response = static fn (int $tokens): string => json_encode([
@@ -784,6 +803,17 @@ final class JournalHookScriptTest extends EngineTestCase
      */
     private function tokensIn(string $transcript): Option
     {
+        return Option::fromArraysValue($this->receivedWith($transcript), 'journal_context_tokens');
+    }
+
+    /**
+     * What the journal receives of a hook of an agent with the transcript.
+     *
+     * @param  string  $transcript
+     * @return array<string, mixed>
+     */
+    private function receivedWith(string $transcript): array
+    {
         $folder = sys_get_temp_dir().'/journal-transcript-'.Str::random(8);
 
         File::ensureDirectoryExists($folder);
@@ -801,7 +831,7 @@ final class JournalHookScriptTest extends EngineTestCase
 
         File::deleteDirectory($folder);
 
-        return Option::fromArraysValue($received, 'journal_context_tokens');
+        return $received;
     }
 
     #[TestWith(['PreToolUse'])]

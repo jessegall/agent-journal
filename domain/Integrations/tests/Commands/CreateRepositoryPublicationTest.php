@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Data\CreateRepositoryPublicationData;
@@ -86,6 +87,22 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
         );
 
         Queue::assertPushedTimes(PublishRepository::class, 1);
+    }
+
+    public function test_a_group_at_a_service_without_groups_is_refused(): void
+    {
+        $actor = $this->actor();
+
+        $this->fakeSecrets();
+        $this->fakeGithubRepositories();
+
+        $account = $this->connectedAccount($actor);
+        $project = $this->publishableProject();
+        $data = CreateRepositoryPublicationData::new('garden', RepositoryVisibility::Private, new Some('acme/web'));
+
+        $this->expectExceptionObject(RepositoryPublicationRefused::withoutGroups());
+
+        $this->dispatch(new CreateRepositoryPublicationCommand($account->id, $project->id, $data));
     }
 
     public function test_the_account_of_another_user_is_refused(): void

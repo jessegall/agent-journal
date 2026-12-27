@@ -1,0 +1,180 @@
+{
+    "answers": {
+        "notes_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number"
+            ]
+        },
+        "notes_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "notes_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "project": {
+                                "type": "string"
+                            },
+                            "line": {
+                                "type": "string"
+                            },
+                            "owner": {
+                                "type": "string"
+                            },
+                            "text": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "title",
+                            "project",
+                            "line",
+                            "owner"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "notes_read": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "projectId",
+                "number",
+                "title",
+                "text"
+            ]
+        },
+        "notes_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "changedByActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "changedByActorId",
+                "projectId",
+                "number"
+            ]
+        }
+    }
+}

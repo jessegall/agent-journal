@@ -54,6 +54,29 @@
 	timeouts {
 		read_timeout 10s 65536
 	}
+
+	# Up to 1 MiB of a form stays here until all of it came in. A larger one holds a request of the app while it comes in, so
+	# only somebody the app knows may send it: it says so from the headers alone. One that does not say its length may not
+	# be larger, apart from the files of a plugin check, which come as they are read.
+	@unsized {
+		method POST PUT PATCH DELETE
+		not header Content-Length *
+		not path /plugins/*/checks/*/files /file-edits
+	}
+	request_body @unsized {
+		max_size 1MiB
+	}
+	@large {
+		not {
+			not header_regexp Content-Length ^[0-9]{7,}$
+			not path /plugins/*/checks/*/files
+		}
+		not path /file-edits
+	}
+	forward_auth @large app:54706 {
+		import forwarded
+		uri /sender
+	}
 }
 
 :54708 {

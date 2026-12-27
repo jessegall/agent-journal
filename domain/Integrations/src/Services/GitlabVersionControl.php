@@ -16,8 +16,9 @@ use App\Engine\SignIns\Enums\SignInFieldType;
 use App\Engine\SignIns\Exceptions\SignInRefused;
 use App\Enums\Icon;
 use Carbon\CarbonImmutable;
+use Domain\Integrations\Contracts\GroupRepositoryCreator;
 use Domain\Integrations\Contracts\KeyDetailsReader;
-use Domain\Integrations\Contracts\RepositoryCreator;
+use Domain\Integrations\Contracts\KeyEnder;
 use Domain\Integrations\Contracts\RepositoryListReader;
 use Domain\Integrations\Dto\GitLogin;
 use Domain\Integrations\Dto\KeyDetails;
@@ -37,9 +38,10 @@ use Symfony\Component\HttpFoundation;
  * GitLab, at gitlab.com or on a server of one's own. It signs in with a key alone, as GitLab says whose that is.
  */
 final readonly class GitlabVersionControl implements
+    GroupRepositoryCreator,
     KeyDetailsReader,
+    KeyEnder,
     OutsideService,
-    RepositoryCreator,
     RepositoryListReader
 {
     public const string KEY = 'gitlab';
@@ -185,6 +187,15 @@ final readonly class GitlabVersionControl implements
      * {@inheritDoc}
      */
     #[Override]
+    public function endKey(string $server, #[SensitiveParameter] string $key): void
+    {
+        $this->gitlab->endKey($server, $key);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function repositoriesOf(KeyPermit $permit): array
     {
         $server = $permit->host();
@@ -203,6 +214,18 @@ final readonly class GitlabVersionControl implements
         $key = $this->credentials->open($permit, $server);
 
         return $this->gitlab->createProject($server, $key, $name, $isPrivate);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function createRepositoryIn(KeyPermit $permit, string $group, string $name, bool $isPrivate): string
+    {
+        $server = $permit->host();
+        $key = $this->credentials->open($permit, $server);
+
+        return $this->gitlab->createProject($server, $key, $name, $isPrivate, new Some($group));
     }
 
     /**

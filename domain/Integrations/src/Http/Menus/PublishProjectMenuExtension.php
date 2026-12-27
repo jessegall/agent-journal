@@ -58,7 +58,8 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     }
 
     /**
-     * The form that publishes the project: the account, the repository's name and who can see it.
+     * The form that publishes the project: the account, the group at a service that has them, the repository's name and
+     * who can see it.
      *
      * @param  ProjectContract  $project
      * @param  list<IntegrationAccount>  $accounts
@@ -85,6 +86,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
                 $accountOptions,
                 $firstAccount,
             ),
+            ...$this->groupFieldsOf($accounts),
             CreationFieldData::text(
                 'name',
                 __('integrations.publish_form.name_label'),
@@ -98,6 +100,24 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
                 Option::fromValue(RepositoryVisibility::Private->value),
             ),
         ], __('integrations.publish_form.submit_label'), $url);
+    }
+
+    /**
+     * The field for the group the project goes to; none when no account is at a service with groups.
+     *
+     * @param  list<IntegrationAccount>  $accounts
+     * @return list<CreationFieldData>
+     */
+    private function groupFieldsOf(array $accounts): array
+    {
+        if (! $this->projects->hasGroups($accounts)) {
+            return [];
+        }
+
+        $label = __('integrations.publish_form.group_label');
+        $placeholder = __('integrations.publish_form.group_placeholder');
+
+        return [CreationFieldData::text('group', $label, $placeholder)];
     }
 
     /**

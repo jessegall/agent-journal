@@ -1,0 +1,235 @@
+{
+    "answers": {
+        "documents_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "settled"
+                    ]
+                },
+                "revision": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "title",
+                "status",
+                "revision"
+            ]
+        },
+        "documents_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "documents_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "abstract": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "open",
+                                    "settled"
+                                ]
+                            },
+                            "owner": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "title",
+                            "abstract",
+                            "status",
+                            "owner"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "documents_read": {
+            "type": "object",
+            "properties": {
+                "document": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "lineCount": {
+                    "type": "integer"
+                },
+                "revision": {
+                    "type": "integer"
+                },
+                "abstract": {
+                    "type": "string"
+                },
+                "fromLine": {
+                    "type": "integer"
+                },
+                "toLine": {
+                    "type": "integer"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "chapters": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "chapter": {
+                                "type": "integer"
+                            },
+                            "heading": {
+                                "type": "string"
+                            },
+                            "level": {
+                                "type": "integer"
+                            },
+                            "fromLine": {
+                                "type": "integer"
+                            },
+                            "toLine": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "chapter",
+                            "heading",
+                            "level",
+                            "fromLine",
+                            "toLine"
+                        ]
+                    }
+                },
+                "revisions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "revision": {
+                                "type": "integer"
+                            },
+                            "actor": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "savedAt": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "revision",
+                            "actor",
+                            "savedAt"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "document",
+                "title",
+                "status",
+                "lineCount",
+                "revision",
+                "chapters",
+                "revisions"
+            ]
+        },
+        "documents_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "settled"
+                    ]
+                },
+                "revision": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "title",
+                "status",
+                "revision"
+            ]
+        }
+    }
+}

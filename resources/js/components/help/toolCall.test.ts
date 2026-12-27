@@ -1,11 +1,12 @@
 import { expect, it } from "vitest";
-import { callLines, callText } from "@components/help/toolCall";
+import { answerLines, callLines, callText } from "@components/help/toolCall";
 import type { ToolFieldData } from "@/generated/types/core";
 
 const plain = {
     typeLabel: "text",
     isRequired: false,
     isList: false,
+    mark: null,
     description: null,
     values: [],
     fields: [],
@@ -54,4 +55,13 @@ it("writes every field of the chosen shape, a list with one item", () => {
 
 it("writes empty braces for a tool that takes nothing", () => {
     expect(callText(callLines([], { isWhole: true, shapes: {} }))).toBe("{}");
+});
+
+it("shows the fields every answer has, each of a list once, and a plain text as it is", () => {
+    const id: ToolFieldData = { ...plain, name: "id", isRequired: true, example: { text: "01J…", type: "value" } };
+    const answer = { typeLabel: "list of objects", isList: true, fields: [id, priority], example: null };
+    const words = { typeLabel: "text", isList: false, fields: [], example: { text: "Done.", type: "value" as const } };
+
+    expect(callText(answerLines(answer, {}))).toBe('[\n  {\n    "id": "01J…"\n  }\n]');
+    expect(callText(answerLines(words, {}))).toBe('"Done."');
 });

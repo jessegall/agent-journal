@@ -69,8 +69,8 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
     public bool $isCovered = false;
 
     /**
-     * Whether it is certain that the agent saw the message: it came with a prompt, or the agent used a tool of the journal
-     * that names it. One given beside another tool can be lost by the driver.
+     * Whether it is certain that the agent saw the message: it came with a prompt, the agent used a tool of the journal
+     * that names it, or its driver wrote down that it was given. One given beside a tool can be lost by the driver.
      */
     public bool $isSeen = false;
 
@@ -137,7 +137,7 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
     public function onToolFinished(HookCall $call): Generator
     {
         $this->isAtPrompt = false;
-        $this->isSeen = $this->isSeen || $call->isJournalToolWith($this->messageId);
+        $this->isSeen = $this->isSeen || $this->isShownBy($call);
 
         if (! $this->isCovered) {
             yield from $this->remindAfterTool();
@@ -146,6 +146,10 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
         }
 
         $this->isDone = true;
+
+        if ($this->isSeen) {
+            return;
+        }
 
         yield new ContextLine(__('agents.prompts.reply_covered', [
             'number' => $this->number,
@@ -286,6 +290,14 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
         $filters = MessageFilters::inInbox($this->inboxId)->unreadBy($reader)->only($this->messageId);
 
         return ! $this->inboxes->messageExists($filters);
+    }
+
+    /**
+     * Whether the finished tool proves that the agent saw the message.
+     */
+    private function isShownBy(HookCall $call): bool
+    {
+        return $call->isJournalToolWith($this->messageId) || $call->hasShown($this->messageId);
     }
 
     /**

@@ -10,9 +10,11 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\UsedMemoryData;
 use App\Engine\Shell\Enums\ProcessLane;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -26,10 +28,12 @@ use App\Http\Enums\StateTone;
 use App\Http\Pages\Settings\ProcessesSettingsPage;
 use App\Http\Requests\PanelListRequest;
 use App\Http\Support\ProcessListReader;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -155,6 +159,33 @@ final class ProcessesSettingsPageTest extends EngineTestCase
                 'source' => __('core.process.memory.measured_in_part'),
             ])
             ->where('processes.items.1.memory.source', __('core.process.memory.estimate'))
+            ->etc());
+    }
+
+    public function test_one_that_ended_keeps_its_memory_and_the_same_command_in_the_line_counts_with_it(): void
+    {
+        Queue::fake([DeliverNotice::class]);
+
+        $memory = UsedMemoryData::from(['bytes' => 200 * 1024 ** 2, 'isIncomplete' => false]);
+        $ended = FinishProcessData::new(exitCode: 0, memory: new Some($memory));
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('outputOf')->andReturn(new None());
+        $launcher->shouldReceive('usedMemoryOf')->andReturn(new None());
+
+        $this->dispatch(new FinishProcessCommand($this->start('ended'), $ended));
+        $this->start('running');
+        $this->start('next');
+
+        $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('processes.items.1.memory', [
+                'words' => __('core.process.memory.needed', ['size' => '240 MB']),
+                'source' => trans_choice('core.process.memory.earlier_runs', 1),
+            ])
+            ->where('processes.items.2.memory', [
+                'words' => '200 MB',
+                'source' => __('core.process.memory.measured'),
+            ])
             ->etc());
     }
 

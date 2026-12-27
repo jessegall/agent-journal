@@ -1,0 +1,181 @@
+{
+    "answers": {
+        "skills_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "textActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "isRequired": {
+                    "type": "boolean"
+                },
+                "textDigest": {
+                    "type": "string"
+                },
+                "folderName": {
+                    "type": "string"
+                },
+                "textVersion": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "textActorId",
+                "number",
+                "isRequired",
+                "textDigest",
+                "folderName",
+                "textVersion"
+            ]
+        },
+        "skills_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "skills_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name",
+                            "description"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "skills_read": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "body": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "name",
+                "body"
+            ]
+        },
+        "skills_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "textActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "isRequired": {
+                    "type": "boolean"
+                },
+                "textDigest": {
+                    "type": "string"
+                },
+                "folderName": {
+                    "type": "string"
+                },
+                "textVersion": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "textActorId",
+                "number",
+                "isRequired",
+                "textDigest",
+                "folderName",
+                "textVersion"
+            ]
+        }
+    }
+}

@@ -54,10 +54,7 @@ final class StartedAgentPageOfDomainsTest extends EngineTestCase
 
         $this->asActor($child, fn () => $this->domain(InboxesApi::class)->send($inboxId, $text));
 
-        $runId = $this->startChatRun($child, $inboxId);
-
-        $this->runCommand($runId, 'grep x', 'Search the routes', ['tool_response' => ['stdout' => 'ten']]);
-        $this->runCommand($runId, 'php artisan test', '', ['hook_event_name' => 'PostToolUseFailure']);
+        $this->runTwoCommands($child, $inboxId);
 
         $this->open($chatId, $child, 'chats.subagents.chat')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('childTab', 'chat')
@@ -85,6 +82,15 @@ final class StartedAgentPageOfDomainsTest extends EngineTestCase
             ->where('childActivity.1.opensToCall', true)
             ->missing('childActivity.1.command')
             ->missing('childCalls'));
+    }
+
+    public function test_the_terminal_of_a_child_leaves_long_output_out_until_it_is_requested(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId, $chatId] = $this->familyInChat();
+
+        $this->runTwoCommands($child, $inboxId);
 
         $terminal = $this->open($chatId, $child, 'chats.subagents.terminal');
 
@@ -130,6 +136,17 @@ final class StartedAgentPageOfDomainsTest extends EngineTestCase
         $outputs()->assertInertia(fn (AssertableInertia $page) => $page
             ->has('terminalOutputs', 1)
             ->where('terminalOutputs.0.output', 'ten'));
+    }
+
+    /**
+     * Runs a command that ends well and one that fails, in a new run of the agent.
+     */
+    private function runTwoCommands(AgentResource $child, string $inboxId): void
+    {
+        $runId = $this->startChatRun($child, $inboxId);
+
+        $this->runCommand($runId, 'grep x', 'Search the routes', ['tool_response' => ['stdout' => 'ten']]);
+        $this->runCommand($runId, 'php artisan test', '', ['hook_event_name' => 'PostToolUseFailure']);
     }
 
     /**

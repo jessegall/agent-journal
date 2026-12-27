@@ -45,6 +45,7 @@ restrict_agents() {
 fit_packets() {
     set -- FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
     iptables -t mangle -C "$@" 2> /dev/null || iptables -t mangle -A "$@" ||
+        # A line in the log of the container, which has no texts file.
         echo 'Packets keep their size: this kernel cannot change it' >&2
 }
 

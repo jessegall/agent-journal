@@ -11,15 +11,26 @@ use App\Engine\Data\CommandData;
  */
 final class ToolRefusalData extends CommandData
 {
+    /**
+     * @param  string  $toolName
+     * @param  string  $reason
+     * @param  array<string, mixed>  $callMeta  what the driver said of the call, such as its own id for it
+     */
     public function __construct(
         public readonly string $toolName,
         public readonly string $reason,
+        public readonly array $callMeta = [],
     ) {}
 
     /**
      * The values, checked by their rules.
+     *
+     * @param  string  $toolName
+     * @param  string  $reason
+     * @param  array<string, mixed>  $callMeta
+     * @return static
      */
-    public static function new(string $toolName, string $reason): static
+    public static function new(string $toolName, string $reason, array $callMeta = []): static
     {
         return self::validateAndCreate(get_defined_vars());
     }

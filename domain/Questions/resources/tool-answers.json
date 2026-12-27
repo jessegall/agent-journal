@@ -1,0 +1,185 @@
+{
+    "answers": {
+        "questions_answer": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "context": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "answered",
+                        "withdrawn"
+                    ]
+                },
+                "takesSeveral": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "title",
+                "context",
+                "status",
+                "takesSeveral"
+            ]
+        },
+        "questions_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "answered",
+                        "withdrawn"
+                    ]
+                },
+                "takesSeveral": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "status"
+            ]
+        },
+        "questions_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "questions_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "open",
+                                    "answered",
+                                    "withdrawn"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "title",
+                            "status"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "questions_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "answered",
+                        "withdrawn"
+                    ]
+                },
+                "takesSeveral": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "status",
+                "takesSeveral"
+            ]
+        }
+    }
+}

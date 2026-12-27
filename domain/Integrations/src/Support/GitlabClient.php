@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Integrations\Contracts\RepositoryListReader;
 use Domain\Integrations\Dto\ServiceRequest;
 use Domain\Integrations\Dto\ServiceServer;
@@ -75,6 +77,23 @@ final readonly class GitlabClient
     }
 
     /**
+     * Ends the key; one GitLab no longer takes had ended already. Refused when GitLab did not end it.
+     */
+    public function endKey(string $server, #[SensitiveParameter] string $key): void
+    {
+        $response = $this->transport->send(
+            ServiceServer::at($server),
+            IntegrationClient::RECORD_BYTE_LIMIT,
+            static fn (PendingRequest $request): Response => $request->withToken($key)->delete(self::API.self::OWN_KEY),
+        );
+
+        throw_unless(
+            $response->successful() || $response->unauthorized(),
+            IntegrationAccountRefused::unusableResponse($server),
+        );
+    }
+
+    /**
      * The values of an answer; refused as a wrong answer when it holds no JSON.
      *
      * @param  string  $server
@@ -109,20 +128,31 @@ final readonly class GitlabClient
     }
 
     /**
-     * Makes an empty project of the name for the user of the key and gives its path; refused when the user has one of
-     * that name already, and when the key may not make one.
+     * Makes an empty project of the name for the user of the key, or in the group, and gives its path; refused when there
+     * is one of that name already, and when the key may not make one there.
+     *
+     * @param  string  $server
+     * @param  string  $key
+     * @param  string  $name
+     * @param  bool  $isPrivate
+     * @param  Option<string>  $group  the path of the group
+     * @return string
      */
     public function createProject(
         string $server,
         #[SensitiveParameter] string $key,
         string $name,
         bool $isPrivate,
+        Option $group = new None(),
     ): string {
+        $groupIds = $group->map($this->groupIdOf($server, $key, ?));
+
         $values = [
             'name' => $name,
             'path' => $name,
             'visibility' => $isPrivate ? self::PRIVATE : self::PUBLIC,
             'initialize_with_readme' => false,
+            ...$groupIds->map(static fn (int $id): array => ['namespace_id' => $id])->getOrElse([]),
         ];
 
         $response = $this->transport->send(
@@ -133,12 +163,29 @@ final readonly class GitlabClient
         );
 
         if (! $response->successful()) {
-            throw self::refusalOf($response, $name);
+            throw self::refusalOf($response, $name, $group);
         }
 
         $made = $this->valuesOf($server, $response);
 
         return $this->pathOf($server, $made);
+    }
+
+    /**
+     * The number GitLab knows the group of the path by; refused when the user of the key does not see one there.
+     */
+    private function groupIdOf(string $server, #[SensitiveParameter] string $key, string $path): int
+    {
+        $address = '/groups/'.rawurlencode($path);
+        $response = $this->responseTo($server, ServiceRequest::record($address), $key);
+
+        throw_unless($response->successful(), RepositoryPublicationRefused::notAllowedIn($path));
+
+        $id = data_get($this->valuesOf($server, $response), 'id');
+
+        throw_unless(is_int($id), IntegrationAccountRefused::unusableResponse($server));
+
+        return $id;
     }
 
     /**
@@ -231,14 +278,24 @@ final readonly class GitlabClient
     }
 
     /**
-     * Why GitLab did not make the project of the name.
+     * Why GitLab did not make the project of the name, in the group when one was given.
+     *
+     * @param  Response  $response
+     * @param  string  $name
+     * @param  Option<string>  $group
+     * @return RepositoryPublicationRefused
      */
-    private static function refusalOf(Response $response, string $name): RepositoryPublicationRefused
-    {
+    private static function refusalOf(
+        Response $response,
+        string $name,
+        Option $group = new None(),
+    ): RepositoryPublicationRefused {
         if ($response->badRequest() && str_contains($response->body(), self::TAKEN)) {
             return RepositoryPublicationRefused::nameTaken($name);
         }
 
-        return RepositoryPublicationRefused::notAllowed();
+        return $group
+            ->map(RepositoryPublicationRefused::notAllowedIn(...))
+            ->getOrElse(RepositoryPublicationRefused::notAllowed());
     }
 }

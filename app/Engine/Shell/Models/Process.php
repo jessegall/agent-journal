@@ -272,6 +272,10 @@ final class Process extends RootModel implements
         'journal_work',
         'work_subject',
         'added_subjects',
+        'repeat_key',
+        'memory_megabytes',
+        'memory_bytes',
+        'is_memory_incomplete',
         'created_at',
         'updated_at',
     ];

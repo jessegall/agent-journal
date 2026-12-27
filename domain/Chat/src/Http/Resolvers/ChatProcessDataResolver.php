@@ -56,7 +56,9 @@ final readonly class ChatProcessDataResolver implements PageResolver, PlacedReso
     {
         $record = RecordReference::to(Process::class, $observation->process->id);
         $href = CommandCard::addressOf($this->request->inboxId(), $record->id);
-        $card = CommandCardData::ofObservation($observation, $href, CarbonImmutable::now());
+        $card = CommandCardData::ofObservation($observation, $href, CarbonImmutable::now())
+            ->withStop($observation->process);
+
         $menu = RecordMenu::referenceTo($record);
 
         $meta = self::metaOf($observation->process, $card->label);

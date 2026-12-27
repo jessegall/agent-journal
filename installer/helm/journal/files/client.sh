@@ -29,6 +29,7 @@ find_journal() {
 wait_for_database() {
     local tries=0 pause=1 answer
     until answer=$(reach_database); do
+        # A line in the log of the container, which has no texts file.
         [ $((tries % 6)) -ne 0 ] || printf 'Waiting for the database: %s\n' "$answer" >&2
         tries=$((tries + 1))
         [ "$tries" -lt 6 ] || pause=5

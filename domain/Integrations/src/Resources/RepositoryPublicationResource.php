@@ -36,6 +36,7 @@ final class RepositoryPublicationResource extends JournalResource
      * @param  Option<string>  $tokenDigest
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $group
      * @param  Option<IntegrationAccountResource>  $account
      */
     public function __construct(
@@ -52,6 +53,7 @@ final class RepositoryPublicationResource extends JournalResource
         public readonly Option $tokenDigest,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $group,
         #[RelatedResourceOf(IntegrationAccount::class)]
         public readonly Option $account,
     ) {}

@@ -82,8 +82,15 @@ final class CommandCardData extends RecordCardData
 
         return $card
             ->withValue($outcome->valueOf($observation, $now)->withMemory($memory))
-            ->withIconStatus($outcome->iconStatus())
-            ->withWritersAction(self::stopOf($process));
+            ->withIconStatus($outcome->iconStatus());
+    }
+
+    /**
+     * The same card with Stop for who may write in the chat, while the command can be stopped.
+     */
+    public function withStop(ProcessResource $process): self
+    {
+        return $this->withWritersAction(self::stopOf($process));
     }
 
     /**
@@ -136,7 +143,7 @@ final class CommandCardData extends RecordCardData
      * @param  ProcessResource  $process
      * @return Option<PageActionData>
      */
-    private static function stopOf(ProcessResource $process): Option
+    public static function stopOf(ProcessResource $process): Option
     {
         $isStoppable = $process->status->isPending() && $process->source->isInBackground();
 

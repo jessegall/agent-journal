@@ -9,7 +9,7 @@ use Attribute;
 /**
  * Names the MCP tool a test class tests.
  */
-#[Attribute(Attribute::TARGET_CLASS)]
+#[Attribute(Attribute::TARGET_CLASS | Attribute::IS_REPEATABLE)]
 final readonly class ToolTest
 {
     /**

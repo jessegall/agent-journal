@@ -255,6 +255,9 @@ return [
     'form.clone_form.submit' => 'Clone',
     'form.disconnect' => 'Disconnect',
     'form.disconnect.with_confirm' => 'Disconnect :label :number for :recipient? The saved token will be deleted.',
+    'form.disconnect_ending' => 'Disconnect and end token',
+    'form.disconnect_ending.confirm' => 'Disconnect :label and end its token?',
+    'form.disconnect_ending.line' => 'Everything else that uses this token stops working too.',
 
     // ----------[ Frontend ]----------
 
@@ -687,6 +690,8 @@ return [
     // ----------[ Publish Form ]----------
 
     'publish_form.account_label' => 'Account',
+    'publish_form.group_label' => 'Group (optional)',
+    'publish_form.group_placeholder' => 'Your own space',
     'publish_form.label' => 'Publish',
     'publish_form.label_with_service' => 'Publish to :service',
     'publish_form.name_label' => 'Repository name',
@@ -748,8 +753,10 @@ return [
     'repository_publication_refused.ended' => 'This publication has ended.',
     'repository_publication_refused.going_on' => 'This project is being published already.',
     'repository_publication_refused.name_taken' => 'You have a repository named :name already. Choose another name.',
-    'repository_publication_refused.not_allowed' => 'This GitHub connection cannot make a repository. Choose another one.',
+    'repository_publication_refused.not_allowed' => 'This connection cannot make a repository. Choose another one.',
+    'repository_publication_refused.not_allowed_in_group' => 'You cannot make a project in the group :group. Choose another one.',
     'repository_publication_refused.not_publishable' => 'This project has a repository already, or its files are on your machine.',
+    'repository_publication_refused.without_groups' => 'This service has no groups. Leave the group empty.',
 
     // ----------[ Repository Request ]----------
 

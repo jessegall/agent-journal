@@ -1,0 +1,147 @@
+{
+    "answers": {
+        "journal_invites_create": {
+            "type": "object",
+            "properties": {
+                "withdrawHref": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "label": {
+                    "type": "string"
+                },
+                "link": {
+                    "type": "string"
+                },
+                "expiresAt": {
+                    "type": "string"
+                },
+                "isTemporary": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "withdrawHref",
+                "id",
+                "label",
+                "link",
+                "expiresAt",
+                "isTemporary"
+            ]
+        },
+        "journal_invites_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "withdrawHref": {
+                                "type": "string"
+                            },
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "label": {
+                                "type": "string"
+                            },
+                            "expiresAt": {
+                                "type": "string"
+                            },
+                            "closed": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "withdrawHref",
+                            "id",
+                            "label",
+                            "expiresAt"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "journal_invites_withdraw": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "label": {
+                    "type": "string"
+                },
+                "expiresAt": {
+                    "type": "string"
+                },
+                "cancelledAt": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "label",
+                "expiresAt",
+                "cancelledAt"
+            ]
+        },
+        "journal_links_join": {
+            "type": "object",
+            "properties": {
+                "inbox": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "journal": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "inbox",
+                "journal"
+            ]
+        },
+        "journal_links_leave": {
+            "type": "string",
+            "examples": [
+                "Left"
+            ]
+        }
+    }
+}

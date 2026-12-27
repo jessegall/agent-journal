@@ -145,6 +145,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Overview\ProjectOverviewSection;
 use Domain\Projects\States\ProjectsRootState;
 use Domain\Projects\Support\KnownProjectFolders;
+use Domain\Projects\Support\LinkedFolderSender;
 use Domain\Projects\Support\ProjectAudience;
 use Domain\Projects\Support\ProjectCheckRunner;
 use Domain\Projects\Support\ProjectDockerRunner;
@@ -289,6 +290,7 @@ use Override;
         WorktreeCopySource::class,
         EndedTransferCleanup::class,
         EmptyAgentFolderCleanup::class,
+        LinkedFolderSender::class,
     ],
 )]
 final readonly class ProjectsDomain implements Domain

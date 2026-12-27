@@ -33,6 +33,8 @@ use Tests\Support\EngineTestCase;
 
 #[Tests(IndexPluginsTool::class)]
 #[Tests(ReadPluginCheckTool::class)]
+#[ToolTest(IndexPluginsTool::class)]
+#[ToolTest(ReadPluginCheckTool::class)]
 #[ToolTest(StartPluginCheckTool::class)]
 final class PluginCheckToolsTest extends EngineTestCase
 {

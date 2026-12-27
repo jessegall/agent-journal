@@ -21,7 +21,7 @@ final readonly class RecordRefusedToolCall
      */
     public function handle(ToolRefused $refused): void
     {
-        $data = ToolRefusalData::new($refused->toolName, $refused->reason);
+        $data = ToolRefusalData::new($refused->toolName, $refused->reason, $refused->callMeta);
 
         $this->commands->dispatch(new RecordToolRefusalCommand($refused->origin->runId, $data));
     }

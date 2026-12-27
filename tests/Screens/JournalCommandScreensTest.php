@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Screens;
 
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Models\DriverRun;
 use Closure;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\TransferChangeData;
@@ -27,9 +29,9 @@ use Domain\Terminals\Menus\TerminalChatsMenuReader;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\Screens\JournalWalk\JournalCommandMachine;
@@ -130,6 +132,72 @@ final class JournalCommandScreensTest extends EngineTestCase
         } finally {
             $walk->close();
         }
+    }
+
+    public function test_a_plain_terminal_starts_a_chat_with_another_name_on_another_model(): void
+    {
+        $walk = new PlainWalk($this->machineOf(JournalCommandWorld::FirstChat));
+        $name = __('terminals.menus.start.name').': ';
+
+        try {
+            $walk->choose($name)->answer($name, 'Ada at work');
+            $walk->choose(__('terminals.menus.start.model').': ');
+            $walk->waitFor(__('terminals.menus.choice.model.title'));
+            $walk->answer('> ', '2');
+            $walk->waitFor("{$name}Ada at work");
+            $walk->answer('> ');
+
+            $this->assertSame(0, $walk->end(), $walk->written());
+        } finally {
+            $walk->close();
+        }
+
+        $chat = TerminalChat::query()->firstOrFail();
+        $agent = Agent::query()->forActorIds([$chat->agent_actor_id])->firstOrFail();
+        $models = $this->app->make(AccountProviderRegistry::class)->all()[0]->models();
+
+        $this->assertSame('Ada at work', $chat->inbox->label);
+        $this->assertSame($models[1], $agent->model);
+    }
+
+    public function test_a_plain_terminal_goes_on_with_an_earlier_chat(): void
+    {
+        $walk = new PlainWalk($this->machineOf(JournalCommandWorld::AllowedChat));
+        $earlier = TerminalChat::query()->firstOrFail();
+
+        try {
+            $walk->choose(__('terminals.menus.start.chats').': ');
+            $walk->waitFor(__('terminals.menus.chats.yours'));
+            $walk->choose('Grace');
+            $walk->waitFor('Needs you');
+
+            $this->allowWaitingChat();
+
+            $this->assertSame(0, $walk->end(), $walk->written());
+        } finally {
+            $walk->close();
+        }
+
+        $this->assertSame([$earlier->id], TerminalChat::query()->pluck('id')->all());
+    }
+
+    public function test_a_plain_terminal_sends_the_files_after_it_asked(): void
+    {
+        $walk = new PlainWalk($this->machineOf(JournalCommandWorld::UnsentFiles));
+
+        try {
+            $walk->choose('Send files');
+            $walk->waitFor('[x] README');
+            $walk->choose(trans_choice('terminals.menus.transfer.move.send', 1));
+            $walk->choose('Send my files');
+            $walk->waitFor(__('terminals.menus.transfer.completed.title'));
+        } finally {
+            $walk->close();
+        }
+
+        $transfer = Project::query()->firstOrFail()->allTransfers()->sole();
+
+        $this->assertTrue($transfer->status->isNot(ProjectTransferStatus::Failed));
     }
 
     /**
@@ -288,7 +356,7 @@ final class JournalCommandScreensTest extends EngineTestCase
             return $this->linkedFolderKey($this->actor());
         }
 
-        Bus::fake([PreviewProjectTransfer::class, SendProjectTransfer::class, SendFirstProjectTransfer::class]);
+        Queue::fake([PreviewProjectTransfer::class, SendProjectTransfer::class, SendFirstProjectTransfer::class]);
 
         return $this->linkProject($this->readyProject());
     }

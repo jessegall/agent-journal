@@ -9,6 +9,9 @@ main() {
     ask_postgres "$user" "SELECT name FROM lamps WHERE lit"
     # A text before the journal's files are on this machine, so no texts file can hold it.
     printf '%s\n' 'curl is needed to install the journal: install it first.'
+    # A line in the log of the container, which has no texts file.
+    echo 'The lamp waits for its light' >&2
+    ask_postgres "$user" "DO \$\$ BEGIN CREATE ROLE \"$2_lamps\"; EXCEPTION WHEN duplicate_object THEN NULL; END \$\$"
 }
 
 main "$@"

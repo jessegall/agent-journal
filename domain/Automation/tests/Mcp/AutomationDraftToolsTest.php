@@ -104,6 +104,24 @@ final class AutomationDraftToolsTest extends EngineTestCase
         );
     }
 
+    public function test_an_agent_deletes_its_draft(): void
+    {
+        [$agent] = $this->workingHome();
+
+        $this->asActor($agent, static function (): void {
+            JournalServer::tool(CreateAutomationDraftTool::class, [
+                ...self::completeFields(),
+                'requestKey' => 'too much',
+            ])->assertHasNoErrors();
+
+            JournalServer::tool(DeleteAutomationDraftTool::class, [
+                'draft' => AutomationDraft::query()->sole()->id,
+            ])->assertHasNoErrors();
+        });
+
+        $this->assertSame(0, AutomationDraft::query()->count());
+    }
+
     public function test_an_agent_reaches_no_draft_in_a_chat_it_and_its_user_are_not_in(): void
     {
         [$agent] = $this->workingHome();

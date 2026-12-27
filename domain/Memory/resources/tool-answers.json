@@ -1,0 +1,146 @@
+{
+    "answers": {
+        "memories_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "active",
+                        "faded",
+                        "permanent"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "status"
+            ]
+        },
+        "memories_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "memories_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "text": {
+                                "type": "string"
+                            },
+                            "weight": {
+                                "type": "integer"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "active",
+                                    "faded",
+                                    "permanent"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "text",
+                            "weight",
+                            "status"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "memories_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "weight": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "active",
+                        "faded",
+                        "permanent"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "weight",
+                "status"
+            ]
+        },
+        "memory_weigh": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        }
+    }
+}

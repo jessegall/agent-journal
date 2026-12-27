@@ -7,6 +7,7 @@ namespace App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\ContextUsage;
 use App\Engine\Drivers\DriverOutput;
+use App\Engine\Drivers\Dto\ToolFailure;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\HookResponse;
 
@@ -56,6 +57,11 @@ interface DriverListener
      * @param  list<UsageLimitData>  $limits
      */
     public function addUsageLimits(array $limits): void;
+
+    /**
+     * Receives that a tool of the driver failed.
+     */
+    public function failTool(ToolFailure $failure): void;
 
     /**
      * Answers a hook call of the driver.

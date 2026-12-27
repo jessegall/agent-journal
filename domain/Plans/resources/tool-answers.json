@@ -1,0 +1,403 @@
+{
+    "answers": {
+        "phases_add_task": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "planId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "phaseId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "taskId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "position": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "planId",
+                "phaseId",
+                "taskId",
+                "position"
+            ]
+        },
+        "phases_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "planId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "position": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "planId",
+                "position"
+            ]
+        },
+        "phases_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "plan_overview": {
+            "type": "object",
+            "properties": {
+                "plan": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "progress": {
+                    "type": "string"
+                },
+                "brief": {
+                    "type": "string"
+                },
+                "messages": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "message": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "from": {
+                                "type": "string"
+                            },
+                            "at": {
+                                "type": "string"
+                            },
+                            "text": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "message",
+                            "number",
+                            "from",
+                            "at",
+                            "text"
+                        ]
+                    }
+                },
+                "comments": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "comment": {
+                                "type": "string"
+                            },
+                            "from": {
+                                "type": "string"
+                            },
+                            "at": {
+                                "type": "string"
+                            },
+                            "quote": [],
+                            "text": {
+                                "type": "string"
+                            },
+                            "isResolved": {
+                                "type": "boolean"
+                            },
+                            "answers": {
+                                "type": "array"
+                            }
+                        },
+                        "required": [
+                            "comment",
+                            "from",
+                            "at",
+                            "text",
+                            "isResolved",
+                            "answers"
+                        ]
+                    }
+                },
+                "phases": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "title": {
+                                "type": "string"
+                            },
+                            "goal": {
+                                "type": "string"
+                            },
+                            "tasks": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "task": {
+                                            "type": "string"
+                                        },
+                                        "number": {
+                                            "type": "integer"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "task",
+                                        "number",
+                                        "title",
+                                        "status"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "title",
+                            "goal",
+                            "tasks"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "plan",
+                "number",
+                "title",
+                "status",
+                "progress",
+                "brief",
+                "messages",
+                "phases"
+            ]
+        },
+        "plans_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "draft",
+                        "awaiting",
+                        "approved",
+                        "started",
+                        "completed",
+                        "cancelled"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "status"
+            ]
+        },
+        "plans_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "plans_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "draft",
+                                    "awaiting",
+                                    "approved",
+                                    "started",
+                                    "completed",
+                                    "cancelled"
+                                ]
+                            },
+                            "owner": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "title",
+                            "status",
+                            "owner"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "plans_remove_task": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "brief": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "draft",
+                        "awaiting",
+                        "approved",
+                        "started",
+                        "completed",
+                        "cancelled"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "title",
+                "brief",
+                "status"
+            ]
+        },
+        "plans_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "draft",
+                        "awaiting",
+                        "approved",
+                        "started",
+                        "completed",
+                        "cancelled"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "status"
+            ]
+        }
+    }
+}

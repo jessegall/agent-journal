@@ -4,6 +4,8 @@
 #   scheduled: the ids of prompts Claude Code sent itself on a schedule, such as a cron job, which nobody typed.
 #   texts:  what the last answer says so far, each text with its id and how long ago it was written, as Claude itself reports a text only once the whole
 #           answer ends, which is after its first tools.
+#   shownMessages: the ids of the messages of the journal a hook gave the agent: Claude writes the words of a hook down only
+#           when the agent got them.
 [.[] | select(.type == "assistant" and (.isSidechain | not))] as $answers
 | (map(.type == "system" and .subtype == "compact_boundary") | rindex(true) // -1) as $compacted
 | ([.[$compacted + 1:][] | select(.type == "assistant" and (.isSidechain | not)) | .message.usage? | select(. != null)]
@@ -18,12 +20,15 @@
     | select(.type == "text")
     | {id: $uuid, text: .text} + (if $age == null then {} else {secondsAgo: $age} end)] as $texts
 | [.[] | select(.type == "user" and .turnOrigin == "scheduled") | .promptId | strings] as $scheduled
+| [.[] | .attachment? | select(.type? == "hook_additional_context") | .content | .. | strings
+    | scan("\\[inbox=[0-9a-z]{26}, message=([0-9a-z]{26})")[0]] as $shown
 | {
     tokens: (if $usage == null then null
         else ($usage.input_tokens // 0) + ($usage.cache_creation_input_tokens // 0) + ($usage.cache_read_input_tokens // 0)
         end),
     texts: (if $texts == [] then null else $texts end),
-    scheduled: (if $scheduled == [] then null else $scheduled end)
+    scheduled: (if $scheduled == [] then null else $scheduled end),
+    shownMessages: (if $shown == [] then null else ($shown | unique) end)
 }
 | with_entries(select(.value != null))
 | select(. != {})

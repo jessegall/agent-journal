@@ -1,0 +1,189 @@
+{
+    "answers": {
+        "agents_dispatch": {
+            "type": "object",
+            "properties": {
+                "agentId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "name": {
+                    "type": "string"
+                },
+                "parentId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "workspaceMode": {
+                    "type": "string"
+                },
+                "isReadOnly": {
+                    "type": "boolean"
+                },
+                "checkout": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "projectId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "actorId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "storageId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "sourceId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "operationId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "sharedFromId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "assignmentInboxId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "mode": {
+                            "type": "string",
+                            "enum": [
+                                "project-folder",
+                                "separate-copy",
+                                "worktree"
+                            ]
+                        },
+                        "status": {
+                            "type": "string",
+                            "enum": [
+                                "preparing",
+                                "ready",
+                                "failed",
+                                "ended"
+                            ]
+                        },
+                        "generation": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "startCommit": {
+                            "type": "string"
+                        },
+                        "branch": {
+                            "type": "string"
+                        },
+                        "role": {
+                            "type": "string",
+                            "enum": [
+                                "ordinary",
+                                "reader",
+                                "native"
+                            ]
+                        },
+                        "sourceGeneration": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "chosenAt": {
+                            "type": "string"
+                        },
+                        "isRemoteUnread": {
+                            "type": "boolean"
+                        },
+                        "hasGitSettings": {
+                            "type": "boolean"
+                        },
+                        "settingsGeneration": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "isReadOnly": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "projectId",
+                        "actorId",
+                        "storageId",
+                        "sourceId",
+                        "operationId",
+                        "assignmentInboxId",
+                        "mode",
+                        "status",
+                        "generation",
+                        "startCommit",
+                        "role",
+                        "sourceGeneration",
+                        "chosenAt",
+                        "isRemoteUnread",
+                        "hasGitSettings",
+                        "isReadOnly"
+                    ]
+                },
+                "provider": {
+                    "type": "string"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "effort": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "agentId",
+                "name",
+                "parentId",
+                "inboxId",
+                "workspaceMode",
+                "isReadOnly",
+                "provider",
+                "model",
+                "effort"
+            ]
+        }
+    }
+}

@@ -352,6 +352,15 @@ final readonly class HookProtocol extends JsonHookProtocol
      * {@inheritDoc}
      */
     #[Override]
+    public function endsFailedServerTools(): bool
+    {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function toolCallIdOf(array $meta): Option
     {
         return Option::fromValue($meta[self::TOOL_CALL_META] ?? null)->filter(is_string(...));

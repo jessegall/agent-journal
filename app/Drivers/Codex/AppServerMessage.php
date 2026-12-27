@@ -7,6 +7,7 @@ namespace App\Drivers\Codex;
 use App\Drivers\JsonLine;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\ContextUsage;
+use App\Engine\Drivers\Dto\ToolFailure;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\PromptOutcome;
 use App\Engine\Options\None;
@@ -47,6 +48,25 @@ final readonly class AppServerMessage
     private const array ITEM_TYPE = ['params', 'item', 'type'];
 
     private const array ITEM_TEXT = ['params', 'item', 'text'];
+
+    private const array ITEM_ID = ['params', 'item', 'id'];
+
+    private const array ITEM_STATUS = ['params', 'item', 'status'];
+
+    private const array ITEM_SERVER = ['params', 'item', 'server'];
+
+    private const array ITEM_TOOL = ['params', 'item', 'tool'];
+
+    private const array ITEM_ERROR = ['params', 'item', 'error', 'message'];
+
+    private const array ITEM_ANSWER = ['params', 'item', 'result', 'content'];
+
+    /**
+     * The type of an item for a tool of an MCP server.
+     */
+    private const string SERVER_TOOL_ITEM_TYPE = 'mcpToolCall';
+
+    private const string FAILED_STATUS = 'failed';
 
     private const array TURN_STATUS = ['params', 'turn', 'status'];
 
@@ -251,6 +271,56 @@ final readonly class AppServerMessage
     public function agentText(): Option
     {
         return $this->line->text(...self::ITEM_TEXT);
+    }
+
+    /**
+     * The tool of a server the message says failed, with why; none for any other message.
+     *
+     * @return Option<ToolFailure>
+     */
+    public function toolFailure(): Option
+    {
+        if (! $this->isServerToolFailure()) {
+            return new None();
+        }
+
+        $toolName = implode('__', [
+            'mcp',
+            ...$this->line->text(...self::ITEM_SERVER),
+            ...$this->line->text(...self::ITEM_TOOL),
+        ]);
+
+        $output = $this->failureReason();
+
+        return $this->line->text(...self::ITEM_ID)->map(static fn (string $callId): ToolFailure => new ToolFailure(
+            $toolName,
+            $callId,
+            $output,
+        ));
+    }
+
+    /**
+     * Whether the message is the end of a tool of a server that failed.
+     */
+    private function isServerToolFailure(): bool
+    {
+        return $this->line->isTextAt(self::ITEM_COMPLETED, self::METHOD)
+            && $this->line->isTextAt(self::SERVER_TOOL_ITEM_TYPE, ...self::ITEM_TYPE)
+            && $this->line->isTextAt(self::FAILED_STATUS, ...self::ITEM_STATUS);
+    }
+
+    /**
+     * Why the tool of the message failed: what its server refused the call with, or else the text of its answer.
+     */
+    private function failureReason(): string
+    {
+        $texts = [];
+
+        foreach ($this->line->entries(...self::ITEM_ANSWER) as $part) {
+            array_push($texts, ...$part->text('text'));
+        }
+
+        return $this->line->text(...self::ITEM_ERROR)->getOrElse(implode("\n", $texts));
     }
 
     /**

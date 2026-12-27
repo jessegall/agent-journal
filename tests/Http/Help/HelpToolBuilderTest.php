@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http\Help;
 
+use App\Http\Data\Help\ToolAnswerData;
 use App\Http\Data\Help\ToolChoiceData;
 use App\Http\Data\Help\ToolFieldData;
 use App\Http\Enums\ToolExampleType;
@@ -44,6 +45,45 @@ final class HelpToolBuilderTest extends EngineTestCase
         }
 
         $this->assertGreaterThan(100, $count);
+    }
+
+    public function test_every_tool_of_the_journal_shows_what_it_gives_back(): void
+    {
+        $this->actor();
+
+        $builder = $this->app->make(HelpToolBuilder::class);
+
+        $silent = [];
+
+        foreach ($this->app->make(ToolGroupCollector::class)->groups() as $group) {
+            foreach ($group->tools as $tool) {
+                $answer = $builder->toolNamed($tool->name())->get()->answer;
+
+                if ($answer->filter(self::saysSomething(...))->isEmpty()) {
+                    $silent[] = $tool->name();
+                }
+            }
+        }
+
+        $this->assertSame([], $silent, 'Record them with composer tools:answers');
+    }
+
+    public function test_an_answer_keeps_its_order_and_says_which_fields_may_be_missing(): void
+    {
+        $this->actor();
+
+        $answer = $this->app->make(HelpToolBuilder::class)->toolNamed('tasks_create')->get()->answer->get();
+        $fields = array_column($answer->fields, null, 'name');
+
+        $this->assertSame('id', array_key_first($fields));
+        $this->assertTrue($fields['id']->mark->isEmpty());
+        $this->assertSame('01J…', $fields['id']->example->get()->text);
+        $this->assertContains('testing', $fields['status']->values);
+
+        $answer = $this->app->make(HelpToolBuilder::class)->toolNamed('task_overview')->get()->answer->get();
+        $outcome = array_column($answer->fields, null, 'name')['outcome'];
+
+        $this->assertSame(__('core.http.help.tool_field.may_miss'), $outcome->mark->get());
     }
 
     public function test_the_required_fields_come_first_with_their_limits_and_values(): void
@@ -129,6 +169,14 @@ final class HelpToolBuilderTest extends EngineTestCase
     private function fieldsOf(string $name): array
     {
         return $this->app->make(HelpToolBuilder::class)->toolNamed($name)->get()->fields;
+    }
+
+    /**
+     * Whether the answer has fields, or an example of the text it is.
+     */
+    private static function saysSomething(ToolAnswerData $answer): bool
+    {
+        return $answer->fields !== [] || $answer->example->isDefined();
     }
 
     /**

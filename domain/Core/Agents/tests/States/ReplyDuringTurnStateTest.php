@@ -150,6 +150,23 @@ final class ReplyDuringTurnStateTest extends EngineTestCase
         $this->assertSame(0, $this->owedCountOf($this->agent));
     }
 
+    public function test_a_covered_message_the_driver_wrote_down_as_given_is_not_named(): void
+    {
+        $this->startTurn();
+
+        $givenId = $this->write();
+        $newestId = $this->write();
+
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $this->answer($newestId);
+
+        $shown = ['journal_shown_messages' => [$givenId]];
+        $told = $this->listen(HookType::ToolFinished, ToolType::Journal, $shown)->context->getOrElse('');
+
+        $this->assertStringNotContainsString($givenId, $told);
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
     public function test_a_covered_message_that_came_with_the_prompt_is_not_named(): void
     {
         $givenId = $this->write();

@@ -8,6 +8,7 @@ use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\ContextUsage;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\DriverOutput;
+use App\Engine\Drivers\Dto\ToolFailure;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\HookResponse;
@@ -27,6 +28,13 @@ class EventRecorder implements DriverListener
      * @var list<DriverOutputType>
      */
     public array $turnEnds = [];
+
+    /**
+     * The tools that failed, in order.
+     *
+     * @var list<ToolFailure>
+     */
+    public array $failedTools = [];
 
     /**
      * The tokens each report gave, in order.
@@ -91,6 +99,12 @@ class EventRecorder implements DriverListener
 
     #[Override]
     public function finishText(): void {}
+
+    #[Override]
+    public function failTool(ToolFailure $failure): void
+    {
+        $this->failedTools[] = $failure;
+    }
 
     #[Override]
     public function addTokens(int $tokens): void

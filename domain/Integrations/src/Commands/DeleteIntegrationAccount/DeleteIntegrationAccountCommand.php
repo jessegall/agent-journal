@@ -16,7 +16,8 @@ use Domain\Integrations\Commands\IntegrationAccountCommand;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
- * Deletes an account, fails the project folders its unfinished clones were filling, and erases its sealed token.
+ * Deletes an account, fails the project folders its unfinished clones were filling, and erases its sealed token, which
+ * its service ends as well when that was chosen.
  *
  * @extends IntegrationAccountCommand<null>
  */
@@ -30,5 +31,6 @@ final readonly class DeleteIntegrationAccountCommand extends IntegrationAccountC
     public function __construct(
         #[Target(IntegrationAccount::class)]
         public string $accountId,
+        public bool $endsKey = false,
     ) {}
 }

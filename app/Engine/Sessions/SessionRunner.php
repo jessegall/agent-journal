@@ -378,7 +378,9 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $receivers = $this->journal->extensions()->implementing(TurnTextReceiver::class)->make();
 
-        $collector->openRun($origin, [...$receivers, new RunTextKeeper($this->texts)]);
+        $failedTools = new FailedToolRecorder($driverRun->id, $this->commands);
+
+        $collector->openRun($origin, [...$receivers, new RunTextKeeper($this->texts)], new Some($failedTools));
 
         $played = new PlayedTurn($turn, $tokenedStart, $origin, $collector);
 

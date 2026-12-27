@@ -5,6 +5,7 @@
 #   limits, subscription: the limits of the subscription, with its name.
 #   texts: what the agent wrote since its last tool or since the user's message, each text with its id and how long ago it
 #          was written.
+#   shownMessages: the ids of the messages of the journal a hook gave the agent, which Codex keeps as words of the developer.
 def age: .timestamp? // "" | sub("\\.[0-9]+Z$"; "Z") | try (now - fromdateiso8601 | ceil) catch null;
 # Patch verification errors have no finish hook.
 def failed_patches:
@@ -32,6 +33,8 @@ failed_patches as $failures
         then . + [{id: $item.id, text: ([$item.content[] | .text // empty] | join(""))}
             + (if $item.age == null then {} else {secondsAgo: $item.age} end)]
     else . end)) as $texts
+| [.[] | select(.type == "response_item") | .payload | select(.type == "message" and .role == "developer")
+    | .content[]?.text? | strings | scan("\\[inbox=[0-9a-z]{26}, message=([0-9a-z]{26})")[0]] as $shown
 | (if $tokens == null then {} else {
       tokens: $tokens,
       window: $window,
@@ -45,4 +48,5 @@ failed_patches as $failures
   + (if $effort == null then {} else {effort: $effort} end)
   + (if $texts == [] then {} else {texts: $texts} end)
   + (if $failures == [] then {} else {toolFailures: $failures} end)
+  + (if $shown == [] then {} else {shownMessages: ($shown | unique)} end)
 | select(. != {})

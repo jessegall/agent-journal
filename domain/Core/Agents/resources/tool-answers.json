@@ -1,0 +1,328 @@
+{
+    "answers": {
+        "agents_clean_up": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "accountId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "parentId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "ownerActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "driver": {
+                    "type": "string"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "effort": {
+                    "type": "string"
+                },
+                "startType": {
+                    "type": "string"
+                },
+                "originSubject": {
+                    "type": "string"
+                },
+                "isDismissed": {
+                    "type": "boolean"
+                },
+                "compactWindow": {
+                    "type": "integer"
+                },
+                "isNative": {
+                    "type": "boolean"
+                },
+                "worksInAgentContainer": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "accountId",
+                "parentId",
+                "ownerActorId",
+                "number",
+                "name",
+                "driver",
+                "model",
+                "effort",
+                "startType",
+                "originSubject",
+                "isDismissed",
+                "compactWindow",
+                "isNative",
+                "worksInAgentContainer"
+            ]
+        },
+        "agents_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "accountId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "ownerActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "isDismissed": {
+                    "type": "boolean"
+                },
+                "compactWindow": {
+                    "type": "integer"
+                },
+                "isNative": {
+                    "type": "boolean"
+                },
+                "worksInAgentContainer": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "accountId",
+                "ownerActorId",
+                "number",
+                "isDismissed",
+                "compactWindow",
+                "isNative",
+                "worksInAgentContainer"
+            ]
+        },
+        "agents_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "agents_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "model": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name",
+                            "model"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "agents_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "accountId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "ownerActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "driver": {
+                    "type": "string"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "effort": {
+                    "type": "string"
+                },
+                "isDismissed": {
+                    "type": "boolean"
+                },
+                "compactWindow": {
+                    "type": "integer"
+                },
+                "isNative": {
+                    "type": "boolean"
+                },
+                "worksInAgentContainer": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "accountId",
+                "ownerActorId",
+                "number",
+                "driver",
+                "model",
+                "effort",
+                "isDismissed",
+                "compactWindow",
+                "isNative",
+                "worksInAgentContainer"
+            ]
+        },
+        "messages_create_many": {
+            "type": "object",
+            "properties": {
+                "sent": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "inbox": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "inbox",
+                            "number"
+                        ]
+                    }
+                },
+                "leftOut": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "agent": {
+                                "type": "string"
+                            },
+                            "reason": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "agent",
+                            "reason"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "sent",
+                "leftOut"
+            ]
+        },
+        "overview_read": {
+            "type": "string"
+        },
+        "processes_await": {
+            "type": "string"
+        },
+        "processes_stop_all": {
+            "type": "string"
+        }
+    }
+}

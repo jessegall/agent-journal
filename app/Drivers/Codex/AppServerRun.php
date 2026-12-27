@@ -141,6 +141,8 @@ final class AppServerRun extends JsonLinesRun
 
             $this->passOnWords($message);
 
+            $message->toolFailure()->forAll($this->events->failTool(...));
+
             if ($message->isAgentMessage()) {
                 $this->events->finishText();
 

@@ -104,7 +104,7 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(StateTone::Busy, $runningCard->value->tone);
     }
 
-    public function test_a_background_command_that_runs_offers_stop_and_one_waited_for_says_when_its_output_shows(): void
+    public function test_a_card_has_no_button_and_one_waited_for_says_when_its_output_shows(): void
     {
         $now = CarbonImmutable::now();
 
@@ -127,15 +127,13 @@ final class CommandCardTest extends EngineTestCase
         );
 
         $this->assertSame('server', $background->title);
-        $this->assertTrue($background->action->isDefined());
-        $this->assertTrue($waited->action->isEmpty());
+        $this->assertTrue($background->action->isEmpty());
         $this->assertSame(__('chat.command_card.output_when_ended'), $waited->emptyText);
-        $this->assertTrue($stopped->action->isEmpty());
         $this->assertSame(RecordCardStatus::Ended, $stopped->status);
         $this->assertSame(IconStatus::Cancelled, $stopped->iconStatus->get());
     }
 
-    public function test_a_queued_command_stays_open_and_can_be_stopped(): void
+    public function test_a_queued_command_stays_open_and_only_its_panel_has_stop(): void
     {
         $queued = $this->process(ProcessStatus::Queued, new Some('tests'));
         $card = CommandCardData::ofObservation($queued, '/chats', CarbonImmutable::now());
@@ -143,7 +141,8 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(RecordCardStatus::Open, $card->status);
         $this->assertSame('Queued · 2nd', $card->value?->text->get());
         $this->assertFalse($card->value?->isCounting);
-        $this->assertTrue($card->action->isDefined());
+        $this->assertTrue($card->action->isEmpty());
+        $this->assertTrue($card->withStop($queued->process)->action->isDefined());
     }
 
     public function test_the_memory_of_a_command_stands_behind_its_value_and_nothing_when_nobody_knows(): void

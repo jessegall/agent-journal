@@ -21,6 +21,7 @@ use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
+use Domain\Integrations\Support\VersionControlFinder;
 use Illuminate\Container\Container;
 
 /**
@@ -56,7 +57,7 @@ final class IntegrationAccountActionsData extends RecordActionsData
             return self::of([]);
         }
 
-        $actions = self::of([])
+        $actions = self::of(self::keyEndingOf($integrationAccount))
             ->withForm(__('core.frontend.words.rename'), self::renameForm($integrationAccount))
             ->withDeleteAction(self::disconnectOf($integrationAccount));
 
@@ -137,6 +138,46 @@ final class IntegrationAccountActionsData extends RecordActionsData
         $form = self::cloneForm($integrationAccount->asResource());
 
         return $actions->withPrimaryForm(__('integrations.form.clone'), $form);
+    }
+
+    /**
+     * Disconnects the account and has its service end the token, once the viewer confirmed it; none at a service that
+     * ends no tokens.
+     *
+     * @param  IntegrationAccount  $integrationAccount
+     * @return list<PageActionData>
+     */
+    private static function keyEndingOf(IntegrationAccount $integrationAccount): array
+    {
+        $services = Container::getInstance()->make(VersionControlFinder::class);
+
+        if (! $services->endsKeysAt($integrationAccount->provider)) {
+            return [];
+        }
+
+        $resource = $integrationAccount->asResource();
+
+        $values = [
+            'notice' => $resource->disconnectedNotice(),
+            'endsKey' => true,
+        ];
+
+        $action = PageActionData::ofCommand(
+            __('integrations.form.disconnect_ending'),
+            DeleteIntegrationAccountCommand::class,
+            $resource->id,
+            $values,
+        );
+
+        return [
+            $action
+                ->withConfirm(__('integrations.form.disconnect_ending.confirm', [
+                    'label' => $integrationAccount->displayName(),
+                ]))
+                ->withConfirmLine(__('integrations.form.disconnect_ending.line'))
+                ->removing($resource->id)
+                ->asDangerous(),
+        ];
     }
 
     /**

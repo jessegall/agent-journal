@@ -11,6 +11,7 @@ use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
 use Domain\Integrations\Data\StartPushAttemptData;
 use Domain\Integrations\Data\UpdateRepositoryPublicationData;
+use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Dto\PushAttempt;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Models\RepositoryPublication;
@@ -113,12 +114,29 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         }
 
         $permit = $access->permitForPublication($publication);
-        $isPrivate = $publication->visibility->isPrivate();
-        $service = $services->creatorAt($permit->provider);
-        $repository = $service->createRepository($permit, $publication->name, $isPrivate);
+        $repository = self::newRepositoryOf($publication, $services, $permit);
         $data = UpdateRepositoryPublicationData::made($repository);
 
         $commands->dispatch(new UpdateRepositoryPublicationCommand($publication->id, $data));
+    }
+
+    /**
+     * Makes the repository in the group of the publication, or in the user's own space without one, and gives its path.
+     */
+    private static function newRepositoryOf(
+        RepositoryPublication $publication,
+        VersionControlFinder $services,
+        KeyPermit $permit,
+    ): string {
+        $name = $publication->name;
+        $isPrivate = $publication->visibility->isPrivate();
+
+        foreach ($publication->group as $group) {
+            return $services->groupCreatorAt($permit->provider)
+                ->createRepositoryIn($permit, $group, $name, $isPrivate);
+        }
+
+        return $services->creatorAt($permit->provider)->createRepository($permit, $name, $isPrivate);
     }
 
     /**

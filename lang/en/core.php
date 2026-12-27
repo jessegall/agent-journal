@@ -596,11 +596,13 @@ return [
     'frontend.framework.page_table.drawn_twice' => 'The page :name is drawn by both :first and :second.',
     'frontend.help.all' => 'All',
     'frontend.help.all_tools' => 'All tools',
+    'frontend.help.answer' => 'Answer',
     'frontend.help.build' => 'Build',
     'frontend.help.call' => 'Call',
     'frontend.help.close_to_it' => 'Close to it',
     'frontend.help.fields' => 'Fields',
     'frontend.help.find_a_tool' => 'Find a tool',
+    'frontend.help.gives_back' => 'Gives back',
     'frontend.help.no_tools' => 'No tools',
     'frontend.help.required' => 'Required',
     'frontend.help.search_all' => 'Search all help',
@@ -859,6 +861,8 @@ return [
     'http.help.search' => 'Search help',
     'http.help.title' => 'Help',
     'http.help.tool_count' => '{1} :count tool|[2,*] :count tools',
+    'http.help.tool_field.may_miss' => 'May be missing',
+    'http.help.tool_field.required' => 'Required',
     'http.help.tool_type.at_least' => ', at least :count',
     'http.help.tool_type.at_most' => ', at most :count',
     'http.help.tool_type.between' => ', :lowest to :highest',
@@ -1395,6 +1399,10 @@ return [
     'search_refused.unknown_attribute' => 'A :type has no :attribute to search. It has: :offered.',
     'search_refused.unknown_type' => 'There is no :type to search. There are: :offered.',
 
+    // ----------[ Sessions ]----------
+
+    'sessions.tool_without_end' => 'This tool failed. Its program does not say why.',
+
     // ----------[ Setup ]----------
 
     'setup.wrong_code' => 'Wrong code · Try the newest one',
@@ -1654,6 +1662,9 @@ return [
     'terminal_texts.existing.removing_unfinished' => 'Removing the unfinished install in :folder.',
     'terminal_texts.existing.returning' => 'The install did not finish. Starting the journal in :folder again.',
     'terminal_texts.existing.undeleted' => 'The old journal could not be deleted. Run docker compose down --volumes in :folder, then delete that folder.',
+    'terminal_texts.install.buildkit_changed' => 'The download of BuildKit is not the file its makers published.',
+    'terminal_texts.install.buildkit_none' => 'BuildKit has no version for this processor: :processor',
+    'terminal_texts.install.buildkit_not_started' => 'BuildKit did not start.',
     'terminal_texts.install.certificate_late' => 'The certificate of your domain is not there yet. Your browser warns until it is; look again in a few minutes.',
     'terminal_texts.install.certificate_limit' => 'Let\'s Encrypt gives no more certificates for this domain until :time, as it had five in a week. Your browser warns until then.',
     'terminal_texts.install.certificate_refused' => 'The certificate of your domain was refused, so your browser warns: :reason',
@@ -1743,6 +1754,7 @@ return [
     'terminal_texts.menu.preparing_stopped' => 'Preparing stopped',
     'terminal_texts.menu.press_enter' => 'Press Enter to continue.',
     'terminal_texts.menu.press_enter_back' => 'Press Enter to go back.',
+    'terminal_texts.menu.press_enter_for' => 'Press Enter for: :choice',
     'terminal_texts.menu.proxy_to_port' => 'Send your proxy to port :port on this server.',
     'terminal_texts.menu.quit' => 'Nothing was installed. What you typed is kept for the next time you run the line.',
     'terminal_texts.menu.reach_note_proxy' => 'Point your proxy for :domain at {field.address}.',

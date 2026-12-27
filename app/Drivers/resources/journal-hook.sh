@@ -6,7 +6,8 @@ set -eu
 . "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/signed-request.sh"
 
 # What a driver's context reader found, as the hook names it: a number of tokens, or the tokens with the context's
-# window, the effort, the limits of the subscription, what the agent wrote and the driver's own prompts on a schedule.
+# window, the effort, the limits of the subscription, what the agent wrote, the driver's own prompts on a schedule and the messages
+# it gave the agent.
 CONTEXT_FACTS='if type == "object"
     then {
         journal_context_tokens: .tokens,
@@ -16,7 +17,8 @@ CONTEXT_FACTS='if type == "object"
         journal_usage_limits: .limits,
         journal_texts: .texts,
         journal_tool_failures: .toolFailures,
-        journal_scheduled_prompts: .scheduled
+        journal_scheduled_prompts: .scheduled,
+        journal_shown_messages: .shownMessages
     } | with_entries(select(.value))
     else {journal_context_tokens: .} end'
 

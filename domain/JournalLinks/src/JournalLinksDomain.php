@@ -57,6 +57,7 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\States\JournalLinksRootState;
 use Domain\JournalLinks\States\OutsiderTurnState;
 use Domain\JournalLinks\Support\InviteLifetime;
+use Domain\JournalLinks\Support\LinkedJournalSender;
 use Domain\JournalLinks\Support\LinkedMessageListener;
 use Domain\JournalLinks\Support\RemoteActorReader;
 use Domain\JournalLinks\Tunnels\Ngrok;
@@ -115,6 +116,7 @@ use Override;
         TunnelServiceSource::class,
         SharedChatsBlock::class,
         TunnelKeeper::class,
+        LinkedJournalSender::class,
         Tunler::class,
         Ngrok::class,
     ],

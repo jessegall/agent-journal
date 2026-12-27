@@ -400,9 +400,9 @@ fill_screen() {
     printf '%s\n' "$3/filled.json"
 }
 
-# The screen as plain lines, its marks filled from the values: a numbered row is chosen by its number, fields are typed
-# one by one, Enter goes on where the screen offers it, a screen of work follows it until it is finished, and any other
-# goes back at Enter.
+# The screen as plain lines, its marks filled from the values: a numbered row is chosen by its number, or the usual one by
+# Enter, the fields of a screen with nothing else are typed one by one, Enter goes on where the screen offers it, a screen
+# of work follows it until it is finished, and any other goes back at Enter.
 show_screen_plainly() {
     local screen=$1 values=${2:-} shown status=0
     shown=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
@@ -436,18 +436,35 @@ choose_plainly() {
     esac
 }
 
-# Asks for the number of a choice until one of them is typed, and gives that choice.
+# Asks for the number of a choice until one of them is typed, and gives that choice; Enter alone takes the usual one. A
+# text field among the choices is typed first, and the choices are written again with it.
 choose_number_plainly() {
-    local line choice
+    local line choice usual
+    usual=$(jq -r --arg part usual -f "$JOURNAL_BUNDLE/screen-plain.jq" "$1") || return 1
     while :; do
+        [ -z "$usual" ] || print_text menu.press_enter_for choice "$usual" > /dev/tty
         printf '%s' '> ' > /dev/tty
         IFS= read -r line < /dev/tty || return 1
         choice=$(jq -c --arg answer "$line" -f "$JOURNAL_BUNDLE/screen-plain-answer.jq" "$1") || return 1
-        [ -z "$choice" ] || break
-        print_text menu.choose_number > /dev/tty
+        case "$(printf '%s\n' "$choice" | jq -r '.action')" in
+            choose) break ;;
+            type) type_row_plainly "$1" "$choice" || return 1 ;;
+            *) print_text menu.choose_number > /dev/tty ;;
+        esac
         jq -r --arg part choices -f "$JOURNAL_BUNDLE/screen-plain.jq" "$1" > /dev/tty || return 1
     done
     printf '%s\n' "$choice"
+}
+
+# Asks for the text of the field that was chosen among the rows, and puts it in the screen's file; Enter keeps what it has.
+type_row_plainly() {
+    local line
+    printf '%s: ' "$(printf '%s\n' "$2" | jq -r '.label')" > /dev/tty
+    IFS= read -r line < /dev/tty || return 1
+    [ -n "$line" ] || return 0
+    printf '%s\n' "$2" | jq -c --arg value "$line" '{(.key): $value}' > "$1.line" || return 1
+    keep_typed_fields "$1" "$1.line"
+    rm -f -- "$1.line"
 }
 
 # Waits until the work of the screen is finished, and writes how far it is each time that changes: its step, every ten
@@ -667,7 +684,8 @@ read_paste() {
 keep_typed_fields() {
     [ -f "$2" ] || return 0
     jq --slurpfile typed "$2" '($typed[0] // {}) as $given
-        | .sections |= map(if .type == "field" and ($given | has(.field.name)) then .field.value = $given[.field.name] else . end)' \
+        | .sections |= map(.field.name as $name
+            | if .type == "field" and ($given | has($name)) then .field.value = $given[$name] else . end)' \
         "$1" > "$1.typed" && mv "$1.typed" "$1"
 }
 

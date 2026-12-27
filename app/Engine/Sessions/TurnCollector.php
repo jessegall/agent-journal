@@ -8,6 +8,7 @@ use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\ContextUsage;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\DriverOutput;
+use App\Engine\Drivers\Dto\ToolFailure;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\HookResponse;
@@ -63,6 +64,13 @@ final class TurnCollector implements DriverListener
      */
     private Option $finalText;
 
+    /**
+     * What keeps the failed tools of the run, once it is opened.
+     *
+     * @var Option<FailedToolRecorder>
+     */
+    private Option $failedTools;
+
     private bool $isCompleted = false;
 
     /**
@@ -99,6 +107,7 @@ final class TurnCollector implements DriverListener
         $this->finalText = None::create();
         $this->subscription = None::create();
         $this->contextPercent = None::create();
+        $this->failedTools = None::create();
         $this->ended = new EndedTurn();
     }
 
@@ -154,13 +163,15 @@ final class TurnCollector implements DriverListener
     }
 
     /**
-     * Sets the run the turn works in, and who receives what the agent writes in it.
+     * Sets the run the turn works in, who receives what the agent writes in it and what keeps its failed tools.
      *
      * @param  RunOrigin  $origin
      * @param  list<TurnTextReceiver>  $receivers
+     * @param  Option<FailedToolRecorder>  $failedTools
      */
-    public function openRun(RunOrigin $origin, array $receivers): void
+    public function openRun(RunOrigin $origin, array $receivers, Option $failedTools = new None()): void
     {
+        $this->failedTools = $failedTools;
         $this->origin = Some::create($origin);
         $this->texts = Some::create(new TurnTextStream($origin, $receivers));
     }
@@ -234,6 +245,15 @@ final class TurnCollector implements DriverListener
     public function addUsageLimits(array $limits): void
     {
         $this->usageLimits = UsageLimitData::newestOf(...$this->usageLimits, ...$limits);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function failTool(ToolFailure $failure): void
+    {
+        $this->failedTools->forAll(static fn (FailedToolRecorder $recorder) => $recorder->record($failure));
     }
 
     /**

@@ -12,10 +12,7 @@ use App\Http\Requests\AddUserRequest;
 use App\Models\User;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Context;
 use Illuminate\Testing\TestResponse;
-use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Symfony\Component\HttpFoundation\Response;
@@ -200,16 +197,6 @@ final class UsersPageTest extends EngineTestCase
     private static function linkStep(User $user): DialogReferenceData
     {
         return DialogReferenceData::forRecord(UserAddedDialog::class, $user->id);
-    }
-
-    /**
-     * @return void
-     */
-    private function signOut(): void
-    {
-        Auth::logout();
-        Context::flush();
-        Inertia::flushShared();
     }
 
     /**

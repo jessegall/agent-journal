@@ -1,0 +1,102 @@
+{
+    "answers": {
+        "notifications_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "unread",
+                        "read"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "status"
+            ]
+        },
+        "notifications_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "notifications_update": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "examples": [
+                            "01J…"
+                        ]
+                    },
+                    "actorId": {
+                        "type": "string",
+                        "examples": [
+                            "01J…"
+                        ]
+                    },
+                    "number": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "recipient": {
+                        "type": "string",
+                        "examples": [
+                            "01J…"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "unread",
+                            "read"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "actorId",
+                    "number",
+                    "title",
+                    "text",
+                    "recipient",
+                    "status",
+                    "createdAt",
+                    "updatedAt"
+                ]
+            }
+        }
+    }
+}

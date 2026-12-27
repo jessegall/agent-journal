@@ -90,6 +90,7 @@ use App\Engine\Sessions\Commands\RecordDriverImage\RecordDriverImageCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordHookCalls\RecordHookCallsCommand;
+use App\Engine\Sessions\Commands\RecordToolFailure\RecordToolFailureCommand;
 use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
@@ -368,6 +369,7 @@ final class CoreClassRegistry
         HandleHookEventsCommand::class,
         ReceiveHookCallCommand::class,
         RecordFileChangesCommand::class,
+        RecordToolFailureCommand::class,
         RecordToolRefusalCommand::class,
         FinishProcessCommand::class,
         MoveProcessToBackgroundCommand::class,

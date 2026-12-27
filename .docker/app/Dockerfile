@@ -32,7 +32,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,t
 # PHP with the journal's extensions and Composer, and nothing of the journal: it changes only with the PHP version or
 # the extension list, so every later stage starts from its cache. Named by its exact release, so every journal of one
 # version runs the same server.
-FROM dunglas/frankenphp:1.14.2-php8.6.1@sha256:34a37bfc4191e800c03000e038e0ecd13e24f54a89596ad0289e504fb2fd5d6c AS php
+FROM dunglas/frankenphp:1.14.3-php8.6.1@sha256:277a8773f66749cf56f64d645ac9277797dd9c7c7cc728f4c66eee5bc860143e AS php
 
 RUN install-php-extensions pcntl pdo_pgsql intl zip bcmath opcache mbstring
 

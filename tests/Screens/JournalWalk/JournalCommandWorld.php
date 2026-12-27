@@ -69,7 +69,10 @@ enum JournalCommandWorld: string
             self::AllowedChat, self::BrokenChats => ['start' => 'key:text:c'],
             self::UnknownFolder, self::UnansweredChat => ['start' => 'key:escape'],
             self::LeftoverLogins, self::EndedChat => ['start' => 'item:start'],
-            self::UnsentFiles => ['project-files' => 'item:send'],
+            self::UnsentFiles => [
+                'project-files' => 'item:send',
+                'failure' => 'key:escape',
+            ],
             self::ResumableSession => ['start' => 'key:text:s'],
             self::RunningChats => ['settings' => 'key:escape'],
             self::SeveralJournals, self::JournalDown, self::NewerClient => ['start' => 'key:escape'],

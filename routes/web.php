@@ -35,6 +35,7 @@ use App\Http\Controllers\Setup\SaveSetupCodeController;
 use App\Http\Controllers\Setup\SaveSetupEmailController;
 use App\Http\Controllers\Setup\SaveSetupNameController;
 use App\Http\Controllers\ShowProcessProgressController;
+use App\Http\Controllers\ShowSenderController;
 use App\Http\Controllers\SignIn\ConfirmSignInCodeController;
 use App\Http\Controllers\SignIn\SignInController;
 use App\Http\Controllers\SignIn\SignOutController;
@@ -180,5 +181,9 @@ Route::prefix('/uploads/texts/{type}/{record}')->middleware('auth')->group(funct
 });
 
 Route::get('/', HomeController::class)->middleware('auth')->name('home');
+
+// The front door asks this before it takes a large form or file, with the headers of its sender alone.
+Route::get('/sender', ShowSenderController::class)->name('sender.show');
+
 Route::get('/tab', ReadTabController::class)->middleware('auth')->name('tab.read');
 Route::fallback(NotFoundResponder::class)->middleware('auth');

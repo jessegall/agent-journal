@@ -122,6 +122,31 @@ final class GitlabVersionControlTest extends EngineTestCase
         $this->service()->createRepository($this->permit(), self::TAKEN_PROJECT, isPrivate: true);
     }
 
+    public function test_a_project_goes_to_the_group_of_the_path(): void
+    {
+        $path = $this->service()->createRepositoryIn($this->permit(), self::GROUP, 'planner', isPrivate: true);
+
+        $this->assertSame('acme/web/planner', $path);
+
+        Http::assertSent(static fn (Request $sent): bool => $sent->method() === 'POST'
+            && $sent['namespace_id'] === self::GROUP_ID);
+    }
+
+    #[TestWith([self::READ_GROUP])]
+    #[TestWith(['acme/unknown'])]
+    public function test_a_group_where_the_user_makes_no_projects_is_refused_at_the_group(string $group): void
+    {
+        try {
+            $this->service()->createRepositoryIn($this->permit(), $group, 'planner', isPrivate: true);
+        } catch (RepositoryPublicationRefused $refused) {
+            $this->assertSame('group', $refused->field()->get());
+
+            return;
+        }
+
+        $this->fail('The project was made.');
+    }
+
     private function service(): GitlabVersionControl
     {
         return $this->app->make(GitlabVersionControl::class);

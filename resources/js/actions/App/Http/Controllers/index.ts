@@ -9,6 +9,7 @@ import Hooks from './Hooks'
 import Records from './Records'
 import Texts from './Texts'
 import HomeController from './HomeController'
+import ShowSenderController from './ShowSenderController'
 import ReadTabController from './ReadTabController'
 import RenderPageController from './RenderPageController'
 import OpenChildCardController from './OpenChildCardController'
@@ -26,6 +27,7 @@ const Controllers = {
     Records: Object.assign(Records, Records),
     Texts: Object.assign(Texts, Texts),
     HomeController: Object.assign(HomeController, HomeController),
+    ShowSenderController: Object.assign(ShowSenderController, ShowSenderController),
     ReadTabController: Object.assign(ReadTabController, ReadTabController),
     RenderPageController: Object.assign(RenderPageController, RenderPageController),
     OpenChildCardController: Object.assign(OpenChildCardController, OpenChildCardController),

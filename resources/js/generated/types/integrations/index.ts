@@ -278,6 +278,7 @@ readonly branch: string | null,
 export type CreateRepositoryPublicationData = {
 readonly name: string,
 readonly visibility: RepositoryVisibility,
+readonly group: string | null,
 };
 export type DecidedRepositoryData = {
 readonly repository: string,
@@ -1377,6 +1378,7 @@ readonly attempt: number,
 readonly tokenDigest: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly group: string | null,
 readonly account: IntegrationAccountResource | null,
 };
 export type RepositoryPublicationStatus = 'creating' | 'pushing' | 'published' | 'failed';
@@ -1681,7 +1683,8 @@ export const createRepositoryImportLimits = {
     "branch": 255
 }
 export const createRepositoryPublicationLimits = {
-    "name": 100
+    "name": 100,
+    "group": 255
 }
 export const describedServiceLimits = {
     "name": 80

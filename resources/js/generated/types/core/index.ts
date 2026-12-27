@@ -1258,6 +1258,7 @@ export type HelpToolData = {
 readonly name: string,
 readonly description: string,
 readonly fields: ToolFieldData[],
+readonly answer: ToolAnswerData | null,
 readonly related: ReadingLinkData[],
 };
 export type HelpToolGroupData = {
@@ -3632,6 +3633,15 @@ readonly isImage: boolean,
 export type TextWordsOfferData = {
 readonly component: PageComponentData,
 };
+export type ToolAnswerData = {
+readonly typeLabel: string,
+readonly isList: boolean,
+readonly fields: ToolFieldData[],
+readonly example: ToolExampleData | null,
+};
+export type ToolAnswersData = {
+readonly answers: Record<string, Record<string, any>>,
+};
 export type ToolCardData = {
 readonly runId: string,
 readonly frames: ToolFrameData[],
@@ -3680,6 +3690,7 @@ readonly name: string,
 readonly typeLabel: string,
 readonly isRequired: boolean,
 readonly isList: boolean,
+readonly mark: string | null,
 readonly description: string | null,
 readonly values: string[],
 readonly fields: ToolFieldData[],
@@ -3693,6 +3704,7 @@ export type ToolOrigin = 'anywhere' | 'journal' | 'driver';
 export type ToolRefusalData = {
 readonly toolName: string,
 readonly reason: string,
+readonly callMeta: Record<string, any>,
 };
 export type ToolRuleData = {
 readonly type: ToolRuleType,

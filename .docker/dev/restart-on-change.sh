@@ -17,13 +17,13 @@ main() {
     trap 'stop_command "$child"; rm -f "$stamp" "$quiet"; exit 0' TERM INT
 
     while true; do
-        sleep "${POLL_SECONDS:-2}"
+        sleep "${POLL_SECONDS:-0.5}"
 
         if ! is_running "$child"; then
             start_command "$@"
             child=$!
         elif has_changes "$stamp"; then
-            wait_for_quiet has_changes touch "$quiet"
+            was_updated "$stamp" || wait_for_quiet has_changes touch "$quiet"
             touch "$stamp"
             stop_command "$child"
             start_command "$@"
@@ -39,7 +39,12 @@ start_command() {
 
 # Whether the journal was updated since the stamp, or, with hot reload on, the code it runs changed.
 has_changes() {
-    [ .installed-commit -nt "$1" ] || { is_hot_reload && has_code_changes "$1"; }
+    was_updated "$1" || { is_hot_reload && has_code_changes "$1"; }
+}
+
+# Whether an update was written as installed since the stamp: its files are all there by then.
+was_updated() {
+    [ .installed-commit -nt "$1" ]
 }
 
 has_code_changes() {

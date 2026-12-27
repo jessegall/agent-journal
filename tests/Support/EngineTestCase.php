@@ -52,17 +52,21 @@ use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Lottery;
 use Illuminate\Support\Str;
 use Illuminate\Support\Testing\Fakes\EventFake;
 use Illuminate\Testing\TestResponse;
+use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
 use LogicException;
 use Override;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\TimeLimits\TestAlarm;
+use Tests\Support\ToolAnswers\ListeningToolCaller;
 use Throwable;
 
 /**
@@ -100,6 +104,8 @@ abstract class EngineTestCase extends TestCase
         $this->withoutVite();
 
         $this->forgetFormRequestsWithEachRequest();
+
+        ListeningToolCaller::listenTo($this->app, static::class);
 
         // The program that reads shell commands is no outside service: a test that plays those still has them read.
         $this->app->when(HookProgram::class)->needs(Factory::class)->give(static fn (): Factory => new Factory());
@@ -310,6 +316,16 @@ abstract class EngineTestCase extends TestCase
         Account::query()->whereKey($accountId)->update(['actor_id' => null]);
 
         return $accountId;
+    }
+
+    /**
+     * Nobody is signed in from now on, as for a visitor.
+     */
+    protected function signOut(): void
+    {
+        Auth::logout();
+        Context::flush();
+        Inertia::flushShared();
     }
 
     /**

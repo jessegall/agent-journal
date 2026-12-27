@@ -21,13 +21,18 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
 
-#[Tests(IndexPluginSourcesTool::class)]
-#[Tests(StagePluginReleaseTool::class)]
 #[Tests(ReadPluginReleaseTool::class)]
+#[Tests(StagePluginReleaseTool::class)]
+#[Tests(IndexPluginSourcesTool::class)]
 #[Tests(ApprovePluginReleaseTool::class)]
+#[ToolTest(ReadPluginReleaseTool::class)]
+#[ToolTest(StagePluginReleaseTool::class)]
+#[ToolTest(IndexPluginSourcesTool::class)]
+#[ToolTest(ApprovePluginReleaseTool::class)]
 final class PluginReleaseToolsTest extends EngineTestCase
 {
     use SeedsAccounts;

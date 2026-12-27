@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Wording;
 
 use App\Engine\Parsing\MatchRemover;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -33,13 +34,16 @@ final readonly class ScriptTextValidator extends CodeValidator
     /**
      * The start of a statement for the database, which no user reads.
      */
-    private const string DATABASE_STATEMENT = '/^(?:ALTER|CREATE|DROP|GRANT) [A-Z]+ |^(?:SELECT|INSERT INTO|DELETE FROM|UPDATE) /';
+    private const string DATABASE_STATEMENT = '/^(?:ALTER|CREATE|DROP|GRANT|DO) +[A-Z]+ |^(?:SELECT|INSERT INTO|DELETE FROM|UPDATE) /';
 
     /**
-     * The words of the comment that lets the line under it write its own text: one that runs before any of the
-     * journal's files, the texts among them, are on the machine.
+     * The words of a comment that lets the line under it write its own text: one that runs before any of the journal's
+     * files, the texts among them, are on the machine, or one in the log of a container.
      */
-    private const string BEFORE_FILES_MARK = "before the journal's files are on this machine";
+    private const array OWN_TEXT_MARKS = [
+        "before the journal's files are on this machine",
+        'in the log of the container',
+    ];
 
     /**
      * What no user is shown: the words a grep looks for, and why a jq program refuses a screen it was given.
@@ -54,7 +58,7 @@ final readonly class ScriptTextValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'script-texts:4';
+        return 'script-texts:5';
     }
 
     /**
@@ -93,7 +97,7 @@ final readonly class ScriptTextValidator extends CodeValidator
         $previous = '';
 
         foreach (explode("\n", $file->code) as $index => $line) {
-            $hasSentence = self::holdsSentence($line) && ! str_contains($previous, self::BEFORE_FILES_MARK);
+            $hasSentence = self::holdsSentence($line) && ! Str::contains($previous, self::OWN_TEXT_MARKS);
             $previous = $line;
 
             if ($hasSentence) {

@@ -3,6 +3,10 @@
 
 	admin {$CADDY_SERVER_ADMIN_HOST}:{$CADDY_SERVER_ADMIN_PORT}
 
+	# How long a server that stops waits for the requests it still has. Without it one request that stays open keeps the
+	# next server from starting, and an update has sent every request it could on already.
+	grace_period 3s
+
 	# Octane's own Caddyfile with one addition: FrankenPHP adds worker threads under load, up to max_threads, and
 	# removes them when idle, so the journal serves about one thread per two active actors without a reload.
 	frankenphp {

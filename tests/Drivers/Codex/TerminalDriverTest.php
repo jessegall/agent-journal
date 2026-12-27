@@ -204,6 +204,28 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertSame(['id' => 'm2', 'text' => 'I look.'], $texts[1]);
     }
 
+    public function test_a_message_of_the_journal_counts_as_shown_once_codex_wrote_it_down_for_the_agent(): void
+    {
+        $line = static fn (string $role, string $messageId): string => json_encode([
+            'type' => 'response_item',
+            'payload' => [
+                'type' => 'message',
+                'role' => $role,
+                'content' => [['text' => 'New message: [inbox='.str_repeat('a', 26).", message={$messageId}, from=Ada]"]],
+            ],
+        ], JSON_THROW_ON_ERROR);
+
+        $givenId = str_repeat('1', 26);
+        $reader = base_path('app/Drivers/Codex/resources/context-usage.jq');
+
+        $usage = Process::input("{$line('developer', $givenId)}\n{$line('assistant', str_repeat('2', 26))}")
+            ->run(['jq', '-s', '-c', '-f', $reader])
+            ->throw()
+            ->output();
+
+        $this->assertSame([$givenId], json_decode($usage, true)['shownMessages']);
+    }
+
     public function test_the_driver_on_the_machine_signs_in_with_its_own_login_only(): void
     {
         $this->assertFalse(TerminalDriver::signsInWithHeldAccounts());

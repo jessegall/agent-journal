@@ -5,12 +5,8 @@ declare(strict_types=1);
 namespace App\Mcp;
 
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Contracts\CurrentRun;
-use App\Mcp\Attributes\SensitiveTool;
-use App\Mcp\Events\ToolRefused;
 use Carbon\CarbonImmutable;
 use Generator;
-use Illuminate\Contracts\Events\Dispatcher;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Methods\CallTool;
 use Laravel\Mcp\Server\ServerContext;
@@ -34,8 +30,7 @@ final class CallJournalTool extends CallTool
 
     public function __construct(
         private readonly UnknownArgumentReader $arguments,
-        private readonly CurrentRun $run,
-        private readonly Dispatcher $events,
+        private readonly ToolRefusalReporter $refusals,
         private readonly LoggerInterface $log,
     ) {}
 
@@ -70,10 +65,18 @@ final class CallJournalTool extends CallTool
             return $this->refusalOf($request, $tool, $reason);
         }
 
+        $this->refusals->begin((array) $request->get('_meta', []));
+
         $startedAt = CarbonImmutable::now();
 
         try {
-            return new ToolInvoker()->invoke($tool, $request);
+            $answer = new ToolInvoker()->invoke($tool, $request);
+
+            if ($answer instanceof JsonRpcResponse) {
+                $this->refusals->reportAnswer($tool, $answer);
+            }
+
+            return $answer;
         } finally {
             $this->logWhenSlow($tool, (int) $startedAt->diffInSeconds(CarbonImmutable::now()));
         }
@@ -138,15 +141,7 @@ final class CallJournalTool extends CallTool
      */
     private function refusalOf(JsonRpcRequest $request, Tool $tool, string $reason): JsonRpcResponse
     {
-        if (SensitiveTool::isOn($tool::class)) {
-            $keptReason = __('core.mcp.command_tool.refused');
-        } else {
-            $keptReason = $reason;
-        }
-
-        foreach ($this->run->origin() as $origin) {
-            $this->events->dispatch(new ToolRefused($tool->name(), $origin, $keptReason));
-        }
+        $this->refusals->report($tool, $reason);
 
         $content = Response::error($reason)->content()->toTool($tool);
 

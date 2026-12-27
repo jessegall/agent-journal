@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Override;
 
 /**
@@ -66,6 +67,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forEndedRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> forJournalTool(string $toolName)
  * @method static \App\Engine\Domains\ModelQuery<static> forPastTurns()
+ * @method static \App\Engine\Domains\ModelQuery<static> forServerToolsWithoutEnd(string $turnId)
  * @method static \App\Engine\Domains\ModelQuery<static> forToolTypes(list<\App\Engine\Drivers\Enums\ToolType> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> mentioning(string $recordId)
  * @method static \App\Engine\Domains\ModelQuery<static> nativeStartsAndStopsNewestFirst()
@@ -673,6 +675,32 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     protected function toolRequestsAndFinishes(Builder $query): void
     {
         $query->whereIn('event', [HookType::ToolRequested->value, HookType::ToolFinished->value]);
+    }
+
+    /**
+     * Limits the query to the turn's requests of the agent itself to use a tool of a server that never ended, of which
+     * nothing says why.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $turnId
+     */
+    #[Scope]
+    protected function forServerToolsWithoutEnd(Builder $query, string $turnId): void
+    {
+        $ends = DB::table('driver_run_hook_calls as ends')
+            ->whereColumn('ends.driver_run_id', 'driver_run_hook_calls.driver_run_id')
+            ->whereColumn('ends.driver_call_id', 'driver_run_hook_calls.driver_call_id')
+            ->where('ends.event', HookType::ToolFinished->value);
+
+        $query->where('event', HookType::ToolRequested->value)
+            ->where('turn_id', $turnId)
+            ->where('tool_name', 'like', 'mcp\\_\\_%')
+            ->whereNotNull('driver_call_id')
+            ->whereNull(['refusal', 'native_key'])
+            ->where(static fn (Builder $open): Builder => $open
+                ->whereNull('decision')
+                ->orWhereNot('decision', HookDecision::Deny))
+            ->whereNotExists($ends);
     }
 
     /**

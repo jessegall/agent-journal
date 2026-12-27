@@ -1,0 +1,210 @@
+{
+    "answers": {
+        "chat_marks_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "isInline": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "inboxId",
+                "actorId",
+                "version",
+                "isInline"
+            ]
+        },
+        "chat_marks_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "chat_pins_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "pinnedAt": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "inboxId",
+                "actorId",
+                "pinnedAt"
+            ]
+        },
+        "chat_pins_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "chats_create": {
+            "type": "object",
+            "properties": {
+                "agentActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inbox": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "ownerActorId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "label": {
+                            "type": "string"
+                        },
+                        "isArchived": {
+                            "type": "boolean"
+                        },
+                        "labelRevision": {
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "ownerActorId",
+                        "label",
+                        "isArchived",
+                        "labelRevision"
+                    ]
+                }
+            },
+            "required": [
+                "agentActorId",
+                "inbox"
+            ]
+        },
+        "dock_items_close": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "isPinned": {
+                    "type": "boolean"
+                },
+                "isWaiting": {
+                    "type": "boolean"
+                },
+                "shownAt": {
+                    "type": "string"
+                },
+                "closedAt": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "inboxId",
+                "isPinned",
+                "isWaiting",
+                "shownAt",
+                "closedAt",
+                "version"
+            ]
+        },
+        "dock_items_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "isPinned": {
+                    "type": "boolean"
+                },
+                "isWaiting": {
+                    "type": "boolean"
+                },
+                "shownAt": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "inboxId",
+                "isPinned",
+                "isWaiting",
+                "shownAt",
+                "version"
+            ]
+        }
+    }
+}

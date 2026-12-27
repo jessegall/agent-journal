@@ -1,0 +1,1002 @@
+{
+    "answers": {
+        "automation_drafts_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "left": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "upcomingTriggerTimes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "at": {
+                                "type": "string"
+                            },
+                            "isMoved": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "at",
+                            "isMoved"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "id",
+                "version",
+                "left",
+                "upcomingTriggerTimes"
+            ]
+        },
+        "automation_drafts_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "automation_drafts_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "makerId": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "version": {
+                                "type": "integer"
+                            },
+                            "fields": {
+                                "type": "object",
+                                "properties": {
+                                    "action": {
+                                        "type": "object",
+                                        "properties": {
+                                            "key": {
+                                                "type": "string"
+                                            },
+                                            "input": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "text": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "text"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "key",
+                                            "input"
+                                        ]
+                                    },
+                                    "trigger": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string"
+                                            },
+                                            "timezone": {
+                                                "type": "string"
+                                            },
+                                            "localTime": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "timezone",
+                                            "localTime"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "action",
+                                    "trigger"
+                                ]
+                            },
+                            "left": {
+                                "type": "array"
+                            }
+                        },
+                        "required": [
+                            "makerId",
+                            "version",
+                            "fields",
+                            "left"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "automation_drafts_run": {
+            "type": "object",
+            "properties": {
+                "at": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "reason": []
+            },
+            "required": [
+                "at",
+                "status",
+                "label"
+            ]
+        },
+        "automation_drafts_turn_on": {
+            "type": "object",
+            "properties": {
+                "automationId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "needsDecision": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "automationId",
+                "needsDecision"
+            ]
+        },
+        "automation_drafts_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "left": {
+                    "type": "array"
+                },
+                "upcomingTriggerTimes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "at": {
+                                "type": "string"
+                            },
+                            "isMoved": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "at",
+                            "isMoved"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "id",
+                "version",
+                "left",
+                "upcomingTriggerTimes"
+            ]
+        },
+        "automations_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "on",
+                        "off",
+                        "needs_you",
+                        "done",
+                        "trial"
+                    ]
+                },
+                "trigger": {
+                    "type": "object",
+                    "properties": {
+                        "target": {
+                            "type": "string"
+                        },
+                        "command": {
+                            "type": "string"
+                        },
+                        "everyMinutes": {
+                            "type": "integer"
+                        },
+                        "explanation": {
+                            "type": "string"
+                        },
+                        "type": {
+                            "type": "string"
+                        },
+                        "localTime": {
+                            "type": "string"
+                        },
+                        "timezone": {
+                            "type": "string"
+                        },
+                        "repeat": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string"
+                                },
+                                "hours": {
+                                    "type": "integer"
+                                },
+                                "days": {
+                                    "type": "array"
+                                },
+                                "missedTimes": {
+                                    "type": "string"
+                                },
+                                "until": []
+                            },
+                            "required": [
+                                "type",
+                                "hours",
+                                "days",
+                                "missedTimes"
+                            ]
+                        },
+                        "phrase": {
+                            "type": "string"
+                        },
+                        "actorId": [],
+                        "source": []
+                    },
+                    "required": [
+                        "type"
+                    ]
+                },
+                "action": {
+                    "type": "object",
+                    "properties": {
+                        "key": {
+                            "type": "string"
+                        },
+                        "input": {
+                            "type": "object",
+                            "properties": {
+                                "text": {
+                                    "type": "string"
+                                },
+                                "to": {
+                                    "type": "string",
+                                    "examples": [
+                                        "01J…"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "text"
+                            ]
+                        },
+                        "recipientId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "key",
+                        "input",
+                        "recipientId"
+                    ]
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "editedVersion": {
+                    "type": "integer"
+                },
+                "historyVersion": {
+                    "type": "integer"
+                },
+                "permitsWork": {
+                    "type": "boolean"
+                },
+                "nextAt": {
+                    "type": "string"
+                },
+                "slotAt": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "status",
+                "trigger",
+                "action",
+                "version",
+                "editedVersion",
+                "historyVersion",
+                "permitsWork"
+            ]
+        },
+        "automations_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "automations_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "makerId": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "version": {
+                                "type": "integer"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "on",
+                                    "off",
+                                    "needs_you",
+                                    "done",
+                                    "trial"
+                                ]
+                            },
+                            "nextAt": {
+                                "type": "string"
+                            },
+                            "needsYou": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "title",
+                            "makerId",
+                            "version",
+                            "status",
+                            "needsYou"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "automations_read": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "on",
+                        "off",
+                        "needs_you",
+                        "done",
+                        "trial"
+                    ]
+                },
+                "place": {
+                    "type": "string"
+                },
+                "maker": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "name": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name"
+                    ]
+                },
+                "trigger": {
+                    "type": "object",
+                    "properties": {
+                        "localTime": {
+                            "type": "string"
+                        },
+                        "timezone": {
+                            "type": "string"
+                        },
+                        "repeat": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string"
+                                },
+                                "hours": {
+                                    "type": "integer"
+                                },
+                                "days": {
+                                    "type": "array"
+                                },
+                                "missedTimes": {
+                                    "type": "string"
+                                },
+                                "until": []
+                            },
+                            "required": [
+                                "type",
+                                "hours",
+                                "days",
+                                "missedTimes"
+                            ]
+                        },
+                        "type": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "localTime",
+                        "timezone",
+                        "repeat",
+                        "type"
+                    ]
+                },
+                "limit": {
+                    "type": "string",
+                    "enum": [
+                        "none",
+                        "once",
+                        "hourly",
+                        "daily"
+                    ]
+                },
+                "action": {
+                    "type": "object",
+                    "properties": {
+                        "key": {
+                            "type": "string"
+                        },
+                        "input": {
+                            "type": "object",
+                            "properties": {
+                                "text": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "text"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "key",
+                        "input"
+                    ]
+                },
+                "integrations": {
+                    "type": "array"
+                },
+                "nextAt": {
+                    "type": "string"
+                },
+                "upcomingTriggerTimes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "at": {
+                                "type": "string"
+                            },
+                            "isMoved": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "at",
+                            "isMoved"
+                        ]
+                    }
+                },
+                "lastRun": [],
+                "lastCheck": [],
+                "isCheckRunning": {
+                    "type": "boolean"
+                },
+                "availableActions": {
+                    "type": "object"
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "title",
+                "version",
+                "status",
+                "place",
+                "maker",
+                "trigger",
+                "limit",
+                "action",
+                "integrations",
+                "upcomingTriggerTimes",
+                "isCheckRunning",
+                "availableActions"
+            ]
+        },
+        "automations_run": {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "automationId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "occurrence": {
+                            "type": "string"
+                        },
+                        "status": {
+                            "type": "string",
+                            "enum": [
+                                "waiting",
+                                "succeeded",
+                                "failed",
+                                "cancelled",
+                                "stopped",
+                                "skipped"
+                            ]
+                        },
+                        "scheduledAt": {
+                            "type": "string"
+                        },
+                        "times": {
+                            "type": "integer"
+                        },
+                        "cause": {
+                            "type": "string",
+                            "enum": [
+                                "time",
+                                "run_now",
+                                "said",
+                                "event",
+                                "check"
+                            ]
+                        },
+                        "actionKey": {
+                            "type": "string"
+                        },
+                        "receipt": {
+                            "type": "string"
+                        },
+                        "finishedAt": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "automationId",
+                        "occurrence",
+                        "status",
+                        "scheduledAt",
+                        "times",
+                        "cause",
+                        "actionKey"
+                    ]
+                },
+                {
+                    "type": "string"
+                }
+            ]
+        },
+        "automations_switch": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "place": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "on",
+                        "off",
+                        "needs_you",
+                        "done",
+                        "trial"
+                    ]
+                },
+                "trigger": {
+                    "type": "object",
+                    "properties": {
+                        "localTime": {
+                            "type": "string"
+                        },
+                        "timezone": {
+                            "type": "string"
+                        },
+                        "repeat": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string"
+                                },
+                                "hours": {
+                                    "type": "integer"
+                                },
+                                "days": {
+                                    "type": "array"
+                                },
+                                "missedTimes": {
+                                    "type": "string"
+                                },
+                                "until": []
+                            },
+                            "required": [
+                                "type",
+                                "hours",
+                                "days",
+                                "missedTimes"
+                            ]
+                        },
+                        "type": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "localTime",
+                        "timezone",
+                        "repeat",
+                        "type"
+                    ]
+                },
+                "action": {
+                    "type": "object",
+                    "properties": {
+                        "key": {
+                            "type": "string"
+                        },
+                        "input": {
+                            "type": "object",
+                            "properties": {
+                                "text": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "text"
+                            ]
+                        },
+                        "recipientId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "key",
+                        "input",
+                        "recipientId"
+                    ]
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "limit": {
+                    "type": "string",
+                    "enum": [
+                        "none",
+                        "once",
+                        "hourly",
+                        "daily"
+                    ]
+                },
+                "editedVersion": {
+                    "type": "integer"
+                },
+                "historyVersion": {
+                    "type": "integer"
+                },
+                "permitsWork": {
+                    "type": "boolean"
+                },
+                "nextAt": {
+                    "type": "string"
+                },
+                "slotAt": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "title",
+                "place",
+                "status",
+                "trigger",
+                "action",
+                "version",
+                "limit",
+                "editedVersion",
+                "historyVersion",
+                "permitsWork"
+            ]
+        },
+        "automations_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "place": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "on",
+                        "off",
+                        "needs_you",
+                        "done",
+                        "trial"
+                    ]
+                },
+                "trigger": {
+                    "type": "object",
+                    "properties": {
+                        "localTime": {
+                            "type": "string"
+                        },
+                        "timezone": {
+                            "type": "string"
+                        },
+                        "repeat": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string"
+                                },
+                                "hours": {
+                                    "type": "integer"
+                                },
+                                "days": {
+                                    "type": "array"
+                                },
+                                "missedTimes": {
+                                    "type": "string"
+                                },
+                                "until": []
+                            },
+                            "required": [
+                                "type",
+                                "hours",
+                                "days",
+                                "missedTimes"
+                            ]
+                        },
+                        "type": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "localTime",
+                        "timezone",
+                        "repeat",
+                        "type"
+                    ]
+                },
+                "action": {
+                    "type": "object",
+                    "properties": {
+                        "key": {
+                            "type": "string"
+                        },
+                        "input": {
+                            "type": "object",
+                            "properties": {
+                                "text": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "text"
+                            ]
+                        },
+                        "recipientId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "key",
+                        "input",
+                        "recipientId"
+                    ]
+                },
+                "nextAt": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "slotAt": {
+                    "type": "string"
+                },
+                "editedVersion": {
+                    "type": "integer"
+                },
+                "historyVersion": {
+                    "type": "integer"
+                },
+                "permitsWork": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "place",
+                "status",
+                "trigger",
+                "action",
+                "version",
+                "editedVersion",
+                "historyVersion",
+                "permitsWork"
+            ]
+        }
+    }
+}

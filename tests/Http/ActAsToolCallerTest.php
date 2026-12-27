@@ -129,7 +129,7 @@ final class ActAsToolCallerTest extends EngineTestCase
     private function hook(string $provider, array $payload): TestResponse
     {
         if (($payload['tool_name'] ?? '') === self::RECORDED_TOOL) {
-            $payload['tool_name'] = 'mcp__journal__overview_read';
+            $payload['tool_name'] = 'mcp__journal__messages_index';
         }
 
         return $this->withToken($this->tokenOf($provider))->postJson("/hooks/{$provider}", $payload)->assertOk();
@@ -138,7 +138,7 @@ final class ActAsToolCallerTest extends EngineTestCase
     /**
      * Uses the tool the way the provider does, with the id of the call beside it when there is one.
      */
-    private function useTool(string $provider, string|null $callId, string $tool = 'overview_read'): TestResponse
+    private function useTool(string $provider, string|null $callId, string $tool = 'messages_index'): TestResponse
     {
         $meta = $callId === null ? [] : ['_meta' => [self::META[$provider] => $callId]];
 

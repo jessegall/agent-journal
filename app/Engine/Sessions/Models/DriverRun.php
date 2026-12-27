@@ -14,6 +14,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Dto\HookToolUse;
+use App\Engine\Drivers\Dto\ToolFailure;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Drivers\Enums\ToolType;
@@ -351,6 +352,10 @@ final class DriverRun extends RootModel implements ApiRecordProvider
 
         $this->recordReportedToolFailures($call);
 
+        if ($nativeKey->isEmpty() && $observed->endsTurn()) {
+            $this->recordToolsWithoutEnd($turnId);
+        }
+
         $this->endStoppedNative($observed);
 
         return $hookCall;
@@ -477,13 +482,31 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Writes the journal tool's refusal on the run's newest request of that tool that has none yet; nothing when the
-     * run holds no such request.
+     * Writes the journal tool's refusal on the request of its call, or on the newest of that tool without one when the
+     * driver named no call; nothing when the run holds no such request.
      */
     public function recordToolRefusal(ToolRefusalData $data): void
     {
-        foreach ($this->firstUnrefusedRequestsOfJournalTool($data->toolName) as $request) {
+        $requests = $this->unrefusedRequestsOfJournalTool($data->toolName);
+
+        foreach ($this->toolCallIdOf($data->callMeta) as $callId) {
+            $requests->withDriverCallIds([$callId]);
+        }
+
+        foreach ($requests->limit(1)->get() as $request) {
             $request->refuse($data);
+        }
+    }
+
+    /**
+     * Writes a failure the driver reported on the request of the tool, unless it has a result already.
+     */
+    public function recordToolFailure(ToolFailure $failure): void
+    {
+        $matcher = $this->matcherFor($failure->toolName, $failure->callId);
+
+        foreach ($matcher->unreportedRequestOf($failure->toolName, $failure->callId) as $request) {
+            $request->refuse(ToolRefusalData::new($failure->toolName, $failure->output));
         }
     }
 
@@ -1086,13 +1109,21 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     private function recordReportedToolFailures(HookCall $call): void
     {
         foreach ($call->toolFailures as $failure) {
-            $matcher = $this->matcherFor($failure->toolName, $failure->callId);
+            $this->recordToolFailure($failure);
+        }
+    }
 
-            foreach ($matcher->unreportedRequestOf($failure->toolName, $failure->callId) as $request) {
-                $data = ToolRefusalData::new($failure->toolName, $failure->output);
+    /**
+     * Keeps that a tool of a server never ended in the turn, for a driver that reports no failure of such a tool.
+     */
+    private function recordToolsWithoutEnd(string $turnId): void
+    {
+        if ($this->hooks()->endsFailedServerTools()) {
+            return;
+        }
 
-                $request->refuse($data);
-            }
+        foreach ($this->hookCalls()->forServerToolsWithoutEnd($turnId)->get() as $request) {
+            $request->refuse(ToolRefusalData::new($request->tool_name->get(), __('core.sessions.tool_without_end')));
         }
     }
 

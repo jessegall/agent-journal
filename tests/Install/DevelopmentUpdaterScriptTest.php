@@ -200,6 +200,33 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         ], $calls);
     }
 
+    public function test_the_list_of_classes_waits_until_requests_go_on_but_forgets_deleted_classes_before(): void
+    {
+        $this->projectWithACheckout();
+        $map = $this->updateWithoutGoneClass(composerJson: '{}');
+        $calls = $this->callsOfCheckout();
+
+        $this->assertStringContainsString("'/app/Kept.php'", $map);
+        $this->assertStringNotContainsString("'/app/Gone.php'", $map);
+        $this->assertGreaterThan(
+            array_search('artisan up', $calls, strict: true),
+            array_search('composer dump-autoload --quiet', $calls, strict: true),
+        );
+    }
+
+    public function test_a_new_namespace_has_the_list_of_classes_made_before_the_database_migrates(): void
+    {
+        $this->projectWithACheckout();
+        $this->updateWithoutGoneClass(composerJson: '{"autoload": {"psr-4": {"New\\\\": "new/"}}}');
+
+        $calls = $this->callsOfCheckout();
+
+        $this->assertLessThan(
+            array_search('artisan migrate --force', $calls, strict: true),
+            array_search('composer dump-autoload --quiet', $calls, strict: true),
+        );
+    }
+
     public function test_an_update_that_changes_the_image_of_the_app_names_the_command_that_builds_it(): void
     {
         $this->projectWithACheckout();
@@ -235,6 +262,54 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->assertSame($first, trim(File::get("{$this->folder}/checkout/.installed-commit")));
         $this->assertSame('old', File::get("{$this->folder}/checkout/app.txt"));
         $this->assertStringNotContainsString('artisan down', File::get("{$this->folder}/checkout/php-calls"));
+    }
+
+    /**
+     * Updates a checkout whose list holds a class the newest commit deletes, and gives that list as it is afterwards.
+     *
+     * @param  string  $composerJson  what the newest commit has in composer.json, where the checkout has {}
+     * @return string
+     */
+    private function updateWithoutGoneClass(string $composerJson): string
+    {
+        $project = "{$this->folder}/project";
+        $checkout = "{$this->folder}/checkout";
+        $map = "{$checkout}/vendor/composer/autoload_classmap.php";
+
+        File::ensureDirectoryExists("{$project}/app");
+        File::put("{$project}/composer.json", '{}');
+        File::put("{$project}/app/Gone.php", '<?php');
+
+        $before = $this->commitOf($project, 'with a class');
+
+        $this->git($checkout, 'fetch', '--quiet', $project, $before);
+        $this->git($checkout, 'checkout', '--quiet', '--detach', $before);
+
+        File::ensureDirectoryExists(dirname($map));
+        File::put($map, "    'Gone' => \$baseDir . '/app/Gone.php',\n    'Kept' => \$baseDir . '/app/Kept.php',\n");
+        File::delete("{$project}/app/Gone.php");
+        File::put("{$project}/composer.json", $composerJson);
+
+        $this->commitOf($project, 'without the class');
+
+        File::ensureDirectoryExists("{$this->folder}/bin");
+        File::put("{$this->folder}/bin/composer", "#!/bin/sh\nprintf 'composer %s\\n' \"\$*\" >> php-calls\n");
+        File::chmod("{$this->folder}/bin/composer", 0755);
+        File::put("{$checkout}/storage/installation/updates/request", "yes\n");
+
+        $this->assertTrue($this->roundOfCheckout()->successful());
+
+        return File::get($map);
+    }
+
+    /**
+     * Each call of PHP and Composer the update of the checkout made, in order.
+     *
+     * @return list<string>
+     */
+    private function callsOfCheckout(): array
+    {
+        return File::lines("{$this->folder}/checkout/php-calls")->filter()->values()->all();
     }
 
     /**

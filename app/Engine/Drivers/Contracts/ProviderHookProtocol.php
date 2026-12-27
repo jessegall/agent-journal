@@ -101,6 +101,11 @@ interface ProviderHookProtocol
     public function toolCallIdOf(array $meta): Option;
 
     /**
+     * Whether the driver also sends the end of a tool of a server that failed.
+     */
+    public function endsFailedServerTools(): bool;
+
+    /**
      * What the hook script prints and exits with to give the driver the answer; a stream it prints nothing on is left
      * out.
      *

@@ -48,6 +48,30 @@ final class RepositoryPublicationRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a group the user of the account may not make a repository in, or that is not there for them.
+     */
+    public static function notAllowedIn(string $group): self
+    {
+        return new self(
+            'publication.not_allowed_in_group',
+            __('integrations.repository_publication_refused.not_allowed_in_group', ['group' => $group]),
+            'group',
+        );
+    }
+
+    /**
+     * The refusal of a group at a service that has none.
+     */
+    public static function withoutGroups(): self
+    {
+        return new self(
+            'publication.without_groups',
+            __('integrations.repository_publication_refused.without_groups'),
+            'group',
+        );
+    }
+
+    /**
      * The refusal of a project that is being published now.
      */
     public static function running(): self

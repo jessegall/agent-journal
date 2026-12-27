@@ -40,11 +40,30 @@ trait PlaysGitlab
     private const string TAKEN_PROJECT = 'taken';
 
     /**
+     * A group in which the user of the key makes projects.
+     */
+    private const string GROUP = 'acme/web';
+
+    private const int GROUP_ID = 41;
+
+    /**
+     * A group the user of the key only reads.
+     */
+    private const string READ_GROUP = 'acme/books';
+
+    private const int READ_GROUP_ID = 42;
+
+    /**
      * What GitLab keeps of the key that works.
      *
      * @var array{scopes: list<string>, expires_at: string|null}
      */
     private array $gitlabKey;
+
+    /**
+     * Whether GitLab fails at the question to end a token.
+     */
+    private bool $gitlabEndsNoTokens = false;
 
     /**
      * Answers as GitLab for a key with this scope that ends on the day; from then on when it was played before.
@@ -103,13 +122,17 @@ trait PlaysGitlab
     {
         $path = (string) parse_url($request->url(), PHP_URL_PATH);
 
+        if ($request->method() === 'DELETE') {
+            return Http::response(status: $this->gitlabEndsNoTokens ? 503 : 204);
+        }
+
         if ($request->method() === 'POST') {
-            return $request['path'] === self::TAKEN_PROJECT
-                ? Http::response(['message' => ['path' => ['has already been taken']]], 400)
-                : Http::response(['path_with_namespace' => self::GITLAB_USER.'/'.$request['path']], 201);
+            return self::projectMadeBy($request);
         }
 
         return match ($path) {
+            '/api/v4/groups/'.rawurlencode(self::GROUP) => Http::response(['id' => self::GROUP_ID]),
+            '/api/v4/groups/'.rawurlencode(self::READ_GROUP) => Http::response(['id' => self::READ_GROUP_ID]),
             '/api/v4/user' => Http::response(['id' => 7, 'username' => self::GITLAB_USER]),
             '/api/v4/personal_access_tokens/self' => Http::response($this->gitlabKey),
             '/api/v4/projects' => Http::response([
@@ -117,6 +140,24 @@ trait PlaysGitlab
                 self::projectRecord(self::GROUP_PROJECT, 'public', ['group_access' => ['access_level' => 20]]),
             ]),
             default => Http::response(['message' => '404 Not Found'], 404),
+        };
+    }
+
+    /**
+     * What GitLab answers to a new project: its path in the space of the user or in the group, or why it is refused.
+     */
+    private static function projectMadeBy(Request $request): PromiseInterface
+    {
+        $group = $request['namespace_id'] ?? null;
+        $space = $group === self::GROUP_ID ? self::GROUP : self::GITLAB_USER;
+
+        return match (true) {
+            $request['path'] === self::TAKEN_PROJECT => Http::response(
+                ['message' => ['path' => ['has already been taken']]],
+                400,
+            ),
+            $group === self::READ_GROUP_ID => Http::response(['message' => ['namespace' => ['is not valid']]], 400),
+            default => Http::response(['path_with_namespace' => "{$space}/{$request['path']}"], 201),
         };
     }
 

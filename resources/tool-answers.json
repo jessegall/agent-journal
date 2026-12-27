@@ -1,0 +1,542 @@
+{
+    "answers": {
+        "help_read": {
+            "type": "string"
+        },
+        "links_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "sourceId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "targetId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "sourceType": {
+                    "type": "string"
+                },
+                "targetType": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "sourceId",
+                "targetId",
+                "sourceType",
+                "targetType"
+            ]
+        },
+        "links_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "processes_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "queued",
+                                    "running",
+                                    "finished",
+                                    "stopped"
+                                ]
+                            },
+                            "since": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name",
+                            "status",
+                            "since"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "processes_read": {
+            "type": "object",
+            "properties": {
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "statusLabel": {
+                    "type": "string"
+                },
+                "output": {
+                    "type": "string"
+                },
+                "exitCode": {
+                    "type": "integer"
+                },
+                "runningNow": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "number",
+                "status",
+                "statusLabel"
+            ]
+        },
+        "processes_start": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "queued",
+                        "running",
+                        "finished",
+                        "stopped"
+                    ]
+                },
+                "statusLabel": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "status",
+                "statusLabel"
+            ]
+        },
+        "processes_stop": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "statusLabel": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "status",
+                "statusLabel"
+            ]
+        },
+        "processes_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "statusLabel": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "status",
+                "statusLabel"
+            ]
+        },
+        "records_hand_over": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "recordId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "giverActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "receiverActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "recordType": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "recordId",
+                "giverActorId",
+                "receiverActorId",
+                "recordType"
+            ]
+        },
+        "records_share": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "recordId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "audienceId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "recordType": {
+                    "type": "string"
+                },
+                "audienceType": {
+                    "type": "string",
+                    "enum": [
+                        "actor",
+                        "project"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "recordId",
+                "audienceId",
+                "recordType",
+                "audienceType"
+            ]
+        },
+        "records_unshare": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "search": {
+            "anyOf": [
+                {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "record": {
+                                "type": "string"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "href": {
+                                "type": "string"
+                            },
+                            "line": {
+                                "type": "string"
+                            },
+                            "matches": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "attribute": {
+                                            "type": "string"
+                                        },
+                                        "lineNumber": {
+                                            "type": "integer"
+                                        },
+                                        "line": {
+                                            "type": "string"
+                                        },
+                                        "part": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "01J…"
+                                            ]
+                                        },
+                                        "from": {
+                                            "type": "string"
+                                        },
+                                        "at": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "attribute",
+                                        "lineNumber",
+                                        "line"
+                                    ]
+                                }
+                            },
+                            "messages": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "record",
+                            "title",
+                            "href",
+                            "matches"
+                        ]
+                    }
+                },
+                {
+                    "type": "string"
+                }
+            ]
+        },
+        "settings_reset": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "settings_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "value": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id"
+            ]
+        },
+        "shell_classifications_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "shape": {
+                    "type": "string"
+                },
+                "program": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "shape",
+                "program"
+            ]
+        },
+        "system_log_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "severity": {
+                                "type": "string",
+                                "enum": [
+                                    "notice",
+                                    "warning",
+                                    "error"
+                                ]
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "source": [],
+                            "data": [],
+                            "exception": [],
+                            "fingerprint": {
+                                "type": "string"
+                            },
+                            "timesLogged": {
+                                "type": "integer"
+                            },
+                            "lastLoggedAt": {
+                                "type": "string"
+                            },
+                            "createdAt": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "severity",
+                            "message",
+                            "fingerprint",
+                            "timesLogged",
+                            "lastLoggedAt",
+                            "createdAt"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "tool_descriptions_read": {
+            "type": "object",
+            "properties": {
+                "tool": {
+                    "type": "string"
+                },
+                "purpose": {
+                    "type": "string"
+                },
+                "inputs": {
+                    "type": "object"
+                }
+            },
+            "required": [
+                "tool",
+                "purpose",
+                "inputs"
+            ]
+        }
+    }
+}

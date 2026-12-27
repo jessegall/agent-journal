@@ -14,6 +14,7 @@ use App\Http\Data\Help\HelpToolGroupData;
 use App\Http\Data\Help\HelpToolLineData;
 use App\Http\Data\Help\MissingToolData;
 use App\Http\Data\Reading\ReadingLinkData;
+use App\Mcp\ToolAnswerReader;
 use App\Mcp\ToolGroup;
 use App\Mcp\ToolGroupCollector;
 use App\Mcp\ToolSchema;
@@ -34,6 +35,7 @@ final readonly class HelpToolBuilder
         private HelpLibrary $library,
         private ToolFieldBuilder $fields,
         private ToolTextLinker $texts,
+        private ToolAnswerReader $answers,
     ) {}
 
     /**
@@ -89,12 +91,14 @@ final readonly class HelpToolBuilder
     {
         $description = $this->texts->htmlOf($tool->description());
         $fields = $this->fields->fieldsOf(ToolSchema::of($tool));
+        $answer = $this->answers->answerOf($tool)->map($this->fields->answerOf(...));
         $related = $this->library->subjectOf($group->key)->map(self::linkTo(...));
 
         return HelpToolData::from([
             'name' => $tool->name(),
             'description' => $description,
             'fields' => $fields,
+            'answer' => $answer,
             'related' => [...$related],
         ]);
     }

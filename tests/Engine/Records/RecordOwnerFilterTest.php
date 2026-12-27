@@ -33,9 +33,12 @@ use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\Models\Task;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[Tests(RecordOwnerFilter::class)]
+#[ToolTest(ShareRecordTool::class)]
+#[ToolTest(EndRecordShareTool::class)]
 final class RecordOwnerFilterTest extends EngineTestCase
 {
     use SeedsAccounts;

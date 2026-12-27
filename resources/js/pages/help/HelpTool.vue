@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import IconButton from "@components/button/IconButton.vue";
+import ToolAnswer from "@components/help/ToolAnswer.vue";
 import ToolCall from "@components/help/ToolCall.vue";
 import ToolFields from "@components/help/ToolFields.vue";
+import ToolGivesBack from "@components/help/ToolGivesBack.vue";
 import RelatedLinks from "@components/reading/RelatedLinks.vue";
 import { provideToolShapes } from "@/composables/toolShapes";
 import { translate } from "@shared/translate";
@@ -10,7 +12,7 @@ import { useCopy } from "@shared/useCopy";
 import type { HelpToolPage } from "@/generated/types/core";
 
 /**
- * The page about one tool: its name, what it does, the fields it takes and beside them an example call.
+ * The page about one tool: its name, what it does, the fields it takes and gives back, and beside them an example of both.
  */
 
 // ----------[ Setup ]----------
@@ -56,8 +58,14 @@ provideToolShapes();
                 />
             </header>
             <div class="tool-columns mt-8">
-                <ToolFields :fields="tool.fields" class="min-w-0" />
-                <ToolCall :fields="tool.fields" class="min-w-0" />
+                <div class="flex min-w-0 flex-col gap-5.5">
+                    <ToolFields :fields="tool.fields" />
+                    <template v-if="tool.answer"><ToolGivesBack :answer="tool.answer" /></template>
+                </div>
+                <div class="flex min-w-0 flex-col gap-3.5">
+                    <ToolCall :fields="tool.fields" />
+                    <template v-if="tool.answer"><ToolAnswer :answer="tool.answer" /></template>
+                </div>
             </div>
             <template v-if="tool.related.length > 0">
                 <footer class="mt-16 border-t border-line pt-7">

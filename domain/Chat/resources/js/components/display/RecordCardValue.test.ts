@@ -113,6 +113,6 @@ describe("RecordCardValue", () => {
             },
         });
 
-        expect(running.text()).toBe("Step 2 · 1 min 14 s10%");
+        expect(running.text()).toBe("Step 2 · 1 min 14 s 10%");
     });
 });

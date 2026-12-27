@@ -1,0 +1,344 @@
+{
+    "answers": {
+        "profiles_add_agent": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "textActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "driver": {
+                    "type": "string"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "brief": {
+                    "type": "string"
+                },
+                "isMainAgent": {
+                    "type": "boolean"
+                },
+                "access": {
+                    "type": "object",
+                    "properties": {
+                        "tools": {
+                            "type": "array"
+                        },
+                        "journalTools": {
+                            "type": "array"
+                        },
+                        "folders": {
+                            "type": "array"
+                        },
+                        "canStartAgents": {
+                            "type": "boolean"
+                        },
+                        "canStartNativeAgents": {
+                            "type": "boolean"
+                        },
+                        "grants": {
+                            "type": "array"
+                        },
+                        "addresses": {
+                            "type": "array"
+                        },
+                        "canOpenAddresses": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "tools",
+                        "journalTools",
+                        "folders",
+                        "canStartAgents",
+                        "canStartNativeAgents",
+                        "grants",
+                        "addresses",
+                        "canOpenAddresses"
+                    ]
+                },
+                "textDigest": {
+                    "type": "string"
+                },
+                "effort": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "textActorId",
+                "number",
+                "name",
+                "driver",
+                "model",
+                "brief",
+                "isMainAgent",
+                "access",
+                "textDigest",
+                "effort"
+            ]
+        },
+        "profiles_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "textActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "isMainAgent": {
+                    "type": "boolean"
+                },
+                "access": {
+                    "type": "object",
+                    "properties": {
+                        "tools": {
+                            "type": "array"
+                        },
+                        "journalTools": {
+                            "type": "array"
+                        },
+                        "folders": {
+                            "type": "array"
+                        },
+                        "canStartAgents": {
+                            "type": "boolean"
+                        },
+                        "canStartNativeAgents": {
+                            "type": "boolean"
+                        },
+                        "grants": {
+                            "type": "array"
+                        },
+                        "addresses": {
+                            "type": "array"
+                        },
+                        "canOpenAddresses": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "tools",
+                        "journalTools",
+                        "folders",
+                        "canStartAgents",
+                        "canStartNativeAgents",
+                        "grants",
+                        "addresses",
+                        "canOpenAddresses"
+                    ]
+                },
+                "textDigest": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "textActorId",
+                "number",
+                "isMainAgent",
+                "access",
+                "textDigest"
+            ]
+        },
+        "profiles_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "profiles_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "brief": {
+                                "type": "string"
+                            },
+                            "canStartAgents": {
+                                "type": "boolean"
+                            },
+                            "canStartNativeAgents": {
+                                "type": "boolean"
+                            },
+                            "canOpenAddresses": {
+                                "type": "boolean"
+                            },
+                            "addresses": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "waitingAddresses": {
+                                "type": "array"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name",
+                            "brief",
+                            "canStartAgents",
+                            "canStartNativeAgents",
+                            "canOpenAddresses",
+                            "addresses",
+                            "waitingAddresses"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "profiles_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "textActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "driver": {
+                    "type": "string"
+                },
+                "isMainAgent": {
+                    "type": "boolean"
+                },
+                "access": {
+                    "type": "object",
+                    "properties": {
+                        "tools": {
+                            "type": "array"
+                        },
+                        "journalTools": {
+                            "type": "array"
+                        },
+                        "folders": {
+                            "type": "array"
+                        },
+                        "canStartAgents": {
+                            "type": "boolean"
+                        },
+                        "canStartNativeAgents": {
+                            "type": "boolean"
+                        },
+                        "grants": {
+                            "type": "array"
+                        },
+                        "addresses": {
+                            "type": "array"
+                        },
+                        "canOpenAddresses": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "tools",
+                        "journalTools",
+                        "folders",
+                        "canStartAgents",
+                        "canStartNativeAgents",
+                        "grants",
+                        "addresses",
+                        "canOpenAddresses"
+                    ]
+                },
+                "textDigest": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "textActorId",
+                "number",
+                "isMainAgent",
+                "textDigest"
+            ]
+        }
+    }
+}

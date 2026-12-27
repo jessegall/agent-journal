@@ -1,0 +1,564 @@
+{
+    "answers": {
+        "task_logs_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "taskId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "isImportant": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "taskId",
+                "actorId",
+                "number",
+                "isImportant"
+            ]
+        },
+        "task_overview": {
+            "type": "object",
+            "properties": {
+                "task": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "holder": {
+                    "type": "string"
+                },
+                "project": [],
+                "projectName": {
+                    "type": "string"
+                },
+                "priority": {
+                    "type": "integer"
+                },
+                "complexity": [],
+                "brief": {
+                    "type": "string"
+                },
+                "outcome": [],
+                "messages": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "message": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "from": {
+                                "type": "string"
+                            },
+                            "at": {
+                                "type": "string"
+                            },
+                            "text": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "message",
+                            "number",
+                            "from",
+                            "at",
+                            "text"
+                        ]
+                    }
+                },
+                "logs": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "number": {
+                                "type": "integer"
+                            },
+                            "from": {
+                                "type": "string"
+                            },
+                            "at": {
+                                "type": "string"
+                            },
+                            "text": {
+                                "type": "string"
+                            },
+                            "isImportant": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "number",
+                            "from",
+                            "at",
+                            "text",
+                            "isImportant"
+                        ]
+                    }
+                },
+                "next": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "task",
+                "number",
+                "title",
+                "status",
+                "holder",
+                "projectName",
+                "priority",
+                "brief",
+                "messages",
+                "logs",
+                "next"
+            ]
+        },
+        "tasks_assign": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "holderActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "giverActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "started",
+                        "blocked",
+                        "testing",
+                        "completed",
+                        "cancelled"
+                    ]
+                },
+                "priority": {
+                    "type": "integer"
+                },
+                "projectChanges": {
+                    "type": "integer"
+                },
+                "holderRevision": {
+                    "type": "integer"
+                },
+                "holding": {
+                    "type": "string",
+                    "enum": [
+                        "held",
+                        "anyone",
+                        "lost"
+                    ]
+                },
+                "place": {
+                    "type": "string",
+                    "enum": [
+                        "project",
+                        "outside",
+                        "unknown"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "holderActorId",
+                "giverActorId",
+                "number",
+                "title",
+                "status",
+                "priority",
+                "projectChanges",
+                "holderRevision",
+                "holding",
+                "place"
+            ]
+        },
+        "tasks_assign_many": {
+            "type": "object",
+            "properties": {
+                "tasks": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "tasks"
+            ]
+        },
+        "tasks_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "holderActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "started",
+                        "blocked",
+                        "testing",
+                        "completed",
+                        "cancelled"
+                    ]
+                },
+                "priority": {
+                    "type": "integer"
+                },
+                "projectChanges": {
+                    "type": "integer"
+                },
+                "holderRevision": {
+                    "type": "integer"
+                },
+                "holding": {
+                    "type": "string",
+                    "enum": [
+                        "held",
+                        "anyone",
+                        "lost"
+                    ]
+                },
+                "place": {
+                    "type": "string",
+                    "enum": [
+                        "project",
+                        "outside",
+                        "unknown"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "holderActorId",
+                "number",
+                "status",
+                "priority",
+                "projectChanges",
+                "holderRevision",
+                "holding",
+                "place"
+            ]
+        },
+        "tasks_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "tasks_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "label": {
+                                "type": "string"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "open",
+                                    "started",
+                                    "blocked",
+                                    "testing",
+                                    "completed",
+                                    "cancelled"
+                                ]
+                            },
+                            "holder": {
+                                "type": "string"
+                            },
+                            "project": {
+                                "type": "string"
+                            },
+                            "priority": {
+                                "type": "integer"
+                            },
+                            "complexity": [],
+                            "brief": {
+                                "type": "string"
+                            },
+                            "outcome": []
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "label",
+                            "title",
+                            "status",
+                            "holder",
+                            "project",
+                            "priority"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "tasks_move": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "holderActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "started",
+                        "blocked",
+                        "testing",
+                        "completed",
+                        "cancelled"
+                    ]
+                },
+                "priority": {
+                    "type": "integer"
+                },
+                "projectChanges": {
+                    "type": "integer"
+                },
+                "holderRevision": {
+                    "type": "integer"
+                },
+                "holding": {
+                    "type": "string",
+                    "enum": [
+                        "held",
+                        "anyone",
+                        "lost"
+                    ]
+                },
+                "place": {
+                    "type": "string",
+                    "enum": [
+                        "project",
+                        "outside",
+                        "unknown"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "holderActorId",
+                "projectId",
+                "number",
+                "title",
+                "status",
+                "priority",
+                "projectChanges",
+                "holderRevision",
+                "holding",
+                "place"
+            ]
+        },
+        "tasks_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "holderActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "started",
+                        "blocked",
+                        "testing",
+                        "completed",
+                        "cancelled"
+                    ]
+                },
+                "priority": {
+                    "type": "integer"
+                },
+                "projectChanges": {
+                    "type": "integer"
+                },
+                "holderRevision": {
+                    "type": "integer"
+                },
+                "holding": {
+                    "type": "string",
+                    "enum": [
+                        "held",
+                        "anyone",
+                        "lost"
+                    ]
+                },
+                "place": {
+                    "type": "string",
+                    "enum": [
+                        "project",
+                        "outside",
+                        "unknown"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "holderActorId",
+                "number",
+                "status",
+                "priority",
+                "projectChanges",
+                "holderRevision",
+                "holding",
+                "place"
+            ]
+        }
+    }
+}

@@ -1,0 +1,126 @@
+{
+    "answers": {
+        "tags_add": {
+            "type": "object",
+            "properties": {
+                "tags": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "newTags": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "tags",
+                "newTags"
+            ]
+        },
+        "tags_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "tag": {
+                                "type": "string"
+                            },
+                            "records": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "tag",
+                            "records"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "tags_read": {
+            "type": "object",
+            "properties": {
+                "tag": {
+                    "type": "string"
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "types": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string"
+                            },
+                            "total": {
+                                "type": "integer"
+                            },
+                            "records": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "record": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "record",
+                                        "title"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "type",
+                            "total",
+                            "records"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "tag",
+                "total",
+                "page",
+                "types"
+            ]
+        },
+        "tags_remove": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        }
+    }
+}

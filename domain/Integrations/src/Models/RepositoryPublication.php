@@ -46,6 +46,7 @@ use Override;
  * @property ClearableOption<string> $token_digest
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $group
  * @property-read IntegrationAccount $account
  * @property-read Project $project
  *
@@ -83,6 +84,7 @@ final class RepositoryPublication extends RootModel
         return [
             'status' => RepositoryPublicationStatus::class,
             'visibility' => RepositoryVisibility::class,
+            'group' => ClearableOption::class,
             'repository' => ClearableOption::class,
             'token_digest' => ClearableOption::class,
             'note' => ClearableOption::class,

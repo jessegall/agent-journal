@@ -8,8 +8,8 @@ use App\Engine\Options\Option;
 use Laravel\Mcp\Server\Tool;
 
 /**
- * What a tool takes, or one field of it, as its JSON Schema says it. A null among the types is left out, as it says only
- * that the field may be empty.
+ * What a tool takes or gives back, or one field of it, as its JSON Schema says it. A null among the types is left out, as
+ * it says only that the field may be empty.
  */
 final readonly class ToolSchema
 {
@@ -26,6 +26,17 @@ final readonly class ToolSchema
     public static function of(Tool $tool): self
     {
         return self::ofValue($tool->toArray()['inputSchema'] ?? []);
+    }
+
+    /**
+     * What a tool gives back, as recorded.
+     *
+     * @param  array<string, mixed>  $schema
+     * @return self
+     */
+    public static function ofAnswer(array $schema): self
+    {
+        return new self($schema);
     }
 
     /**
@@ -54,6 +65,16 @@ final readonly class ToolSchema
     public function description(): Option
     {
         return Option::fromArraysValue($this->schema, 'description')->filter(is_string(...));
+    }
+
+    /**
+     * What stands for a value of it; none when it gives no example.
+     *
+     * @return Option<string>
+     */
+    public function example(): Option
+    {
+        return Option::fromArraysValue($this->listOf('examples'), 0)->filter(is_string(...));
     }
 
     /**
@@ -182,6 +203,16 @@ final readonly class ToolSchema
     private function takes(string $type): bool
     {
         return array_first($this->types()) === $type;
+    }
+
+    /**
+     * The one with fields among what it gives to choose from, such as a record beside a line of text; else itself.
+     */
+    public function withFields(): self
+    {
+        $filled = array_filter($this->choices(), static fn (self $choice): bool => $choice->fields() !== []);
+
+        return Option::fromArraysValue(array_values($filled), 0)->getOrElse($this);
     }
 
     /**

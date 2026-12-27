@@ -12,7 +12,7 @@ use App\Http\Menus\MenuRequest;
 use Override;
 
 /**
- * Adds Copy command to the menu of a docked command.
+ * Adds Copy command and Stop to the menu of a docked command.
  */
 #[ExtendsMenu(DockCardMenu::KEY)]
 final readonly class DockedProcessMenuExtension implements MenuExtension
@@ -27,7 +27,9 @@ final readonly class DockedProcessMenuExtension implements MenuExtension
     {
         foreach ($this->cards->cardOf($request) as [, $record]) {
             if ($record instanceof Process) {
-                return $menu->withGroup(ProcessMenuExtension::copyGroupOf($record));
+                return $menu
+                    ->withGroup(ProcessMenuExtension::copyGroupOf($record))
+                    ->withGroup(ProcessMenuExtension::stopGroupOf($record));
             }
         }
 

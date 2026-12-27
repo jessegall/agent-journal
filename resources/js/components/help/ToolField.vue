@@ -5,11 +5,10 @@ import ShapePills from "@components/help/ShapePills.vue";
 import { chosenShape, pathOfField } from "@components/help/toolCall";
 import FoldRegion from "@components/layout/FoldRegion.vue";
 import { useToolShapes } from "@/composables/toolShapes";
-import { translate } from "@shared/translate";
 import type { ToolFieldData } from "@/generated/types/core";
 
 /**
- * A field of a tool: its name, what it holds, whether a call needs it, what it is for and the values it allows, with the
+ * A field of a tool: its name, what it holds, whether it is always there, what it is for and the values it allows, with the
  * fields inside it below, along a line.
  */
 
@@ -50,9 +49,12 @@ const chosenLabel = computed({
                     {{ field.name }}
                 </span>
                 <FieldType v-model:is-open="isOpen" :label="field.typeLabel" :folds="folds" />
-                <template v-if="field.isRequired">
-                    <span class="ml-auto flex-none text-small font-medium text-text max-[760px]:text-body">
-                        {{ translate("core.frontend.help.required") }}
+                <template v-if="field.mark">
+                    <span
+                        class="ml-auto flex-none text-small max-[760px]:text-body"
+                        :class="field.isRequired ? 'font-medium text-text' : 'text-text-3'"
+                    >
+                        {{ field.mark }}
                     </span>
                 </template>
             </div>

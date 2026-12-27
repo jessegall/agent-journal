@@ -1,0 +1,27 @@
+{
+    "answers": {
+        "drafts_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "waiting",
+                        "filled",
+                        "refused"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "status"
+            ]
+        }
+    }
+}

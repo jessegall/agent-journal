@@ -8,6 +8,9 @@ set -eu
 
 PAGE_FILES_SCRIPT=.docker/dev/page-files.sh
 
+# How often the updater looks for the new server, which every request waits for.
+LOOKS_PER_SECOND=5
+
 main() {
     local updates
     updates=${JOURNAL_UPDATES_FOLDER:-storage/installation/updates}
@@ -132,7 +135,8 @@ run_update() {
     ! follows_project || fetch_commit "$newest" >> "$updates/last.log" 2>&1 || :
     note_step 'requests wait' >> "$updates/last.log"
     hold_requests
-    if move_checkout "$newest" >> "$updates/last.log" 2>&1 && migrate_database >> "$updates/last.log" 2>&1 &&
+    if move_checkout "$newest" >> "$updates/last.log" 2>&1 &&
+        migrate_database "$before" "$newest" >> "$updates/last.log" 2>&1 &&
         serve_page_files >> "$updates/last.log" 2>&1; then
         note_step 'new server' >> "$updates/last.log"
         restart_on "$newest"
@@ -145,6 +149,7 @@ run_update() {
     fi
     release_requests
     note_step 'requests go on' >> "$updates/last.log"
+    ! keeps_namespaces "$before" "$newest" || list_classes
     [ "$result" = failed ] || build_agent_images
     write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$newest" "$(date +%s)"
     notify_update
@@ -180,8 +185,9 @@ restart_on() {
     before=$(read_server)
     php artisan journal:hand-over > /dev/null 2>&1 || :
     printf '%s\n' "$1" > .installed-commit
-    while [ -n "$before" ] && [ "$(read_server)" = "$before" ] && [ "$waited" -lt "${UPDATER_RESTART_SECONDS:-60}" ]; do
-        sleep 1
+    while [ -n "$before" ] && [ "$(read_server)" = "$before" ] &&
+        [ "$waited" -lt $((${UPDATER_RESTART_SECONDS:-60} * LOOKS_PER_SECOND)) ]; do
+        sleep 0.2
         waited=$((waited + 1))
     done
     rm -f storage/framework/handed-over
@@ -192,12 +198,42 @@ read_server() {
     cat storage/logs/octane-server-state.json 2> /dev/null || :
 }
 
-# A new domain brings a namespace of its own: the class map learns it before the journal boots to migrate.
+# A new domain brings a namespace of its own, which the class map needs before the journal boots to migrate. Without one
+# the old map does until requests go on, as PHP finds a class that is not in it by its name: migrate_database <before>
+# <after>
 migrate_database() {
-    note_step 'list of classes'
-    ! command -v composer > /dev/null 2>&1 || composer dump-autoload --quiet > /dev/null 2>&1 || :
+    if keeps_namespaces "$1" "$2"; then
+        forget_deleted_classes "$1" "$2"
+    else
+        note_step 'list of classes'
+        list_classes
+    fi
     note_step 'migrations'
     php artisan migrate --force
+}
+
+# Whether both commits have the same namespaces and packages. Never for a checkout people work in, whose files can
+# differ from its commit: keeps_namespaces <before> <after>
+keeps_namespaces() {
+    follows_project && [ -n "$1" ] && git diff --quiet "$1" "$2" -- composer.json composer.lock 2> /dev/null
+}
+
+# Takes the classes whose file is gone out of the map, as PHP fails on the file of one that is still in it:
+# forget_deleted_classes <before> <after>
+forget_deleted_classes() {
+    local lines map
+    lines=$(git diff --name-only --no-renames --diff-filter=D "$1" "$2" -- '*.php' | sed "s#.*#. '/&',#")
+    [ -n "$lines" ] || return 0
+    for map in vendor/composer/autoload_classmap.php vendor/composer/autoload_static.php; do
+        [ -f "$map" ] || continue
+        printf '%s\n' "$lines" | grep -v -F -f - "$map" > "$map.next"
+        mv "$map.next" "$map"
+    done
+}
+
+# Writes the map from every class to its file, which reads all of them.
+list_classes() {
+    ! command -v composer > /dev/null 2>&1 || composer dump-autoload --quiet > /dev/null 2>&1 || :
 }
 
 # Has the agent images built in the background, so a sign-in or a first start finds them ready; a failed start only means

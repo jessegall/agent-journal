@@ -11,5 +11,16 @@ use App\Engine\Sessions\Dto\RunOrigin;
  */
 final readonly class ToolRefused
 {
-    public function __construct(public string $toolName, public RunOrigin $origin, public string $reason) {}
+    /**
+     * @param  string  $toolName
+     * @param  RunOrigin  $origin
+     * @param  string  $reason
+     * @param  array<string, mixed>  $callMeta  what the driver said of the call, such as its own id for it
+     */
+    public function __construct(
+        public string $toolName,
+        public RunOrigin $origin,
+        public string $reason,
+        public array $callMeta = [],
+    ) {}
 }

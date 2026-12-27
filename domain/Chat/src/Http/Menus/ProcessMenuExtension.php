@@ -16,11 +16,12 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
+use Domain\Chat\Data\CommandCardData;
 use Domain\Chat\Support\RecordCardRegistry;
 use Override;
 
 /**
- * Adds Open, to where its card opens it, and Copy command to the menu of a command.
+ * Adds Open, to where its card opens it, Copy command and Stop to the menu of a command.
  */
 #[ExtendsMenu(RecordMenu::KEY)]
 final readonly class ProcessMenuExtension implements MenuExtension
@@ -38,7 +39,10 @@ final readonly class ProcessMenuExtension implements MenuExtension
 
         foreach ($reference as $record) {
             foreach (Process::findById($record->id) as $process) {
-                return $menu->withGroup($this->openGroupOf($record))->withGroup(self::copyGroupOf($process));
+                return $menu
+                    ->withGroup($this->openGroupOf($record))
+                    ->withGroup(self::copyGroupOf($process))
+                    ->withGroup(self::stopGroupOf($process));
             }
         }
 
@@ -55,6 +59,20 @@ final readonly class ProcessMenuExtension implements MenuExtension
         return MenuGroupData::items('clipboard', [
             MenuItemData::action('copy-command', __('chat.terminal_command_menu.copy_command'), $copy, Icon::Copy),
         ]);
+    }
+
+    /**
+     * Stop, while the command can be stopped.
+     */
+    public static function stopGroupOf(Process $process): MenuGroupData
+    {
+        $actions = [];
+
+        foreach (CommandCardData::stopOf($process->asResource()) as $stop) {
+            $actions[] = $stop->withIcon(Icon::Stop);
+        }
+
+        return MenuGroupData::ofActions('stop', $actions);
     }
 
     /**

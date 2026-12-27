@@ -2,8 +2,8 @@
 # end-programs.sh of the same folder, which goes into a container with it, and container-programs.sh for the rest.
 
 # Programs whose work is done somewhere else, so their own time does not say whether that work goes on.
-WORKS_ELSEWHERE='docker docker-compose docker-buildx podman kubectl ssh scp sftp rsync'
-WORKS_ELSEWHERE="$WORKS_ELSEWHERE psql pg_dump pg_restore mysql mysqldump mariadb mariadb-dump"
+WORKS_ELSEWHERE=$(echo docker docker-compose docker-buildx podman kubectl ssh scp sftp rsync \
+    psql pg_dump pg_restore mysql mysqldump mariadb mariadb-dump)
 
 # Prints how much a command used on this machine and in the containers it reached, in hundredths of a second; 1 when
 # that is not known.

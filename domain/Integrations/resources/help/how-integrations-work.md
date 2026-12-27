@@ -38,7 +38,7 @@ Go to **New integration**, **GitHub**, **Personal access token** and press **Mak
 
 ## GitLab
 
-**GitLab** takes an access token, for gitlab.com or for a server of your own. You pick its repositories from a list, in **New project** and on the card of a chat, and **Publish** puts a project there.
+**GitLab** takes an access token, for gitlab.com or for a server of your own. You pick its repositories from a list, in **New project** and on the card of a chat, and **Publish** puts a project there, in your own space or in a group.
 
 | Scope of the token | What works |
 |---|---|
@@ -46,7 +46,7 @@ Go to **New integration**, **GitHub**, **Personal access token** and press **Mak
 | read_api and write_repository | The lists, clone and push |
 | read_api and read_repository | The lists and clone |
 
-The page of the account shows how far the token reaches and the day it ends. You get a notification 7 days before. Made a new one? Connect GitLab again: it takes the place of the old one. Disconnecting does not end the token at GitLab, as something else may use it.
+The page of the account shows how far the token reaches and the day it ends. You get a notification 7 days before. Made a new one? Connect GitLab again: it takes the place of the old one. **Disconnect** leaves the token working at GitLab, as something else may use it. **Disconnect and end token** ends it there too.
 
 A GitLab you connected before as a Git server goes on as it did. Connect it as GitLab, with the same user name, to get the lists.
 

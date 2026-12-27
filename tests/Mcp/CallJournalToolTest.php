@@ -7,6 +7,7 @@ namespace Tests\Mcp;
 use App\Mcp\CallJournalTool;
 use App\Mcp\Events\ToolRefused;
 use App\Mcp\JournalServer;
+use App\Mcp\Tools\ReadHelpTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
@@ -102,6 +103,25 @@ final class CallJournalToolTest extends EngineTestCase
             ToolRefused::class,
             static fn (ToolRefused $refused): bool => $refused->toolName === 'tasks_index',
         );
+    }
+
+    public function test_an_error_a_tool_answers_with_by_itself_is_raised_once_too(): void
+    {
+        $agent = $this->actor();
+        $inbox = $this->openInbox('Garden', $agent);
+
+        $this->workInRun($agent, $inbox->id);
+        $this->recordEvents();
+
+        JournalServer::tool(ReadHelpTool::class, ['page' => 'gone'])->assertHasErrors();
+        JournalServer::tool(CreateTaskTool::class, ['title' => '', 'brief' => ''])->assertHasErrors();
+
+        $this->assertRaised(
+            ToolRefused::class,
+            static fn (ToolRefused $refused): bool => $refused->toolName === 'help_read' && $refused->reason !== '',
+        );
+
+        $this->assertRaisedTimes(ToolRefused::class, 2);
     }
 
     public function test_a_call_that_takes_long_goes_in_the_system_log_with_its_time(): void

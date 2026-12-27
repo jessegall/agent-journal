@@ -7,6 +7,7 @@ namespace App\Http\Help;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\Help\ToolAnswerData;
 use App\Http\Data\Help\ToolChoiceData;
 use App\Http\Data\Help\ToolExampleData;
 use App\Http\Data\Help\ToolFieldData;
@@ -22,47 +23,68 @@ final readonly class ToolFieldBuilder
     public function __construct(private ToolTextLinker $texts) {}
 
     /**
-     * The fields inside the schema: those a call needs and the one that says which shape it is, then the others.
+     * The fields a tool takes: those a call needs and the one that says which shape it is, then the others.
      *
      * @param  ToolSchema  $schema
      * @return list<ToolFieldData>
      */
     public function fieldsOf(ToolSchema $schema): array
     {
-        $first = [];
-        $others = [];
+        return $this->fieldsIn($schema, ToolFieldUse::Call);
+    }
+
+    /**
+     * What a tool gives back, its fields in the order of the answer.
+     */
+    public function answerOf(ToolSchema $schema): ToolAnswerData
+    {
+        $shown = $schema->withFields();
+        $held = $shown->item()->getOrElse($shown);
+
+        return ToolAnswerData::from([
+            'typeLabel' => ToolTypeLabel::of($shown),
+            'isList' => $shown->isList(),
+            'fields' => $this->fieldsIn($held, ToolFieldUse::Answer),
+            'example' => self::exampleOf($held, $shown),
+        ]);
+    }
+
+    /**
+     * The fields inside the schema, in the order of their use.
+     *
+     * @param  ToolSchema  $schema
+     * @param  ToolFieldUse  $use
+     * @return list<ToolFieldData>
+     */
+    private function fieldsIn(ToolSchema $schema, ToolFieldUse $use): array
+    {
+        $fields = [];
 
         foreach ($schema->fields() as $name => $field) {
-            $isRequired = $schema->requires($name);
-            $made = $this->fieldOf($name, $field, $isRequired);
-
-            if ($isRequired || count($field->values()) === 1) {
-                $first[] = $made;
-            } else {
-                $others[] = $made;
-            }
+            $fields[] = $this->fieldOf($name, $field, $schema->requires($name), $use);
         }
 
-        return [...$first, ...$others];
+        return $use->inOrder($fields);
     }
 
     /**
      * The field with what it holds, and what is inside it.
      */
-    private function fieldOf(string $name, ToolSchema $schema, bool $isRequired): ToolFieldData
+    private function fieldOf(string $name, ToolSchema $schema, bool $isRequired, ToolFieldUse $use): ToolFieldData
     {
         $held = $schema->item()->getOrElse($schema);
-        $choices = array_map($this->choiceOf(...), $held->shapes());
+        $choices = array_map($this->choiceOf(?, $use), $held->shapes());
         $description = $schema->description()->map($this->texts->htmlOf(...));
 
         return ToolFieldData::from([
             'name' => $name,
             'typeLabel' => ToolTypeLabel::of($schema),
             'isRequired' => $isRequired,
+            'mark' => $use->markOf($isRequired),
             'isList' => $schema->isList(),
             'description' => $description,
             'values' => $held->values(),
-            'fields' => $this->fieldsOf($held),
+            'fields' => $this->fieldsIn($held, $use),
             'choices' => $choices,
             'example' => self::exampleOf($held, $schema),
         ]);
@@ -71,17 +93,17 @@ final readonly class ToolFieldBuilder
     /**
      * One of the shapes to choose from, with its fields.
      */
-    private function choiceOf(ToolSchema $shape): ToolChoiceData
+    private function choiceOf(ToolSchema $shape, ToolFieldUse $use): ToolChoiceData
     {
         return ToolChoiceData::from([
             'label' => $shape->label(),
-            'fields' => $this->fieldsOf($shape),
+            'fields' => $this->fieldsIn($shape, $use),
         ]);
     }
 
     /**
-     * What stands for the value the field holds: one it allows, the lowest number it takes, or the words of the field; none
-     * for an object, whose fields each have their own.
+     * What stands for the value the field holds: one it allows, the lowest number it takes, its own example
+     * or the words of the field; none for an object, whose fields each have their own.
      *
      * @param  ToolSchema  $held
      * @param  ToolSchema  $field
@@ -89,7 +111,7 @@ final readonly class ToolFieldBuilder
      */
     private static function exampleOf(ToolSchema $held, ToolSchema $field): Option
     {
-        $values = $held->values();
+        $values = [...$held->values(), ...$held->example()];
 
         return match (true) {
             $held->isObject() => new None(),

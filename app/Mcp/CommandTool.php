@@ -19,13 +19,9 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Reflection\Reflector;
-use App\Engine\Sessions\Contracts\CurrentRun;
-use App\Mcp\Attributes\SensitiveTool;
-use App\Mcp\Events\ToolRefused;
 use Illuminate\Auth\Access;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Container;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
 use JsonException;
@@ -53,13 +49,12 @@ abstract class CommandTool extends JournalTool
      *
      * @param  Request  $request
      * @param  CommandBus  $commands
-     * @param  CurrentRun  $run
-     * @param  Dispatcher  $events
+     * @param  ToolRefusalReporter  $refusals
      * @return Response
      *
      * @throws JsonException when what the command gave back cannot be written as JSON
      */
-    final public function handle(Request $request, CommandBus $commands, CurrentRun $run, Dispatcher $events): Response
+    final public function handle(Request $request, CommandBus $commands, ToolRefusalReporter $refusals): Response
     {
         try {
             $command = $this->commandFor($request);
@@ -68,13 +63,13 @@ abstract class CommandTool extends JournalTool
 
             $output = $this->outputOf($commands->dispatch($command));
         } catch (RecordMissing|ModelNotFoundException|AuthorizationException $failure) {
-            return $this->missingResponseOf($failure, $run, $events);
+            return $this->missingResponseOf($failure, $refusals);
         } catch (DomainRefusal $refusal) {
-            return $this->refusalOf($refusal, $run, $events);
+            return $this->refusalOf($refusal, $refusals);
         } catch (ValidationException $failure) {
             $reason = ValidationMessages::from($failure);
 
-            $this->raiseRefusal($reason, $run, $events);
+            $refusals->report($this, $reason);
 
             return Response::error($reason);
         }
@@ -92,17 +87,17 @@ abstract class CommandTool extends JournalTool
      * What a tool answers about a record that is gone or that the actor may not use. A tool with a policy says the same for
      * both, unless that policy gives a reason.
      */
-    private function missingResponseOf(Throwable $failure, CurrentRun $run, Dispatcher $events): Response
+    private function missingResponseOf(Throwable $failure, ToolRefusalReporter $refusals): Response
     {
         foreach (self::reasonIn($failure) as $reason) {
-            return $this->refusalOf(PolicyRefused::because($reason), $run, $events);
+            return $this->refusalOf(PolicyRefused::because($reason), $refusals);
         }
 
         if (Reflector::of($this)->hasAttribute(Policy::class)) {
             return Response::error(__('core.policy.unavailable'));
         }
 
-        return $this->refusalOf(self::inWords($failure), $run, $events);
+        return $this->refusalOf(self::inWords($failure), $refusals);
     }
 
     /**
@@ -150,37 +145,15 @@ abstract class CommandTool extends JournalTool
     /**
      * The answer to a refused call, raised for the run that called the tool; a failure that is no refusal goes on.
      */
-    private function refusalOf(Throwable $failure, CurrentRun $run, Dispatcher $events): Response
+    private function refusalOf(Throwable $failure, ToolRefusalReporter $refusals): Response
     {
         if (! $failure instanceof DomainRefusal) {
             throw $failure;
         }
 
-        $this->raiseRefusal($failure->getMessage(), $run, $events);
+        $refusals->report($this, $failure->getMessage());
 
         return Response::error($failure->messageForAgent());
-    }
-
-    /**
-     * Raises the refusal for the run that called the tool; none outside a run.
-     */
-    private function raiseRefusal(string $reason, CurrentRun $run, Dispatcher $events): void
-    {
-        foreach ($run->origin() as $origin) {
-            $events->dispatch(new ToolRefused($this->name(), $origin, $this->keptReasonOf($reason)));
-        }
-    }
-
-    /**
-     * Why the call was refused, as it may be kept; a sensitive tool's own reason only reaches the agent that called it.
-     */
-    private function keptReasonOf(string $reason): string
-    {
-        if (SensitiveTool::isOn(static::class)) {
-            return __('core.mcp.command_tool.refused');
-        }
-
-        return $reason;
     }
 
     /**

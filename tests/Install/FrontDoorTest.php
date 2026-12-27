@@ -39,6 +39,18 @@ final class FrontDoorTest extends EngineTestCase
 
     #[TestWith([self::CUSTOM_SERVER])]
     #[TestWith([self::CLUSTER])]
+    public function test_only_a_sender_the_app_knows_sends_more_than_the_door_itself_keeps(string $file): void
+    {
+        $door = self::blockOf('(visitors)', File::get(base_path($file)));
+
+        $this->assertMatchesRegularExpression('/^\tforward_auth @large\b[^}]*(\}[^}]*)?\buri \/sender$/m', $door);
+        $this->assertMatchesRegularExpression('/^\trequest_body @unsized \{\s+max_size 1MiB\s+\}/m', $door);
+        $this->assertStringContainsString('header_regexp Content-Length ^[0-9]{7,}$', $door);
+        $this->assertStringNotContainsString('request_buffers', $door);
+    }
+
+    #[TestWith([self::CUSTOM_SERVER])]
+    #[TestWith([self::CLUSTER])]
     public function test_a_sender_who_is_cut_off_does_not_close_the_app_for_everybody(string $file): void
     {
         $this->assertDoesNotMatchRegularExpression('/^\s*(fail_duration|max_fails)\b/m', File::get(base_path($file)));

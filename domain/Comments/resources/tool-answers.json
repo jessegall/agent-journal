@@ -1,0 +1,123 @@
+{
+    "answers": {
+        "comments_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "isResolved": {
+                    "type": "boolean"
+                },
+                "parentCommentId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "isResolved"
+            ]
+        },
+        "comments_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "comments_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "record": {
+                                "type": "string"
+                            },
+                            "text": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "record",
+                            "text"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "comments_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "isResolved": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "isResolved"
+            ]
+        }
+    }
+}

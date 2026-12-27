@@ -1,0 +1,521 @@
+{
+    "answers": {
+        "inboxes_add_member": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "ownerActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "label": {
+                    "type": "string"
+                },
+                "isArchived": {
+                    "type": "boolean"
+                },
+                "labelRevision": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "ownerActorId",
+                "label",
+                "isArchived",
+                "labelRevision"
+            ]
+        },
+        "inboxes_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "ownerActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "isArchived": {
+                    "type": "boolean"
+                },
+                "labelRevision": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "ownerActorId",
+                "isArchived",
+                "labelRevision"
+            ]
+        },
+        "inboxes_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "inboxes_remove_member": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "ownerActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "label": {
+                    "type": "string"
+                },
+                "isArchived": {
+                    "type": "boolean"
+                },
+                "labelRevision": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "ownerActorId",
+                "label",
+                "isArchived",
+                "labelRevision"
+            ]
+        },
+        "inboxes_rename": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "ownerActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "isArchived": {
+                    "type": "boolean"
+                },
+                "labelRevision": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "ownerActorId",
+                "isArchived",
+                "labelRevision"
+            ]
+        },
+        "message_reactions_add": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "requestsAnswer": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "inboxId",
+                "actorId",
+                "number",
+                "version",
+                "requestsAnswer"
+            ]
+        },
+        "message_reactions_remove": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "body": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "requestsAnswer": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "inboxId",
+                "actorId",
+                "number",
+                "body",
+                "version",
+                "requestsAnswer"
+            ]
+        },
+        "messages_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "requestsAnswer": {
+                    "type": "boolean"
+                },
+                "repliesToMessageId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "inboxId",
+                "actorId",
+                "number",
+                "version"
+            ]
+        },
+        "messages_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "messages_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "inbox": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "from": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "body": {
+                                "type": "string"
+                            },
+                            "written": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "inbox",
+                            "from",
+                            "body",
+                            "written"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "messages_read": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "body": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "requestsAnswer": {
+                    "type": "boolean"
+                },
+                "outside": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "inboxId",
+                "actorId",
+                "number",
+                "body",
+                "createdAt",
+                "updatedAt",
+                "version",
+                "requestsAnswer"
+            ]
+        },
+        "messages_remove_reader": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "body": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "requestsAnswer": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "inboxId",
+                "actorId",
+                "number",
+                "body",
+                "version",
+                "requestsAnswer"
+            ]
+        },
+        "messages_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "requestsAnswer": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "inboxId",
+                "actorId",
+                "number",
+                "version",
+                "requestsAnswer"
+            ]
+        },
+        "uploads_read": {
+            "type": "string",
+            "examples": [
+                "The door is green."
+            ]
+        },
+        "uploads_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "name": {
+                    "type": "string"
+                },
+                "mimeType": {
+                    "type": "string"
+                },
+                "size": {
+                    "type": "integer"
+                },
+                "storedPath": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "inboxId",
+                "actorId",
+                "name",
+                "mimeType",
+                "size",
+                "storedPath"
+            ]
+        }
+    }
+}

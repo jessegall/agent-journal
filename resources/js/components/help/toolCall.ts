@@ -1,4 +1,4 @@
-import type { ToolChoiceData, ToolExampleData, ToolFieldData } from "@/generated/types/core";
+import type { ToolAnswerData, ToolChoiceData, ToolExampleData, ToolFieldData } from "@/generated/types/core";
 
 /** What a piece of the example call is, which gives it its colour. */
 export type CallTone = "punctuation" | "key" | "value" | "literal" | "words";
@@ -15,6 +15,9 @@ type CallNode =
     | { type: "example"; example: ToolExampleData };
 
 const INDENT = "  ";
+
+/** What the addresses of the fields a tool gives back begin with, apart from those it takes. */
+export const ANSWER_PATH = "answer";
 
 /** The address of a field among all fields of a tool, such as trigger.repeat. */
 export function pathOfField(parent: string, name: string): string {
@@ -33,6 +36,16 @@ export function chosenShape(
 /** The lines of a call of the tool with these fields. */
 export function callLines(fields: ToolFieldData[], scope: CallScope): CallLine[] {
     return linesOf(objectOf(fields, "", scope), 0);
+}
+
+/** The lines of an answer, with the fields every answer has. */
+export function answerLines(answer: ToolAnswerData, shapes: Record<string, string>): CallLine[] {
+    const held: CallNode =
+        answer.example === null
+            ? objectOf(answer.fields, ANSWER_PATH, { isWhole: false, shapes })
+            : { type: "example", example: answer.example };
+
+    return linesOf(answer.isList ? { type: "list", items: [held] } : held, 0);
 }
 
 /** The lines as the text of the call. */

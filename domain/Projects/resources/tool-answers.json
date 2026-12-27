@@ -1,0 +1,537 @@
+{
+    "answers": {
+        "folder_read": {
+            "type": "object",
+            "properties": {
+                "version": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "version",
+                "text"
+            ]
+        },
+        "folder_result": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "status": {
+                    "type": "string"
+                },
+                "output": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "status",
+                "output"
+            ]
+        },
+        "folder_run": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "status": {
+                    "type": "string"
+                },
+                "exit_code": {
+                    "type": "integer"
+                },
+                "output": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "status",
+                "exit_code"
+            ]
+        },
+        "folder_stop": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "status": {
+                    "type": "string"
+                },
+                "output": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "status",
+                "output"
+            ]
+        },
+        "folder_write": {
+            "type": "object",
+            "properties": {
+                "version": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "version"
+            ]
+        },
+        "project_backups_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "storageId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "operationId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "generation": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "disk": {
+                    "type": "string",
+                    "enum": [
+                        "other",
+                        "same",
+                        "unknown"
+                    ]
+                },
+                "isRestoreTested": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "projectId",
+                "storageId",
+                "operationId",
+                "generation",
+                "disk",
+                "isRestoreTested"
+            ]
+        },
+        "project_backups_restore": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "storageId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "prepare-volume",
+                        "prepare-checkout",
+                        "prepare-repository",
+                        "unlink",
+                        "fill",
+                        "backup",
+                        "restore",
+                        "delete",
+                        "copy",
+                        "transfer",
+                        "first-transfer"
+                    ]
+                },
+                "generation": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "progress": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "running",
+                        "done",
+                        "failed"
+                    ]
+                },
+                "reservedBytes": {
+                    "type": "integer"
+                },
+                "failedTries": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "projectId",
+                "storageId",
+                "type",
+                "generation",
+                "progress",
+                "status",
+                "reservedBytes",
+                "failedTries"
+            ]
+        },
+        "project_checkouts_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "storageId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "sourceId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "operationId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "preparing",
+                        "ready",
+                        "failed",
+                        "ended"
+                    ]
+                },
+                "generation": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "role": {
+                    "type": "string",
+                    "enum": [
+                        "ordinary",
+                        "reader",
+                        "native"
+                    ]
+                },
+                "sourceGeneration": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "chosenAt": {
+                    "type": "string"
+                },
+                "isRemoteUnread": {
+                    "type": "boolean"
+                },
+                "hasGitSettings": {
+                    "type": "boolean"
+                },
+                "isReadOnly": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "projectId",
+                "actorId",
+                "storageId",
+                "sourceId",
+                "operationId",
+                "status",
+                "generation",
+                "role",
+                "sourceGeneration",
+                "chosenAt",
+                "isRemoteUnread",
+                "hasGitSettings",
+                "isReadOnly"
+            ]
+        },
+        "projects_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "isDockerAllowed": {
+                    "type": "boolean"
+                },
+                "shortName": {
+                    "type": "string"
+                },
+                "folderLocation": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "isDockerAllowed",
+                "shortName"
+            ]
+        },
+        "projects_delete": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "projectNumber": {
+                    "type": "integer"
+                },
+                "folderGrants": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "examples": [
+                            "01J…"
+                        ]
+                    }
+                },
+                "isCleaned": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "projectId",
+                "actorId",
+                "projectName",
+                "projectNumber",
+                "folderGrants",
+                "isCleaned"
+            ]
+        },
+        "projects_docker": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "isDockerAllowed": {
+                    "type": "boolean"
+                },
+                "shortName": {
+                    "type": "string"
+                },
+                "folderLocation": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "name",
+                "isDockerAllowed",
+                "shortName",
+                "folderLocation"
+            ]
+        },
+        "projects_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "docker": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name",
+                            "docker"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "projects_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "isDockerAllowed": {
+                    "type": "boolean"
+                },
+                "folderLocation": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "isDockerAllowed",
+                "folderLocation"
+            ]
+        }
+    }
+}

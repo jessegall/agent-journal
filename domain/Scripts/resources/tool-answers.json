@@ -1,0 +1,198 @@
+{
+    "answers": {
+        "script_language_read": {
+            "type": "string"
+        },
+        "script_test_runs_create": {
+            "type": "object",
+            "properties": {
+                "passed": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "scriptId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "results": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "case": {
+                                "type": "object",
+                                "properties": {
+                                    "trigger": {
+                                        "type": "string"
+                                    },
+                                    "situation": {
+                                        "type": "string"
+                                    },
+                                    "actorType": {
+                                        "type": "string"
+                                    },
+                                    "expected": {
+                                        "type": "string"
+                                    },
+                                    "expectedText": {
+                                        "type": "string"
+                                    },
+                                    "values": {
+                                        "type": "object",
+                                        "properties": {
+                                            "prompt": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "prompt"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "trigger",
+                                    "situation",
+                                    "actorType",
+                                    "expected",
+                                    "expectedText",
+                                    "values"
+                                ]
+                            },
+                            "outcome": {
+                                "type": "string"
+                            },
+                            "hasPassed": {
+                                "type": "boolean"
+                            },
+                            "outputs": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "commands": {
+                                "type": "array"
+                            },
+                            "lines": {
+                                "type": "array",
+                                "items": {
+                                    "type": "integer"
+                                }
+                            },
+                            "stores": {
+                                "type": "array"
+                            }
+                        },
+                        "required": [
+                            "case",
+                            "outcome",
+                            "hasPassed",
+                            "outputs",
+                            "commands",
+                            "lines",
+                            "stores"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "passed",
+                "id",
+                "scriptId",
+                "actorId",
+                "number",
+                "results"
+            ]
+        },
+        "scripts_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId"
+            ]
+        },
+        "scripts_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "scripts_read": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "name": {
+                    "type": "string"
+                },
+                "source": {
+                    "type": "string"
+                },
+                "problems": {
+                    "type": "array"
+                }
+            },
+            "required": [
+                "id",
+                "name",
+                "source",
+                "problems"
+            ]
+        },
+        "scripts_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId"
+            ]
+        }
+    }
+}

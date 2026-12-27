@@ -98,6 +98,20 @@ final readonly class PublishableProjectReader
     }
 
     /**
+     * Whether one of the accounts is at a service where a project can go to a group.
+     *
+     * @param  list<IntegrationAccount>  $accounts
+     * @return bool
+     */
+    public function hasGroups(array $accounts): bool
+    {
+        return array_any(
+            $accounts,
+            fn (IntegrationAccount $account): bool => $this->services->createsInGroupsAt($account->provider),
+        );
+    }
+
+    /**
      * Whether the project can be published and is not being published now.
      */
     private static function isPublishable(ProjectContract $project): bool

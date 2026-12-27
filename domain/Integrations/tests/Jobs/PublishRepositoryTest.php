@@ -6,6 +6,9 @@ namespace Domain\Integrations\Tests\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Data\CreateRepositoryPublicationData;
 use Domain\Integrations\Enums\RepositoryPublicationStatus;
@@ -27,6 +30,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -76,7 +80,13 @@ final class PublishRepositoryTest extends EngineTestCase
         );
     }
 
-    public function test_a_project_goes_to_gitlab_with_an_account_there(): void
+    /**
+     * @param  Option<string>  $group
+     * @param  string  $repository
+     */
+    #[TestWith([new None(), 'ada/'.self::NAME])]
+    #[TestWith([new Some(self::GROUP), self::GROUP.'/'.self::NAME])]
+    public function test_a_project_goes_to_gitlab_with_an_account_there(Option $group, string $repository): void
     {
         $this->fakeSecrets();
         $this->playGitlab();
@@ -84,14 +94,14 @@ final class PublishRepositoryTest extends EngineTestCase
         $account = $this->gitlabAccount($this->actor());
         $project = $this->publishableProject();
 
-        $this->runJob($this->publicationWith($account->id, $project, self::NAME));
+        $this->runJob($this->publicationWith($account->id, $project, self::NAME, $group));
 
         $push = $this->startedIn('push')[0]->environment;
 
         $this->assertSame('https://gitlab.com', $push->valueOf('GIT_HOST')->get());
-        $this->assertSame('ada/'.self::NAME, $push->valueOf('REPOSITORY')->get());
+        $this->assertSame($repository, $push->valueOf('REPOSITORY')->get());
         $this->assertSame(
-            'https://gitlab.com/ada/'.self::NAME.'.git',
+            "https://gitlab.com/{$repository}.git",
             Project::query()->findOrFail($project->id)->remoteAddress()->get(),
         );
     }
@@ -287,10 +297,20 @@ final class PublishRepositoryTest extends EngineTestCase
 
     /**
      * A publication of the project with the account to a private repository of the name, waiting for its job.
+     *
+     * @param  string  $accountId
+     * @param  ProjectResource  $project
+     * @param  string  $name
+     * @param  Option<string>  $group
+     * @return RepositoryPublication
      */
-    private function publicationWith(string $accountId, ProjectResource $project, string $name): RepositoryPublication
-    {
-        $data = CreateRepositoryPublicationData::new($name, RepositoryVisibility::Private);
+    private function publicationWith(
+        string $accountId,
+        ProjectResource $project,
+        string $name,
+        Option $group = new None(),
+    ): RepositoryPublication {
+        $data = CreateRepositoryPublicationData::new($name, RepositoryVisibility::Private, $group);
 
         Queue::fake([PublishRepository::class]);
 

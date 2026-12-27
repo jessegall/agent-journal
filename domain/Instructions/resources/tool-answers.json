@@ -1,0 +1,172 @@
+{
+    "answers": {
+        "instructions_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "textActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "textDigest": {
+                    "type": "string"
+                },
+                "isEnabled": {
+                    "type": "boolean"
+                },
+                "textVersion": {
+                    "type": "integer"
+                },
+                "position": {
+                    "type": "integer"
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "proposed",
+                        "active",
+                        "refused"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "textActorId",
+                "textDigest",
+                "isEnabled",
+                "textVersion",
+                "position",
+                "number",
+                "status"
+            ]
+        },
+        "instructions_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "instructions_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "text": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "proposed",
+                                    "active",
+                                    "refused"
+                                ]
+                            },
+                            "enabled": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "title",
+                            "text",
+                            "status",
+                            "enabled"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "instructions_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "textActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "textDigest": {
+                    "type": "string"
+                },
+                "isEnabled": {
+                    "type": "boolean"
+                },
+                "textVersion": {
+                    "type": "integer"
+                },
+                "position": {
+                    "type": "integer"
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "proposed",
+                        "active",
+                        "refused"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "textActorId",
+                "textDigest",
+                "isEnabled",
+                "textVersion",
+                "position",
+                "number",
+                "status"
+            ]
+        }
+    }
+}

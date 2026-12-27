@@ -1,0 +1,520 @@
+{
+    "answers": {
+        "book_chapters_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "bookId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "position": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "bookId",
+                "position"
+            ]
+        },
+        "book_chapters_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "book_chapters_move": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "bookId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "title": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "bookId",
+                "title",
+                "position"
+            ]
+        },
+        "book_chapters_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "bookId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "position": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "bookId",
+                "position"
+            ]
+        },
+        "book_pages_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "planned",
+                        "writing",
+                        "written"
+                    ]
+                },
+                "revision": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "status",
+                "revision"
+            ]
+        },
+        "book_pages_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "book_pages_move": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "bookId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "chapterId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "position": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "body": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "planned",
+                        "writing",
+                        "written"
+                    ]
+                },
+                "textVersion": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "bookId",
+                "chapterId",
+                "position",
+                "title",
+                "body",
+                "status",
+                "textVersion"
+            ]
+        },
+        "book_pages_read": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "bookId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "chapter": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "planned",
+                        "writing",
+                        "written"
+                    ]
+                },
+                "revision": {
+                    "type": "integer"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "revisions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "revision": {
+                                "type": "integer"
+                            },
+                            "actor": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "savedAt": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "revision",
+                            "actor",
+                            "savedAt"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "id",
+                "bookId",
+                "chapter",
+                "title",
+                "status",
+                "revision",
+                "revisions"
+            ]
+        },
+        "book_pages_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "planned",
+                        "writing",
+                        "written"
+                    ]
+                },
+                "revision": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "status",
+                "revision"
+            ]
+        },
+        "books_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "summary": {
+                    "type": "string"
+                },
+                "chapters": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "pages": {
+                                "type": "array"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "title",
+                            "pages"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "title",
+                "summary",
+                "chapters"
+            ]
+        },
+        "books_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "books_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "summary": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string",
+                                "enum": [
+                                    "functional_design",
+                                    "manual",
+                                    "research",
+                                    "empty"
+                                ]
+                            },
+                            "pages": {
+                                "type": "integer"
+                            },
+                            "writtenPages": {
+                                "type": "integer"
+                            },
+                            "owner": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "title",
+                            "summary",
+                            "type",
+                            "pages",
+                            "writtenPages",
+                            "owner"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "books_read": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "summary": {
+                    "type": "string"
+                },
+                "chapters": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "pages": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "examples": [
+                                                "01J…"
+                                            ]
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "planned",
+                                                "writing",
+                                                "written"
+                                            ]
+                                        },
+                                        "line": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "title",
+                                        "status",
+                                        "line"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "title",
+                            "pages"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "title",
+                "summary",
+                "chapters"
+            ]
+        },
+        "books_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "functional_design",
+                        "manual",
+                        "research",
+                        "empty"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "number",
+                "type"
+            ]
+        }
+    }
+}

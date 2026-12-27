@@ -1,0 +1,1133 @@
+{
+    "answers": {
+        "plugin_checks_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "pluginId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "releaseId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "checkoutId": {
+                    "type": "string"
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "grantRevision": {
+                    "type": "integer"
+                },
+                "state": {
+                    "type": "string",
+                    "enum": [
+                        "queued",
+                        "running",
+                        "passed",
+                        "findings",
+                        "incomplete",
+                        "failed",
+                        "cancelled"
+                    ]
+                },
+                "coverage": {
+                    "type": "object",
+                    "properties": {
+                        "checked": {
+                            "type": "array"
+                        },
+                        "skipped": {
+                            "type": "array"
+                        },
+                        "files": {
+                            "type": "array"
+                        },
+                        "isComplete": {
+                            "type": "boolean"
+                        },
+                        "checker": [],
+                        "revision": [],
+                        "reason": [],
+                        "languages": {
+                            "type": "array"
+                        }
+                    },
+                    "required": [
+                        "checked",
+                        "skipped",
+                        "files",
+                        "isComplete",
+                        "languages"
+                    ]
+                },
+                "checkKey": {
+                    "type": "string"
+                },
+                "trigger": {
+                    "type": "string",
+                    "enum": [
+                        "manual",
+                        "edits",
+                        "schedule"
+                    ]
+                },
+                "checkoutScope": {
+                    "type": "string",
+                    "enum": [
+                        "own",
+                        "shared"
+                    ]
+                },
+                "filesChecked": {
+                    "type": "integer"
+                },
+                "filesTotal": {
+                    "type": "integer"
+                },
+                "findingsCount": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "pluginId",
+                "releaseId",
+                "projectId",
+                "checkoutId",
+                "actorId",
+                "grantRevision",
+                "state",
+                "coverage",
+                "checkKey",
+                "trigger",
+                "checkoutScope",
+                "filesChecked",
+                "filesTotal",
+                "findingsCount"
+            ]
+        },
+        "plugin_checks_read": {
+            "type": "object",
+            "properties": {
+                "state": {
+                    "type": "string"
+                },
+                "waitsFor": [],
+                "reason": [],
+                "project": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "checkout": {
+                    "type": "string"
+                },
+                "checkoutLabel": {
+                    "type": "string"
+                },
+                "baseline": {
+                    "type": "string"
+                },
+                "snapshot": {
+                    "type": "string"
+                },
+                "coverage": {
+                    "type": "object",
+                    "properties": {
+                        "isComplete": {
+                            "type": "boolean"
+                        },
+                        "reason": {
+                            "type": "string"
+                        },
+                        "filesChecked": {
+                            "type": "integer"
+                        },
+                        "languages": {
+                            "type": "array"
+                        },
+                        "filesNotChecked": {
+                            "type": "array"
+                        },
+                        "rulesChecked": {
+                            "type": "array"
+                        },
+                        "rulesNotChecked": {
+                            "type": "array"
+                        },
+                        "rulesNotForThisProject": {
+                            "type": "array"
+                        }
+                    },
+                    "required": [
+                        "isComplete",
+                        "reason",
+                        "filesChecked",
+                        "languages",
+                        "filesNotChecked",
+                        "rulesChecked",
+                        "rulesNotChecked",
+                        "rulesNotForThisProject"
+                    ]
+                },
+                "findings": {
+                    "type": "object",
+                    "properties": {
+                        "total": {
+                            "type": "integer"
+                        },
+                        "listed": {
+                            "type": "integer"
+                        },
+                        "byRule": {
+                            "type": "array"
+                        },
+                        "byFolder": {
+                            "type": "array"
+                        },
+                        "page": {
+                            "type": "integer"
+                        },
+                        "pageSize": {
+                            "type": "integer"
+                        },
+                        "items": {
+                            "type": "array"
+                        },
+                        "more": []
+                    },
+                    "required": [
+                        "total",
+                        "listed",
+                        "byRule",
+                        "byFolder",
+                        "page",
+                        "pageSize",
+                        "items"
+                    ]
+                }
+            },
+            "required": [
+                "state",
+                "project",
+                "checkout",
+                "checkoutLabel",
+                "baseline",
+                "snapshot",
+                "coverage",
+                "findings"
+            ]
+        },
+        "plugin_files_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "plugin_files_read": {
+            "type": "string"
+        },
+        "plugin_proposals_create": {
+            "type": "string"
+        },
+        "plugin_releases_approve": {
+            "type": "object",
+            "properties": {
+                "plugin": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "release": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "key": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                },
+                "source": {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "type": "string"
+                        },
+                        "location": {
+                            "type": "string"
+                        },
+                        "revision": {
+                            "type": "string"
+                        },
+                        "commit": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "location",
+                        "revision",
+                        "commit"
+                    ]
+                },
+                "digest": {
+                    "type": "string"
+                },
+                "files": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "checks": {
+                    "type": "object"
+                },
+                "settings": {
+                    "type": "array"
+                },
+                "status": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "plugin",
+                "release",
+                "key",
+                "name",
+                "version",
+                "source",
+                "digest",
+                "files",
+                "permissions",
+                "checks",
+                "settings",
+                "status"
+            ]
+        },
+        "plugin_releases_create": {
+            "type": "object",
+            "properties": {
+                "plugin": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "release": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "key": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                },
+                "source": {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "type": "string"
+                        },
+                        "location": {
+                            "type": "string"
+                        },
+                        "revision": {
+                            "type": "string"
+                        },
+                        "commit": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "location",
+                        "revision",
+                        "commit"
+                    ]
+                },
+                "digest": {
+                    "type": "string"
+                },
+                "files": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "checks": {
+                    "type": "object"
+                },
+                "settings": {
+                    "type": "array"
+                },
+                "status": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "plugin",
+                "release",
+                "key",
+                "name",
+                "version",
+                "source",
+                "digest",
+                "files",
+                "permissions",
+                "checks",
+                "settings",
+                "status"
+            ]
+        },
+        "plugin_releases_read": {
+            "type": "object",
+            "properties": {
+                "plugin": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "release": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "key": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                },
+                "source": {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "type": "string"
+                        },
+                        "location": {
+                            "type": "string"
+                        },
+                        "revision": {
+                            "type": "string"
+                        },
+                        "commit": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "location"
+                    ]
+                },
+                "digest": {
+                    "type": "string"
+                },
+                "files": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "checks": {
+                    "type": "object"
+                },
+                "settings": {
+                    "type": "array"
+                },
+                "status": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "plugin",
+                "release",
+                "key",
+                "name",
+                "version",
+                "source",
+                "digest",
+                "files",
+                "permissions",
+                "checks",
+                "settings",
+                "status"
+            ]
+        },
+        "plugin_reviews_give": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "pluginId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "runId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "agentActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "model": {
+                    "type": "string"
+                },
+                "minutes": {
+                    "type": "integer"
+                },
+                "state": {
+                    "type": "string",
+                    "enum": [
+                        "running",
+                        "given",
+                        "cancelled",
+                        "late"
+                    ]
+                },
+                "endedAt": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "pluginId",
+                "runId",
+                "actorId",
+                "agentActorId",
+                "inboxId",
+                "model",
+                "minutes",
+                "state",
+                "endedAt"
+            ]
+        },
+        "plugin_sources_index": {
+            "type": "object",
+            "properties": {
+                "plugins": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "key": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "string"
+                            },
+                            "repository": {
+                                "type": "string"
+                            },
+                            "revision": {
+                                "type": "string"
+                            },
+                            "commit": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "key",
+                            "version",
+                            "repository",
+                            "revision",
+                            "commit"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "plugins"
+            ]
+        },
+        "plugins_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": [],
+                            "key": {
+                                "type": "string"
+                            },
+                            "source": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "key",
+                            "source"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "project_plugin_access_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "pluginId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "releaseId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "checkoutId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "state": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "on"
+                    ]
+                },
+                "grantRevision": {
+                    "type": "integer"
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "checkRuns": {
+                    "type": "string",
+                    "enum": [
+                        "manual",
+                        "after_edits"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "pluginId",
+                "releaseId",
+                "projectId",
+                "checkoutId",
+                "state",
+                "grantRevision",
+                "permissions",
+                "checkRuns"
+            ]
+        },
+        "project_plugin_settings_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "pluginId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "releaseId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "checkoutId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "state": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "on"
+                    ]
+                },
+                "grantRevision": {
+                    "type": "integer"
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "managersMayUpdate": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "pluginId",
+                "releaseId",
+                "projectId",
+                "checkoutId",
+                "state",
+                "grantRevision",
+                "permissions",
+                "managersMayUpdate"
+            ]
+        },
+        "project_plugins_compare": {
+            "type": "object",
+            "properties": {
+                "seenRevision": {
+                    "type": "integer"
+                },
+                "isGrantExpanded": {
+                    "type": "boolean"
+                },
+                "comparison": {
+                    "type": "object",
+                    "properties": {
+                        "from": {
+                            "type": "object",
+                            "properties": {
+                                "version": {
+                                    "type": "string"
+                                },
+                                "digest": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "version",
+                                "digest"
+                            ]
+                        },
+                        "to": {
+                            "type": "object",
+                            "properties": {
+                                "version": {
+                                    "type": "string"
+                                },
+                                "digest": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "version",
+                                "digest"
+                            ]
+                        },
+                        "skills": {
+                            "type": "object",
+                            "properties": {
+                                "added": {
+                                    "type": "array"
+                                },
+                                "removed": {
+                                    "type": "array"
+                                }
+                            },
+                            "required": [
+                                "added",
+                                "removed"
+                            ]
+                        },
+                        "permissions": {
+                            "type": "object",
+                            "properties": {
+                                "added": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "removed": {
+                                    "type": "array"
+                                }
+                            },
+                            "required": [
+                                "added",
+                                "removed"
+                            ]
+                        },
+                        "checks": {
+                            "type": "object",
+                            "properties": {
+                                "added": {
+                                    "type": "array"
+                                },
+                                "removed": {
+                                    "type": "array"
+                                }
+                            },
+                            "required": [
+                                "added",
+                                "removed"
+                            ]
+                        },
+                        "paths": {
+                            "type": "object",
+                            "properties": {
+                                "added": {
+                                    "type": "array"
+                                },
+                                "removed": {
+                                    "type": "array"
+                                }
+                            },
+                            "required": [
+                                "added",
+                                "removed"
+                            ]
+                        },
+                        "settings": {
+                            "type": "object",
+                            "properties": {
+                                "added": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "removed": {
+                                    "type": "array"
+                                }
+                            },
+                            "required": [
+                                "added",
+                                "removed"
+                            ]
+                        },
+                        "misfitSettings": {
+                            "type": "array"
+                        },
+                        "isCompatible": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "from",
+                        "to",
+                        "skills",
+                        "permissions",
+                        "checks",
+                        "paths",
+                        "settings",
+                        "misfitSettings",
+                        "isCompatible"
+                    ]
+                }
+            },
+            "required": [
+                "seenRevision",
+                "isGrantExpanded",
+                "comparison"
+            ]
+        },
+        "project_plugins_restore": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "pluginId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "releaseId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "checkoutId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "state": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "on"
+                    ]
+                },
+                "grantRevision": {
+                    "type": "integer"
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "managersMayUpdate": {
+                    "type": "boolean"
+                },
+                "checkRuns": {
+                    "type": "string",
+                    "enum": [
+                        "manual",
+                        "after_edits"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "pluginId",
+                "releaseId",
+                "projectId",
+                "checkoutId",
+                "state",
+                "grantRevision",
+                "permissions",
+                "managersMayUpdate",
+                "checkRuns"
+            ]
+        },
+        "project_plugins_update": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "pluginId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "releaseId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "checkoutId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "previousReleaseId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "state": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "on"
+                    ]
+                },
+                "grantRevision": {
+                    "type": "integer"
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "managersMayUpdate": {
+                    "type": "boolean"
+                },
+                "previousPermissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "checkRuns": {
+                    "type": "string",
+                    "enum": [
+                        "manual",
+                        "after_edits"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "pluginId",
+                "releaseId",
+                "projectId",
+                "checkoutId",
+                "previousReleaseId",
+                "state",
+                "grantRevision",
+                "permissions",
+                "managersMayUpdate",
+                "previousPermissions",
+                "checkRuns"
+            ]
+        }
+    }
+}

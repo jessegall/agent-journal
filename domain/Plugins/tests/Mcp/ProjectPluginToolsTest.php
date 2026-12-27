@@ -18,10 +18,14 @@ use Tests\Support\Attributes\Tests;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CompareProjectPluginTool::class)]
 #[Tests(UpdateProjectPluginTool::class)]
-#[Tests(UpdateProjectPluginAccessTool::class)]
+#[Tests(CompareProjectPluginTool::class)]
 #[Tests(RestoreProjectPluginTool::class)]
+#[ToolTest(UpdateProjectPluginTool::class)]
+#[ToolTest(RestoreProjectPluginTool::class)]
+#[ToolTest(CompareProjectPluginTool::class)]
+#[Tests(UpdateProjectPluginAccessTool::class)]
+#[ToolTest(UpdateProjectPluginAccessTool::class)]
 #[ToolTest(UpdateProjectPluginSettingsTool::class)]
 final class ProjectPluginToolsTest extends EngineTestCase
 {

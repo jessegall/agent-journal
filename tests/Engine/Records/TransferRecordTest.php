@@ -18,8 +18,10 @@ use Domain\Documents\Models\Document;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
+#[ToolTest(TransferRecordTool::class)]
 #[CommandTest(TransferRecordCommand::class)]
 final class TransferRecordTest extends EngineTestCase
 {
@@ -69,6 +71,20 @@ final class TransferRecordTest extends EngineTestCase
         $this->expectException(TransferRefused::class);
 
         $this->asActor($agent, fn () => $this->handOver("task:{$task->id}", $this->agentActor()));
+    }
+
+    public function test_the_tool_hands_a_record_to_another_agent(): void
+    {
+        [$maker, $receiver] = [$this->agentActor(), $this->agentActor()];
+
+        $document = $this->documentOf($maker);
+        $given = ['record' => "document:{$document->id}", 'to' => $receiver->actorId()];
+
+        $handOver = static fn () => JournalServer::tool(TransferRecordTool::class, $given);
+
+        $this->asActor($maker, $handOver)->assertHasNoErrors();
+
+        $this->assertSame($receiver->actorId(), $document->refresh()->actor_id);
     }
 
     public function test_the_tool_refuses_a_receiver_nobody_knows(): void

@@ -90,6 +90,11 @@ final readonly class HookCall
     private const string SCHEDULED_PROMPTS = 'journal_scheduled_prompts';
 
     /**
+     * The payload key of the ids of the messages the driver wrote down as given to the agent.
+     */
+    private const string SHOWN_MESSAGES = 'journal_shown_messages';
+
+    /**
      * The payload key and value a session start carries when it follows a compaction.
      */
     private const string SESSION_SOURCE = 'source';
@@ -360,6 +365,17 @@ final readonly class HookCall
         return Option::fromArraysValue($this->payload, 'tool_input')
             ->filter(fn (): bool => $this->toolType->is(ToolType::Journal))
             ->filter(static fn (mixed $input): bool => is_array($input) && in_array($value, $input, true))
+            ->isDefined();
+    }
+
+    /**
+     * Whether the driver wrote down that the agent got the message.
+     */
+    public function hasShown(string $messageId): bool
+    {
+        return Option::fromArraysValue($this->payload, self::SHOWN_MESSAGES)
+            ->filter(is_array(...))
+            ->filter(in_array($messageId, ?, true))
             ->isDefined();
     }
 

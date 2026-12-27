@@ -1,0 +1,621 @@
+{
+    "answers": {
+        "integration_actions_call": {
+            "type": "object",
+            "properties": {
+                "external": {
+                    "type": "boolean"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "isFailure": {
+                    "type": "boolean"
+                },
+                "isCut": {
+                    "type": "boolean"
+                },
+                "change": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "state": {
+                    "type": "string"
+                },
+                "link": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                }
+            }
+        },
+        "integration_actions_index": {
+            "type": "object",
+            "properties": {
+                "external": {
+                    "type": "boolean"
+                },
+                "found": {
+                    "type": "integer"
+                },
+                "actions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "action": {
+                                "type": "string"
+                            },
+                            "service": {
+                                "type": "string"
+                            },
+                            "label": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            },
+                            "needsApproval": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "action",
+                            "service",
+                            "label",
+                            "description",
+                            "needsApproval"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "external",
+                "found",
+                "actions"
+            ]
+        },
+        "integration_actions_read": {
+            "type": "object",
+            "properties": {
+                "external": {
+                    "type": "boolean"
+                },
+                "action": {
+                    "type": "string"
+                },
+                "service": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "needsApproval": {
+                    "type": "boolean"
+                },
+                "input": {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "type": "string"
+                        },
+                        "properties": {
+                            "type": "object",
+                            "properties": {
+                                "city": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "maxLength": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "maxLength"
+                                    ]
+                                },
+                                "days": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "type"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "city",
+                                "days"
+                            ]
+                        },
+                        "required": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "properties",
+                        "required",
+                        "additionalProperties"
+                    ]
+                }
+            },
+            "required": [
+                "external",
+                "action",
+                "service",
+                "label",
+                "description",
+                "needsApproval",
+                "input"
+            ]
+        },
+        "integration_changes_read": {
+            "type": "object",
+            "properties": {
+                "external": {
+                    "type": "boolean"
+                },
+                "change": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "title": {
+                    "type": "string"
+                },
+                "state": {
+                    "type": "string"
+                },
+                "output": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "external",
+                "change",
+                "title",
+                "state",
+                "output"
+            ]
+        },
+        "integration_definitions_read": {
+            "type": "object",
+            "properties": {
+                "external": {
+                    "type": "boolean"
+                },
+                "integration": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "name": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "address": {
+                    "type": "string"
+                },
+                "signIn": {
+                    "type": "string"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "actions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "openapi": {
+                    "type": "object",
+                    "properties": {
+                        "openapi": {
+                            "type": "string"
+                        },
+                        "info": {
+                            "type": "object",
+                            "properties": {
+                                "title": {
+                                    "type": "string"
+                                },
+                                "version": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "title",
+                                "version"
+                            ]
+                        },
+                        "servers": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "url": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "url"
+                                ]
+                            }
+                        },
+                        "components": {
+                            "type": "object",
+                            "properties": {
+                                "securitySchemes": {
+                                    "type": "object",
+                                    "properties": {
+                                        "key": {
+                                            "type": "object",
+                                            "properties": {
+                                                "type": {
+                                                    "type": "string"
+                                                },
+                                                "scheme": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "type",
+                                                "scheme"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "key"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "securitySchemes"
+                            ]
+                        },
+                        "paths": {
+                            "type": "object"
+                        }
+                    },
+                    "required": [
+                        "openapi",
+                        "info",
+                        "servers",
+                        "components",
+                        "paths"
+                    ]
+                }
+            },
+            "required": [
+                "external",
+                "integration",
+                "name",
+                "version",
+                "address",
+                "signIn",
+                "count"
+            ]
+        },
+        "integration_proposals_create": {
+            "type": "object",
+            "properties": {
+                "proposal": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "state": {
+                    "type": "string"
+                },
+                "link": {
+                    "type": "string"
+                },
+                "address": {
+                    "type": "string"
+                },
+                "signIn": {
+                    "type": "string"
+                },
+                "needsKey": {
+                    "type": "boolean"
+                },
+                "actions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "key": {
+                                "type": "string"
+                            },
+                            "request": {
+                                "type": "string"
+                            },
+                            "runs": {
+                                "type": "string"
+                            },
+                            "signsIn": {
+                                "type": "boolean"
+                            },
+                            "change": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "key",
+                            "request",
+                            "runs",
+                            "signsIn",
+                            "change"
+                        ]
+                    }
+                },
+                "leftOut": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "key": {
+                                "type": "string"
+                            },
+                            "reason": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "key",
+                            "reason"
+                        ]
+                    }
+                },
+                "note": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "proposal",
+                "state",
+                "link",
+                "address",
+                "note"
+            ]
+        },
+        "integration_proposals_read": {
+            "type": "object",
+            "properties": {
+                "proposal": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "state": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "proposal",
+                "state"
+            ]
+        },
+        "integrations_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "service": {
+                    "type": "string"
+                },
+                "href": {
+                    "type": "string"
+                },
+                "recipient": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "service",
+                "href",
+                "recipient",
+                "note"
+            ]
+        },
+        "integrations_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "integrations_import": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "actorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "accountId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "fillOperationId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "waiting",
+                        "cloned",
+                        "failed"
+                    ]
+                },
+                "commit": {
+                    "type": "string"
+                },
+                "attempt": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "actorId",
+                "accountId",
+                "projectId",
+                "fillOperationId",
+                "number",
+                "status",
+                "commit",
+                "attempt"
+            ]
+        },
+        "integrations_index": {
+            "type": "object",
+            "properties": {
+                "services": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "provider": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "state": {
+                                "type": "string"
+                            },
+                            "account": {
+                                "anyOf": [
+                                    {
+                                        "type": "object"
+                                    },
+                                    {
+                                        "type": "string",
+                                        "examples": [
+                                            "01J…"
+                                        ]
+                                    }
+                                ]
+                            },
+                            "accountHref": {
+                                "anyOf": [
+                                    {
+                                        "type": "object"
+                                    },
+                                    {
+                                        "type": "string"
+                                    }
+                                ]
+                            },
+                            "reads": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "required": [
+                            "provider",
+                            "name",
+                            "state",
+                            "account",
+                            "accountHref",
+                            "reads"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "services"
+            ]
+        },
+        "integrations_read": {
+            "type": "object",
+            "properties": {
+                "external": {
+                    "type": "boolean"
+                },
+                "limit": {
+                    "type": "integer"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "title": {
+                                "type": "string"
+                            },
+                            "detail": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "title",
+                            "detail"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "external",
+                "limit",
+                "items"
+            ]
+        }
+    }
+}
