@@ -10,7 +10,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\NetworkAddress;
-use Domain\Terminals\Files\MachineWindowFile;
 use Domain\Terminals\Files\MachineWorkerFile;
 use Domain\Terminals\Models\Machine;
 use Domain\Terminals\Support\MachineAddress;
@@ -32,7 +31,6 @@ final readonly class MachineInstaller implements Installer
     public function __construct(
         private Filesystem $files,
         private MachineWorkerFile $worker,
-        private MachineWindowFile $windowFiles,
         private MachineAddress $address,
         private NetworkAddress $network,
     ) {}
@@ -78,25 +76,21 @@ final readonly class MachineInstaller implements Installer
      */
     private function words(): array
     {
-        $stop = escapeshellarg(__('terminals.machines.window_stop'));
-        $window = strtr($this->fileOf('connect-window.sh'), ['@STOP@' => $stop]);
-        $windowFiles = json_encode($this->windowFiles->contents(), JSON_THROW_ON_ERROR);
-
         return [
             '@LIBRARY@' => implode(PHP_EOL, array_map($this->libraryOf(...), self::LIBRARIES)),
-            '@TITLE@' => escapeshellarg(__('terminals.machines.connect_title')),
-            '@NAME@' => escapeshellarg(__('terminals.machines.enter_name')),
-            '@CONSENT@' => escapeshellarg(__('terminals.machines.consent')),
-            '@QUESTION@' => escapeshellarg(__('terminals.machines.confirm_connect')),
-            '@CONNECTED@' => escapeshellarg(__('terminals.machines.connected')),
+            '@EXISTS_TITLE@' => escapeshellarg(__('terminals.machines.exists_title')),
+            '@EXISTS_ACCEPT@' => escapeshellarg(__('terminals.machines.exists_accept')),
+            '@FAILED@' => escapeshellarg(__('terminals.machines.failed')),
+            '@NOT_CONNECTED@' => escapeshellarg(__('terminals.machines.not_connected')),
+            '@RETRY@' => escapeshellarg(__('terminals.machines.window.retry')),
+            '@TERMINAL@' => escapeshellarg(__('terminals.machines.needs_terminal')),
+            '@TRUST_TITLE@' => escapeshellarg(__('terminals.machines.trust_title')),
+            '@TRUST_ACCEPT@' => escapeshellarg(__('terminals.machines.trust_accept')),
             '@EXISTS@' => escapeshellarg(__('terminals.machines.already_connected')),
             '@REQUIRED@' => escapeshellarg(__('terminals.machines.required_tools')),
             '@TRUST@' => escapeshellarg(__('terminals.machines.trust')),
-            '@TRUST_LATER@' => escapeshellarg(__('terminals.machines.trust_later')),
             '@UNREACHABLE@' => escapeshellarg(__('terminals.machines.unreachable')),
             '@WORKER@' => escapeshellarg($this->worker->contents()),
-            '@WINDOW@' => escapeshellarg($window),
-            '@WINDOW_FILES@' => escapeshellarg($windowFiles),
             '@COMMAND@' => escapeshellarg($this->fileOf('connect-command.sh')),
             '@COMMAND_PATH@' => escapeshellarg(__('terminals.machines.command_path')),
         ];

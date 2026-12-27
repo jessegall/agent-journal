@@ -1267,7 +1267,7 @@ export const texts = {
     "tasks.frontend.words.task": "Task",
     "terminals.frontend.machines.actions": "Machine actions",
     "terminals.frontend.machines.empty": "No machines",
-    "terminals.frontend.machines.limit": "Agents at once · :limit",
+    "terminals.frontend.machines.limit": "Agents · :limit",
     "terminals.frontend.machines.paste": "Paste in a terminal on the machine",
     "terminals.frontend.machines.room": ":agents of :agentsAtOnce agents · :freeMemoryMegabytes MB free · :waitingProcesses processes waiting",
     "toolkits.frontend.archive.add": "Add a program",

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\NetworkAddress;
 use Domain\Terminals\Contracts\MachineAddressSource;
 use Domain\Terminals\Dto\MachineSite;
+use Domain\Terminals\Http\Settings\MachinesSection;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
@@ -62,6 +64,20 @@ final readonly class MachineAddress
         }
 
         return new MachineSite($origin);
+    }
+
+    /**
+     * Where a connected machine opens the Machines page in a browser; none when only the journal's own machine can.
+     *
+     * @return Option<string>
+     */
+    public function settings(): Option
+    {
+        $isSecure = parse_url($this->address, PHP_URL_SCHEME) === 'https';
+        $pages = $isSecure ? new Some(rtrim($this->address, '/')) : $this->pages->opened();
+        $path = route(MachinesSection::ROUTE, absolute: false);
+
+        return $pages->map(static fn (string $origin): string => $origin.$path);
     }
 
     /**

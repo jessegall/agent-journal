@@ -13,6 +13,7 @@ use Domain\Terminals\Enums\MachineStatus;
 use Domain\Terminals\Files\MachineWorkerFile;
 use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Models\Machine;
+use Domain\Terminals\Support\MachineAddress;
 use Domain\Terminals\Support\MachineAgentList;
 use Domain\Terminals\Support\MachineProjectFiles;
 use Domain\Terminals\Support\MachineRunReceipts;
@@ -30,6 +31,7 @@ final readonly class ReportMachineHandler extends CommandHandler
         private MachineAgentList $agents,
         private MachineRunReceipts $receipts,
         private MachineWorkerFile $worker,
+        private MachineAddress $address,
     ) {}
 
     /**
@@ -84,6 +86,7 @@ final readonly class ReportMachineHandler extends CommandHandler
             'prepared' => $prepared,
             'workerUpdate' => $this->worker->updateFor($command->reading),
             'snapshotRuns' => $snapshotRuns,
+            'settings' => $this->address->settings(),
         ]);
     }
 }

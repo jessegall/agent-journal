@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Terminals\Enums\MachineStatus;
 use SensitiveParameter;
@@ -28,6 +29,7 @@ final class MachineReplyData extends JournalData
      * @param  list<string>  $prepared
      * @param  Option<MachineWorkerUpdateData>  $workerUpdate
      * @param  list<string>  $snapshotRuns
+     * @param  Option<string>  $settings  where the machine opens the settings of the journal in a browser
      */
     public function __construct(
         public readonly MachineStatus $status,
@@ -44,6 +46,7 @@ final class MachineReplyData extends JournalData
         public readonly array $prepared,
         public readonly Option $workerUpdate,
         public readonly array $snapshotRuns = [],
+        public readonly Option $settings = new None(),
     ) {}
 
     /**

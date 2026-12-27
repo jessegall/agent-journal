@@ -1,17 +1,6 @@
 #!/bin/sh
 set -eu
 
-installed_drivers() {
-    local provider executable
-    while IFS=' ' read -r provider executable; do
-        if command -v "$executable" >/dev/null 2>&1; then
-            printf '%s\n' "$provider"
-        fi
-    done <<'DRIVERS'
-@DRIVERS@
-DRIVERS
-}
-
 free_disk() {
     local disk total used available
     df -Pk "$1" | tail -n 1 | {
@@ -84,7 +73,7 @@ publish_machine_status() {
         name, label: .label, status, agents: (.agents // []),
         active: (.room.agents // 0), limit: (.room.agentsAtOnce // 1),
         memory: (.room.freeMemoryMegabytes // 0), waiting: (.room.waitingProcesses // 0),
-        projects: ([.agents[]?.project | select(. != null)] | unique | length),
+        projects: ([.agents[]?.project | select(. != null)] | unique | length), settings: (.settings // ""),
         empty: (if ((.agents // []) | length) == 0 then $empty else "" end),
         update: (if (.workerUpdate.digest // $current) != $current then $update else "" end),
         checked: ($checked | tonumber)
@@ -144,8 +133,11 @@ main() {
     local worker_lock="$folder/worker" worker_digest is_waiting=false
     umask 077
     # The installer brought the programs this machine lacked; the agents it starts find them too.
-    PATH="$folder/bin:$PATH"
+    PATH="$folder/bin:$PATH:$HOME/.local/bin:$HOME/.claude/local:/opt/homebrew/bin:/usr/local/bin"
     export PATH
+    worker_digest=$(sha256_of < "$0")
+    place_machine_window "$folder" "$worker_digest" || [ "$mode" != --files ] || return 1
+    [ "$mode" != --files ] || return 0
 
     key=$(jq -er '.key | select(test("^[a-f0-9]{64}$"))' "$file")
     address=$(jq -er '.address | strings' "$file")
@@ -153,7 +145,6 @@ main() {
     offline=$(printf '%s%s%s' "$name" "${name:+ · }" @OFFLINE@)
     JOURNAL_TLS_PIN=$(jq -r '.pin // ""' "$file")
     machine=$(jq -er '.id | strings' "$file")
-    worker_digest=$(sha256_of < "$0")
     mkdir -p "$state"
     if [ "${4:-}" = --resume ] && [ "$(machine_process_pid "$worker_lock/pid")" = "$$" ]; then
         worker=$(cat "$worker_lock/id")

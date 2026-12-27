@@ -164,6 +164,7 @@ readonly room: MachineRoomData,
 readonly prepared: string[],
 readonly workerUpdate: MachineWorkerUpdateData | null,
 readonly snapshotRuns: string[],
+readonly settings: string | null,
 };
 export type MachineResource = {
 readonly id: string,

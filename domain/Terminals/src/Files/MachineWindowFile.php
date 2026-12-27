@@ -30,6 +30,8 @@ final readonly class MachineWindowFile
         'offline/machine-home.json',
         'offline/machine-window.json',
         'offline/machine-confirmation.json',
+        'offline/machine-connect.json',
+        'offline/machine-limit.json',
         'offline/machine-updates.json',
     ];
 
@@ -37,8 +39,6 @@ final readonly class MachineWindowFile
         private Filesystem $files,
         #[Config('app.name')]
         private string $name,
-        #[Config('app.url')]
-        private string $origin,
     ) {}
 
     /**
@@ -83,7 +83,7 @@ final readonly class MachineWindowFile
             'stop_agent',
             'running',
             'not_running',
-            'limit_prompt',
+            'limit_refused',
             'new_version',
         ];
 
@@ -94,10 +94,6 @@ final readonly class MachineWindowFile
 
         foreach ($texts as $key) {
             $values[$key] = __("terminals.machines.window.{$key}");
-        }
-
-        if (str_starts_with($this->origin, 'https://')) {
-            $values['settings'] = rtrim($this->origin, '/').'/settings/machines';
         }
 
         return $values;

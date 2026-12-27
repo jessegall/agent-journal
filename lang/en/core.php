@@ -1134,7 +1134,7 @@ return [
     'pages.settings.request_log.status_label' => 'Status',
     'pages.settings.request_log.time_label' => 'Time',
     'pages.settings.request_log.user' => 'User',
-    'pages.settings.resize_bar.detail.done' => ':to GB · :count agent at once|:to GB · :count agents at once',
+    'pages.settings.resize_bar.detail.done' => ':to GB · :count agent|:to GB · :count agents',
     'pages.settings.resize_bar.detail.failed' => 'Still :from GB',
     'pages.settings.resize_bar.detail.working' => ':from → :to GB',
     'pages.settings.resize_bar.headline.done' => 'Resources applied',

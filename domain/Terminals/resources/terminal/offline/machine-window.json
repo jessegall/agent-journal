@@ -42,20 +42,8 @@
         },
         {
             "type": "list",
-            "key": "machine",
+            "key": "facts",
             "items": [
-                {
-                    "key": "limit",
-                    "label": "Agents at once",
-                    "line": null,
-                    "mark": null,
-                    "detail": "{state.active} of {state.limit}",
-                    "onSelect": {
-                        "type": "machine_limit",
-                        "values": []
-                    },
-                    "showsWith": null
-                },
                 {
                     "key": "projects",
                     "label": "Projects",
@@ -63,6 +51,28 @@
                     "mark": null,
                     "detail": "{state.projects}",
                     "onSelect": [],
+                    "showsWith": null
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": false,
+            "repeatFor": null,
+            "hasLinesBelow": false
+        },
+        {
+            "type": "list",
+            "key": "machine",
+            "items": [
+                {
+                    "key": "limit",
+                    "label": "Agents",
+                    "line": null,
+                    "mark": null,
+                    "detail": "{state.active} of {state.limit}",
+                    "onSelect": {
+                        "type": "machine_limit",
+                        "values": []
+                    },
                     "showsWith": null
                 },
                 {
@@ -77,7 +87,7 @@
                             "value": "settings"
                         }
                     },
-                    "showsWith": null
+                    "showsWith": "settings"
                 },
                 {
                     "key": "retry",

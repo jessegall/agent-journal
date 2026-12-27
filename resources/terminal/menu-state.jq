@@ -99,11 +99,19 @@ def typed($state; $text):
     | ($text | gsub("[\u0000-\u001f\u007f]"; "")) as $clean
     | $state + {values: ($state.values + {($state.focus): ($value[:$at] + $clean + $value[$at:])})};
 
-# The cursor starts on the row the screen names as its focus, or else on its first button, on its first row below the
-# tabs when it has none, or on the tabs.
+# The one text field of a screen that asks nothing else, so typing starts at once; Enter sends it.
+def only_field($screen):
+    [$screen.sections[] | select(.type == "field")] as $fields
+    | [$screen.sections[] | select(.type == "list" or .type == "tabs" or .type == "confirm")] as $others
+    | if ($fields | length) == 1 and ($others | length) == 0 and (is_choice($fields[0].field) | not) then $fields[0].field.name
+      else empty end;
+
+# The cursor starts on the row the screen names as its focus, or else in its only field, on its first button, on its first
+# row below the tabs when it has none, or on the tabs.
 def first_focus($screen):
     ([focusable($screen)[] | select(. == $screen.focus)] | first)
         // ([$screen.sections[] | select(.type == "confirm") | .items[0].key] | first)
+        // ([only_field($screen)] | first)
         // ([$screen.sections[] | select(.type == "button") | .key] | first)
         // ([$screen.sections[] | select(.type == "tabs") | .key] as $tabs | focusable($screen) - $tabs | first)
         // (focusable($screen) | first)

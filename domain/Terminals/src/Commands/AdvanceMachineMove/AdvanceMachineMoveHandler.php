@@ -67,7 +67,7 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
 
         $provider = $this->providers->of($machineAgent->startData()->driver);
 
-        $destination->checkStart($terminalChat->owner_id, $provider);
+        $destination->checkStart($terminalChat->owner_id);
 
         $source = Machine::findById($machineAgent->machine_id);
         $online = $source->filter(static fn (Machine $machine): bool => $machine->isOnline())->isDefined();

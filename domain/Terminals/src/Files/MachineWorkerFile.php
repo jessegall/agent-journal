@@ -21,12 +21,20 @@ final readonly class MachineWorkerFile
         'resources/terminal/lib/machine-process.sh',
         'domain/Terminals/resources/terminal/lib/digest.sh',
         'domain/Terminals/resources/terminal/lib/journal-updates.sh',
+        'domain/Terminals/resources/terminal/lib/machine-drivers.sh',
         'domain/Terminals/resources/terminal/lib/machine-memory.sh',
         'domain/Terminals/resources/terminal/lib/machine-work.sh',
+        'domain/Terminals/resources/terminal/lib/machine-window.sh',
         'domain/Terminals/resources/terminal/connect-worker.sh',
     ];
 
-    public function __construct(private Filesystem $files, private AccountProviderRegistry $providers) {}
+    private const string WINDOW = 'domain/Terminals/resources/terminal/connect-window.sh';
+
+    public function __construct(
+        private Filesystem $files,
+        private AccountProviderRegistry $providers,
+        private MachineWindowFile $window,
+    ) {}
 
     /**
      * The script saved on the machine when it confirms its connection.
@@ -37,8 +45,14 @@ final readonly class MachineWorkerFile
         $sources = array_map($this->files->get(...), $paths);
         $source = implode("\n", ['#!/bin/sh', ...$sources]);
         $providers = array_map(self::driverOf(...), $this->providers->all());
+        $window = $this->files->get(base_path(self::WINDOW));
+        $stop = escapeshellarg(__('terminals.machines.window_stop'));
+        $windowScript = strtr($window, ['@STOP@' => $stop]);
+        $windowFiles = json_encode($this->window->contents(), JSON_THROW_ON_ERROR);
 
         return strtr($source, [
+            '@WINDOW@' => escapeshellarg($windowScript),
+            '@WINDOW_FILES@' => escapeshellarg($windowFiles),
             '@DRIVERS@' => implode("\n", $providers),
             '@REFUSED@' => escapeshellarg(__('terminals.machines.window_removed')),
             '@OFFLINE@' => escapeshellarg(__('terminals.machines.offline')),
@@ -88,6 +102,6 @@ final readonly class MachineWorkerFile
         $key = $provider->key();
         $executable = $provider->executableName();
 
-        return "{$key} {$executable}";
+        return "{$key} {$executable} {$provider->installerAddress()}";
     }
 }

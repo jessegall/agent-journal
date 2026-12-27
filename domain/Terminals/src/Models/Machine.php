@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -362,9 +361,9 @@ final class Machine extends RootModel
     }
 
     /**
-     * Requires an uncontested lease and the requested driver on a machine of the user.
+     * Requires an uncontested lease and a free place on a machine of the user.
      */
-    public function checkStart(string $ownerId, AccountProvider $provider): void
+    public function checkStart(string $ownerId): void
     {
         if ($this->actor_id !== $ownerId) {
             throw MachineRefused::unknown();
@@ -372,10 +371,6 @@ final class Machine extends RootModel
 
         if ($this->status()->isNot(MachineStatus::Online)) {
             throw MachineRefused::unavailable();
-        }
-
-        if (! in_array($provider->key(), $this->drivers, true)) {
-            throw MachineRefused::driverMissing($provider->label());
         }
 
         $room = $this->room();

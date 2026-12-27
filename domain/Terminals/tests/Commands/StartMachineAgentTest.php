@@ -158,14 +158,18 @@ final class StartMachineAgentTest extends EngineTestCase
         $this->assertDatabaseCount('machine_agents', 0);
     }
 
-    public function test_a_machine_without_the_requested_driver_refuses_a_start(): void
+    public function test_a_machine_without_the_driver_gets_the_start_and_installs_it_first(): void
     {
         $parent = $this->startedChat();
-        $machine = $this->connectedMachine();
+        $machine = $this->onlineMachine();
+        $report = [...$this->machineReading(str_repeat('a', 32)), 'drivers' => []];
+        $reading = MachineReadingData::validateAndCreate($report);
+        $this->dispatch(new ReportMachineCommand($machine->id, $this->machineKey($machine->id), $reading));
         $command = $this->startOnMachine($machine, $parent);
 
-        $this->assertRefused('machine_driver_missing', fn () => $this->asActor($parent->actorId, fn () => $this->dispatch($command)));
-        $this->assertDatabaseCount('machine_agents', 0);
+        $this->asActor($parent->actorId, fn () => $this->dispatch($command));
+
+        $this->assertDatabaseCount('machine_agents', 1);
     }
 
     public function test_a_machine_whose_lease_expired_refuses_a_start(): void

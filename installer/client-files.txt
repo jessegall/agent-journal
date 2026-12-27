@@ -65,8 +65,10 @@ lib/left-ends.sh	resources/terminal/lib/left-ends.sh
 lib/link-files.sh	domain/Terminals/resources/terminal/lib/link-files.sh
 lib/linked-folders.sh	domain/Projects/resources/terminal/lib/linked-folders.sh
 lib/live-screen.sh	domain/Terminals/resources/terminal/lib/live-screen.sh
+lib/machine-drivers.sh	domain/Terminals/resources/terminal/lib/machine-drivers.sh
 lib/machine-memory.sh	domain/Terminals/resources/terminal/lib/machine-memory.sh
 lib/machine-process.sh	resources/terminal/lib/machine-process.sh
+lib/machine-window.sh	domain/Terminals/resources/terminal/lib/machine-window.sh
 lib/machine-work.sh	domain/Terminals/resources/terminal/lib/machine-work.sh
 lib/mark-line.sh	resources/terminal/lib/mark-line.sh
 lib/menu.sh	resources/terminal/lib/menu.sh
@@ -120,7 +122,9 @@ offline/journal-offline.json	domain/Terminals/resources/terminal/offline/journal
 offline/leftover-logins.json	domain/Terminals/resources/terminal/offline/leftover-logins.json
 offline/link-confirm.json	domain/Projects/resources/terminal/offline/link-confirm.json
 offline/machine-confirmation.json	domain/Terminals/resources/terminal/offline/machine-confirmation.json
+offline/machine-connect.json	domain/Terminals/resources/terminal/offline/machine-connect.json
 offline/machine-home.json	domain/Terminals/resources/terminal/offline/machine-home.json
+offline/machine-limit.json	domain/Terminals/resources/terminal/offline/machine-limit.json
 offline/machine-updates.json	domain/Terminals/resources/terminal/offline/machine-updates.json
 offline/machine-window.json	domain/Terminals/resources/terminal/offline/machine-window.json
 offline/renew-client.json	domain/Terminals/resources/terminal/offline/renew-client.json

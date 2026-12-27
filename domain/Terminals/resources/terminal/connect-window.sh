@@ -126,14 +126,25 @@ action_machine_stop_confirm() {
     return 0
 }
 
+# Asks how many agents may work here until the answer is a number from 1 to 100.
 action_machine_limit() {
-    local limit
-    printf '\n%s: ' "$(window_text limit_prompt)" > /dev/tty
-    IFS= read -r limit < /dev/tty || return 3
-    case "$limit" in '' | 0* | *[!0-9]*) return 3 ;; esac
-    [ "${#limit}" -le 3 ] && [ "$limit" -le 100 ] || return 3
-    printf '%s\n' "$limit" > "$state/limit.next" && mv -f "$state/limit.next" "$state/limit"
-    action_machine_retry
+    local values="$TMPDIR/limit.json" limit
+    jq '{limit: (.limit // 1 | tostring)}' "$state/dashboard.json" > "$values" || return 3
+    while run_screen "$JOURNAL_BUNDLE/offline/machine-limit.json" "$values"; do
+        limit=$(jq -r '.limit // ""' "$values.typed")
+        if is_machine_limit "$limit"; then
+            printf '%s\n' "$limit" > "$state/limit.next" && mv -f "$state/limit.next" "$state/limit"
+            action_machine_retry
+            return
+        fi
+        jq -n --arg limit "$limit" --arg error "$(window_text limit_refused)" '{limit: $limit, limit_error: $error}' > "$values"
+    done
+    return 3
+}
+
+is_machine_limit() {
+    case "$1" in '' | 0* | *[!0-9]*) return 1 ;; esac
+    [ "${#1}" -le 3 ] && [ "$1" -le 100 ]
 }
 
 action_machine_agent() {
@@ -194,7 +205,7 @@ main() {
     window_lock="$folder/window"
     JOURNAL_BUNDLE="$folder/menu"
     umask 077
-    PATH="$folder/bin:$PATH"
+    PATH="$folder/bin:$PATH:$HOME/.local/bin:$HOME/.claude/local:/opt/homebrew/bin:/usr/local/bin"
     export PATH
     mkdir -p "$state"
     claim_window "$window_lock" || return 1

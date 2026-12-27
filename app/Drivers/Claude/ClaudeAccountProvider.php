@@ -37,6 +37,15 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function installerAddress(): string
+    {
+        return 'https://claude.ai/install.sh';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function label(): string
     {
         return __('core.drivers.claude.account.label');

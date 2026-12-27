@@ -52,6 +52,11 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     }
 
     /**
+     * The address of the script its maker gives to install the driver on a machine that lacks it.
+     */
+    abstract public function installerAddress(): string;
+
+    /**
      * The provider's name as the journal shows it.
      */
     abstract public function label(): string;

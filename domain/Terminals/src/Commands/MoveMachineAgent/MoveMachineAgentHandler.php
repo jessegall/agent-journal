@@ -45,7 +45,7 @@ final readonly class MoveMachineAgentHandler extends CommandHandler
 
         $provider = $this->providers->of($machineAgent->startData()->driver);
 
-        $destination->checkStart($source->actor_id, $provider);
+        $destination->checkStart($source->actor_id);
 
         $move = MachineMoveData::from([
             'destinationId' => $destination->id,

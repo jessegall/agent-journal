@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, defineComponent } from "vue";
-import TerminalCommand from "@components/display/TerminalCommand.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
@@ -112,7 +111,7 @@ function addAccount(): void {
                             @add-account="addAccount"
                         />
                         <NewChatMachine
-                            v-if="form.machines.length && values.project && values.isRepositoryOpened && isSendable"
+                            v-if="form.machines.length && values.project && values.isRepositoryOpened"
                             v-model="values.machine"
                             :machines="form.machines"
                             :disabled="values.processing"
@@ -124,17 +123,13 @@ function addAccount(): void {
                         <NewChatRepository v-model="values.isRepositoryOpened" :name="repository.name" />
                     </template>
                     <template v-if="line">
-                        <div class="flex flex-col gap-2">
-                            <NewChatLine
-                                :text="line.text"
-                                :action="line.action"
-                                :is-refusal="line.isRefusal"
-                                @act="addAccount"
-                            />
-                            <template v-if="line.command">
-                                <TerminalCommand :command="line.command" />
-                            </template>
-                        </div>
+                        <NewChatLine
+                            :text="line.text"
+                            :action="line.action"
+                            :command="line.command"
+                            :is-refusal="line.isRefusal"
+                            @act="addAccount"
+                        />
                     </template>
                 </template>
             </component>

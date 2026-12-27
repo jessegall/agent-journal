@@ -44,7 +44,7 @@ final class MachineWindowMenu extends TerminalMenu
 
         $projects = $this->item('projects')->withDetail('{state.projects}');
         $retry = $this->item('retry')->onSelect(MenuAction::item('machine_retry'))->shownWith('offline');
-        $settings = $this->item('settings')->onSelect(MenuAction::openInBrowser('settings'));
+        $settings = $this->item('settings')->onSelect(MenuAction::openInBrowser('settings'))->shownWith('settings');
         $stop = MenuAction::named('machine_stop_confirm', $this->text('stop'), MenuKey::letter('x'));
         $background = MenuAction::named('machine_background_confirm', $this->text('background'), MenuKey::letter('b'));
         $updates = MenuAction::named('machine_updates', $this->text('updates'), MenuKey::letter('u'));
@@ -59,7 +59,8 @@ final class MachineWindowMenu extends TerminalMenu
             Menu::header($this->title(), $this->text('journal_line')),
             Menu::repeatedList('agents', 'agents', $agent),
             Menu::note(['{state.empty}', '{state.update}']),
-            Menu::list('machine', [$limit, $projects, $settings, $retry, ...$plain]),
+            Menu::report('facts', [$projects]),
+            Menu::list('machine', [$limit, $settings, $retry, ...$plain]),
             Menu::keys([$background, $stop, $updates, MenuAction::goBack()]),
         ];
     }

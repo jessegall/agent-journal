@@ -41,7 +41,7 @@ final readonly class PrepareMachineChatHandler extends CommandHandler
         $start = $command->start;
         $ownerId = $actor->actorId();
 
-        $machine->checkStart($ownerId, $start->provider);
+        $machine->checkStart($ownerId);
 
         foreach ($start->sourceInbox as $inboxId) {
             $this->access->requirePrivateInbox($actor, $ownerId, $inboxId);

@@ -81,7 +81,9 @@ use Domain\Terminals\Menus\DriverSessionsMenu;
 use Domain\Terminals\Menus\JournalOfflineMenu;
 use Domain\Terminals\Menus\LeftoverLoginsMenu;
 use Domain\Terminals\Menus\MachineConfirmationMenu;
+use Domain\Terminals\Menus\MachineConnectMenu;
 use Domain\Terminals\Menus\MachineHomeMenu;
+use Domain\Terminals\Menus\MachineLimitMenu;
 use Domain\Terminals\Menus\MachineUpdatesMenu;
 use Domain\Terminals\Menus\MachineWindowMenu;
 use Domain\Terminals\Menus\ProfileMenu;
@@ -171,7 +173,9 @@ use Override;
         JournalOfflineMenu::class,
         LeftoverLoginsMenu::class,
         MachineConfirmationMenu::class,
+        MachineConnectMenu::class,
         MachineHomeMenu::class,
+        MachineLimitMenu::class,
         MachineUpdatesMenu::class,
         MachineInstaller::class,
         MachineWindowMenu::class,

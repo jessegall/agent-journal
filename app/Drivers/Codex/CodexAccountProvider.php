@@ -36,6 +36,15 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function installerAddress(): string
+    {
+        return 'https://chatgpt.com/codex/install.sh';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function label(): string
     {
         return __('core.drivers.codex.account.label');

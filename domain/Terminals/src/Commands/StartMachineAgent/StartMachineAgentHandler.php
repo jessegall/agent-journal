@@ -49,7 +49,7 @@ final readonly class StartMachineAgentHandler extends CommandHandler
         $start = $command->start;
         $ownerId = $this->access->ownerFor($actor, $start->origin);
 
-        $machine->checkStart($ownerId, $start->options->provider);
+        $machine->checkStart($ownerId);
 
         $project = $this->projects->forOwner($start->origin, $ownerId, $start->project);
         $conversation = $this->openConversation($ownerId, $start->options);

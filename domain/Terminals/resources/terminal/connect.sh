@@ -2,17 +2,43 @@
 set -eu
 
 @LIBRARY@
-confirm_connection() {
-    local answer
-    printf '\n%s\n\n' @TITLE@
-    printf '%s: ' @NAME@
-    IFS= read -r machine_name < /dev/tty
-    printf '\n%s\n%s ' @CONSENT@ @QUESTION@
-    IFS= read -r answer < /dev/tty
-    case "$answer" in
-        y|Y|yes|Yes) return 0 ;;
-        *) return 1 ;;
-    esac
+# Draws the screens of the journal, whose files came along with the line. The line gives this script to the shell on its
+# input, so the keys come from the terminal itself.
+open_screens() {
+    . "$JOURNAL_BUNDLE/lib/menu.sh"
+    . "$JOURNAL_BUNDLE/lib/machine-process.sh"
+    (has_menu_terminal < /dev/tty 2> /dev/tty) 2> /dev/null || return 1
+    keep_work_folder
+    hold_menu
+}
+
+# Asks for the name of the machine, filled in with the one it has on its network, until there is one, and prints it.
+ask_name() {
+    local values="$TMPDIR/connect.json" name
+    name=$(uname -n | cut -d . -f 1)
+    while :; do
+        jq -nc --arg name "$name" '{name: $name}' > "$values"
+        run_screen_alone "$JOURNAL_BUNDLE/offline/machine-connect.json" "$values" > /dev/null || return 1
+        name=$(jq -r '.name // ""' "$values.typed")
+        [ -z "$name" ] || break
+    done
+    printf '%s\n' "$name"
+}
+
+# Shows a screen with what is going on and one way on; it fails when the user chooses Cancel.
+ask_to_go_on() {
+    jq -nc --arg title "$1" --arg name "$machine_name" --arg consequence "$2" --arg accept "$3" \
+        '{title: $title, name: $name, consequence: $consequence, accept: $accept}' > "$TMPDIR/question.json"
+    run_screen_alone "$JOURNAL_BUNDLE/offline/machine-confirmation.json" "$TMPDIR/question.json" > /dev/null
+}
+
+# Runs the step until it works, with what is in its way and Try again on a screen after each miss.
+keep_trying() {
+    local reason=$1
+    shift
+    until "$@"; do
+        ask_to_go_on @FAILED@ "$reason" @RETRY@ || return 1
+    done
 }
 
 connect_machine() {
@@ -27,26 +53,35 @@ connect_machine() {
     if [ -n "$pin" ]; then
         set -- --noproxy '*' --proto '=https' --insecure --pinnedpubkey "$pin" "$@"
     fi
-    printf '%s' "$body" | curl -q -fsS --max-time 30 --data-binary @- "$@"
-}
-
-install_machine_window() {
-    local folder=$1 items=$2 entry
-    printf '%s' "$items" | jq -r 'keys[]' | while IFS= read -r entry; do
-        case "$entry" in /* | *..* | *[!a-zA-Z0-9._/-]*) return 1 ;; esac
-        mkdir -p "$folder/menu/$(dirname "$entry")" || return 1
-        printf '%s' "$items" | jq -erj --arg entry "$entry" '.[$entry]' > "$folder/menu/$entry" || return 1
-    done
+    printf '%s' "$body" | curl -q -fs --max-time 30 --data-binary @- "$@"
 }
 
 install_machine_command() {
     local bin="$HOME/.local/bin"
     command -v journal > /dev/null 2>&1 && return 0
-    [ ! -e "$bin/journal" ] || return 0
     mkdir -p "$bin" || return 1
-    (set -C; printf '%s\n' @COMMAND@ > "$bin/journal") || return 1
-    chmod 755 "$bin/journal"
-    command -v journal > /dev/null 2>&1 || printf '%s\n' @COMMAND_PATH@
+    if [ ! -e "$bin/journal" ]; then
+        (set -C; printf '%s\n' @COMMAND@ > "$bin/journal") || return 1
+        chmod 755 "$bin/journal"
+    fi
+    open_command_folder
+}
+
+# Lets every new terminal of this user find the programs in ~/.local/bin, in the file their shell reads when it starts.
+open_command_folder() {
+    local line='export PATH="$HOME/.local/bin:$PATH"' profile
+    case ":$PATH:" in *":$HOME/.local/bin:"*) return 0 ;; esac
+    case "${SHELL##*/}" in
+        zsh) profile="${ZDOTDIR:-$HOME}/.zshrc" ;;
+        bash) profile="$HOME/.bashrc"; [ "$(uname -s)" != Darwin ] || profile="$HOME/.bash_profile" ;;
+        fish)
+            mkdir -p "$HOME/.config/fish/conf.d" || return 1
+            profile="$HOME/.config/fish/conf.d/journal.fish"
+            line='fish_add_path "$HOME/.local/bin"' ;;
+        *) profile="$HOME/.profile" ;;
+    esac
+    ! grep -qsF "$line" "$profile" || return 0
+    printf '\n%s\n' "$line" >> "$profile"
 }
 
 # Prints the first of the addresses that reaches the journal from this machine.
@@ -63,15 +98,13 @@ reachable_address() {
 }
 
 # Lets this user's browser trust the page of the journal. The certificate is good for the name of the journal alone, so it
-# vouches for no other site. A user who gives no password goes on, and the browser asks once.
+# vouches for no other site. Without a password it goes on, and the browser asks once.
 trust_journal_page() {
-    local folder=$1 certificate=${2:-} keychain="$HOME/Library/Keychains/login.keychain-db"
+    local certificate=${1:-} keychain="$HOME/Library/Keychains/login.keychain-db"
     [ -n "$certificate" ] && [ "$(uname -s)" = Darwin ] && [ -f "$keychain" ] || return 0
     printf '%s\n' "$certificate" > "$folder/page.pem"
-    printf '\n%s\n' @TRUST@
-    if ! security add-trusted-cert -r trustRoot -p ssl -k "$keychain" "$folder/page.pem" < /dev/null > /dev/null 2>&1; then
-        printf '%s\n' @TRUST_LATER@
-    fi
+    ask_to_go_on @TRUST_TITLE@ @TRUST@ @TRUST_ACCEPT@ || return 0
+    security add-trusted-cert -r trustRoot -p ssl -k "$keychain" "$folder/page.pem" < /dev/null > /dev/null 2>&1 || :
 }
 
 fetch_quietly() {
@@ -81,57 +114,87 @@ fetch_quietly() {
     curl -q -fsS "$@" 2> /dev/null
 }
 
+# Brings jq where the machine lacks it. The screens are drawn with it, so this one question is plain text.
+bring_jq() {
+    while :; do
+        provide_jq "$folder" > /dev/null
+        ! command -v jq > /dev/null 2>&1 || return 0
+        printf '%s ' @REQUIRED@
+        IFS= read -r _ < /dev/tty || return 1
+    done
+}
+
+# Asks before a new connection takes the place of the one this machine has.
+agree_to_replace() {
+    [ -e "$folder/machine.json" ] || return 0
+    ask_to_go_on @EXISTS_TITLE@ @EXISTS@ @EXISTS_ACCEPT@
+}
+
+# Puts the new connection in place once the journal knows it, so a line that fails leaves the old one as it was.
+keep_connection() {
+    [ ! -e "$folder/machine.json" ] || signal_machine_process "$folder/worker/pid" TERM || :
+    mv -f "$connection_lock/machine.json" "$folder/machine.json"
+}
+
+find_journal() {
+    reachable_address "$line" "$pin" @ADDRESSES@
+}
+
+register_machine() {
+    local reply
+    reply=$(connect_machine "$address" "$line" "$machine_name" "$key" "$pin") || return 1
+    printf '%s' "$reply" | jq -er '.id'
+}
+
+remove_connection_work() {
+    rm -f "$connection_lock/machine.json" "$connection_lock/key"
+    rmdir "$connection_lock" 2> /dev/null || :
+    release_menu
+    remove_work_folder
+}
+
 main() {
     local line=@CODE@ pin=@PIN@
     local folder="${XDG_CONFIG_HOME:-$HOME/.config}/journal/connect"
-    local address key reply id machine_name
+    local address id key machine_name is_command_new=no
+    JOURNAL_BUNDLE="$folder/menu"
     umask 077
 
     mkdir -p "$folder"
     PATH="$folder/bin:$PATH"
     export PATH
-    provide_jq "$folder" > /dev/null
-    if ! command -v jq > /dev/null 2>&1; then
-        printf '%s\n' @REQUIRED@ >&2
+    bring_jq || return 1
+    printf '%s\n' @WORKER@ > "$folder/connect-worker.sh.next"
+    mv -f "$folder/connect-worker.sh.next" "$folder/connect-worker.sh"
+    sh "$folder/connect-worker.sh" "$folder/machine.json" --files < /dev/null
+
+    if ! open_screens; then
+        printf '%s\n' @TERMINAL@ >&2
         return 1
     fi
-
-    if ! address=$(reachable_address "$line" "$pin" @ADDRESSES@); then
-        printf '%s\n' @UNREACHABLE@ >&2
-        return 1
-    fi
-
-    confirm_connection || return 1
 
     connection_lock=$folder/connecting
+    mkdir -p "$connection_lock"
+    trap remove_connection_work 0
 
-    if ! mkdir "$connection_lock"; then
-        printf '%s\n' @EXISTS@ >&2
-        return 1
-    fi
-
-    trap 'rm -f "$connection_lock/machine.json" "$connection_lock/key"; rmdir "$connection_lock"' 0
-
-    if [ -e "$folder/machine.json" ]; then
-        printf '%s\n' @EXISTS@ >&2
-        return 1
-    fi
-
+    machine_name=$(ask_name) || return 0
+    agree_to_replace || return 0
+    address=$(keep_trying @UNREACHABLE@ find_journal) || return 0
     key=$(random_hex 32)
-    reply=$(connect_machine "$address" "$line" "$machine_name" "$key" "$pin")
-    id=$(printf '%s' "$reply" | jq -er '.id')
+    id=$(keep_trying @NOT_CONNECTED@ register_machine) || return 0
+
     printf '%s' "$key" | jq -Rs --arg id "$id" --arg address "$address" --arg name "$machine_name" --arg pin "$pin" \
         '{id: $id, address: $address, name: $name, key: ., pin: $pin}' > "$connection_lock/machine.json"
-    printf '%s\n' @WORKER@ > "$folder/connect-worker.sh"
-    printf '%s\n' @WINDOW@ > "$folder/connect-window.sh"
-    install_machine_window "$folder" @WINDOW_FILES@
-    mv "$connection_lock/machine.json" "$folder/machine.json"
+    keep_connection
+    command -v journal > /dev/null 2>&1 || is_command_new=yes
     install_machine_command || :
-    trust_journal_page "$folder" @PAGE_CERTIFICATE@
-    printf '\n%s\n' @CONNECTED@
+    trust_journal_page @PAGE_CERTIFICATE@
+    remove_connection_work
+    trap - 0
 
     # The line gives this script to the shell on its input, so the window reads the keys from the terminal itself.
-    sh "$folder/connect-window.sh" "$folder/machine.json" < /dev/tty
+    sh "$folder/connect-window.sh" "$folder/machine.json" < /dev/tty || :
+    [ "$is_command_new" = no ] || printf '%s\n' @COMMAND_PATH@
 }
 
 main "$@"

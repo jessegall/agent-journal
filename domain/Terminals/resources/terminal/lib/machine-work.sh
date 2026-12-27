@@ -46,6 +46,7 @@ prepare_machine_run() (
     trap 'rm -f -- "$offer" "$run/preparing/pid" "$run/preparing/process"; rmdir "$run/preparing"' 0
     kill -0 "$worker_pid" 2> /dev/null || return 1
     install_machine_client "$state" "$digest" "$origin" "$offer" || return 1
+    install_missing_driver "$(printf '%s' "$values" | jq -r '.driver')" "$run" || return 1
     prepare_machine_copy "$state/client/$digest" "$run" "$origin" "$offer" || return 1
     admit_machine_start "$offer" || return 1
     run_machine_preparation "$run"

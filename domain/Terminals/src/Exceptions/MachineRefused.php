@@ -74,17 +74,7 @@ final class MachineRefused extends DomainRefusal
      */
     public function mayTryAnotherMachine(): bool
     {
-        return in_array($this->refusal, ['machine_full', 'machine_memory_short', 'machine_unavailable', 'machine_missing', 'machine_driver_missing'], true);
-    }
-
-    /**
-     * The machine did not report this driver.
-     */
-    public static function driverMissing(string $driver): self
-    {
-        $message = __('terminals.machines.driver_missing', ['driver' => $driver]);
-
-        return new self('machine_driver_missing', $message, 'machine');
+        return in_array($this->refusal, ['machine_full', 'machine_memory_short', 'machine_unavailable', 'machine_missing'], true);
     }
 
     /**
