@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
+import SiteIcon from "@components/icon/SiteIcon.vue";
 import { useHostedActions } from "@shared/usePageActions";
 import type { ChatIntegrationData } from "@generated/types/integrations";
 import AccessControl from "../access/AccessControl.vue";
@@ -29,7 +30,12 @@ const { choose } = useHostedActions();
     >
         <div class="flex min-w-32 flex-1 items-center gap-3" :class="{ 'opacity-60': account.isOff }">
             <span class="grid size-8 flex-none place-items-center rounded-control bg-bg-2 text-text-2">
-                <Icon :name="account.icon" />
+                <template v-if="account.image">
+                    <SiteIcon :address="account.image" />
+                </template>
+                <template v-else>
+                    <Icon :name="account.icon" />
+                </template>
             </span>
             <span class="min-w-0">
                 <span class="block truncate text-field font-medium text-text">{{ account.name }}</span>

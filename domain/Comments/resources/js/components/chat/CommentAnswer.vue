@@ -31,6 +31,7 @@ defineEmits<{
 // ----------[ Computed ]----------
 
 const commentWords = computed(() => wordsOfLinked(props.moment.comment.text));
+
 const waitWord = computed(() =>
     props.moment.isResolved ? "comments.frontend.text.resolved" : "comments.frontend.chat.no_answer",
 );

@@ -36,6 +36,7 @@ const READ_ALL = translate("chat.frontend.conversation.missed.read_all");
 
 const SEGMENT =
     "inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-[9px] tabular-nums outline-none transition-colors first:rounded-l-[6px] last:rounded-r-[6px] hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus motion-reduce:transition-none max-[760px]:min-w-11 max-[760px]:px-3";
+
 const ROW =
     "flex h-8 w-full items-center gap-2.5 rounded-field px-2 text-left text-small outline-none hover:bg-sel focus-visible:bg-sel max-[760px]:h-11";
 

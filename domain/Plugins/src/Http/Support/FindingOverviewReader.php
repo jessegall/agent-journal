@@ -89,16 +89,14 @@ final readonly class FindingOverviewReader
      */
     private function shownFor(PluginCheckRun $run): Option
     {
-        $withResult = [CheckRunState::Passed, CheckRunState::Findings, CheckRunState::Incomplete];
-
-        if (in_array($run->state, $withResult, true)) {
+        if ($run->state->hasReport()) {
             return new Some($run);
         }
 
         return $run->root->checkRuns()
             ->newestOfProject($run->project_id)
             ->where('reach', $run->reach)
-            ->whereIn('state', $withResult)
+            ->whereIn('state', CheckRunState::REPORT_STATES)
             ->where('id', '<', $run->id)
             ->option();
     }

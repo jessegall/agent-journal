@@ -179,6 +179,7 @@ return [
     'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their id, number, name and model.',
     'mcp.tools.read_overview.description' => 'Gives everything you need to go on: how to work with the journal, your memories, tasks and waiting messages, and what to do next. Read it first when you start or when your context was compacted.',
     'mcp.tools.read_overview.done' => 'Read the overview',
+    'mcp.tools.read_overview.part' => 'What to read: overview for what you need to go on, which is what you get when you leave it out, or journal for how to work with the journal.',
     'mcp.tools.send_messages.body.description' => 'The text of the message, the same for each.',
     'mcp.tools.send_messages.description' => 'Sends one message to several agents at once: to those you name, or to every subagent of yours that is at work or still has an open task. It says who got it and who did not. At most 20 at once.',
     'mcp.tools.send_messages.done' => 'Sent a message to several agents',
@@ -233,12 +234,15 @@ return [
     'overview.assigned_work' => 'Your work',
     'overview.assigned_work_line' => 'You work as a subagent. Your work is in inbox :inbox, its newest part in message :message. When it is done, reply there with what you found or changed.',
     'overview.conversation' => 'What was said last in this chat',
-    'overview.journal' => 'What your user asks of every agent',
+    'overview.journal' => 'How to work with the journal',
     'overview.message' => '- Message :number (:message) in inbox :inbox',
     'overview.messages' => 'Messages you have not read',
+    'overview.messages_left_out' => '{1} - One more message: find it with messages_index, without an inbox.|[2,*] - :count more messages: find them with messages_index, without an inbox.',
     'overview.next' => "## What now\n\nAnswer the messages that wait, then go on with the task you started. With none started, take the next open one that is yours to do.",
+    'overview.read_journal' => 'Read how to work with the journal before you go on: :tool with part::part.',
     'overview.started_agent' => '- :name (agent::id), :role, in inbox :inbox',
     'overview.started_agents' => 'Your subagents at work',
+    'overview.started_agents_left_out' => '{1} - One more subagent at work: find it with agents_index.|[2,*] - :count more subagents at work: find them with agents_index.',
 
     // ----------[ Pages ]----------
 

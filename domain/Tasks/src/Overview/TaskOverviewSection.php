@@ -8,12 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Overview\Contracts\OverviewSection;
+use App\Engine\Overview\ShortList;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskFocusReader;
 use Domain\Tasks\Support\TaskHolderReader;
 use Domain\Tasks\Support\TaskLineWriter;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -64,20 +66,49 @@ final readonly class TaskOverviewSection implements OverviewSection
     public function linesFor(Actor $actor): array
     {
         $projectId = $this->projects->projectOf($actor->actorId());
-        $lines = [];
+        $tasks = new Collection();
 
         foreach (self::LISTED as $status) {
-            $tasks = $this->focus->tasksBeside($actor, $status, $projectId);
-
-            array_push($lines, ...$this->lines->linesOf($tasks));
+            $tasks = $tasks->concat($this->focus->tasksBeside($actor, $status, $projectId));
         }
 
-        return [...$lines, ...$this->linesAround($actor, $projectId)];
+        return [
+            ...$this->lines->shortLinesOf($tasks),
+            ...$this->linesOfParent($actor),
+            ...$this->linesAround($actor, $projectId),
+        ];
     }
 
     /**
-     * What the agent that started the actor works on, and how many tasks its child agents still have to end, nobody has
-     * here and it has in other projects.
+     * What the agent that started the actor works on.
+     *
+     * @param  Actor  $actor
+     * @return list<string>
+     */
+    private function linesOfParent(Actor $actor): array
+    {
+        return ShortList::ofQuery(
+            $this->holders->startedByParentOf($actor->actorId()),
+            self::lineOfParentTask(...),
+            'tasks.overview.of_parent_left_out',
+            self::PARENT_TASKS_LIMIT,
+        );
+    }
+
+    /**
+     * The line that shows the task of the parent.
+     */
+    private static function lineOfParentTask(Task $task): string
+    {
+        return __('tasks.overview.of_parent', [
+            'number' => $task->number,
+            'title' => $task->title,
+        ]);
+    }
+
+    /**
+     * How many tasks the child agents of the actor still have to end, nobody has here and the actor has in other
+     * projects.
      *
      * @param  Actor  $actor
      * @param  Option<string>  $projectId  the project the actor works in
@@ -86,15 +117,6 @@ final readonly class TaskOverviewSection implements OverviewSection
     private function linesAround(Actor $actor, Option $projectId = new None()): array
     {
         $lines = [];
-
-        foreach ($this->holders->startedByParentOf($actor->actorId())->limit(
-            self::PARENT_TASKS_LIMIT,
-        )->get() as $task) {
-            $lines[] = __('tasks.overview.of_parent', [
-                'number' => $task->number,
-                'title' => $task->title,
-            ]);
-        }
 
         $counts = [
             'tasks.overview.of_started_agents' => $this->holders

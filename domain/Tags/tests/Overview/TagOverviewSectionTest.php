@@ -16,7 +16,7 @@ final class TagOverviewSectionTest extends EngineTestCase
     use CountsQueries;
     use SeedsTags;
 
-    public function test_the_ten_most_used_tags_stand_in_one_line_which_costs_one_query(): void
+    public function test_the_ten_most_used_tags_stand_in_one_line_and_the_others_are_counted(): void
     {
         $user = $this->actor();
         $section = $this->app->make(TagOverviewSection::class);
@@ -31,15 +31,16 @@ final class TagOverviewSectionTest extends EngineTestCase
 
         $this->tag('stock', ...$bookmarks);
 
-        [$line] = $section->linesFor($user);
-
         $names = array_map(static fn (int $number): string => 'subject '.chr(96 + $number).' 1', range(1, 9));
 
         $this->assertSame(
-            [__('tags.overview.line', ['tags' => implode(', ', ['stock 2', ...$names])])],
-            [$line],
+            [
+                __('tags.overview.line', ['tags' => implode(', ', ['stock 2', ...$names])]),
+                trans_choice('tags.overview.left_out', 3),
+            ],
+            $section->linesFor($user),
         );
 
-        $this->assertSame(1, $this->queryCountOf(static fn () => $section->linesFor($user)));
+        $this->assertSame(2, $this->queryCountOf(static fn () => $section->linesFor($user)));
     }
 }

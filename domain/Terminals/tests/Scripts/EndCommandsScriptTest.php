@@ -7,6 +7,7 @@ namespace Domain\Terminals\Tests\Scripts;
 use App\Engine\Shell\Contracts\LineWrapper;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Lines\Dto\WrappedLine;
+use Domain\Terminals\Tests\Support\BundlesTerminalPrograms;
 use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -23,6 +24,7 @@ use Tests\Support\Terminal\RunsContainerCommands;
 #[ScriptTest('resources/terminal/end-commands.sh')]
 final class EndCommandsScriptTest extends EngineTestCase
 {
+    use BundlesTerminalPrograms;
     use RunsContainerCommands;
 
     /**
@@ -55,6 +57,8 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->folder = sys_get_temp_dir().'/end-commands-'.Str::random(8);
         $this->environment = $this->containerEnvironmentIn($this->folder, "{$this->folder}/chats/one");
         $this->commandLine = "sleep {$seconds}";
+
+        $this->bundleTerminalPrograms("{$this->folder}/bundle");
 
         $this->beforeApplicationDestroyed(function (): void {
             $this->killCommands($this->commandLine);

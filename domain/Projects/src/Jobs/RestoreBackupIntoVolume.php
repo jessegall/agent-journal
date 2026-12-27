@@ -6,17 +6,13 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
-use App\Engine\Records\RecordReference;
-use App\Engine\Secrets\Contracts\SecretStorage;
-use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
-use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\StorageOperation;
+use Domain\Projects\Support\BackupKeyReader;
 use Domain\Projects\Support\ProjectBackupRunner;
 use Override;
 
@@ -43,32 +39,19 @@ final class RestoreBackupIntoVolume extends StorageJob
         InstallationId $installationId,
         DockerService $docker,
         ProjectBackupRunner $backups,
-        SecretStorage $secrets,
+        BackupKeyReader $keys,
     ): StorageStepResultData {
         $backup = $operation->firstRestoredBackup()->getOrThrow(ProjectRefused::backupUnsaved());
         $installation = Installation::of($installationId);
         $reservation = $project->getStorage($operation->storage_id)->reservation($installation);
         $volume = $docker->ensureVolume($reservation);
-        $key = self::keyOf($project, $backup, $secrets);
+        $reference = $backup->key_reference->getOrThrow(ProjectRefused::backupUnsaved());
+        $key = $keys->keyOf($reference, $project->id);
 
         $report = $backups->restore($volume->name, $backup->asResource(), $key);
 
         $report->assertUnpacked();
 
         return StorageStepResultData::ofVolume(VolumeInspectionData::fromVolumeInspection($volume));
-    }
-
-    /**
-     * The key that opens the backup; a refusal when it cannot be read.
-     */
-    private static function keyOf(Project $project, ProjectBackup $backup, SecretStorage $secrets): string
-    {
-        $reference = $backup->key_reference->getOrThrow(ProjectRefused::backupUnsaved());
-
-        try {
-            return $secrets->open($reference, RecordReference::of($project)->toText());
-        } catch (SecretServiceUnreachable|SecretUnreadable $failure) {
-            throw ProjectRefused::restoreKeyMissing($failure);
-        }
     }
 }

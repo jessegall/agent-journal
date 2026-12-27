@@ -12,13 +12,11 @@ use Domain\Automation\Tests\Support\ReadsAutomationChats;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Support\MessageCreatedSource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Illuminate\Support\Facades\Bus;
-use RuntimeException;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 

@@ -125,7 +125,7 @@ trait MakesRecordEvents
      */
     private function commentEvents(PageEvent $event): Generator
     {
-        $record = $event->pageRecord()->getOrCall($this->taskRecord(...));
+        $record = $event->pageRecord()->getOrCall($this->recordOfType('task', ...));
         $data = CreateCommentData::new('This needs a test.', $record);
 
         foreach ($event->idOf('inbox') as $chatId) {
@@ -150,7 +150,7 @@ trait MakesRecordEvents
      */
     private function tagEvents(PageEvent $event): Generator
     {
-        $record = $event->pageRecord()->getOrCall($this->taskRecord(...));
+        $record = $event->pageRecord()->getOrCall($this->recordOfType('task', ...));
 
         $this->dispatch(new TagRecordsCommand(TagRecordsData::new([$record], ['login'], true)));
 
@@ -194,11 +194,11 @@ trait MakesRecordEvents
     {
         return match ($type) {
             'document' => "document:{$this->document()}",
-            'memory' => $this->memoryRecord(),
+            'memory' => "memory:{$this->memory()}",
             'note' => "note:{$this->note()}",
             'plan' => "plan:{$this->plan()}",
             'question' => "question:{$this->question()}",
-            default => $this->taskRecord(),
+            default => "task:{$this->task()}",
         };
     }
 

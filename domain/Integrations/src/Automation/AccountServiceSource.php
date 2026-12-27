@@ -228,6 +228,7 @@ final readonly class AccountServiceSource implements ServiceSource
             $account->owner_actor_id,
             $href,
             $action,
+            $account->image(),
         );
     }
 

@@ -29,6 +29,7 @@ const props = withDefaults(
         closesOnFocusLeave?: boolean;
         raised?: boolean;
         sheetOnPhone?: boolean;
+        fillsPhone?: boolean;
     }>(),
     {
         point: undefined,
@@ -45,6 +46,7 @@ const props = withDefaults(
         closesOnFocusLeave: false,
         raised: false,
         sheetOnPhone: false,
+        fillsPhone: false,
     },
 );
 
@@ -279,7 +281,10 @@ defineExpose({
             popover="manual"
             :aria-label="keepsFocus ? undefined : label"
             class="fixed inset-auto m-0 w-max max-w-[calc(100vw-12px)] overflow-y-auto rounded-menu border border-border-2 bg-raised p-0 text-text shadow-pop outline-none"
-            :class="[raised ? 'z-(--z-dialog-menu)' : 'z-(--z-menu)', { 'backdrop:bg-scrim': isSheet }]"
+            :class="[
+                raised ? 'z-(--z-dialog-menu)' : 'z-(--z-menu)',
+                { 'backdrop:bg-scrim': isSheet, 'max-[480px]:min-w-[calc(100vw-12px)]': fillsPhone },
+            ]"
             :style="{
                 ...panelStyle,
                 width: panelWidth(),

@@ -14,6 +14,7 @@ use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Questions\Automation\AnsweredTrigger;
+use Domain\Questions\Automation\DecisionExample;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -60,6 +61,7 @@ use Override;
     pages: [QuestionsIndexPage::class, QuestionShowPage::class, QuestionsChatPage::class, ChatQuestionPage::class],
     extensions: [
         AnsweredTrigger::class,
+        DecisionExample::class,
         QuestionAnsweredSource::class,
         NewQuestionMark::class,
         QuestionCreatedTrigger::class,

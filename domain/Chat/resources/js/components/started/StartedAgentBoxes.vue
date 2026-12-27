@@ -25,6 +25,7 @@ const REPORTS_IN_LIST = 4;
 
 const type = computed(() => props.entries[0].message.type);
 const isList = computed(() => type.value === "report" && props.entries.length >= REPORTS_IN_LIST);
+
 const boxes = computed(() => {
     if (type.value !== "message") return props.entries.map((entry) => ({ entry, earlier: [] }));
 

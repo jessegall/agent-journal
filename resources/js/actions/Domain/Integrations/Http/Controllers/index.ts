@@ -5,6 +5,7 @@ import RelayGitController from './RelayGitController'
 import RelayGitServerController from './RelayGitServerController'
 import RelayGithubApiController from './RelayGithubApiController'
 import UpdateIntegrationAccountController from './UpdateIntegrationAccountController'
+import ShowServiceIconController from './ShowServiceIconController'
 import RenewIntegrationAccountController from './RenewIntegrationAccountController'
 import ConnectGitServerController from './ConnectGitServerController'
 import StoreIntegrationTokenController from './StoreIntegrationTokenController'
@@ -33,6 +34,7 @@ const Controllers = {
     RelayGitServerController: Object.assign(RelayGitServerController, RelayGitServerController),
     RelayGithubApiController: Object.assign(RelayGithubApiController, RelayGithubApiController),
     UpdateIntegrationAccountController: Object.assign(UpdateIntegrationAccountController, UpdateIntegrationAccountController),
+    ShowServiceIconController: Object.assign(ShowServiceIconController, ShowServiceIconController),
     RenewIntegrationAccountController: Object.assign(RenewIntegrationAccountController, RenewIntegrationAccountController),
     ConnectGitServerController: Object.assign(ConnectGitServerController, ConnectGitServerController),
     StoreIntegrationTokenController: Object.assign(StoreIntegrationTokenController, StoreIntegrationTokenController),

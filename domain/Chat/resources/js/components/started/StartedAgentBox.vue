@@ -8,6 +8,7 @@ import type { WorkMessageEntryData, StartedAgentStateData } from "@generated/typ
 import StartedAgentEarlier from "./StartedAgentEarlier.vue";
 import StartedAgentHead from "./StartedAgentHead.vue";
 import StartedAgentText from "./StartedAgentText.vue";
+import QuoteCardButton from "../conversation/QuoteCardButton.vue";
 
 /**
  * What an agent and its child wrote each other, as a card of its own between the agent's texts: the messages
@@ -91,11 +92,12 @@ const footer = computed((): Footer | null => {
                     {{ translate("chat.frontend.list.message.answer_requested") }}
                 </span>
             </template>
+            <span class="ml-auto"><QuoteCardButton :quote="entry.quote" :subject="message.name" /></span>
             <Link
                 :href="entry.href"
                 preserve-scroll
                 preserve-state
-                class="-mr-1.5 ml-auto flex h-6 flex-none items-center gap-0.5 rounded-control pr-1 pl-1.5 text-text-2 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"
+                class="-mr-1.5 flex h-6 flex-none items-center gap-0.5 rounded-control pr-1 pl-1.5 text-text-2 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"
                 :aria-label="translate('chat.frontend.list.started_agent.open_named', { name: message.name })"
                 data-started-agent-open
             >

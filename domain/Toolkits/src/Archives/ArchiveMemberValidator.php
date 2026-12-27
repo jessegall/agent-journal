@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Archives;
 
+use App\Engine\Files\RelativePath;
 use Domain\Toolkits\Archives\Dto\ArchiveMember;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
+use Illuminate\Support\Str;
 
 /**
  * What a release archive may hold: a bounded number of files, a bounded size once unpacked, and only paths inside it.
@@ -58,7 +60,7 @@ final class ArchiveMemberValidator
     }
 
     /**
-     * Refuses a path that leads out of the archive: one from the root, with a step up, a drive, a backslash or a NUL.
+     * Refuses a path that leads out of the archive. One that starts at the folder itself, as many archives write, does not.
      *
      * @param  string  $path
      *
@@ -66,9 +68,9 @@ final class ArchiveMemberValidator
      */
     private static function assertInside(string $path): void
     {
-        $isInside = preg_match('~^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\.\.(?:/|$))[^\x00\\\\]+$~', $path) === 1;
+        $relative = Str::chopStart($path, './');
 
-        if (! $isInside) {
+        if (! RelativePath::staysInside($relative)) {
             throw ArchiveRefused::outside($path);
         }
     }

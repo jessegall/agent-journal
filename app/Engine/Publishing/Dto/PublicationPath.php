@@ -7,6 +7,7 @@ namespace App\Engine\Publishing\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Files\RelativePath;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 use Illuminate\Container\Container;
@@ -17,9 +18,9 @@ use Illuminate\Container\Container;
 final class PublicationPath extends JournalDto
 {
     /**
-     * The names refused in every path besides each driver's login file: the folder above, Git's and the journal's.
+     * The names refused in every path besides each driver's login file: Git's folder and the journal's.
      */
-    private const array REFUSED_NAMES = ['..', '.git', '.journal'];
+    private const array REFUSED_NAMES = ['.git', '.journal'];
 
     private function __construct(
         public readonly PublicationRoot $root,
@@ -33,15 +34,10 @@ final class PublicationPath extends JournalDto
     public static function of(PublicationRoot $root, string $relative): self
     {
         $names = explode('/', $relative);
-        $folderNames = array_filter($names, self::hasCharacters(...));
         $refused = array_intersect($names, [...self::REFUSED_NAMES, ...self::loginFileNames()]);
-        $isAbsolute = str_starts_with($relative, '/')
-            || str_starts_with($relative, '~')
-            || str_contains($relative, '\\');
+        $isInside = RelativePath::staysInside($relative) && ! str_starts_with($relative, '~');
 
-        $isRefused = $isAbsolute || $refused !== [] || count($folderNames) < count($names);
-
-        if ($isRefused) {
+        if (! $isInside || $refused !== []) {
             throw PublicationRefused::path($relative);
         }
 
@@ -76,13 +72,5 @@ final class PublicationPath extends JournalDto
     public function key(): string
     {
         return "{$this->root->value}/{$this->relative}";
-    }
-
-    /**
-     * Whether a part of a path holds a name, rather than nothing.
-     */
-    private static function hasCharacters(string $name): bool
-    {
-        return strlen($name) > 0;
     }
 }

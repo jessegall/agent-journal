@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Files\Contracts\TemporaryFolderSource;
 use App\Engine\Files\Dto\TemporaryFolder;
 use App\Engine\Files\JournalFilesystem;
+use App\Engine\Files\RelativePath;
 use App\Engine\Sessions\Dto\SourceImage;
 use Domain\Toolkits\Dto\StagedFile;
 use Domain\Toolkits\Exceptions\ImageContextRefused;
@@ -370,7 +371,7 @@ final readonly class ToolkitImageBuilder implements TemporaryFolderSource
         $seen = [];
 
         foreach ($files as $file) {
-            if (self::isEscaping($file->destination)) {
+            if (! RelativePath::staysInside($file->destination)) {
                 throw ImageContextRefused::escaping($file->destination);
             }
 
@@ -380,25 +381,6 @@ final readonly class ToolkitImageBuilder implements TemporaryFolderSource
 
             $seen[$file->destination] = true;
         }
-    }
-
-    /**
-     * Whether a destination is absolute, empty or holds a segment that is empty or leaves its folder.
-     */
-    private static function isEscaping(string $destination): bool
-    {
-        $segments = explode('/', $destination);
-        $plainSegments = array_filter($segments, self::isPlainSegment(...));
-
-        return str_starts_with($destination, '/') || count($plainSegments) < count($segments);
-    }
-
-    /**
-     * Whether a segment of a path names a file or folder, rather than nothing, the folder itself or its parent.
-     */
-    private static function isPlainSegment(string $segment): bool
-    {
-        return strlen($segment) > 0 && $segment !== '.' && $segment !== '..';
     }
 
     /**

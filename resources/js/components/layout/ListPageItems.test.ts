@@ -22,6 +22,7 @@ const ROW_HEIGHT = 50;
 
 function row(key: string, section: string | null): ListPageItemData {
     return {
+        image: null,
         key,
         label: key,
         line: null,

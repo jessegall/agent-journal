@@ -8,7 +8,6 @@ use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Http\Requests\ProjectTransferShowRequest;
 use Domain\Projects\Models\ProjectTransfer;
 use Illuminate\Http\Response;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Where a transfer of the linked machine's project stands, with its preview once made, one entry a line; a transfer
@@ -21,13 +20,8 @@ final readonly class ShowProjectTransferController
      */
     public function __invoke(ProjectTransferShowRequest $request, string $transfer): Response
     {
-        $project = $request->project();
-
-        if (! $project->hasTransfer($transfer)) {
-            throw new NotFoundHttpException();
-        }
-
-        $lines = self::linesOf($project->getTransfer($transfer));
+        $record = $request->transfer($transfer);
+        $lines = self::linesOf($record);
         $body = implode("\n", $lines)."\n";
 
         return new Response($body, 200, [

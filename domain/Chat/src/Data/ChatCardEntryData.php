@@ -33,6 +33,7 @@ final class ChatCardEntryData extends ChatEntryData
      * @param  string  $at
      * @param  RecordCardData  $card
      * @param  Option<string>  $panelHref  where a closed panel opens when it comes in; none for one that opens nothing
+     * @param  string  $quote  the words a reply to the card quotes
      */
     public function __construct(
         string $id,
@@ -43,6 +44,7 @@ final class ChatCardEntryData extends ChatEntryData
         string $at,
         public readonly RecordCardData $card,
         public readonly Option $panelHref,
+        public readonly string $quote,
     ) {
         parent::__construct($id, $position, $actorId, $author, $text, $at);
     }

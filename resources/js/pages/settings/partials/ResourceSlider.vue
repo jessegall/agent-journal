@@ -52,7 +52,6 @@ const value = computed({
 const advised = computed(() => props.stops[props.stops.length - 1] ?? props.calculated);
 const isOver = computed(() => value.value > advised.value);
 const shownStops = computed(() => (isOver.value ? [...props.stops, value.value] : props.stops));
-
 const valueText = computed(() => props.write(value.value));
 
 // ----------[ Methods ]----------

@@ -23,7 +23,6 @@ const { times } = useNextTimes(() => props.trigger);
 
 // ----------[ Computed ]----------
 
-/** Whether a repeat has yet to come to its first day: the first of the times is then the day it starts. */
 const isStillToStart = computed(
     () => props.trigger.repeat.type !== "once" && props.trigger.localTime.slice(0, 10) > today(props.trigger.timezone),
 );

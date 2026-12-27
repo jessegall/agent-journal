@@ -10,13 +10,24 @@ END_PAUSE=0.3
 # none stays.
 IN_CONTAINER=no
 
-# The programs that stay when a part ends: the scripts that run agents, and programs that keep terminals open.
-STAYING='(^|[ /])(tmux|screen|zellij|journal|launcher\.sh|wait-for-work\.sh|run-provider\.sh)(:| |$)'
-STAYING="$STAYING|(^|[ /])(run-subagents\.sh|run-process\.sh|journal-provider[a-z-]*(\.sh)?)( |\$)"
+# The programs that stay when a part ends: the provider and programs that keep terminals open.
+STAYING='(^|[ /])(tmux|screen|zellij|journal)(:| |$)'
+STAYING="$STAYING|(^|[ /])journal-provider[a-z-]*(\.sh)?( |\$)"
 # Programs one command starts for every other on the machine, such as the machine Docker itself runs in.
 STAYING="$STAYING|(^|[ /])(colima|limactl|qemu-system[^ ]*|vfkit|gvproxy|krunkit)( |\$)"
 STAYING="$STAYING|(^|[ /])(podman|dockerd|containerd|orbstack)( |\$)"
 STAYING="$STAYING|(^|[ /])(adb|watchman|sccache|ssh-agent|gpg-agent|git-credential-cache--daemon|launchd)( |\$)"
+
+# The script names given by optional parts of the bundle, with any further programs that stay.
+CHAT_LAUNCHER_PATTERN=
+CHAT_WAITER_PATTERN=
+PROCESS_RUNNER_PATTERN=
+if [ -n "${JOURNAL_BUNDLE:-}" ]; then
+    for program_file in "$JOURNAL_BUNDLE"/lib/programs/*.sh; do
+        [ ! -f "$program_file" ] || . "$program_file"
+    done
+fi
+
 # The agents themselves, as each driver names its own program, a pattern on each line.
 for driver_programs in "${JOURNAL_BUNDLE:-}"/lib/staying/*.txt; do
     # An empty pattern would let every program stay.
@@ -485,7 +496,12 @@ print_alive() {
 is_chat_running() {
     local pid
     pid=$(jq -r '.pid // empty' "$2/running.json" 2> /dev/null)
-    [ -z "$pid" ] || ! printf '%s\n' "$1" | grep "^$pid .*launcher\.sh" > /dev/null || return 0
+    matches_program "$1" "$pid" "$CHAT_LAUNCHER_PATTERN" && return 0
     pid=$(cat "$2/wake.lock/pid" 2> /dev/null)
-    [ -n "$pid" ] && printf '%s\n' "$1" | grep "^$pid .*wait-for-work\.sh" > /dev/null
+    matches_program "$1" "$pid" "$CHAT_WAITER_PATTERN"
+}
+
+# Whether the process with this id matches the script that recorded it.
+matches_program() {
+    [ -n "$2" ] && [ -n "$3" ] && printf '%s\n' "$1" | grep -q "^$2 .*$3"
 }

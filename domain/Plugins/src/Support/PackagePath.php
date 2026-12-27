@@ -4,24 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Files\RelativePath;
+
 /**
  * The rule every path and file pattern of a plugin keeps to.
  */
 final class PackagePath
 {
     /**
-     * Whether the path stays inside its folder: relative, without a step up and without a hidden or empty name.
+     * Whether the path stays inside its folder and names nothing hidden.
      */
     public static function isSafe(string $path): bool
     {
-        if (str_contains($path, '\\')) {
-            return false;
-        }
+        $hasHiddenName = array_any(explode('/', $path), str_starts_with(?, '.'));
 
-        return array_all(
-            explode('/', $path),
-            static fn (string $name): bool => $name !== '' && ! str_starts_with($name, '.'),
-        );
+        return RelativePath::staysInside($path) && ! $hasHiddenName;
     }
 
     /**

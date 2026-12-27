@@ -1,6 +1,8 @@
 //! The program as the tests run it. Each file of tests uses a part of this.
 
-#![allow(dead_code)]
+#![allow(dead_code, clippy::unwrap_used)]
+
+pub mod agent;
 
 use laravel::Application;
 use laravel::config::database::{ConnectionConfig, Database, PostgresOptions, Source};

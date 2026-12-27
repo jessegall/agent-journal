@@ -37,6 +37,7 @@ final class WorkMessageEntryData extends ChatEntryData
      * @param  WorkMessageData  $message
      * @param  bool  $requestsAnswer
      * @param  string  $href  where the child agent opens beside the chat
+     * @param  string  $quote  the words a reply to the box quotes
      */
     public function __construct(
         string $id,
@@ -51,6 +52,7 @@ final class WorkMessageEntryData extends ChatEntryData
         public readonly WorkMessageData $message,
         public readonly bool $requestsAnswer,
         public readonly string $href,
+        public readonly string $quote,
     ) {
         parent::__construct($id, $position, $actorId, $author, $text, $at);
     }

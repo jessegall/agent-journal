@@ -24,7 +24,7 @@ import { useMissedReplies } from "../composables/useMissedReplies";
 import { isMessage, isOthersMessage, standsInChat, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
 import { newReplies } from "../newReplies";
-import { mayWriteInChat } from "../chatWriting";
+import { mayWriteInChat, quoteInChat } from "../chatWriting";
 import MissedReplies from "../components/conversation/MissedReplies.vue";
 import AgentStarts from "../components/start/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
@@ -126,7 +126,7 @@ const {
     dropRefused,
 } = queue;
 
-const { replyingTo, addFiles, putBackRefused, replyTo, takeReply, quote, quoteWords } = useMessageDraft({
+const { replyingTo, addFiles, putBackRefused, replyTo, takeReply, quote, quoteText, quoteWords } = useMessageDraft({
     entries: () => shownEntries.value,
     mayWrite: () => props.conversation.mayWrite,
     body: draftBody,
@@ -292,6 +292,7 @@ provide(
     computed(() => props.conversation.mayWrite),
 );
 
+provide(quoteInChat, quoteText);
 useDraft(() => props.conversation.key, draftBody);
 onMounted(openChat);
 

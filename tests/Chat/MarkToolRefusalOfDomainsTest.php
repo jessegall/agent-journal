@@ -9,6 +9,7 @@ use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Listeners\MarkToolRefusal;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\MarkSummary;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Support\Attributes\ListenerTest;
@@ -41,6 +42,11 @@ final class MarkToolRefusalOfDomainsTest extends EngineTestCase
         $this->assertSame(ChatMarkType::Refused, $mark->type);
         $this->assertSame(self::SAVE_MEMORY, $mark->subject->get());
         $this->assertSame(__('chat.mark_summary.request_refused'), $mark->details->toArray()[0]['value']);
+
+        $shown = $this->app->make(MarkSummary::class)->publicDetails($mark->asResource())[0];
+
+        $this->assertSame(__('chat.mark.refusal_label'), $shown->label);
+        $this->assertNotSame(__('chat.mark_summary.request_refused'), $shown->value);
     }
 
     /**

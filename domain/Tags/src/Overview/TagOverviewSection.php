@@ -6,6 +6,7 @@ namespace Domain\Tags\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
+use App\Engine\Overview\ShortList;
 use Domain\Tags\Models\Tag;
 use Override;
 
@@ -43,7 +44,8 @@ final readonly class TagOverviewSection implements OverviewSection
     #[Override]
     public function linesFor(Actor $actor): array
     {
-        $tags = Tag::query()->mostUsedFirst($actor)->limit(self::NAMED_LIMIT)->get();
+        $used = Tag::query()->mostUsedFirst($actor);
+        $tags = $used->clone()->limit(self::NAMED_LIMIT)->get();
 
         if ($tags->isEmpty()) {
             return [];
@@ -51,6 +53,9 @@ final readonly class TagOverviewSection implements OverviewSection
 
         $names = $tags->map(static fn (Tag $tag): string => "{$tag->name} {$tag->tagged_records_count}")->implode(', ');
 
-        return [__('tags.overview.line', ['tags' => $names])];
+        return [
+            __('tags.overview.line', ['tags' => $names]),
+            ...ShortList::restOf($used, $tags->count(), 'tags.overview.left_out', self::NAMED_LIMIT),
+        ];
     }
 }

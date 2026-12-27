@@ -17,7 +17,6 @@ defineProps<{
     nextNewHref: string | null;
 }>();
 
-/** How far below the top of the page a new piece is put. */
 const READING_LINE = 96;
 
 // ----------[ Methods ]----------

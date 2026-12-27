@@ -79,6 +79,7 @@ const SUBAGENT: StartedAgentData = {
     name: "Wren",
     parentName: "Juniper",
     reader: {
+        image: null,
         title: "Count the routes",
         facts: [],
         badge: null,

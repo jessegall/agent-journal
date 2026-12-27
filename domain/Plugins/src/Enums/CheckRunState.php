@@ -27,6 +27,10 @@ enum CheckRunState: string
     case Failed = 'failed';
     case Cancelled = 'cancelled';
 
+    public const array COMPLETE_REPORT_STATES = [self::Passed, self::Findings];
+
+    public const array REPORT_STATES = [...self::COMPLETE_REPORT_STATES, self::Incomplete];
+
     /**
      * Whether the run has ended and holds its one outcome.
      */
@@ -40,7 +44,7 @@ enum CheckRunState: string
      */
     public function hasReport(): bool
     {
-        return $this->isOneOf(self::Passed, self::Findings, self::Incomplete);
+        return $this->isOneOf(...self::REPORT_STATES);
     }
 
     /**

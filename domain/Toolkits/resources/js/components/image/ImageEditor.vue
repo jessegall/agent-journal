@@ -58,7 +58,6 @@ const groups = computed(() => {
 });
 
 const imageClass = computed(() => (isCataloguing.value ? "hidden @3xl:flex" : "flex"));
-
 const catalogueClass = computed(() => (isCataloguing.value ? "flex" : "hidden @3xl:flex"));
 
 const dropClass = computed(() => [

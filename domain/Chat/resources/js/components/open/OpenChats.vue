@@ -15,6 +15,8 @@ import { ChatChooser, OpenChatWindow } from "./windowComponents";
 const { isChooserOpen, justOpened, open, minimise, close, move, bringToFront } = useOpenChats();
 const { isPhone, shown, byLevel, frontKey, tabKeys, tabsRight, chats, conversations, forgetOpened } = useChatWindows();
 
+// ----------[ Lifecycle ]----------
+
 useOpenChatShortcut(openChooser);
 
 // ----------[ Methods ]----------

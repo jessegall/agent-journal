@@ -321,6 +321,14 @@ final class RecordedDocker
     }
 
     /**
+     * Lets every call the world holds go on.
+     */
+    public function release(): void
+    {
+        touch($this->state.'/released');
+    }
+
+    /**
      * Whether a call the world holds is being made now.
      */
     public function isHolding(): bool
@@ -347,7 +355,7 @@ final class RecordedDocker
             return;
         }
 
-        touch($this->state.'/released');
+        $this->release();
 
         foreach ($this->linesOf($this->state.'/servers.pid') as $pid) {
             posix_kill((int) $pid, SIGKILL);

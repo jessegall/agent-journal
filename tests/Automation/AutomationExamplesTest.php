@@ -12,6 +12,7 @@ use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -23,12 +24,23 @@ final class AutomationExamplesTest extends EngineTestCase
     use SeedsInbox;
     use UsesAutomationTools;
 
-    public function test_with_every_domain_on_there_are_ten_examples(): void
+    public function test_every_domain_brings_its_own_examples_and_they_stand_in_one_order(): void
     {
         $this->workingHome();
 
         $this->get('/automations/new')->assertInertia(static fn (AssertableInertia $page) => $page
-            ->has('start.examples', 10)
+            ->where('start.examples', static fn (Collection $examples): bool => $examples->pluck('key')->all() === [
+                'errors',
+                'tests',
+                'plan',
+                'review',
+                'notes',
+                'blocked',
+                'packages',
+                'site',
+                'decisions',
+                'branches',
+            ])
             ->where('start.examples.3.action', __('delegation.automation.start'))
             ->where('start.examples.3.tabs', ['code', 'tasks']));
     }

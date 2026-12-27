@@ -694,7 +694,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
     #[Scope]
     protected function withResult(Builder $query): void
     {
-        $query->whereIn('state', [CheckRunState::Passed, CheckRunState::Findings]);
+        $query->whereIn('state', CheckRunState::COMPLETE_REPORT_STATES);
     }
 
     /**

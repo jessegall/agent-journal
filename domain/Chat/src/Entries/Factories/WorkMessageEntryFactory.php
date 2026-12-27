@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Entries\Factories;
 
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\TextBlockData;
 use App\Http\Support\LineBreakStyle;
 use App\Http\Support\SafeMarkdown;
@@ -13,11 +14,13 @@ use Domain\Chat\Data\WorkMessageEntryData;
 use Domain\Chat\Dto\StartedAgentTalk;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
 use Domain\Chat\Entries\EntryAuthorList;
+use Domain\Chat\Entries\EntryQuote;
 use Domain\Chat\Http\Requests\AgentMessagesRequest;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Dto\WorkMessageContent;
 use Domain\Core\Agents\Enums\AgentLocation;
 use Domain\Core\Agents\Enums\WorkMessageType;
+use Domain\Core\Agents\Models\Agent;
 use Override;
 
 /**
@@ -52,17 +55,22 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
         $content = $talk->content;
         $shownText = $this->shownTexts[$mark->id];
         $writerId = self::writerIdOf($mark, $talk);
+        $writer = $this->authors->authorOf($writerId);
+        $readerId = $content->isByAssignee ? $mark->actor_id : $talk->child->actorId;
+        $reader = $this->authors->authorOf($readerId);
+        $source = RecordReference::to(Agent::class, $content->agentId);
 
         return WorkMessageEntryData::from([
             ...$this->authors->valuesOf($mark),
             'actorId' => $writerId,
-            'author' => $this->authors->authorOf($writerId),
+            'author' => $writer,
             'text' => $content->text->getOrElse(''),
             'html' => SafeMarkdown::htmlOf($shownText, LineBreakStyle::Kept),
             'textBlocks' => TextBlockData::listOf($shownText, $mark->id, LineBreakStyle::Kept),
             'message' => $this->shownOf($mark, $talk),
             'requestsAnswer' => $content->requestsAnswer,
             'href' => self::addressOf($mark, $content),
+            'quote' => EntryQuote::ofTalk($writer, [$reader], $source, $content->text),
         ]);
     }
 

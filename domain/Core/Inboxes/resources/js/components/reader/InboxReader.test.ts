@@ -15,6 +15,7 @@ describe("InboxReader", () => {
         const view = mount(InboxReader, {
             props: {
                 reader: {
+                    image: null,
                     title: "Team",
                     fields: [],
                     sections: [],

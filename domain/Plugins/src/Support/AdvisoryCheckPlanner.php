@@ -13,11 +13,9 @@ use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRuns;
-use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Str;
 
 /**
  * Maps the files an agent's run changed to the checks they make due: those of each plugin on for the folder the agent
@@ -61,7 +59,7 @@ final readonly class AdvisoryCheckPlanner
     {
         return ProjectPlugin::queryUnder(Plugin::query())
             ->forWorkingFolder($workingFolder)
-            ->where('state', ProjectPluginState::On)
+            ->switchedOn()
             ->where('check_runs', CheckRuns::AfterEdits)
             ->with('release')
             ->get();
@@ -77,7 +75,8 @@ final readonly class AdvisoryCheckPlanner
      */
     private static function dueAmong(Collection $choices, array $changes): array
     {
-        $paths = array_values(array_unique(array_map(self::pathOf(...), $changes)));
+        $changed = array_map(static fn (DriverRunFileChangeResource $change): string => $change->path, $changes);
+        $paths = ChangedFileReader::pathsIn($changed);
         $isShared = array_filter($changes, self::isByNativeAgent(...)) !== [];
         $scope = $isShared ? CheckoutScope::Shared : CheckoutScope::Own;
 
@@ -128,13 +127,5 @@ final readonly class AdvisoryCheckPlanner
     private static function isByNativeAgent(DriverRunFileChangeResource $change): bool
     {
         return $change->nativeKey->isDefined();
-    }
-
-    /**
-     * The path a change left, without a leading ./ the watcher may write.
-     */
-    private static function pathOf(DriverRunFileChangeResource $change): string
-    {
-        return Str::chopStart($change->path, ['./', '/']);
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Http;
 
 use App\Http\Live\LiveGroup;
-use Closure;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;

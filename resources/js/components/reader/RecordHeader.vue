@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Icon, { type IconName } from "@components/icon/Icon.vue";
+import SiteIcon from "@components/icon/SiteIcon.vue";
 import RecordBack from "@components/reader/RecordBack.vue";
 import RecordClose from "@components/reader/RecordClose.vue";
 import { useRecordNavigation } from "@components/reader/recordNavigation";
@@ -21,6 +22,7 @@ defineProps<{
     meta?: string;
     icon?: IconName;
     iconStatus?: IconStatus | null;
+    image?: string | null;
     contextMenu?: MenuReferenceData | null;
     menu?: MenuData | null;
     titleOnPage?: "none" | "seen" | "passed";
@@ -39,7 +41,10 @@ const navigation = useRecordNavigation();
         data-record-header
     >
         <RecordBack />
-        <template v-if="icon">
+        <template v-if="image">
+            <SiteIcon :address="image" />
+        </template>
+        <template v-else-if="icon">
             <span class="grid flex-none text-text-3 [--icon-cut:var(--bg)]">
                 <Icon :name="icon" :size="16" :state="iconStatus" />
             </span>

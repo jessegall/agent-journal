@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Chat;
 
-use App\Drivers\Claude;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;

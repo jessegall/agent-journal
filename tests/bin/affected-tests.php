@@ -8,6 +8,7 @@ use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Architecture\TestCase;
 use Tests\Support\AffectedTests\AffectedTestPicker;
 use Tests\Support\AffectedTests\ChangedProofs;
+use Tests\Support\AffectedTests\ChangedSuites;
 use Tests\Support\AffectedTests\ConfigChange;
 use Tests\Support\AffectedTests\ListedTests;
 use Tests\Support\AffectedTests\PackageChange;
@@ -20,6 +21,11 @@ use Tests\Support\AffectedTests\TypeChecks;
  *   composer test:affected
  *   composer test:affected -- --since=main
  *   composer test:affected -- domain/Tasks/src/Commands/CreateTask/CreateTaskCommand.php
+ *
+ * With --suites it runs the whole suite of each changed domain, every changed test, and of all others the tests that
+ * reach the change. --until=<commit> names the end, which has to be checked out.
+ *
+ *   composer test:changed -- --since=version-6 --processes=4
  */
 
 $root = dirname(__DIR__, 2);
@@ -44,7 +50,10 @@ restore_exception_handler();
 
 $arguments = array_slice($_SERVER['argv'] ?? [], 1);
 $since = null;
+$until = null;
 $base = null;
+$takesSuites = false;
+$options = [];
 $files = [];
 
 foreach ($arguments as $argument) {
@@ -56,6 +65,24 @@ foreach ($arguments as $argument) {
 
     if (str_starts_with($argument, '--since=')) {
         $since = substr($argument, 8);
+
+        continue;
+    }
+
+    if (str_starts_with($argument, '--until=')) {
+        $until = substr($argument, 8);
+
+        continue;
+    }
+
+    if ($argument === '--suites') {
+        $takesSuites = true;
+
+        continue;
+    }
+
+    if (str_starts_with($argument, '--processes=')) {
+        $options[] = $argument;
 
         continue;
     }
@@ -85,6 +112,15 @@ if ($files === []) {
         return $lines;
     };
 
+    $isAtEnd = $until === null
+        || $git('rev-parse '.escapeshellarg("{$until}^{tree}")) === $git('rev-parse HEAD^{tree}');
+
+    if (! $isAtEnd) {
+        fwrite(STDERR, "Check out {$until} first: the tests run on the files that stand here.\n");
+
+        exit(2);
+    }
+
     // A worker's worktree judges everything it changed against its base branch, the branch the main checkout holds. A
     // moved file is named by its old path too, so the tests still naming the old class are found.
     $isWorktree = $git('rev-parse --git-dir') !== $git('rev-parse --git-common-dir');
@@ -111,6 +147,25 @@ $environment[TestCase::CHANGED_FILES] = implode("\n", $files);
 $changedLines = changedLinesOf($root, $base ?? 'HEAD', $files);
 $environment[ChangedCode::LINES] ??= (string) json_encode($changedLines, JSON_FORCE_OBJECT);
 $traced = withChangedConfig(withChangedPackages($files, $root, $base ?? 'HEAD'), $root, $base ?? 'HEAD');
+
+if ($takesSuites) {
+    $reached = new AffectedTestPicker($root)->testFilesWithin($traced, ChangedSuites::FARTHEST_REACH);
+    $suites = ChangedSuites::of($files, $reached, suiteFoldersOf($root));
+
+    fwrite(STDOUT, implode("\n", ['Testing what changed:', ...$suites->lines()])."\n");
+
+    $processes = processesFor($options);
+    $heldDatabases = prepareWorkerDatabases($root, $environment, $processes);
+    $configuration = configurationFor($root, $suites->paths());
+    $exitCode = (int) run(parallelCommand($processes, $configuration), $environment, $root, false);
+
+    @unlink($configuration);
+
+    $rulesExitCode = checkChangedFileRules($files, $environment, $root);
+
+    exit(max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)));
+}
+
 $selection = new AffectedTestPicker($root)->for($traced);
 
 if ($selection->files() === []) {
@@ -145,23 +200,13 @@ foreach ($selection->trailToTests() as $step) {
     fwrite(STDOUT, "  ring {$step->step}: {$step->file}{$via}\n");
 }
 
-$processes = processesFor([]);
+$processes = processesFor($options);
 $heldDatabases = prepareWorkerDatabases($root, $environment, $processes);
 $exitCode = 0;
 
 foreach ($listed->filters() as $filter) {
     $groupExitCode = (int) run(
-        [
-            'php',
-            'artisan',
-            'test',
-            '--parallel',
-            "--processes={$processes}",
-            '--functional',
-            ...PARALLEL_RUNNER_OPTIONS,
-            "--configuration={$configuration}",
-            "--filter={$filter}",
-        ],
+        [...parallelCommand($processes, $configuration), '--functional', "--filter={$filter}"],
         $environment,
         $root,
         false,
@@ -174,6 +219,45 @@ foreach ($listed->filters() as $filter) {
 $rulesExitCode = checkChangedFileRules($files, $environment, $root);
 
 exit(max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)));
+
+/**
+ * The command that runs the tests of a configuration over the processes.
+ *
+ * @param  int  $processes
+ * @param  string  $configuration
+ * @return list<string>
+ */
+function parallelCommand(int $processes, string $configuration): array
+{
+    return [
+        'php',
+        'artisan',
+        'test',
+        '--parallel',
+        "--processes={$processes}",
+        ...PARALLEL_RUNNER_OPTIONS,
+        "--configuration={$configuration}",
+    ];
+}
+
+/**
+ * The folders whose tests are a suite of their own: those of each domain, and those in tests.
+ *
+ * @param  string  $root
+ * @return list<string>
+ */
+function suiteFoldersOf(string $root): array
+{
+    $folders = [];
+
+    foreach (['domain/*/tests', 'domain/Core/*/tests', 'tests/*'] as $pattern) {
+        foreach (glob("{$root}/{$pattern}", GLOB_ONLYDIR) ?: [] as $folder) {
+            $folders[] = substr($folder, strlen($root) + 1);
+        }
+    }
+
+    return array_values(array_diff($folders, ChangedSuites::WITHOUT_SUITE));
+}
 
 /**
  * Judges the changed files by the architecture rules that judge a file apart, and runs the proofs of the rules and

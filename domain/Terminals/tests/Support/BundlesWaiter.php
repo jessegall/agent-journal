@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\File;
  */
 trait BundlesWaiter
 {
+    use BundlesTerminalPrograms;
+
     /**
      * The path of the waiter in a bundle folder inside the folder, with the process runner and the driver's wake file beside it.
      */
@@ -19,6 +21,7 @@ trait BundlesWaiter
         $bundle = "{$folder}/bundle";
 
         File::ensureDirectoryExists("{$bundle}/lib/wake");
+        $this->bundleTerminalPrograms($bundle);
 
         File::copy(base_path('domain/Terminals/resources/terminal/wait-for-work.sh'), "{$bundle}/wait-for-work.sh");
         File::copy(base_path('domain/Terminals/resources/terminal/run-process.sh'), "{$bundle}/run-process.sh");

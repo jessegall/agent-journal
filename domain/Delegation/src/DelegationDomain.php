@@ -12,6 +12,7 @@ use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Delegation\Automation\BranchExample;
 use Domain\Delegation\Automation\StartAgent;
 use Domain\Delegation\Automation\StartAgentWaiters;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
@@ -36,6 +37,7 @@ use Override;
         StartedAgentInstructionFilter::class,
         StartedAgentMark::class,
         StartAgent::class,
+        BranchExample::class,
         StartAgentWaiters::class,
     ],
 )]

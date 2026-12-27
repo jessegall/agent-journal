@@ -204,6 +204,22 @@ final class JournalCommandMachine implements TouredMachine
     }
 
     /**
+     * Lets the clock the scripts read run a minute for every second.
+     */
+    public function quickenClock(): self
+    {
+        $script = <<<'SHELL'
+            #!/bin/sh
+            [ "$*" = +%s ] || exec /usr/bin/date "$@"
+            echo $((($(/usr/bin/date +%s) - STARTED) * 60 + STARTED))
+            SHELL;
+
+        $this->world->addExecutable('date', str_replace('STARTED', (string) time(), $script));
+
+        return $this;
+    }
+
+    /**
      * Puts a file in the project.
      */
     public function addProjectFile(string $name, string $text): self

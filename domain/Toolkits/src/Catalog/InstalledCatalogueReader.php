@@ -197,17 +197,19 @@ final readonly class InstalledCatalogueReader
      */
     private function assertStepFolder(ShippedEntry $entry): void
     {
-        if (! $entry->hasType(EntryType::Step)) {
+        $definition = $entry->definition;
+
+        if (! $definition->hasType(EntryType::Step)) {
             return;
         }
 
-        if ($entry->runsLines()) {
+        if ($definition->runsLines()) {
             $this->assertLinesDigest($entry);
 
             return;
         }
 
-        $recipeDigest = $entry->recipeDigest();
+        $recipeDigest = $definition->recipeDigest();
         $stepFolder = "{$this->folder}/steps/{$entry->key}/{$recipeDigest}";
 
         if (! $this->files->isDirectory($stepFolder) || $this->folderDigest($stepFolder) !== $recipeDigest) {

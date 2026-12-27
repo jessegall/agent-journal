@@ -6,6 +6,7 @@ namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
@@ -31,6 +32,7 @@ final class ChatIntegrationData extends JournalData
      * @param  string  $access  what the agents may do with it, in a word
      * @param  list<ReaderChoiceData>  $choices  what the viewer can set; none for an account of somebody else
      * @param  Option<PageActionData>  $action  what helps instead: signing in, or turning off the account of somebody else
+     * @param  Option<string>  $image  the address of the icon of its service
      */
     public function __construct(
         public readonly string $key,
@@ -43,5 +45,6 @@ final class ChatIntegrationData extends JournalData
         #[DataCollectionOf(ReaderChoiceData::class)]
         public readonly array $choices,
         public readonly Option $action,
+        public readonly Option $image = new None(),
     ) {}
 }

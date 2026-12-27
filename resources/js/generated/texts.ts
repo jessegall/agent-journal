@@ -221,6 +221,7 @@ export const texts = {
     "chat.frontend.conversation.missed.read_all": "Mark all as read",
     "chat.frontend.conversation.missed.to_newest": "Newest message",
     "chat.frontend.conversation.quote_offer.quote": "Quote",
+    "chat.frontend.conversation.reply_to_card": "Reply to :subject",
     "chat.frontend.display.activity_panel.one_line_each": "Compact",
     "chat.frontend.display.activity_panel.show": "Show",
     "chat.frontend.display.activity_panel.with_input_and_output": "Detailed",

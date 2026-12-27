@@ -70,20 +70,7 @@ final readonly class AffectedTestPicker
     public function for(array $changedFiles, int $mostMethods = self::MOST_TEST_METHODS): AffectedTestSelection
     {
         $index = CodeIndex::of($this->factsByFile());
-        $packages = self::namesAfter(self::PACKAGE, $changedFiles);
-
-        $changedFiles = [
-            ...array_diff($changedFiles, array_map(fn (string $package): string => self::PACKAGE.$package, $packages)),
-            ...$this->filesUsingPackages($index, $packages),
-        ];
-
-        $configKeys = self::namesAfter(self::CONFIG, $changedFiles);
-
-        $changedFiles = [
-            ...array_diff($changedFiles, array_map(fn (string $key): string => self::CONFIG.$key, $configKeys)),
-            ...$this->filesReadingConfig($index, $configKeys),
-        ];
-
+        $changedFiles = $this->filesBehind($index, $changedFiles);
         $alwaysRun = array_filter($index->tests, $this->isAlwaysRun(?), ARRAY_FILTER_USE_KEY);
         $tests = array_diff_key($index->tests, $alwaysRun);
         $reached = array_values(array_filter($changedFiles, fn (string $file): bool => isset($index->facts[$file])));
@@ -135,6 +122,62 @@ final readonly class AffectedTestPicker
         return AffectedTestSelection::nearestOf($ranked, $mostMethods, $step)
             ->withAlwaysRun($alwaysRun)
             ->withTrail($trail);
+    }
+
+    /**
+     * Every test file within the steps of the change, sorted; the ones every run takes among them.
+     *
+     * @param  list<string>  $changedFiles  paths relative to the project root
+     * @param  int  $steps
+     * @return list<string>
+     */
+    public function testFilesWithin(array $changedFiles, int $steps): array
+    {
+        $index = CodeIndex::of($this->factsByFile());
+        $changedFiles = $this->filesBehind($index, $changedFiles);
+        $reached = array_values(array_filter($changedFiles, fn (string $file): bool => isset($index->facts[$file])));
+        $classes = $index->startingClassesOf($changedFiles, $reached, $this->root);
+
+        for ($step = 0; $step < $steps; $step++) {
+            $users = array_values(array_diff($index->usersOf($classes), $reached));
+            $reached = [...$reached, ...$users];
+            $classes = $index->classesReachedThrough($users);
+        }
+
+        $tests = [
+            ...array_keys(array_intersect_key($index->tests, array_flip($reached))),
+            ...array_keys(array_filter($index->tests, $this->isAlwaysRun(?), ARRAY_FILTER_USE_KEY)),
+        ];
+
+        $tests = array_values(array_unique($tests));
+
+        sort($tests);
+
+        return $tests;
+    }
+
+    /**
+     * The changed files, with the code that uses a changed package or reads a changed config key in their place.
+     *
+     * @param  CodeIndex  $index
+     * @param  list<string>  $changedFiles
+     * @return list<string>
+     */
+    private function filesBehind(CodeIndex $index, array $changedFiles): array
+    {
+        $packages = self::namesAfter(self::PACKAGE, $changedFiles);
+
+        $changedFiles = [
+            ...array_diff($changedFiles, array_map(fn (string $package): string => self::PACKAGE.$package, $packages)),
+            ...$this->filesUsingPackages($index, $packages),
+        ];
+
+        $configKeys = self::namesAfter(self::CONFIG, $changedFiles);
+
+        return [
+            ...array_diff($changedFiles, array_map(fn (string $key): string => self::CONFIG.$key, $configKeys)),
+            ...$this->filesReadingConfig($index, $configKeys),
+        ];
     }
 
     /**

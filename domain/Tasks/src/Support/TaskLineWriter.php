@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use App\Engine\Overview\ShortList;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Collection;
 
@@ -21,6 +22,17 @@ final readonly class TaskLineWriter
     public function linesOf(Collection $tasks): array
     {
         return $tasks->map(self::lineOf(...))->values()->all();
+    }
+
+    /**
+     * A line for each of the first tasks, in their order, and one that counts the others.
+     *
+     * @param  Collection<int, covariant Task>  $tasks
+     * @return list<string>
+     */
+    public function shortLinesOf(Collection $tasks): array
+    {
+        return ShortList::ofRecords($tasks, self::lineOf(...), 'tasks.overview.left_out');
     }
 
     /**

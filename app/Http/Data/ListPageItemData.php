@@ -40,6 +40,7 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  Option<string>  $section  the key of the section it stands in; none on a page that is one list
      * @param  Option<string>  $ownerGroup  the key of the group it stands in; none on a page without groups
      * @param  Option<string>  $sharedWith  the words on who finds it as well; none for one that is not shared
+     * @param  Option<string>  $image  the address of a picture in the place of its icon
      */
     public function __construct(
         public readonly string $key,
@@ -57,6 +58,7 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly Option $section = new None(),
         public readonly Option $ownerGroup = new None(),
         public readonly Option $sharedWith = new None(),
+        public readonly Option $image = new None(),
     ) {}
 
     /**
@@ -176,6 +178,17 @@ class ListPageItemData extends JournalData implements Contextual
     public function withIcon(Icon $icon): static
     {
         return clone ($this, ['icon' => $icon]);
+    }
+
+    /**
+     * The item with a picture in the place of its icon, such as the icon of a service.
+     *
+     * @param  Option<string>  $image
+     * @return static
+     */
+    public function withImage(Option $image): static
+    {
+        return clone ($this, ['image' => $image]);
     }
 
     /**

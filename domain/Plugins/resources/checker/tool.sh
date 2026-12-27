@@ -5,8 +5,10 @@
 set -eu
 
 main() {
-    local folder=${WORK_FOLDER:-/tmp} unpack
-    unpack=$(cd "$(dirname "$0")" && pwd)/unpack.php
+    local folder=${WORK_FOLDER:-/tmp} here unpack
+    here=$(cd "$(dirname "$0")" && pwd)
+    unpack=$here/unpack.php
+    . "$here/lib/pieces.sh"
 
     : "${INPUT_0:?}"
     print_pieces INPUT | base64 -d | gunzip > "$folder/input.json"
@@ -20,18 +22,6 @@ main() {
     cd "$folder/plugin"
     printf '%s' "${FILES:?}" | base64 -d | gunzip | php "$unpack"
     exec "$@"
-}
-
-# Prints the pieces under the name after each other.
-print_pieces() {
-    local number=0 piece
-    eval "piece=\${$1_0:-}"
-
-    while [ -n "$piece" ]; do
-        printf '%s' "$piece"
-        number=$((number + 1))
-        eval "piece=\${$1_$number:-}"
-    done
 }
 
 main "$@"

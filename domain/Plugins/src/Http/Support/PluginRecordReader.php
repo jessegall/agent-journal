@@ -13,7 +13,6 @@ use Domain\Plugins\Data\PluginReleaseLineData;
 use Domain\Plugins\Data\PluginUpdateCheckData;
 use Domain\Plugins\Data\StateLabelData;
 use Domain\Plugins\Dto\PluginManifest;
-use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Http\Menus\PluginMenu;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -126,7 +125,7 @@ final readonly class PluginRecordReader
      */
     private static function releasesOf(Plugin $plugin, ReleaseStanding $standing): array
     {
-        $used = $plugin->projectPlugins->where('state', ProjectPluginState::On)->countBy('release_id');
+        $used = $plugin->switchedOnProjects()->countBy('release_id');
 
         return $standing->releases()
             ->map(static function (PluginRelease $release) use ($used): PluginReleaseLineData {

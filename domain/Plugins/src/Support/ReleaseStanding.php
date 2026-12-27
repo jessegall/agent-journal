@@ -6,7 +6,6 @@ namespace Domain\Plugins\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -30,7 +29,7 @@ final readonly class ReleaseStanding
     public static function of(Plugin $plugin): self
     {
         $releases = $plugin->releases->toBase()->sort(self::newestFirst(...))->values();
-        $usedIds = $plugin->projectPlugins->where('state', ProjectPluginState::On)->pluck('release_id');
+        $usedIds = $plugin->switchedOnProjects()->pluck('release_id');
         $used = $releases->whereIn('id', $usedIds)->values();
 
         return new self($releases, $used);

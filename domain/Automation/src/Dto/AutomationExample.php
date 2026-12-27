@@ -7,9 +7,9 @@ namespace Domain\Automation\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use Domain\Automation\Actions\SendMessage;
 use Domain\Automation\Enums\ExampleTab;
 use Domain\Automation\Enums\ExampleTone;
-use Domain\Automation\Enums\TriggerType;
 
 /**
  * An automation someone can start from: how its card looks, and what its draft is filled in with. Its texts stand in the
@@ -19,32 +19,28 @@ final class AutomationExample extends JournalDto
 {
     /**
      * @param  string  $key
+     * @param  int  $position  where its card stands among the others, the lowest first
+     * @param  string  $words  the group of its texts in the language file of its domain
      * @param  Icon  $icon
      * @param  ExampleTone  $tone
      * @param  list<ExampleTab>  $tabs
-     * @param  array<string, mixed>  $trigger  the fields of when it runs
-     * @param  string  $actionKey
+     * @param  ExampleTrigger  $trigger  when it runs
      * @param  list<string>  $texts  the fields of the action that have a text of the example
+     * @param  string  $actionKey  what it does; writes a message in the chat when left out
      * @param  list<string>  $services  the names of the integrations it uses
      */
     public function __construct(
         public readonly string $key,
+        public readonly int $position,
+        public readonly string $words,
         public readonly Icon $icon,
         public readonly ExampleTone $tone,
         public readonly array $tabs,
-        public readonly array $trigger,
-        public readonly string $actionKey,
+        public readonly ExampleTrigger $trigger,
         public readonly array $texts,
+        public readonly string $actionKey = SendMessage::KEY,
         public readonly array $services = [],
     ) {}
-
-    /**
-     * What it waits for.
-     */
-    public function triggerType(): TriggerType
-    {
-        return TriggerType::from($this->trigger['type']);
-    }
 
     /**
      * The integration its card names: the first one it uses.
@@ -61,7 +57,7 @@ final class AutomationExample extends JournalDto
      */
     public function text(string $field): string
     {
-        return __("automation.example.{$this->key}.{$field}");
+        return __("{$this->words}.{$field}");
     }
 
     /**

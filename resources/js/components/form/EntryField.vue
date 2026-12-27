@@ -45,9 +45,6 @@ function remove(position: number): void {
     entries.value = entries.value.filter((_, index) => index !== position);
 }
 
-/**
- * Gives each entry a key it keeps while others come and go, also when the entries change from outside.
- */
 function keepKeyPerEntry(count: number): void {
     keys.value = [...keys.value.slice(0, count), ...Array.from({ length: count - keys.value.length }, () => ++lastKey)];
 }

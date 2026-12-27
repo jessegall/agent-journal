@@ -48,6 +48,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
         $this->assertSame('start', $chosen->json('key'));
         $this->assertSame('codex', $chosen->json('values.driver'));
         $this->assertStringStartsWith('gpt-', $chosen->json('values.model'));
+        $this->assertNotContains('notice', $chosen->json('sections.*.type'));
     }
 
     public function test_the_folder_list_offers_a_separate_copy_only_in_a_git_folder(): void

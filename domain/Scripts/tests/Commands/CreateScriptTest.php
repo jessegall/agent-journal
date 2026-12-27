@@ -19,7 +19,6 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(CreateScriptCommand::class)]
 final class CreateScriptTest extends EngineTestCase
 {
-
     private const string STOP_SOURCE = "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
 
     public function test_a_script_that_reads_is_saved(): void

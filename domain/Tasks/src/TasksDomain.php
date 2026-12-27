@@ -31,6 +31,8 @@ use Domain\Scripts\ScriptsDomain;
 use Domain\Tags\TagsDomain;
 use Domain\Tasks\Automation\CompletedTrigger;
 use Domain\Tasks\Automation\MakeTask;
+use Domain\Tasks\Automation\PackageExample;
+use Domain\Tasks\Automation\ReviewExample;
 use Domain\Tasks\Commands\AssignManyTasks\AssignManyTasksCommand;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
@@ -149,6 +151,8 @@ use Override;
     extensions: [
         CompletedTrigger::class,
         MakeTask::class,
+        PackageExample::class,
+        ReviewExample::class,
         TaskEndedSource::class,
         TaskInFocusSection::class,
         TaskOverviewSection::class,

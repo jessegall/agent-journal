@@ -30,6 +30,7 @@ const actionOf = (label: string) => ({ label, method: "post", href: `/actions/${
 
 function accountOf(values: Partial<ChatIntegrationData>): ChatIntegrationData {
     return {
+        image: null,
         key: "github",
         icon: "github",
         name: "GitHub",

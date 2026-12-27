@@ -13,6 +13,7 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Terminals\Dto\Builders\StartSelectionBuilder;
 use Domain\Terminals\Enums\StartFolder;
+use Domain\Terminals\Enums\StartItem;
 
 /**
  * What a new chat in a folder starts with as the journal command last showed it: the driver, the account, the model
@@ -27,6 +28,11 @@ final class StartSelection extends JournalDto
      * What the name of a tab's choice starts with among the values a screen carries, before the tab's key.
      */
     private const string TAB_PREFIX = 'tab-';
+
+    /**
+     * The choices that differ for each driver.
+     */
+    private const array OF_THE_DRIVER = ['account', 'model', 'effort'];
 
     /**
      * @param  array<string, string>  $tabChoices
@@ -126,6 +132,27 @@ final class StartSelection extends JournalDto
     public function with(array $changes): self
     {
         return self::from([...get_object_vars($this), ...$changes]);
+    }
+
+    /**
+     * The choices with the option chosen for the item. Another driver has no account, model or effort chosen yet.
+     */
+    public function choosing(StartItem $item, string $option): self
+    {
+        $cleared = $this->changesDriver($item, $option) ? self::OF_THE_DRIVER : [];
+
+        return $this->with([
+            ...array_fill_keys($cleared, new None()),
+            $item->value => $option,
+        ]);
+    }
+
+    /**
+     * Whether the option chosen for the item is another driver than now.
+     */
+    private function changesDriver(StartItem $item, string $option): bool
+    {
+        return $item->is(StartItem::Driver) && $this->driver->select($option)->isEmpty();
     }
 
     /**

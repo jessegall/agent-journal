@@ -190,7 +190,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> unlinkedWithoutReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withAssignment(string $inboxId)
- * @method static \App\Engine\Domains\ModelQuery<static> withCheckout(string $checkoutId)
  * @method static \App\Engine\Domains\ModelQuery<static> withFolderAgent(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> withFolderAt(string $location)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -2166,18 +2165,6 @@ final class Project extends RootModel implements
     protected function withStorage(Builder $query, string $storageId): void
     {
         $query->whereHas('storages', static fn (Builder $storages) => $storages->whereKey($storageId));
-    }
-
-    /**
-     * Keeps the project the checkout belongs to.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $checkoutId
-     */
-    #[Scope]
-    protected function withCheckout(Builder $query, string $checkoutId): void
-    {
-        $query->whereHas('checkouts', static fn (Builder $checkouts) => $checkouts->whereKey($checkoutId));
     }
 
     /**

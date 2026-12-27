@@ -23,6 +23,7 @@ use Domain\Integrations\Http\Controllers\SaveServiceController;
 use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Http\Controllers\ShowPushCredentialsController;
+use Domain\Integrations\Http\Controllers\ShowServiceIconController;
 use Domain\Integrations\Http\Controllers\StartRemoteSignInController;
 use Domain\Integrations\Http\Controllers\StartSignInAgainController;
 use Domain\Integrations\Http\Controllers\StoreIntegrationTokenController;
@@ -108,6 +109,7 @@ Route::post('/integrations/github/connect', UpdateIntegrationAccountController::
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.connect');
 // The address is signed with the reads the page showed; a fresh token of the same account approves them.
+Route::get('/integrations/icons/{icon}', ShowServiceIconController::class)->name('integrations.icons.show');
 Route::post('/integrations/{integration}/approve', RenewIntegrationAccountController::class)
     ->middleware(['signed', 'throttle:20,1'])
     ->defaults(SensitiveRoute::DEFAULT, true)

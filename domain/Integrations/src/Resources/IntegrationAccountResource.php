@@ -14,6 +14,7 @@ use Domain\Integrations\Enums\KeyScope;
 use Domain\Integrations\Enums\UpdateUse;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\RepositoryImport;
+use Domain\Integrations\Models\ServiceIcon;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -33,6 +34,7 @@ final class IntegrationAccountResource extends JournalResource
      * @param  string  $actorId
      * @param  Option<string>  $remoteId
      * @param  string  $ownerActorId
+     * @param  Option<string>  $serviceIconId
      * @param  int  $number
      * @param  string  $provider
      * @param  IntegrationAccountStatus  $status
@@ -53,12 +55,14 @@ final class IntegrationAccountResource extends JournalResource
      * @param  Option<string>  $keyEndsOn
      * @param  Option<string>  $keyEndNotedFor
      * @param  Option<KeyScope>  $keyScope
+     * @param  Option<string>  $iconSoughtAt
      * @param  Option<string>  $connectCommand
      * @param  string  $recipientName
      * @param  string  $serviceName
      * @param  Option<DescribedServiceResource>  $describedService
      * @param  Collection<int, RepositoryImportResource>  $imports
      * @param  Collection<int, RepositoryImportResource>  $newestImports
+     * @param  Option<ServiceIconResource>  $serviceIcon
      * @param  Collection<int, RepositoryImportResource>  $waitingImports
      */
     public function __construct(
@@ -66,6 +70,7 @@ final class IntegrationAccountResource extends JournalResource
         public readonly string $actorId,
         public readonly Option $remoteId,
         public readonly string $ownerActorId,
+        public readonly Option $serviceIconId,
         public readonly int $number,
         public readonly string $provider,
         public readonly IntegrationAccountStatus $status,
@@ -86,6 +91,7 @@ final class IntegrationAccountResource extends JournalResource
         public readonly Option $keyEndsOn,
         public readonly Option $keyEndNotedFor,
         public readonly Option $keyScope,
+        public readonly Option $iconSoughtAt,
         public readonly Option $connectCommand,
         public readonly string $recipientName,
         public readonly string $serviceName,
@@ -97,6 +103,8 @@ final class IntegrationAccountResource extends JournalResource
         #[RelatedResourceOf(RepositoryImport::class)]
         #[DataCollectionOf(RepositoryImportResource::class)]
         public readonly Collection $newestImports,
+        #[RelatedResourceOf(ServiceIcon::class)]
+        public readonly Option $serviceIcon,
         #[RelatedResourceOf(RepositoryImport::class)]
         #[DataCollectionOf(RepositoryImportResource::class)]
         public readonly Collection $waitingImports,

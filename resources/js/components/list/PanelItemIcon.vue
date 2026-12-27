@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
+import SiteIcon from "@components/icon/SiteIcon.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
 import type { PanelItemData } from "@/generated/types/core";
 import type { PanelListSize } from "@shared/usePanelListView";
@@ -37,7 +38,10 @@ const tile = computed(() => {
                 enter-from-class="scale-40 -rotate-90 opacity-0"
                 leave-active-class="hidden"
             >
-                <template v-if="item.icon">
+                <template v-if="item.image">
+                    <SiteIcon :address="item.image" :size="tile.icon" />
+                </template>
+                <template v-else-if="item.icon">
                     <Icon
                         :key="item.iconStatus ?? 'none'"
                         :name="item.icon"

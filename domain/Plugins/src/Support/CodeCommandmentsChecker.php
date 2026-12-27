@@ -297,7 +297,7 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
         $environment = new EnvironmentVariableBag()
             ->with('FOLDER', "/snapshots/{$folder}")
             ->with('READS', 'files')
-            ->with('CHANGES', $changes);
+            ->with('CHANGES_0', $changes);
 
         $snapshots = MountSource::of(CheckoutSnapshotter::VOLUME)->readOnlyAt('/snapshots');
         $limit = ContainerLimit::of(cores: 2, memory: 1);

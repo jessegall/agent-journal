@@ -6,6 +6,7 @@ namespace Domain\Plans\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
+use App\Engine\Overview\ShortList;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\WorkedPlanReader;
@@ -53,9 +54,11 @@ final readonly class PlanOverviewSection implements OverviewSection
     public function linesFor(Actor $actor): array
     {
         $workedIds = $this->plans->planOf($actor)->map(static fn (Plan $plan): array => [$plan->id])->getOrElse([]);
-        $open = Plan::query()->forActor($actor)->withStatuses(...self::OPEN_STATUSES);
+        $open = Plan::query()->forActor($actor)->withStatuses(...self::OPEN_STATUSES)
+            ->whereKeyNot($workedIds)
+            ->oldest('number');
 
-        return $open->whereKeyNot($workedIds)->oldest('number')->get()->map(self::lineOf(...))->values()->all();
+        return ShortList::ofQuery($open, self::lineOf(...), 'plans.overview.left_out');
     }
 
     /**

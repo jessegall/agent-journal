@@ -89,6 +89,7 @@ return [
     // ----------[ Overview ]----------
 
     'overview.heading' => 'Tags',
+    'overview.left_out' => '{1} One more tag: find it with `tags_index`.|[2,*] :count more tags: find them with `tags_index`.',
     'overview.line' => 'Tags in use, with how many records each has: :tags. Read one with `tags_read`.',
 
     // ----------[ Reader ]----------

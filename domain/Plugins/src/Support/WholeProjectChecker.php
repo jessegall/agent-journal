@@ -77,7 +77,9 @@ final readonly class WholeProjectChecker
             ->with('XDG_CACHE_HOME', '/cache');
 
         if ($changes !== []) {
-            $environment = $environment->with('CHANGES', PackedFiles::of($changes));
+            foreach (PackedFiles::inPieces('CHANGES', PackedFiles::of($changes)) as $name => $piece) {
+                $environment = $environment->with($name, $piece);
+            }
         }
 
         $mounts = [

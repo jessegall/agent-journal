@@ -187,6 +187,7 @@ readonly lineType: string | null,
 readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
+readonly image: string | null,
 };
 export type TaskLogResource = {
 readonly id: string,
@@ -228,6 +229,7 @@ readonly lineType: string | null,
 readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
+readonly image: string | null,
 };
 export type TaskPlace = 'project' | 'outside' | 'unknown';
 export type TaskPriority = 10 | 20 | 30 | 40;
@@ -268,6 +270,7 @@ readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
 readonly titleExtensions?: ReaderTitleExtensionData[],
+readonly image: string | null,
 };
 export type TaskResource = {
 readonly id: string,

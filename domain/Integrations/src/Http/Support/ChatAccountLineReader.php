@@ -110,6 +110,7 @@ final readonly class ChatAccountLineReader
                 $isWorking => new None(),
                 default => new Some(self::signInOf($account)),
             },
+            image: $account->image(),
         );
     }
 

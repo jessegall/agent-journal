@@ -34,6 +34,7 @@ enum InstallerWorld: string
     case DownloadFails = 'download fails';
     case ClusterReady = 'cluster ready';
     case ClusterMissing = 'no cluster';
+    case DomainElsewhere = 'domain leads elsewhere';
 
     /**
      * Gives the machine this world's fault.
@@ -57,6 +58,7 @@ enum InstallerWorld: string
             self::FinishedInstall => $machine->installBefore()->addAgentWork(),
             self::UnfinishedInstall => $machine->installBefore(cutAt: 'compose up -d --wait postgres'),
             self::ClusterMissing => $machine->removeCluster(),
+            self::DomainElsewhere => $machine->pointDomainsElsewhere(),
             self::DownloadFails => $machine->setEnvironment('JOURNAL_BRANCH', 'no-such-version'),
         };
     }
@@ -91,6 +93,7 @@ enum InstallerWorld: string
             self::FinishedInstall => ['install-existing', 'install-replace', 'install-review'],
             self::UnfinishedInstall => ['install-unfinished', 'install-start-over'],
             self::ClusterReady => ['install-cluster', 'install-reach', 'install-domain', 'install-cluster-progress'],
+            self::DomainElsewhere => ['install-domain-check'],
             self::DockerInstallFails,
             self::PortTaken,
             self::MigrationFails,
@@ -108,8 +111,17 @@ enum InstallerWorld: string
         return match (true) {
             in_array($screen->key, $this->screens(), true) => null,
             $visit > self::MOST_VISITS => $screen->exitMove(),
-            $this->is(self::ClusterReady) && $screen->key === 'install-where' => $screen->move('item:cluster'),
+            $this->usesCluster() && $screen->key === 'install-where' => $screen->move('item:cluster'),
+            $this->is(self::DomainElsewhere) && $screen->key === 'install-reach' => $screen->move('item:proxy'),
             default => $screen->defaultMove(),
         };
+    }
+
+    /**
+     * Whether its walks put the journal in a cluster.
+     */
+    private function usesCluster(): bool
+    {
+        return $this->isOneOf(self::ClusterReady, self::DomainElsewhere);
     }
 }

@@ -23,7 +23,6 @@ defineOptions({
 
 // ----------[ Computed ]----------
 
-/** The diagram of a block that holds one code; none for any other code, which stays a code. */
 const diagram = computed(() => {
     const [code, ...others] = props.block.codes;
 

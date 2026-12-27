@@ -15,9 +15,7 @@ const props = defineProps<{
     note: string;
 }>();
 
-/** The most parts shown; of more steps the oldest share one. */
 const PARTS_LIMIT = 4;
-
 const LABEL = translate("core.frontend.process.progress");
 
 // ----------[ Computed ]----------

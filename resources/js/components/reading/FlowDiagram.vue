@@ -18,7 +18,6 @@ const props = defineProps<{
     diagram: FlowDiagram;
 }>();
 
-/** The smallest a diagram is drawn to fit, so that its words can still be read. */
 const SMALLEST_SCALE = 0.85;
 
 // ----------[ State ]----------
@@ -38,7 +37,6 @@ const scale = computed(() => {
     return fitting < SMALLEST_SCALE ? 1 : Math.min(1, fitting);
 });
 
-/** The steps no arrow goes to or comes from. */
 const looseSteps = computed(() => {
     const joined = new Set(props.diagram.arrows.flatMap(({ from, to }) => [from, to]));
 

@@ -12,6 +12,7 @@ defineProps<{
 
 const SLIDE =
     "transition-[grid-template-rows,opacity] duration-(--duration-view) ease-journal motion-reduce:transition-none";
+
 const CLOSED = "grid-rows-[0fr]! opacity-0";
 </script>
 

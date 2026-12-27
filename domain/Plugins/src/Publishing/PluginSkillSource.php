@@ -11,7 +11,6 @@ use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use Domain\Plugins\Dto\WorkingFolder;
-use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\PluginReview;
@@ -76,7 +75,7 @@ final readonly class PluginSkillSource implements YieldingFileSource
     {
         $choices = ProjectPlugin::queryUnder(Plugin::query())
             ->forWorkingFolder($workingFolder)
-            ->where('state', ProjectPluginState::On)
+            ->switchedOn()
             ->with(['release', 'root'])
             ->get();
 

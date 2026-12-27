@@ -30,8 +30,6 @@ final class ChatNewPageTest extends EngineTestCase
     /**
      * The chat a terminal started in the connected project.
      */
-
-
     public function test_the_name_in_the_address_is_the_name_the_form_starts_with(): void
     {
         $this->actor();

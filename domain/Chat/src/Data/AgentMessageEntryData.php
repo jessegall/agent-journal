@@ -32,6 +32,7 @@ final class AgentMessageEntryData extends ChatEntryData
      * @param  string  $at
      * @param  AgentMessageData  $box
      * @param  string  $href  where the messages open beside the chat
+     * @param  string  $quote  the words a reply to the box quotes
      */
     public function __construct(
         string $id,
@@ -42,6 +43,7 @@ final class AgentMessageEntryData extends ChatEntryData
         string $at,
         public readonly AgentMessageData $box,
         public readonly string $href,
+        public readonly string $quote,
     ) {
         parent::__construct($id, $position, $actorId, $author, $text, $at);
     }

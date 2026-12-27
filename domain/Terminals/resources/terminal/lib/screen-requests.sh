@@ -4,6 +4,70 @@
 # The section types this command draws, which it names to the journal with each screen it asks for.
 DRAWN_SECTIONS=mark,details,header,text,list,button,confirm,notice,field,tabs,progress,keys,steps,space
 
+# Opens the screen the selected menu action names.
+action_fetch_menu() {
+    show_fetched_screen fetch_action_screen "$1" "$2"
+}
+
+# Sends the selected choice and opens the returned screen.
+action_post_choice() {
+    show_fetched_screen post_action_choice "$1" "$2"
+}
+
+# Shows a requested screen at the action's target and keeps the open screen when the journal does not answer.
+show_fetched_screen() {
+    local request=$1 action=$2 values=$3 folder status=0
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 3
+    if "$request" "$action" "$folder/screen.json" "$values"; then
+        keep_focus "$folder/screen.json" "$(action_value "$action" button)"
+        apply_screen_target "$(action_value "$action" target)" "$folder/screen.json" || status=$?
+    else
+        status=3
+    fi
+    rm -rf -- "$folder"
+    return "$status"
+}
+
+# Reads the next screen from the address in the selected action.
+fetch_action_screen() {
+    fetch_screen "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$(action_value "$1" address)" "$2" 20
+}
+
+# Posts the selected action with the open screen and any values typed on it.
+post_action_choice() {
+    local action=$1 file=$2 typed=${3:+$3.typed}
+    post_choice "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$(action_value "$action" address)" \
+        "$(action_value "$action" screen)" "$(action_value "$action" button)" "$MENU_OPEN" "$file" "$typed"
+}
+
+# Puts the screen where the target says, and ends as the open screen goes on from there: a screen shown above it keeps
+# the open one when it is left.
+apply_screen_target() {
+    local status=0
+    case "$1" in
+        open)
+            replace_screen "$2" "$MENU_OPEN"
+            return 3
+            ;;
+        first)
+            replace_screen "$2" "$MENU_FIRST"
+            return 4
+            ;;
+        *)
+            run_screen "$2" || status=$?
+            [ "$status" -gt 1 ] || status=3
+            return "$status"
+            ;;
+    esac
+}
+
+# Puts the cursor of the screen on the row of the name when the screen has one, as when a chosen file is marked.
+keep_focus() {
+    [ -n "$2" ] || return 0
+    jq --arg focus "$2" 'if [.sections[] | .items[]? | .key] | index($focus) then . + {focus: $focus} else . end' "$1" \
+        > "$1.focused" && mv "$1.focused" "$1"
+}
+
 # Reads a screen of at most 64 KiB of JSON into the file, checked by screen-check.jq; a sixth argument of automatic
 # says no user asked for it. Ends with 0 when read, 2 for a refused key, 3 for a screen that is gone, 4 for one it
 # cannot draw, 5 when asked to wait (seconds in the file's .wait), 6 for an address it does not follow, else 1.

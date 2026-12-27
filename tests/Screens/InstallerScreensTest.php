@@ -13,6 +13,7 @@ use Tests\Support\InstallerWalk\InstallerMachine;
 use Tests\Support\InstallerWalk\InstallerScreenRegistry;
 use Tests\Support\InstallerWalk\InstallerWorld;
 use Tests\Support\InstallerWalk\WalkOutcome;
+use Tests\Support\ScreenWalk\PlainWalk;
 use Tests\Support\ScreenWalk\ScreenMove;
 use Tests\Support\ScreenWalk\ScreenReport;
 use Tests\Support\ScreenWalk\ScreenTour;
@@ -159,6 +160,35 @@ final class InstallerScreensTest extends EngineTestCase
             $outcome->walk->outputLinesMatching('~https://journal\.example\.com/setup~'),
             $outcome->report(),
         );
+    }
+
+    public function test_a_plain_terminal_writes_each_step_of_the_install(): void
+    {
+        $machine = $this->machineOf(InstallerWorld::DockerReady);
+
+        $machine->docker->holdAt(self::STEP_CALLS['Installing']);
+
+        $walk = new PlainWalk($machine);
+
+        try {
+            $walk->pressEnterUntil('1. On my machine', __('core.terminal_texts.menu.press_enter'));
+            $walk->choose('On my machine');
+            $walk->choose('Keep them private');
+
+            foreach (['Folder', 'Web address', 'Name'] as $field) {
+                $walk->answer($field);
+            }
+
+            $walk->waitFor("\nInstalling\n");
+
+            $machine->docker->release();
+
+            $walk->choose('Complete and keep build cache');
+
+            $this->assertSame(0, $walk->end());
+        } finally {
+            $walk->close();
+        }
     }
 
     /**

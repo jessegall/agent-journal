@@ -174,6 +174,7 @@ readonly isOff: boolean,
 readonly access: string,
 readonly choices: ReaderChoiceData[],
 readonly action: PageActionData | null,
+readonly image: string | null,
 };
 export type ChatIntegrationsData = {
 readonly accounts: ChatIntegrationData[],
@@ -311,6 +312,11 @@ readonly outcome: IntegrationChangeStatus,
 readonly output: string,
 readonly call: CallOutcome | null,
 readonly isSignInRefused: boolean,
+};
+export type FoundIcon = {
+readonly host: string,
+readonly type: ImageType,
+readonly content: string,
 };
 export type GitAccountChoice = {
 readonly accounts: undefined[],
@@ -563,6 +569,7 @@ readonly links: Record<string, string>,
 readonly narrowed: Record<string, string>,
 readonly replaced: Record<string, string>,
 };
+export type ImageType = 'image/png' | 'image/x-icon' | 'image/jpeg' | 'image/gif' | 'image/webp';
 export type IntegrationAccountActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -584,6 +591,7 @@ readonly lineType: string | null,
 readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
+readonly image: string | null,
 };
 export type IntegrationAccountPageLayout = {
 results: ListResultsData,
@@ -627,6 +635,7 @@ readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
 readonly titleExtensions?: ReaderTitleExtensionData[],
+readonly image: string | null,
 };
 export type IntegrationAccountRequest = {
 readonly id: string,
@@ -640,6 +649,7 @@ readonly id: string,
 readonly actorId: string,
 readonly remoteId: string | null,
 readonly ownerActorId: string,
+readonly serviceIconId: string | null,
 readonly number: number,
 readonly provider: string,
 readonly status: IntegrationAccountStatus,
@@ -660,12 +670,14 @@ readonly updateUse: UpdateUse,
 readonly keyEndsOn: string | null,
 readonly keyEndNotedFor: string | null,
 readonly keyScope: KeyScope | null,
+readonly iconSoughtAt: string | null,
 readonly connectCommand: string | null,
 readonly recipientName: string,
 readonly serviceName: string,
 readonly describedService: DescribedServiceResource | null,
 readonly imports: RepositoryImportResource[],
 readonly newestImports: RepositoryImportResource[],
+readonly serviceIcon: ServiceIconResource | null,
 readonly waitingImports: RepositoryImportResource[],
 };
 export type IntegrationAccountStatus = 'waiting' | 'connected';
@@ -800,6 +812,7 @@ readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
 readonly titleExtensions?: ReaderTitleExtensionData[],
+readonly image: string | null,
 };
 export type IntegrationChangeResource = {
 readonly id: string,
@@ -956,6 +969,7 @@ readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
 readonly titleExtensions?: ReaderTitleExtensionData[],
+readonly image: string | null,
 };
 export type IntegrationProposalResource = {
 readonly id: string,
@@ -1507,6 +1521,14 @@ dialogTitle: string,
 step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
+};
+export type ServiceIconResource = {
+readonly id: string,
+readonly host: string,
+readonly type: ImageType,
+readonly content: string,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type ServiceReadingData = {
 readonly source: IntegrationSource,

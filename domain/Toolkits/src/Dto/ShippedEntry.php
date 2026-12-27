@@ -7,8 +7,6 @@ namespace Domain\Toolkits\Dto;
 use App\Engine\Data\JournalDto;
 use Domain\Toolkits\Catalog\ToolkitDigest;
 use Domain\Toolkits\Data\EntryDefinitionData;
-use Domain\Toolkits\Enums\EntryType;
-use Domain\Toolkits\Enums\StepSource;
 
 /**
  * One entry of the catalogue a release ships: its key, its name and its definition, whose pins name entries of the
@@ -37,16 +35,6 @@ final class ShippedEntry extends JournalDto
     }
 
     /**
-     * The entries this one names.
-     *
-     * @return list<EntryLink>
-     */
-    public function links(): array
-    {
-        return $this->definition->typed()->links();
-    }
-
-    /**
      * Whether every entry this one names is among the keys.
      *
      * @param  array<string, true>  $keys
@@ -54,31 +42,9 @@ final class ShippedEntry extends JournalDto
      */
     public function namesOnly(array $keys): bool
     {
-        return array_all($this->links(), static fn (EntryLink $link): bool => isset($keys[$link->reference->key]));
-    }
+        $links = $this->definition->links();
 
-    /**
-     * Whether the entry is of the type.
-     */
-    public function hasType(EntryType $type): bool
-    {
-        return $this->definition->type->is($type);
-    }
-
-    /**
-     * The digest of an install step's reviewed folder.
-     */
-    public function recipeDigest(): string
-    {
-        return (string) $this->definition->value['recipeDigest'];
-    }
-
-    /**
-     * Whether the entry is an install step of Dockerfile lines, whose recipe stands in its own inputs.
-     */
-    public function runsLines(): bool
-    {
-        return $this->hasType(EntryType::Step) && $this->definition->stepSource()->is(StepSource::Lines);
+        return array_all($links, static fn (EntryLink $link): bool => isset($keys[$link->reference->key]));
     }
 
     /**
@@ -86,7 +52,7 @@ final class ShippedEntry extends JournalDto
      */
     public function holdsLinesDigest(): bool
     {
-        return ToolkitDigest::of($this->definition->value['inputs']) === $this->recipeDigest();
+        return ToolkitDigest::of($this->definition->value['inputs']) === $this->definition->recipeDigest();
     }
 
     /**

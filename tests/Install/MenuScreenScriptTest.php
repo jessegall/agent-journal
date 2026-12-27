@@ -6,6 +6,7 @@ namespace Tests\Install;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
@@ -59,6 +60,24 @@ final class MenuScreenScriptTest extends EngineTestCase
         $sent = $this->sentFor(['HELD' => 'yes']);
 
         $this->assertSame([1, 1], [substr_count($sent, self::ENTER), substr_count($sent, self::LEAVE)]);
+    }
+
+    public function test_the_shared_menu_draws_and_stays_open_without_a_screen_request_handler(): void
+    {
+        $docker = $this->world();
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'without-handler',
+            'SCREEN' => 'install',
+            'VALUES' => '{}',
+        ]);
+
+        $drawn = (string) file_get_contents("{$docker->home}/result");
+        $status = trim((string) file_get_contents("{$docker->home}/status"));
+
+        $this->assertNotSame('', trim($drawn));
+        $this->assertSame('3', $status);
     }
 
     public function test_a_held_interaction_keeps_one_screen_through_a_slow_reply(): void
@@ -544,14 +563,46 @@ final class MenuScreenScriptTest extends EngineTestCase
             'install-location' => 'fields',
             'install-docker' => 'choose',
             'wait-for-docker' => 'wait',
+            'install-progress' => 'wait',
             'install-requirements' => 'enter',
         ], [
             'install' => $this->plainInputTypeOf('install'),
             'install-location' => $this->plainInputTypeOf('install-location'),
             'install-docker' => $this->plainInputTypeOf('install-docker'),
             'wait-for-docker' => $this->plainInputTypeOf('wait-for-docker'),
+            'install-progress' => $this->plainInputTypeOf('install-progress'),
             'install-requirements' => $this->plainInputTypeOf('install-requirements'),
         ]);
+    }
+
+    #[TestWith([43, 100, 30, 'Building · 40%'])]
+    #[TestWith([49, 100, 30, 'Building · 40%'])]
+    #[TestWith([100, 100, 59, 'Building · 100%'])]
+    #[TestWith([43, 100, 300, 'Building · 40% · 5 min'])]
+    #[TestWith([0, null, 3_900, 'Building · 1 h 5 min'])]
+    public function test_plain_mode_writes_the_work_as_its_step_its_tens_of_percents_and_its_minutes(
+        int $done,
+        int|null $total,
+        int $seconds,
+        string $line,
+    ): void {
+        $docker = $this->world();
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'plain',
+            'PART' => 'work',
+            'NOW' => (string) (1_000 + $seconds),
+            'SCREEN' => 'install-progress',
+            'VALUES' => json_encode([
+                'current_step' => 'Building',
+                'current_done' => $done,
+                'current_total' => $total,
+                'current_started' => 1_000,
+            ], JSON_THROW_ON_ERROR),
+        ]);
+
+        $this->assertSame($line, trim((string) file_get_contents("{$docker->home}/result")));
     }
 
     public function test_plain_mode_asks_before_a_journal_is_replaced_and_keep_it_cancels(): void

@@ -36,8 +36,12 @@ const root = useTemplateRef<HTMLElement>("root");
 // ----------[ Composables ]----------
 
 const { shown } = useShownPaths();
-
 const isInSight = useElementVisibility(root);
+
+const lineTarget = useMenuTarget(() => ({
+    ...splitMark(props.line.contextMenu?.mark ?? ""),
+    capabilities: [provideMenuCapability(expandable, { isExpanded: props.isOpen, toggle: () => emit("turn") })],
+}));
 
 // ----------[ Computed ]----------
 
@@ -46,11 +50,6 @@ const output = computed(() => props.line.refusal ?? props.line.output ?? props.r
 const isMissingOutput = computed(
     () => props.isOpen && props.line.isOutputLeftOut && props.line.refusal === null && props.readOutput === undefined,
 );
-
-const lineTarget = useMenuTarget(() => ({
-    ...splitMark(props.line.contextMenu?.mark ?? ""),
-    capabilities: [provideMenuCapability(expandable, { isExpanded: props.isOpen, toggle: () => emit("turn") })],
-}));
 
 // ----------[ Watchers ]----------
 

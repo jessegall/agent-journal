@@ -27,7 +27,6 @@ use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use RuntimeException;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;

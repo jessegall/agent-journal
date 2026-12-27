@@ -175,6 +175,7 @@ readonly lineType: string | null,
 readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
+readonly image: string | null,
 };
 export type AgentListFilter = 'all' | 'journal' | 'terminal';
 export type AgentListItemData = {
@@ -192,6 +193,7 @@ readonly lineType: string | null,
 readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
+readonly image: string | null,
 };
 export type AgentPanelPageLayout = {
 reader: RecordReaderData,
@@ -237,6 +239,7 @@ readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
 readonly titleExtensions?: ReaderTitleExtensionData[],
+readonly image: string | null,
 };
 export type AgentResource = {
 readonly id: string,
@@ -449,6 +452,7 @@ readonly sequence: number,
 readonly status: NativeStatus,
 readonly sessionDigest: string,
 };
+export type OverviewPart = 'overview' | 'journal';
 export type RecordNotice = {
 readonly agentActorId: string,
 readonly record: undefined,

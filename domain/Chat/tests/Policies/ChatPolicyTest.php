@@ -144,7 +144,9 @@ final class ChatPolicyTest extends EngineTestCase
         $this->post(ReaderActionAddress::of(PinChatCommand::class, $chat->id))->assertRedirect();
 
         foreach ([ArchiveInboxCommand::class, RenameInboxCommand::class, DeleteInboxCommand::class] as $command) {
-            $this->post(ReaderActionAddress::of($command, $chat->id, ['label' => 'Ours']))->assertNotFound();
+            $this->post(ReaderActionAddress::of($command, $chat->id, ['label' => 'Ours']))
+                ->assertRedirect()
+                ->assertSessionHasErrors(['form' => __('core.policy.read_only')]);
         }
 
         foreach (['messages', 'agent', "messages/{$message->id}/reactions"] as $change) {
@@ -182,8 +184,9 @@ final class ChatPolicyTest extends EngineTestCase
 
         $members = ['member' => $guest->actorId(), 'access' => 'full'];
 
-        $this->post(ReaderActionAddress::of(ChangeInboxAccessCommand::class, $chat->id, $members))->assertNotFound();
-        $this->post($renaming)->assertNotFound();
+        $this->post(ReaderActionAddress::of(ChangeInboxAccessCommand::class, $chat->id, $members))
+            ->assertSessionHasErrors('form');
+        $this->post($renaming)->assertSessionHasErrors('form');
         $this->assertEmpty($inboxes->findMany(InboxFilters::writableBy($guest)->only($chat->id)));
     }
 
@@ -199,8 +202,8 @@ final class ChatPolicyTest extends EngineTestCase
         $this->current()->actAs($member);
 
         $this->post(route('chats.settings.update', $chat->id), ['notifiesWhenBehind' => false])->assertForbidden();
-        $this->post($renaming)->assertNotFound();
-        $this->post(ReaderActionAddress::of(DeleteInboxCommand::class, $chat->id))->assertNotFound();
+        $this->post($renaming)->assertSessionHasErrors('form');
+        $this->post(ReaderActionAddress::of(DeleteInboxCommand::class, $chat->id))->assertSessionHasErrors('form');
 
         $this->assertSame('Shared', $inboxes->findMany(InboxFilters::all()->only($chat->id))[$chat->id]->label);
 
@@ -226,7 +229,7 @@ final class ChatPolicyTest extends EngineTestCase
         $this->withExceptionHandling()->actingAs($member);
         $this->current()->actAs($member);
 
-        $this->post($renaming)->assertNotFound();
+        $this->post($renaming)->assertSessionHasErrors('form');
         $this->post($changing)->assertNotFound();
         $this->post("/chats/{$chat->id}/messages", ['body' => 'Hi'])->assertRedirect();
 

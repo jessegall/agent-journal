@@ -44,7 +44,6 @@ const offered = computed(() =>
     PLACES.filter((place) => place !== shownPlace.value && !(isPhone.value && place === "window")),
 );
 
-/** The place Undock leads to: a window, and on a phone back under its button. */
 const wayOut = computed<CardPlace>(() => (isPhone.value ? "button" : "window"));
 
 // ----------[ Methods ]----------

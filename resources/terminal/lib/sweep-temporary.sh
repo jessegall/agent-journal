@@ -29,7 +29,7 @@ sweep_temporary_folders() {
 is_temporary_used() {
     local pid
     pid=$(cat "$1.run" 2> /dev/null)
-    [ -n "$pid" ] && printf '%s\n' "$PROCESSES" | grep "^$pid .*launcher\.sh" > /dev/null
+    matches_program "$PROCESSES" "$pid" "$CHAT_LAUNCHER_PATTERN"
 }
 
 # Removes the temporary folder of a chat that is done: remove_temporary_folder <chat folder>

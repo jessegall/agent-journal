@@ -6,7 +6,6 @@ namespace Domain\Plugins\Support;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\JournalOwners;
-use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginReview;
@@ -44,8 +43,8 @@ final readonly class ResultRecipients
         $isStillGranted = ProjectPlugin::queryUnder(Plugin::query())
             ->where('plugin_id', $run->plugin_id)
             ->forWorkingFolder($run->workingFolder())
-            ->where('grant_revision', $run->grant_revision)
-            ->where('state', ProjectPluginState::On)
+            ->withGrant($run->grant_revision)
+            ->switchedOn()
             ->exists();
 
         $isInWorkingFolder = $this->workingFolders->workingFolderOf($actorId)

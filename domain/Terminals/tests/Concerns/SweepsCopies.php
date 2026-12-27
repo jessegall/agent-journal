@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Concerns;
 
 use Domain\Terminals\Data\CopyRemovalData;
+use Domain\Terminals\Tests\Support\BundlesTerminalPrograms;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -16,6 +17,7 @@ use Tests\Support\Terminal\RunsContainerCommands;
  */
 trait SweepsCopies
 {
+    use BundlesTerminalPrograms;
     use RunsContainerCommands;
 
     private string $folder;
@@ -46,6 +48,8 @@ trait SweepsCopies
             ...$this->containerEnvironmentIn($this->folder, "{$this->chats}/one"),
             'HOME' => $this->folder,
         ];
+
+        $this->bundleTerminalPrograms("{$this->folder}/bundle");
 
         $this->beforeApplicationDestroyed(fn (): bool => File::deleteDirectory($this->folder));
     }

@@ -110,7 +110,7 @@ final readonly class PluginRunReader
         return $run->root->checkRuns()
             ->newestOfProject($run->project_id)
             ->where('reach', $run->reach)
-            ->whereIn('state', [CheckRunState::Passed, CheckRunState::Findings])
+            ->withResult()
             ->where('id', '<=', $run->id)
             ->limit(self::RUNS_NAMED)
             ->get()

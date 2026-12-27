@@ -17,6 +17,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Http\Contracts\PageCommandGuard;
+use App\Http\Exceptions\ActionRefused;
 use App\Http\Exceptions\RecordHidden;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -59,7 +60,8 @@ final readonly class PageCommandAccess
     }
 
     /**
-     * Refuses a command that is not for pages, or not for the user, with the answer for one that does not exist.
+     * Refuses a command that is not for pages, or not for the user, with the answer for one that does not exist. Who reads
+     * the record is told that they may not change it.
      */
     public function assertAllowed(Command $command): void
     {
@@ -71,10 +73,22 @@ final readonly class PageCommandAccess
             ->filter(fn (): bool => $this->isAllowedByGuards($command, $user));
 
         if ($allowed->isEmpty()) {
+            $this->tellReader($command, $user);
+
             throw new NotFoundHttpException();
         }
 
         $this->authorize($command, $user);
+    }
+
+    /**
+     * Refuses who reads the records of the command with the reason, so they stay on their page.
+     */
+    private function tellReader(Command $command, Actor $user): void
+    {
+        if ($this->isForPages($command::class) && $this->authorizer->allowsReading($command, $user)) {
+            throw ActionRefused::forReader();
+        }
     }
 
     /**
@@ -116,12 +130,16 @@ final readonly class PageCommandAccess
      */
     private function authorize(Command $command, Actor $user): void
     {
-        try {
-            foreach ($this->policiesOf($command::class) as $policy) {
+        foreach ($this->policiesOf($command::class) as $policy) {
+            try {
                 $this->authorizer->authorize($command, $policy, $user);
+            } catch (ModelNotFoundException|RecordMissing $missing) {
+                throw RecordHidden::because($missing);
+            } catch (AuthorizationException $refused) {
+                $this->tellReader($command, $user);
+
+                throw RecordHidden::because($refused);
             }
-        } catch (ModelNotFoundException|RecordMissing|AuthorizationException $failure) {
-            throw RecordHidden::because($failure);
         }
     }
 

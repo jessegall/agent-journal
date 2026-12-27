@@ -35,19 +35,9 @@ defineOptions({
     inheritAttrs: false,
 });
 
-// ----------[ State ]----------
-
-const reading = useHttp({});
-
 // ----------[ Composables ]----------
 
-useRoomForChat();
-
-useShortcuts(translate("core.frontend.shared.shortcuts.this_page"), [
-    { keys: ["/"], does: translate("books.frontend.page.key_add_block") },
-    { keys: ["Alt", "↑"], does: translate("books.frontend.page.key_move_up") },
-    { keys: ["Alt", "↓"], does: translate("books.frontend.page.key_move_down") },
-]);
+const reading = useHttp({});
 
 // ----------[ Computed ]----------
 
@@ -62,11 +52,18 @@ watch(() => props.pageState.readHref, keepAsRead);
 
 // ----------[ Lifecycle ]----------
 
+useRoomForChat();
+
+useShortcuts(translate("core.frontend.shared.shortcuts.this_page"), [
+    { keys: ["/"], does: translate("books.frontend.page.key_add_block") },
+    { keys: ["Alt", "↑"], does: translate("books.frontend.page.key_move_up") },
+    { keys: ["Alt", "↓"], does: translate("books.frontend.page.key_move_down") },
+]);
+
 onMounted(keepAsRead);
 
 // ----------[ Methods ]----------
 
-/** Keeps that the page was read; what is new on it stays marked until the page is opened again. */
 function keepAsRead(): void {
     if (props.pageState.deletion !== null) return;
 

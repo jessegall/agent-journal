@@ -49,4 +49,20 @@ final class CompleteProjectTransferControllerTest extends EngineTestCase
         $this->assertSame(ProjectTransferStatus::Incomplete, $stored->status);
         $this->assertSame(['README', 'src/app.php'], $stored->left_paths);
     }
+
+    public function test_the_machine_cannot_complete_a_transfer_of_another_project(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $transfer = $this->transferOf($project, "head\tnone", TransferDirection::Get);
+        $other = $this->readyProject('/projects/other');
+        $key = $this->linkProject($other);
+        $address = route('projects.transfers.done', $transfer->id);
+
+        $this->withExceptionHandling();
+        $this->withToken($key)->post($address)->assertNotFound();
+
+        $this->assertSame($transfer->status, $project->getTransfer($transfer->id)->status);
+    }
 }

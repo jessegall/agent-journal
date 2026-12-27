@@ -83,6 +83,7 @@ use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\AgentCheckRunner;
 use Domain\Automation\Support\CatchUpPacer;
+use Domain\Automation\Support\ChatExamples;
 use Domain\Automation\Support\ChatPlaceAccess;
 use Domain\Automation\Support\HistoryPruner;
 use Domain\Automation\Support\LookForEventTriggers;
@@ -163,6 +164,7 @@ use Override;
         StartDueChecks::class,
         PruneAutomationHistories::class,
         SendMessage::class,
+        ChatExamples::class,
         ChatPlaceAccess::class,
         ChatAutomationPage::class,
         AutomationRunMomentReader::class,

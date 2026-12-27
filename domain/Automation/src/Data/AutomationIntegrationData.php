@@ -38,6 +38,7 @@ final class AutomationIntegrationData extends JournalData
      * @param  bool  $canManage  whether the viewer manages it, and so signs in and allows its changes
      * @param  string  $href  where its owner signs in; empty for one that is gone
      * @param  Option<PageActionData>  $action  what the viewer can do about its state; none for who does not manage it
+     * @param  Option<string>  $image  the address of the icon of the service
      */
     public function __construct(
         public readonly string $key,
@@ -51,6 +52,7 @@ final class AutomationIntegrationData extends JournalData
         public readonly bool $canManage,
         public readonly string $href,
         public readonly Option $action,
+        public readonly Option $image = new None(),
     ) {}
 
     /**
@@ -109,6 +111,7 @@ final class AutomationIntegrationData extends JournalData
             ->canManage($canManage)
             ->href($standing->href)
             ->action($standing->action->filter(static fn (): bool => $canManage))
+            ->image($standing->image)
             ->build();
     }
 

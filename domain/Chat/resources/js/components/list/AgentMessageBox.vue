@@ -4,7 +4,9 @@ import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import type { AgentMessageEntryData, AgentMessageStateData } from "@generated/types/chat";
+import AgentMessageFoot from "./AgentMessageFoot.vue";
 import TalkHead from "../talk/TalkHead.vue";
+import QuoteCardButton from "../conversation/QuoteCardButton.vue";
 
 /**
  * What agents write to each other, as one box: who wrote to whom, the newest message, the one before it in a line above,
@@ -52,50 +54,49 @@ function andMore(names: string[]): string {
 </script>
 
 <template>
-    <Link
-        :href="entry.href"
-        preserve-scroll
-        preserve-state
-        class="relative flex flex-col px-3 py-[9px] text-text-3 first:rounded-t-field last:rounded-b-field hover:bg-hover focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-focus not-first:border-t not-first:border-line"
-        :class="{ 'bg-sel': isOpen }"
-        :aria-current="isOpen || undefined"
-        data-agent-message-box
-    >
-        <TalkHead :from="writer" :to="recipients" :at="entry.at" is-small />
-        <template v-if="box.previous && !compact">
-            <span class="mt-1.5 flex min-w-0 gap-1.5 border-l-2 border-line pl-2 text-small" data-agent-message-before>
-                <span class="flex-none font-medium text-text-2">{{ box.previous.authorName }}</span>
-                <span class="truncate">{{ box.previous.text }}</span>
-            </span>
-        </template>
-        <template v-if="entry.text">
-            <span
-                class="mt-[5px] text-field [overflow-wrap:anywhere] text-text-2"
-                :class="compact ? 'line-clamp-1' : 'line-clamp-2'"
-                data-agent-message-text
-            >
-                {{ entry.text }}
-            </span>
-        </template>
-        <template v-if="files">
-            <span class="mt-1.5 flex min-w-0 items-center gap-1.5 text-badge">
-                <Icon name="file" :size="12" class="flex-none" />
-                <span class="truncate">{{ files }}</span>
-            </span>
-        </template>
-        <template v-if="state || count">
-            <span class="mt-[7px] flex items-center gap-1.5 text-badge" data-agent-message-foot>
-                <template v-if="state">
-                    <template v-if="state.isWorking">
-                        <span class="size-1.5 flex-none rounded-full bg-current motion-safe:animate-pulse" />
-                    </template>
-                    <template v-else><Icon name="tick" :size="13" class="flex-none" /></template>
-                    <span class="truncate">{{ state.label }}</span>
-                </template>
-                <template v-if="count">
-                    <span class="flex-none" :class="{ 'ml-auto': state }">{{ count }}</span>
-                </template>
-            </span>
-        </template>
-    </Link>
+    <div class="group/box relative first:rounded-t-field last:rounded-b-field not-first:border-t not-first:border-line">
+        <Link
+            :href="entry.href"
+            preserve-scroll
+            preserve-state
+            class="flex flex-col rounded-[inherit] px-3 py-[9px] text-text-3 hover:bg-hover focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:pr-12"
+            :class="{ 'bg-sel': isOpen }"
+            :aria-current="isOpen || undefined"
+            data-agent-message-box
+        >
+            <TalkHead :from="writer" :to="recipients" :at="entry.at" is-small />
+            <template v-if="box.previous && !compact">
+                <span
+                    class="mt-1.5 flex min-w-0 gap-1.5 border-l-2 border-line pl-2 text-small"
+                    data-agent-message-before
+                >
+                    <span class="flex-none font-medium text-text-2">{{ box.previous.authorName }}</span>
+                    <span class="truncate">{{ box.previous.text }}</span>
+                </span>
+            </template>
+            <template v-if="entry.text">
+                <span
+                    class="mt-[5px] text-field [overflow-wrap:anywhere] text-text-2"
+                    :class="compact ? 'line-clamp-1' : 'line-clamp-2'"
+                    data-agent-message-text
+                >
+                    {{ entry.text }}
+                </span>
+            </template>
+            <template v-if="files">
+                <span class="mt-1.5 flex min-w-0 items-center gap-1.5 text-badge">
+                    <Icon name="file" :size="12" class="flex-none" />
+                    <span class="truncate">{{ files }}</span>
+                </span>
+            </template>
+            <template v-if="state || count">
+                <AgentMessageFoot :state="state" :count="count" />
+            </template>
+        </Link>
+        <span
+            class="absolute right-1.5 bottom-1.5 rounded-control bg-bg-2 opacity-0 transition-opacity duration-(--duration-hover) group-focus-within/box:opacity-100 group-hover/box:opacity-100 pointer-coarse:opacity-100"
+        >
+            <QuoteCardButton :quote="entry.quote" :subject="entry.author.name" />
+        </span>
+    </div>
 </template>

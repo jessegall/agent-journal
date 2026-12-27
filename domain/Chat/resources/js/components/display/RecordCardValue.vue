@@ -40,6 +40,7 @@ const progress = useProcessProgress(
     () => props.value.processId ?? null,
     () => props.value.progress ?? null,
 );
+
 const { minutesLeft } = useTimeLeft(() => progress.value, elapsedMs);
 
 // ----------[ Computed ]----------

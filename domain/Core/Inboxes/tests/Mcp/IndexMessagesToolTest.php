@@ -89,6 +89,26 @@ final class IndexMessagesToolTest extends EngineTestCase
         $this->assertLessThanOrEqual(2 * 31 + 1 + 6, $read);
     }
 
+    public function test_without_an_inbox_it_lists_what_waits_over_all_chats_of_the_reader_alone(): void
+    {
+        $user = $this->actor();
+        $reader = $this->newActor();
+        $inboxes = $this->domain(InboxesApi::class);
+
+        foreach (['First chat', 'Second chat'] as $label) {
+            $inboxes->send($this->openInbox($label, [$user, $reader])->id, "Waits in {$label}");
+        }
+
+        $inboxes->send($this->openInbox('Other chat', [$user])->id, 'Waits for nobody');
+
+        $this->asActor($reader, static fn () => JournalServer::tool(IndexMessagesTool::class)
+            ->assertHasNoErrors()
+            ->assertSee(['Waits in First chat', 'Waits in Second chat'])
+            ->assertDontSee('Waits for nobody'));
+
+        $this->asActor($user, static fn () => JournalServer::tool(IndexMessagesTool::class)->assertDontSee('Waits in'));
+    }
+
     public function test_the_messages_of_a_chat_of_someone_else_are_refused(): void
     {
         $this->actor();

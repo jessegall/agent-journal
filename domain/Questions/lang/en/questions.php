@@ -6,6 +6,10 @@ return [
     // ----------[ Automation ]----------
 
     'automation.answered' => 'Question answered',
+    'automation.example.decisions.name' => 'Keep decisions',
+    'automation.example.decisions.line' => 'Writes each answer in a document',
+    'automation.example.decisions.when' => 'Question answered',
+    'automation.example.decisions.text' => "Add the question and the answer to the document Decisions.\nWrite the date and why.",
 
     // ----------[ Domain ]----------
 

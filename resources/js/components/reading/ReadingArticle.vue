@@ -36,14 +36,15 @@ const text = useTemplateRef<HTMLElement>("text");
 // ----------[ Computed ]----------
 
 const hasSteps = computed(() => props.article.previous !== null || props.article.next !== null);
+
 const hasOutline = computed(
     () => props.article.outline.length > 1 && props.progress !== "planned" && !props.hidesOutline,
 );
+
 const hasFooter = computed(() => hasSteps.value || props.article.related.length > 0);
 
 // ----------[ Methods ]----------
 
-/** Whether a new piece of the text starts at the block. */
 function isNewPart(index: number): boolean {
     return Boolean(props.newBlocks?.includes(index)) && !props.newBlocks?.includes(index - 1);
 }

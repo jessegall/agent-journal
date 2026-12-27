@@ -7,6 +7,7 @@ namespace Domain\Projects\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Overview\ShortList;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
@@ -61,7 +62,10 @@ final readonly class ProjectLineReader
             $lines[] = $line;
         }
 
-        foreach (ProjectCheckout::query()->activeOf($actorId)->get() as $checkout) {
+        $held = ProjectCheckout::query()->activeOf($actorId);
+        $shown = $held->clone()->limit(ShortList::LIMIT)->get();
+
+        foreach ($shown as $checkout) {
             $lines[] = self::lineOf($checkout, $lines === []);
 
             foreach (self::unreadRemotePromptOf($checkout) as $line) {
@@ -69,7 +73,11 @@ final readonly class ProjectLineReader
             }
         }
 
-        return $lines === [] ? $this->workedLinesFor($actorId) : $lines;
+        if ($lines === []) {
+            return $this->workedLinesFor($actorId);
+        }
+
+        return [...$lines, ...ShortList::restOf($held, $shown->count(), 'projects.overview.left_out')];
     }
 
     /**
@@ -82,12 +90,20 @@ final readonly class ProjectLineReader
     {
         $line = $this->projects->projectOf($actorId)
             ->flatMap(Project::findById(...))
-            ->map(static fn (Project $project): string => __('projects.prompts.worked_project', [
-                'id' => $project->id,
-                'name' => $project->name,
-            ]));
+            ->map(self::workedProjectPromptOf(...));
 
         return [...$line];
+    }
+
+    /**
+     * The line about the project whose folder the agent was started in.
+     */
+    private static function workedProjectPromptOf(Project $project): string
+    {
+        return __('projects.prompts.worked_project', [
+            'id' => $project->id,
+            'name' => $project->name,
+        ]);
     }
 
     /**

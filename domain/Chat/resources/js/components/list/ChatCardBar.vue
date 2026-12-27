@@ -5,6 +5,7 @@ import { splitMark, useMenuTarget } from "@shared/useContextMenu";
 import type { RecordCardData } from "@generated/types/chat";
 import CollapsibleRecordCard from "../display/CollapsibleRecordCard.vue";
 import { isDone } from "../../composables/useCardPlaces";
+import QuoteCardButton from "../conversation/QuoteCardButton.vue";
 
 /**
  * The place of a card in the chat, which holds the card as one bar that opens to its body. While the card shows
@@ -15,6 +16,7 @@ import { isDone } from "../../composables/useCardPlaces";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
+    quote: string;
     entryId: string;
     card: RecordCardData;
     isEmpty: boolean;
@@ -49,6 +51,7 @@ const frame = computed(() => {
         <Transition name="card-return">
             <CollapsibleRecordCard v-if="!isEmpty" v-model:open="isOpen" :card="card">
                 <template #controls>
+                    <QuoteCardButton :quote="quote" :subject="card.title" />
                     <ItemMenuButton class="@max-[480px]:size-10" :mark="cardTarget.mark" :subject="card.title" square />
                 </template>
             </CollapsibleRecordCard>

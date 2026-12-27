@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
+use App\Engine\Overview\ShortList;
 use App\Engine\Shell\Models\Process;
 use Override;
 
@@ -40,7 +41,7 @@ final readonly class ProcessOverviewSection implements OverviewSection
     {
         $pending = Process::query()->forActor($actor->actorId())->startedByTool()->pendingInBackground()->oldest('id');
 
-        return $pending->get()->map(self::lineOf(...))->values()->all();
+        return ShortList::ofQuery($pending, self::lineOf(...), 'core.overview.processes_left_out');
     }
 
     /**

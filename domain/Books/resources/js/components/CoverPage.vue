@@ -18,6 +18,7 @@ const props = defineProps<{
 // ----------[ Computed ]----------
 
 const isPlanned = computed(() => props.page.status === "planned");
+
 const status = computed(() => {
     if (props.page.status === "written") return props.page.news;
 

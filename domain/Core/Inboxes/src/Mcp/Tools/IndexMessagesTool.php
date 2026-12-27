@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\Option;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\IndexTool;
@@ -44,7 +45,7 @@ final class IndexMessagesTool extends IndexTool
     #[Override]
     protected function arguments(JsonSchema $schema): array
     {
-        return ['inbox' => $schema->string()->description(__('inboxes.mcp.tools.index_messages.inbox'))->required()];
+        return ['inbox' => $schema->string()->description(__('inboxes.mcp.tools.index_messages.inbox'))];
     }
 
     /**
@@ -53,13 +54,30 @@ final class IndexMessagesTool extends IndexTool
     #[Override]
     protected function query(Request $request): Builder
     {
-        $inboxId = $request->string('inbox')->toString();
+        foreach (Option::fromValue($request->string('inbox')->toString()) as $inboxId) {
+            $inbox = Inbox::findById($inboxId)
+                ->filter($this->allows(...))
+                ->getOrThrow(RecordMissing::of(Inbox::class));
 
-        $inbox = Inbox::findById($inboxId)
-            ->filter($this->allows(...))
-            ->getOrThrow(RecordMissing::of(Inbox::class));
+            return $inbox->messages()->getQuery();
+        }
 
-        return $inbox->messages()->getQuery();
+        return $this->waitingMessages();
+    }
+
+    /**
+     * The messages over all chats of the agent it has not read.
+     *
+     * @return Builder<Message>
+     */
+    private function waitingMessages(): Builder
+    {
+        $actor = $this->current->actor();
+
+        return Message::queryUnder(Inbox::query())
+            ->inInboxOf($actor)
+            ->unreadBy($actor)
+            ->writtenSinceJoinedBy($actor);
     }
 
     /**
@@ -103,6 +121,7 @@ final class IndexMessagesTool extends IndexTool
     protected function itemOf(Model $record): array
     {
         return [
+            'inbox' => $record->inbox_id,
             'from' => $record->actor_id,
             ...$this->outsiders->labelOf($record->actor_id)
                 ->map(static fn (string $label): array => ['outside' => $label])

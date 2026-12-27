@@ -66,6 +66,7 @@ use Domain\Integrations\Events\IntegrationAccountRenamed;
 use Domain\Integrations\Events\IntegrationAccountRenewed;
 use Domain\Integrations\Events\IntegrationAccountReviewed;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
+use Domain\Integrations\Events\IntegrationIconNoted;
 use Domain\Integrations\Events\IntegrationKeyEndNoted;
 use Domain\Integrations\Events\UpdateUseChosen;
 use Domain\Integrations\Events\UpdateUseRequested;
@@ -87,6 +88,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Uri;
 use Override;
 
 /**
@@ -117,6 +119,8 @@ use Override;
  * @property ClearableOption<string> $key_ends_on
  * @property ClearableOption<string> $key_end_noted_for
  * @property ClearableOption<KeyScope> $key_scope
+ * @property ClearableOption<string> $service_icon_id
+ * @property ClearableOption<string> $icon_sought_at
  * @property-read Option<string> $connect_command
  * @property-read DescribedService|null $describedService
  * @property-read Collection<int, RepositoryImport> $imports
@@ -125,11 +129,13 @@ use Override;
  * @property-read int|null $newest_imports_count
  * @property-read Models\Actor $ownerActor
  * @property-read string $recipient_name
+ * @property-read ServiceIcon|null $serviceIcon
  * @property-read string $service_name
  * @property-read Collection<int, RepositoryImport> $waitingImports
  * @property-read int|null $waiting_imports_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> approvedFor(\Domain\Integrations\Data\IntegrationManifestData $service)
+ * @method static \App\Engine\Domains\ModelQuery<static> awaitingIcon()
  * @method static \App\Engine\Domains\ModelQuery<static> connectedToGithub(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
@@ -230,6 +236,8 @@ final class IntegrationAccount extends RootModel implements
             'key_ends_on' => ClearableOption::class,
             'key_end_noted_for' => ClearableOption::class,
             'key_scope' => ClearableOption::asCast(KeyScope::class),
+            'service_icon_id' => ClearableOption::class,
+            'icon_sought_at' => ClearableOption::class,
         ];
     }
 
@@ -459,6 +467,35 @@ final class IntegrationAccount extends RootModel implements
         $this->save();
 
         $this->raise(new IntegrationAccountRenewed($this->id, $this->number, $this->actor_id));
+    }
+
+    /**
+     * Keeps the icon of its service, or that none was found, and when that was.
+     *
+     * @param  Option<ServiceIcon>  $icon
+     */
+    public function noteIcon(Option $icon = new None()): void
+    {
+        $this->service_icon_id = $icon->map(static fn (ServiceIcon $kept): string => $kept->id);
+        $this->icon_sought_at = now();
+
+        $isChanged = $this->isDirty('service_icon_id');
+
+        $this->save();
+
+        if ($isChanged) {
+            $this->raise(new IntegrationIconNoted($this->id, $this->number, $this->actor_id));
+        }
+    }
+
+    /**
+     * Has the icon of its service looked up again, as its address may be another one now.
+     */
+    public function seekIconAgain(): void
+    {
+        $this->icon_sought_at->clear();
+
+        $this->save();
     }
 
     /**
@@ -766,6 +803,16 @@ final class IntegrationAccount extends RootModel implements
     public function describedService(): HasOne
     {
         return $this->hasOne(DescribedService::class, 'account_id')->chaperone('account');
+    }
+
+    /**
+     * The icon of its service.
+     *
+     * @return BelongsTo<ServiceIcon, $this>
+     */
+    public function serviceIcon(): BelongsTo
+    {
+        return $this->belongsTo(ServiceIcon::class);
     }
 
     /**
@@ -1124,6 +1171,33 @@ final class IntegrationAccount extends RootModel implements
 
         return $this->approvedService()->map(static fn (IntegrationManifestData $service): Icon => $service->icon())
             ->getOrElse(Icon::Connections);
+    }
+
+    /**
+     * The address of the icon of its service, which the journal keeps itself; none for a service the
+     * journal has a mark for, or whose site shows none.
+     *
+     * @return Option<string>
+     */
+    public function image(): Option
+    {
+        if ($this->icon()->isNot(Icon::Connections)) {
+            return new None();
+        }
+
+        return $this->service_icon_id->map(route('integrations.icons.show', ?));
+    }
+
+    /**
+     * The host its actions go to; none for a service that was never described.
+     *
+     * @return Option<string>
+     */
+    public function actionHost(): Option
+    {
+        return $this->findDescribedService()
+            ->map(static fn (DescribedService $service): Uri => Uri::of($service->address()))
+            ->flatMap(static fn (Uri $address): Option => Option::fromValue($address->host()));
     }
 
     /**
@@ -1703,6 +1777,19 @@ final class IntegrationAccount extends RootModel implements
     protected function onServerAs(Builder $query, string $server, string $username): void
     {
         $query->onServer($server)->where('login', $username);
+    }
+
+    /**
+     * Limits the query to the accounts of described services whose icon was not looked up in the last month.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function awaitingIcon(Builder $query): void
+    {
+        $query->whereHas('describedService')->where(static fn (Builder $either) => $either
+            ->whereNull('icon_sought_at')
+            ->orWhere('icon_sought_at', '<', now()->subMonth()));
     }
 
     /**

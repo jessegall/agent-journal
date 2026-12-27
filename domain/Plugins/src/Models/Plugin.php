@@ -339,6 +339,16 @@ final class Plugin extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The loaded project choices that use the plugin.
+     *
+     * @return Collection<int, ProjectPlugin>
+     */
+    public function switchedOnProjects(): Collection
+    {
+        return $this->projectPlugins->filter(static fn (ProjectPlugin $choice): bool => $choice->isOn());
+    }
+
+    /**
      * The plugin as the project uses it now; none while it is off there.
      *
      * @param  string  $projectId

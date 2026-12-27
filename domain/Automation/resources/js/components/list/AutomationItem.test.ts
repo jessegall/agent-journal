@@ -9,6 +9,7 @@ const TODAY = new Date(2026, 11, 24, 12, 0);
 const NIGHT = new Date(2026, 11, 24, 3, 0).toISOString();
 
 const ITEM = {
+    image: null,
     key: "a1",
     label: "Nightly backup",
     when: "Every day 03:00",

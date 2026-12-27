@@ -8,7 +8,8 @@ main() {
     if [ "${IN_TERMINAL:-no}" = no ] && [ "${STEP:-screens}" != enter ] && [ "${STEP:-screens}" != input ] &&
         [ "${STEP:-screens}" != fill ] && [ "${STEP:-screens}" != draw ] && [ "${STEP:-screens}" != sized ] &&
         [ "${STEP:-screens}" != press ] && [ "${STEP:-screens}" != answer ] &&
-        [ "${STEP:-screens}" != browserless ] && [ "${STEP:-screens}" != repeat ]; then
+        [ "${STEP:-screens}" != browserless ] && [ "${STEP:-screens}" != repeat ] &&
+        [ "${STEP:-screens}" != without-handler ]; then
         export IN_TERMINAL=yes
         script -q -e -c "sh '$0'" "$HOME/typescript" < /dev/null
         exit 0
@@ -31,6 +32,10 @@ main() {
         fill) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/installer/menus/$SCREEN.json" |
             jq -c '[.sections[] | select(.type == "text" or .type == "details") | .lines[]]' > "$HOME/result" ;;
         draw) draw_filled "$RELEASE/installer/menus/$SCREEN.json" ;;
+        without-handler)
+            draw_filled "$RELEASE/installer/menus/$SCREEN.json"
+            action_without_handler
+            ;;
         sized) draw_sized ;;
         press) press_keys "$RELEASE/installer/menus/$SCREEN.json" ;;
         repeat) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/$SCREEN" |
@@ -44,10 +49,17 @@ main() {
                 cp "$HOME/values.json" "$HOME/result"
             ;;
         plain) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/installer/menus/$SCREEN.json" |
-            jq -r -f "$RELEASE/resources/terminal/screen-plain.jq" > "$HOME/result" ;;
+            jq -r --arg part "${PART:-}" --argjson now "${NOW:-0}" -f "$RELEASE/resources/terminal/screen-plain.jq" > "$HOME/result" ;;
         answer) answer_plainly "$RELEASE/installer/menus/$SCREEN.json" ;;
         input) jq -r -f "$RELEASE/resources/terminal/screen-plain-input.jq" "$RELEASE/installer/menus/$SCREEN.json" > "$HOME/result" ;;
     esac
+}
+
+# An action that the script showing this screen did not register keeps the screen open.
+action_without_handler() {
+    local status=0
+    ( act_on '{"on_select":{"type":"fetch_menu","values":{"address":"/terminal/menus/v1/start"}}}' '' ) || status=$?
+    printf '%s\n' "$status" > "$HOME/status"
 }
 
 run_two_screens() {

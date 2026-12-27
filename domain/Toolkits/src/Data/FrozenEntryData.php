@@ -53,7 +53,7 @@ final class FrozenEntryData extends JournalData
      */
     public function links(): array
     {
-        return $this->definition->typed()->links();
+        return $this->definition->links();
     }
 
     /**
@@ -100,7 +100,7 @@ final class FrozenEntryData extends JournalData
      */
     public function recipeDigest(): string
     {
-        return (string) $this->definition->value['recipeDigest'];
+        return $this->definition->recipeDigest();
     }
 
     /**
@@ -156,7 +156,7 @@ final class FrozenEntryData extends JournalData
      */
     public function runsLines(): bool
     {
-        return $this->hasType(EntryType::Step) && $this->definition->stepSource()->is(StepSource::Lines);
+        return $this->definition->runsLines();
     }
 
     /**
@@ -188,6 +188,6 @@ final class FrozenEntryData extends JournalData
      */
     public function hasType(EntryType $type): bool
     {
-        return $this->definition->type->is($type);
+        return $this->definition->hasType($type);
     }
 }

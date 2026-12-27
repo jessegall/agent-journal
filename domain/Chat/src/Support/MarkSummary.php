@@ -63,7 +63,7 @@ final readonly class MarkSummary
             foreach (Option::fromValue(MarkDetailType::tryFrom($detail->label)) as $type) {
                 $shown = ChatMarkDetailData::from([
                     'label' => $type->label(),
-                    'value' => $this->publicValueOf($type, $detail->value),
+                    'value' => $this->publicValueOf($mark, $type, $detail->value),
                 ]);
 
                 if ($type->is(MarkDetailType::Failure)) {
@@ -79,15 +79,23 @@ final readonly class MarkSummary
 
     /**
      * What anyone in the chat reads of the detail: what a tool was given or gave back in a few words, that it failed, or
-     * that the request was refused.
+     * which tool was refused.
      */
-    private function publicValueOf(MarkDetailType $type, string $value): string
+    private function publicValueOf(ChatMarkResource $mark, MarkDetailType $type, string $value): string
     {
         return match ($type) {
-            MarkDetailType::Refusal => __('chat.mark_summary.request_refused'),
+            MarkDetailType::Refusal => $this->refusedToolOf($mark),
             MarkDetailType::Failure => $this->labels->failedWord(),
             default => $this->previews->title($value),
         };
+    }
+
+    /**
+     * The words of the tool that was refused, never those of the refusal, which are for the agent.
+     */
+    private function refusedToolOf(ChatMarkResource $mark): string
+    {
+        return $mark->subject->map($this->toolTitle(...))->getOrElse(__('chat.mark_summary.request_refused'));
     }
 
     /**

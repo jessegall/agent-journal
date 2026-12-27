@@ -10,6 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
+use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +53,19 @@ final class CallJournalToolTest extends EngineTestCase
             ->assertHasErrors([__('core.mcp.unknown_arguments', ['names' => 'colour'])]);
 
         $this->assertDatabaseEmpty('tasks');
+    }
+
+    public function test_a_wrong_name_for_a_required_argument_is_answered_with_the_right_one(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(ReadSkillTool::class, ['id' => '01'])->assertHasErrors([
+            __('core.mcp.unknown_arguments_for', [
+                'tool' => 'skills_read',
+                'names' => 'id',
+                'required' => 'skill',
+            ]),
+        ]);
     }
 
     public function test_a_field_inside_a_list_that_the_schema_does_not_name_is_refused_by_its_path(): void

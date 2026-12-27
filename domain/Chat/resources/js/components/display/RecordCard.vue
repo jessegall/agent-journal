@@ -10,6 +10,7 @@ import { splitMark, useMenuTarget } from "@shared/useContextMenu";
 import { pageComponent } from "@layouts/pageComponents";
 import { useCardAction } from "../../chatWriting";
 import type { RecordCardData } from "@generated/types/chat";
+import QuoteCardButton from "../conversation/QuoteCardButton.vue";
 
 /**
  * The card of a record: its icon with its state as a mark, what it is called, its one value, what can be done at once and
@@ -21,6 +22,7 @@ import type { RecordCardData } from "@generated/types/chat";
 
 const props = defineProps<{
     card: RecordCardData;
+    quote?: string;
 }>();
 
 defineEmits<{
@@ -30,6 +32,7 @@ defineEmits<{
 // ----------[ Composables ]----------
 
 const action = useCardAction(() => props.card);
+
 const cardTarget = useMenuTarget(() => ({
     ...splitMark(props.card.contextMenu?.mark ?? ""),
     version: `${props.card.status}:${props.card.badge.label}`,
@@ -57,6 +60,7 @@ const cardTarget = useMenuTarget(() => ({
             <template v-if="action">
                 <PageActionButton :action="action" data-record-card-action />
             </template>
+            <template v-if="quote"><QuoteCardButton :quote="quote" :subject="card.title" /></template>
             <template v-if="card.contextMenu">
                 <ItemMenuButton :mark="cardTarget.mark" :subject="card.label" />
             </template>

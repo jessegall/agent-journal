@@ -217,6 +217,7 @@ use App\Http\TerminalMenus\TerminalMenu;
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
 use App\Mcp\Tools\EndRecordShareTool;
+use App\Mcp\Tools\IndexProcessesTool;
 use App\Mcp\Tools\IndexSystemLogTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use App\Mcp\Tools\ReadHelpTool;
@@ -424,6 +425,7 @@ final class CoreClassRegistry
         SearchTool::class,
         ReadHelpTool::class,
         IndexSystemLogTool::class,
+        IndexProcessesTool::class,
         UpdateSettingTool::class,
         ResetSettingTool::class,
         StartProcessTool::class,

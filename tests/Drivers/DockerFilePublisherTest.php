@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Drivers\DockerFilePublisher;
+use App\Engine\Files\JournalFilesystem;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Dto\AgentFile;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
+use App\Engine\Publishing\Exceptions\PublicationRefused;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
@@ -77,6 +80,26 @@ final class DockerFilePublisherTest extends EngineTestCase
 
         $this->assertCount(3, $justWritten);
         $this->assertSame(['aaaa', 'cccc', 'dddd'], $names);
+    }
+
+    public function test_a_version_refuses_a_directory_link_to_a_folder_outside_it(): void
+    {
+        $root = '/unused/publishing';
+        $actorId = $this->actor()->actorId();
+        $link = "{$root}/{$actorId}/versions/aaaa/skills";
+        $files = $this->createMock(JournalFilesystem::class);
+        $files->method('exists')->willReturnCallback(
+            static fn (string $path): bool => $path === $link || str_starts_with($link, "{$path}/"),
+        );
+        $files->method('type')->willReturnCallback(static fn (string $path): string => $path === $link ? 'link' : 'dir');
+        $files->method('linkTarget')->with($link)->willReturn(new Some('/unused/elsewhere'));
+        $files->expects($this->never())->method('put');
+
+        $publisher = new DockerFilePublisher($files, $root);
+        $path = PublicationPath::of(PublicationRoot::DriverHome, 'skills/notes.md');
+        $file = AgentFile::of($path, 'notes', PublicationMode::Automatically);
+
+        $this->assertThrows(fn () => $publisher->write($actorId, 'aaaa', [$file]), PublicationRefused::class);
     }
 
     /**

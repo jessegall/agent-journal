@@ -23,6 +23,16 @@ return [
 
     'automation.done' => 'Notified',
     'automation.label' => 'Notify me',
+    'automation.example.blocked.name' => 'Agent is blocked',
+    'automation.example.blocked.line' => 'Tells you when an agent needs help',
+    'automation.example.blocked.when' => '“blocked”',
+    'automation.example.blocked.phrase' => 'blocked',
+    'automation.example.blocked.text' => 'An agent is blocked.',
+    'automation.example.site.name' => 'Site is down',
+    'automation.example.site.line' => 'Checks every five minutes',
+    'automation.example.site.when' => 'Check fails',
+    'automation.example.site.explanation' => 'Opens the page. Changes nothing.',
+    'automation.example.site.text' => 'The site is down.',
 
     // ----------[ Bell ]----------
 

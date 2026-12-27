@@ -12,9 +12,9 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The installer's and the terminal's scripts write no text a user reads: every sentence stands in a language file and
- * a script looks it up by its key. A quoted text of three words or more, most of it words, is such a sentence. Each
- * fault is "<path>:<line>".
+ * The installer's and the terminal's scripts and jq programs write no text a user reads: every sentence stands in a
+ * language file and a script looks it up by its key. A quoted text of three words or more, most of it words, is such a
+ * sentence. Each fault is "<path>:<line>".
  *
  * @extends CodeValidator<string>
  */
@@ -41,6 +41,11 @@ final readonly class ScriptTextValidator extends CodeValidator
      */
     private const string BEFORE_FILES_MARK = "before the journal's files are on this machine";
 
+    /**
+     * What no user is shown: the words a grep looks for, and why a jq program refuses a screen it was given.
+     */
+    private const string UNSHOWN = '/\bgrep [^|;&]*|\brefuse\("[^"]*"\)/';
+
     // ----------[ Rule ]----------
 
     /**
@@ -49,7 +54,7 @@ final readonly class ScriptTextValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'script-texts:3';
+        return 'script-texts:4';
     }
 
     /**
@@ -58,7 +63,7 @@ final readonly class ScriptTextValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*.sh'];
+        return ['*.sh', '*.jq'];
     }
 
     /**
@@ -111,7 +116,7 @@ final readonly class ScriptTextValidator extends CodeValidator
     }
 
     /**
-     * Whether a line of a script, not a comment, quotes a sentence; words a grep looks for are shown to nobody.
+     * Whether a line of a script, not a comment, quotes a sentence a user reads.
      */
     private static function holdsSentence(string $line): bool
     {
@@ -119,7 +124,7 @@ final readonly class ScriptTextValidator extends CodeValidator
             return false;
         }
 
-        $shown = MatchRemover::remove('/\bgrep [^|;&]*/', $line);
+        $shown = MatchRemover::remove(self::UNSHOWN, $line);
 
         foreach (self::quotedTexts($shown) as $text) {
             if (self::isSentence($text)) {
@@ -217,6 +222,11 @@ final readonly class ScriptTextValidator extends CodeValidator
                         'a script that looks its texts up, with code, statements for the database and comments in quotes, passes',
                         ["{$folder}/good.sh"],
                         [],
+                    ),
+                    new FixtureCase(
+                        'a jq program that writes a sentence itself fails, and one that refuses what it was given passes',
+                        ["{$folder}/bad.jq", "{$folder}/good.jq"],
+                        ["{$folder}/bad.jq:3"],
                     ),
                 ];
             }

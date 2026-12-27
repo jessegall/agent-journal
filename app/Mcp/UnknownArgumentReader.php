@@ -32,6 +32,22 @@ final readonly class UnknownArgumentReader
     }
 
     /**
+     * The arguments the tool requires that are left out.
+     *
+     * @param  Tool  $tool
+     * @param  array<string, mixed>  $arguments
+     * @return list<string>
+     */
+    public function missingIn(Tool $tool, array $arguments): array
+    {
+        foreach (Option::fromValue($tool->toArray()['inputSchema']['required'] ?? null) as $required) {
+            return array_values(array_diff($required, array_keys($arguments)));
+        }
+
+        return [];
+    }
+
+    /**
      * The paths inside one value that its schema does not name.
      *
      * @param  array<string, mixed>  $schema

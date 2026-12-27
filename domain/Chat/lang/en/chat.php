@@ -139,7 +139,7 @@ return [
     // ----------[ Choices ]----------
 
     'choices.found' => 'Chats',
-    'choices.open' => 'Open chats',
+    'choices.open' => 'Open',
     'choices.recent' => 'Recent',
 
     // ----------[ Command Card ]----------
@@ -275,6 +275,7 @@ return [
     'frontend.conversation.missed.read_all' => 'Mark all as read',
     'frontend.conversation.missed.to_newest' => 'Newest message',
     'frontend.conversation.quote_offer.quote' => 'Quote',
+    'frontend.conversation.reply_to_card' => 'Reply to :subject',
     'frontend.display.activity_panel.one_line_each' => 'Compact',
     'frontend.display.activity_panel.show' => 'Show',
     'frontend.display.activity_panel.with_input_and_output' => 'Detailed',

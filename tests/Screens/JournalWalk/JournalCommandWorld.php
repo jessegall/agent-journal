@@ -20,6 +20,7 @@ enum JournalCommandWorld: string
     case FirstChat = 'a linked folder without a chat';
     case SeveralJournals = 'a folder linked to two journals';
     case AllowedChat = 'a folder with an earlier chat its owner allows to go on';
+    case UnansweredChat = 'a folder with an earlier chat whose owner does not answer in time';
     case JournalDown = 'a journal that does not answer until it is tried again';
     case LeftoverLogins = 'a folder that still holds logins of old chats';
     case NewerClient = 'a journal that runs a newer journal command';
@@ -42,6 +43,7 @@ enum JournalCommandWorld: string
     {
         return match ($this) {
             self::AllowAgents => ['agents', 'allow', '--image', 'an-image'],
+            self::UnansweredChat => ['--continue'],
             self::SwitchKey => ['switch-key'],
             self::Updates => ['updates'],
             self::ProjectFiles, self::UnsentFiles => ['tools'],
@@ -64,7 +66,7 @@ enum JournalCommandWorld: string
             self::RunningChat,
             self::AllowAgents => [],
             self::AllowedChat => ['start' => 'key:text:c'],
-            self::UnknownFolder => ['start' => 'key:escape'],
+            self::UnknownFolder, self::UnansweredChat => ['start' => 'key:escape'],
             self::LeftoverLogins, self::EndedChat => ['start' => 'item:start'],
             self::UnsentFiles => ['project-files' => 'item:send'],
             self::ResumableSession => ['start' => 'key:text:s'],
@@ -96,6 +98,7 @@ enum JournalCommandWorld: string
             self::FirstChat => ['start', 'start-choice model', 'connection', 'project-files', 'profiles', 'chats'],
             self::SeveralJournals => ['choose-server'],
             self::AllowedChat => ['chats', 'waiting-for-owner'],
+            self::UnansweredChat => ['waiting-for-owner', 'failure'],
             self::JournalDown => ['journal-offline'],
             self::LeftoverLogins => ['leftover-logins'],
             self::NewerClient => ['renew-client'],

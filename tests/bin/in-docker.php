@@ -23,7 +23,7 @@ $checkout = dirname(__DIR__, 2);
 $worktreeAt = strpos($checkout, '/.journal/worktrees/');
 $containerFolder = $worktreeAt === false ? '/app' : '/app'.substr($checkout, $worktreeAt);
 
-if (! file_exists('/.dockerenv') && $script === 'test:affected-inside') {
+if (! file_exists('/.dockerenv') && in_array($script, ['test:affected-inside', 'test:changed-inside'], true)) {
     $arguments = affectedArgumentsFromHost($checkout, $arguments);
 
     $command = ['composer', 'run-script', $script, '--', ...$arguments];
@@ -73,17 +73,20 @@ function affectedArgumentsFromHost(string $checkout, array $arguments): array
 {
     $since = null;
     $named = [];
+    $options = [];
 
     foreach ($arguments as $argument) {
         if (str_starts_with($argument, '--since=')) {
             $since = substr($argument, 8);
+        } elseif (str_starts_with($argument, '--')) {
+            $options[] = $argument;
         } else {
             $named[] = $argument;
         }
     }
 
     if ($named !== []) {
-        return $named;
+        return [...$options, ...$named];
     }
 
     $git = static function (string $command) use ($checkout): array {
@@ -100,5 +103,5 @@ function affectedArgumentsFromHost(string $checkout, array $arguments): array
         return ['--none'];
     }
 
-    return array_values(array_unique($files));
+    return [...$options, ...array_values(array_unique($files))];
 }

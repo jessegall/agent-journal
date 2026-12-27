@@ -32,6 +32,7 @@ const READ_AGAIN_MILLISECONDS = 3000;
 
 const isOpen = inject(recordCardOpenKey, ref(false));
 const { nameOf } = useConversationHost();
+
 const { start, stop } = usePoll(
     READ_AGAIN_MILLISECONDS,
     { only: [nameOf("dock"), nameOf("newestEntries")], headers: { [CAUSE_HEADER]: AUTOMATIC } },

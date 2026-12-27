@@ -28,7 +28,6 @@ defineOptions({
 // ----------[ Computed ]----------
 
 const shownItems = computed(() => shownItemsOf(props.items));
-
 const isAlone = computed(() => Boolean(props.currentTask) && shownItems.value.length === 0);
 
 const endedNotice = computed(() => {

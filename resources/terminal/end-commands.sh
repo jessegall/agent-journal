@@ -115,8 +115,10 @@ list_ids() {
         printf '%s\n' "$MARKS" | cut -d ' ' -f 2
         printf '%s\n' "$PROCESSES" | LC_ALL=C sed -En "s#^[0-9]+ [0-9]+ $EXECUTOR#\\7#p"
         print_marked_lines "$PROCESSES" | cut -d ' ' -f 2
-        printf '%s\n' "$PROCESSES" |
-            LC_ALL=C sed -En 's#^.*run-process\.sh .*/[0-9A-Za-z]{26} ([0-9A-Za-z]{26}) .*#\1#p'
+        if [ -n "$PROCESS_RUNNER_PATTERN" ]; then
+            printf '%s\n' "$PROCESSES" |
+                LC_ALL=C sed -En "s#^.*$PROCESS_RUNNER_PATTERN .*/[0-9A-Za-z]{26} ([0-9A-Za-z]{26}) .*#\\1#p"
+        fi
     } | LC_ALL=C grep -Ex '[0-9A-Za-z]{26}' | sort -u
 }
 
@@ -194,10 +196,11 @@ is_command_running() {
     case "$1" in
         *"export JOURNAL_SEGMENT=$2;"*) print_marked_lines "$1" | grep -q " $2\$" && return 0 ;;
     esac
+    [ -n "$PROCESS_RUNNER_PATTERN" ] || return 1
     case "$1" in
-        *run-process.sh*" $2 "*) printf '%s\n' "$1" | grep "run-process\.sh .* $2 " > /dev/null && return 0 ;;
+        *" $2 "*) printf '%s\n' "$1" | grep -q "$PROCESS_RUNNER_PATTERN .* $2 " ;;
+        *) return 1 ;;
     esac
-    return 1
 }
 
 # Ends all of a command: what still runs its line, what carries its mark, and what it left in containers.

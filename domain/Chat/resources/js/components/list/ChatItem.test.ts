@@ -5,6 +5,7 @@ import ChatItem from "./ChatItem.vue";
 import type { ChatListItemData } from "@generated/types/chat";
 
 const item: ChatListItemData = {
+    image: null,
     key: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     label: "Talk",
     line: null,

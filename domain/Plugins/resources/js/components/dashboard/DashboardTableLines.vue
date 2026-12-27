@@ -10,9 +10,11 @@ import DashboardValueText from "./DashboardValueText.vue";
  * it, each after its label.
  */
 
-// ----------[ Setup ]----------
+// ----------[ Types ]----------
 
 type Entry = DashboardTableBlockData["entries"][number];
+
+// ----------[ Setup ]----------
 
 const props = defineProps<{
     columns: DashboardColumnData[];

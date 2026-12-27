@@ -21,6 +21,12 @@ return [
     'automation.needs_chat' => 'Chat required',
     'automation.parent_unavailable' => 'Parent agent unavailable in this chat',
     'automation.profile_unavailable' => 'Profile unavailable',
+    'automation.example.branches.name' => 'Clean old branches',
+    'automation.example.branches.line' => 'Removes what is merged already',
+    'automation.example.branches.when' => 'Mondays',
+    'automation.example.branches.profile' => 'Developer',
+    'automation.example.branches.role' => 'Developer',
+    'automation.example.branches.work' => "Remove branches that are merged.\nList what you removed.",
 
     // ----------[ Mcp ]----------
 

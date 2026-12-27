@@ -36,6 +36,7 @@ use Tests\Screens\JournalWalk\JournalServer;
 use Tests\Screens\JournalWalk\RelayedRequest;
 use Tests\Support\Attributes\WalkerTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ScreenWalk\PlainWalk;
 use Tests\Support\ScreenWalk\ScreenReport;
 use Tests\Support\ScreenWalk\ScreenTour;
 use Tests\Support\ScreenWalk\TourWalk;
@@ -94,6 +95,41 @@ final class JournalCommandScreensTest extends EngineTestCase
         ScreenReport::add('The journal command', $tour->map->screens(), $tour->map->takenCount());
     }
 
+    public function test_a_plain_terminal_writes_how_long_it_waits_and_leaves_the_failure_screen_with_enter(): void
+    {
+        $machine = $this->machineOf(JournalCommandWorld::UnansweredChat);
+        $walk = new PlainWalk($machine->quickenClock());
+
+        try {
+            $walk->waitForLines('Needs you · ', 2);
+
+            $this->passTheTimeToAnswer();
+
+            $walk->answer(__('core.terminal_texts.menu.press_enter_back'));
+            $walk->waitFor(__('terminals.terminal_texts.launcher.nothing_to_continue'));
+
+            $this->assertSame(1, $walk->countOf(__('core.terminal_texts.menu.press_enter_back')));
+        } finally {
+            $walk->close();
+        }
+    }
+
+    public function test_a_plain_terminal_asks_again_after_a_wrong_number(): void
+    {
+        $walk = new PlainWalk($this->machineOf(JournalCommandWorld::UnsentFiles));
+
+        try {
+            $walk->answer('> ', '99');
+            $walk->waitFor(__('core.terminal_texts.menu.choose_number'));
+            $walk->choose('Send files');
+            $walk->waitFor('Comparing your files');
+
+            $this->assertSame(2, $walk->countOf('1. Send files'));
+        } finally {
+            $walk->close();
+        }
+    }
+
     /**
      * The walk ended by itself, without a fault of the shell and without a file left behind.
      */
@@ -114,6 +150,7 @@ final class JournalCommandScreensTest extends EngineTestCase
     {
         DB::statement($this->machine === null ? 'SAVEPOINT walk' : 'ROLLBACK TO SAVEPOINT walk');
 
+        $this->travelBack();
         $this->withExceptionHandling();
 
         $server = new JournalServer($this->respondTo(...));
@@ -128,7 +165,7 @@ final class JournalCommandScreensTest extends EngineTestCase
 
         match ($world) {
             JournalCommandWorld::SeveralJournals => $machine->link($key, 'second.example'),
-            JournalCommandWorld::AllowedChat => $this->startAndEndChat($key),
+            JournalCommandWorld::AllowedChat, JournalCommandWorld::UnansweredChat => $this->startAndEndChat($key),
             JournalCommandWorld::LeftoverLogins => $machine->addOldLogin(),
             JournalCommandWorld::NewerClient => $this->runNewerClient($machine),
             JournalCommandWorld::AllowAgents => $machine->addDocker(),
@@ -172,7 +209,7 @@ final class JournalCommandScreensTest extends EngineTestCase
 
     /**
      * What happens in the journal while the user looks: a journal that was down answers again once the user saw it is, and
-     * an owner allows the terminal that waits for it.
+     * an owner allows the terminal that waits for it, or does not answer.
      *
      * @param  JournalCommandWorld  $world
      * @param  JournalServer  $server
@@ -196,6 +233,10 @@ final class JournalCommandScreensTest extends EngineTestCase
             if ($world->is(JournalCommandWorld::AllowedChat) && $machine->hasShown('waiting-for-owner')) {
                 $this->allowWaitingChat();
             }
+
+            if ($world->is(JournalCommandWorld::UnansweredChat) && $machine->hasShown('waiting-for-owner')) {
+                $this->passTheTimeToAnswer();
+            }
         };
     }
 
@@ -210,6 +251,16 @@ final class JournalCommandScreensTest extends EngineTestCase
             $data = AllowTerminalChatContinuationData::new($code);
 
             $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
+        }
+    }
+
+    /**
+     * Lets the time to answer pass once the terminal waits for the owner of a chat.
+     */
+    private function passTheTimeToAnswer(): void
+    {
+        if (TerminalChat::query()->waitingToContinue()->exists()) {
+            $this->travel(1)->hours();
         }
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Overview\ShortList;
 use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
@@ -23,13 +24,16 @@ use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Laravel\Mcp\Request;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CopiesRecords;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(ReadOverviewTool::class)]
 final class OverviewOfAllDomainsTest extends EngineTestCase
 {
+    use CopiesRecords;
     use SeedsAccounts;
     use SeedsInbox;
 
@@ -63,7 +67,7 @@ final class OverviewOfAllDomainsTest extends EngineTestCase
         });
     }
 
-    public function test_an_overview_is_whole_and_in_one_answer_however_much_the_agent_has(): void
+    public function test_an_overview_keeps_every_memory_whole_and_counts_the_tasks_it_does_not_name(): void
     {
         $this->actor();
 
@@ -80,8 +84,8 @@ final class OverviewOfAllDomainsTest extends EngineTestCase
         $this->assertStringContainsString($permanent, $text);
         $this->assertSame(60, preg_match_all('/^- Memory \d+/m', $text));
         $this->assertSame(2, substr_count($text, ', '.TaskStatus::Started->label()));
-        $this->assertSame(50, substr_count($text, ', '.TaskStatus::Testing->label()));
-        $this->assertSame(97, substr_count($text, ', '.TaskStatus::Open->label()));
+        $this->assertSame(ShortList::LIMIT, substr_count($text, ', '.TaskStatus::Testing->label()));
+        $this->assertStringContainsString(trans_choice('tasks.overview.left_out', 147 - ShortList::LIMIT), $text);
         $this->assertStringEndsWith(__('agents.overview.next'), $text);
         $this->assertSame(WholeOutput::META, $this->app->make(ReadOverviewTool::class)->toArray()['_meta']);
     }
@@ -107,12 +111,27 @@ final class OverviewOfAllDomainsTest extends EngineTestCase
         );
     }
 
+    public function test_the_first_messages_that_wait_are_named_and_the_others_counted(): void
+    {
+        $user = $this->actor();
+        $agent = $this->terminalAgent();
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
+        $message = $this->domain(InboxesApi::class)->send($inbox->id, 'Look at this');
+        $leftOut = trans_choice('agents.overview.messages_left_out', 1);
+
+        $this->copyRecord('messages', $message->id, 19);
+        $this->assertStringNotContainsString($leftOut, $this->asActor($agent, $this->overviewText(...)));
+
+        $this->copyRecord('messages', $message->id, 1);
+        $this->assertStringContainsString($leftOut, $this->asActor($agent, $this->overviewText(...)));
+    }
+
     /**
      * The text the tool gives the acting agent.
      */
     private function overviewText(): string
     {
-        return (string) $this->app->make(ReadOverviewTool::class)->handle()->content();
+        return (string) $this->app->make(ReadOverviewTool::class)->handle(new Request())->content();
     }
 
     /**

@@ -52,6 +52,32 @@ stale_refresh() {
     jq -r '.values.model' "$folder/screen.json" > "$HOME/model"
 }
 
+# Runs both screen requests through the menu action, with the two replies placed at their requested targets.
+screen_actions() {
+    local fetch_status=0 post_status=0 values=$HOME/values.json
+    JOURNAL_ORIGIN=http://127.0.0.1:1
+    JOURNAL_SCREEN_KEY=key
+    MENU_OPEN=$HOME/open/screen.json
+    MENU_FIRST=$HOME/first/screen.json
+    mkdir -p "$HOME/open" "$HOME/first"
+
+    fetch_screen() {
+        [ "$3" = /menu ] && printf '%s\n' "$SCREEN_JSON" > "$4"
+    }
+
+    post_choice() {
+        [ "$3" = /choose ] && [ "$6" = "$MENU_OPEN" ] && jq -e '.name == "typed name"' "$8" > /dev/null &&
+            printf '%s\n' "$REFUSED_JSON" > "$7"
+    }
+
+    act_on '{"on_select":{"type":"fetch_menu","values":{"address":"/menu","target":"open"}}}' "$values" ||
+        fetch_status=$?
+    act_on '{"values":{"name":"typed name"},"on_select":{"type":"post_choice","values":{"address":"/choose","target":"first"}}}' \
+        "$values" || post_status=$?
+    printf '%s\n' "$fetch_status" "$post_status" > "$HOME/status"
+    jq -r '.values.revision' "$MENU_OPEN" "$MENU_FIRST" > "$HOME/revisions"
+}
+
 mock_screens() {
     PRESSES=0
     POSTS=0

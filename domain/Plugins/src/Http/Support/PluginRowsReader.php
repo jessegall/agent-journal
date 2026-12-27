@@ -14,7 +14,6 @@ use Domain\Plugins\Data\PluginStepData;
 use Domain\Plugins\Data\PluginUpdateCheckData;
 use Domain\Plugins\Data\StateLabelData;
 use Domain\Plugins\Dto\PluginManifest;
-use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Http\Menus\PluginMenu;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
@@ -106,7 +105,7 @@ final readonly class PluginRowsReader
      */
     private static function projectsOf(Plugin $plugin): string
     {
-        $on = $plugin->projectPlugins->where('state', ProjectPluginState::On)->count();
+        $on = $plugin->switchedOnProjects()->count();
 
         return match (true) {
             $plugin->projectPlugins->isEmpty() => __('plugins.values.none'),

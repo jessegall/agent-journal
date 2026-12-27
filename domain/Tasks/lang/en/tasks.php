@@ -29,6 +29,17 @@ return [
     'automation.make' => 'Make task',
     'automation.needs_chat' => 'Choose a chat.',
     'automation.outside' => 'Makes a task in another project',
+    'automation.example.review.name' => 'Review finished tasks',
+    'automation.example.review.line' => 'A second agent looks at the work',
+    'automation.example.review.when' => 'Task completed',
+    'automation.example.review.profile' => 'Reviewer',
+    'automation.example.review.role' => 'Reviewer',
+    'automation.example.review.work' => "Read the task and what was changed for it.\nWrite what is wrong or missing in the log of the task.",
+    'automation.example.packages.name' => 'Update packages',
+    'automation.example.packages.line' => 'A monthly task to update packages',
+    'automation.example.packages.when' => 'Every month',
+    'automation.example.packages.title' => 'Update the packages',
+    'automation.example.packages.brief' => "Update what is safe, one package at a time.\nRun the tests after each one.",
 
     // ----------[ Card ]----------
 
@@ -209,8 +220,10 @@ return [
     'overview.focus' => 'Your task in focus',
     'overview.heading' => 'Your other tasks',
     'overview.in_other_projects' => '{1} - You have one more task in another project: read it with tasks_index.|[2,*] - You have :count more tasks in other projects: read them with tasks_index.',
+    'overview.left_out' => '{1} - One more task of yours: find it with tasks_index.|[2,*] - :count more tasks of yours: find them with tasks_index.',
     'overview.of_nobody' => '{1} - Nobody has one open task: read it with tasks_index and whose:others, and start it to take it.|[2,*] - Nobody has :count open tasks: read them with tasks_index and whose:others, and start one to take it.',
     'overview.of_parent' => '- The agent that started you works on task :number: :title',
+    'overview.of_parent_left_out' => '{1} - It works on one more: find it with tasks_index and whose:others.|[2,*] - It works on :count more: find them with tasks_index and whose:others.',
     'overview.of_started_agents' => '{1} - Your subagents still have one task: read it with tasks_index and whose:subagents.|[2,*] - Your subagents still have :count tasks: read them with tasks_index and whose:subagents.',
     'overview.task' => '- Task :number (task::id), :status: :title',
 

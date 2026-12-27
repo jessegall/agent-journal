@@ -7,7 +7,10 @@ namespace Domain\Projects\Http\Requests;
 use Domain\Projects\Exceptions\FolderKeyRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
+use Domain\Projects\Models\ProjectTransfer;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A request of a linked machine's script, carrying its folder's key as the bearer value.
@@ -26,5 +29,19 @@ class LinkedFolderRequest extends ProjectRequest
             ->linkedByKeyDigest($digest)
             ->option()
             ->getOrThrow(FolderKeyRefused::unknown());
+    }
+
+    /**
+     * The transfer of the project linked by this request's folder key.
+     */
+    public function transfer(string $id): ProjectTransfer
+    {
+        $project = $this->project();
+
+        try {
+            return $project->getTransfer($id);
+        } catch (ModelNotFoundException) {
+            throw new NotFoundHttpException();
+        }
     }
 }

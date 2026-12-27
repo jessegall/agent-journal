@@ -40,6 +40,7 @@ RUN set -eu; \
 COPY --from=build /usr/local/go/src /usr/local/go/src
 COPY --from=build /commandments /usr/local/bin/commandments
 COPY check.sh tool.sh unpack.php /opt/checker/
+COPY lib /opt/checker/lib
 RUN chmod 0755 /opt/checker/check.sh /opt/checker/tool.sh && install -d -o 10001 -g 10001 /cache
 
 ENV COMMANDMENTS_MYPY_PYTHON=/opt/mypy/bin/python \

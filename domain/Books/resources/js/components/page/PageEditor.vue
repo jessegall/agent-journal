@@ -30,7 +30,6 @@ const { title, body, state, save, keepTyped, loadSaved } = useTextSaving(() => p
 // ----------[ Watchers ]----------
 
 watch(state, (shown) => (pageSaving.value = { state: shown, save }), { immediate: true });
-
 watch(title, nameOnPage, { immediate: true });
 
 // ----------[ Lifecycle ]----------

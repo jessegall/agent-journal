@@ -38,6 +38,7 @@ const { default: ListPage } = await import("./ListPageLayout.vue");
 const rows: ListPageItemData[] = [
     {
         key: "agent",
+        image: null,
         label: "Agent",
         line: "Talks with you",
         href: "/agents/first",
@@ -53,6 +54,7 @@ const rows: ListPageItemData[] = [
         actions: [],
     },
     {
+        image: null,
         key: "child",
         label: "StartedAgent",
         line: "Reads only",

@@ -54,8 +54,6 @@ const { choose } = useHostedActions();
 // ----------[ Computed ]----------
 
 const openPins = computed(() => props.pins.filter((pin) => !isAsked(pin.close)));
-
-/** The pins on their way: shown at once, as the server has not made them yet. */
 const pendingPins = computed(() => askedAdditions(`pins:${props.chatKey}`));
 const shownPins = computed(() => openPins.value.slice(0, capacityFor(openPins.value.length)));
 const hiddenPins = computed(() => openPins.value.slice(shownPins.value.length));

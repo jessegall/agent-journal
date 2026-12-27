@@ -6,6 +6,7 @@ namespace Domain\Tasks\Tests\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Dto\OverviewText;
+use App\Engine\Overview\ShortList;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -17,11 +18,13 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Resources\TaskResource;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\CopiesRecords;
 use Tests\Support\EngineTestCase;
 
 #[EngineTest(TaskOverviewSection::class)]
 final class TaskOverviewSectionTest extends EngineTestCase
 {
+    use CopiesRecords;
     use SeedsAssignments;
 
     public function test_an_agent_reads_its_own_tasks_and_what_there_is_around_it(): void
@@ -53,6 +56,33 @@ final class TaskOverviewSectionTest extends EngineTestCase
         $this->assertStringNotContainsString('Read the routes', $ofChild);
         $this->assertStringContainsString("The agent that started you works on task {$started->number}", $ofChild);
         $this->assertStringNotContainsString('Your subagents', $ofChild);
+    }
+
+    public function test_the_first_tasks_of_the_agent_and_of_its_parent_are_named_and_the_others_counted(): void
+    {
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+        $ofParent = $this->taskOf($parent, 'Fix the socket');
+        $ofChild = $this->taskOf($child, 'Read the routes');
+        $section = $this->app->make(TaskOverviewSection::class);
+
+        $this->dispatch(new UpdateTaskCommand($ofParent->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
+        $this->copyRecord('tasks', $ofParent->id, 4);
+        // One more than the list holds, as the next task of an agent stands in focus.
+        $this->copyRecord('tasks', $ofChild->id, ShortList::LIMIT);
+
+        $leftOut = trans_choice('tasks.overview.left_out', 1);
+        $leftOutOfParent = trans_choice('tasks.overview.of_parent_left_out', 1);
+
+        $this->assertNotContains($leftOut, $section->linesFor($child));
+        $this->assertNotContains($leftOutOfParent, $section->linesFor($child));
+
+        $this->copyRecord('tasks', $ofParent->id, 1);
+        $this->copyRecord('tasks', $ofChild->id, 1);
+
+        $this->assertContains($leftOut, $section->linesFor($child));
+        $this->assertContains($leftOutOfParent, $section->linesFor($child));
     }
 
     private function linesFor(Actor $actor): string

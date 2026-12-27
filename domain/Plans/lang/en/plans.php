@@ -187,6 +187,7 @@ return [
     // ----------[ Overview ]----------
 
     'overview.heading' => 'Your other plans',
+    'overview.left_out' => '{1} - One more plan: find it with plans_index.|[2,*] - :count more plans: find them with plans_index.',
     'overview.plan' => '- Plan :number (plan::id), :status: :title',
     'overview.worked_on' => 'Your plan',
 ];

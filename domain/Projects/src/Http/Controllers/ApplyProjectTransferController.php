@@ -10,7 +10,6 @@ use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Http\Requests\ApplyProjectTransferRequest;
 use Domain\Projects\Support\TransferApplier;
 use Illuminate\Http\Response;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Keeps the files a linked machine sends for a transfer and starts writing them into a copy of the project's files; a
@@ -27,15 +26,10 @@ final readonly class ApplyProjectTransferController
      */
     public function __invoke(ApplyProjectTransferRequest $request, string $transfer): Response
     {
-        $project = $request->project();
+        $record = $request->transfer($transfer);
+        $data = $this->stagedChoiceOf($request, $record->id);
 
-        if (! $project->hasTransfer($transfer)) {
-            throw new NotFoundHttpException();
-        }
-
-        $data = $this->stagedChoiceOf($request, $transfer);
-
-        $this->commands->dispatch(new ApplyProjectTransferCommand($project->id, $transfer, $data));
+        $this->commands->dispatch(new ApplyProjectTransferCommand($record->project_id, $record->id, $data));
 
         return new Response(self::SENDING, 202, ['Content-Type' => 'text/plain']);
     }

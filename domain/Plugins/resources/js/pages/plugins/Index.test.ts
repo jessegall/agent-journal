@@ -52,6 +52,7 @@ const SEARCH = {
 /** One plugin of the list, in the section. */
 function plugin(label: string, section: string, step: PluginListItemData["step"] = null): PluginListItemData {
     return {
+        image: null,
         key: label,
         label,
         line: "Included",

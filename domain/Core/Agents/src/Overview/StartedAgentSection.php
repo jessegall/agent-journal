@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
+use App\Engine\Overview\ShortList;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\BusyAgentReader;
 use Override;
@@ -54,7 +55,9 @@ final readonly class StartedAgentSection implements OverviewSection
      */
     private function linesOf(Agent $agent): array
     {
-        return $this->children->atWorkFor($agent->id)->load('assignment')->map(self::lineOf(...))->values()->all();
+        $children = $this->children->atWorkFor($agent->id)->load('assignment')->toBase();
+
+        return ShortList::ofRecords($children, self::lineOf(...), 'agents.overview.started_agents_left_out');
     }
 
     /**

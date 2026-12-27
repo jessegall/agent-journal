@@ -3,6 +3,7 @@ import imports from './imports'
 import publications from './publications'
 import git from './git'
 import github from './github'
+import icons from './icons'
 import approve from './approve'
 import gitServers from './git-servers'
 import token from './token'
@@ -370,6 +371,7 @@ const integrations = {
     git: Object.assign(git, git),
     github: Object.assign(github, github),
     connect: Object.assign(connect, connect),
+    icons: Object.assign(icons, icons),
     approve: Object.assign(approve, approve),
     gitServers: Object.assign(gitServers, gitServers),
     token: Object.assign(token, token),

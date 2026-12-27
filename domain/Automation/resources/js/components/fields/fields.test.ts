@@ -202,6 +202,7 @@ describe("the limits of an automation", () => {
 
 describe("the integrations of an automation", () => {
     const integration = (values: Partial<AutomationIntegrationData>): AutomationIntegrationData => ({
+        image: null,
         key: "account:a1",
         reference: "account:a1",
         name: "Sentry",

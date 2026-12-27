@@ -130,10 +130,10 @@ final class ScreenTour
 
             $visit = $visits[$screen->key] = ($visits[$screen->key] ?? 0) + 1;
             $passingMove = ($this->passingMoves)($screen, $visit);
-            $last = $passingMove === null ? $screen : null;
+            $last = $screen;
 
-            if ($last !== null) {
-                $this->map->add($last);
+            if ($passingMove === null) {
+                $this->map->add($screen);
             }
 
             $move = $passingMove ?? $this->map->moveOn($screen);

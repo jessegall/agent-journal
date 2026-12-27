@@ -60,20 +60,25 @@ const emit = defineEmits<{
     toggleCard: [entryId: string];
 }>();
 
+const WAITING = translate("chat.frontend.connection.waiting");
+
+const NO_PLACES: CardPlaces = {
+    emptyIds: new Set(),
+    joinedIds: new Set(),
+    openIds: new Set(),
+    cards: new Map(),
+};
+
 // ----------[ State ]----------
 
-const WAITING = translate("chat.frontend.connection.waiting");
 const NONE: ReadonlySet<string> = new Set();
-const NO_PLACES: CardPlaces = { emptyIds: NONE, joinedIds: NONE, openIds: NONE, cards: new Map() };
 
 // ----------[ Methods ]----------
 
-/** The entries of the turn that are of the type of this one, which is all of them. */
 function alike<TEntry extends ChatEntry>({ type }: TEntry): TEntry[] {
     return props.turn.marks.filter((mark): mark is TEntry => mark.type === type);
 }
 
-/** Whether the other place the chat is shared with did not get the message yet. */
 function waitsElsewhere({ id }: ChatMessageEntryData): boolean {
     return props.waitingIds?.includes(id) ?? false;
 }
@@ -94,7 +99,7 @@ function momentsOf(entries: ChatMomentEntryData[]) {
                 />
             </template>
             <template v-else>
-                <RecordCard :card="item.card" @changed="emit('readAgain', item)" />
+                <RecordCard :card="item.card" :quote="item.quote" @changed="emit('readAgain', item)" />
             </template>
         </template>
         <template #moment="{ item }">

@@ -31,6 +31,7 @@ final class IntegrationAccountReaderData extends RecordReaderData
     {
         $reader = self::titled($integrationAccount->displayName())
             ->withIcon($integrationAccount->icon())
+            ->withImage($integrationAccount->image())
             ->withMeta(__('integrations.account.from_integration_account.with_meta', [
                 'number' => $integrationAccount->number,
             ]))

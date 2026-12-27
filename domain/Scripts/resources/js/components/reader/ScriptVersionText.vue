@@ -29,6 +29,7 @@ const textId = useId();
 // ----------[ Computed ]----------
 
 const savedTime = computed(() => props.version.savedAt && fullDayTime(props.version.savedAt, new Date()));
+
 const lines = computed(() => {
     const before = new Set(props.version.sourceBefore?.split("\n") ?? []);
 

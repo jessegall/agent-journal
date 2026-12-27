@@ -369,6 +369,7 @@ return [
     // ----------[ Overview ]----------
 
     'overview.heading' => 'Your projects',
+    'overview.left_out' => '{1} - One more project folder: find it with projects_index.|[2,*] - :count more project folders: find them with projects_index.',
 
     // ----------[ Pages ]----------
 

@@ -26,6 +26,7 @@ use Domain\Integrations\Actions\ProfileActionLimit;
 use Domain\Integrations\Actions\ReadActionsGrant;
 use Domain\Integrations\Automation\AccountServiceSource;
 use Domain\Integrations\Automation\AutomationAllowanceSource;
+use Domain\Integrations\Automation\ErrorExample;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
@@ -50,6 +51,7 @@ use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantComm
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
 use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
 use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
+use Domain\Integrations\Commands\KeepServiceIcon\KeepServiceIconCommand;
 use Domain\Integrations\Commands\LimitChats\LimitChatsCommand;
 use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
 use Domain\Integrations\Commands\NoteKeyEnd\NoteKeyEndCommand;
@@ -104,6 +106,7 @@ use Domain\Integrations\Http\ProjectRepositorySource;
 use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
+use Domain\Integrations\Jobs\FindServiceIcons;
 use Domain\Integrations\Jobs\NoteEndingKeys;
 use Domain\Integrations\Jobs\ResumeCloneWork;
 use Domain\Integrations\Jobs\UpdateUseRequester;
@@ -166,6 +169,7 @@ use Override;
     commands: [
         ForgetRepositoryRefusalCommand::class,
         KeepRepositoryRefusalCommand::class,
+        KeepServiceIconCommand::class,
         AddChatRepositoryCommand::class,
         AskForChatRepositoryCommand::class,
         DeleteRepositoryGrantCommand::class,
@@ -266,6 +270,7 @@ use Override;
         AccountAccessSource::class,
         ProjectRepositorySource::class,
         ResumeCloneWork::class,
+        FindServiceIcons::class,
         UpdateUseRequester::class,
         NoteEndingKeys::class,
         ReadActionsGrant::class,
@@ -273,6 +278,7 @@ use Override;
         ProfileActionLimit::class,
         AutomationAllowanceSource::class,
         AccountServiceSource::class,
+        ErrorExample::class,
         GithubIssueOfferSource::class,
         SharedChatWorkSource::class,
         IntegrationChangeCard::class,

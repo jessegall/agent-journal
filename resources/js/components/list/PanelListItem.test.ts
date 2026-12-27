@@ -32,6 +32,7 @@ function markedItem(iconStatus: IconStatus, isDashed = false): PanelItemData {
         section: null,
         ownerGroup: null,
         sharedWith: null,
+        image: null,
         contextMenu: null,
         actions: [],
         group: null,

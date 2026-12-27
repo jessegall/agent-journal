@@ -6,18 +6,26 @@ namespace Domain\Core\Agents\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\Paginated;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Overview\OverviewReader;
+use App\Engine\Overview\ShortList;
+use App\Engine\Publishing\Contracts\PublishedTextReader;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\JournalTool;
+use Domain\Core\Agents\Enums\OverviewPart;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
-use Domain\Core\Inboxes\MessageHeaders;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
+use Override;
 
 /**
  * Gives an agent everything it needs to go on: what waits for it, what it holds, and what to do next.
@@ -40,20 +48,54 @@ final class ReadOverviewTool extends JournalTool
         private readonly CurrentActor $current,
         private readonly OverviewReader $overview,
         private readonly InboxesApi $inboxes,
+        private readonly PublishedTextReader $publishedText,
     ) {}
 
     /**
-     * Gives the overview of the acting agent.
+     * Gives the overview of the acting agent, or the text on how to work with the journal.
      */
-    public function handle(): Response
+    public function handle(Request $request): Response
     {
         $actor = $this->current->actor();
+        $part = $request->enum('part', OverviewPart::class, OverviewPart::Overview);
+
+        foreach ($this->journalTextFor($actor, $part) as $text) {
+            return Response::text($text);
+        }
+
         $texts = $this->overview->textsFor($actor);
         $waiting = $this->waitingMessagesOf($actor);
 
         return Response::text(
             implode(OverviewReader::SEPARATOR, [...$texts, ...$waiting, __('agents.overview.next')]),
         );
+    }
+
+    /**
+     * The arguments of the tool.
+     */
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        $parts = array_column(OverviewPart::cases(), 'value');
+
+        return ['part' => $schema->string()->enum($parts)->description(__('agents.mcp.tools.read_overview.part'))];
+    }
+
+    /**
+     * How to work with the journal, when that part is read; none for an agent without such a text.
+     *
+     * @param  Actor  $actor
+     * @param  OverviewPart  $part
+     * @return Option<string>
+     */
+    private function journalTextFor(Actor $actor, OverviewPart $part): Option
+    {
+        if ($part->isNot(OverviewPart::Journal)) {
+            return new None();
+        }
+
+        return $this->publishedText->textOf($actor->actorId());
     }
 
     /**
@@ -65,8 +107,11 @@ final class ReadOverviewTool extends JournalTool
     private function waitingMessagesOf(Actor $actor): array
     {
         $filters = MessageFilters::all()->forActor($actor)->waitingFor($actor)->first(self::MESSAGE_LIMIT);
+        $waiting = $this->inboxes->findMessages($filters, new Paginated(self::MESSAGE_LIMIT));
+        $lines = array_map(self::lineOf(...), $waiting->items());
+        $leftOut = $waiting->total() - count($lines);
 
-        $lines = $this->inboxes->findMessages($filters, new MessageHeaders())->map(self::lineOf(...))->values()->all();
+        array_push($lines, ...ShortList::othersLine($leftOut, 'agents.overview.messages_left_out'));
 
         if ($lines === []) {
             return [];

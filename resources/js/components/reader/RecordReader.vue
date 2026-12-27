@@ -65,6 +65,7 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
                 :meta="reader.meta"
                 :icon="reader.icon"
                 :icon-status="reader.iconStatus"
+                :image="reader.image"
                 :context-menu="reader.contextMenu"
                 :menu="reader.menu"
                 :title-on-page="titleOnPage"

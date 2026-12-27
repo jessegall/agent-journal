@@ -104,8 +104,8 @@ final readonly class AutomationStartReader
      */
     private static function whenIconOf(AutomationExample $example, array $icons): Icon
     {
-        return Option::fromValue($example->trigger['key'] ?? null)
+        return $example->trigger->eventKey()
             ->flatMap(Option::fromArraysValue($icons, ?))
-            ->getOrElse($example->triggerType()->icon());
+            ->getOrElse($example->trigger->type->icon());
     }
 }

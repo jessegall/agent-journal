@@ -269,7 +269,10 @@ trait MakesChatEvents
 
         $this->asActor($this->agentIn($chatId), function () use ($chatId): void {
             $this->workInRun($this->current()->actor(), $chatId);
-            $this->dockQuestion($chatId);
+
+            $question = CreateDockItemData::new($this->recordOfType('question'));
+
+            $this->dispatch(new CreateDockItemCommand($chatId, $question));
         });
 
         yield 'a question is docked';

@@ -217,7 +217,6 @@ act_on() {
         show_menu) run_screen "$JOURNAL_COMMANDS/$(action_value "$action" menu)" "$2" ;;
         open_in_browser) open_state_address "$action" "$2" ;;
         open_page) open_page "$action" ;;
-        fetch_menu | post_choice) show_fetched_screen "$action" "$2" ;;
         *) return 3 ;;
     esac
 }
@@ -228,54 +227,6 @@ keep_typed() {
     [ -n "$2" ] || return 0
     printf '%s\n' "$1" | jq -c '.values | if type == "object" then . else {} end' > "$2.typed" 2> /dev/null || :
     printf '%s\n' "$1" | jq -c '.seen | if type == "object" then . else {} end' > "$2.seen" 2> /dev/null || :
-}
-
-# Asks the journal for the screen an action names, and shows it where the action's target says: above the open screen,
-# in its place, or in place of the first one, closing every screen above it. Keeps the open screen when the journal
-# does not answer.
-show_fetched_screen() {
-    local action=$1 typed=${2:+$2.typed} folder status=0
-    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 3
-    if [ "$(printf '%s\n' "$action" | jq -r .type)" = post_choice ]; then
-        post_choice "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$(action_value "$action" address)" \
-            "$(action_value "$action" screen)" "$(action_value "$action" button)" "$MENU_OPEN" "$folder/screen.json" "$typed" || status=$?
-    else
-        fetch_screen "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$(action_value "$action" address)" "$folder/screen.json" 20 ||
-            status=$?
-    fi
-    [ "$status" -eq 0 ] || { rm -rf -- "$folder"; return 3; }
-    keep_focus "$folder/screen.json" "$(action_value "$action" button)"
-    apply_screen_target "$(action_value "$action" target)" "$folder/screen.json" || status=$?
-    rm -rf -- "$folder"
-    return "$status"
-}
-
-# Puts the screen where the target says, and ends as the open screen goes on from there: a screen shown above it keeps
-# the open one when it is left.
-apply_screen_target() {
-    local status=0
-    case "$1" in
-        open)
-            replace_screen "$2" "$MENU_OPEN"
-            return 3
-            ;;
-        first)
-            replace_screen "$2" "$MENU_FIRST"
-            return 4
-            ;;
-        *)
-            run_screen "$2" || status=$?
-            [ "$status" -gt 1 ] || status=3
-            return "$status"
-            ;;
-    esac
-}
-
-# Puts the cursor of the screen on the row of the name when the screen has one, as when a chosen file is marked.
-keep_focus() {
-    [ -n "$2" ] || return 0
-    jq --arg focus "$2" 'if [.sections[] | .items[]? | .key] | index($focus) then . + {focus: $focus} else . end' "$1" \
-        > "$1.focused" && mv "$1.focused" "$1"
 }
 
 # Shows a page's address and opens it in the browser once the user agrees; the folder's key never goes along.
@@ -450,7 +401,8 @@ fill_screen() {
 }
 
 # The screen as plain lines, its marks filled from the values: a numbered row is chosen by its number, fields are typed
-# one by one, Enter goes on where the screen offers it, and a screen of work waits until the work says it is finished.
+# one by one, Enter goes on where the screen offers it, a screen of work follows it until it is finished, and any other
+# goes back at Enter.
 show_screen_plainly() {
     local screen=$1 values=${2:-} shown status=0
     shown=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
@@ -459,14 +411,14 @@ show_screen_plainly() {
     else
         cp "$screen" "$shown" || status=1
     fi
-    [ "$status" -ne 0 ] || choose_plainly "$shown" "$values" || status=$?
+    [ "$status" -ne 0 ] || choose_plainly "$shown" "$values" "$screen" || status=$?
     rm -f -- "$shown"
     return "$status"
 }
 
 choose_plainly() {
     local line
-    jq -r -f "$JOURNAL_BUNDLE/screen-plain.jq" "$1" > /dev/tty || return 1
+    jq -r --argjson now "$(date +%s)" -f "$JOURNAL_BUNDLE/screen-plain.jq" "$1" > /dev/tty || return 1
     case "$(jq -r -f "$JOURNAL_BUNDLE/screen-plain-input.jq" "$1")" in
         fields) type_fields_plainly "$1" ;;
         enter)
@@ -474,17 +426,48 @@ choose_plainly() {
             IFS= read -r line < /dev/tty || return 1
             printf '%s\n' '{"action":"choose","key":"","values":{},"choices":{}}'
             ;;
-        wait)
-            until [ -n "$2" ] && is_work_finished "$2"; do
-                sleep 1
-            done
+        wait) follow_work_plainly "$3" "$2" ;;
+        back)
+            printf '%s ' "$(print_text menu.press_enter_back)" > /dev/tty
+            IFS= read -r line < /dev/tty || :
+            return 1
             ;;
-        *)
-            printf '%s' '> ' > /dev/tty
-            IFS= read -r line < /dev/tty || return 1
-            jq -c --arg answer "$line" -f "$JOURNAL_BUNDLE/screen-plain-answer.jq" "$1"
-            ;;
+        *) choose_number_plainly "$1" ;;
     esac
+}
+
+# Asks for the number of a choice until one of them is typed, and gives that choice.
+choose_number_plainly() {
+    local line choice
+    while :; do
+        printf '%s' '> ' > /dev/tty
+        IFS= read -r line < /dev/tty || return 1
+        choice=$(jq -c --arg answer "$line" -f "$JOURNAL_BUNDLE/screen-plain-answer.jq" "$1") || return 1
+        [ -z "$choice" ] || break
+        print_text menu.choose_number > /dev/tty
+        jq -r --arg part choices -f "$JOURNAL_BUNDLE/screen-plain.jq" "$1" > /dev/tty || return 1
+    done
+    printf '%s\n' "$choice"
+}
+
+# Waits until the work of the screen is finished, and writes how far it is each time that changes: its step, every ten
+# percent and every minute.
+follow_work_plainly() {
+    local screen=$1 values=$2 begun seen= line
+    begun=$(date +%s)
+    until is_work_finished "$values"; do
+        line=$(print_work_line "$screen" "$values" "$begun") || line=$seen
+        [ -z "$seen" ] || [ "$line" = "$seen" ] || printf '%s\n' "$line" > /dev/tty
+        seen=$line
+        sleep 1
+    done
+}
+
+# How far the work of the screen is, on one line; work that does not say when it started counts from the time given.
+print_work_line() {
+    jq -c --argjson state "$(print_screen_values "$2")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$1" |
+        jq -c --argjson begun "$3" '.sections |= map(if .type == "progress" then .started |= (numbers // $begun) else . end)' |
+        jq -r --arg part work --argjson now "$(date +%s)" -f "$JOURNAL_BUNDLE/screen-plain.jq"
 }
 
 # Asks for each field in turn, offering its value; Enter keeps the value shown. Gives what was typed as the screen's

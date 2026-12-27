@@ -1618,6 +1618,7 @@ readonly lineType: string | null,
 readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
+readonly image: string | null,
 };
 export type ListPageLayout<TRecord> = {
 results: ListResultsData,
@@ -2129,6 +2130,7 @@ readonly lineType: string | null,
 readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
+readonly image: string | null,
 };
 export type PanelItemMarkData = {
 readonly driver: DriverMarkData,
@@ -2192,6 +2194,7 @@ readonly slots: string,
 readonly hasOlder: boolean,
 readonly emptyText: string,
 };
+export type ProcessListFilter = 'pending' | 'all';
 export type ProcessOutputData = {
 readonly process: ProcessItemData,
 readonly command: string,
@@ -2613,6 +2616,7 @@ readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
 readonly titleExtensions?: ReaderTitleExtensionData[],
+readonly image: string | null,
 };
 export type RecordReceiversData = {
 readonly title: string,

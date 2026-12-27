@@ -17,6 +17,7 @@ export function filePreview(given: Partial<FilePreviewData> = {}): FilePreviewDa
 /** A tile of a file as the server sends it, its thumbnail a text file unless one is given. */
 export function fileTile(key: string, given: Partial<FileTileData> = {}): FileTileData {
     return {
+        image: null,
         key,
         label: `${key}.txt`,
         line: "2 KB · Ada",

@@ -42,6 +42,7 @@ const shown = computed(() =>
         <template v-for="entry in shown" :key="entry.id">
             <ChatCardBar
                 :entry-id="entry.id"
+                :quote="entry.quote"
                 :card="cardOf(entry, places.cards)"
                 :is-empty="places.emptyIds.has(entry.id)"
                 :open="places.openIds.has(entry.id)"

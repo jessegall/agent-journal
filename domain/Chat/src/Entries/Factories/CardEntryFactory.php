@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Entries\Factories;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\ChatCardEntryData;
 use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
 use Domain\Chat\Entries\EntryAuthorList;
+use Domain\Chat\Entries\EntryQuote;
 use Domain\Chat\Entries\EntryRecordList;
 use Domain\Chat\Models\ChatMark;
 use Override;
@@ -28,19 +31,24 @@ final readonly class CardEntryFactory implements MarkEntryFactory
     #[Override]
     public function entryOf(ChatMark $mark): Option
     {
-        return $mark->record()->flatMap($this->records->cardOf(...))->map($this->entryWith($mark, ?));
+        foreach ($mark->record() as $record) {
+            return $this->records->cardOf($record)->map($this->entryWith($mark, $record, ?));
+        }
+
+        return new None();
     }
 
     /**
      * The entry of the mark with the card.
      */
-    private function entryWith(ChatMark $mark, RecordCardData $card): ChatCardEntryData
+    private function entryWith(ChatMark $mark, RecordReference $record, RecordCardData $card): ChatCardEntryData
     {
         return ChatCardEntryData::from([
             ...$this->authors->valuesOf($mark),
             'text' => $card->title,
             'card' => $card,
-            'panelHref' => $mark->record()->flatMap($this->records->addressOf($mark->inbox_id, ?)),
+            'panelHref' => $this->records->addressOf($mark->inbox_id, $record),
+            'quote' => EntryQuote::ofCard($card, $record),
         ]);
     }
 }

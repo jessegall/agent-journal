@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
@@ -51,8 +50,8 @@ final readonly class CheckStarter
         $plugin = Plugin::query()->findOrFail($pluginId);
 
         return $plugin->projectPlugins()
-            ->where('project_id', $projectId)
-            ->where('state', ProjectPluginState::On)
+            ->forProject($projectId)
+            ->switchedOn()
             ->first() ?? throw PluginRefused::notApproved($plugin->key);
     }
 

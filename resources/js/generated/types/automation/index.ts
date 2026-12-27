@@ -102,12 +102,14 @@ readonly updatedAt: string,
 };
 export type AutomationExample = {
 readonly key: string,
+readonly position: number,
+readonly words: string,
 readonly icon: Icon,
 readonly tone: ExampleTone,
 readonly tabs: ExampleTab[],
-readonly trigger: Record<string, any>,
-readonly actionKey: string,
+readonly trigger: ExampleTrigger,
 readonly texts: string[],
+readonly actionKey: string,
 readonly services: string[],
 };
 export type AutomationExampleData = {
@@ -139,6 +141,7 @@ readonly changes: ChangePermission,
 readonly canManage: boolean,
 readonly href: string,
 readonly action: PageActionData | null,
+readonly image: string | null,
 };
 export type AutomationLandingData = {
 readonly start: AutomationStartData,
@@ -167,6 +170,7 @@ readonly lineType: string | null,
 readonly section: string,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
+readonly image: string | null,
 };
 export type AutomationNewPage = {
 start: AutomationStartData,
@@ -527,6 +531,9 @@ readonly key: ExampleTab,
 readonly label: string,
 };
 export type ExampleTone = 'red' | 'orange' | 'yellow' | 'blue' | 'cyan' | 'violet' | 'teal' | 'green';
+export type ExampleTrigger = {
+readonly type: TriggerType,
+};
 export type Execution = {
 readonly runId: string,
 readonly title: string,
@@ -599,6 +606,7 @@ readonly version: number,
 readonly ownerActorId: string,
 readonly href: string,
 readonly action: PageActionData | null,
+readonly image: string | null,
 };
 export type ServiceState = 'connected' | 'sign_in_needed' | 'signing_in' | 'elsewhere' | 'no_answer' | 'not_connected' | 'gone';
 export type SkippedTimesData = {

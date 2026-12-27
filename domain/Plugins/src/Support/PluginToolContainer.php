@@ -46,10 +46,8 @@ final readonly class PluginToolContainer
     private const int SECONDS_LIMIT = 25;
 
     /**
-     * The most bytes one environment variable takes once packed, and over how many of them the input may go.
+     * The most environment variables one input is split into.
      */
-    private const int PACKED_BYTES_LIMIT = 120_000;
-
     private const int INPUT_PIECES_LIMIT = 8;
 
     /**
@@ -154,8 +152,8 @@ final readonly class PluginToolContainer
      */
     private static function piecesOf(object $values): array
     {
-        $packed = base64_encode((string) gzencode(json_encode($values, JSON_THROW_ON_ERROR)));
-        $pieces = str_split($packed, self::PACKED_BYTES_LIMIT);
+        $packed = PackedFiles::of($values, JSON_THROW_ON_ERROR);
+        $pieces = str_split($packed, PackedFiles::BYTES_LIMIT);
 
         if (count($pieces) > self::INPUT_PIECES_LIMIT) {
             throw PluginRefused::toolTooLarge();

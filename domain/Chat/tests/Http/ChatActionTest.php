@@ -300,10 +300,10 @@ final class ChatActionTest extends EngineTestCase
         $this->post(
             $this->addressOf(UpdateMessageCommand::class, $chat->id, ['message' => $theirs->id]),
             ['body' => 'Yours'],
-        )->assertNotFound();
+        )->assertSessionHasErrors('form');
         $this->post(
             $this->addressOf(DeleteMessageCommand::class, $chat->id, ['message' => $theirs->id]),
-        )->assertNotFound();
+        )->assertSessionHasErrors('form');
 
         $this->assertSame(['Mine'], $this->bodiesIn($chat->id));
     }

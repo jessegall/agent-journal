@@ -8,7 +8,6 @@ use App\Engine\Docker\Contracts\DiskSpaceReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\VolumeInspection;
-use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -16,6 +15,7 @@ use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Resources\ProjectStorageResource;
 
 /**
@@ -90,12 +90,7 @@ final readonly class StorageInspector
             return StorageInspectionData::of($storage, ProjectStorageStatus::Missing, None::create());
         }
 
-        $labels = [
-            VolumeLabel::Storage->value => $storage->id,
-            VolumeLabel::Generation->value => $storage->generation,
-        ];
-
-        if (! $found->hasLabels($labels)) {
+        if (! ProjectStorage::matchesVolume($storage, $found)) {
             return StorageInspectionData::of($storage, ProjectStorageStatus::Changed, None::create());
         }
 

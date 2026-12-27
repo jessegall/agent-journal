@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace Domain\Chat\Entries\Factories;
 
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\AgentMessageData;
 use Domain\Chat\Data\AgentMessageEntryData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
 use Domain\Chat\Entries\Dto\MessageBox;
 use Domain\Chat\Entries\EntryAuthorList;
+use Domain\Chat\Entries\EntryQuote;
 use Domain\Chat\Http\Requests\AgentMessagesRequest;
 use Domain\Chat\Models\ChatMark;
+use Domain\Core\Inboxes\Models\Message;
 use Override;
 
 /**
@@ -55,14 +59,19 @@ final readonly class AgentMessageEntryFactory implements MarkEntryFactory
             AgentMessagesRequest::OPENED_MESSAGE => $newest->id,
         ], absolute: false);
 
+        $writer = $this->authors->authorOf($newest->actorId);
+        $shown = $this->shownOf($box);
+        $source = RecordReference::to(Message::class, $newest->id);
+
         return AgentMessageEntryData::from([
             ...$this->authors->valuesOf($mark),
             'actorId' => $newest->actorId,
-            'author' => $this->authors->authorOf($newest->actorId),
+            'author' => $writer,
             'text' => ChatReplyData::startOf($newest->body, self::BOX_CHARACTERS),
             'at' => $newest->createdAt->toIso8601String(),
-            'box' => $this->shownOf($box),
+            'box' => $shown,
             'href' => $href,
+            'quote' => EntryQuote::ofTalk($writer, $shown->recipients, $source, new Some($newest->body)),
         ]);
     }
 

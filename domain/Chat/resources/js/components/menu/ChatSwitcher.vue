@@ -101,6 +101,7 @@ function press(event: KeyboardEvent): void {
         :invoker="anchor"
         :width="360"
         keeps-mounted
+        fills-phone
         @placed="focusInput"
     >
         <MenuBody data-chat-choices @keydown="press">

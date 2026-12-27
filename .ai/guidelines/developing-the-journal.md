@@ -482,15 +482,16 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 |---|---|---|
 | While you work | Only the test files you touched | A run of their own, with `isShort`, so they do not wait behind long ones |
 | A change is done, also before installing it in your own journal | The affected ones, with the types and the code rules | `composer test:affected`, once |
-| Publishing something new for everyone | The whole suite | One process, when no other agent tests |
+| About twenty changes, or before a push | The whole suite of each changed domain, every changed test, and of the rest what reaches the change | `composer test:changed -- --since=<commit>` |
+| Publishing something new for everyone | The whole suite | When no other agent tests |
 
 - `composer test:affected` is all a change needs: at most 50 affected tests, then the code rules and PHPStan on the changed
   files and no other file, and the types of the screens when a screen changed. Never run the types or the code rules apart.
 - Code rules that compare files need the whole project, so an affected check leaves them out and says how many. They run,
   like PHPStan over everything, only before publishing for everyone. Never build a check that reads more than what changed.
 - Never run the whole suite to feel safe. When a change touches so much that you doubt what it affects, name the affected folders and run those.
-- Tests always run in one process: `--parallel` only with `--processes=1`. Several agents work on this machine, and
-  their hooks wait for the same processor.
+- Tests run in one process while other agents work on this machine, as their hooks wait for the same processor. Are you
+  the only one who tests? Then `--processes=4` at most.
 - A test in the folder of a domain boots only what it needs: the core domains, its own domain with what that one requires,
   and each optional domain named in `#[RequiresOptionalDomain(…)]` on the test, on a trait it uses or on the class it tests.
   Does it need another domain? Then it crosses a border: mark it when that domain is optional for yours, take the record of

@@ -59,13 +59,16 @@ final class ScreenMap
     }
 
     /**
-     * Notes that the move was taken on the screen and which one it led to; none for a move that ended the script.
+     * Notes which screen the move led to, none for one that ended the script, and that it was taken on a screen the tour is
+     * for. A screen it only passes stands on the map too, as the way to the others may lie through it.
      */
     public function note(WalkedScreen $screen, ScreenMove $move, WalkedScreen|null $next = null): void
     {
-        unset($this->untaken[$screen->key][$move->key]);
+        if (isset($this->taken[$screen->key])) {
+            unset($this->untaken[$screen->key][$move->key]);
 
-        $this->taken[$screen->key][$move->key] = true;
+            $this->taken[$screen->key][$move->key] = true;
+        }
 
         if ($next !== null) {
             $this->leadsTo[self::positionOf($screen)][$move->key] = self::positionOf($next);

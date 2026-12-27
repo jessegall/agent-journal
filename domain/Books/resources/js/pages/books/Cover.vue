@@ -22,14 +22,14 @@ defineOptions({
     inheritAttrs: false,
 });
 
-// ----------[ Composables ]----------
-
-useRoomForChat();
-
 // ----------[ Computed ]----------
 
 const isLong = computed(() => props.outline.length > 0);
 const firstPage = computed(() => props.chapters.flatMap((chapter) => chapter.pages)[0]);
+
+// ----------[ Lifecycle ]----------
+
+useRoomForChat();
 </script>
 
 <template>

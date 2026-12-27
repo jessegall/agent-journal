@@ -147,6 +147,17 @@ final class AutomationIntegrationDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the image set.
+     *
+     * @param  Option<string>|string  $image
+     * @return self
+     */
+    public function image(mixed $image): self
+    {
+        return $this->with('image', $image);
+    }
+
+    /**
      * The AutomationIntegrationData of the values set; refused while a required value is missing.
      *
      * @return AutomationIntegrationData

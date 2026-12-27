@@ -1,7 +1,7 @@
 # The ends of processes the journal did not get while they ran, kept in the folder of their chat. It uses
 # signed-request.sh.
 
-# The most the journal keeps of what a command printed, as in run-process.sh.
+# The most the journal keeps of what a command printed.
 OUTPUT_BYTES_LIMIT=262144
 
 # Reports the ends the journal did not take from their runner, which gave up, each after what the command printed.

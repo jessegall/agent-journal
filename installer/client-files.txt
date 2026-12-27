@@ -63,6 +63,7 @@ lib/newest-script.sh	domain/Terminals/resources/terminal/lib/newest-script.sh
 lib/plain-settings.sh	domain/Projects/resources/checkout/lib/plain-settings.sh
 lib/private-paths.sh	domain/Projects/resources/file-transfer/private-paths.sh
 lib/processor-times.sh	domain/Terminals/resources/terminal/lib/processor-times.sh
+lib/programs/terminal.sh	domain/Terminals/resources/terminal/lib/programs/terminal.sh
 lib/project-guides/claude.txt	resources/terminal-drivers/claude/lib/project-guides/claude.txt
 lib/project-guides/codex.txt	resources/terminal-drivers/codex/lib/project-guides/codex.txt
 lib/project-instructions.sh	resources/terminal-drivers/claude/lib/project-instructions.sh

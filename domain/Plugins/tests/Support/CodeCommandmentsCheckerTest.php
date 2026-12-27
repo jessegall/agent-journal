@@ -16,6 +16,7 @@ use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Support\WholeProjectChecker;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -23,6 +24,11 @@ use Tests\Support\EngineTestCase;
 #[Tests(CodeCommandmentsChecker::class)]
 final class CodeCommandmentsCheckerTest extends EngineTestCase
 {
+    /**
+     * The most bytes Linux takes for one variable of a program, with its name.
+     */
+    private const int LONGEST_VARIABLE = 131_072;
+
     private const string SNAPSHOT = "head\tabc\nreach\tchanges\nchange\t M\tsrc/Order.php\n"
         ."change\tD \tsrc/Gone.php\nchange\t??\tnotes.md\nchange\tR \tsrc/Old.php -> src/New.php\n"
         ."lines\t3\t9\tsrc/Order.php\nlines\t20\t20\tsrc/Order.php\nfile\tf00\t3\tsrc/Order.php\nfile\tf01\t3\tsrc/New.php\n"
@@ -132,6 +138,22 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
 
         $this->assertSame([['path' => 'a.vue']], self::filesHandedTo($environment));
         $this->assertNotContains('READS=files', $environment);
+    }
+
+    public function test_thousands_of_changed_files_go_to_the_container_in_pieces_that_each_fit_in_a_variable(): void
+    {
+        $docker = $this->dockerPrints(0, self::REPORT);
+        $names = array_map(static fn (int $number): string => hash('sha256', (string) $number).'.vue', range(1, 4000));
+        $lines = array_map(static fn (string $name): string => "change\t M\t{$name}\nfile\tf00\t3\t{$name}\n", $names);
+
+        $this->reportOn("head\tabc\nreach\tchanges\n".implode('', $lines)."result\tcaptured\n", ['**/*.vue']);
+
+        $environment = $docker->startedContainers[0]->environmentEntries();
+        $longest = max(array_map(strlen(...), $environment));
+
+        $this->assertEqualsCanonicalizing($names, array_column(self::filesHandedTo($environment), 'path'));
+        $this->assertLessThan(self::LONGEST_VARIABLE, $longest);
+        $this->assertNotEmpty(preg_grep('/^CHANGES_1=/', $environment));
     }
 
     public function test_the_projects_own_settings_leave_out_files_and_rules(): void
@@ -370,9 +392,9 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
      */
     private static function filesHandedTo(array $environment): array
     {
-        $entry = array_find($environment, static fn (string $entry): bool => str_starts_with($entry, 'CHANGES='));
-        $packed = base64_decode(substr((string) $entry, strlen('CHANGES=')));
+        $pieces = array_filter($environment, static fn (string $entry): bool => str_starts_with($entry, 'CHANGES_'));
+        $packed = implode('', array_map(static fn (string $entry): string => Str::after($entry, '='), $pieces));
 
-        return (array) json_decode((string) gzdecode($packed), true);
+        return (array) json_decode((string) gzdecode(base64_decode($packed)), true);
     }
 }

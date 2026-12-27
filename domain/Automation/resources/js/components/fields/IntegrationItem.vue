@@ -70,6 +70,7 @@ const permission = computed({
 <template>
     <FieldRecord
         :icon="integration.icon"
+        :image="integration.image"
         :title="integration.name"
         :line="line"
         :line-tone="tone"

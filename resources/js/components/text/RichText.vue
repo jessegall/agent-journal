@@ -1,20 +1,23 @@
 <script setup lang="ts">
-/**
- * A text the journal's safe Markdown renderer turned into HTML on the server, such as a report's or a revision's text.
- * Its code blocks are coloured by the language they name, in the colour scheme chosen for all code, and its diagrams are
- * drawn.
- */
 import { useTemplateRef } from "vue";
 import FlowDiagram from "@components/reading/FlowDiagram.vue";
 import CodeText from "./CodeText.vue";
 import { useDiagrams } from "./useDiagrams";
 import { useCodeColoring } from "@shared/useCodeColors";
 
+/**
+ * A text the journal's safe Markdown renderer turned into HTML on the server, such as a report's or a revision's text.
+ * Its code blocks are coloured by the language they name, in the colour scheme chosen for all code, and its diagrams are
+ * drawn.
+ */
+
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     html: string;
 }>();
+
+// ----------[ State ]----------
 
 const text = useTemplateRef<HTMLElement>("text");
 
@@ -24,6 +27,8 @@ const diagrams = useDiagrams(
     () => text.value,
     () => props.html,
 );
+
+// ----------[ Lifecycle ]----------
 
 useCodeColoring(
     () => text.value,

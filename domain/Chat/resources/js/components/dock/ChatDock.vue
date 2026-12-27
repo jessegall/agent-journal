@@ -45,9 +45,11 @@ const dockedItems = computed(() => openItems.value.filter((item) => !isFloating(
 const waitingCount = computed(() => dockedItems.value.filter(waitsForViewer).length);
 const finishedItems = computed(() => dockedItems.value.filter(joinsFinished));
 const hasFinishedLine = computed(() => finishedItems.value.length > 1);
+
 const shownItems = computed(() =>
     hasFinishedLine.value ? dockedItems.value.filter((item) => !joinsFinished(item)) : dockedItems.value,
 );
+
 const hasTopLine = computed(() => dockedItems.value.length > 1);
 const isOpen = computed(() => !hasTopLine.value || !folds.isDockCollapsed(props.dock.chatKey, itemKeys.value));
 

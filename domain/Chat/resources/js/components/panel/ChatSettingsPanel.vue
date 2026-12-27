@@ -9,6 +9,10 @@ import type { ChatSettingsData } from "@generated/types/chat";
  * The settings of a chat, each a switch under what it is about. Whoever only reads along sees how they stand.
  */
 
+// ----------[ Types ]----------
+
+type Setting = "letsReadOutside" | "notifiesWhenBehind";
+
 // ----------[ Setup ]----------
 
 const props = defineProps<{
@@ -18,8 +22,6 @@ const props = defineProps<{
 defineOptions({
     inheritAttrs: false,
 });
-
-type Setting = "letsReadOutside" | "notifiesWhenBehind";
 
 const GROUPS: { heading: string; setting: Setting; label: string }[] = [
     {
@@ -34,7 +36,7 @@ const GROUPS: { heading: string; setting: Setting; label: string }[] = [
     },
 ];
 
-// ----------[ Composables ]----------
+// ----------[ State ]----------
 
 const change = useForm({});
 

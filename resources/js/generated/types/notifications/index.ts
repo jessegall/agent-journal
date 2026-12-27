@@ -42,6 +42,7 @@ readonly lineType: string | null,
 readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
+readonly image: string | null,
 };
 export type NotificationReaderData = {
 readonly title: string,
@@ -73,6 +74,7 @@ readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
 readonly titleExtensions?: ReaderTitleExtensionData[],
+readonly image: string | null,
 };
 export type NotificationResource = {
 readonly id: string,

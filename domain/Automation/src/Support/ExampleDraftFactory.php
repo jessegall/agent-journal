@@ -60,18 +60,20 @@ final readonly class ExampleDraftFactory
      */
     private function triggerOf(AutomationExample $example, Actor $actor, RecordReference $place): array
     {
-        if (! $example->triggerType()->is(TriggerType::Check)) {
-            return $example->trigger;
+        $fields = $example->trigger->formFields();
+
+        if (! $example->trigger->type->is(TriggerType::Check)) {
+            return $fields;
         }
 
         foreach ($this->runners->ownChoice($actor, $place) as $folder) {
             return [
-                ...$example->trigger,
+                ...$fields,
                 'target' => $folder->value,
             ];
         }
 
-        return $example->trigger;
+        return $fields;
     }
 
     /**

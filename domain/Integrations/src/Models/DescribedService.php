@@ -159,7 +159,11 @@ final class DescribedService extends RootModel implements ConnectedService
 
         $this->createVersion($actor, $sealed->service);
 
-        return $this->lockedAccount()->signInTo($sealed);
+        $account = $this->lockedAccount();
+
+        $account->seekIconAgain();
+
+        return $account->signInTo($sealed);
     }
 
     // ----------[ Relations ]----------

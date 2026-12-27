@@ -9,9 +9,11 @@ import { translate } from "@shared/translate";
  * The pages that belong together, such as a project and its dashboards, each a link. Past four, the others are in a menu.
  */
 
-// ----------[ Setup ]----------
+// ----------[ Types ]----------
 
 type PageTab = { label: string; href: string; isOpen?: boolean };
+
+// ----------[ Setup ]----------
 
 const props = defineProps<{
     tabs: readonly PageTab[];

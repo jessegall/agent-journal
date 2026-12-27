@@ -118,7 +118,6 @@ async function keepFocus(): Promise<void> {
     if (focused !== undefined) focusItem(focused, isOnSetting ? "[data-setting-menu] button" : "a");
 }
 
-// The first item in view stays where it is when the lines become higher or lower, without sliding there.
 async function keepPlace(): Promise<void> {
     const pane = scroller();
     const top = pane?.getBoundingClientRect().top ?? 0;

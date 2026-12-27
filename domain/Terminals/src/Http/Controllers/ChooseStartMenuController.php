@@ -76,7 +76,7 @@ final readonly class ChooseStartMenuController
         $option = $request->button();
 
         foreach ($request->item()->filter($options->offers(?, $option)) as $item) {
-            $chosen = $this->reader->optionsFor($project, $options->given->with([$item->value => $option]));
+            $chosen = $this->reader->optionsFor($project, $options->given->choosing($item, $option));
 
             return $this->reader->startMenuOf($project, $chosen)->toMenuResponse();
         }

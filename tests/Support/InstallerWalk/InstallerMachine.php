@@ -41,6 +41,11 @@ final class InstallerMachine implements TouredMachine
     private const string DOMAIN = 'journal.example.com';
 
     /**
+     * An address kept for examples, which no machine has.
+     */
+    private const string OTHER_SERVER = '203.0.113.9';
+
+    /**
      * The programs of the cluster every machine reaches unless its world says otherwise.
      */
     private const array CLUSTER_PROGRAMS = ['kubectl', 'helm', 'k3s'];
@@ -88,6 +93,7 @@ final class InstallerMachine implements TouredMachine
         $this->addMock('id');
         $this->addMock('sudo');
         $this->addMock('dpkg');
+        $this->addMock('getent');
     }
 
     /**
@@ -220,6 +226,15 @@ final class InstallerMachine implements TouredMachine
         }
 
         return $this;
+    }
+
+    /**
+     * Every domain leads to another server, and no public resolver can be asked.
+     */
+    public function pointDomainsElsewhere(): self
+    {
+        return $this->setEnvironment('DOMAIN_ADDRESS', self::OTHER_SERVER)
+            ->setEnvironment('HTTPS_PROXY', 'http://127.0.0.1:1');
     }
 
     /**

@@ -16,7 +16,6 @@ const props = defineProps<{
 // ----------[ Computed ]----------
 
 const isRunning = computed(() => props.now.status === "running");
-
 const command = computed(() => (isRunning.value && props.now.line ? { title: props.now.line, subject: "" } : null));
 </script>
 

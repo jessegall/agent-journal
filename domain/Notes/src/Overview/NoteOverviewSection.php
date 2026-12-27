@@ -6,6 +6,7 @@ namespace Domain\Notes\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
+use App\Engine\Overview\ShortList;
 use App\Engine\Records\Enums\Whose;
 use App\Engine\Records\RecordOwnerFilter;
 use Domain\Notes\Models\Note;
@@ -17,11 +18,6 @@ use Override;
  */
 final readonly class NoteOverviewSection implements OverviewSection
 {
-    /**
-     * The most notes the overview names.
-     */
-    private const int NOTES_LIMIT = 30;
-
     public function __construct(private WorkingProjectReader $projects, private RecordOwnerFilter $owners) {}
 
     /**
@@ -60,18 +56,11 @@ final readonly class NoteOverviewSection implements OverviewSection
      */
     private function linesOf(string $projectId, string $actorId): array
     {
-        $notes = Note::query()->forProject($projectId);
+        $notes = Note::query()->forProject($projectId)->lastChangedFirst();
 
         $this->owners->limit($notes, Whose::Own, $actorId);
 
-        $leftOut = $notes->count() - self::NOTES_LIMIT;
-        $lines = $notes->lastChangedFirst()->limit(self::NOTES_LIMIT)->get()->map(self::lineOf(...))->values()->all();
-
-        if ($leftOut > 0) {
-            $lines[] = trans_choice('notes.overview.left_out', $leftOut);
-        }
-
-        return $lines;
+        return ShortList::ofQuery($notes, self::lineOf(...), 'notes.overview.left_out');
     }
 
     /**

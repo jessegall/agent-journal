@@ -20,7 +20,8 @@ final class IntegrationAccountListItemData extends ListPageItemData
     public static function fromIntegrationAccount(IntegrationAccount $integrationAccount): ListPageItemData
     {
         $href = route('integrations.show', $integrationAccount->id);
-        $item = self::of($integrationAccount->id, $integrationAccount->title(), $integrationAccount->icon(), $href);
+        $item = self::of($integrationAccount->id, $integrationAccount->title(), $integrationAccount->icon(), $href)
+            ->withImage($integrationAccount->image());
 
         $readiness = $integrationAccount->readiness();
 

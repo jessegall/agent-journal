@@ -64,7 +64,7 @@ final readonly class ChangedFileReader
      * @param  list<string>  $paths
      * @return list<string>
      */
-    private static function pathsIn(array $paths): array
+    public static function pathsIn(array $paths): array
     {
         $plain = array_map(static fn (string $path): string => Str::chopStart($path, ['./', '/']), $paths);
 

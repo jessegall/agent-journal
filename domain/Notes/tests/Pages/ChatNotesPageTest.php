@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Notes\Tests\Pages;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Chat\ChatDomain;
 use App\Engine\Records\RecordReference;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Notes\Http\Pages\ChatNotesPage;

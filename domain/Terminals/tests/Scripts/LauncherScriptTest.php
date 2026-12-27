@@ -374,6 +374,14 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertSame('new', $this->written($home, 'model'));
     }
 
+    public function test_the_terminal_actions_fetch_and_post_screens_at_the_named_target(): void
+    {
+        $home = $this->runStartScreen('screen_actions');
+
+        $this->assertSame("3\n4", $this->written($home, 'status'));
+        $this->assertSame("first\nsecond", $this->written($home, 'revisions'));
+    }
+
     public function test_leaving_the_start_screen_ends_quietly(): void
     {
         $home = $this->runStartScreen('esc');

@@ -17,7 +17,9 @@ const props = withDefaults(
         message: ChatReplyData;
         isNew?: boolean;
     }>(),
-    { isNew: false },
+    {
+        isNew: false,
+    },
 );
 
 // ----------[ Computed ]----------
@@ -31,6 +33,7 @@ const label = computed(() => {
         ? translate("chat.frontend.conversation.answer.new")
         : translate("chat.frontend.conversation.answer.to_you");
 });
+
 const quote = computed(() => props.message.text || translate("chat.frontend.conversation.answer.picture"));
 </script>
 

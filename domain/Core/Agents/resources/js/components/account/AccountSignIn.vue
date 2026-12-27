@@ -131,7 +131,6 @@ function startLogin(): void {
         preserveScroll: true,
         onStart: () => followNextLogin(tab),
         onSuccess: () => (didNotStart.value = false),
-        // The dialog says itself that nothing was started, so no notice comes over its buttons.
         onNetworkError: () => (didNotStart.value = true),
         onFinish: () => (isStarting.value = false),
     });

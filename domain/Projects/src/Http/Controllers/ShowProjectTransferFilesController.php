@@ -23,19 +23,17 @@ final readonly class ShowProjectTransferFilesController
      */
     public function __invoke(ProjectTransferDownloadRequest $request, string $transfer): Response
     {
-        $project = $request->project();
+        $record = $request->transfer($transfer);
 
-        $isReady = $project->hasTransfer($transfer) && $project->getTransfer($transfer)->isReady();
-
-        if (! $isReady) {
+        if (! $record->isReady()) {
             throw new NotFoundHttpException();
         }
 
-        if (! $this->applier->hasPacked($transfer)) {
+        if (! $this->applier->hasPacked($record->id)) {
             return new Response(status: 204);
         }
 
-        return new BinaryFileResponse($this->applier->archiveOf($transfer), 200, [
+        return new BinaryFileResponse($this->applier->archiveOf($record->id), 200, [
             'Content-Type' => 'application/x-tar',
             'Cache-Control' => 'no-store',
         ]);

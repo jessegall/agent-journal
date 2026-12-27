@@ -50,9 +50,8 @@ defineOptions({
 
 // ----------[ State ]----------
 
-const form = useForm<Choices>(storedChoices());
-
 const isAsking = ref(false);
+const form = useForm<Choices>(storedChoices());
 
 // ----------[ Computed ]----------
 
@@ -123,9 +122,6 @@ watch(() => props.resources, showStored);
 
 // ----------[ Methods ]----------
 
-/**
- * What stands now: the values of the user, and the memory Docker has while that is not the calculated one.
- */
 function storedChoices(): Choices {
     const { total, agentMemory, agents, commands, shortCommands, current, calculated } = props.resources;
     const given = current === calculated ? null : current;
@@ -164,7 +160,6 @@ function send(): void {
     form.post(apply.url(), { preserveScroll: true, preserveState: true });
 }
 
-/** Docker can get all the computer has, and no more. */
 function readTotal(text: string): number | null {
     const typed = megabytesIn(text);
 

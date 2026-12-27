@@ -12,6 +12,7 @@ use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\ExampleDraftFactory;
+use Domain\Automation\Support\ExampleRegistry;
 use Domain\Automation\Support\Timetable;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\MakesDrafts;
@@ -47,7 +48,9 @@ final class ExampleDraftFactoryTest extends EngineTestCase
         $definition = $draft->definition();
         $gaps = $this->app->make(DraftGapFinder::class)->in($definition, $draft->homeReference());
 
-        $this->assertSame(__("automation.example.{$example}.name"), $definition->title());
+        $name = $this->app->make(ExampleRegistry::class)->find($example)->get()->text('name');
+
+        $this->assertSame($name, $definition->title());
         $this->assertSame($trigger, $definition->textOf('trigger.type'));
         $this->assertSame($action, $definition->textOf('action.key'));
         $this->assertSame($left, $gaps);

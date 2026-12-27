@@ -27,6 +27,7 @@ final class ServiceStanding extends JournalDto
      * @param  string  $ownerActorId  the one who manages it
      * @param  string  $href  where its owner signs in and manages it
      * @param  Option<PageActionData>  $action  what its owner can do about its state, such as Sign in
+     * @param  Option<string>  $image  the address of the icon of the service
      */
     public function __construct(
         public readonly string $reference,
@@ -39,5 +40,6 @@ final class ServiceStanding extends JournalDto
         public readonly string $ownerActorId,
         public readonly string $href,
         public readonly Option $action = new None(),
+        public readonly Option $image = new None(),
     ) {}
 }

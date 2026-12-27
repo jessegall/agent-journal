@@ -65,6 +65,7 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
      * @param  Option<BadgeData>  $badge
      * @param  list<string>|Optional  $titleLine  the labels of the fields a small reader names under the title
      * @param  list<ReaderTitleExtensionData>|Optional  $titleExtensions  what the domains add to the line under the title
+     * @param  Option<string>  $image  the address of the picture in the place of the icon
      */
     public function __construct(
         public readonly string $title,
@@ -106,6 +107,7 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
         public readonly array|Optional $titleLine = new Optional(),
         #[DataCollectionOf(ReaderTitleExtensionData::class)]
         public readonly array|Optional $titleExtensions = new Optional(),
+        public readonly Option $image = new None(),
     ) {}
 
     /**
@@ -174,6 +176,17 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
             'icon' => $icon,
             'iconStatus' => $state,
         ]);
+    }
+
+    /**
+     * The reader with a picture in the place of its icon, such as the icon of a service.
+     *
+     * @param  Option<string>  $image
+     * @return static
+     */
+    public function withImage(Option $image): static
+    {
+        return clone ($this, ['image' => $image]);
     }
 
     /**

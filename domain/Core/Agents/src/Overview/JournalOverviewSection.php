@@ -8,13 +8,15 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Overview\Contracts\OverviewSection;
 use App\Engine\Publishing\Contracts\PublishedTextReader;
+use Domain\Core\Agents\Enums\OverviewPart;
+use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\JournalTeacherReader;
 use Override;
 
 /**
- * How to work with the journal in the overview of an agent on a user's machine when no domain teaches it another way;
- * an agent in a container reads it in its own instructions file.
+ * The line that sends an agent on a user's machine to the text on how to work with the journal, when no domain teaches it
+ * another way; an agent in a container has that text in its own instructions file.
  */
 final readonly class JournalOverviewSection implements OverviewSection
 {
@@ -44,7 +46,18 @@ final readonly class JournalOverviewSection implements OverviewSection
 
         return $worksOnMachine->flatMap(
             fn (): Option => $this->publishedText->textOf($actor->actorId()),
-        )->map(static fn (string $text): array => [$text])
+        )->map(static fn (): array => [self::readingLine()])
             ->getOrElse([]);
+    }
+
+    /**
+     * Where the agent reads the text whole.
+     */
+    private static function readingLine(): string
+    {
+        return __('agents.overview.read_journal', [
+            'tool' => ReadOverviewTool::NAME,
+            'part' => OverviewPart::Journal->value,
+        ]);
     }
 }

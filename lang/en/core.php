@@ -509,6 +509,8 @@ return [
 
     // ----------[ Filters ]----------
 
+    'filters.process_list.all' => 'All',
+    'filters.process_list.pending' => 'Running',
     'filters.system_log.all' => 'All',
     'filters.system_log.errors' => 'Errors',
     'filters.system_log.warnings' => 'Warnings',
@@ -960,6 +962,8 @@ return [
     'mcp.tools.end_record_share.done' => 'Stopped sharing a record',
     'mcp.tools.end_record_share.record.description' => 'The record, written type:id, such as document:01J....',
     'mcp.tools.end_record_share.with.description' => 'Who no longer finds it: the id of an agent, or project.',
+    'mcp.tools.index_processes.description' => 'Lists the processes you started with processes_start, the newest first: those that run or wait for their turn, or all of them with the filter all.',
+    'mcp.tools.index_processes.done' => 'Listed the processes',
     'mcp.tools.index_system_log.description' => 'List what the journal logged, newest first: errors, warnings and notes with their data and where they came from. Use it to find out why something in the journal failed.',
     'mcp.tools.index_system_log.done' => 'Read the system log',
     'mcp.tools.index_system_log.words' => 'Only entries whose message holds these words.',
@@ -1013,6 +1017,7 @@ return [
     'mcp.tools.update_setting.description.its_new_value' => 'Its new value.',
     'mcp.tools.update_setting.key.description' => 'The setting\'s key, such as agents.default_model.',
     'mcp.unknown_arguments' => 'This tool does not take :names. Leave it out and call again: the schema of the tool names everything it takes.',
+    'mcp.unknown_arguments_for' => ':tool takes :required, not :names.',
 
     // ----------[ Overview ]----------
 
@@ -1021,6 +1026,7 @@ return [
     'overview.process.queued' => '- Process :number (:id), waits in the line since :since: :name',
     'overview.process.running' => '- Process :number (:id), runs since :since: :name',
     'overview.processes' => 'Your processes',
+    'overview.processes_left_out' => '{1} - One more process: find it with processes_index.|[2,*] - :count more processes: find them with processes_index.',
 
     // ----------[ Page Action ]----------
 
@@ -1287,6 +1293,7 @@ return [
     'policy.owned_by_another_fixed' => ':record belongs to :owner. Ask :owner to change it.',
     'policy.owner_gone' => ':record belongs to :owner, who is gone. Ask your user to give it to you: Hand over, on its page.',
     'policy.owner_gone_fixed' => ':record belongs to :owner, who is gone. Ask your user to change it.',
+    'policy.read_only' => 'You can read this, but not change it',
     'policy.unavailable' => 'No longer available. Refresh the list.',
 
     // ----------[ Process ]----------
@@ -1686,6 +1693,7 @@ return [
     'terminal_texts.menu.address_elsewhere' => 'The journal answers only on this machine: keep localhost and change the port.',
     'terminal_texts.menu.address_not_here' => ':host does not point at this server. Use its address or a name that leads to it.',
     'terminal_texts.menu.address_server' => 'Give the address of this server, not localhost.',
+    'terminal_texts.menu.choose_number' => 'Type the number of one of the choices.',
     'terminal_texts.menu.cluster_hint' => 'Check that the cluster has room, then try again.',
     'terminal_texts.menu.cluster_named' => 'Cluster: :context',
     'terminal_texts.menu.cluster_namespace' => 'Namespace: :namespace',
@@ -1712,6 +1720,7 @@ return [
     'terminal_texts.menu.preparing_hint' => 'Check that you may write in the folder, then try again.',
     'terminal_texts.menu.preparing_stopped' => 'Preparing stopped',
     'terminal_texts.menu.press_enter' => 'Press Enter to continue.',
+    'terminal_texts.menu.press_enter_back' => 'Press Enter to go back.',
     'terminal_texts.menu.proxy_to_port' => 'Send your proxy to port :port on this server.',
     'terminal_texts.menu.quit' => 'Nothing was installed. What you typed is kept for the next time you run the line.',
     'terminal_texts.menu.reach_note_proxy' => 'Point your proxy for :domain at {field.address}.',

@@ -28,7 +28,6 @@ const SHAPES = {
 };
 
 const ICON_SIZES = { bare: 14, sm: 13, md: 16, lg: 18 };
-
 const SHOWN_MARKS: CornerMark[] = ["waiting", "failed"];
 
 // ----------[ Computed ]----------

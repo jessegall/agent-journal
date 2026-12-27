@@ -58,6 +58,7 @@ const ways = computed(() =>
         label: offered.label,
     })),
 );
+
 const way = computed(() => props.signInForm.ways.find((offered) => offered.key === form.choice));
 const isPageReady = computed(() => !props.signInForm.givenClient || page.client.trim() !== "");
 

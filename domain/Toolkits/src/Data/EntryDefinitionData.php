@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Data;
 use App\Engine\Data\JournalData;
 use Domain\Toolkits\Attributes\ValidEntryDefinition;
 use Domain\Toolkits\Contracts\EntryDefinition;
+use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\StepSource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -74,6 +75,40 @@ final class EntryDefinitionData extends JournalData
             'type' => $this->type->value,
             'value' => $this->typed()->toArray(),
         ];
+    }
+
+    /**
+     * The entries this definition names, each with its required type.
+     *
+     * @return list<EntryLink>
+     */
+    public function links(): array
+    {
+        return $this->typed()->links();
+    }
+
+    /**
+     * Whether this definition is of the given type.
+     */
+    public function hasType(EntryType $type): bool
+    {
+        return $this->type->is($type);
+    }
+
+    /**
+     * The digest of an install step's reviewed recipe.
+     */
+    public function recipeDigest(): string
+    {
+        return (string) $this->value['recipeDigest'];
+    }
+
+    /**
+     * Whether this is an install step of Dockerfile lines.
+     */
+    public function runsLines(): bool
+    {
+        return $this->hasType(EntryType::Step) && $this->stepSource()->is(StepSource::Lines);
     }
 
     /**

@@ -4,36 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Support;
 
+use App\Engine\Domains\Journal;
 use App\Engine\Options\Option;
-use App\Enums\Icon;
+use Domain\Automation\Contracts\ExampleSource;
 use Domain\Automation\Dto\AutomationExample;
-use Domain\Automation\Enums\ExampleTab;
-use Domain\Automation\Enums\ExampleTone;
-use Domain\Automation\Enums\RepeatType;
-use Domain\Automation\Enums\TriggerType;
-use Illuminate\Support\Carbon;
 
 /**
- * The examples of automations the journal comes with, in the order their cards stand in.
+ * The examples of automations every domain brings, in the order their cards stand in.
  */
 final readonly class ExampleRegistry
 {
-    /**
-     * The keys of the actions the examples do.
-     */
-    private const string SEND_MESSAGE = 'chat.send_message';
-
-    private const string START = 'delegation.start_child';
-
-    private const string MAKE_TASK = 'tasks.create';
-
-    private const string NOTIFY = 'notifications.create';
-
-    private const int MONDAY = 1;
-
-    private const int FRIDAY = 5;
-
-    public function __construct(private ActionRegistry $actions, private TriggerRegistry $triggers) {}
+    public function __construct(
+        private Journal $journal,
+        private ActionRegistry $actions,
+        private TriggerRegistry $triggers,
+    ) {}
 
     /**
      * The examples whose event and action an installed domain supplies.
@@ -45,7 +30,12 @@ final readonly class ExampleRegistry
         $actions = $this->actions->keys();
         $events = $this->triggers->keys();
 
-        return array_values(array_filter(self::shipped(), self::isAvailable(?, $actions, $events)));
+        return collect($this->journal->extensions()->implementing(ExampleSource::class)->make())
+            ->flatMap(static fn (ExampleSource $source): array => $source->examples())
+            ->filter(self::isAvailable(?, $actions, $events))
+            ->sortBy(static fn (AutomationExample $example): int => $example->position)
+            ->values()
+            ->all();
     }
 
     /**
@@ -62,27 +52,6 @@ final readonly class ExampleRegistry
     }
 
     /**
-     * Every example the journal comes with.
-     *
-     * @return list<AutomationExample>
-     */
-    private static function shipped(): array
-    {
-        return [
-            self::newErrors(),
-            self::failingTests(),
-            self::morningPlan(),
-            self::finishedTasks(),
-            self::releaseNotes(),
-            self::blockedAgent(),
-            self::oldPackages(),
-            self::siteDown(),
-            self::keptDecisions(),
-            self::oldBranches(),
-        ];
-    }
-
-    /**
      * Whether what it waits for and what it does are both installed.
      *
      * @param  AutomationExample  $example
@@ -96,278 +65,9 @@ final readonly class ExampleRegistry
             return false;
         }
 
-        if (! $example->triggerType()->is(TriggerType::Event)) {
-            return true;
-        }
-
-        return in_array($example->trigger['key'], $events, strict: true);
-    }
-
-    /**
-     * A task for each new error.
-     */
-    private static function newErrors(): AutomationExample
-    {
-        return new AutomationExample(
-            key: 'errors',
-            icon: Icon::Activity,
-            tone: ExampleTone::Red,
-            tabs: [ExampleTab::Tasks],
-            trigger: self::dailyAt('09:00', RepeatType::Weekdays),
-            actionKey: self::SEND_MESSAGE,
-            texts: ['text'],
-            services: ['Sentry', 'GitHub'],
-        );
-    }
-
-    /**
-     * The tests, repaired once they fail.
-     */
-    private static function failingTests(): AutomationExample
-    {
-        return new AutomationExample(
-            key: 'tests',
-            icon: Icon::Terminal,
-            tone: ExampleTone::Orange,
-            tabs: [ExampleTab::Code],
-            trigger: self::check(
-                __('automation.example.tests.command'),
-                30,
-                __('automation.example.tests.explanation'),
-            ),
-            actionKey: self::SEND_MESSAGE,
-            texts: ['text'],
-        );
-    }
-
-    /**
-     * What is open, every morning.
-     */
-    private static function morningPlan(): AutomationExample
-    {
-        return new AutomationExample(
-            key: 'plan',
-            icon: Icon::Sun,
-            tone: ExampleTone::Yellow,
-            tabs: [ExampleTab::Reports],
-            trigger: self::dailyAt('08:30', RepeatType::Weekdays),
-            actionKey: self::SEND_MESSAGE,
-            texts: ['text'],
-        );
-    }
-
-    /**
-     * A second look at each task that is done.
-     */
-    private static function finishedTasks(): AutomationExample
-    {
-        return new AutomationExample(
-            key: 'review',
-            icon: Icon::Agents,
-            tone: ExampleTone::Blue,
-            tabs: [ExampleTab::Code, ExampleTab::Tasks],
-            trigger: self::event('tasks.completed'),
-            actionKey: self::START,
-            texts: ['profile', 'role', 'work'],
-        );
-    }
-
-    /**
-     * What changed, at the end of the week.
-     */
-    private static function releaseNotes(): AutomationExample
-    {
-        return new AutomationExample(
-            key: 'notes',
-            icon: Icon::Documents,
-            tone: ExampleTone::Cyan,
-            tabs: [ExampleTab::Reports],
-            trigger: self::weeklyOn(self::FRIDAY, '16:00'),
-            actionKey: self::SEND_MESSAGE,
-            texts: ['text'],
-        );
-    }
-
-    /**
-     * A notice once an agent says it is blocked.
-     */
-    private static function blockedAgent(): AutomationExample
-    {
-        return new AutomationExample(
-            key: 'blocked',
-            icon: Icon::Bell,
-            tone: ExampleTone::Orange,
-            tabs: [ExampleTab::Alerts],
-            trigger: self::phrase(__('automation.example.blocked.phrase')),
-            actionKey: self::NOTIFY,
-            texts: ['text'],
-        );
-    }
-
-    /**
-     * A task each month to update the packages.
-     */
-    private static function oldPackages(): AutomationExample
-    {
-        return new AutomationExample(
-            key: 'packages',
-            icon: Icon::Layers,
-            tone: ExampleTone::Violet,
-            tabs: [ExampleTab::Code, ExampleTab::Tasks],
-            trigger: self::monthlyAt('09:00'),
-            actionKey: self::MAKE_TASK,
-            texts: ['title', 'brief'],
-        );
-    }
-
-    /**
-     * A notice once a site does not answer.
-     */
-    private static function siteDown(): AutomationExample
-    {
-        return new AutomationExample(
-            key: 'site',
-            icon: Icon::Power,
-            tone: ExampleTone::Red,
-            tabs: [ExampleTab::Alerts],
-            trigger: self::check('curl -fsS https://site.example', 5, __('automation.example.site.explanation')),
-            actionKey: self::NOTIFY,
-            texts: ['text'],
-        );
-    }
-
-    /**
-     * Each answer, kept in a document.
-     */
-    private static function keptDecisions(): AutomationExample
-    {
-        return new AutomationExample(
-            key: 'decisions',
-            icon: Icon::Book,
-            tone: ExampleTone::Teal,
-            tabs: [ExampleTab::Reports],
-            trigger: self::event('questions.answered'),
-            actionKey: self::SEND_MESSAGE,
-            texts: ['text'],
-        );
-    }
-
-    /**
-     * The merged branches, removed every week.
-     */
-    private static function oldBranches(): AutomationExample
-    {
-        return new AutomationExample(
-            key: 'branches',
-            icon: Icon::Branch,
-            tone: ExampleTone::Green,
-            tabs: [ExampleTab::Code],
-            trigger: self::weeklyOn(self::MONDAY, '07:00'),
-            actionKey: self::START,
-            texts: ['profile', 'role', 'work'],
-        );
-    }
-
-    /**
-     * At the time, on the days it repeats on.
-     *
-     * @param  string  $time
-     * @param  RepeatType  $repeat
-     * @return array<string, mixed>
-     */
-    private static function dailyAt(string $time, RepeatType $repeat): array
-    {
-        return self::repeatedFrom(Carbon::now(), $time, ['type' => $repeat->value]);
-    }
-
-    /**
-     * At the time, on one day of each week.
-     *
-     * @param  int  $day
-     * @param  string  $time
-     * @return array<string, mixed>
-     */
-    private static function weeklyOn(int $day, string $time): array
-    {
-        return self::repeatedFrom(Carbon::now(), $time, [
-            'type' => RepeatType::ChosenDays->value,
-            'days' => [$day],
-        ]);
-    }
-
-    /**
-     * At the time, on the first day of each month.
-     *
-     * @param  string  $time
-     * @return array<string, mixed>
-     */
-    private static function monthlyAt(string $time): array
-    {
-        $first = Carbon::now()->startOfMonth()->addMonth();
-
-        return self::repeatedFrom($first, $time, ['type' => RepeatType::EveryMonth->value]);
-    }
-
-    /**
-     * At the time from that day on, as often as it repeats. The time zone is that of who starts it.
-     *
-     * @param  Carbon  $day
-     * @param  string  $time
-     * @param  array<string, mixed>  $repeat
-     * @return array<string, mixed>
-     */
-    private static function repeatedFrom(Carbon $day, string $time, array $repeat): array
-    {
-        return [
-            'type' => TriggerType::Time->value,
-            'localTime' => "{$day->toDateString()}T{$time}",
-            'repeat' => $repeat,
-        ];
-    }
-
-    /**
-     * Once the event happens.
-     *
-     * @param  string  $key
-     * @return array<string, mixed>
-     */
-    private static function event(string $key): array
-    {
-        return [
-            'type' => TriggerType::Event->value,
-            'key' => $key,
-        ];
-    }
-
-    /**
-     * Once somebody writes the phrase in the chat.
-     *
-     * @param  string  $phrase
-     * @return array<string, mixed>
-     */
-    private static function phrase(string $phrase): array
-    {
-        return [
-            'type' => TriggerType::Said->value,
-            'phrase' => $phrase,
-        ];
-    }
-
-    /**
-     * Once the command fails, tried every so many minutes.
-     *
-     * @param  string  $command
-     * @param  int  $minutes
-     * @param  string  $explanation
-     * @return array<string, mixed>
-     */
-    private static function check(string $command, int $minutes, string $explanation): array
-    {
-        return [
-            'type' => TriggerType::Check->value,
-            'command' => $command,
-            'everyMinutes' => $minutes,
-            'explanation' => $explanation,
-        ];
+        return $example->trigger
+            ->eventKey()
+            ->map(static fn (string $event): bool => in_array($event, $events, strict: true))
+            ->getOrElse(true);
     }
 }

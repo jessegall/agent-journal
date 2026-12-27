@@ -564,10 +564,20 @@ final class ProjectStorage extends ChildModel
      */
     public function isHeldBy(VolumeInspection $volume): bool
     {
-        return $volume->name === $this->location && $volume->hasLabels([
-            VolumeLabel::Storage->value => $this->id,
-            VolumeLabel::Generation->value => $this->generation,
-        ]);
+        return self::matchesVolume($this, $volume);
+    }
+
+    /**
+     * Whether the volume's name and labels match the recorded storage and generation.
+     */
+    public static function matchesVolume(self|ProjectStorageResource $storage, VolumeInspection $volume): bool
+    {
+        $labels = [
+            VolumeLabel::Storage->value => $storage->id,
+            VolumeLabel::Generation->value => $storage->generation,
+        ];
+
+        return $volume->name === $storage->location && $volume->hasLabels($labels);
     }
 
     /**

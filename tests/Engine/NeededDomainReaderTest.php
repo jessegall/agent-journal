@@ -85,7 +85,7 @@ final class NeededDomainReaderTest extends EngineTestCase
 
         $this->expectException(LogicException::class);
 
-        (new NeededDomainReader($this->app))->neededBy($test::class, $this->listed());
+        new NeededDomainReader($this->app)->neededBy($test::class, $this->listed());
     }
 
     public function test_a_command_from_an_unrequired_domain_is_refused_even_when_its_table_exists(): void

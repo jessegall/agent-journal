@@ -96,6 +96,10 @@ return [
     'automation.sign_in' => 'Sign in',
     'automation.try_again' => 'Try again',
     'automation.use_here' => 'Use here',
+    'automation.example.errors.name' => 'New errors to tasks',
+    'automation.example.errors.line' => 'Makes a task for each new error',
+    'automation.example.errors.when' => 'Weekdays',
+    'automation.example.errors.text' => "Read the errors that Sentry found since the last run.\nPut errors with the same cause together.\nLook in GitHub which change brought it in.\nMake one task for each new cause, with the error, the file and a first idea.\nSkip an error that already has a task.",
 
     // ----------[ Actions ]----------
 

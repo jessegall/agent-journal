@@ -223,6 +223,14 @@
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/affected-tests.php"
         ],
+        "test:changed": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/bin/in-docker.php test:changed-inside"
+        ],
+        "test:changed-inside": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/bin/affected-tests.php --suites"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

@@ -42,6 +42,12 @@ final class ShowProjectTransferFilesControllerTest extends EngineTestCase
             new UpdateProjectTransferCommand($project->id, $transfer->id, UpdateProjectTransferData::ready()),
         );
 
+        $other = $this->readyProject('/projects/other');
+        $otherKey = $this->linkProject($other);
+        $address = route('projects.transfers.download', $transfer->id);
+
+        $this->withToken($otherKey)->get($address)->assertNotFound();
+
         $response = $this->withToken($key)->get(route('projects.transfers.download', $transfer->id))->assertOk();
         $body = $response->streamedContent();
 

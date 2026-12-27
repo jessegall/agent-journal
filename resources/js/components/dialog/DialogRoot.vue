@@ -90,7 +90,6 @@ function giveFocusBack(): void {
 
 async function show(): Promise<void> {
     opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    // One that opens from a panel goes to the layer of that panel, which no z-index comes above.
     isAbovePanel.value = props.position !== "pane" && hasPanelInTopLayer();
     await nextTick();
 

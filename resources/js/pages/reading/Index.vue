@@ -51,7 +51,6 @@ const words = ref("");
 const isContentsSheetOpen = ref(false);
 const isPhoneSearchOpen = ref(false);
 const isEditingContents = ref(false);
-/** The contents of one page say nothing: they stay away until the reader asks for them. */
 const isFolded = ref(props.contents !== null && hasOnePage(props.contents));
 const writtenTitle: ReadingPage["writtenTitle"] = ref(null);
 const hasWindowBeside = ref(false);
@@ -69,6 +68,7 @@ const contentsChoice = useStoredChoice("reading-contents", ["shown", "hidden"]);
 const { search, cancel } = useSearchReload("hitGroups");
 const { openGroup, shownGroups, activeHref, move, run } = useReadingHits(() => props.hitGroups ?? []);
 const { loadingPath, isLate, failed } = useReadingVisit((path) => isInContents(props.contents, path));
+
 const { shownContents, currentPath, gonePath } = useShownContents(
     () => props.contents,
     () => loadingPath.value ?? failed.value ?? pathOf(page.url),
@@ -101,7 +101,6 @@ const shows = computed(() => {
     return props.mainComponent === null ? "article" : "component";
 });
 
-/** The bar keeps its room while a page loads, so nothing jumps once the page is there. */
 const hasBar = computed(() => props.bar !== null && ["article", "component", "skeleton"].includes(shows.value));
 
 // ----------[ Watchers ]----------

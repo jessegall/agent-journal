@@ -61,10 +61,13 @@ final class CallJournalTool extends CallTool
             $this->validateMirroredHeaders($tool, $request, $headers);
         }
 
-        $unknown = $this->arguments->namesIn($tool, $request->get('arguments', []));
+        $arguments = $request->get('arguments', []);
+        $unknown = $this->arguments->namesIn($tool, $arguments);
 
         if ($unknown !== []) {
-            return $this->refusalOf($request, $tool, $unknown);
+            $reason = self::reasonOf($tool, $unknown, $this->arguments->missingIn($tool, $arguments));
+
+            return $this->refusalOf($request, $tool, $reason);
         }
 
         $startedAt = CarbonImmutable::now();
@@ -102,19 +105,39 @@ final class CallJournalTool extends CallTool
     }
 
     /**
+     * What is wrong with the arguments: also what the tool takes in their place, when it misses one.
+     *
+     * @param  Tool  $tool
+     * @param  list<string>  $unknown
+     * @param  list<string>  $missing
+     * @return string
+     */
+    private static function reasonOf(Tool $tool, array $unknown, array $missing): string
+    {
+        $names = implode(', ', $unknown);
+
+        if ($missing === []) {
+            return __('core.mcp.unknown_arguments', ['names' => $names]);
+        }
+
+        return __('core.mcp.unknown_arguments_for', [
+            'tool' => $tool->name(),
+            'names' => $names,
+            'required' => implode(', ', $missing),
+        ]);
+    }
+
+    /**
      * The answer that names the arguments the tool does not take, also raised for the run that called it. The run of a
      * sensitive tool keeps no name.
      *
      * @param  JsonRpcRequest  $request
      * @param  Tool  $tool
-     * @param  list<string>  $unknown
+     * @param  string  $reason
      * @return JsonRpcResponse
      */
-    private function refusalOf(JsonRpcRequest $request, Tool $tool, array $unknown): JsonRpcResponse
+    private function refusalOf(JsonRpcRequest $request, Tool $tool, string $reason): JsonRpcResponse
     {
-        $names = implode(', ', $unknown);
-        $reason = __('core.mcp.unknown_arguments', ['names' => $names]);
-
         if (SensitiveTool::isOn($tool::class)) {
             $keptReason = __('core.mcp.command_tool.refused');
         } else {

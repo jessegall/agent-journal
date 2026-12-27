@@ -83,7 +83,7 @@ export function useMessageDraft({ entries, mayWrite, body, files, focus, queue }
         void nextTick(focus);
     }
 
-    return { replyingTo, addFiles, putBackRefused, replyTo, takeReply, quote, quoteWords };
+    return { replyingTo, addFiles, putBackRefused, replyTo, takeReply, quote, quoteText: addQuote, quoteWords };
 }
 
 /** The words of the message as the page shows them, without the marks of markdown; the viewer's own stay as typed. */

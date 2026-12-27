@@ -10,7 +10,16 @@ defineProps<{
     item: TItem & { type: TType };
 }>();
 
-defineSlots<{ [Type in TType]?: (props: { item: Extract<TItem, { type: Type }> }) => unknown }>();
+defineSlots<{
+    [Type in TType]?: (props: {
+        item: Extract<
+            TItem,
+            {
+                type: Type;
+            }
+        >;
+    }) => unknown;
+}>();
 </script>
 
 <template>

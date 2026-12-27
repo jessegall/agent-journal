@@ -22,7 +22,6 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase
 {
-
     private const string SAMPLE_CAREFUL_REVIEW = 'Careful review';
 
     private const string CHANGED_SOURCE = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff twice.\"\nEND\n";
