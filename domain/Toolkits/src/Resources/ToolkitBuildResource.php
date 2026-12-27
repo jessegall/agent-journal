@@ -37,7 +37,6 @@ final class ToolkitBuildResource extends JournalResource
      * @param  Option<int>  $publishedAttempt
      * @param  int  $recoveries
      * @param  Option<string>  $queuedAt
-     * @param  string  $availability
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  ToolkitManifestData  $manifest
@@ -55,7 +54,6 @@ final class ToolkitBuildResource extends JournalResource
         public readonly Option $publishedAttempt,
         public readonly int $recoveries,
         public readonly Option $queuedAt,
-        public readonly string $availability,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly ToolkitManifestData $manifest,

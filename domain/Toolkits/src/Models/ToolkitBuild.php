@@ -108,9 +108,15 @@ final class ToolkitBuild extends RootModel
     protected $attributes = [
         'version' => 1,
         'recoveries' => 0,
-        'availability' => 'absent',
         'status' => BuildStatus::Queued,
     ];
+
+    /**
+     * Nothing reads the availability: whether a build can be used follows from its published attempt.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['availability'];
 
     /**
      * @column manifest \Domain\Toolkits\Data\ToolkitManifestData
@@ -279,7 +285,6 @@ final class ToolkitBuild extends RootModel
 
         if ($outcome->isUsable()) {
             $this->published_attempt = $attempt->number;
-            $this->availability = 'present';
         }
 
         $this->changeStatus($outcome->status);
@@ -541,7 +546,6 @@ final class ToolkitBuild extends RootModel
         $this->active_attempt->clear();
         $this->published_attempt->clear();
 
-        $this->availability = 'absent';
         $this->queued_at = now();
 
         $this->changeStatus(BuildStatus::Queued);

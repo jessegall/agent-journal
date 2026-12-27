@@ -100,7 +100,7 @@ final readonly class StopProcessHandler extends CommandHandler
                     return $process;
                 }
 
-                if (! $process->isStopRequested()) {
+                if (! $process->stopping()->isRequested()) {
                     $machine->stopSegments($segments->ids());
                 }
             }
@@ -159,7 +159,7 @@ final readonly class StopProcessHandler extends CommandHandler
      */
     private function isLost(Process $process, ShellCallProgress $segments, ProcessMachine $machine): bool
     {
-        return $process->isStopOverdue() && ! $machine->isSeenRunning($segments->ids());
+        return $process->stopping()->isOverdue() && ! $machine->isSeenRunning($segments->ids());
     }
 
     /**

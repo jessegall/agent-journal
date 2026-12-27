@@ -8,7 +8,6 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use Domain\Plugins\Enums\PluginStatus;
 use Domain\Plugins\Models\FindingTask;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginDashboard;
@@ -30,7 +29,6 @@ final class PluginResource extends JournalResource
      * @param  string  $actorId
      * @param  string  $key
      * @param  string  $source
-     * @param  PluginStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Collection<int, PluginCheckRunResource>  $checkRuns
@@ -46,7 +44,6 @@ final class PluginResource extends JournalResource
         public readonly string $actorId,
         public readonly string $key,
         public readonly string $source,
-        public readonly PluginStatus $status,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         #[RelatedResourceOf(PluginCheckRun::class)]

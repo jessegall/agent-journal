@@ -408,24 +408,6 @@ return [
     'lists.repositories' => 'Repositories',
     'lists.title' => 'Lists',
 
-    // ----------[ Manifest ]----------
-
-    'manifest.left_out' => 'The service file :file was left out: :field, :problem.',
-    'manifest.problems.escaped_name' => 'a name is written with an escape',
-    'manifest.problems.file_name' => 'the file is not named after its key',
-    'manifest.problems.folder_unreadable' => 'the folder cannot be read',
-    'manifest.problems.github_sign_in' => 'GitHub must sign in the way the GitHub setup does',
-    'manifest.problems.invalid_value' => 'the value is not allowed',
-    'manifest.problems.missing_name' => 'the field is missing',
-    'manifest.problems.not_regular_file' => 'it is not a regular file',
-    'manifest.problems.repeated_name' => 'a name stands twice',
-    'manifest.problems.syntax' => 'the JSON cannot be read or nests too deep',
-    'manifest.problems.too_large' => 'the file is larger than 64 KB',
-    'manifest.problems.too_many' => 'the folder holds more than 32 files',
-    'manifest.problems.unknown_name' => 'the name is not known',
-    'manifest.problems.unreadable' => 'the file cannot be read',
-    'manifest.problems.wrong_type' => 'the value has the wrong type',
-
     // ----------[ Mcp ]----------
 
     'mcp.tools.call_action.arguments.description' => 'Everything the action takes, as integration_actions_read gives it.',
@@ -940,16 +922,6 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Integrations',
-
-    // ----------[ Token ]----------
-
-    'token.for' => 'For :name, who asked for it and can use it. You can disconnect it.',
-    'token.for_you' => 'For you. Only you can disconnect it.',
-    'token.hint' => 'Paste a personal API key from :name. It is stored sealed and never shown again.',
-    'token.label' => 'API key',
-    'token.line' => ':name signs in at :host. Agents and pages may read these lists:',
-    'token.submit' => 'Connect',
-    'token.title' => 'Connect :name',
 
     // ----------[ Unavailable Action ]----------
 

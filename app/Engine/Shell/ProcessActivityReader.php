@@ -49,7 +49,7 @@ final readonly class ProcessActivityReader
     {
         $isLeftAlone = $process->isMovedByDriver() || $process->isMeantToWait();
 
-        if ($isLeftAlone || ! $process->hasRunFor($minutes)) {
+        if ($isLeftAlone || ! $process->review()->hasRunFor($minutes)) {
             return false;
         }
 

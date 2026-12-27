@@ -26,7 +26,6 @@ use Domain\Integrations\Http\Controllers\ShowPushCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowServiceIconController;
 use Domain\Integrations\Http\Controllers\StartRemoteSignInController;
 use Domain\Integrations\Http\Controllers\StartSignInAgainController;
-use Domain\Integrations\Http\Controllers\StoreIntegrationTokenController;
 use Domain\Integrations\Http\Controllers\StoreServiceSignInController;
 use Domain\Integrations\Http\Controllers\UndoIntegrationVersionController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
@@ -119,12 +118,6 @@ Route::post('/integrations/git-servers/{service}', ConnectGitServerController::c
     ->middleware('throttle:20,1')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.git-servers.store');
-
-// The address is signed with the service, the waiting account and the reads the page showed.
-Route::post('/integrations/connect/{provider}/{integration?}', StoreIntegrationTokenController::class)
-    ->middleware(['signed', 'throttle:20,1'])
-    ->defaults(SensitiveRoute::DEFAULT, true)
-    ->name('integrations.token.store');
 
 // A service from a spec or an MCP address: read, signed in to, reviewed and then saved. What is typed may hold a key.
 Route::post('/integrations/services/{source}/read/{integration?}', ReadServiceController::class)

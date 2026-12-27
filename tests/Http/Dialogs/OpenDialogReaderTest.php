@@ -22,9 +22,6 @@ use App\Http\Requests\DialogRequest;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
-use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
-use Domain\Integrations\Data\CreateIntegrationAccountData;
-use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\ChangeReviewDialog;
 use Domain\Integrations\Http\Dialogs\ProposalReadingDialog;
 use Domain\Integrations\Http\Dialogs\ProposalReviewDialog;
@@ -32,7 +29,6 @@ use Domain\Integrations\Http\Dialogs\SentryAddressDialog;
 use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
-use Domain\Integrations\Http\Dialogs\ServiceTokenDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Domain\JournalLinks\Http\Dialogs\InviteJournalDialog;
@@ -75,7 +71,6 @@ final class OpenDialogReaderTest extends EngineTestCase
             MoveTaskDialog::class,
             CopyToolkitDialog::class,
             EditToolkitDialog::class,
-            ServiceTokenDialog::class,
             CreateToolkitDialog::class,
             ProfileReviewDialog::class,
             ProfilePreviewDialog::class,
@@ -146,19 +141,15 @@ final class OpenDialogReaderTest extends EngineTestCase
     public function test_the_dialogs_of_an_agent_and_its_work_are_not_found_for_a_second_user(): void
     {
         $this->fakeSecrets();
-        $this->fakeLinear();
 
         $this->actor();
 
         $project = $this->readyProject();
         $agent = $this->agentWithProjects($project);
         $scratch = $this->dispatch(new ReserveScratchVolumeCommand($agent->actorId));
-        $account = new CreateIntegrationAccountCommand(CreateIntegrationAccountData::new(provider: 'linear'));
-        $accountId = $this->asActor($agent->actorId, fn (): string => $this->dispatch($account)->id);
 
         $this->assertNotFoundForSecondUser([
             DialogReferenceData::forRecord(AgentFilesDialog::class, $scratch->id),
-            DialogReferenceData::forRecord(AccountTokenDialog::class, $accountId),
             DialogReferenceData::forRecord(AgentProjectsDialog::class, $agent->id),
             DialogReferenceData::forRecord(DeleteProjectDialog::class, $project->id),
             DialogReferenceData::forRecord(CheckoutChangesDialog::class, $this->checkoutsOf($agent)[0]->id),

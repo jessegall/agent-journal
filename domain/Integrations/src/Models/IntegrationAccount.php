@@ -297,9 +297,7 @@ final class IntegrationAccount extends RootModel implements
         $account->provider = $service->key;
         $account->connection_hash = $service->connectionHash();
 
-        if ($service->offersProjects()) {
-            $account->new_chats = ChatAccountAccess::Chosen;
-        }
+        $account->new_chats = ChatAccountAccess::Chosen;
 
         $account->giveNewCode();
 
@@ -855,15 +853,6 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Whether the account waits for a token a user pastes on its service's token page, as the service has no command
-     * line way.
-     */
-    public function takesTokenOnPage(): bool
-    {
-        return $this->readiness()->is(IntegrationReadiness::Waiting) && ! $this->allowsCommandLine();
-    }
-
-    /**
      * Whether the account's service lets a user connect it with the line that runs the service's command line tool.
      */
     public function allowsCommandLine(): bool
@@ -920,7 +909,7 @@ final class IntegrationAccount extends RootModel implements
      */
     public function canClone(): bool
     {
-        return $this->isConnected() && $this->approvedService()->filter(self::offersProjects(...))->isDefined();
+        return $this->isConnected() && $this->approvedService()->isDefined();
     }
 
     /**
@@ -1560,14 +1549,6 @@ final class IntegrationAccount extends RootModel implements
     private static function hasCommandLine(IntegrationManifestData $service): bool
     {
         return $service->signIn->supportsCli;
-    }
-
-    /**
-     * Whether the service brings the journal's GitHub project flow.
-     */
-    private static function offersProjects(IntegrationManifestData $service): bool
-    {
-        return $service->offersProjects();
     }
 
     /**

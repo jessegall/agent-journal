@@ -46,6 +46,7 @@ readonly text: string,
 readonly deliveryMethod: string | null,
 };
 export type FinishedChatType = 'cleaned-up-subagent' | 'deleted-agent' | 'deleted-chat';
+export type LineRoom = 'free' | 'full' | 'elsewhere';
 export type OpenedLocalRun = {
 readonly run: undefined,
 readonly token: string,
@@ -162,7 +163,7 @@ export type WaiterAbilities = {
 readonly usesSignal: boolean,
 readonly takesInterrupts: boolean,
 readonly typesSettings: boolean,
-readonly takesLine: boolean | null,
+readonly room: LineRoom,
 };
 export type WaiterAction = 'interrupt' | 'settings';
 export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Machine-Memory' | 'Journal-Container-Memory';

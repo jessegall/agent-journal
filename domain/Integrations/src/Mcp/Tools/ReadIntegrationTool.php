@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\JournalTool;
-use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\IntegrationItem;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
@@ -86,30 +85,12 @@ final class ReadIntegrationTool extends JournalTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        $operations = array_merge(...array_map(self::operationsOf(...), $this->services->all()));
-
-        $operation = $schema->string()
-            ->description(__('integrations.mcp.tools.read.operation.description'))
-            ->required();
-
-        if ($operations !== []) {
-            $operation = $operation->enum($operations);
-        }
-
         return [
-            'operation' => $operation,
+            'operation' => $schema->string()
+                ->enum($this->services->github()->operations())
+                ->description(__('integrations.mcp.tools.read.operation.description'))
+                ->required(),
             'words' => $schema->string()->description(__('integrations.mcp.tools.read.words.description')),
         ];
-    }
-
-    /**
-     * The reads the service declares, by their service.list names.
-     *
-     * @param  IntegrationManifestData  $service
-     * @return list<string>
-     */
-    private static function operationsOf(IntegrationManifestData $service): array
-    {
-        return $service->operations();
     }
 }

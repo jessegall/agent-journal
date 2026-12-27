@@ -74,12 +74,4 @@ function holdInPlace(part: Element): void {
     opacity: 0;
     transform: translateY(-10px);
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .roll-part-enter-active,
-    .roll-part-leave-active,
-    .roll-part-move {
-        transition: opacity 180ms ease;
-    }
-}
 </style>

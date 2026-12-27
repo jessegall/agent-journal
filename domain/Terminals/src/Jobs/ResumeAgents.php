@@ -57,6 +57,6 @@ final readonly class ResumeAgents implements Job, ShouldQueue
             ->offlineAfter(now()->subMinutes(self::MOST_MINUTES))
             ->with('driverRun')
             ->get()
-            ->filter(static fn (TerminalChat $chat): bool => $chat->driverRun->hasUnfinishedTurn());
+            ->filter(static fn (TerminalChat $chat): bool => $chat->driverRun->turn()->isUnfinished());
     }
 }

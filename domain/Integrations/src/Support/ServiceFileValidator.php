@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Domains\Contracts\ReleaseValidator;
-use Domain\Integrations\Dto\ManifestDiagnostic;
 use Domain\Integrations\IntegrationRegistry;
 use Override;
+use Throwable;
 
 /**
- * Checks the service files a release ships: a file the journal would leave out is a fault of the release.
+ * Checks that the journal can read the service file a release ships.
  */
 final readonly class ServiceFileValidator implements ReleaseValidator
 {
@@ -22,14 +22,12 @@ final readonly class ServiceFileValidator implements ReleaseValidator
     #[Override]
     public function problems(): array
     {
-        return array_map(self::problemOf(...), $this->services->diagnostics());
-    }
+        try {
+            $this->services->github();
+        } catch (Throwable $failure) {
+            return [__('integrations.release_check.problem', ['problem' => $failure->getMessage()])];
+        }
 
-    /**
-     * The fault one service file has.
-     */
-    private static function problemOf(ManifestDiagnostic $diagnostic): string
-    {
-        return __('integrations.release_check.problem', ['problem' => $diagnostic->line()]);
+        return [];
     }
 }

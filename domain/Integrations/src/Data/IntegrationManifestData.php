@@ -9,22 +9,12 @@ use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\ReaderLineData;
 use Domain\Integrations\Dto\ServiceServer;
-use Domain\Integrations\Enums\IntegrationConnect;
-use Domain\Integrations\Enums\IntegrationFormat;
-use Domain\Integrations\Enums\ManifestProblem;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
-use Domain\Integrations\Exceptions\ManifestRefused;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
-use Domain\Integrations\Http\Dialogs\ServiceTokenDialog;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\Validation\Filled;
-use Spatie\LaravelData\Attributes\Validation\In;
-use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Present;
-use Spatie\LaravelData\Attributes\Validation\Regex;
 
 /**
- * A service the journal offers, as its checked service file declares it.
+ * A service that comes with the journal, as its file describes it.
  */
 final class IntegrationManifestData extends JournalData
 {
@@ -48,28 +38,15 @@ final class IntegrationManifestData extends JournalData
      * @param  IntegrationPagesData  $pages
      */
     public function __construct(
-        #[In([2])]
         public readonly int $version,
-        #[Regex('/\A[a-z][a-z0-9_]{0,31}\z/')]
         public readonly string $key,
-        #[Filled, Max(60)]
         public readonly string $name,
-        #[Max(253), Regex('/\A(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\z/')]
         public readonly string $host,
         public readonly IntegrationSignInData $signIn,
-        #[Present, Max(16)]
         #[DataCollectionOf(IntegrationToolData::class)]
         public readonly array $tools,
         public readonly IntegrationPagesData $pages,
     ) {}
-
-    /**
-     * Whether the service brings the journal's GitHub project flow.
-     */
-    public function offersProjects(): bool
-    {
-        return $this->pages->connect->is(IntegrationConnect::GithubProject);
-    }
 
     /**
      * The fingerprint of what an account of the service is granted to connect to: its version, key, host, sign-in and
@@ -77,7 +54,7 @@ final class IntegrationManifestData extends JournalData
      */
     public function connectionHash(): string
     {
-        $scope = [$this->version, $this->key, $this->host, $this->signIn->toArray(), $this->pages->connect->value];
+        $scope = [$this->version, $this->key, $this->host, $this->signIn->toArray(), $this->pages->connect];
 
         $json = json_encode($scope, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
@@ -99,43 +76,6 @@ final class IntegrationManifestData extends JournalData
         $json = json_encode($scope, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
         return hash('sha256', $json);
-    }
-
-    /**
-     * Refuses a read whose key stands twice or whose source the service's way of reading does not accept, and a page
-     * list that names no declared read.
-     */
-    public function assertReadsDeclared(): void
-    {
-        $this->assertToolsAccepted();
-
-        $keys = array_column($this->tools, 'key');
-
-        foreach ($this->pages->lists as $index => $list) {
-            if (! in_array($list, $keys, true)) {
-                throw ManifestRefused::at("pages.lists.{$index}", ManifestProblem::UnknownName);
-            }
-        }
-    }
-
-    /**
-     * Refuses a read whose key stands twice or whose source the service's way of reading does not accept.
-     */
-    private function assertToolsAccepted(): void
-    {
-        $keys = [];
-
-        foreach ($this->tools as $index => $tool) {
-            if (in_array($tool->key, $keys, true)) {
-                throw ManifestRefused::at("tools.{$index}.key", ManifestProblem::RepeatedName);
-            }
-
-            if (! $this->signIn->accepts($tool->source)) {
-                throw ManifestRefused::at("tools.{$index}.source", ManifestProblem::InvalidValue);
-            }
-
-            $keys[] = $tool->key;
-        }
     }
 
     /**
@@ -190,14 +130,6 @@ final class IntegrationManifestData extends JournalData
     }
 
     /**
-     * Whether the service signs in with a bearer token and a GET of its identity.
-     */
-    public function signsInWithBearer(): bool
-    {
-        return $this->signIn->format->is(IntegrationFormat::BearerGet);
-    }
-
-    /**
      * The server its requests go to.
      */
     public function server(): ServiceServer
@@ -210,23 +142,15 @@ final class IntegrationManifestData extends JournalData
      */
     public function icon(): Icon
     {
-        if ($this->offersProjects()) {
-            return Icon::Github;
-        }
-
-        return Icon::Connections;
+        return Icon::Github;
     }
 
     /**
-     * One short line on what the service is for: its own for GitHub, and what it reads for any other.
+     * One short line on what the service is for.
      */
     public function line(): string
     {
-        if ($this->offersProjects()) {
-            return __('integrations.provider.github.line');
-        }
-
-        return implode(' · ', array_column($this->tools, 'purpose'));
+        return __('integrations.provider.github.line');
     }
 
     /**
@@ -234,10 +158,6 @@ final class IntegrationManifestData extends JournalData
      */
     public function connectDialog(): DialogReferenceData
     {
-        if ($this->offersProjects()) {
-            return DialogReferenceData::to(GithubProjectDialog::class);
-        }
-
-        return DialogReferenceData::forRecord(ServiceTokenDialog::class, $this->key);
+        return DialogReferenceData::to(GithubProjectDialog::class);
     }
 }

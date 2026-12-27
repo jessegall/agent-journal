@@ -200,11 +200,4 @@ function statusOf(key: string): StartStepStatus {
         transform: translateY(-3px);
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .start-drawing * {
-        animation: none !important;
-        transition: none !important;
-    }
-}
 </style>

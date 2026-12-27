@@ -60,7 +60,7 @@ final class PluginReleasePreviewData extends JournalData
             'commit' => $release->commit,
         ]);
 
-        $permissions = array_values(array_map(strval(...), $release->capabilities));
+        $permissions = $release->capabilities;
         $defaults = array_map(static fn (PluginSettingField $field): mixed => $field->default, $manifest->settings);
 
         return new self(

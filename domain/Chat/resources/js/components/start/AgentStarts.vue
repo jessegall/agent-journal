@@ -105,10 +105,4 @@ function waitForSteps(): void {
 .start-waits {
     animation: start-breathe 2.4s ease-in-out infinite;
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .start-waits {
-        animation: none;
-    }
-}
 </style>

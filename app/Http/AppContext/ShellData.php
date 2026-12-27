@@ -17,13 +17,6 @@ final class ShellData extends JournalData
     /**
      * @param  string  $searchLabel
      * @param  string  $searchResultsLabel
-     * @param  string  $filterLabel
-     * @param  string  $filterActiveLabel
-     * @param  string  $searchInLabel
-     * @param  string  $allRecordsLabel
-     * @param  string  $searchingOnlyLabel
-     * @param  string  $removeFilterLabel
-     * @param  string  $filteredPlaceholder
      * @param  string  $searchHint
      * @param  string  $noResultsLabel
      * @param  string  $expandSidebar
@@ -41,13 +34,6 @@ final class ShellData extends JournalData
     public function __construct(
         public readonly string $searchLabel,
         public readonly string $searchResultsLabel,
-        public readonly string $filterLabel,
-        public readonly string $filterActiveLabel,
-        public readonly string $searchInLabel,
-        public readonly string $allRecordsLabel,
-        public readonly string $searchingOnlyLabel,
-        public readonly string $removeFilterLabel,
-        public readonly string $filteredPlaceholder,
         public readonly string $searchHint,
         public readonly string $noResultsLabel,
         public readonly string $expandSidebar,
@@ -76,13 +62,6 @@ final class ShellData extends JournalData
         return new self(
             searchLabel: __('core.app_context.shell.search_label'),
             searchResultsLabel: __('core.app_context.shell.search_results_label'),
-            filterLabel: __('core.app_context.shell.filter_label'),
-            filterActiveLabel: __('core.app_context.shell.filter_active_label'),
-            searchInLabel: __('core.app_context.shell.search_in_label'),
-            allRecordsLabel: __('core.app_context.shell.all_records_label'),
-            searchingOnlyLabel: __('core.app_context.shell.searching_only_label'),
-            removeFilterLabel: __('core.app_context.shell.remove_filter_label'),
-            filteredPlaceholder: __('core.app_context.shell.filtered_placeholder'),
             searchHint: __('core.app_context.shell.search_hint'),
             noResultsLabel: __('core.app_context.shell.no_results_label'),
             expandSidebar: __('core.app_context.shell.expand_sidebar'),

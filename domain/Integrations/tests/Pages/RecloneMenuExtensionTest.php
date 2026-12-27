@@ -31,11 +31,11 @@ final class RecloneMenuExtensionTest extends EngineTestCase
         $this->assertContains(self::GROUP, $this->groupKeysOf($failed));
     }
 
-    public function test_a_removed_service_offers_no_clone_again_and_refuses_one(): void
+    public function test_an_account_github_no_longer_grants_offers_no_clone_again_and_refuses_one(): void
     {
         $failed = $this->failedImport();
 
-        $this->removeServices();
+        $this->connectGithubInAnotherWay();
 
         $this->assertNotContains(self::GROUP, $this->groupKeysOf($failed));
 

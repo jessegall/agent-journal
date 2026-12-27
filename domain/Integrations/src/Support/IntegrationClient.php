@@ -33,21 +33,6 @@ final readonly class IntegrationClient
     public const int LIST_BYTE_LIMIT = 16_777_216;
 
     /**
-     * The path a GraphQL service answers queries at.
-     */
-    private const string GRAPHQL_PATH = '/graphql';
-
-    /**
-     * The code a GraphQL error carries when the service limits the journal.
-     */
-    private const string RATE_LIMITED = 'RATELIMITED';
-
-    /**
-     * The code a GraphQL error carries when the key does not sign in.
-     */
-    private const string SIGN_IN_FAILED = 'AUTHENTICATION_ERROR';
-
-    /**
      * The most items a read gives.
      */
     public const int ITEM_LIMIT = 20;
@@ -108,7 +93,7 @@ final readonly class IntegrationClient
         IntegrationToolData $tool,
         #[SensitiveParameter] string $token,
     ): array {
-        $entries = $this->entriesOf($service, $tool, $token);
+        $entries = $this->bearerResponseOf($service, ServiceRequest::record($tool->source), $token);
 
         if (! array_is_list($entries)) {
             throw IntegrationAccountRefused::unusableResponse($service->name);
@@ -228,8 +213,7 @@ final readonly class IntegrationClient
     }
 
     /**
-     * The record that names the token's identity: the answer to the identity path, or the identity field of a GraphQL
-     * answer.
+     * The record that names the token's identity: the answer to the identity path.
      *
      * @param  IntegrationManifestData  $service
      * @param  string  $token
@@ -237,42 +221,7 @@ final readonly class IntegrationClient
      */
     private function identityRecordOf(IntegrationManifestData $service, #[SensitiveParameter] string $token): array
     {
-        $signIn = $service->signIn;
-
-        if ($service->signsInWithBearer()) {
-            return $this->bearerResponseOf($service, ServiceRequest::record($signIn->identity), $token);
-        }
-
-        $data = $this->graphqlDataOf($service, "{$signIn->identity} { {$signIn->subject} {$signIn->login} }", $token);
-
-        return $this->arrayOf($service, $data[$signIn->identity] ?? null);
-    }
-
-    /**
-     * The rows of a list as the service answers them: the answer to the read's path, or the first nodes of a GraphQL
-     * connection with only the title and detail fields.
-     *
-     * @param  IntegrationManifestData  $service
-     * @param  IntegrationToolData  $tool
-     * @param  string  $token
-     * @return array<array-key, mixed>
-     */
-    private function entriesOf(
-        IntegrationManifestData $service,
-        IntegrationToolData $tool,
-        #[SensitiveParameter] string $token,
-    ): array {
-        if ($service->signsInWithBearer()) {
-            return $this->bearerResponseOf($service, ServiceRequest::record($tool->source), $token);
-        }
-
-        $limit = self::ITEM_LIMIT;
-        $selection = "{$tool->source}(first: {$limit}) { nodes { {$tool->title} {$tool->detail} } }";
-
-        $data = $this->graphqlDataOf($service, $selection, $token);
-        $connection = $this->arrayOf($service, $data[$tool->source] ?? null);
-
-        return $this->arrayOf($service, $connection['nodes'] ?? null);
+        return $this->bearerResponseOf($service, ServiceRequest::record($service->signIn->identity), $token);
     }
 
     /**
@@ -295,114 +244,6 @@ final readonly class IntegrationClient
         }
 
         return $this->objectOf($service, $response);
-    }
-
-    /**
-     * The data of a GraphQL query of the selection, sent with the raw key; refused as throttled, as a refused token or
-     * as a wrong answer when the answer holds errors, even beside its data.
-     *
-     * @param  IntegrationManifestData  $service
-     * @param  string  $selection
-     * @param  string  $token
-     * @return array<array-key, mixed>
-     */
-    private function graphqlDataOf(
-        IntegrationManifestData $service,
-        string $selection,
-        #[SensitiveParameter] string $token,
-    ): array {
-        $body = ['query' => "query { {$selection} }"];
-
-        $response = $this->send(
-            $service,
-            ServiceRequest::record(self::GRAPHQL_PATH),
-            static fn (PendingRequest $request): Response => $request
-                ->withHeaders(['Authorization' => $token])
-                ->post(self::GRAPHQL_PATH, $body),
-        );
-
-        $data = $this->objectOf($service, $response);
-
-        foreach (Option::fromArraysValue($data, 'errors') as $errors) {
-            throw $this->refusalOf($service, $errors);
-        }
-
-        if ($response->clientError()) {
-            throw IntegrationAccountRefused::tokenRefused($service->name);
-        }
-
-        return $this->arrayOf($service, $data['data'] ?? null);
-    }
-
-    /**
-     * The refusal GraphQL errors stand for: throttled for a rate limit, a refused token for a failed sign-in, and a
-     * wrong answer for any other.
-     */
-    private function refusalOf(IntegrationManifestData $service, mixed $errors): IntegrationAccountRefused
-    {
-        $codes = self::codesOf($errors);
-
-        if (in_array(self::RATE_LIMITED, $codes, true)) {
-            return IntegrationAccountRefused::throttled($service->name);
-        }
-
-        if (in_array(self::SIGN_IN_FAILED, $codes, true)) {
-            return IntegrationAccountRefused::tokenRefused($service->name);
-        }
-
-        return IntegrationAccountRefused::unusableResponse($service->name);
-    }
-
-    /**
-     * The codes the GraphQL errors name in their extensions; none for any other shape.
-     *
-     * @param  mixed  $errors
-     * @return list<string>
-     */
-    private static function codesOf(mixed $errors): array
-    {
-        $codes = [];
-
-        if (! is_array($errors)) {
-            return $codes;
-        }
-
-        foreach ($errors as $error) {
-            foreach (self::codeOf($error) as $code) {
-                $codes[] = $code;
-            }
-        }
-
-        return $codes;
-    }
-
-    /**
-     * The code a GraphQL error names in its extensions; none for any other shape.
-     *
-     * @param  mixed  $error
-     * @return Option<string>
-     */
-    private static function codeOf(mixed $error): Option
-    {
-        $code = data_get($error, 'extensions.code');
-
-        return Option::fromValue($code)->filter(is_string(...));
-    }
-
-    /**
-     * The value as an array; refused as a wrong answer for anything else.
-     *
-     * @param  IntegrationManifestData  $service
-     * @param  mixed  $value
-     * @return array<array-key, mixed>
-     */
-    private function arrayOf(IntegrationManifestData $service, mixed $value): array
-    {
-        if (! is_array($value)) {
-            throw IntegrationAccountRefused::unusableResponse($service->name);
-        }
-
-        return $value;
     }
 
     /**

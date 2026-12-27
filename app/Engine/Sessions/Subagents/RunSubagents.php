@@ -169,7 +169,7 @@ final readonly class RunSubagents
     private function requestOf(NativeSubagentSighting $seen): Option
     {
         if ($seen->isStarted) {
-            return $this->run->onlyAwaitingNativeRequest();
+            return $this->run->turn()->onlyAwaitingNativeRequest();
         }
 
         return new None();

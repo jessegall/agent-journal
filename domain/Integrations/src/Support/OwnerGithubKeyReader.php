@@ -73,17 +73,13 @@ final readonly class OwnerGithubKeyReader
             return new Collection();
         }
 
-        foreach ($this->services->find(IntegrationManifestData::GITHUB) as $github) {
-            return IntegrationAccount::query()
-                ->approvedFor($github)
-                ->forOwners($this->owners->ids())
-                ->whereUpdateUse($use)
-                ->oldest('number')
-                ->get()
-                ->toBase();
-        }
-
-        return new Collection();
+        return IntegrationAccount::query()
+            ->approvedFor($this->services->github())
+            ->forOwners($this->owners->ids())
+            ->whereUpdateUse($use)
+            ->oldest('number')
+            ->get()
+            ->toBase();
     }
 
     /**

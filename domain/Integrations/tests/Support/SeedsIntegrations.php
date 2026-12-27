@@ -21,7 +21,6 @@ use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
-use Domain\Integrations\Support\IntegrationManifestReader;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Data\CreateProjectData;
@@ -54,21 +53,6 @@ trait SeedsIntegrations
      * A public address of GitHub's API.
      */
     protected const string GITHUB_ADDRESS = '140.82.121.6';
-
-    /**
-     * A public address of Linear's API.
-     */
-    protected const string LINEAR_ADDRESS = '35.231.147.226';
-
-    /**
-     * The fake Linear user's name.
-     */
-    protected const string LINEAR_LOGIN = 'Ada Test';
-
-    /**
-     * The fake Linear issue's identifier.
-     */
-    protected const string LINEAR_ISSUE = 'APP-42';
 
     /**
      * The repository name the fake login has already.
@@ -104,7 +88,6 @@ trait SeedsIntegrations
     {
         $hosts = new NamedHostResolver([
             'api.github.com' => [self::GITHUB_ADDRESS],
-            'api.linear.app' => [self::LINEAR_ADDRESS],
         ]);
 
         $this->app->instance(DnsHostResolver::class, $hosts);
@@ -206,44 +189,6 @@ trait SeedsIntegrations
         );
 
         return $this->domain(ProjectsApi::class)->findOrFailById($created->id);
-    }
-
-    /**
-     * The folder of service files for tests: the shipped GitHub file beside Linear, a service the release no longer ships.
-     */
-    protected const string TEST_MANIFESTS = __DIR__.'/../Fixtures/manifests';
-
-    /**
-     * Offers Linear beside GitHub, as a second service of the same kind for the tests.
-     */
-    protected function offerLinearToo(): void
-    {
-        $this->app->instance(IntegrationRegistry::class, new IntegrationRegistry(
-            $this->app->make(IntegrationManifestReader::class),
-            self::TEST_MANIFESTS,
-        ));
-    }
-
-    /**
-     * Plays Linear's GraphQL API: the key belongs to the fake user, who sees one issue.
-     */
-    protected function fakeLinear(): void
-    {
-        $this->offerLinearToo();
-        Http::fake([
-            'api.linear.app/graphql' => static fn (Request $request) => str_contains(
-                (string) $request['query'],
-                'viewer',
-            )
-                ? Http::response(['data' => ['viewer' => [
-                    'id' => 'lin-7',
-                    'name' => self::LINEAR_LOGIN,
-                ]]])
-                : Http::response(['data' => ['issues' => ['nodes' => [[
-                    'title' => 'Sign in',
-                    'identifier' => self::LINEAR_ISSUE,
-                ]]]]]),
-        ]);
     }
 
     /**
@@ -356,21 +301,22 @@ trait SeedsIntegrations
     }
 
     /**
-     * Withdraws every service file, as an operator who removed them.
+     * Ships a file of GitHub that connects in another way, so no account from before is approved for it.
      */
-    protected function removeServices(): void
+    protected function connectGithubInAnotherWay(): void
     {
-        $folder = storage_path('framework/testing/no-services-'.uniqid());
+        $file = storage_path('framework/testing/github-'.uniqid().'.json');
         $files = new Filesystem();
 
-        $files->ensureDirectoryExists($folder);
+        $shipped = $files->json(IntegrationRegistry::GITHUB_FILE);
+        $changed = json_encode([...$shipped, 'version' => 3], JSON_THROW_ON_ERROR);
 
-        $this->app->instance(
-            IntegrationRegistry::class,
-            new IntegrationRegistry($this->app->make(IntegrationManifestReader::class), $folder),
-        );
+        $files->ensureDirectoryExists(dirname($file));
+        $files->put($file, $changed);
 
-        $this->beforeApplicationDestroyed(static fn (): bool => $files->deleteDirectory($folder));
+        $this->app->instance(IntegrationRegistry::class, new IntegrationRegistry($files, $file));
+
+        $this->beforeApplicationDestroyed(static fn (): bool => $files->delete($file));
     }
 
     /**

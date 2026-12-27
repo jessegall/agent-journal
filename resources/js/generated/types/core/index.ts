@@ -886,6 +886,9 @@ readonly isShown: boolean,
 readonly detail: string | null,
 };
 export type EffortLevel = 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'ultra';
+export type ElapsedTime = {
+readonly since: string | null,
+};
 export type EmailSetupPage = {
 emailLabel: string,
 email: string | null,
@@ -2270,6 +2273,12 @@ readonly idleMinutes: number | null,
 readonly stopReason: StopReason | null,
 readonly source: ProcessSource,
 };
+export type ProcessReview = {
+readonly startedAt: string | null,
+readonly requestedAt: string | null,
+readonly keptAt: string | null,
+readonly unansweredSince: string | null,
+};
 export type ProcessSource = 'shell' | 'moved' | 'tool' | 'journal';
 export type ProcessStage = 'queued' | 'starting' | 'running' | 'stopping' | 'finished' | 'stopped';
 export type ProcessStateData = {
@@ -2280,6 +2289,11 @@ readonly elapsedMs: number | null,
 readonly progress: ProcessProgressData | null,
 };
 export type ProcessStatus = 'queued' | 'running' | 'finished' | 'stopped';
+export type ProcessStop = {
+readonly requestedAt: string | null,
+readonly failedAt: string | null,
+readonly reason: StopReason | null,
+};
 export type ProcessType = 'test' | 'build' | 'server' | 'monitor' | 'command';
 export type ProcessesPageLayout = {
 processes: ProcessListData,
@@ -3281,13 +3295,6 @@ readonly segments: ShellSegmentTime[],
 export type ShellData = {
 readonly searchLabel: string,
 readonly searchResultsLabel: string,
-readonly filterLabel: string,
-readonly filterActiveLabel: string,
-readonly searchInLabel: string,
-readonly allRecordsLabel: string,
-readonly searchingOnlyLabel: string,
-readonly removeFilterLabel: string,
-readonly filteredPlaceholder: string,
 readonly searchHint: string,
 readonly noResultsLabel: string,
 readonly expandSidebar: string,

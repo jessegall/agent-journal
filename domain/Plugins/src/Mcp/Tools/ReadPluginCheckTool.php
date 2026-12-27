@@ -69,6 +69,7 @@ final class ReadPluginCheckTool extends JournalTool
         foreach ($this->runIn($request) as $run) {
             return Response::json([
                 'state' => $run->state->value,
+                'waitsFor' => $run->waits_for->getOrElse(null),
                 'reason' => $run->reason,
                 'project' => $run->project_id,
                 'checkout' => $run->checkout_id->getOrElse(null),

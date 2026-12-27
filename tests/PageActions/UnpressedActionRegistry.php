@@ -56,7 +56,7 @@ final class UnpressedActionRegistry
         ],
         'It needs a service, a sign-in at one or a change that waits for it.' => [
             'integrations.git-servers.store',
-            'integrations.token.store', 'integrations.connect', 'integrations.imports.credentials',
+            'integrations.connect', 'integrations.imports.credentials',
             'integrations.proposals.review', 'integrations.publications.credentials', 'integrations.services.approve',
             'integrations.services.approve-change', 'integrations.services.read-proposed',
             'integrations.services.remote-sign-in', 'integrations.services.save', 'integrations.services.sign-in',

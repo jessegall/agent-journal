@@ -254,11 +254,4 @@ const ink = computed(() => ({ "--ink": inkOf(props.mark) }));
         opacity: 0.72;
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .started-agent-cube * {
-        animation: none !important;
-        transition: none !important;
-    }
-}
 </style>

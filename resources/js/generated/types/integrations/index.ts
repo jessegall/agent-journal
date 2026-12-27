@@ -1,4 +1,4 @@
-import { PageActionData, ReaderChoiceData, Icon, PageComponentData, StepProgressData, DialogChoiceData, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, DialogReferenceData, SignInFieldData } from '../core';
+import { PageActionData, ReaderChoiceData, Icon, DialogChoiceData, PageComponentData, StepProgressData, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, DialogReferenceData, SignInFieldData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountChatLineData = {
 readonly key: string,
@@ -34,13 +34,6 @@ export type AccountRequestLineData = {
 readonly key: string,
 readonly line: string,
 readonly repository: RequestedRepositoryLineData,
-};
-export type AccountTokenDialog = {
-tokenForm: IntegrationTokenFormData,
-dialogTitle: string,
-step: PageComponentData,
-shownStep: StepProgressData | null,
-closeValues: Record<string, string>,
 };
 export type AccountUpdatesData = {
 readonly isRequested: boolean,
@@ -835,14 +828,12 @@ readonly updatedAt: string,
 readonly account: IntegrationAccountResource | null,
 };
 export type IntegrationChangeStatus = 'waiting' | 'sending' | 'sent' | 'not_sent' | 'refused' | 'expired' | 'unknown';
-export type IntegrationConnect = 'github_project' | 'token';
 export type IntegrationDefinitionData = {
 readonly source: IntegrationSource,
 readonly destination: string,
 readonly actions: IntegrationActionData[],
 readonly signIn: SignInCredentialData[],
 };
-export type IntegrationFormat = 'bearer_get' | 'key_graphql';
 export type IntegrationIdentity = {
 readonly remoteId: string,
 readonly login: string,
@@ -897,7 +888,7 @@ readonly callCount: number,
 readonly callsHref: string,
 };
 export type IntegrationPagesData = {
-readonly connect: IntegrationConnect,
+readonly connect: string,
 readonly lists: string[],
 };
 export type IntegrationProposalActionsData = {
@@ -1021,7 +1012,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type IntegrationSignInData = {
-readonly format: IntegrationFormat,
+readonly format: string,
 readonly identity: string,
 readonly subject: string,
 readonly login: string,
@@ -1156,16 +1147,6 @@ hasTopBar: boolean,
 export type MadeProposal = {
 readonly proposalId: string,
 readonly leftOut: LeftOutAction[],
-};
-export type ManifestDiagnostic = {
-readonly file: string,
-readonly field: string,
-readonly problem: ManifestProblem,
-};
-export type ManifestProblem = 'folder_unreadable' | 'not_regular_file' | 'file_name' | 'too_large' | 'too_many' | 'syntax' | 'escaped_name' | 'repeated_name' | 'unknown_name' | 'missing_name' | 'wrong_type' | 'invalid_value' | 'github_sign_in' | 'unreadable';
-export type ManifestReading = {
-readonly services: Record<string, IntegrationManifestData>,
-readonly diagnostics: ManifestDiagnostic[],
 };
 export type NewProposal = {
 readonly deciderActorId: string,
@@ -1620,13 +1601,6 @@ readonly cancel: string,
 readonly readHref: string,
 readonly given: string | null,
 };
-export type ServiceTokenDialog = {
-tokenForm: IntegrationTokenFormData,
-dialogTitle: string,
-step: PageComponentData,
-shownStep: StepProgressData | null,
-closeValues: Record<string, string>,
-};
 export type SetChatAccountData = {
 readonly inboxId: string,
 readonly access: ChatAccountAccess,
@@ -1711,21 +1685,6 @@ export const createRepositoryPublicationLimits = {
 }
 export const describedServiceLimits = {
     "name": 80
-}
-export const integrationManifestLimits = {
-    "name": 60,
-    "host": 253,
-    "tools": 16
-}
-export const integrationPagesLimits = {
-    "lists": 16
-}
-export const integrationSignInLimits = {
-    "identity": 200
-}
-export const integrationToolLimits = {
-    "purpose": 100,
-    "source": 200
 }
 export const renameIntegrationAccountLimits = {
     "name": 60

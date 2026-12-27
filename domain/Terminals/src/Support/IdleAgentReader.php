@@ -53,7 +53,7 @@ final readonly class IdleAgentReader
         $run = $chat->driverRun;
 
         $isAtWork = $run->isActive()
-            && ($run->isTurnOpen() || $run->hasNativeAtWork() || $run->hasTaskAtWork());
+            && ($run->turn()->isOpen() || $run->hasNativeAtWork() || $run->turn()->hasTaskAtWork());
 
         if ($isAtWork || $run->lastActiveAt()->isAfter(now()->subMinutes($minutes))) {
             return false;

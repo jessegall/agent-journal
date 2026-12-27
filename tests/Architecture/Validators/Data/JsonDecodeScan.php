@@ -144,7 +144,6 @@ final readonly class JsonDecodeScan extends CodeValidator
                 'Tests\Support\RecordedHookLog::release',
                 'Tests\Support\RecordedDriver::entryOf',
                 'Tests\Support\RecordedTerminal::decodedBytesOf',
-                'Domain\\Integrations\\Support\\IntegrationManifestShape::validate',
                 'Domain\\Integrations\\OpenApi\\SpecificationDocument::jsonOf',
                 'Domain\\Scripts\\Language\\Grammar\\Nodes\\LiteralNode::of',
             ];

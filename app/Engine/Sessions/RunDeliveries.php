@@ -28,7 +28,7 @@ final readonly class RunDeliveries
     public function requestOf(string $tool, array $meta): Option
     {
         foreach ($this->current->origin()->flatMap(self::runOf(...)) as $run) {
-            $requests = $run->deliveryRequests()->forJournalTool($tool)->stillRunning();
+            $requests = $run->turn()->deliveryRequests()->forJournalTool($tool)->stillRunning();
 
             foreach ($run->toolCallIdOf($meta) as $callId) {
                 $requests->withDriverCallIds([$callId]);
@@ -50,7 +50,7 @@ final readonly class RunDeliveries
     public function record(string $requestId, string $subject): void
     {
         foreach ($this->current->origin()->flatMap(self::runOf(...)) as $run) {
-            $run->deliveryRequests()->whereKey($requestId)->update(['delivery_subject' => $subject]);
+            $run->turn()->deliveryRequests()->whereKey($requestId)->update(['delivery_subject' => $subject]);
         }
     }
 
@@ -61,8 +61,7 @@ final readonly class RunDeliveries
     {
         foreach ($call->toolUseId() as $callId) {
             return self::runOf($origin)
-                ->filter(static fn (DriverRun $run): bool => $run->deliveryRequests()->withDriverCallIds([$callId])
-                    ->where('delivery_subject', $run->subject)->exists())
+                ->filter(static fn (DriverRun $run): bool => $run->turn()->hasDelivered($callId))
                 ->isDefined();
         }
 
@@ -75,7 +74,7 @@ final readonly class RunDeliveries
     public function hasJustAnswered(string $subject): bool
     {
         return $this->current->origin()->flatMap(self::runOf(...))
-            ->filter(static fn (DriverRun $run): bool => $run->subject === $subject && $run->hasJustAnswered())
+            ->filter(static fn (DriverRun $run): bool => $run->subject === $subject && $run->turn()->hasJustAnswered())
             ->isDefined();
     }
 
@@ -89,7 +88,7 @@ final readonly class RunDeliveries
     public function wordsClosingReply(RunOrigin $origin): array
     {
         return self::runOf($origin)
-            ->map(static fn (DriverRun $run): array => $run->wordsClosingReply())
+            ->map(static fn (DriverRun $run): array => $run->turn()->wordsClosingReply())
             ->getOrElse([]);
     }
 

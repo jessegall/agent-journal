@@ -52,10 +52,4 @@ if (!props.startsAtTop) useFollowBottom(screen, () => props.content);
         opacity: 0;
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .terminal-cursor {
-        animation: none;
-    }
-}
 </style>

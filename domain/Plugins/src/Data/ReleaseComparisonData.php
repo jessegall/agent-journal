@@ -56,7 +56,7 @@ final class ReleaseComparisonData extends JournalData
     {
         $before = PluginManifest::of($current->manifest);
         $after = PluginManifest::of($candidate->manifest);
-        $permissions = array_values(array_map(strval(...), $candidate->capabilities));
+        $permissions = $candidate->capabilities;
         $misfits = $after->misfitsOf($settings);
         $isCompatible = $after->protocolVersion === self::PROTOCOL_VERSION && $misfits === [];
         $skills = ListChangeData::between($before->skills(), $after->skills());

@@ -72,7 +72,7 @@ final readonly class TerminalRunEnder
                     $work->id,
                     $run->id,
                     __('terminals.started_agent.stopped', ['reason' => $failure]),
-                    $chat->driverRun->hasUnfinishedTurn(),
+                    $chat->driverRun->turn()->isUnfinished(),
                 );
             }
         }

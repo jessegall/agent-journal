@@ -483,7 +483,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $ended = new EndedTurn(
             $endedRun->textsOfRefusedStops(),
-            $endedRun->hasJustAnswered(),
+            $endedRun->turn()->hasJustAnswered(),
             $this->texts->lengthsInMessagesOf($turn->origin),
         );
 

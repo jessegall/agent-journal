@@ -91,6 +91,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withDriverCall(string $toolName, string $driverCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withDriverCallIds(list<string> $driverCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutPayload()
  *
  * @mixin \Eloquent
  */
@@ -734,6 +735,17 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     protected function requestedSince(Builder $query, Carbon $time): void
     {
         $query->where('event', HookType::ToolRequested->value)->where('created_at', '>=', $time);
+    }
+
+    /**
+     * Reads of each call only what it was and when, as its payload can be large.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutPayload(Builder $query): void
+    {
+        $query->select(['id', 'driver_run_id', 'number', 'event', 'refusal', 'turn_id', 'created_at']);
     }
 
     /**

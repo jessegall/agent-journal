@@ -104,14 +104,4 @@ const about = computed(() => sourceLineOf(props.pin, new Date()));
     margin-left: -7px;
     opacity: 0;
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .chat-pin-arrive {
-        animation: none;
-    }
-
-    .chat-pin-new-leave-active {
-        transition: none;
-    }
-}
 </style>

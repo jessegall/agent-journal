@@ -101,7 +101,7 @@ final readonly class CallerResolver
         }
 
         $givers = DriverRun::query()->inHostRun($host->id)->notEnded()->get()
-            ->filter(static fn (DriverRun $run): bool => $run->hasLaunchWaiting());
+            ->filter(static fn (DriverRun $run): bool => $run->turn()->hasLaunchWaiting());
 
         if ($seen->isStarted && $givers->count() === 1) {
             return $givers->firstOrFail();

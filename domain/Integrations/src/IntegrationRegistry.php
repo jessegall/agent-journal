@@ -6,111 +6,47 @@ namespace Domain\Integrations;
 
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Dto\ManifestDiagnostic;
-use Domain\Integrations\Dto\ManifestReading;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
-use Domain\Integrations\Support\IntegrationManifestReader;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Filesystem\Filesystem;
 
 /**
- * The services the release's service files offer, read once per worker, and why any file was left out.
+ * The service that comes with the journal, GitHub, as its file describes it, read once per worker.
  */
 #[Singleton]
 final readonly class IntegrationRegistry
 {
-    /**
-     * The folder of the service files the release ships.
-     */
-    public const string FOLDER = __DIR__.'/../resources/manifests';
+    public const string GITHUB_FILE = __DIR__.'/../resources/manifests/github.json';
 
     public function __construct(
-        private IntegrationManifestReader $reader,
-        private string $folder = self::FOLDER,
+        private Filesystem $files,
+        private string $githubFile = self::GITHUB_FILE,
     ) {}
 
     /**
-     * Every service offered, sorted by key.
-     *
-     * @return list<IntegrationManifestData>
+     * GitHub, as its file describes it.
      */
-    public function all(): array
+    public function github(): IntegrationManifestData
     {
-        return array_values($this->reading()->services);
+        return once(fn (): IntegrationManifestData => IntegrationManifestData::from($this->files->json($this->githubFile)));
     }
 
     /**
-     * The keys of every service offered, sorted.
-     *
-     * @return list<string>
-     */
-    public function keys(): array
-    {
-        return array_keys($this->reading()->services);
-    }
-
-    /**
-     * The service with the key, when it connects with a token; none for any other.
-     *
-     * @param  string  $key
-     * @return Option<IntegrationManifestData>
-     */
-    public function findWithToken(string $key): Option
-    {
-        return $this->find($key)->filterNot(
-            static fn (IntegrationManifestData $service): bool => $service->offersProjects(),
-        );
-    }
-
-    /**
-     * The service with the key; none when no checked file offers it.
+     * The service with the key; none for one that does not come with the journal.
      *
      * @param  string  $key
      * @return Option<IntegrationManifestData>
      */
     public function find(string $key): Option
     {
-        return Option::fromArraysValue($this->reading()->services, $key);
+        return Option::when($key === IntegrationManifestData::GITHUB, $this->github(...));
     }
 
     /**
-     * The service with the key; refused when no checked file offers it.
+     * The service with the key; refused when it does not come with the journal.
      */
     public function get(string $key): IntegrationManifestData
     {
         return $this->find($key)->getOrThrow(IntegrationAccountRefused::unavailable());
-    }
-
-    /**
-     * Why each file left out was left out; none when every file was offered.
-     *
-     * @return list<ManifestDiagnostic>
-     */
-    public function diagnostics(): array
-    {
-        return $this->reading()->diagnostics;
-    }
-
-    /**
-     * Whether a checked file offers the journal's GitHub project flow.
-     */
-    public function offersGithubProjects(): bool
-    {
-        return $this->find(IntegrationManifestData::GITHUB)->filter(self::offersProjects(...))->isDefined();
-    }
-
-    /**
-     * The reading of the folder, made once.
-     */
-    private function reading(): ManifestReading
-    {
-        return once(fn (): ManifestReading => $this->reader->readFolder($this->folder));
-    }
-
-    /**
-     * Whether the service brings the journal's GitHub project flow.
-     */
-    private static function offersProjects(IntegrationManifestData $service): bool
-    {
-        return $service->offersProjects();
     }
 }

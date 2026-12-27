@@ -29,7 +29,7 @@ final class StopProcessToolTest extends AgentContainerTestCase
             ->assertHasNoErrors()
             ->assertSee('"status":"stopping"');
 
-        $this->assertTrue(Process::query()->findOrFail($process->id)->isStopRequested());
+        $this->assertTrue(Process::query()->findOrFail($process->id)->stopping()->isRequested());
 
         $this->recordEnd($process);
 

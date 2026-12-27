@@ -73,6 +73,7 @@ use Override;
  * @property string|null $scope
  * @property array<array-key, mixed>|null $gone
  * @property RunReach $reach
+ * @property ClearableOption<WaitReason> $waits_for
  * @property-read Collection<int, PluginFinding> $findings
  * @property-read PluginRelease $release
  * @property-read Plugin $root
@@ -175,6 +176,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
             'ended_at' => 'immutable_datetime',
             'findings_count' => 'integer',
             'coverage' => CheckCoverageData::class.':default',
+            'waits_for' => ClearableOption::asCast(WaitReason::class),
             'gone' => 'array',
             'trigger' => CheckTrigger::class,
             'reach' => RunReach::class,
@@ -287,7 +289,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
             ->where(static fn (Builder $runs): Builder => $runs->claimable($now))
             ->update([
                 'state' => CheckRunState::Running,
-                'reason' => null,
+                'waits_for' => null,
                 'claim' => $claim,
                 'claimed_until' => $now->addSeconds($seconds),
                 'started_at' => $now,
@@ -332,7 +334,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
      */
     public function waitFor(WaitReason $wait): void
     {
-        self::queryUnder(Plugin::query())->whereKey($this->id)->queued()->update(['reason' => $wait]);
+        self::queryUnder(Plugin::query())->whereKey($this->id)->queued()->update(['waits_for' => $wait]);
     }
 
     /**
@@ -345,6 +347,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
             ->queued()
             ->update([
                 'state' => CheckRunState::Failed,
+                'waits_for' => null,
                 'reason' => $reason,
                 'ended_at' => CarbonImmutable::now(),
             ]) === 1;
@@ -361,6 +364,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
             ->cancellable()
             ->update([
                 'state' => CheckRunState::Cancelled,
+                'waits_for' => null,
                 'claim' => null,
                 'ended_at' => CarbonImmutable::now(),
             ]) === 1;
@@ -813,7 +817,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
     #[Scope]
     protected function missingFiles(Builder $query): void
     {
-        $query->whereNull('checkout_id')->whereNotNull('reason');
+        $query->whereNotNull('waits_for');
     }
 
     /**

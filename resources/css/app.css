@@ -46,31 +46,9 @@
     --duration-view: 240ms;
 
     --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --color-popover: var(--popover);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-primary: var(--primary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-secondary: var(--secondary);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-accent: var(--accent);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-destructive: var(--destructive);
-    --color-destructive-foreground: var(--destructive-foreground);
     --color-border: var(--border);
-    --color-input: var(--input);
     --color-ring: var(--ring);
     --color-focus: var(--focus);
-    --color-sidebar: var(--sidebar);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-ring: var(--sidebar-ring);
 
     --color-side: var(--side);
     --color-bg: var(--bg);
@@ -93,7 +71,6 @@
     --color-term-error: var(--term-error);
     --color-scrim: var(--scrim);
     --color-mark-claude: var(--mark-claude);
-    --color-border-inner: var(--border-inner);
     --color-border-2: var(--border-2);
     --color-border-3: var(--border-3);
     --color-line: var(--line);
@@ -106,19 +83,13 @@
     --color-brand-text: var(--brand-text);
     --color-brand-dim: var(--brand-dim);
     --color-on-brand: var(--on-brand);
-    --color-asks: var(--asks);
     --color-progress: var(--progress);
     --color-loading: var(--loading);
-    --color-read-tick: var(--read-tick);
     --color-tone-good: var(--tone-good);
     --color-tone-warn: var(--tone-warn);
-    --color-blocking: var(--blocking);
     --color-tone-work: var(--tone-work);
     --color-tone-commit: var(--tone-commit);
     --color-tone-started-agent: var(--tone-started-agent);
-    --color-tone-sequence: var(--tone-sequence);
-    --color-tone-paused: var(--tone-paused);
-    --color-paused: var(--paused);
     --color-danger: var(--danger);
     --color-danger-text: var(--danger-text);
     --color-danger-fill: var(--danger-fill);
@@ -126,12 +97,6 @@
     --color-danger-soft: var(--danger-soft);
     --color-danger-line: var(--danger-line);
     --color-status-working: var(--status-working);
-    --color-status-idle: var(--status-idle);
-    --color-status-waiting: var(--status-waiting);
-    --color-status-failed: var(--status-failed);
-    --color-created: var(--created);
-    --color-open: var(--open);
-    --color-delegated: var(--delegated);
 }
 
 /* Elevation: a window, the palette and a dialog float on --shadow-window; a menu, popover, toast,
@@ -192,7 +157,6 @@
     --sx-punct: #7a736c;
     --skel: #ebe8e4;
     --term: #181715;
-    --border-inner: #f0eeeb;
     --border-2: #dcd8d3;
     --border-3: #ccc7c1;
     --line: #e9e6e2;
@@ -206,19 +170,13 @@
     --brand-text: #201f1e;
     --brand-dim: #f7f6f5;
     --on-brand: #ffffff;
-    --asks: #201f1e;
     --progress: #2f6cc9;
     --loading: #5e64c9;
-    --read-tick: #1e7fd0;
     --tone-good: #2e8a4e;
     --tone-warn: #a4731a;
-    --blocking: #a4731a;
     --tone-work: #2f6cc9;
     --tone-commit: #1f7f8c;
     --tone-started-agent: #1f8a7e;
-    --tone-sequence: #6e6861;
-    --tone-paused: #6e6861;
-    --paused: #397f78;
     --danger: #bf4f3d;
     --danger-text: #b04433;
     --danger-fill: #bf4f3d;
@@ -226,38 +184,10 @@
     --danger-soft: #fbf1ef;
     --danger-line: #f0d3cc;
     --status-working: #5d7fae;
-    --status-idle: #8a847d;
-    --status-waiting: #c2650f;
-    --status-failed: var(--danger);
-    --created: #2e8a4e;
-    --open: #8b8e97;
-    --delegated: #6e6861;
 
     --background: var(--bg);
-    --foreground: var(--text);
-    --popover: var(--raised);
-    --popover-foreground: var(--text);
-    --primary: var(--brand-dim);
-    --primary-foreground: var(--brand-text);
-    --secondary: var(--chip);
-    --secondary-foreground: var(--text);
-    --muted: var(--chip);
-    --muted-foreground: var(--text-3);
-    --accent: var(--hover);
-    --accent-foreground: var(--text);
-    --destructive: var(--danger);
-    --destructive-foreground: var(--on-danger);
     --border: #e9e6e2;
-    --input: var(--border-2);
     --ring: var(--focus);
-    --sidebar: var(--side);
-    --sidebar-foreground: var(--text-2);
-    --sidebar-primary: var(--brand);
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: var(--sel);
-    --sidebar-accent-foreground: var(--text);
-    --sidebar-border: var(--border);
-    --sidebar-ring: var(--focus);
 }
 
 .dark {
@@ -279,7 +209,6 @@
     --skel: #1c1c1f;
     --term: #08090a;
     --border: #23252a;
-    --border-inner: #1c1d20;
     --border-2: #2e3035;
     --border-3: #3e3e44;
     --line: #23252a;
@@ -293,19 +222,13 @@
     --brand-text: #e5e5e6;
     --brand-dim: #232326;
     --on-brand: #08090a;
-    --asks: #e5e5e6;
     --progress: #7170ff;
     --loading: #5e64c9;
-    --read-tick: #5aa9f5;
     --tone-good: #63b37c;
     --tone-warn: #d8a94a;
-    --blocking: #d9a441;
     --tone-work: #82b1f5;
     --tone-commit: #56b6c2;
     --tone-started-agent: #4fb8ab;
-    --tone-sequence: #8a8f98;
-    --tone-paused: #8a8f98;
-    --paused: #5fa8a0;
     --danger: #eb6b6b;
     --danger-text: #eb6b6b;
     --danger-fill: #cf3f3f;
@@ -313,11 +236,6 @@
     --danger-soft: #241517;
     --danger-line: #47262a;
     --status-working: #8aa2c4;
-    --status-idle: #8a8f98;
-    --status-waiting: #e7a052;
-    --created: #6cc08b;
-    --open: #8a8f98;
-    --delegated: #8a8f98;
     --scrim: rgba(0, 0, 0, 0.45);
     --shadow-window: 0 14px 36px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
     --shadow-pop: 0 8px 22px rgba(0, 0, 0, 0.5);
@@ -952,12 +870,6 @@
     /* An answer that just came in lights up for a moment. */
     .fresh-words {
         animation: wash-in 960ms var(--ease-journal);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .fresh-words {
-            animation: none;
-        }
     }
 
     .opened-words,

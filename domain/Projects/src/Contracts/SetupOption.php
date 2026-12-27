@@ -21,14 +21,6 @@ abstract readonly class SetupOption
     public function __construct(private Icon $icon) {}
 
     /**
-     * Whether the way can be offered now, such as when the service it connects to is available.
-     */
-    public function isOffered(): bool
-    {
-        return true;
-    }
-
-    /**
      * The card in the setup.
      */
     final public function option(): SetupOptionData

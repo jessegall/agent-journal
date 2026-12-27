@@ -16,7 +16,6 @@ use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCo
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccountCommand;
 use Domain\Integrations\Enums\IntegrationReadiness;
-use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
 use Domain\Integrations\Models\DescribedService;
@@ -37,12 +36,6 @@ final class IntegrationAccountActionsData extends RecordActionsData
     public static function fromIntegrationAccount(IntegrationAccount $integrationAccount): self
     {
         $actions = self::ofOwner($integrationAccount);
-
-        if ($integrationAccount->takesTokenOnPage()) {
-            $connect = self::openingOf(__('integrations.token.submit'), AccountTokenDialog::class, $integrationAccount);
-
-            $actions = $actions->withPrimaryAction($connect);
-        }
 
         if ($integrationAccount->canClone()) {
             return self::withClone($actions, $integrationAccount);

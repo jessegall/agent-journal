@@ -34,7 +34,7 @@ final class StopProcessTest extends AgentContainerTestCase
         $process = Process::query()->findOrFail($started->id);
 
         $this->assertSame(ProcessStatus::Running, $process->status);
-        $this->assertTrue($process->isStopRequested());
+        $this->assertTrue($process->stopping()->isRequested());
 
         $this->recordEnd($started);
 

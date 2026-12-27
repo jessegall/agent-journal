@@ -11,7 +11,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\GitAccountChoice;
 use Domain\Integrations\Dto\RepositoryAddress;
@@ -235,10 +234,7 @@ final readonly class GitAccountReader
     private function connectedAt(RepositoryAddress $address): ModelQuery
     {
         if ($address->isAtGithub()) {
-            return $this->services->find(IntegrationManifestData::GITHUB)
-                ->map(static fn (IntegrationManifestData $service): ModelQuery => IntegrationAccount::query()
-                    ->approvedFor($service))
-                ->getOrElse(IntegrationAccount::query()->whereKey([]));
+            return IntegrationAccount::query()->approvedFor($this->services->github());
         }
 
         return IntegrationAccount::query()->onGitServers()->onServer($address->host);

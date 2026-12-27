@@ -20,7 +20,6 @@ use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
 use Domain\Integrations\Http\Dialogs\GithubRepositoryPreviewDialog;
 use Domain\Integrations\Http\Dialogs\GithubTokenDialog;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
-use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Projects\Contracts\SetupOption;
 use Override;
@@ -41,18 +40,8 @@ final readonly class GithubSetupOption extends SetupOption
 {
     public function __construct(
         private CurrentActor $current,
-        private IntegrationRegistry $services,
     ) {
         parent::__construct(Icon::Github);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function isOffered(): bool
-    {
-        return $this->services->offersGithubProjects();
     }
 
     /**

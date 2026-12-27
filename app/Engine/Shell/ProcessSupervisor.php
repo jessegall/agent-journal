@@ -193,7 +193,7 @@ final readonly class ProcessSupervisor
     {
         $segments = $this->segmentsOf($process);
 
-        if ($process->isStopOverdue()) {
+        if ($process->stopping()->isOverdue()) {
             return $this->overdueStepFor($process, $segments);
         }
 
@@ -205,7 +205,7 @@ final readonly class ProcessSupervisor
             return $this->timedStepFor($process);
         }
 
-        if ($process->isStopRequested()) {
+        if ($process->stopping()->isRequested()) {
             return $this->requestedStopFor($process, $segments);
         }
 
@@ -260,7 +260,7 @@ final readonly class ProcessSupervisor
             return new Some(new StopProcessCommand($process->id));
         }
 
-        if ($process->isStopFailed()) {
+        if ($process->stopping()->hasFailed()) {
             return new None();
         }
 
@@ -309,12 +309,12 @@ final readonly class ProcessSupervisor
         $reviewEvery = max(1, $this->settings->numberOf(self::REVIEW_EVERY_MINUTES));
 
         return match (true) {
-            $process->isStopRequested(), $process->isServer(), $process->isJournalWork() => new None(),
+            $process->stopping()->isRequested(), $process->isServer(), $process->isJournalWork() => new None(),
             $process->hasNewReply() => new Some(new KeepProcessCommand($process->id)),
             $idleStop->isDefined() => $idleStop,
-            $process->hasRunUnansweredFor($stopAfter) => $this->unansweredStopFor($process),
-            $process->isDueForReview($stopAfter) => new Some(new RequestProcessReviewCommand($process->id)),
-            $process->isDueForReview($reviewEvery) => $this->quietReviewFor($process, $reviewEvery),
+            $process->review()->isUnansweredFor($stopAfter) => $this->unansweredStopFor($process),
+            $process->review()->isDue($stopAfter) => new Some(new RequestProcessReviewCommand($process->id)),
+            $process->review()->isDue($reviewEvery) => $this->quietReviewFor($process, $reviewEvery),
             default => new None(),
         };
     }
@@ -379,7 +379,7 @@ final readonly class ProcessSupervisor
     {
         $segments = $this->segments->segmentsOfCall($process->tool_call_id);
 
-        if (! $process->isStopRequested()) {
+        if (! $process->stopping()->isRequested()) {
             return $segments;
         }
 

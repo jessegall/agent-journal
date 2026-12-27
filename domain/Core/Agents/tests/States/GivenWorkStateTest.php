@@ -122,7 +122,7 @@ final class GivenWorkStateTest extends EngineTestCase
         });
 
         $this->assertNotSame(HookDecision::Deny, $this->stopOf($child, '')->decision);
-        $this->assertTrue(DriverRun::query()->findOrFail($run->id)->hasJustAnswered());
+        $this->assertTrue(DriverRun::query()->findOrFail($run->id)->turn()->hasJustAnswered());
         $this->assertDatabaseHas('messages', [
             'inbox_id' => $inboxId,
             'replies_to_message_id' => $briefId,

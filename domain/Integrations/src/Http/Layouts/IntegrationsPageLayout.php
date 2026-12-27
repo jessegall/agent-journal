@@ -25,11 +25,9 @@ use App\Http\Dto\ListedIntegration;
 use App\Http\Enums\IconStatus;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Support\ListedServiceReader;
-use Domain\Integrations\Dto\ManifestDiagnostic;
 use Domain\Integrations\Dto\ServiceChoice;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationSection;
-use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
 use Domain\Integrations\Http\Dialogs\ChangeReviewDialog;
 use Domain\Integrations\Http\Dialogs\GitlabDialog;
@@ -43,9 +41,7 @@ use Domain\Integrations\Http\Dialogs\SentryDialog;
 use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
-use Domain\Integrations\Http\Dialogs\ServiceTokenDialog;
 use Domain\Integrations\Http\Support\ServiceChoiceReader;
-use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -59,10 +55,8 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 #[Dialog(
     AddIntegrationDialog::class,
-    ServiceTokenDialog::class,
     GitlabDialog::class,
     GitServerDialog::class,
-    AccountTokenDialog::class,
     LimitChatsDialog::class,
     ReadApprovalDialog::class,
     SentryAddressDialog::class,
@@ -76,9 +70,6 @@ use Spatie\LaravelData\Attributes\Hidden;
 )]
 abstract class IntegrationsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(IntegrationRegistry::class)]
-    public IntegrationRegistry $services;
-
     #[Hidden, FromContainer(ServiceChoiceReader::class)]
     public ServiceChoiceReader $choices;
 
@@ -222,17 +213,6 @@ abstract class IntegrationsPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function note(): Option
-    {
-        $lines = array_map(self::lineOf(...), $this->services->diagnostics());
-
-        return Option::fromValue(implode(' ', $lines));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     final protected function landingLine(): Option
     {
         $connected = $this->visibleAccounts()->withStatus(IntegrationAccountStatus::Connected)->count();
@@ -266,14 +246,6 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     final protected function listHref(): string
     {
         return route('integrations.index');
-    }
-
-    /**
-     * The diagnostic as a user reads it.
-     */
-    private static function lineOf(ManifestDiagnostic $diagnostic): string
-    {
-        return $diagnostic->line();
     }
 
     /**

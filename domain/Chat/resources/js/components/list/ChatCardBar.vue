@@ -73,10 +73,4 @@ const frame = computed(() => {
         opacity: 0;
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .card-return-enter-active {
-        animation: none;
-    }
-}
 </style>

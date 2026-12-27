@@ -45,7 +45,6 @@ final class IndexPluginsTool extends IndexTool
     {
         return [
             'key' => $record->key,
-            'status' => $record->status->value,
             'source' => $record->source,
         ];
     }

@@ -288,14 +288,10 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
     }
 
     /**
-     * The page with a repository of GitHub as a way to get files, while the service is offered.
+     * The page with a repository of GitHub as a way to get files.
      */
     private function withWay(ProjectPageData $page): ProjectPageData
     {
-        if (! $this->github->isOffered()) {
-            return $page;
-        }
-
         foreach ($this->github->dialogOption()->dialog as $dialog) {
             return $page->withWay(WayData::dialog(
                 Icon::Github,

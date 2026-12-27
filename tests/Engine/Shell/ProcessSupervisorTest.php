@@ -129,11 +129,11 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
 
         $this->travel(59)->minutes();
         $this->superviseAll();
-        $this->assertFalse($moved->refresh()->isStopRequested());
+        $this->assertFalse($moved->refresh()->stopping()->isRequested());
 
         $this->travel(60)->minutes();
         $this->superviseAll();
-        $this->assertTrue($moved->refresh()->isStopRequested());
+        $this->assertTrue($moved->refresh()->stopping()->isRequested());
     }
 
     public function test_a_command_without_an_answer_is_stopped_in_its_container_and_runs_until_it_is_gone(): void
@@ -236,11 +236,11 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
 
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->stopTask($runId, 'b2');
-        $this->assertFalse($moved->refresh()->isStopRequested());
+        $this->assertFalse($moved->refresh()->stopping()->isRequested());
 
         $this->stopTask($runId, 'b1');
 
-        $this->assertTrue($moved->refresh()->isStopRequested());
+        $this->assertTrue($moved->refresh()->stopping()->isRequested());
         $this->assertContains($segment, $this->lastExec()->command);
     }
 
@@ -366,7 +366,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $failed = Process::query()->findOrFail($process->id);
 
         $this->assertSame(ProcessStatus::Running, $failed->status);
-        $this->assertTrue($failed->isStopFailed());
+        $this->assertTrue($failed->stopping()->hasFailed());
 
         $this->travel(2)->minutes();
         $this->superviseAll();
@@ -404,13 +404,13 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->useJournalTool($runId, 'processes_await', ['process' => $replied->id]);
         $this->travel(59)->minutes();
         $this->superviseAll();
-        $this->assertFalse(Process::query()->findOrFail($silent->id)->isStopRequested());
+        $this->assertFalse(Process::query()->findOrFail($silent->id)->stopping()->isRequested());
 
         $this->travel(1)->minutes();
         $this->superviseAll();
 
-        $this->assertTrue(Process::query()->findOrFail($silent->id)->isStopRequested());
-        $this->assertFalse(Process::query()->findOrFail($replied->id)->isStopRequested());
+        $this->assertTrue(Process::query()->findOrFail($silent->id)->stopping()->isRequested());
+        $this->assertFalse(Process::query()->findOrFail($replied->id)->stopping()->isRequested());
 
         $this->signal($silent->id, ShellSegmentSignal::Stopped, 143);
 
@@ -437,7 +437,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->superviseAll();
 
         $this->assertSame(2, Process::query()->runningInBackground()->count());
-        $this->assertFalse($moved->refresh()->isStopRequested());
+        $this->assertFalse($moved->refresh()->stopping()->isRequested());
     }
 
     public function test_a_process_that_does_nothing_for_three_minutes_is_stopped_and_every_other_goes_on(): void

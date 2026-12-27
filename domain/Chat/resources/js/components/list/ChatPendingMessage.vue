@@ -79,10 +79,4 @@ const progressLine = computed(() => {
         transform: translateY(60vh);
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .chat-message-rise {
-        animation: none;
-    }
-}
 </style>

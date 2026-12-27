@@ -62,15 +62,4 @@ const emit = defineEmits<{
         transform: translateY(12px);
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .dock-fold-enter-active,
-    .dock-fold-leave-active {
-        transition: none;
-    }
-
-    .dock-fold-enter-active > * {
-        animation: none;
-    }
-}
 </style>

@@ -22,7 +22,7 @@ final readonly class SetupOptionReader implements Contracts\SetupOptionReader
     #[Override]
     public function options(): array
     {
-        return array_map(static fn (SetupOption $option): SetupOptionData => $option->option(), $this->offered());
+        return array_map(static fn (SetupOption $option): SetupOptionData => $option->option(), $this->ways());
     }
 
     /**
@@ -31,7 +31,7 @@ final readonly class SetupOptionReader implements Contracts\SetupOptionReader
     #[Override]
     public function dialogOptions(): array
     {
-        return array_map(static fn (SetupOption $option): SetupOptionData => $option->dialogOption(), $this->offered());
+        return array_map(static fn (SetupOption $option): SetupOptionData => $option->dialogOption(), $this->ways());
     }
 
     /**
@@ -41,7 +41,7 @@ final readonly class SetupOptionReader implements Contracts\SetupOptionReader
     public function projectListWays(): array
     {
         $offered = array_filter(
-            $this->offered(),
+            $this->ways(),
             static fn (SetupOption $way): bool => $way->projectListOption()->isDefined(),
         );
 
@@ -49,14 +49,12 @@ final readonly class SetupOptionReader implements Contracts\SetupOptionReader
     }
 
     /**
-     * Every way that can be offered now.
+     * Every way to connect a project.
      *
      * @return list<SetupOption>
      */
-    private function offered(): array
+    private function ways(): array
     {
-        $options = $this->journal->extensions()->implementing(SetupOption::class)->make();
-
-        return array_values(array_filter($options, static fn (SetupOption $option): bool => $option->isOffered()));
+        return $this->journal->extensions()->implementing(SetupOption::class)->make();
     }
 }

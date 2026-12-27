@@ -8,7 +8,6 @@ import UpdateIntegrationAccountController from './UpdateIntegrationAccountContro
 import ShowServiceIconController from './ShowServiceIconController'
 import RenewIntegrationAccountController from './RenewIntegrationAccountController'
 import ConnectGitServerController from './ConnectGitServerController'
-import StoreIntegrationTokenController from './StoreIntegrationTokenController'
 import ReadServiceController from './ReadServiceController'
 import ReadSentryController from './ReadSentryController'
 import ReadProposedServiceController from './ReadProposedServiceController'
@@ -37,7 +36,6 @@ const Controllers = {
     ShowServiceIconController: Object.assign(ShowServiceIconController, ShowServiceIconController),
     RenewIntegrationAccountController: Object.assign(RenewIntegrationAccountController, RenewIntegrationAccountController),
     ConnectGitServerController: Object.assign(ConnectGitServerController, ConnectGitServerController),
-    StoreIntegrationTokenController: Object.assign(StoreIntegrationTokenController, StoreIntegrationTokenController),
     ReadServiceController: Object.assign(ReadServiceController, ReadServiceController),
     ReadSentryController: Object.assign(ReadSentryController, ReadSentryController),
     ReadProposedServiceController: Object.assign(ReadProposedServiceController, ReadProposedServiceController),

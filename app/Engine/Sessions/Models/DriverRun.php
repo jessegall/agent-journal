@@ -7,7 +7,6 @@ namespace App\Engine\Sessions\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
-use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Casts\DriverCast;
@@ -16,7 +15,6 @@ use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Enums\BusyPeriod;
-use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -46,6 +44,7 @@ use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Sessions\RunFiles;
+use App\Engine\Sessions\RunTurn;
 use App\Engine\Sessions\Subagents\RunSubagents;
 use App\Engine\Sessions\ToolCallMatcher;
 use App\Engine\States\Enums\HookType;
@@ -161,29 +160,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      * The most requests, and the most finishes, read of one tool call id: two show a reused id against a single one.
      */
     private const int DRIVER_CALL_LIMIT = 2;
-
-    /**
-     * The columns of a hook call that say what it was and when, without its payload.
-     */
-    private const array CALL_FACTS = ['id', 'driver_run_id', 'number', 'event', 'refusal', 'turn_id', 'created_at'];
-
-    /**
-     * The hook calls that show a turn of a terminal that runs already, whose prompt the journal never saw.
-     *
-     * @var list<HookType>
-     */
-    private const array TURN_EVENTS = [
-        HookType::PromptSubmitted,
-        HookType::ToolRequested,
-        HookType::ToolFinished,
-        HookType::NativeStarted,
-        HookType::NativeStopped,
-    ];
-
-    /**
-     * The tools that do work, so what an agent closes with after one is worth reading.
-     */
-    private const array WORK_TYPES = [ToolType::Write, ToolType::Shell, ToolType::Agent, ToolType::Other];
 
     /**
      * After how many turns in a row that were cut off the agent waits for its user.
@@ -346,14 +322,14 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $call = $observed->call;
         $observedInRun = $observed->ofRunThat(wasStopped: $this->is_stop_requested);
         $isLate = $this->isBeforeNewest($call);
-        $turnId = $this->turnIdFor($call, $isLate);
+        $turnId = $this->turn()->idFor($call, $isLate);
         $nativeKey = $this->hooks()->callingNativeOf($call->payload)->map($this->nativeKeyOf(...));
 
         if (! $isLate) {
             $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
             $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
             $this->added_subjects = $this->isPromptOfUser($call) ? [] : $this->added_subjects;
-            $this->is_in_turn = $this->isInTurnAfter($observed);
+            $this->is_in_turn = $this->turn()->isOpenAfter($observed);
 
             // What a native child reports is about its own context, never about that of the agent.
             if ($nativeKey->isEmpty()) {
@@ -413,7 +389,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     public function cutOff(Option $contextPercent = new None()): void
     {
-        if (! $this->isActive() || $this->hasDriverStopped()) {
+        if (! $this->isActive() || $this->turn()->isEndedByDriver()) {
             $this->end($contextPercent);
 
             return;
@@ -486,7 +462,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $this->assertWorksOn($turnId);
 
         // A second stop of one turn finds none in hand any more in a terminal.
-        $stoppedTurnId = $this->current_turn_id->orElse($this->newestHookCallTurnId());
+        $stoppedTurnId = $this->turn()->lastId();
 
         $isTerminal = $this->type->is(DriverRunType::Terminal);
         $endedTurnId = $this->current_turn_id->filter(static fn (): bool => $isTerminal);
@@ -704,30 +680,11 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     // ----------[ Predicates ]----------
 
     /**
-     * Whether a request of this turn to start a native child waits for one to start.
-     */
-    public function hasLaunchWaiting(): bool
-    {
-        return $this->awaitingNativeRequests()->whereIn('turn_id', [...$this->turnInHand()])->exists();
-    }
-
-    /**
      * Whether a native agent works now, so not every call is the agent's own.
      */
     public function hasNativeAtWork(): bool
     {
         return $this->observedRuns()->notEnded()->exists() || RunSubagents::of($this)->runningIds() !== [];
-    }
-
-    /**
-     * Whether something the run's driver started itself, such as a monitor, went on when its last turn stopped. What ends
-     * meanwhile starts a new turn, so this holds for as long as the agent rests.
-     */
-    public function hasTaskAtWork(): bool
-    {
-        return $this->hookCalls()->turnBounds()->newestFirst()->option()
-            ->filter(fn (DriverRunHookCall $call): bool => $this->hooks()->runsBesideTurn($call->payload))
-            ->isDefined();
     }
 
     /**
@@ -764,37 +721,11 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Whether a turn runs now: a headless run until it ends, and a terminal from a prompt until its stop.
-     */
-    public function isTurnOpen(): bool
-    {
-        return $this->is_in_turn;
-    }
-
-    /**
-     * Whether the last turn of the run never came to its stop and nobody stopped it, also asked once the run has ended.
-     */
-    public function hasUnfinishedTurn(): bool
-    {
-        return ! $this->is_stop_requested && $this->newestTurnBound()->filter(self::opensTurn(...))->isDefined();
-    }
-
-    /**
      * Whether the run lasts as long as its work, as its driver says, so nothing of the work follows once it ended.
      */
     public function spansItsWork(): bool
     {
         return $this->driver::lifetime()->is(RunLifetime::Work);
-    }
-
-    /**
-     * Whether the agent answered in what the run works for with its tool, and did no other work since.
-     */
-    public function hasJustAnswered(): bool
-    {
-        return $this->newestReply()
-            ->filter(fn (DriverRunHookCall $reply): bool => $this->firstWorkAfter($reply)->isEmpty())
-            ->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -807,16 +738,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     public function subjects(): array
     {
         return [$this->subject, ...$this->added_subjects];
-    }
-
-    /**
-     * The prompt that started the newest turn of the run, with what its driver sent; none when the journal saw none.
-     *
-     * @return Option<DriverRunHookCall>
-     */
-    public function newestPrompt(): Option
-    {
-        return $this->newestHookCalls()->prompts()->option();
     }
 
     /**
@@ -839,19 +760,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         return $this->newestCallMade()
             ->map(static fn (DriverRunHookCall $call): CarbonImmutable => $changedAt->max($call->created_at))
             ->getOrElse($changedAt);
-    }
-
-    /**
-     * The run's own allowed tool requests in the current turn.
-     *
-     * @return ModelQuery<DriverRunHookCall>
-     */
-    public function deliveryRequests(): ModelQuery
-    {
-        $calls = $this->hookCalls();
-
-        return $this->ownCallsInTurn($calls)->toolRequestsNewestFirst()->unrefused()
-            ->whereIn('decision', [HookDecision::Allow, HookDecision::Neutral]);
     }
 
     /**
@@ -878,6 +786,14 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     public function machineRun(): self
     {
         return Option::fromValue($this->hostRun)->getOrElse($this);
+    }
+
+    /**
+     * The turn of the run: the one it works on, or else its last.
+     */
+    public function turn(): RunTurn
+    {
+        return RunTurn::of($this);
     }
 
     /**
@@ -913,41 +829,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The turn the run is in: the run itself for a headless one; none for a terminal between two turns.
-     *
-     * @return Option<string>
-     */
-    public function turnInHandId(): Option
-    {
-        if ($this->type->isNot(DriverRunType::Terminal)) {
-            return new Some($this->id);
-        }
-
-        return $this->current_turn_id;
-    }
-
-    /**
-     * The turn the hook call belongs to: the run itself for a headless run, a new turn for a session start that follows
-     * no compaction, a resumed session or a call between turns, and the turn in hand for every other call. The end of a
-     * session belongs to the turn before it, also when that is over.
-     */
-    public function turnIdFor(HookCall $call, bool $isLate = false): string
-    {
-        if ($this->type->isNot(DriverRunType::Terminal)) {
-            return $this->id;
-        }
-
-        $isFreshSession = $call->isOf(HookType::SessionStarted) && ! $call->isAfterCompaction();
-        $isNewTurn = $isFreshSession || $call->isOf(HookType::SessionResumed);
-
-        if ($isNewTurn) {
-            return (string) Str::ulid();
-        }
-
-        return $this->startedTurnOf($call, $isLate)->getOrCall(static fn (): string => (string) Str::ulid());
-    }
-
-    /**
      * Why the run keeps its agent busy, for as long as its driver says; none when it does not.
      *
      * @return Option<string>
@@ -957,7 +838,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $period = $this->driver::busyWhile();
 
         $isBusy = match ($period) {
-            BusyPeriod::Turn => $this->isTurnOpen(),
+            BusyPeriod::Turn => $this->turn()->isOpen(),
             BusyPeriod::Terminal => $this->isActive(),
         };
 
@@ -1054,30 +935,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     public function requestIdOf(string $toolName, string $callId): Option
     {
         return $this->matcherFor($toolName, $callId)->requestOf($toolName, $callId)->map(self::idOf(...));
-    }
-
-    /**
-     * What the agent wrote at each stop the journal refused after its newest answer and before any other work: words that
-     * only close that answer.
-     *
-     * @return list<string>
-     */
-    public function wordsClosingReply(): array
-    {
-        foreach ($this->newestReply() as $reply) {
-            $stops = $this->callsInTurnAfter($reply)->refusedStops();
-
-            foreach ($this->firstWorkAfter($reply) as $work) {
-                $stops->where('number', '<', $work->number);
-            }
-
-            return $stops->get()
-                ->flatMap(static fn (DriverRunHookCall $stop): array => [...$stop->asResource()->closingWords()])
-                ->values()
-                ->all();
-        }
-
-        return [];
     }
 
     /**
@@ -1186,19 +1043,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The request for a native child that waits for one to start; none when several wait, as nothing says which is
-     * meant.
-     *
-     * @return Option<DriverRunHookCall>
-     */
-    public function onlyAwaitingNativeRequest(): Option
-    {
-        $waiting = $this->awaitingNativeRequests()->whereIn('turn_id', [...$this->turnInHand()])->limit(2)->get();
-
-        return Option::when($waiting->count() === 1, $waiting->first());
-    }
-
-    /**
      * The number of the newest hook call of the run; 0 before its first.
      */
     public function newestHookCallNumber(): int
@@ -1299,39 +1143,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Whether the driver ended its turn and the journal let it, so only its last words were lost.
-     */
-    private function hasDriverStopped(): bool
-    {
-        return $this->newestTurnBound()->filterNot(self::opensTurn(...))->isDefined();
-    }
-
-    /**
-     * The turn the run works on now: the run itself when it is one turn, and else the open turn of its terminal; none
-     * between two of those.
-     *
-     * @return Option<string>
-     */
-    private function turnInHand(): Option
-    {
-        if ($this->type->is(DriverRunType::Terminal)) {
-            return $this->current_turn_id;
-        }
-
-        return new Some($this->id);
-    }
-
-    /**
-     * The turn of the newest hook call.
-     *
-     * @return Option<string>
-     */
-    private function lastTurnId(): Option
-    {
-        return $this->newestCallMade()->flatMap(static fn (DriverRunHookCall $last): Option => $last->turn_id);
-    }
-
-    /**
      * How full the context is once the call came in; none right after a compaction, when the driver still reports the
      * size from before it.
      *
@@ -1364,38 +1175,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The request of the tool the agent last answered with in this turn, in what the run works for.
-     *
-     * @return Option<DriverRunHookCall>
-     */
-    private function newestReply(): Option
-    {
-        return $this->deliveryRequests()->where('delivery_subject', $this->subject)->option();
-    }
-
-    /**
-     * The first call after the answer that is no part of it: other work, a new prompt or a message elsewhere.
-     *
-     * @param  DriverRunHookCall  $reply
-     * @return Option<DriverRunHookCall>
-     */
-    private function firstWorkAfter(DriverRunHookCall $reply): Option
-    {
-        return $this->callsInTurnAfter($reply)->beyondReplyIn($this->subject, self::WORK_TYPES)->option();
-    }
-
-    /**
-     * The run's own calls in this turn after the given one, in their order.
-     *
-     * @param  DriverRunHookCall  $call
-     * @return ModelQuery<DriverRunHookCall>
-     */
-    private function callsInTurnAfter(DriverRunHookCall $call): ModelQuery
-    {
-        return $this->ownCallsInTurn($this->hookCallsAfter($call->number));
-    }
-
-    /**
      * Whether the journal received the call before the newest one it recorded, as after a request that was cut off.
      */
     private function isBeforeNewest(HookCall $call): bool
@@ -1403,40 +1182,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         return $this->firstNewestHookCall()
             ->filter(static fn (DriverRunHookCall $newest): bool => $newest->isNewerThan($call))
             ->isDefined();
-    }
-
-    /**
-     * The turn that was started before the call: the one in hand, or the last one for a late call or the end of a
-     * session; none between two turns.
-     *
-     * @param  HookCall  $call
-     * @param  bool  $isLate
-     * @return Option<string>
-     */
-    private function startedTurnOf(HookCall $call, bool $isLate): Option
-    {
-        if ($isLate || $call->isOf(HookType::SessionEnded)) {
-            return $this->current_turn_id->orElse($this->lastTurnId());
-        }
-
-        return $this->current_turn_id;
-    }
-
-    /**
-     * Limits the calls to the current turn and the run's own agent.
-     *
-     * @param  HasMany<DriverRunHookCall, $this>  $calls
-     * @return ModelQuery<DriverRunHookCall>
-     */
-    private function ownCallsInTurn(HasMany $calls): ModelQuery
-    {
-        $query = $calls->getQuery()->whereIn('turn_id', [...$this->turnInHand()]);
-
-        if ($this->isObserved()) {
-            return $query;
-        }
-
-        return $query->whereNull('native_key');
     }
 
     /**
@@ -1457,7 +1202,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
                 return;
             }
 
-            foreach ($this->onlyAwaitingNativeRequest() as $request) {
+            foreach ($this->turn()->onlyAwaitingNativeRequest() as $request) {
                 $request->linkDispatchedNative(new Some($key));
             }
         }
@@ -1621,63 +1366,13 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The turn the newest hook call of the run belongs to; none when there is no call or it names none.
-     *
-     * @return Option<string>
-     */
-    private function newestHookCallTurnId(): Option
-    {
-        return $this->newestHookCalls()->select(['id', 'turn_id'])->option()
-            ->flatMap(static fn (DriverRunHookCall $call): Option => $call->turn_id);
-    }
-
-    /**
      * What the newest hook call was, without what its driver sent with it, which can be large.
      *
      * @return Option<DriverRunHookCall>
      */
     private function newestCallMade(): Option
     {
-        return $this->newestHookCalls()->select(self::CALL_FACTS)->option();
-    }
-
-    /**
-     * Whether the prompt or stop leaves a turn open: a prompt, or a stop the journal refused.
-     */
-    private static function opensTurn(DriverRunHookCall $bound): bool
-    {
-        return $bound->event === HookType::PromptSubmitted->value || $bound->refusal->isDefined();
-    }
-
-    /**
-     * The newest prompt or stop of the run, without what its driver sent with it.
-     *
-     * @return Option<DriverRunHookCall>
-     */
-    private function newestTurnBound(): Option
-    {
-        return $this->newestTurnBounds()->select(self::CALL_FACTS)->option();
-    }
-
-    /**
-     * Whether a turn runs after the hook call. Without the prompt of a terminal's turn, as after an update of the
-     * journal, its first call that only a turn makes shows it.
-     */
-    private function isInTurnAfter(ObservedHookCall $observed): bool
-    {
-        if ($this->type->isNot(DriverRunType::Terminal)) {
-            return $this->is_in_turn;
-        }
-
-        if ($this->is_stop_requested || $observed->endsTurn()) {
-            return false;
-        }
-
-        $isWork = array_any(self::TURN_EVENTS, $observed->call->isOf(...));
-
-        return $this->is_in_turn
-            || $observed->opensTurn()
-            || ($isWork && $this->newestTurnBounds()->doesntExist());
+        return $this->newestHookCalls()->withoutPayload()->option();
     }
 
     // ----------[ Scopes ]----------

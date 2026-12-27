@@ -446,6 +446,7 @@ readonly checkoutScope: CheckoutScope,
 readonly startedAt: undefined | null,
 readonly filesChecked: number,
 readonly filesTotal: number,
+readonly waitsFor: WaitReason | null,
 readonly findings: PluginFindingResource[],
 readonly release: PluginReleaseResource | null,
 readonly root: PluginResource | null,
@@ -543,7 +544,7 @@ readonly repository: string,
 readonly revision: string,
 readonly commit: string,
 };
-export type PluginListFilter = 'all' | 'installed' | 'in_use' | 'unused';
+export type PluginListFilter = 'all' | 'in_use' | 'unused';
 export type PluginListItemData = {
 readonly version: string,
 readonly projects: string,
@@ -719,7 +720,6 @@ readonly id: string,
 readonly actorId: string,
 readonly key: string,
 readonly source: string,
-readonly status: PluginStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly checkRuns: PluginCheckRunResource[],
@@ -851,7 +851,6 @@ readonly file: string | null,
 readonly reason: string | null,
 };
 export type PluginSourceType = 'shipped' | 'folder' | 'git';
-export type PluginStatus = 'installed' | 'removed';
 export type PluginStepData = {
 readonly label: string,
 readonly href: string,

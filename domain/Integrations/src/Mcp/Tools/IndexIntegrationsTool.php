@@ -52,11 +52,8 @@ final class IndexIntegrationsTool extends JournalTool
             ->unique('id')
             ->groupBy('provider');
 
-        $offers = [];
-
-        foreach ($this->services->all() as $service) {
-            array_push($offers, ...$this->offersOf($service, $accounts->get($service->key, new Collection())));
-        }
+        $github = $this->services->github();
+        $offers = $this->offersOf($github, $accounts->get($github->key, new Collection()));
 
         foreach ($this->ownerAccounts->usableNowBy($actor) as $service) {
             $offers[] = $this->ownerOfferOf($service->account);

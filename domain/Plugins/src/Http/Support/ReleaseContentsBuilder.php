@@ -35,10 +35,7 @@ final readonly class ReleaseContentsBuilder
             ]);
         }
 
-        $rights = array_map(
-            self::rightWith(?, $manifest->checkImageName()),
-            array_values($release->capabilities),
-        );
+        $rights = array_map(self::rightWith(?, $manifest->checkImageName()), $release->capabilities);
 
         return PluginContentsData::from([
             'rights' => $rights,

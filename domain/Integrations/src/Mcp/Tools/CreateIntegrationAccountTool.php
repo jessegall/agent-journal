@@ -9,8 +9,8 @@ use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\IntegrationAccountRequest;
-use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -29,7 +29,6 @@ final class CreateIntegrationAccountTool extends CommandTool
     public function __construct(
         private readonly InstallationAddress $address,
         private readonly ActorNameReader $names,
-        private readonly IntegrationRegistry $services,
     ) {}
 
     /**
@@ -38,11 +37,9 @@ final class CreateIntegrationAccountTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        $providers = $this->services->keys();
-
         return [
             'provider' => $schema->string()
-                ->enum($providers)
+                ->enum([IntegrationManifestData::GITHUB])
                 ->description(__('integrations.mcp.tools.create_account.provider.description')),
         ];
     }

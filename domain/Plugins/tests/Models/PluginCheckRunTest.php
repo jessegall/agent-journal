@@ -17,6 +17,7 @@ use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Enums\RunSchedule;
+use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
@@ -229,6 +230,32 @@ final class PluginCheckRunTest extends EngineTestCase
         $this->assertFalse(Schema::hasColumn('plugin_check_runs', 'findings'));
     }
 
+    public function test_what_a_run_waits_for_gets_a_column_of_its_own_on_upgrade(): void
+    {
+        $waiting = $this->queuedRun();
+        $cancelled = $this->anotherRunOf($waiting);
+        $failed = $this->anotherRunOf($waiting);
+
+        $migration = require base_path(
+            'domain/Plugins/database/migrations/2027_02_08_100000_keep_what_a_check_waits_for.php',
+        );
+
+        $migration->down();
+
+        $this->storeReason($waiting, 'queued', 'no-machine');
+        $this->storeReason($cancelled, 'cancelled', 'files-requested');
+        $this->storeReason($failed, 'failed', PluginCheckRun::GRANT_CHANGED);
+
+        $migration->up();
+
+        $this->assertSame([WaitReason::Machine], [...$waiting->refresh()->waits_for]);
+        $this->assertNull($waiting->reason);
+        $this->assertTrue($cancelled->refresh()->waits_for->isEmpty());
+        $this->assertNull($cancelled->reason);
+        $this->assertTrue($failed->refresh()->waits_for->isEmpty());
+        $this->assertSame(PluginCheckRun::GRANT_CHANGED, $failed->reason);
+    }
+
     public function test_the_findings_of_a_run_go_with_it(): void
     {
         $run = $this->queuedRun();
@@ -272,6 +299,14 @@ final class PluginCheckRunTest extends EngineTestCase
         $report = new CheckReport(CheckRunState::Findings, $reported, CheckCoverageData::from([]), new Some($scope));
 
         $this->assertTrue($this->seedAsCommand(fn (): bool => $run->endWith($run->claimFor(60)->get(), $this->snapshot(), $report)));
+    }
+
+    /**
+     * Stores the state and the reason of a run as the version before it did.
+     */
+    private function storeReason(PluginCheckRun $run, string $state, string $reason): void
+    {
+        DB::table('plugin_check_runs')->where('id', $run->id)->update(['state' => $state, 'reason' => $reason]);
     }
 
     /**

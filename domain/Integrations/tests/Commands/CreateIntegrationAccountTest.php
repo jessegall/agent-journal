@@ -9,7 +9,6 @@ use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Events\IntegrationAccountCreated;
-use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Schema;
@@ -56,20 +55,6 @@ final class CreateIntegrationAccountTest extends EngineTestCase
         ]);
 
         $this->assertDatabaseMissing('integration_accounts', ['code_digest' => $code]);
-    }
-
-    public function test_an_actor_holds_one_account_with_a_service_that_is_not_github(): void
-    {
-        $this->offerLinearToo();
-
-        $this->actor();
-
-        $command = new CreateIntegrationAccountCommand(CreateIntegrationAccountData::new('linear'));
-
-        $this->dispatch($command);
-
-        $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
-        $this->assertDatabaseCount('integration_accounts', 1);
     }
 
     public function test_an_actor_holds_several_github_accounts_told_apart_by_their_names(): void

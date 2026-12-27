@@ -174,7 +174,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     public function newestPromptOf(RunOrigin $origin): Option
     {
         return DriverRun::findById($origin->runId)
-            ->flatMap(static fn (DriverRun $run): Option => $run->newestPrompt())
+            ->flatMap(static fn (DriverRun $run): Option => $run->turn()->newestPrompt())
             ->map(static fn (DriverRunHookCall $prompt): DriverRunHookCallResource => $prompt->asResource());
     }
 

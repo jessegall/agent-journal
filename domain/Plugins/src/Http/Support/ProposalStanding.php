@@ -86,7 +86,7 @@ final readonly class ProposalStanding
         }
 
         foreach ($this->release as $release) {
-            return array_values(array_map(strval(...), $release->capabilities));
+            return $release->capabilities;
         }
 
         return [];

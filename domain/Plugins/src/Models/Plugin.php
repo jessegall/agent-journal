@@ -24,7 +24,6 @@ use Domain\Plugins\Dto\PluginVersion;
 use Domain\Plugins\Dto\StagedPackage;
 use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\PluginSourceType;
-use Domain\Plugins\Enums\PluginStatus;
 use Domain\Plugins\Enums\PluginUpdateStatus;
 use Domain\Plugins\Events\PluginDeleted;
 use Domain\Plugins\Events\PluginUpdateCheckChanged;
@@ -51,7 +50,7 @@ use Override;
  * @property string $actor_id
  * @property string $key
  * @property string $source
- * @property PluginStatus $status
+ * @property string $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<PluginUpdateCheck> $update_check
@@ -106,9 +105,12 @@ final class Plugin extends RootModel
      */
     private const int STALE_CHECKS_LIMIT = 100;
 
-    protected $attributes = ['status' => PluginStatus::Installed];
-
-    protected $hidden = ['update_check'];
+    /**
+     * When it last looked for an update is read as a fact of its own; nothing reads the status.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['update_check', 'status'];
 
     /**
      * @return array<string, string>
@@ -117,7 +119,6 @@ final class Plugin extends RootModel
     protected function casts(): array
     {
         return [
-            'status' => PluginStatus::class,
             'update_check' => ClearableOption::asCast(PluginUpdateCheck::class),
         ];
     }

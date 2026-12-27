@@ -100,6 +100,7 @@ trait ToolkitBuildAttemptsApi
     /**
      * Creates an attempt of the record, with the record as its parent.
      *
+     * @param  BuildWorker  $worker
      * @return ToolkitAttempt
      */
     protected function createAttempt(BuildWorker $worker): ToolkitAttempt

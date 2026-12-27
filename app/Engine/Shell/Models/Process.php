@@ -42,9 +42,12 @@ use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
+use App\Engine\Shell\Dto\ElapsedTime;
 use App\Engine\Shell\Dto\ProcessLocation;
 use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Dto\ProcessReadiness;
+use App\Engine\Shell\Dto\ProcessReview;
+use App\Engine\Shell\Dto\ProcessStop;
 use App\Engine\Shell\Enums\ProcessLane;
 use App\Engine\Shell\Enums\ProcessSource;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -65,6 +68,7 @@ use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\JournalHost;
 use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
 use App\Engine\Shell\Resources\ProcessResource;
+use App\Engine\Shell\Support\ProcessMentions;
 use App\Http\Pages\Contracts\AddressedRecord;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -224,11 +228,6 @@ final class Process extends RootModel implements
      * The most characters a process name holds, as its column does.
      */
     public const int NAME_CHARACTERS_LIMIT = 120;
-
-    /**
-     * The seconds a command has to end after its end was requested, before its stop is overdue.
-     */
-    private const int STOP_SECONDS = 120;
 
     /**
      * The seconds a command has to start after it got its place in the line, before its start counts as lost.
@@ -531,7 +530,7 @@ final class Process extends RootModel implements
             $this->is_memory_incomplete = $memory->isIncomplete;
         }
 
-        $status = $this->isStopRequested() ? ProcessStatus::Stopped : ProcessStatus::Finished;
+        $status = $this->stopping()->isRequested() ? ProcessStatus::Stopped : ProcessStatus::Finished;
 
         $this->endAs($status);
     }
@@ -591,11 +590,11 @@ final class Process extends RootModel implements
     {
         $this->assertRunning();
 
-        $stopsAfterMinutes = max(1, $replyMinutes - $this->minutesWithoutReply());
+        $review = $this->review();
 
         $this->asked_at = now();
 
-        if (! $this->isWaitingForReply()) {
+        if (! $review->isUnanswered()) {
             $this->without_reply_since = now()->toIso8601String();
         }
 
@@ -607,7 +606,7 @@ final class Process extends RootModel implements
             $this->subject(),
             $this->shownName(),
             $activity,
-            $stopsAfterMinutes,
+            $review->minutesLeftOf($replyMinutes),
             $this->isOfNative(),
             $this->number,
         );
@@ -698,7 +697,7 @@ final class Process extends RootModel implements
     {
         $this->assertRunning();
 
-        if (! $this->isStopRequested()) {
+        if (! $this->stopping()->isRequested()) {
             $this->requestStop();
         }
     }
@@ -845,14 +844,6 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Whether the end of the command was requested.
-     */
-    public function isStopRequested(): bool
-    {
-        return $this->stop_requested_at->isDefined();
-    }
-
-    /**
      * Whether the command got its place in the line so long ago that its start should be known by now.
      */
     public function isStartOverdue(): bool
@@ -865,30 +856,12 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Whether the end of the command was requested so long ago that it should be known by now.
-     */
-    public function isStopOverdue(): bool
-    {
-        $latest = now()->subSeconds(self::STOP_SECONDS);
-
-        return self::isPast($latest, $this->stop_requested_at);
-    }
-
-    /**
-     * Whether the agent was notified that the command still runs after its end was requested.
-     */
-    public function isStopFailed(): bool
-    {
-        return $this->stop_failed_at->isDefined();
-    }
-
-    /**
      * Whether the process runs beside the line: it started at once, or could not be stopped.
      */
     public function needsNoSlot(): bool
     {
         return $this->is_external
-            || $this->isStopFailed()
+            || $this->stopping()->hasFailed()
             || $this->type->isOneOf(...ProcessType::STARTING_AT_ONCE);
     }
 
@@ -908,47 +881,12 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Whether another full round of the minutes passed since the process started without a review requested for it.
-     */
-    public function isDueForReview(int $minutes): bool
-    {
-        $round = intdiv($this->minutesRunning(), $minutes);
-
-        $reviewedRound = $this->asked_at
-            ->map(fn (string $at): int => intdiv($this->minutesRunningAt(Carbon::parse($at)), $minutes))
-            ->getOrElse(0);
-
-        return ! $this->isStopRequested() && $round > $reviewedRound;
-    }
-
-    /**
-     * Whether the command ran for the minutes since it started, or since its agent last replied to a requested review.
-     */
-    public function hasRunFor(int $minutes): bool
-    {
-        $since = $this->kept_at->orElse($this->started_at);
-
-        return self::isPast(now()->subMinutes($minutes), $since);
-    }
-
-    /**
-     * Whether a review that was requested the minutes ago still waits for a reply of its agent.
-     */
-    public function hasRunUnansweredFor(int $minutes): bool
-    {
-        return self::isPast(now()->subMinutes($minutes), $this->without_reply_since);
-    }
-
-    /**
      * Whether the agent replied to the last requested review, which nobody recorded yet: since then it used a tool that
      * names the command, such as one that reads it or writes a message about it.
      */
     public function hasNewReply(): bool
     {
-        return $this->asked_at
-            ->filterNot($this->isKeptSince(...))
-            ->filter($this->isNamedSince(...))
-            ->isDefined();
+        return $this->review()->openRequest()->filter($this->isNamedSince(...))->isDefined();
     }
 
     /**
@@ -1005,7 +943,7 @@ final class Process extends RootModel implements
      */
     public function minutesRunning(): int
     {
-        return $this->minutesRunningAt(now());
+        return new ElapsedTime($this->started_at)->minutes();
     }
 
     /**
@@ -1121,6 +1059,22 @@ final class Process extends RootModel implements
         return $this->foundRun()
             ->map(static fn (DriverRun $run): string => $run->processDriver())
             ->getOrElse(JournalHost::class);
+    }
+
+    /**
+     * How far the reviews of the process are, which its agent answers while it runs long.
+     */
+    public function review(): ProcessReview
+    {
+        return new ProcessReview($this->started_at, $this->asked_at, $this->kept_at, $this->without_reply_since);
+    }
+
+    /**
+     * How far the stop of the process is.
+     */
+    public function stopping(): ProcessStop
+    {
+        return new ProcessStop($this->stop_requested_at, $this->stop_failed_at, $this->stop_reason);
     }
 
     /**
@@ -1357,86 +1311,17 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Whether the time is known and not after the limit.
-     *
-     * @param  Carbon  $limit
-     * @param  Option<string>  $time
-     * @return bool
-     */
-    private static function isPast(Carbon $limit, Option $time = new None()): bool
-    {
-        return $time
-            ->filter(static fn (string $at): bool => Carbon::parse($at)->lessThanOrEqualTo($limit))
-            ->isDefined();
-    }
-
-    /**
-     * Whether the time of the command started again at the time or after it.
-     */
-    private function isKeptSince(string $time): bool
-    {
-        return $this->kept_at
-            ->filter(static fn (string $at): bool => Carbon::parse($at)->greaterThanOrEqualTo(Carbon::parse($time)))
-            ->isDefined();
-    }
-
-    /**
-     * Whether a requested review waits for a reply of its agent.
-     */
-    private function isWaitingForReply(): bool
-    {
-        return $this->without_reply_since->isDefined();
-    }
-
-    /**
-     * The whole minutes a requested review waits for a reply of its agent; zero while none does.
-     */
-    private function minutesWithoutReply(): int
-    {
-        return $this->without_reply_since
-            ->map(static fn (string $since): int => (int) Carbon::parse($since)->diffInMinutes(now()))
-            ->getOrElse(0);
-    }
-
-    /**
-     * The whole minutes the process ran at the time; zero before its start is known.
-     */
-    private function minutesRunningAt(Carbon $time): int
-    {
-        return $this->started_at
-            ->map(static fn (string $at): int => (int) Carbon::parse($at)->diffInMinutes($time))
-            ->getOrElse(0);
-    }
-
-    /**
      * Whether a tool the agent used since the time names the process.
      */
     private function isNamedSince(string $time): bool
     {
         $runs = DriverRun::query()->forActorId($this->actor_id);
+        $mentions = new ProcessMentions($this->id, $this->number);
 
         return DriverRunHookCall::queryUnder($runs)
             ->requestedSince(Carbon::parse($time))
-            ->where($this->matchingMentions(...))
+            ->where($mentions->limit(...))
             ->exists();
-    }
-
-    /**
-     * Keeps tool calls that refer to this process by id or number.
-     *
-     * @param  Builder<DriverRunHookCall>  $calls
-     */
-    private function matchingMentions(Builder $calls): void
-    {
-        $calls->mentioning($this->id);
-
-        foreach ($this->number as $number) {
-            $argument = "^(process[:[:space:]]+)?#?0*{$number}$";
-            $mention = "\\mprocess[[:space:]:]+#?0*{$number}\\M";
-
-            $calls->orWhereRaw("payload->'tool_input'->>'process' ~* ?", [$argument]);
-            $calls->orWhereRaw('payload::text ~* ?', [$mention]);
-        }
     }
 
     /**
@@ -1444,7 +1329,7 @@ final class Process extends RootModel implements
      */
     private function needsStopReason(): bool
     {
-        return $this->status->isPending() && ! $this->isStopRequested() && $this->stop_reason->isEmpty();
+        return $this->status->isPending() && $this->stopping()->needsReason();
     }
 
     /**
@@ -1511,7 +1396,7 @@ final class Process extends RootModel implements
 
         $this->working_folder = $run->working_folder;
         $this->added_subjects = $run->added_subjects;
-        $this->turn_id = $run->turnInHandId();
+        $this->turn_id = $run->turn()->id();
 
         $isInBackground = $this->isInBackground();
 
@@ -1574,7 +1459,7 @@ final class Process extends RootModel implements
         $query->where('run_id', $run->id)->where(static function (Builder $turn) use ($run): void {
             $turn->whereNull('turn_id');
 
-            foreach ($run->turnInHandId() as $turnId) {
+            foreach ($run->turn()->id() as $turnId) {
                 $turn->orWhere('turn_id', $turnId);
             }
         });

@@ -1,7 +1,5 @@
 import type { Completion, CompletionContext, CompletionResult } from "@codemirror/autocomplete";
-import type { Diagnostic } from "@codemirror/lint";
 import { HighlightStyle, StreamLanguage, type StreamParser } from "@codemirror/language";
-import type { Text } from "@codemirror/state";
 import { tags } from "@lezer/highlight";
 import type { ScriptNameData, ScriptValueData, ScriptVocabularyData } from "@generated/types/scripts";
 
@@ -11,14 +9,6 @@ import type { ScriptNameData, ScriptValueData, ScriptVocabularyData } from "@gen
  * written here.
  */
 export type ScriptVocabulary = ScriptVocabularyData;
-
-export type ScriptDiagnosticRange = {
-    code: string;
-    message: string;
-    line: number;
-    column: number;
-    length: number;
-};
 
 type Opening = {
     keyword: string;
@@ -256,28 +246,4 @@ export function scriptCompletion(vocabulary: ScriptVocabulary) {
             ],
         };
     };
-}
-
-/**
- * Turns the journal's diagnostics, which count lines and columns from 1 in code points, into editor ranges.
- */
-export function editorDiagnostics(document: Text, diagnostics: ScriptDiagnosticRange[]): Diagnostic[] {
-    return diagnostics
-        .filter((diagnostic) => diagnostic.line >= 1 && diagnostic.line <= document.lines)
-        .map((diagnostic): Diagnostic => {
-            const line = document.line(diagnostic.line);
-            const characters = Array.from(line.text);
-            const startUnits = characters.slice(0, Math.max(diagnostic.column - 1, 0)).join("").length;
-            const lengthUnits = characters
-                .slice(Math.max(diagnostic.column - 1, 0), diagnostic.column - 1 + Math.max(diagnostic.length, 1))
-                .join("").length;
-            const from = Math.min(line.from + startUnits, line.to);
-
-            return {
-                from,
-                to: Math.min(from + Math.max(lengthUnits, 1), line.to),
-                severity: "error",
-                message: `${diagnostic.code}: ${diagnostic.message}`,
-            };
-        });
 }

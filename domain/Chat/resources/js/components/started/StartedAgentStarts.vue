@@ -210,11 +210,4 @@ function waitOf(place: number): Record<string, string> {
         transform: translateX(-6px);
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .started-agent-frame,
-    .started-agent-frame * {
-        animation: none !important;
-    }
-}
 </style>

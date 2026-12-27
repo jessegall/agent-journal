@@ -428,10 +428,10 @@ final readonly class GithubClient
     }
 
     /**
-     * GitHub as its checked file offers it; refused when it is no longer offered.
+     * GitHub, as its file describes it.
      */
     private function github(): IntegrationManifestData
     {
-        return $this->services->get(IntegrationManifestData::GITHUB);
+        return $this->services->github();
     }
 }

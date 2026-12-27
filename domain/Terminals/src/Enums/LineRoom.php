@@ -9,19 +9,19 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 /**
  * Whether a waiter takes a line for its driver with the answer it asks for now.
  */
-enum LineRoom
+enum LineRoom: string
 {
     use ComparesSelf;
 
-    case Free;
+    case Free = 'free';
 
     /**
      * It has a line to deliver first.
      */
-    case Full;
+    case Full = 'full';
 
     /**
      * It asks for lines with another request, as those of an older bundle do.
      */
-    case Elsewhere;
+    case Elsewhere = 'elsewhere';
 }

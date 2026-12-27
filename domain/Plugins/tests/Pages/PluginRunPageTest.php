@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Pages;
 
 use Domain\Plugins\Data\SkippedRuleData;
+use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Http\Pages\PluginRunPage;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Resources\ProjectPluginResource;
@@ -306,6 +307,31 @@ final class PluginRunPageTest extends PluginPageTestCase
         $this->assertSame($words, $this->get($this->addressOf($run))->inertiaProps('run.outcome.reason'));
     }
 
+    public function test_a_check_says_what_it_waits_for_and_once_it_failed_only_why(): void
+    {
+        $run = $this->checkRunOf($this->choice);
+
+        $run->waitFor(WaitReason::Machine);
+
+        $this->assertSame(__('plugins.reasons.no-machine'), $this->reasonShownOf($run));
+
+        $this->seedAsCommand(static fn (): bool => $run->failQueued(PluginCheckRun::GRANT_CHANGED));
+
+        $this->assertSame(__('plugins.reasons.grant-changed'), $this->reasonShownOf($run));
+        $this->assertTrue($run->refresh()->waits_for->isEmpty());
+    }
+
+    public function test_a_check_cancelled_while_it_waited_gives_no_reason(): void
+    {
+        $run = $this->checkRunOf($this->choice);
+
+        $run->waitFor(WaitReason::Files);
+
+        $this->seedAsCommand(static fn (): bool => $run->cancel());
+
+        $this->assertNull($this->reasonShownOf($run));
+    }
+
     public function test_a_checkout_that_is_not_there_is_unavailable_and_leads_to_the_project(): void
     {
         $run = $this->checkRunOf($this->choice, [
@@ -330,6 +356,14 @@ final class PluginRunPageTest extends PluginPageTestCase
         $this->get("/plugins/{$run->plugin_id}/checks/01jguessedaaaaaaaaaaaaaaaa")->assertNotFound();
 
         $this->assertHiddenFromOthers([$this->addressOf($run)]);
+    }
+
+    /**
+     * The reason the page of the run gives now.
+     */
+    private function reasonShownOf(PluginCheckRun $run): string|null
+    {
+        return $this->get($this->addressOf($run))->inertiaProps('run.outcome.reason');
     }
 
     /**

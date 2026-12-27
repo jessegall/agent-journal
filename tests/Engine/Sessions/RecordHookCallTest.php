@@ -370,13 +370,13 @@ final class RecordHookCallTest extends EngineTestCase
 
         $this->record($runId, 'UserPromptSubmit');
 
-        $this->assertTrue(DriverRun::query()->findOrFail($runId)->isTurnOpen());
+        $this->assertTrue(DriverRun::query()->findOrFail($runId)->turn()->isOpen());
         $this->assertTrue(DriverRun::query()->whereKey($runId)->inTurn()->exists());
 
         $this->record($runId, 'Stop');
         $this->recordPayload($runId, 'subagent stop');
 
-        $this->assertFalse(DriverRun::query()->findOrFail($runId)->isTurnOpen());
+        $this->assertFalse(DriverRun::query()->findOrFail($runId)->turn()->isOpen());
         $this->assertFalse(DriverRun::query()->whereKey($runId)->inTurn()->exists());
     }
 
@@ -385,16 +385,16 @@ final class RecordHookCallTest extends EngineTestCase
         $runId = $this->startRun(DriverRunType::Turn);
         $run = static fn (): DriverRun => DriverRun::query()->findOrFail($runId);
 
-        $this->assertTrue($run()->isTurnOpen());
+        $this->assertTrue($run()->turn()->isOpen());
 
         $this->record($runId, 'Stop');
 
-        $this->assertTrue($run()->isTurnOpen());
+        $this->assertTrue($run()->turn()->isOpen());
         $this->assertTrue(DriverRun::query()->whereKey($runId)->inTurn()->exists());
 
         $this->dispatch(new EndDriverRunCommand($runId));
 
-        $this->assertFalse($run()->isTurnOpen());
+        $this->assertFalse($run()->turn()->isOpen());
     }
 
     public function test_the_end_of_a_session_ends_the_turn_and_is_no_finished_one(): void
@@ -406,8 +406,8 @@ final class RecordHookCallTest extends EngineTestCase
 
         $run = DriverRun::query()->findOrFail($runId);
 
-        $this->assertFalse($run->isTurnOpen());
-        $this->assertTrue($run->hasUnfinishedTurn());
+        $this->assertFalse($run->turn()->isOpen());
+        $this->assertTrue($run->turn()->isUnfinished());
     }
 
     public function test_a_call_recorded_late_belongs_to_the_turn_before_and_changes_nothing_of_the_run(): void
@@ -428,7 +428,7 @@ final class RecordHookCallTest extends EngineTestCase
         $run = DriverRun::query()->findOrFail($runId);
 
         $this->assertSame($prompt->turnId->get(), $late->turnId->get());
-        $this->assertFalse($run->isTurnOpen());
+        $this->assertFalse($run->turn()->isOpen());
         $this->assertSame(30, $run->context_percent->get());
     }
 
@@ -465,7 +465,7 @@ final class RecordHookCallTest extends EngineTestCase
 
         $stopped = DriverRun::query()->findOrFail($runId);
 
-        $this->assertFalse($stopped->isTurnOpen());
+        $this->assertFalse($stopped->turn()->isOpen());
         $this->assertTrue($this->domain(DriverRunStore::class)->exists(
             DriverRunFilters::byActors($stopped->actor_id)->forSubjects($stopped->subject)->open(),
         ));
@@ -475,7 +475,7 @@ final class RecordHookCallTest extends EngineTestCase
 
         $next = DriverRun::query()->findOrFail($runId);
 
-        $this->assertTrue($next->isTurnOpen());
+        $this->assertTrue($next->turn()->isOpen());
         $this->assertFalse($next->is_stop_requested);
     }
 
@@ -537,7 +537,7 @@ final class RecordHookCallTest extends EngineTestCase
 
         $this->assertRaised(HookCalled::class, self::reportsStart(?, $key));
         $this->assertRaised(HookCalled::class, self::reportsStop(?, $key));
-        $this->assertTrue(DriverRun::query()->findOrFail($runId)->isTurnOpen());
+        $this->assertTrue(DriverRun::query()->findOrFail($runId)->turn()->isOpen());
     }
 
     /**

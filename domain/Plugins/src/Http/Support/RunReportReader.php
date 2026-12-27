@@ -14,6 +14,7 @@ use Domain\Plugins\Data\PluginSkippedRuleData;
 use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Dto\RuleBook;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\RuleBookReader;
 use Illuminate\Support\Collection;
@@ -105,8 +106,8 @@ final readonly class RunReportReader
     }
 
     /**
-     * Why the whole run failed or fell short, in words; none when it did not. A run that left out some files says why it
-     * left out the most of them.
+     * What the run waits for, or why it failed or fell short, in words; none when it did not. A run that left out some
+     * files says why it left out the most of them.
      *
      * @param  PluginCheckRun  $run
      * @return Option<string>
@@ -117,7 +118,8 @@ final readonly class RunReportReader
         $ofFiles = Option::fromValue($coverage->missedFiles()->keys()->first())->map(strval(...));
         $ofRules = $coverage->missedRules()->flatMap(static fn (SkippedRuleData $skipped): array => [...$skipped->reason]);
 
-        return Option::fromValue($run->reason)
+        return $run->waits_for->map(static fn (WaitReason $wait): string => $wait->value)
+            ->orElse(Option::fromValue($run->reason))
             ->orElse($coverage->reason)
             ->orElse($ofFiles)
             ->orElse(Option::fromValue($ofRules->first()))

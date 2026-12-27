@@ -48,11 +48,4 @@ const SLIDE = setupSlide.transitionTo(props.stage);
     opacity: 0;
     transform: translateX(-24px);
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .slide-forward-enter-active,
-    .slide-back-enter-active {
-        transition: none;
-    }
-}
 </style>

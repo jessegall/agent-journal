@@ -169,10 +169,4 @@ function shareOfFirstWidth(): number {
         width: var(--panel-width);
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .panel-slide {
-        transition: none;
-    }
-}
 </style>

@@ -128,7 +128,7 @@ final class TerminalFolderShellTest extends EngineTestCase
         $before = $this->stateOfFolder();
         $run = $this->startRun();
 
-        $this->assertSame([CheckRunState::Queued, WaitReason::Files->value], [$run->state, $run->reason]);
+        $this->assertSame([CheckRunState::Queued, WaitReason::Files], [$run->state, $run->waits_for->get()]);
 
         $start = $this->takenStarts()[0];
 
@@ -161,14 +161,14 @@ final class TerminalFolderShellTest extends EngineTestCase
 
         $run = $this->startRun();
 
-        $this->assertSame([CheckRunState::Queued, WaitReason::Machine->value], [$run->state, $run->reason]);
+        $this->assertSame([CheckRunState::Queued, WaitReason::Machine], [$run->state, $run->waits_for->get()]);
 
         $this->connect();
 
         $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
         $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
 
-        $this->assertSame(WaitReason::Files->value, $this->storedRun($run->id)->reason);
+        $this->assertSame(WaitReason::Files, $this->storedRun($run->id)->waits_for->get());
         $this->assertCount(1, $this->takenStarts());
 
     }
@@ -180,7 +180,7 @@ final class TerminalFolderShellTest extends EngineTestCase
         $first = $this->takenStarts()[0]['process'];
         $other = $this->startRun();
 
-        $this->assertSame([CheckRunState::Queued, WaitReason::Files->value], [$other->state, $other->reason]);
+        $this->assertSame([CheckRunState::Queued, WaitReason::Files], [$other->state, $other->waits_for->get()]);
 
         $this->travel(6)->minutes();
 
