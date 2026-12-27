@@ -51,7 +51,7 @@ const length = computed(() => {
         :can-open="canOpen"
         class="border-b border-line"
         data-started-agent-activity-line
-        :row-class="`flex min-h-9 w-full items-center gap-2.25 pr-6 pl-4 text-left text-field pointer-coarse:min-h-11 ${canOpen ? 'hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus' : ''}`"
+        row="whole"
     >
         <template #row>
             <Icon :name="line.icon" :size="14" class="flex-none text-text-3" />

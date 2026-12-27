@@ -20,12 +20,14 @@ use Override;
 /**
  * Changes the definition of an automation in the verified home.
  */
-#[Name('automations_update')]
+#[Name(self::NAME)]
 #[RequiresSkill('automations')]
 #[Policy(Automation::class, Authorize::Update)]
 #[Description('automation.mcp.tools.update.description')]
 final class UpdateAutomationTool extends AutomationCommandTool
 {
+    public const string NAME = 'automations_update';
+
     protected string $command = UpdateAutomationCommand::class;
 
     public function __construct(AutomationToolAccess $access, private readonly AutomationToolSchema $fields)

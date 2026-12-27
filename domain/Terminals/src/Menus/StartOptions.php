@@ -26,12 +26,6 @@ use Domain\Terminals\Enums\StartItem;
 final readonly class StartOptions
 {
     /**
-     * The key of the account item when the owner has no account for the driver yet: the login the driver has on the
-     * machine.
-     */
-    private const string MACHINE_LOGIN = 'local';
-
-    /**
      * What was chosen, with everything that is not offered replaced.
      */
     public StartSelection $chosen;
@@ -237,7 +231,7 @@ final readonly class StartOptions
     private function accounts(): array
     {
         $machine = $this->local->map(self::accountOptionOf(...))->getOrElse([
-            'key' => self::MACHINE_LOGIN,
+            'key' => StartSelection::MACHINE_LOGIN,
             'label' => __('terminals.menus.start.machine_login'),
         ]);
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Memory\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
-use App\Engine\Domains\Concerns\StaysEnded;
 use App\Http\Data\ListItemGroupData;
 use App\Http\Pages\Contracts\ListedStatus;
 use Override;
@@ -16,7 +15,6 @@ use Override;
 enum MemoryStatus: string implements ListedStatus
 {
     use ComparesSelf;
-    use StaysEnded;
 
     case Active = 'active';
     case Faded = 'faded';
@@ -46,13 +44,5 @@ enum MemoryStatus: string implements ListedStatus
     public function group(): ListItemGroupData
     {
         return ListItemGroupData::ofStatus($this, $this->label(), self::GROUP_ORDER, $this->is(self::Faded));
-    }
-
-    /**
-     * Whether the memory has ended.
-     */
-    public function isEnded(): bool
-    {
-        return false;
     }
 }

@@ -12,17 +12,6 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class DocumentRefused extends DomainRefusal
 {
     /**
-     * The refusal for moving a document that has ended.
-     */
-    public static function ended(int $number, string $status): self
-    {
-        return new self('document.ended', __('documents.refused.ended', [
-            'number' => $number,
-            'status' => $status,
-        ]));
-    }
-
-    /**
      * The refusal for a chapter the document does not have.
      */
     public static function chapterMissing(int $number, string $chapter): self

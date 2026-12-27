@@ -94,10 +94,11 @@ function queueNew(activities: ChatAgentActivityData[]): void {
             :label="state"
             :tone="isOffline || isLost ? 'waiting' : 'quiet'"
             :pulses="turn.isWorking"
-            :badge-class="[isLost ? 'w-28' : 'min-w-16 whitespace-nowrap', { 'opacity-0': isStartShown }]"
+            :badge="isLost ? 'wide' : 'steady'"
+            :hides-badge="isStartShown"
             :command="command"
             :note="startLine ?? waitingFor"
-            :note-class="startLine ? 'chat-start-line' : undefined"
+            :is-starting="Boolean(startLine)"
             data-running-command
         />
     </div>

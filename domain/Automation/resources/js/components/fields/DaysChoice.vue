@@ -22,9 +22,6 @@ const emit = defineEmits<{
 
 const WEEK = [1, 2, 3, 4, 5, 6, 7];
 
-const TRIGGER =
-    "h-7 gap-1.75 rounded-button border border-border-2 bg-sel pr-2 pl-2.5 text-field text-text hover:border-border-3 hover:bg-chip focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus aria-expanded:border-border-3 aria-expanded:bg-chip pointer-coarse:h-11 pointer-coarse:text-empty";
-
 // ----------[ Computed ]----------
 
 const label = computed(() =>
@@ -43,7 +40,7 @@ function toggle(day: number): void {
 </script>
 
 <template>
-    <Menu :label="translate('automation.frontend.repeat.days')" :trigger-class="TRIGGER" align="left" sheet-on-phone>
+    <Menu :label="translate('automation.frontend.repeat.days')" look="chip" align="left" sheet-on-phone>
         <template #trigger>
             <span class="truncate" :class="{ 'text-text-4': days.length === 0 }">{{ label }}</span>
             <Icon name="caret" :size="14" class="text-text-3" />

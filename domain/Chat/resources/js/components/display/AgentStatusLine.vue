@@ -15,12 +15,19 @@ const props = defineProps<{
     label: string;
     tone: "quiet" | "waiting";
     pulses?: boolean;
-    badgeClass?: string | (string | Record<string, boolean>)[];
+    badge?: "fitted" | "steady" | "wide";
+    hidesBadge?: boolean;
     command?: { title: string; subject: string } | null;
     note?: string | null;
-    noteClass?: string;
+    isStarting?: boolean;
     runningSince?: string | null;
 }>();
+
+const BADGES = {
+    fitted: "",
+    steady: "min-w-16 whitespace-nowrap",
+    wide: "w-28",
+};
 
 // ----------[ State ]----------
 
@@ -57,7 +64,7 @@ onMounted(() => {
         <StateBadge
             role="status"
             class="flex-none transition-opacity duration-(--duration-hover)"
-            :class="badgeClass"
+            :class="[BADGES[badge ?? 'fitted'], { 'opacity-0': hidesBadge }]"
             :label="label"
             :tone="tone"
             :pulses="pulses"
@@ -75,9 +82,9 @@ onMounted(() => {
             </template>
             <template v-else-if="note">
                 <span
-                    :key="noteClass ?? 'note'"
+                    :key="isStarting ? 'start' : 'note'"
                     class="min-w-0 flex-1 truncate text-small text-text-4"
-                    :class="noteClass"
+                    :class="{ 'chat-start-line': isStarting }"
                     :title="note"
                     data-chat-agent-note
                 >

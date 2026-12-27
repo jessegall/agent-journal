@@ -38,7 +38,6 @@ use Domain\Memory\Events\MemoryCreated;
 use Domain\Memory\Events\MemoryDeleted;
 use Domain\Memory\Events\MemoryEvent;
 use Domain\Memory\Events\MemoryUpdated;
-use Domain\Memory\Exceptions\MemoryRefused;
 use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -178,7 +177,7 @@ final class Memory extends RootModel implements
      */
     public function updateWith(UpdateMemoryData $data): void
     {
-        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
+        $this->fillFromData($data);
         $this->save();
         $this->raise(new MemoryUpdated($this->id, $this->number, $this->actor_id, $this->text));
     }
@@ -280,14 +279,6 @@ final class Memory extends RootModel implements
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The model's refusal of a move to the status after it ended.
-     */
-    private function endedRefusalOf(MemoryStatus $next): MemoryRefused
-    {
-        return MemoryRefused::ended($this->number, $next->value);
-    }
 
     /**
      * Lowers the memory's weight by one, or fades it once it is at the lowest; gives whether it faded.

@@ -61,7 +61,7 @@ final class RelationApi extends CodeGenerator implements DomainApi
         $writer = new RelationApiWriter($tree);
         $expected = [];
 
-        foreach ($tree->files(['extends']) as $file) {
+        foreach ($tree->files(RelationApiWriter::modelWords()) as $file) {
             foreach ($file->nodesOf(Class_::class) as $model) {
                 if ($writer->isModel($model) && ! self::isGenerated($file) && ! $this->isFixture($file)) {
                     $files = $writer->filesOf($model, $file->path);

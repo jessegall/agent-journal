@@ -31,13 +31,13 @@ final class ProjectPluginResource extends JournalResource
      * @param  Option<string>  $previousReleaseId
      * @param  ProjectPluginState  $state
      * @param  int  $grantRevision
-     * @param  array<array-key, mixed>  $settings
+     * @param  array<string, mixed>  $settings
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  array<array-key, mixed>  $permissions
+     * @param  list<string>  $permissions
      * @param  bool  $managersMayUpdate
-     * @param  array<array-key, mixed>  $previousSettings
-     * @param  array<array-key, mixed>  $previousPermissions
+     * @param  array<string, mixed>  $previousSettings
+     * @param  list<string>  $previousPermissions
      * @param  list<string>  $eligiblePaths
      * @param  CheckRuns  $checkRuns
      * @param  list<string>  $leftOutPaths

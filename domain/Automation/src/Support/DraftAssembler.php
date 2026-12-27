@@ -21,7 +21,7 @@ final readonly class DraftAssembler
         private ActorResolver $actors,
         private ActionRegistry $actions,
         private TriggerRegistry $triggers,
-        private AutomationAccess $access,
+        private ReachAccess $access,
         private DraftGapFinder $gaps,
         private AutomationNamer $names,
         private ServiceRegistry $services,

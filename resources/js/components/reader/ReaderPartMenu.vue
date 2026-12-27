@@ -4,6 +4,7 @@ import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import Popover from "@components/menu/Popover.vue";
+import { READER_BUTTON } from "@components/reader/readerFacts";
 import { usePartAsked } from "@components/reader/readerPart";
 import type { ReaderTextPartData } from "@/generated/types/core";
 
@@ -16,7 +17,6 @@ import type { ReaderTextPartData } from "@/generated/types/core";
 
 defineProps<{
     part: ReaderTextPartData;
-    buttonClass: string;
 }>();
 
 const LIST_WIDTH = 360;
@@ -40,7 +40,7 @@ usePartAsked(place, () => {
         <Popover v-model:open="isOpen" :label="part.title" :width="LIST_WIDTH" sheet-on-phone @closed="isAsked = false">
             <template #trigger="{ open, toggle, panelId }">
                 <BaseButton
-                    :class="buttonClass"
+                    :class="READER_BUTTON"
                     aria-haspopup="dialog"
                     :aria-expanded="open"
                     :aria-controls="panelId"

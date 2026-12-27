@@ -28,12 +28,7 @@ const word = computed(() => props.sorted?.label ?? translate("plugins.frontend.d
 </script>
 
 <template>
-    <Menu
-        :label="translate('plugins.frontend.dashboard.sort')"
-        sheet-on-phone
-        trigger-class="h-7 gap-1.5 rounded-control px-1.5 text-body font-normal text-text-2 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-sel pointer-coarse:h-11"
-        data-dashboard-sort-menu
-    >
+    <Menu :label="translate('plugins.frontend.dashboard.sort')" sheet-on-phone look="heading" data-dashboard-sort-menu>
         <template #trigger>
             <Icon name="account-caret" :size="12" class="text-text-3" />
             {{ word }}

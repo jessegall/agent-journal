@@ -526,7 +526,6 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly project: ProjectResource | null,
 };
-export type ProjectLinkChoice = 'keep_files' | 'stop_agents' | 'unlink';
 export type ProjectLinkResource = {
 readonly id: string,
 readonly projectId: string,
@@ -834,6 +833,9 @@ readonly folder: string,
 export type SetupProjectData = {
 readonly projectId: string,
 };
+export type ShownLinkData = {
+readonly codeExpiresAt: number,
+};
 export type StartAgentCheckoutData = {
 readonly mode: WorkspaceMode,
 };
@@ -996,10 +998,6 @@ readonly name?: string,
 readonly folder?: string,
 readonly remote?: string,
 readonly shortName?: string,
-};
-export type UpdateProjectLinkData = {
-readonly choice: ProjectLinkChoice,
-readonly codeExpiresAt: number,
 };
 export type UpdateProjectTransferData = {
 readonly status: ProjectTransferStatus,

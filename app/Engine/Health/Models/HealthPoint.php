@@ -32,7 +32,7 @@ use Override;
  * @property float $limit
  * @property ClearableOption<string> $total
  * @property ClearableOption<string> $journal_share
- * @property array<array-key, mixed> $causes
+ * @property list<array<string, mixed>> $causes
  * @property ClearableOption<string> $near_since
  * @property Carbon $measured_at
  *
@@ -77,6 +77,8 @@ final class HealthPoint extends RootModel
 
     /**
      * {@inheritDoc}
+     *
+     * @column causes list<array<string, mixed>>
      */
     #[Override]
     protected function casts(): array

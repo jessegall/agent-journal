@@ -16,11 +16,13 @@ use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\ApprovalAccess;
 use Domain\Automation\Support\HistoryPruner;
+use Domain\Automation\Support\ReachAccess;
 use Domain\Automation\Support\RunWorker;
 use Domain\Automation\Support\ServiceRegistry;
 use Domain\Automation\Support\TriggerRegistry;
+use Domain\Automation\Support\WorkAccess;
 use Generator;
 
 #[Handles(PerformAutomationRunCommand::class)]
@@ -29,7 +31,9 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
     public function __construct(
         private RunWorker $worker,
         private HistoryPruner $history,
-        private AutomationAccess $access,
+        private ReachAccess $reachAccess,
+        private WorkAccess $workAccess,
+        private ApprovalAccess $approvalAccess,
         private TriggerRegistry $triggers,
         private ServiceRegistry $services,
     ) {}
@@ -54,7 +58,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
             return $run;
         }
 
-        $callerHasAccess = $this->access->callerHasAccess($command->callerActorId, $automation);
+        $callerHasAccess = $this->reachAccess->callerHasAccess($automation, $command->callerActorId);
 
         if (! $automation->stillAsksFor($run) || ! $callerHasAccess || ! $this->reaches($automation, $run)) {
             $automation->cancel($run, $this->history->kept());
@@ -62,7 +66,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
             return $run;
         }
 
-        $allowed = $this->access->allowsWork($automation);
+        $allowed = $this->workAccess->allows($automation);
         $needsDecision = $this->needsDecision($automation);
 
         if (! $allowed || $needsDecision) {
@@ -104,7 +108,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
      */
     private function needsDecision(Automation $automation): bool
     {
-        return $automation->decision->is(ReachDecision::None) && $this->access->needsDecision($automation);
+        return $automation->decision->is(ReachDecision::None) && $this->approvalAccess->needsDecision($automation);
     }
 
     /**

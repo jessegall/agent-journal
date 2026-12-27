@@ -53,9 +53,9 @@ use Domain\Projects\Data\ProjectListItemData;
 use Domain\Projects\Data\ProjectPageData;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\RecordStorageInspectionData;
+use Domain\Projects\Data\ShownLinkData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateProjectData;
-use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\CreateProjectLeftoverData;
 use Domain\Projects\Dto\CreateProjectStorageData;
@@ -66,7 +66,6 @@ use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Dto\VolumeRoom;
 use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\FolderMode;
-use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\ProjectState;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -408,27 +407,6 @@ final class Project extends RootModel implements
     }
 
     /**
-     * Applies the user's choice to what the project's link reported; a press for a link the page no longer shows changes
-     * nothing.
-     */
-    public function updateLink(UpdateProjectLinkData $data): void
-    {
-        $this->assertHasLink();
-
-        $isShownLink = $this->getLink()->isShownAs($data);
-
-        if (! $isShownLink) {
-            return;
-        }
-
-        match ($data->choice) {
-            ProjectLinkChoice::KeepFiles => $this->keepLinkedFiles(),
-            ProjectLinkChoice::StopAgents => $this->stopFolderAgents(),
-            ProjectLinkChoice::Unlink => $this->getLink()->unlinkFolder($this),
-        };
-    }
-
-    /**
      * Lets agents on the server work in the project's linked folder.
      */
     public function allowFolderAgents(): void
@@ -449,13 +427,34 @@ final class Project extends RootModel implements
     }
 
     /**
-     * Ends the work of agents on the server in the project's linked folder.
+     * Ends the work of agents on the server in the linked folder the page showed.
      */
-    public function stopFolderAgents(): void
+    public function stopFolderAgents(ShownLinkData $shown): void
     {
-        $this->assertHasLink();
+        if ($this->hasLinkShownAs($shown)) {
+            $this->getLink()->stopAgents($this);
+        }
+    }
 
-        $this->getLink()->stopAgents($this);
+    /**
+     * Keeps the files of the linked folder the page showed on the machine of the link, where agents work through a
+     * driver in a terminal there.
+     */
+    public function keepLinkedFiles(ShownLinkData $shown): void
+    {
+        if ($this->hasLinkShownAs($shown)) {
+            $this->getLink()->keepFiles($this);
+        }
+    }
+
+    /**
+     * Ends the link with the folder the page showed.
+     */
+    public function unlinkFolder(ShownLinkData $shown): void
+    {
+        if ($this->hasLinkShownAs($shown)) {
+            $this->getLink()->unlinkFolder($this);
+        }
     }
 
     /**
@@ -908,21 +907,17 @@ final class Project extends RootModel implements
     }
 
     /**
-     * Makes the moved or restored volume the project's current files; the files it used before stay, and agents that
-     * worked in them start in the new ones next time. Refused while an agent writes in the current files.
+     * The files that should be on this server and are not ready; none while others are ready to work in.
      *
-     * @param  ProjectStorage  $storage
-     * @return ProjectStorage
+     * @return Option<ProjectStorage>
      */
-    public function switchStorage(ProjectStorage $storage): ProjectStorage
+    public function awaitedStorage(): Option
     {
-        $storage->assertSwitchable();
+        if ($this->readySources->isNotEmpty()) {
+            return None::create();
+        }
 
-        $this->firstReadySource()->forAll(static fn (ProjectStorage $source) => $source->assertNotHeld());
-
-        $this->useStorage($storage);
-
-        return $storage;
+        return Option::fromValue($this->storages->reject($this->isOnlyOnComputer(...))->first());
     }
 
     // ----------[ Relations ]----------
@@ -1307,17 +1302,21 @@ final class Project extends RootModel implements
     // ----------[ Getters ]----------
 
     /**
-     * The files that should be on this server and are not ready; none while others are ready to work in.
+     * Makes the moved or restored volume the project's current files; the files it used before stay, and agents that
+     * worked in them start in the new ones next time. Refused while an agent writes in the current files.
      *
-     * @return Option<ProjectStorage>
+     * @param  ProjectStorage  $storage
+     * @return ProjectStorage
      */
-    public function awaitedStorage(): Option
+    public function switchStorage(ProjectStorage $storage): ProjectStorage
     {
-        if ($this->readySources->isNotEmpty()) {
-            return None::create();
-        }
+        $storage->assertSwitchable();
 
-        return Option::fromValue($this->storages->reject($this->isOnlyOnComputer(...))->first());
+        $this->firstReadySource()->forAll(static fn (ProjectStorage $source) => $source->assertNotHeld());
+
+        $this->useStorage($storage);
+
+        return $storage;
     }
 
     /**
@@ -1812,13 +1811,13 @@ final class Project extends RootModel implements
     }
 
     /**
-     * Keeps the linked folder's files on the machine of the link, where agents work through a driver in a terminal there.
+     * Whether the project still has the link the page showed; refused without a link.
      */
-    private function keepLinkedFiles(): void
+    private function hasLinkShownAs(ShownLinkData $shown): bool
     {
         $this->assertHasLink();
 
-        $this->getLink()->keepFiles($this);
+        return $this->getLink()->isShownAs($shown);
     }
 
     /**

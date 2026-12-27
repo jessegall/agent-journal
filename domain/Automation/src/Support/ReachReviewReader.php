@@ -14,7 +14,7 @@ use Domain\Automation\Policies\AutomationPolicy;
  */
 final readonly class ReachReviewReader
 {
-    public function __construct(private AutomationPolicy $policy, private AutomationAccess $access) {}
+    public function __construct(private AutomationPolicy $policy, private ApprovalAccess $access) {}
 
     /**
      * The answers the viewer may give to those that are held back, by the id of the automation.

@@ -81,10 +81,6 @@ return [
 
     'navigation.label' => 'Notifications',
 
-    // ----------[ Refused ]----------
-
-    'refused.ended' => 'This notification can no longer be changed.',
-
     // ----------[ Resource ]----------
 
     'resource.action_notice' => 'Notification :number: :label',

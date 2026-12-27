@@ -13,7 +13,7 @@ use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\ReachAccess;
 use Generator;
 
 #[Handles(RunAutomationNowCommand::class)]
@@ -22,7 +22,7 @@ final readonly class RunAutomationNowHandler extends CommandHandler
     public function __construct(
         private CauseChain $chain,
         private CurrentActor $current,
-        private AutomationAccess $access,
+        private ReachAccess $access,
     ) {}
 
     /**

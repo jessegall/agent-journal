@@ -43,6 +43,6 @@ final class MessageCreatedTriggerTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $message = $this->asActor($writer, static fn () => $inboxes->send($inboxId, 'Hello.'));
 
-        return new MessageCreated($inboxId, $message->id, $message->number, $writer->actorId(), []);
+        return new MessageCreated($inboxId, $message->id, $message->number, $writer->actorId(), [], 'Hello.');
     }
 }

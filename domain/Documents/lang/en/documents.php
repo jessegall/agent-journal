@@ -90,7 +90,6 @@ return [
     'refused.chapter_missing' => 'Document :number has no chapter ":chapter". Read its chapters first.',
     'refused.revision_missing' => 'Document :number has no revision :revision. Read its revisions first.',
     'refused.lines_missing' => 'Document :number has only :count lines.',
-    'refused.ended' => 'Document :number is final and cannot be changed to :status.',
 
     // ----------[ Resource ]----------
 

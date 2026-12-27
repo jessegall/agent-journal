@@ -10,16 +10,16 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use Domain\Automation\Data\AskForAutomationData;
 use Domain\Automation\Models\AutomationDraft;
-use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftHandover;
+use Domain\Automation\Support\EditorAccess;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[Handles(AskForAutomationCommand::class)]
 final readonly class AskForAutomationHandler extends CommandHandler
 {
     public function __construct(
-        private AutomationAccess $access,
+        private EditorAccess $access,
         private DraftHandover $handover,
         private InboxesApi $inboxes,
     ) {}

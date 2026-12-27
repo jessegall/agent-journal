@@ -11,7 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Integrations\Data\CreateIntegrationProposalData;
-use Domain\Integrations\Data\ReadActionData;
+use Domain\Integrations\Dto\MadeProposal;
 use Domain\Integrations\Dto\NewProposal;
 use Domain\Integrations\Dto\ProposedChange;
 use Domain\Integrations\Dto\ProposedService;
@@ -21,7 +21,6 @@ use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Support\ChatOwnerAccountReader;
-use Domain\Integrations\Support\InstallationAddress;
 use Domain\Integrations\Support\OutsideText;
 use Domain\Integrations\Support\ProposalDeciderReader;
 use Domain\Integrations\Support\ProposedServiceReader;
@@ -37,16 +36,15 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
         private Settings $settings,
         private ProposalDeciderReader $deciders,
         private ProposedServiceReader $services,
-        private InstallationAddress $address,
         private ChatOwnerAccountReader $accounts,
     ) {}
 
     /**
-     * What waits for the user now, as the agent reads it.
+     * The proposal that waits for the user now.
      *
      * @param  CreateIntegrationProposalData  $data
      * @param  Actor  $actor
-     * @return Generator<mixed, DockNewIntegrationProposal, mixed, array<string, mixed>>
+     * @return Generator<mixed, DockNewIntegrationProposal, mixed, MadeProposal>
      *
      * @throws IntegrationProposalRefused
      */
@@ -64,7 +62,7 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
 
         yield new DockNewIntegrationProposal($proposal->id);
 
-        return $this->factsOf($proposal, $service);
+        return new MadeProposal($proposal->id, $service->leftOut);
     }
 
     /**
@@ -114,62 +112,5 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
             $service->reading,
             $change,
         );
-    }
-
-    /**
-     * What the agent reads and passes on to its user, with everything that was left out; of an address that was not read
-     * yet only that it waits.
-     *
-     * @param  IntegrationProposal  $proposal
-     * @param  ProposedService  $service
-     * @return array<string, mixed>
-     */
-    private function factsOf(IntegrationProposal $proposal, ProposedService $service): array
-    {
-        $facts = [
-            'proposal' => $proposal->id,
-            'state' => $proposal->status->value,
-            'link' => $this->address->route('integrations.proposals.show', ['proposal' => $proposal->id]),
-            'address' => $service->reading->destination,
-        ];
-
-        if ($service->reading->isUnread()) {
-            return [
-                ...$facts,
-                'note' => __('integrations.prompts.address_waits'),
-            ];
-        }
-
-        return [
-            ...$facts,
-            'signIn' => $service->reading->signInWords(),
-            'needsKey' => $proposal->needsKey(),
-            'actions' => self::actionFactsOf($proposal),
-            'leftOut' => $service->leftOut,
-            'note' => __('integrations.prompts.proposal_waits'),
-        ];
-    }
-
-    /**
-     * What the agent reads of each action that is new, changed or removed.
-     *
-     * @param  IntegrationProposal  $proposal
-     * @return list<array<string, mixed>>
-     */
-    private static function actionFactsOf(IntegrationProposal $proposal): array
-    {
-        $read = array_column($proposal->reading->actions, null, 'key');
-        $facts = [];
-
-        foreach ($proposal->difference()->changes() as $difference) {
-            $action = $read[$difference->action->key] ?? ReadActionData::from($difference->action);
-
-            $facts[] = [
-                ...$action->facts(),
-                'change' => $difference->change->value,
-            ];
-        }
-
-        return $facts;
     }
 }

@@ -40,8 +40,8 @@ use Override;
  * @property int $manifest_version
  * @property int $protocol_version
  * @property string $digest
- * @property array<array-key, mixed> $manifest
- * @property array<array-key, mixed> $capabilities
+ * @property array<string, mixed> $manifest
+ * @property list<string> $capabilities
  * @property CarbonImmutable|null $approved_at
  * @property CarbonImmutable|null $revoked_at
  * @property Carbon|null $created_at
@@ -65,6 +65,9 @@ final class PluginRelease extends ChildModel
     use PluginReleaseRelationApi;
 
     /**
+     * @column manifest array<string, mixed>
+     * @column capabilities list<string>
+     *
      * @return array<string, string>
      */
     #[Override]

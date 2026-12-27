@@ -625,15 +625,6 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        $query->visibleTo($viewer);
-    }
-
-    /**
      * Has only the agents of the chat use a new account, each change after its user allowed it.
      */
     public function startIn(string $inboxId): void
@@ -940,6 +931,16 @@ final class IntegrationAccount extends RootModel implements
         return $this->keepsRepositories() && $address->host === $this->repositoryHost();
     }
 
+    /**
+     * Whether the word is a part of the address of its service, such as sentry in mcp.sentry.dev.
+     */
+    public function isAtAddressWith(string $word): bool
+    {
+        $host = (string) parse_url($this->actionAddress(), PHP_URL_HOST);
+
+        return in_array(mb_strtolower($word), explode('.', mb_strtolower($host)), true);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -1082,16 +1083,6 @@ final class IntegrationAccount extends RootModel implements
                 static fn (IntegrationManifestData $service): string => "https://{$service->host}",
             ))
             ->getOrElse($this->service_name);
-    }
-
-    /**
-     * Whether the word is a part of the address of its service, such as sentry in mcp.sentry.dev.
-     */
-    public function isAtAddressWith(string $word): bool
-    {
-        $host = (string) parse_url($this->actionAddress(), PHP_URL_HOST);
-
-        return in_array(mb_strtolower($word), explode('.', mb_strtolower($host)), true);
     }
 
     /**
@@ -1669,6 +1660,15 @@ final class IntegrationAccount extends RootModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->visibleTo($viewer);
+    }
 
     /**
      * Limits the query to the actor's accounts.

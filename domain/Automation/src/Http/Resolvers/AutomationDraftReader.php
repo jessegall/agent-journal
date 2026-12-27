@@ -30,8 +30,8 @@ use Domain\Automation\Http\Support\DraftEditorReader;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\AutomationNamer;
+use Domain\Automation\Support\DraftAccess;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\ServiceRegistry;
@@ -44,7 +44,7 @@ final readonly class AutomationDraftReader
 {
     public function __construct(
         private AutomationHomePages $homes,
-        private AutomationAccess $access,
+        private DraftAccess $access,
         private AutomationNamer $names,
         private DraftGapFinder $gaps,
         private ServiceRegistry $services,
@@ -122,7 +122,7 @@ final readonly class AutomationDraftReader
             'limit' => $definition->limit(),
             'integrations' => AutomationIntegrationData::listOf($services, $standings, $viewer->actorId()),
             'left' => $left,
-            'canChange' => $this->access->mayChangeDraft($viewer, $draft),
+            'canChange' => $this->access->mayChange($viewer, $draft),
             'lastRun' => $lastRun->map(DraftRunData::of(...)),
             'approvals' => $approvals,
         ]);
@@ -139,7 +139,7 @@ final readonly class AutomationDraftReader
     {
         $home = $draft->homeReference();
 
-        if ($draft->agent_actor_id->isDefined() || ! $this->access->mayChangeDraft($viewer, $draft)) {
+        if ($draft->agent_actor_id->isDefined() || ! $this->access->mayChange($viewer, $draft)) {
             return new None();
         }
 

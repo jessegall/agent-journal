@@ -28,7 +28,7 @@ use Override;
  * @property string $actor_id
  * @property int $depth
  * @property string $type
- * @property array<array-key, mixed> $data
+ * @property array<string, mixed> $data
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $parent_id
@@ -59,6 +59,8 @@ final class ActorFrame extends RootModel
     public const string CLEARED = 'states.cleared';
 
     /**
+     * @column data array<string, mixed>
+     *
      * @return array<string, string>
      */
     #[Override]

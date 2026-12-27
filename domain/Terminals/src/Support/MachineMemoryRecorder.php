@@ -7,7 +7,7 @@ namespace Domain\Terminals\Support;
 use App\Engine\Machine\Dto\ReportedMemory;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Machine\ReportedMemoryCache;
-use App\Engine\Options\Option;
+use Domain\Terminals\Enums\WaiterHeader;
 use Illuminate\Http\Request;
 
 /**
@@ -15,16 +15,6 @@ use Illuminate\Http\Request;
  */
 final readonly class MachineMemoryRecorder
 {
-    /**
-     * The header with all the memory in bytes and whether the machine is short of it, as total=<bytes>,short=<yes or no>.
-     */
-    public const string MEMORY_HEADER = 'Journal-Machine-Memory';
-
-    /**
-     * The header that answers it with the bytes one container of the agent may use.
-     */
-    public const string CONTAINER_HEADER = 'Journal-Container-Memory';
-
     public function __construct(private ReportedMemoryCache $reports, private MachineShares $shares) {}
 
     /**
@@ -32,8 +22,8 @@ final readonly class MachineMemoryRecorder
      */
     public function record(string $actorId, Request $request): void
     {
-        foreach (Option::fromValue($request->header(self::MEMORY_HEADER)) as $header) {
-            if (preg_match('/^total=([1-9]\d{8,14}),short=(yes|no)$/', (string) $header, $found) === 1) {
+        foreach (WaiterHeader::MachineMemory->in($request) as $report) {
+            if (preg_match('/^total=([1-9]\d{8,14}),short=(yes|no)$/', $report, $found) === 1) {
                 $this->reports->record($actorId, new ReportedMemory((int) $found[1], $found[2] === 'yes'));
             }
         }
@@ -46,12 +36,12 @@ final readonly class MachineMemoryRecorder
      */
     public function answerTo(Request $request): array
     {
-        if (! $request->hasHeader(self::MEMORY_HEADER)) {
+        if (WaiterHeader::MachineMemory->in($request)->isEmpty()) {
             return [];
         }
 
         return $this->shares->containerBytes()
-            ->map(static fn (int $bytes): array => [self::CONTAINER_HEADER => (string) $bytes])
+            ->map(static fn (int $bytes): array => [WaiterHeader::ContainerMemory->value => (string) $bytes])
             ->getOrElse([]);
     }
 }

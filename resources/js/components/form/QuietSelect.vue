@@ -19,16 +19,13 @@ const props = defineProps<{
 
 const value = defineModel<Value>({ required: true });
 
-const TRIGGER =
-    "h-6 max-w-full gap-1 rounded-control border border-transparent pr-[5px] pl-[7px] text-field text-text hover:bg-hover in-[[role=menu]]:hover:bg-sel focus-visible:border-border-3 focus-visible:bg-bg-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus aria-expanded:border-border-3 aria-expanded:bg-bg-2";
-
 // ----------[ Computed ]----------
 
 const chosenLabel = computed(() => props.options.find((option) => option.value === value.value)?.label ?? "");
 </script>
 
 <template>
-    <Menu class="-mr-1.5 min-w-0" :label="label" :trigger-class="TRIGGER" data-quiet-select>
+    <Menu class="-mr-1.5 min-w-0" :label="label" look="select" data-quiet-select>
         <template #trigger>
             <span class="truncate">{{ chosenLabel }}</span>
             <Icon name="caret" :size="12" class="text-text-3" />

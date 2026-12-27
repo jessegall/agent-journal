@@ -432,7 +432,7 @@ Fix the cause of every finding on touched files, including old findings. Never w
 
 **Choice for each change.** Use the tool named by a finding. If no rung applies, fix the single occurrence at its source.
 
-1. **Is the code marked `#[Generated]`?** Change its source and rerun the named generator. Never edit generated output by hand.
+1. **Is the code marked `#[Generated]`?** Change its source and rerun the named generator. Never edit generated output by hand. `composer generated` runs them all, and GitHub refuses a commit that leaves one behind.
 2. **Does an edit repeat, including a rename or move?** Find the tool in `RefactorToolRegistry`. Extend it or add one if needed. Never repeat the edit by hand or with a script. Preview `php tools/refactor scoped-requests`, for example. Read the diff, then repeat with `--apply`. Stop or list uncertain cases. Never guess.
 3. **Does the code need a new architecture check?** Register a `CodeValidator` in `CodeValidatorRegistry` under `tests/Architecture`. In `collect`, read the supplied `ParsedFile` through `NodeIndex`. In `validate`, judge only the collected facts. See `HandWrittenFindByIdValidator` and `tests/Fixtures/HandWrittenFindById/Shelf.php`. Leave PHPStan to type checks. Add a type extension only when documentation cannot express the type and you have measured its cost.
 

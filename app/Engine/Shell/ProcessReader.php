@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Shell;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Shell\Dto\ProcessObservation;
@@ -32,7 +31,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
 
     public function __construct(
         private ActorNameReader $names,
-        private DriverRegistry $drivers,
+        private ProcessMachineResolver $machines,
         private ProcessStartReader $starts,
         private ProcessQueue $queue,
         private QueueSlotReader $slots,
@@ -262,9 +261,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             return $process;
         }
 
-        $launcher = $this->drivers->processLauncherFor($found->processDriver());
-
-        return $process->withOutput($launcher->outputOf($found->machineActorId(), $process->id));
+        return $process->withOutput($this->machines->at($found->location())->output());
     }
 
     /**

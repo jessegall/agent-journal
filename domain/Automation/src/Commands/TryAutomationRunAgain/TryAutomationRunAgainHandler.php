@@ -11,13 +11,13 @@ use App\Engine\Options\Some;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\ReachAccess;
 use Generator;
 
 #[Handles(TryAutomationRunAgainCommand::class)]
 final readonly class TryAutomationRunAgainHandler extends CommandHandler
 {
-    public function __construct(private AutomationAccess $access, private CurrentActor $current) {}
+    public function __construct(private ReachAccess $access, private CurrentActor $current) {}
 
     /**
      * The run of the automation, which does its work once this is stored; work that is done is not done again.

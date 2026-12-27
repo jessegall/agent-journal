@@ -114,23 +114,6 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      * {@inheritDoc}
      */
     #[Override]
-    public function switchableLabels(Actor $actor): array
-    {
-        $labels = [];
-
-        foreach (array_filter($this->piecesFor($actor), self::isSwitchable(...)) as $piece) {
-            $labels[$piece->key] = $piece->label();
-        }
-
-        asort($labels);
-
-        return $labels;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function shippedPieces(Actor $actor): array
     {
         return $this->sortedPiecesFor($actor, static fn (Instruction $piece): bool => $piece->isShipped());

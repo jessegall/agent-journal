@@ -118,15 +118,6 @@ final class ReflectedMethod
     }
 
     /**
-     * The method as a closure bound to the object, whatever its visibility, for the container to call with what it
-     * needs.
-     */
-    public function closureOn(object $target): Closure
-    {
-        return $this->method->getClosure($target);
-    }
-
-    /**
      * The parameters of the method, in order.
      *
      * @return list<ReflectedParameter>
@@ -137,18 +128,6 @@ final class ReflectedMethod
             fn (ReflectionParameter $parameter) => new ReflectedParameter($parameter, $this->label),
             $this->method->getParameters(),
         );
-    }
-
-    /**
-     * The class or interface the first parameter is typed on; none for no parameter, a builtin or a union type.
-     *
-     * @return Option<string>
-     */
-    public function firstParameterClass(): Option
-    {
-        return $this->firstParameterType()
-            ->filter(fn (DeclaredType $type) => $type->namesClass())
-            ->map(fn (DeclaredType $type) => $type->name());
     }
 
     /**
@@ -236,22 +215,6 @@ final class ReflectedMethod
     }
 
     /**
-     * The type of the first parameter, none when the method has no parameters.
-     *
-     * @return Option<DeclaredType>
-     */
-    private function firstParameterType(): Option
-    {
-        $parameters = $this->parameters();
-
-        if (! $this->hasParameters($parameters)) {
-            return None::create();
-        }
-
-        return $parameters[0]->type();
-    }
-
-    /**
      * The attributes the method carries.
      */
     private function declaredAttributes(): DeclarationAttributeCollection
@@ -262,19 +225,6 @@ final class ReflectedMethod
             static fn () => $method->getAttributes(),
             $this->label,
         );
-    }
-
-    /**
-     * Whether there is at least one parameter.
-     *
-     * @param  array<array-key, mixed>  $parameters
-     * @return bool
-     *
-     * @phpstan-assert-if-true !array{} $parameters
-     */
-    private function hasParameters(array $parameters): bool
-    {
-        return $parameters !== [];
     }
 
     /**

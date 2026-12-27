@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Notifications\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
-use App\Engine\Domains\Concerns\StaysEnded;
 use App\Http\Data\ListPageItemData;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
@@ -16,7 +15,6 @@ use App\Http\Enums\StateTone;
 enum NotificationStatus: string
 {
     use ComparesSelf;
-    use StaysEnded;
 
     case Unread = 'unread';
     case Read = 'read';
@@ -52,13 +50,5 @@ enum NotificationStatus: string
             self::Unread => $item->asUnread(),
             self::Read => $item->withIconStatus(IconStatus::Faint, $this->label()),
         };
-    }
-
-    /**
-     * Whether the notification has ended.
-     */
-    public function isEnded(): bool
-    {
-        return false;
     }
 }

@@ -37,22 +37,6 @@ final class ReflectedParameter
     }
 
     /**
-     * The class whose method declares the parameter; none for a parameter of a function or a closure.
-     *
-     * @return Option<class-string>
-     */
-    public function declaringClassName(): Option
-    {
-        $class = $this->parameter->getDeclaringClass();
-
-        if ($class === null) {
-            return None::create();
-        }
-
-        return Some::create($class->getName());
-    }
-
-    /**
      * The name of the parameter.
      */
     public function name(): string

@@ -62,15 +62,6 @@ interface InstructionComposer
     public function templatePieces(Actor $reader): array;
 
     /**
-     * What each piece the actor gets that a filter may leave out is called, by its key: the journal's, the domains' and the
-     * users', in the order of their names.
-     *
-     * @param  Actor  $actor
-     * @return array<string, string>
-     */
-    public function switchableLabels(Actor $actor): array;
-
-    /**
      * The pieces the journal and the domains ship, the same for every actor, in their order.
      *
      * @param  Actor  $actor

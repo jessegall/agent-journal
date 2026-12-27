@@ -25,6 +25,11 @@ final class StartSelection extends JournalDto
     use StartSelectionBuilder;
 
     /**
+     * The account that stands for the driver's own login on the machine; the programs there send it too.
+     */
+    public const string MACHINE_LOGIN = 'local';
+
+    /**
      * What the name of a tab's choice starts with among the values a screen carries, before the tab's key.
      */
     private const string TAB_PREFIX = 'tab-';

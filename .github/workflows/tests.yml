@@ -84,6 +84,16 @@ jobs:
                   git status --porcelain -- resources/js/actions resources/js/routes resources/js/wayfinder resources/js/types/generated resources/js/generated
                   test -z "$(git status --porcelain -- resources/js/actions resources/js/routes resources/js/wayfinder resources/js/types/generated resources/js/generated)"
 
+            # What a generator writes is never changed by hand and never left behind: each makes what is committed.
+            - name: Check the generated PHP
+              if: success() || failure()
+              run: |
+                  composer generated
+                  behind=$(git status --porcelain -- app domain tests)
+                  git diff --stat -- app domain tests
+                  git checkout -q -- app domain tests
+                  test -z "$behind"
+
             # Each check runs also when one before it failed, so one run names everything that is wrong.
             - name: Check the terminal screens made ahead of time
               if: success() || failure()

@@ -40,11 +40,9 @@ use App\Engine\Shell\ProcessStartOptions;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
+use Domain\Terminals\Enums\WaiterAction;
+use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Controllers\WakeTerminalDriverController;
-use Domain\Terminals\Support\LostProcesses;
-use Domain\Terminals\Support\MachineMemoryRecorder;
-use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -117,7 +115,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertOk()
-            ->assertHeader(WakeTerminalDriverController::DELIVERY_METHOD_HEADER, DeliveryMethod::Queue->value);
+            ->assertHeader(WaiterHeader::DeliveryMethod->value, DeliveryMethod::Queue->value);
     }
 
     public function test_a_driver_at_work_is_not_woken_until_its_turn_ended_or_fell_silent(): void
@@ -134,12 +132,12 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertNoContent()
-            ->assertHeader(TakeTerminalProcessWorkController::POLL_HEADER, 'yes');
+            ->assertHeader(WaiterHeader::PollSoon->value, 'yes');
         Sleep::assertNeverSlept();
 
         $this->withToken(self::TOKEN)->post(route('terminals.processes'))
             ->assertNoContent()
-            ->assertHeader(TakeTerminalProcessWorkController::POLL_HEADER, 'yes');
+            ->assertHeader(WaiterHeader::PollSoon->value, 'yes');
 
         $this->travel(4)->minutes();
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertOk();
@@ -181,8 +179,8 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertOk()
             ->assertHeader(
-                WakeTerminalDriverController::DELIVERY_METHOD_HEADER,
-                WakeTerminalDriverController::INTERRUPT_WAY,
+                WaiterHeader::DeliveryMethod->value,
+                WaiterAction::Interrupt->value,
             );
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
@@ -195,14 +193,14 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->report($run->id, 'UserPromptSubmit', ['prompt' => 'Go on.']);
         $this->dispatch(new StopDriverRunCommand($run->id));
 
-        $way = WakeTerminalDriverController::DELIVERY_METHOD_HEADER;
+        $way = WaiterHeader::DeliveryMethod->value;
 
         $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertHeaderMissing($way);
 
-        $this->withHeader(TakeTerminalProcessWorkController::INTERRUPTS_HEADER, 'yes');
+        $this->withHeader(WaiterHeader::TakesInterrupts->value, 'yes');
 
         $this->withToken(self::TOKEN)->post(route('terminals.processes'))
-            ->assertHeader($way, WakeTerminalDriverController::INTERRUPT_WAY);
+            ->assertHeader($way, WaiterAction::Interrupt->value);
         $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertHeaderMissing($way);
     }
 
@@ -215,7 +213,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
             $this->dispatch(new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('live', 'sleep 60'))),
         ]);
 
-        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, "ids={$lost->id},{$live->id}")
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveProcesses->value, "ids={$lost->id},{$live->id}")
             ->post(route('terminals.processes'));
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($lost->id)->status);
 
@@ -223,7 +221,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->flushHeaders()->withToken(self::TOKEN)->post(route('terminals.processes'));
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($lost->id)->status);
 
-        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, "ids={$live->id}")
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveProcesses->value, "ids={$live->id}")
             ->post(route('terminals.processes'));
 
         $this->assertNotSame(ProcessStatus::Running, Process::query()->findOrFail($lost->id)->status);
@@ -246,7 +244,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         // It gets its place, and the terminal asks for work before the start of it is there.
         $this->travel(1)->minutes();
         Process::query()->findOrFail($waiting->id)->reserve();
-        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, "ids={$first->id}")
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveProcesses->value, "ids={$first->id}")
             ->post(route('terminals.processes'))
             ->assertSuccessful();
 
@@ -259,13 +257,13 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $launcher = $this->domain(TerminalProcessLauncher::class);
         $segmentId = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
-        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, "ids={$segmentId}")
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveProcesses->value, "ids={$segmentId}")
             ->post(route('terminals.processes'));
 
         $this->assertTrue($launcher->isSeenRunning($run->actorId, [$segmentId]));
 
         $this->travel(2)->minutes();
-        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, 'ids=')
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveProcesses->value, 'ids=')
             ->post(route('terminals.processes'));
 
         $this->assertFalse($launcher->isSeenRunning($run->actorId, [$segmentId]));
@@ -277,7 +275,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $id = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
         foreach (["{$id}=1.50,nonsense,x=2", "{$id}=2.75,{$id}x=9"] as $header) {
-            $this->withToken(self::TOKEN)->withHeader(ProcessorTimeRecorder::TIMES_HEADER, $header)
+            $this->withToken(self::TOKEN)->withHeader(WaiterHeader::ProcessorTimes->value, $header)
                 ->post(route('terminals.processes'))
                 ->assertNoContent();
             $this->travel(1)->minutes();
@@ -295,7 +293,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $reports = $this->app->make(ReportedMemoryCache::class);
 
         foreach (['total=25769803776,short=yes', 'total=1,short=no', 'nonsense'] as $header) {
-            $this->withToken(self::TOKEN)->withHeader(MachineMemoryRecorder::MEMORY_HEADER, $header)
+            $this->withToken(self::TOKEN)->withHeader(WaiterHeader::MachineMemory->value, $header)
                 ->post(route('terminals.processes'))
                 ->assertNoContent();
         }
@@ -310,15 +308,15 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $shares = $this->app->make(MachineShares::class);
         $told = $this->withToken(self::TOKEN)
-            ->withHeader(MachineMemoryRecorder::MEMORY_HEADER, 'total=25769803776,short=no')
+            ->withHeader(WaiterHeader::MachineMemory->value, 'total=25769803776,short=no')
             ->post(route('terminals.processes'));
 
-        $told->assertHeader(MachineMemoryRecorder::CONTAINER_HEADER, (string) $shares->containerBytes()->get());
+        $told->assertHeader(WaiterHeader::ContainerMemory->value, (string) $shares->containerBytes()->get());
 
         $this->flushHeaders();
 
         $this->withToken(self::TOKEN)->post(route('terminals.processes'))
-            ->assertHeaderMissing(MachineMemoryRecorder::CONTAINER_HEADER);
+            ->assertHeaderMissing(WaiterHeader::ContainerMemory->value);
     }
 
     public function test_a_command_the_driver_moved_to_the_background_is_no_lost_process_of_the_waiter(): void
@@ -327,7 +325,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $moved = $this->moveCommandToBackground($run->id);
 
         $this->travel(5)->minutes();
-        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, 'ids=')
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveProcesses->value, 'ids=')
             ->post(route('terminals.processes'));
 
         $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
@@ -340,7 +338,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $segmentId = $this->startSegmentOf($moved);
 
         $statusAfter = function (string $ids) use ($moved): ProcessStatus {
-            $this->withToken(self::TOKEN)->withHeader(LostProcesses::COMMANDS_HEADER, "ids={$ids}")
+            $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveCommands->value, "ids={$ids}")
                 ->post(route('terminals.processes'));
 
             return $moved->refresh()->status;
@@ -363,7 +361,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->assertFalse($segments->segmentsOfCall($moved->tool_call_id)->isRunning());
 
-        $this->withToken(self::TOKEN)->withHeader(LostProcesses::COMMANDS_HEADER, "ids={$segmentId}")
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveCommands->value, "ids={$segmentId}")
             ->post(route('terminals.processes'));
 
         $this->assertTrue($segments->segmentsOfCall($moved->tool_call_id)->isRunning());
@@ -376,7 +374,9 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $process = $this->asActor($run->actorId, fn (): mixed => $this->dispatch(
             new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('lost answer', 'sleep 60')),
         ));
-        $poll = fn () => $this->flushHeaders()->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, 'ids=')
+        $poll = fn () => $this->flushHeaders()
+            ->withToken(self::TOKEN)
+            ->withHeader(WaiterHeader::LiveProcesses->value, 'ids=')
             ->post(route('terminals.processes'));
 
         foreach (range(1, 3) as $send) {
@@ -409,15 +409,15 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertNoContent()
-            ->assertHeader(TakeTerminalProcessWorkController::POLL_HEADER, 'yes');
+            ->assertHeader(WaiterHeader::PollSoon->value, 'yes');
 
-        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, "ids={$running->id}")
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveProcesses->value, "ids={$running->id}")
             ->post(route('terminals.processes'))
             ->assertOk()
             ->assertJsonPath('starts', [])
             ->assertJsonPath('stops', [$running->id]);
 
-        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, 'ids=')
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveProcesses->value, 'ids=')
             ->post(route('terminals.processes'))
             ->assertNoContent();
 
@@ -461,12 +461,12 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertNoContent()
-            ->assertHeader(TakeTerminalProcessWorkController::POLL_HEADER, 'yes');
+            ->assertHeader(WaiterHeader::PollSoon->value, 'yes');
         Sleep::assertSleptTimes(1);
 
         $this->withToken(self::TOKEN)->post(route('terminals.processes'))
             ->assertOk()
-            ->assertHeaderMissing(TakeTerminalProcessWorkController::POLL_HEADER)
+            ->assertHeaderMissing(WaiterHeader::PollSoon->value)
             ->assertJsonPath('starts.0.process', 'process-1');
     }
 
@@ -483,7 +483,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
     {
         $run = $this->startedChat(self::TOKEN);
         $this->withToken(self::TOKEN)
-            ->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'yes')
+            ->withHeader(WaiterHeader::TakesWake->value, 'yes')
             ->post(route('terminals.processes'))
             ->assertNoContent();
 
@@ -496,7 +496,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
             ->assertOk()
             ->assertJsonPath('starts.0.process', 'process-1')
             ->assertJsonPath('line', JournalPrompt::of(__('agents.prompts.message_waiting')))
-            ->assertHeader(WakeTerminalDriverController::DELIVERY_METHOD_HEADER, DeliveryMethod::Queue->value);
+            ->assertHeader(WaiterHeader::DeliveryMethod->value, DeliveryMethod::Queue->value);
 
         $this->post(route('terminals.processes'))->assertNoContent();
         Sleep::assertNeverSlept();
@@ -510,17 +510,17 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->dispatch(new StopDriverRunCommand($run->id));
 
         $this->withToken(self::TOKEN)
-            ->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'no')
-            ->withHeader(TakeTerminalProcessWorkController::INTERRUPTS_HEADER, 'yes')
+            ->withHeader(WaiterHeader::TakesWake->value, 'no')
+            ->withHeader(WaiterHeader::TakesInterrupts->value, 'yes')
             ->post(route('terminals.processes'))
             ->assertNoContent()
             ->assertHeader(
-                WakeTerminalDriverController::DELIVERY_METHOD_HEADER,
-                WakeTerminalDriverController::INTERRUPT_WAY,
+                WaiterHeader::DeliveryMethod->value,
+                WaiterAction::Interrupt->value,
             );
 
         $this->post(route('terminals.processes'))->assertNoContent();
-        $this->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'yes')
+        $this->withHeader(WaiterHeader::TakesWake->value, 'yes')
             ->post(route('terminals.processes'))
             ->assertOk()
             ->assertJsonPath('line', JournalPrompt::of(__('agents.prompts.message_waiting')));
@@ -605,8 +605,8 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->travel(4)->minutes();
 
         $poll = fn (): TestResponse => $this->withToken(self::TOKEN)
-            ->withHeader(TakeTerminalProcessWorkController::SIGNAL_HEADER, 'yes')
-            ->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'yes')
+            ->withHeader(WaiterHeader::WorkSignal->value, 'yes')
+            ->withHeader(WaiterHeader::TakesWake->value, 'yes')
             ->post(route('terminals.processes'))
             ->assertNoContent();
 
@@ -642,11 +642,11 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $folder = sys_get_temp_dir().'/driver-work-'.bin2hex(random_bytes(6));
         config(['journal.driver_work_signals' => $folder]);
         $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
-        $header = TakeTerminalProcessWorkController::SIGNAL_HEADER;
+        $header = WaiterHeader::WorkSignal->value;
 
         $reply = $this->withToken(self::TOKEN)
             ->withHeader($header, 'yes')
-            ->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'yes')
+            ->withHeader(WaiterHeader::TakesWake->value, 'yes')
             ->post(route('terminals.processes'))
             ->assertNoContent();
 

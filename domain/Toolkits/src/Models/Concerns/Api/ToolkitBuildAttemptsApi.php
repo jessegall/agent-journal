@@ -6,7 +6,7 @@ namespace Domain\Toolkits\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
-use Domain\Toolkits\Dto\AttemptObservation;
+use Domain\Toolkits\Dto\BuildWorker;
 use Domain\Toolkits\Models\ToolkitAttempt;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -102,8 +102,8 @@ trait ToolkitBuildAttemptsApi
      *
      * @return ToolkitAttempt
      */
-    protected function createAttempt(AttemptObservation $claim): ToolkitAttempt
+    protected function createAttempt(BuildWorker $worker): ToolkitAttempt
     {
-        return ToolkitAttempt::create($this, $claim);
+        return ToolkitAttempt::create($this, $worker);
     }
 }

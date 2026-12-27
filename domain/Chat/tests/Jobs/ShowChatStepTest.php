@@ -66,9 +66,9 @@ final class ShowChatStepTest extends EngineTestCase
 
         Event::fake([ChatStepShown::class, RecordsChanged::class]);
 
-        $this->dispatch(
-            new CreateChatMarkCommand($chatId, CreateChatMarkData::new(ChatMarkType::Done, 'Ready'), new Some($runId)),
-        );
+        $mark = CreateChatMarkData::new(ChatMarkType::Working, 'Ready');
+
+        $this->dispatch(new CreateChatMarkCommand($chatId, $mark, new Some($runId)));
 
         Event::assertNotDispatched(ChatStepShown::class);
 

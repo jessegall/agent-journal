@@ -152,8 +152,6 @@ final class AgentSession extends RootModel
         $this->save();
     }
 
-    // ----------[ Predicates ]----------
-
     // ----------[ Getters ]----------
 
     /**

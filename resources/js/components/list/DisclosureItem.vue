@@ -16,17 +16,27 @@ const props = withDefaults(
         variant?: "single" | "two" | "custom";
         isOpenByDefault?: boolean;
         canOpen?: boolean;
-        rowClass?: string;
+        row?: "beside" | "whole";
         rowAttributes?: Record<string, string | undefined>;
     }>(),
     {
         variant: "two",
         isOpenByDefault: false,
         canOpen: true,
+        row: "whole",
     },
 );
 
 const open = defineModel<boolean | undefined>("open", { default: undefined });
+
+// A row fills the item, or leaves room for what stands after it.
+const ROWS = {
+    beside: "flex min-h-10 min-w-0 flex-1 items-center gap-2.25 py-1 pr-4 pl-4 text-left text-field pointer-coarse:min-h-12",
+    whole: "flex min-h-9 w-full items-center gap-2.25 pr-6 pl-4 text-left text-field pointer-coarse:min-h-11",
+};
+
+const PRESSABLE_ROW =
+    "hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
 // ----------[ State ]----------
 
@@ -70,7 +80,7 @@ function close(): void {
             <div class="flex min-w-0 items-center" v-bind="rowAttributes">
                 <component
                     :is="canOpen ? BaseButton : 'div'"
-                    :class="rowClass"
+                    :class="[ROWS[row], { [PRESSABLE_ROW]: canOpen }]"
                     :aria-expanded="canOpen ? isOpen : undefined"
                     :aria-controls="canOpen ? detailId : undefined"
                     @click="canOpen && toggle()"

@@ -1,9 +1,9 @@
+import { MENU_BUTTON_LOOKS } from "@components/menu/menuButtonLooks";
 import { dateTime } from "@shared/format";
 import type { ReaderFieldData, RecordReaderData } from "@/generated/types/core";
 
 /** The look of a button in the row under the title of a small reader. */
-export const READER_BUTTON =
-    "inline-flex h-7 items-center gap-1.5 rounded-button border border-border-2 bg-bg px-2.5 text-field text-text hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-expanded:bg-sel pointer-coarse:h-8";
+export const READER_BUTTON = MENU_BUTTON_LOOKS.bordered;
 
 /**
  * Whether a record has an outline, fields, sections or what a domain lists to show in its column of facts.

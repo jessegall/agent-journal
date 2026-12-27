@@ -7,7 +7,7 @@ namespace Domain\Automation\Policies;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Models\Automation;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\HomeAccess;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -21,7 +21,7 @@ final readonly class AutomationPolicy
     public function __construct(
         private PlaceAccessRegistry $places,
         private CurrentInbox $inbox,
-        private AutomationAccess $access,
+        private HomeAccess $access,
     ) {}
 
     /**
@@ -52,7 +52,7 @@ final readonly class AutomationPolicy
      */
     public function update(Actor $actor, Automation $automation): bool
     {
-        return ! $automation->isTrial() && $this->access->mayWriteInHome($actor, $automation);
+        return ! $automation->isTrial() && $this->access->mayWrite($actor, $automation);
     }
 
     /**

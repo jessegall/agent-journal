@@ -11,7 +11,6 @@ use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Enums\AwaitOutcome;
-use Domain\Core\Agents\Exceptions\AgentRefused;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -25,11 +24,6 @@ use Override;
 final class AwaitProcessTool extends CommandTool
 {
     public const string NAME = 'processes_await';
-
-    /**
-     * The argument the tool once took a command line with, which it refuses.
-     */
-    private const string COMMAND_ARGUMENT = 'command';
 
     protected string $command = AwaitProcessCommand::class;
 
@@ -49,15 +43,11 @@ final class AwaitProcessTool extends CommandTool
     }
 
     /**
-     * Makes the command that records the wait; a command line in place of a process is refused.
+     * Makes the command that records the wait.
      */
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        if ($request->has(self::COMMAND_ARGUMENT)) {
-            throw AgentRefused::commandArgument();
-        }
-
         return new AwaitProcessCommand($request->string('process')->toString(), $this->inbox->id());
     }
 

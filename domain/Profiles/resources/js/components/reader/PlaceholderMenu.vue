@@ -19,9 +19,6 @@ const emit = defineEmits<{
     pick: [words: string];
 }>();
 
-const TRIGGER =
-    "h-6 gap-1.5 rounded-control px-[7px] text-small text-text-2 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-sel aria-expanded:text-text";
-
 // ----------[ Methods ]----------
 
 function typedOf(placeholder: string): string {
@@ -34,7 +31,7 @@ function typedOf(placeholder: string): string {
         :label="translate('profiles.frontend.new_profile.placeholder')"
         align="left"
         :width="330"
-        :trigger-class="TRIGGER"
+        look="small"
         data-new-profile-placeholders
     >
         <template #trigger>

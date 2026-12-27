@@ -18,14 +18,17 @@ use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Commands\ChooseAgentImage\ChooseAgentImageCommand;
+use Domain\Toolkits\Commands\ClaimToolkitBuild\ClaimToolkitBuildCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitImage\CreateToolkitImageCommand;
 use Domain\Toolkits\Commands\DeleteToolkitImage\DeleteToolkitImageCommand;
+use Domain\Toolkits\Commands\FinishToolkitAttempt\FinishToolkitAttemptCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\RecordArchiveFindings\RecordArchiveFindingsCommand;
-use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
+use Domain\Toolkits\Commands\RecordBuildStep\RecordBuildStepCommand;
+use Domain\Toolkits\Commands\RecordProgramProbe\RecordProgramProbeCommand;
 use Domain\Toolkits\Commands\RepairToolkitBuild\RepairToolkitBuildCommand;
 use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
@@ -84,7 +87,10 @@ use Override;
         ResumeToolkitBuildCommand::class,
         RetryToolkitBuildCommand::class,
         RequestToolkitBuildCommand::class,
-        RecordToolkitAttemptCommand::class,
+        ClaimToolkitBuildCommand::class,
+        RecordBuildStepCommand::class,
+        RecordProgramProbeCommand::class,
+        FinishToolkitAttemptCommand::class,
         CreateToolkitImageCommand::class,
         UpdateToolkitImageCommand::class,
         DeleteToolkitImageCommand::class,

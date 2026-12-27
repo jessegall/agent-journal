@@ -9,7 +9,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Events\AutomationDraftEvent;
 use Domain\Automation\Models\AutomationDraft;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\AgentUsers;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
@@ -25,7 +25,7 @@ final readonly class OfferDraftInChat
     public function __construct(
         private ChatApi $chats,
         private DraftGapFinder $gaps,
-        private AutomationAccess $access,
+        private AgentUsers $access,
     ) {}
 
     /**

@@ -28,9 +28,6 @@ const props = defineProps<{
 
 const FIELD = "toolkitImageId";
 
-const TRIGGER =
-    "min-h-14 w-full gap-3 rounded-card border border-border-2 px-2.5 py-2 text-left hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus aria-expanded:border-border-3 aria-expanded:bg-bg-2";
-
 // ----------[ Composables ]----------
 
 const { status, error, save } = useProfileSave(FIELD);
@@ -54,7 +51,7 @@ function pick(value: string): void {
                 :label="translate('profiles.frontend.profile_image.pick')"
                 align="left"
                 :width="300"
-                :trigger-class="image.value === '' ? `${TRIGGER} border-dashed` : TRIGGER"
+                :look="image.value === '' ? 'empty-card' : 'card'"
                 data-profile-image-pick
             >
                 <template #trigger>

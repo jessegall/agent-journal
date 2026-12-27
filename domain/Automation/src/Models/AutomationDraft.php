@@ -19,8 +19,8 @@ use Domain\Automation\Events\AutomationDraftDeleted;
 use Domain\Automation\Events\AutomationDraftEvent;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Resources\AutomationDraftResource;
-use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\DraftDefinition;
+use Domain\Automation\Support\EditorAccess;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -114,7 +114,7 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
      * @param  string  $place
      * @param  DraftDefinition  $definition
      * @param  Option<string>  $requestKey
-     * @param  AutomationAccess  $access
+     * @param  EditorAccess  $access
      * @return self
      */
     public static function create(
@@ -122,7 +122,7 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
         string $place,
         DraftDefinition $definition,
         Option $requestKey,
-        AutomationAccess $access,
+        EditorAccess $access,
     ): self {
         foreach ($requestKey as $key) {
             $actorId = $actor->actorId();
@@ -161,9 +161,9 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
      *
      * @param  Actor  $editor
      * @param  array<string, mixed>  $change
-     * @param  AutomationAccess  $access
+     * @param  EditorAccess  $access
      */
-    public function change(Actor $editor, array $change, AutomationAccess $access): void
+    public function change(Actor $editor, array $change, EditorAccess $access): void
     {
         $this->fields = $this->definition()->with($change)->fields;
 
@@ -288,7 +288,7 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
      * Remembers who changed the draft last, and the last agent that did, whose user answers for it, with the chat it did
      * so from.
      */
-    private function keepEditor(Actor $editor, AutomationAccess $access): void
+    private function keepEditor(Actor $editor, EditorAccess $access): void
     {
         $this->editor_actor_id = $editor->actorId();
 

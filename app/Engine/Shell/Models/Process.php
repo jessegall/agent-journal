@@ -42,6 +42,7 @@ use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
+use App\Engine\Shell\Dto\ProcessLocation;
 use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Enums\ProcessLane;
@@ -1120,6 +1121,15 @@ final class Process extends RootModel implements
         return $this->foundRun()
             ->map(static fn (DriverRun $run): string => $run->processDriver())
             ->getOrElse(JournalHost::class);
+    }
+
+    /**
+     * Where the process runs: on the machine of its own run, or for a native child on that of the agent whose driver
+     * started it.
+     */
+    public function location(): ProcessLocation
+    {
+        return new ProcessLocation($this->id, $this->processDriver(), $this->machineActorId(), $this->machineRunId());
     }
 
     /**

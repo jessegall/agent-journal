@@ -50,6 +50,8 @@ final class Actor extends RootModel implements Contracts\Actor
         return ['name' => ClearableOption::class];
     }
 
+    // ----------[ Getters ]----------
+
     /**
      * {@inheritDoc}
      */

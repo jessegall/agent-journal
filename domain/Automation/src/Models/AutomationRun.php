@@ -202,21 +202,6 @@ final class AutomationRun extends RootModel
         return $run;
     }
 
-    /**
-     * A run with the places the definition reached at the time.
-     */
-    private static function forAutomation(Automation $automation): self
-    {
-        $run = new self();
-
-        $run->setAutomation($automation);
-
-        $run->source_place = $automation->said_place;
-        $run->destination_place = $automation->destination;
-
-        return $run;
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -283,7 +268,7 @@ final class AutomationRun extends RootModel
         return $this->belongsTo(Automation::class);
     }
 
-    // ----------[ Getters ]----------
+    // ----------[ Predicates ]----------
 
     /**
      * Whether the viewer may see the additional places involved in this run.
@@ -294,6 +279,8 @@ final class AutomationRun extends RootModel
 
         return $places->mayReadAll($viewer, $involved);
     }
+
+    // ----------[ Getters ]----------
 
     /**
      * What the work of the run follows from: the chain that led to it with its automation, or a new one.
@@ -318,15 +305,6 @@ final class AutomationRun extends RootModel
     }
 
     /**
-     * Whether the run started more than a minute after its time.
-     */
-    private function isLate(): bool
-    {
-        return $this->status->isNot(RunStatus::Skipped)
-            && $this->created_at->isAfter($this->scheduled_at->addMinute());
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -336,6 +314,30 @@ final class AutomationRun extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * A run with the places the definition reached at the time.
+     */
+    private static function forAutomation(Automation $automation): self
+    {
+        $run = new self();
+
+        $run->setAutomation($automation);
+
+        $run->source_place = $automation->said_place;
+        $run->destination_place = $automation->destination;
+
+        return $run;
+    }
+
+    /**
+     * Whether the run started more than a minute after its time.
+     */
+    private function isLate(): bool
+    {
+        return $this->status->isNot(RunStatus::Skipped)
+            && $this->created_at->isAfter($this->scheduled_at->addMinute());
+    }
 
     /**
      * Saves how and when the run ended.

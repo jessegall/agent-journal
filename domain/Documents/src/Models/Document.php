@@ -229,7 +229,7 @@ final class Document extends RootModel implements
     public function updateWith(Actor $actor, UpdateDocumentData $data, bool $isNewRevision = false): void
     {
         $this->assertNewestText($data->textVersion);
-        $this->fillFromData($data, $this->assertChange(...));
+        $this->fillFromData($data);
         $this->saveText($actor, $isNewRevision);
         $this->raise(new DocumentUpdated($this->id, $this->number, $actor->actorId()));
     }
@@ -384,26 +384,6 @@ final class Document extends RootModel implements
     public function recordActions(): RecordActionsData
     {
         return DocumentActionsData::from($this);
-    }
-
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a status the document can no longer get.
-     */
-    private function assertChange(mixed $value): void
-    {
-        $this->status->assertGiven($value, $this->endedRefusalOf(...));
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * The model's refusal of a move to the status after it ended.
-     */
-    private function endedRefusalOf(DocumentStatus $next): DocumentRefused
-    {
-        return DocumentRefused::ended($this->number, $next->value);
     }
 
     // ----------[ Scopes ]----------

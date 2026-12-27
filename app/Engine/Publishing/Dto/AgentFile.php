@@ -45,13 +45,4 @@ final class AgentFile extends JournalDto implements Contracts\AgentFile
     {
         return $this->text;
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function publicationMode(): PublicationMode
-    {
-        return $this->mode;
-    }
 }

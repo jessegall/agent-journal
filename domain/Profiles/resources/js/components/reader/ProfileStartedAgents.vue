@@ -50,11 +50,6 @@ function flipNative(isOn: boolean): void {
                     />
                 </SettingLine>
                 <SettingLine :label="translate('profiles.frontend.profile_started_agents.native')">
-                    <template v-if="!access.canStartAgents">
-                        <span class="text-small text-text-3">
-                            {{ translate("profiles.frontend.profile_started_agents.needs_journal") }}
-                        </span>
-                    </template>
                     <Toggle
                         :label="translate('profiles.frontend.profile_started_agents.native')"
                         :model-value="access.canStartNativeAgents"
@@ -63,6 +58,11 @@ function flipNative(isOn: boolean): void {
                         @update:model-value="flipNative"
                     />
                 </SettingLine>
+                <template v-if="!access.canStartAgents">
+                    <p class="px-2 text-small text-text-3">
+                        {{ translate("profiles.frontend.profile_started_agents.needs_journal") }}
+                    </p>
+                </template>
             </div>
             <ProfileError :text="error" />
         </TitledSection>

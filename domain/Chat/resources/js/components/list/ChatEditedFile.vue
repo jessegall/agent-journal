@@ -68,7 +68,7 @@ function toggle(): void {
         variant="custom"
         class="min-w-0 border-b border-line bg-bg"
         data-chat-edited-file
-        row-class="flex min-h-10 min-w-0 flex-1 items-center gap-2.25 py-1 pr-4 pl-4 text-left text-field hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-12"
+        row="beside"
         :row-attributes="rowAttributes"
     >
         <template #row>

@@ -18,12 +18,13 @@ use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChange
 use Domain\Integrations\Data\CreateIntegrationCallData;
 use Domain\Integrations\Data\CreateIntegrationChangeData;
 use Domain\Integrations\Data\PreparedRequestData;
+use Domain\Integrations\Dto\ActionCallResult;
 use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\IntegrationChangeRefused;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resources\IntegrationChangeResource;
 use Domain\Integrations\Support\ChatAccess;
-use Domain\Integrations\Support\InstallationAddress;
 use Generator;
 
 /**
@@ -39,16 +40,15 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
         private ChatAccess $access,
         private CommandBus $commands,
         private CurrentInbox $inbox,
-        private InstallationAddress $address,
     ) {}
 
     /**
-     * The answer of the service, or where the owner decides about the prepared change; the call of a service is kept,
-     * also when it is refused.
+     * The answer of the service, or the change its owner decides about first; the call of a service is kept, also when
+     * it is refused.
      *
      * @param  CallIntegrationActionCommand  $command
      * @param  Actor  $actor
-     * @return Generator<mixed, CreateIntegrationCallCommand, mixed, ActionRefused|array<string, mixed>>
+     * @return Generator<mixed, CreateIntegrationCallCommand, mixed, ActionCallResult>
      *
      * @throws ActionRefused
      * @throws IntegrationChangeRefused
@@ -62,7 +62,7 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
         $this->access->assertReaches($actor->actorId(), $offer, $request);
 
         if ($offer->needsApproval) {
-            return $this->prepare($offer, $request);
+            return ActionCallResult::ofChange($this->prepare($offer, $request));
         }
 
         try {
@@ -77,7 +77,7 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
                 yield from $this->keepCall($offer, $actor, $outcome, $refused->isSignedOut());
             }
 
-            return $refused;
+            return ActionCallResult::ofRefusal($refused);
         }
 
         yield from $this->keepCall($offer, $actor, $output->callOutcome());
@@ -85,13 +85,10 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
         try {
             $this->offers->get($actor->actorId(), $reference);
         } catch (ActionRefused $cancelled) {
-            return $cancelled;
+            return ActionCallResult::ofRefusal($cancelled);
         }
 
-        return [
-            'external' => true,
-            ...$output->toArray(),
-        ];
+        return ActionCallResult::ofOutput($output);
     }
 
     /**
@@ -125,13 +122,9 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
     }
 
     /**
-     * Prepares the change and says where it is decided.
-     *
-     * @param  OfferedAction  $offer
-     * @param  PreparedRequestData  $request
-     * @return array<string, mixed>
+     * Prepares the change, for the owner to decide about.
      */
-    private function prepare(OfferedAction $offer, PreparedRequestData $request): array
+    private function prepare(OfferedAction $offer, PreparedRequestData $request): IntegrationChangeResource
     {
         $data = CreateIntegrationChangeData::new(
             $offer->action->label,
@@ -140,21 +133,6 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
             $this->inbox->id(),
         );
 
-        $change = $this->commands->dispatch(new CreateIntegrationChangeCommand($offer->accountId, $data));
-
-        return [
-            'change' => $change->id,
-            'state' => $change->status->value,
-            'link' => $this->address->route('integrations.changes.show', ['change' => $change->id]),
-            'note' => self::preparedPrompt(),
-        ];
-    }
-
-    /**
-     * What the agent does while the change waits.
-     */
-    private static function preparedPrompt(): string
-    {
-        return __('integrations.prompts.change_prepared');
+        return $this->commands->dispatch(new CreateIntegrationChangeCommand($offer->accountId, $data));
     }
 }

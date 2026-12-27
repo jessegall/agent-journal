@@ -15,10 +15,7 @@ enum ChatMarkType: string
     use ComparesSelf;
     case Working = 'working';
     case Using = 'using';
-    case Done = 'done';
-    case Failed = 'failed';
     case Activity = 'activity';
-    case Stopped = 'stopped';
     case Refused = 'refused';
     case Record = 'record';
     case AgentMessages = 'agent-messages';
@@ -33,10 +30,7 @@ enum ChatMarkType: string
         return match ($this) {
             self::Working => Icon::Activity,
             self::Using => Icon::Command,
-            self::Done => Icon::Done,
-            self::Failed => Icon::Restart,
             self::Activity => Icon::Activity,
-            self::Stopped => Icon::Stop,
             self::AgentChange => Icon::Agents,
             self::Refused => Icon::Stop,
             self::Record => Icon::Records,

@@ -33,7 +33,6 @@ use Domain\Notifications\Events\NotificationCreated;
 use Domain\Notifications\Events\NotificationDeleted;
 use Domain\Notifications\Events\NotificationEvent;
 use Domain\Notifications\Events\NotificationUpdated;
-use Domain\Notifications\Exceptions\NotificationRefused;
 use Domain\Notifications\Resources\NotificationResource;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -132,7 +131,7 @@ final class Notification extends RootModel implements
     {
         $this->assertHeldBy($this->recipient, $actor);
 
-        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
+        $this->fillFromData($data);
         $this->save();
         $this->raise(new NotificationUpdated($this->id, $this->number));
     }
@@ -222,16 +221,6 @@ final class Notification extends RootModel implements
     public function recordActions(): RecordActionsData
     {
         return NotificationActionsData::from($this);
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * The model's refusal of a move to the status after it ended.
-     */
-    private function endedRefusalOf(NotificationStatus $next): NotificationRefused
-    {
-        return NotificationRefused::ended($this->number, $next->value);
     }
 
     // ----------[ Scopes ]----------

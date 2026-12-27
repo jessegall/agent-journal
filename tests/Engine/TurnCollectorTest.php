@@ -9,6 +9,7 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Dto\EndedTurn;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\TurnCollector;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -91,7 +92,7 @@ final class TurnCollectorTest extends EngineTestCase
 
         $collector->output(new DriverOutput(DriverOutputType::TurnCompleted, new Some('I sent my answer.')));
 
-        $collector->hasJustReplied = true;
+        $collector->close(new EndedTurn(hasJustReplied: true));
 
         $this->assertSame('The kernel is Linux.', $collector->reply()->get());
     }
@@ -111,7 +112,7 @@ final class TurnCollectorTest extends EngineTestCase
 
         $this->assertSame('Port 8080.', $collector->turnReply()->get()->closingWords->get());
 
-        $collector->hasJustReplied = true;
+        $collector->close(new EndedTurn(hasJustReplied: true));
 
         $this->assertTrue($collector->turnReply()->get()->closingWords->isEmpty());
     }
@@ -127,7 +128,7 @@ final class TurnCollectorTest extends EngineTestCase
 
         $this->assertFalse($collector->endedWithoutReply());
 
-        $collector->hasJustReplied = true;
+        $collector->close(new EndedTurn(hasJustReplied: true));
 
         $this->assertTrue($collector->endedWithoutReply());
     }
@@ -145,17 +146,17 @@ final class TurnCollectorTest extends EngineTestCase
 
         $collector->output(new DriverOutput(DriverOutputType::TurnCompleted, new Some('It is there. I go on.')));
 
-        $collector->lengthsInMessages = [
+        $collector->close(new EndedTurn(lengthsInMessages: [
             'text-1' => 7,
             'text-2' => 12,
-        ];
+        ]));
 
         $this->assertSame('I go on.', $collector->reply()->get());
 
-        $collector->lengthsInMessages = [
+        $collector->close(new EndedTurn(lengthsInMessages: [
             'text-1' => 7,
             'text-2' => 21,
-        ];
+        ]));
 
         $this->assertTrue($collector->reply()->isEmpty());
     }

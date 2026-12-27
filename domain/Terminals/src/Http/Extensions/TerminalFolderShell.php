@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Extensions;
 
 use App\Drivers\Contracts\TerminalProcessQueue;
+use App\Drivers\Contracts\TerminalProcessReports;
 use App\Drivers\Data\TerminalProcessStartData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
@@ -27,6 +28,7 @@ final readonly class TerminalFolderShell implements LinkedFolderShell
         private ShellSegmentWriter $segments,
         private ShellSegmentReader $reader,
         private TerminalProcessQueue $processes,
+        private TerminalProcessReports $reports,
     ) {}
 
     /**
@@ -70,7 +72,7 @@ final readonly class TerminalFolderShell implements LinkedFolderShell
 
         $waiting = $this->runIdOf($processId)->map($this->processes->waitingStartsOf(...))->getOrElse([]);
 
-        return $this->processes->isSeenRunning($processId) || in_array($processId, $waiting, true);
+        return $this->reports->isSeenRunning($processId) || in_array($processId, $waiting, true);
     }
 
     /**

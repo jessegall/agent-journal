@@ -13,8 +13,8 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\ProjectContract;
+use Domain\Terminals\Commands\ChooseAgentSettings\ChooseAgentSettingsCommand;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Enums\StartItem;
 use Domain\Terminals\Exceptions\StartChoiceRefused;
@@ -22,7 +22,6 @@ use Domain\Terminals\Http\Requests\ChooseSettingsMenuRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Menus\StartMenuReader;
 use Domain\Terminals\Menus\StartOptions;
-use Illuminate\Support\Arr;
 
 /**
  * Takes a choice on a running conversation's settings: an item opens its list, and an option of a list is kept for the
@@ -34,7 +33,6 @@ final readonly class ChooseSettingsMenuController
     public function __construct(
         private SettingsMenuReader $settings,
         private StartMenuReader $start,
-        private AgentsApi $agents,
         private CommandBus $commands,
     ) {}
 
@@ -95,7 +93,7 @@ final readonly class ChooseSettingsMenuController
         if ($item->is(StartItem::Wake)) {
             $this->keepDeliveryMethod($project, $chosen);
         } else {
-            $this->keep($this->settings->agentOfRun($run), $chosen->chosen);
+            $this->commands->dispatch($this->settingsIn($chosen->chosen, $this->settings->agentOfRun($run)));
         }
 
         $menu = $this->settings->settingsMenuOf(
@@ -109,29 +107,18 @@ final readonly class ChooseSettingsMenuController
     }
 
     /**
-     * Gives the agent the chosen account, model and effort: another account switches it, the same one only updates.
+     * The command that has the agent go on with the chosen account, model and effort.
      */
-    private function keep(AgentContract $agent, StartSelection $chosen): void
+    private function settingsIn(StartSelection $chosen, AgentContract $agent): ChooseAgentSettingsCommand
     {
-        $values = Arr::only($chosen->values(), [StartItem::Model->value, StartItem::Effort->value]);
+        $values = $chosen->values();
 
-        $newAccount = $chosen->account->filter(self::isAccountSwitch($agent, ?));
-
-        foreach ($newAccount as $accountId) {
-            $this->agents->switchAccount($agent->id, $accountId, ...$values);
-
-            return;
-        }
-
-        $this->agents->update($agent->id, ...$values);
-    }
-
-    /**
-     * Whether the chosen account moves the agent to another account than its own, which the local account never does.
-     */
-    private static function isAccountSwitch(AgentContract $agent, string $accountId): bool
-    {
-        return $accountId !== $agent->accountId && $accountId !== 'local';
+        return new ChooseAgentSettingsCommand(
+            $agent->id,
+            $values[StartItem::Model->value],
+            $values[StartItem::Effort->value],
+            $chosen->account,
+        );
     }
 
     /**

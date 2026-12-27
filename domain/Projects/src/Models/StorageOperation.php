@@ -366,20 +366,6 @@ final class StorageOperation extends ChildModel
     // ----------[ Getters ]----------
 
     /**
-     * The transfers whose files the work sends; none for work of another type.
-     *
-     * @return Collection<int, ProjectTransfer>
-     */
-    private function sentTransfers(): Collection
-    {
-        if (! $this->type->isTransfer()) {
-            return new Collection();
-        }
-
-        return $this->allTransfers();
-    }
-
-    /**
      * What the backup waits for, or whether it is being written or tested.
      */
     public function backupLine(): string
@@ -428,6 +414,20 @@ final class StorageOperation extends ChildModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The transfers whose files the work sends; none for work of another type.
+     *
+     * @return Collection<int, ProjectTransfer>
+     */
+    private function sentTransfers(): Collection
+    {
+        if (! $this->type->isTransfer()) {
+            return new Collection();
+        }
+
+        return $this->allTransfers();
+    }
 
     /**
      * Whether the operation has already ended this way.

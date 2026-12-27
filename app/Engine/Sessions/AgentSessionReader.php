@@ -35,13 +35,4 @@ final readonly class AgentSessionReader implements Contracts\AgentSessionReader
 
         return $session->flatMap(static fn (AgentSession $kept): Option => Option::fromValue($kept->updated_at));
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function countOnImages(array $actorIds): int
-    {
-        return AgentSession::query()->forActorIds($actorIds)->onExtendedImage()->count();
-    }
 }

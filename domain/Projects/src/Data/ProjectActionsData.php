@@ -18,15 +18,17 @@ use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
+use Domain\Projects\Commands\KeepLinkedFiles\KeepLinkedFilesCommand;
+use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
+use Domain\Projects\Commands\StopFolderAgents\StopFolderAgentsCommand;
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
+use Domain\Projects\Commands\UnlinkProjectFolder\UnlinkProjectFolderCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
-use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Enums\DockerAction;
-use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Http\Dialogs\CloneRepositoryDialog;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
 use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
@@ -37,6 +39,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * A project's actions, in its list item's menu and on its page, built from the model.
@@ -492,9 +495,9 @@ final class ProjectActionsData extends RecordActionsData
     {
         return self::linkOf($project)
             ->filterNot(static fn (ProjectLink $link): bool => $link->keeps_files)
-            ->map(static fn (): PageActionData => self::linkChoiceOf(
+            ->map(static fn (): PageActionData => self::linkButtonOf(
                 $project,
-                ProjectLinkChoice::KeepFiles,
+                KeepLinkedFilesCommand::class,
                 __('projects.actions.keep_files'),
                 __('projects.actions.files_kept'),
             ));
@@ -510,9 +513,9 @@ final class ProjectActionsData extends RecordActionsData
     {
         return self::linkOf($project)
             ->filter(static fn (ProjectLink $link): bool => $link->allowsAgents())
-            ->map(static fn (): PageActionData => self::linkChoiceOf(
+            ->map(static fn (): PageActionData => self::linkButtonOf(
                 $project,
-                ProjectLinkChoice::StopAgents,
+                StopFolderAgentsCommand::class,
                 __('projects.actions.stop_agents'),
                 __('projects.actions.agents_stopped'),
             ));
@@ -528,9 +531,9 @@ final class ProjectActionsData extends RecordActionsData
     {
         return self::linkOf($project)
             ->filter(static fn (): bool => $project->folderLocation()->isEmpty())
-            ->map(static fn (): PageActionData => self::linkChoiceOf(
+            ->map(static fn (): PageActionData => self::linkButtonOf(
                 $project,
-                ProjectLinkChoice::Unlink,
+                UnlinkProjectFolderCommand::class,
                 __('projects.actions.unlink_folder'),
                 __('projects.actions.folder_unlinked'),
             ));
@@ -548,16 +551,21 @@ final class ProjectActionsData extends RecordActionsData
     }
 
     /**
-     * The button that applies the choice to the link the page shows, and says the notice once it did.
+     * The button that has the command change the link the page shows, and says the notice once it did.
+     *
+     * @param  Project  $project
+     * @param  class-string<ProjectCommand<ProjectResource>>  $command
+     * @param  string  $label
+     * @param  string  $notice
+     * @return PageActionData
      */
-    private static function linkChoiceOf(
+    private static function linkButtonOf(
         Project $project,
-        ProjectLinkChoice $choice,
+        string $command,
         string $label,
         string $notice,
     ): PageActionData {
-        return PageActionData::ofCommand($label, UpdateProjectLinkCommand::class, $project->id, [
-            'choice' => $choice->value,
+        return PageActionData::ofCommand($label, $command, $project->id, [
             'codeExpiresAt' => $project->linkCodeExpiresAt(),
             'notice' => $notice,
         ]);

@@ -6,7 +6,6 @@ namespace App\Engine\Shell;
 
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -97,7 +96,7 @@ final readonly class ProcessSupervisor
     public function __construct(
         private CommandBus $commands,
         private ShellSegmentReader $segments,
-        private DriverRegistry $drivers,
+        private ProcessMachineResolver $machines,
         private Settings $settings,
         private ProcessActivityReader $activities,
         private ProcessorTimeCache $times,
@@ -257,10 +256,7 @@ final readonly class ProcessSupervisor
      */
     private function overdueStepFor(Process $process, ShellCallProgress $segments): Option
     {
-        $isSeenRunning = $this->drivers->processLauncherFor($process->processDriver())
-            ->isSeenRunning($process->machineActorId(), [$process->id, ...$segments->ids()]);
-
-        if (! $isSeenRunning) {
+        if (! $this->machines->at($process->location())->isSeenRunning($segments->ids())) {
             return new Some(new StopProcessCommand($process->id));
         }
 
@@ -289,14 +285,9 @@ final readonly class ProcessSupervisor
     {
         $exitCode = $segments->lastExitCode()->getOrCall(Optional::create(...));
 
-        $launcher = $this->drivers->processLauncherFor($process->processDriver());
-
-        $output = $launcher->outputOf($process->machineActorId(), $process->id)
-            ->getOrElse(__('core.engine.shell.unreported_end'));
-
-        $memory = $launcher->usedMemoryOf($process->machineActorId(), $process->id);
-
-        $data = FinishProcessData::new($exitCode, $output, $memory);
+        $machine = $this->machines->at($process->location());
+        $output = $machine->output()->getOrElse(__('core.engine.shell.unreported_end'));
+        $data = FinishProcessData::new($exitCode, $output, $machine->usedMemory());
 
         return new FinishProcessCommand($process->id, $data);
     }
@@ -375,11 +366,8 @@ final readonly class ProcessSupervisor
      */
     private function recordUsedSecondsOf(Process $process): void
     {
-        $actorId = $process->machineActorId();
-        $launcher = $this->drivers->processLauncherFor($process->processDriver());
-
-        foreach ($launcher->usedSecondsOf($actorId, $process->id) as $seconds) {
-            $this->times->record($actorId, [$process->id => $seconds]);
+        foreach ($this->machines->at($process->location())->usedSeconds() as $seconds) {
+            $this->times->record($process->machineActorId(), [$process->id => $seconds]);
         }
     }
 
@@ -395,10 +383,10 @@ final readonly class ProcessSupervisor
             return $segments;
         }
 
-        $launcher = $this->drivers->processLauncherFor($process->processDriver());
+        $machine = $this->machines->at($process->location());
 
         foreach ($segments->withoutEnd() as $segment) {
-            foreach ($launcher->unreportedEndOf($process->machineActorId(), $segment->id) as $exitCode) {
+            foreach ($machine->unreportedEndOf($segment->id) as $exitCode) {
                 $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, microtime(true), $exitCode);
 
                 $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment->id, $data));

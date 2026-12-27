@@ -20,15 +20,12 @@ defineProps<{
 const emit = defineEmits<{
     toggle: [reference: string];
 }>();
-
-const TRIGGER =
-    "h-7 gap-1.5 rounded-button px-2 text-field text-text-2 hover:bg-sel hover:text-text focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-sel aria-expanded:text-text pointer-coarse:h-11 pointer-coarse:text-empty";
 </script>
 
 <template>
     <Menu
         :label="translate('automation.frontend.draft.add_integration')"
-        :trigger-class="TRIGGER"
+        look="tool"
         sheet-on-phone
         keeps-open-without-items
     >

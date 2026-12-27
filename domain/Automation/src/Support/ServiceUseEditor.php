@@ -41,7 +41,7 @@ final readonly class ServiceUseEditor
     public function __construct(
         private Factory $validation,
         private ServiceRegistry $services,
-        private AutomationAccess $access,
+        private AgentUsers $access,
     ) {}
 
     /**

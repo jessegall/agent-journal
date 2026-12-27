@@ -52,6 +52,14 @@ final class BuildWork extends JournalDto
     ) {}
 
     /**
+     * The worker that does it.
+     */
+    public function worker(): BuildWorker
+    {
+        return new BuildWorker($this->secret, $this->release);
+    }
+
+    /**
      * The Dockerfile lines of each step of lines, in build order.
      *
      * @return list<string>

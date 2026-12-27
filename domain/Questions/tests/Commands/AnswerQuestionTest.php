@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
-use App\Engine\Bus\EventSourceRegistry;
 use Domain\Automation\Tests\Support\AutomatesChats;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -50,25 +49,6 @@ final class AnswerQuestionTest extends EngineTestCase
             fn () => $this->dispatch($this->answer($question, 'SQLite.')),
             fn (QuestionRefused $refused) => $refused->refusal === 'question.ended',
         );
-    }
-
-    public function test_an_answer_from_the_old_outbox_has_no_routing_facts(): void
-    {
-        $type = QuestionAnswered::class;
-
-        $old = serialize((object) [
-            'questionId' => 'old',
-            'number' => 1,
-            'answer' => 'Earlier answer',
-        ]);
-
-        $prefix = sprintf('O:%d:"%s":', strlen($type), $type);
-        $event = unserialize(str_replace('O:8:"stdClass":', $prefix, $old));
-        $sources = $this->app->make(EventSourceRegistry::class);
-
-        $this->assertInstanceOf(QuestionAnswered::class, $event);
-        $this->assertFalse(property_exists($event, 'answer'));
-        $this->assertSame([], $sources->routesOf($event));
     }
 
     public function test_an_answer_without_a_word_is_refused(): void

@@ -5,6 +5,7 @@ import { useMenuKeys } from "@/composables/useMenuKeys";
 import Icon from "@components/icon/Icon.vue";
 import MenuBody from "@components/menu/MenuBody.vue";
 import Popover from "@components/menu/Popover.vue";
+import { MENU_BUTTON_LOOKS, type MenuButtonLook } from "@components/menu/menuButtonLooks";
 
 /**
  * A button that opens a labelled menu in a Popover, moved through and closed by a menu's keys. Its items stay mounted, so a
@@ -23,7 +24,7 @@ const props = withDefaults(
         align?: "left" | "right";
         side?: "below" | "above";
         width?: number;
-        triggerClass?: string;
+        look?: MenuButtonLook;
         describedBy?: string;
         disabled?: boolean;
         keepsOpenWithoutItems?: boolean;
@@ -42,8 +43,7 @@ const props = withDefaults(
         disabled: false,
         keepsOpenWithoutItems: false,
         keepsMounted: true,
-        triggerClass:
-            "size-7 justify-center rounded-full text-text-3 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-expanded:bg-sel aria-expanded:text-text",
+        look: "icon",
     },
 );
 
@@ -212,7 +212,7 @@ defineExpose({
                     :title="describedBy === undefined ? label : undefined"
                     :disabled="disabled"
                     class="inline-flex items-center transition-colors duration-(--duration-hover) motion-reduce:transition-none disabled:cursor-default disabled:opacity-45"
-                    :class="triggerClass"
+                    :class="MENU_BUTTON_LOOKS[look]"
                     @click="toggleFromButton"
                     @keydown.down="openWithArrow($event, 'first')"
                     @keydown.up="openWithArrow($event, 'last')"

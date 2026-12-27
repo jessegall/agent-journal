@@ -9,8 +9,9 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\AutomationNamer;
+use Domain\Automation\Support\EditorAccess;
+use Domain\Automation\Support\ReachAccess;
 use Domain\Automation\Support\ServiceUseEditor;
 use Domain\Automation\Support\TriggerRegistry;
 
@@ -19,7 +20,8 @@ final readonly class UpdateAutomationHandler extends CommandHandler
 {
     public function __construct(
         private ActionRegistry $actions,
-        private AutomationAccess $access,
+        private ReachAccess $reachAccess,
+        private EditorAccess $editorAccess,
         private TriggerRegistry $triggers,
         private ServiceUseEditor $services,
         private AutomationNamer $names,
@@ -34,14 +36,14 @@ final readonly class UpdateAutomationHandler extends CommandHandler
         $place = $automation->homeReference();
 
         $this->triggers->assertFits($data->trigger, $actor, $place);
-        $this->access->assertMaySetCheck($actor, $data->trigger);
+        $this->reachAccess->assertMaySetCheck($actor, $data->trigger);
 
         $action = $this->actions->chosenBy($actor, $data->action, $place);
 
         $before = $automation->services();
         $services = $before->with($this->services->checked($actor, $place, $before, $data->integrations));
 
-        $automation->updateWith($actor, $action, $data->named($this->names), $this->access, $services);
+        $automation->updateWith($actor, $action, $data->named($this->names), $this->editorAccess, $services);
 
         return $automation;
     }

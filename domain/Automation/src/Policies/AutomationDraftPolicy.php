@@ -6,7 +6,7 @@ namespace Domain\Automation\Policies;
 
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Automation\Models\AutomationDraft;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\DraftAccess;
 
 /**
  * A draft is seen by who may read the record it stands in, and changed by who may write there. The agent that made it
@@ -14,7 +14,7 @@ use Domain\Automation\Support\AutomationAccess;
  */
 final readonly class AutomationDraftPolicy
 {
-    public function __construct(private AutomationPolicy $automations, private AutomationAccess $access) {}
+    public function __construct(private AutomationPolicy $automations, private DraftAccess $access) {}
 
     /**
      * Whether the actor may start a draft in the chat it works in.
@@ -29,7 +29,7 @@ final readonly class AutomationDraftPolicy
      */
     public function view(Actor $actor, AutomationDraft $draft): bool
     {
-        return $this->access->mayReadDraft($actor, $draft);
+        return $this->access->mayRead($actor, $draft);
     }
 
     /**
@@ -37,7 +37,7 @@ final readonly class AutomationDraftPolicy
      */
     public function update(Actor $actor, AutomationDraft $draft): bool
     {
-        return $this->access->mayChangeDraft($actor, $draft);
+        return $this->access->mayChange($actor, $draft);
     }
 
     /**
@@ -45,6 +45,6 @@ final readonly class AutomationDraftPolicy
      */
     public function delete(Actor $actor, AutomationDraft $draft): bool
     {
-        return $this->access->mayChangeDraft($actor, $draft);
+        return $this->access->mayChange($actor, $draft);
     }
 }

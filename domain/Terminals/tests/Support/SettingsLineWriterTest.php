@@ -15,8 +15,8 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
-use Domain\Terminals\Http\Controllers\WakeTerminalDriverController;
+use Domain\Terminals\Enums\WaiterAction;
+use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\SettingsLineWriter;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -152,8 +152,8 @@ final class SettingsLineWriterTest extends EngineTestCase
         $this->choose($run, UpdateAgentData::new(effort: 'high'));
 
         $this->withToken('a-terminal-token')
-            ->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'yes')
-            ->withHeader(TakeTerminalProcessWorkController::SETTINGS_HEADER, 'yes')
+            ->withHeader(WaiterHeader::TakesWake->value, 'yes')
+            ->withHeader(WaiterHeader::TakesSettings->value, 'yes')
             ->post(route('terminals.processes'))
             ->assertOk()
             ->assertJsonPath('line', '/effort high');
@@ -167,18 +167,18 @@ final class SettingsLineWriterTest extends EngineTestCase
         $this->choose($run, UpdateAgentData::new(effort: 'high'));
 
         $this->withToken('a-terminal-token')
-            ->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'yes')
+            ->withHeader(WaiterHeader::TakesWake->value, 'yes')
             ->post(route('terminals.processes'))
             ->assertNoContent();
 
-        $this->withHeader(TakeTerminalProcessWorkController::SETTINGS_HEADER, 'yes')
+        $this->withHeader(WaiterHeader::TakesSettings->value, 'yes')
             ->post(route('terminals.processes'))
             ->assertOk()
             ->assertJsonPath('line', '/effort high')
-            ->assertHeader(TakeTerminalProcessWorkController::POLL_HEADER, 'yes')
+            ->assertHeader(WaiterHeader::PollSoon->value, 'yes')
             ->assertHeader(
-                WakeTerminalDriverController::DELIVERY_METHOD_HEADER,
-                WakeTerminalDriverController::SETTINGS_WAY,
+                WaiterHeader::DeliveryMethod->value,
+                WaiterAction::TypeSetting->value,
             );
     }
 

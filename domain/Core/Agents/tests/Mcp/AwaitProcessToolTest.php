@@ -65,23 +65,6 @@ final class AwaitProcessToolTest extends EngineTestCase
         $this->assertNotRaised(AgentWaitStarted::class);
     }
 
-    public function test_a_command_line_in_place_of_a_process_is_refused(): void
-    {
-        $this->actor();
-
-        $agent = $this->agentActor();
-        $processId = $this->backgroundProcessOf($agent, self::INBOX_ID, 'tests', 'npm test');
-
-        $this->recordEvents();
-
-        $this->asActor($agent, fn () => JournalServer::tool(AwaitProcessTool::class, [
-            'process' => $processId,
-            'command' => 'npm test',
-        ])->assertHasErrors());
-
-        $this->assertNotRaised(AgentWaitStarted::class);
-    }
-
     public function test_a_process_the_agent_did_not_start_is_refused(): void
     {
         $this->actor();

@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Domains\ActorIds;
 use App\Http\Data\InstructionPreviewData;
-use App\Http\Dialogs\PreviewDialog;
+use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Instructions\Contracts\InstructionPreviewReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -18,7 +18,7 @@ use Override;
 /**
  * Exactly what an agent reads, with a choice among the newest agents.
  */
-final readonly class InstructionPreviewDialog extends PreviewDialog
+final readonly class InstructionPreviewDialog implements PageDialog
 {
     /**
      * The most agents to choose from.

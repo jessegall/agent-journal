@@ -17,8 +17,6 @@ const props = defineProps<{
     action: PageActionData;
 }>();
 
-const TRIGGER = "size-7 justify-center rounded-full text-text-3 hover:bg-hover hover:text-text aria-expanded:bg-sel";
-
 // ----------[ Composables ]----------
 
 const { linkOf, choose } = useHostedActions();
@@ -36,7 +34,7 @@ function press(): void {
 
 <template>
     <template v-if="action.options.length > 0">
-        <Menu :label="action.label" :trigger-class="TRIGGER" data-page-primary-options>
+        <Menu :label="action.label" data-page-primary-options>
             <template #trigger><Icon name="plus" :size="16" /></template>
             <template v-for="option in [action, ...action.options]" :key="option.label">
                 <PageActionMenuItem :action="option" />

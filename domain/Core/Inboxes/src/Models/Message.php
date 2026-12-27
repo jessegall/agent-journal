@@ -214,8 +214,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             $message->number,
             $writerId,
             $inbox->memberActorIds(),
+            $message->body,
             $repliesToMessageId,
-            new Some($message->body),
         ));
 
         return $message;

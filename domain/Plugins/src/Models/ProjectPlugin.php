@@ -59,14 +59,14 @@ use Override;
  * @property ClearableOption<string> $checkout_id
  * @property ProjectPluginState $state
  * @property int $grant_revision
- * @property array<array-key, mixed> $settings
+ * @property array<string, mixed> $settings
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property array<array-key, mixed> $permissions
+ * @property list<string> $permissions
  * @property bool $managers_may_update
  * @property ClearableOption<string> $previous_release_id
- * @property array<array-key, mixed> $previous_settings
- * @property array<array-key, mixed> $previous_permissions
+ * @property array<string, mixed> $previous_settings
+ * @property list<string> $previous_permissions
  * @property list<string> $eligible_paths
  * @property CheckRuns $check_runs
  * @property RunSchedule $whole_runs
@@ -120,6 +120,10 @@ final class ProjectPlugin extends ChildModel
     /**
      * @column eligible_paths list<string>
      * @column left_out_paths list<string>
+     * @column settings array<string, mixed>
+     * @column permissions list<string>
+     * @column previous_settings array<string, mixed>
+     * @column previous_permissions list<string>
      *
      * @return array<string, string>
      */
@@ -443,72 +447,6 @@ final class ProjectPlugin extends ChildModel
         return $this->belongsTo(PluginRelease::class, 'previous_release_id');
     }
 
-    // ----------[ Scopes ]----------
-
-    /**
-     * Keeps the choice of the project.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $projectId
-     */
-    #[Scope]
-    protected function forProject(Builder $query, string $projectId): void
-    {
-        $query->where('project_id', $projectId);
-    }
-
-    /**
-     * Keeps the choices of projects their plugin is on for.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function switchedOn(Builder $query): void
-    {
-        $query->where('state', ProjectPluginState::On);
-    }
-
-    /**
-     * Keeps the choice of the plugin for the project while it is on under that revision of its grant.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $pluginId
-     * @param  string  $projectId
-     * @param  int  $revision
-     */
-    #[Scope]
-    protected function onUnderGrant(Builder $query, string $pluginId, string $projectId, int $revision): void
-    {
-        $query->forProject($projectId)
-            ->where('plugin_id', $pluginId)
-            ->withGrant($revision)
-            ->switchedOn();
-    }
-
-    /**
-     * Keeps the choices that are on with another release than the given one, with the release they have.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $releaseId
-     */
-    #[Scope]
-    protected function onWithoutRelease(Builder $query, string $releaseId): void
-    {
-        $query->with('release')->switchedOn()->whereNot('release_id', $releaseId);
-    }
-
-    /**
-     * Keeps the choices with this revision of their grant.
-     *
-     * @param  Builder<self>  $query
-     * @param  int  $revision
-     */
-    #[Scope]
-    protected function withGrant(Builder $query, int $revision): void
-    {
-        $query->where('grant_revision', $revision);
-    }
-
     // ----------[ Predicates ]----------
 
     /**
@@ -564,24 +502,6 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
-     * Why the last search for the folders ended without them; none when it found them, still runs, or somebody set the
-     * folders since.
-     *
-     * @return Option<string>
-     */
-    public function folderSearchFailure(): Option
-    {
-        return $this->root->checkRuns()
-            ->forProject($this->project_id)
-            ->forFolderSearch()
-            ->newestFirst()
-            ->option()
-            ->filter(fn (PluginCheckRun $run): bool => $run->state->is(CheckRunState::Failed)
-                && ! $this->hasFoldersSetAfter($run->created_at))
-            ->flatMap(static fn (PluginCheckRun $run): Option => Option::fromValue($run->reason));
-    }
-
-    /**
      * Whether the plugin looks for the folders of the project now.
      */
     public function isSearchingFolders(): bool
@@ -627,6 +547,24 @@ final class ProjectPlugin extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Why the last search for the folders ended without them; none when it found them, still runs, or somebody set the
+     * folders since.
+     *
+     * @return Option<string>
+     */
+    public function folderSearchFailure(): Option
+    {
+        return $this->root->checkRuns()
+            ->forProject($this->project_id)
+            ->forFolderSearch()
+            ->newestFirst()
+            ->option()
+            ->filter(fn (PluginCheckRun $run): bool => $run->state->is(CheckRunState::Failed)
+                && ! $this->hasFoldersSetAfter($run->created_at))
+            ->flatMap(static fn (PluginCheckRun $run): Option => Option::fromValue($run->reason));
+    }
 
     /**
      * The tools the project's release adds for its agents.
@@ -823,5 +761,71 @@ final class ProjectPlugin extends ChildModel
         ]];
 
         return app(KnownFrameReader::class)->holdersMatching(PluginCheckState::class, $values);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the choice of the project.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $projectId
+     */
+    #[Scope]
+    protected function forProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
+    }
+
+    /**
+     * Keeps the choices of projects their plugin is on for.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function switchedOn(Builder $query): void
+    {
+        $query->where('state', ProjectPluginState::On);
+    }
+
+    /**
+     * Keeps the choice of the plugin for the project while it is on under that revision of its grant.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $pluginId
+     * @param  string  $projectId
+     * @param  int  $revision
+     */
+    #[Scope]
+    protected function onUnderGrant(Builder $query, string $pluginId, string $projectId, int $revision): void
+    {
+        $query->forProject($projectId)
+            ->where('plugin_id', $pluginId)
+            ->withGrant($revision)
+            ->switchedOn();
+    }
+
+    /**
+     * Keeps the choices that are on with another release than the given one, with the release they have.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $releaseId
+     */
+    #[Scope]
+    protected function onWithoutRelease(Builder $query, string $releaseId): void
+    {
+        $query->with('release')->switchedOn()->whereNot('release_id', $releaseId);
+    }
+
+    /**
+     * Keeps the choices with this revision of their grant.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $revision
+     */
+    #[Scope]
+    protected function withGrant(Builder $query, int $revision): void
+    {
+        $query->where('grant_revision', $revision);
     }
 }

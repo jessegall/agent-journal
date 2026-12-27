@@ -90,7 +90,7 @@ function iconOf(index: number): IconName | undefined {
                     :label="reader.outline.title"
                     align="left"
                     :keeps-mounted="false"
-                    :trigger-class="READER_BUTTON"
+                    look="bordered"
                     sheet-on-phone
                     data-outline-menu
                 >
@@ -137,7 +137,7 @@ function iconOf(index: number): IconName | undefined {
                 </Popover>
             </template>
             <template v-if="reader.textPart">
-                <ReaderPartMenu :part="reader.textPart" :button-class="READER_BUTTON" />
+                <ReaderPartMenu :part="reader.textPart" />
             </template>
         </div>
     </template>

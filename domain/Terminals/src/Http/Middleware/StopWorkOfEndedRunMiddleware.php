@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Middleware;
 
 use App\Drivers\Contracts\TerminalProcessQueue;
+use App\Drivers\Data\TerminalProcessWorkData;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Closure;
-use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
+use Domain\Terminals\Dto\WaiterReply;
 use Domain\Terminals\Support\LostProcesses;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation;
 
 /**
@@ -56,10 +55,8 @@ final readonly class StopWorkOfEndedRunMiddleware
      */
     private function stopsFor(DriverRunContract $run, Request $request): HttpFoundation\Response
     {
-        $headers = [TakeTerminalProcessWorkController::POLL_HEADER => 'yes'];
-
         if (! $request->routeIs(self::WORK_ROUTE)) {
-            return new Response(status: Response::HTTP_NO_CONTENT, headers: $headers);
+            return new WaiterReply(new TerminalProcessWorkData([], []))->pollSoon()->toResponse();
         }
 
         $liveIds = $this->lost->liveIdsIn($request)->getOrElse([]);
@@ -67,10 +64,6 @@ final readonly class StopWorkOfEndedRunMiddleware
 
         $this->lost->endFor($run->id, $request);
 
-        if ($work->isEmpty()) {
-            return new Response(status: Response::HTTP_NO_CONTENT, headers: $headers);
-        }
-
-        return new JsonResponse($work, headers: $headers);
+        return new WaiterReply($work)->pollSoon()->toResponse();
     }
 }

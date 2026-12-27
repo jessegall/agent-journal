@@ -8,8 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Models\AutomationDraft;
-use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\DraftFieldValidator;
+use Domain\Automation\Support\EditorAccess;
 use Domain\Automation\Support\ServiceUseEditor;
 
 #[Handles(ChangeAutomationDraftCommand::class)]
@@ -18,7 +18,7 @@ final readonly class ChangeAutomationDraftHandler extends CommandHandler
     public function __construct(
         private DraftFieldValidator $fields,
         private ServiceUseEditor $services,
-        private AutomationAccess $access,
+        private EditorAccess $access,
     ) {}
 
     /**

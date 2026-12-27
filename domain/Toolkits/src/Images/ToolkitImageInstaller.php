@@ -13,9 +13,14 @@ use App\Engine\Sessions\Contracts\DriverImageResolver;
 use App\Engine\Sessions\Dto\SourceImage;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Catalog\InstalledCatalogueReader;
-use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
-use Domain\Toolkits\Dto\AttemptObservation;
+use Domain\Toolkits\Commands\ClaimToolkitBuild\ClaimToolkitBuildCommand;
+use Domain\Toolkits\Commands\FinishToolkitAttempt\FinishToolkitAttemptCommand;
+use Domain\Toolkits\Commands\RecordBuildStep\RecordBuildStepCommand;
+use Domain\Toolkits\Commands\RecordProgramProbe\RecordProgramProbeCommand;
+use Domain\Toolkits\Data\RecordAttemptStepData;
+use Domain\Toolkits\Dto\AttemptEnd;
 use Domain\Toolkits\Dto\BuildWork;
+use Domain\Toolkits\Dto\BuildWorker;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Exceptions\ImageContextRefused;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
@@ -56,15 +61,13 @@ final readonly class ToolkitImageInstaller
     public function claim(RunToolkitBuild $job): Option
     {
         $deadline = CarbonImmutable::now()->addSeconds(self::BUILD_SECONDS);
-        $secret = Str::random(48);
-        $release = $this->catalogue->digest();
-        $observation = AttemptObservation::claim($job->version, $secret, $release);
+        $worker = new BuildWorker(Str::random(48), $this->catalogue->digest());
 
-        $this->commands->dispatch(new RecordToolkitAttemptCommand($job->buildId, $observation));
+        $this->commands->dispatch(new ClaimToolkitBuildCommand($job->buildId, $job->version, $worker));
 
         $build = ToolkitBuild::query()->findOrFail($job->buildId);
 
-        return $build->workOwnedBy($observation, $deadline);
+        return $build->workOwnedBy($worker, $deadline);
     }
 
     /**
@@ -82,16 +85,16 @@ final readonly class ToolkitImageInstaller
         try {
             $image = $this->checkedImage($work, $printed);
         } catch (ArchiveRefused|ImageBuildFailed|ImageContextRefused|LockedFileMismatch|ReleaseFileRefused $failed) {
-            $this->sendObservation($work, self::stoppedReport($work, $failed, $printed, true));
+            $this->finish($work, self::stoppedBy($failed, $printed, hasFailedInstall: true));
 
             throw $failed;
         } catch (Throwable $stopped) {
-            $this->sendObservation($work, self::stoppedReport($work, $stopped, $printed, false));
+            $this->finish($work, self::stoppedBy($stopped, $printed, hasFailedInstall: false));
 
             throw $stopped;
         }
 
-        $this->sendObservation($work, AttemptObservation::built($work, $image->digest));
+        $this->finish($work, AttemptEnd::built($image->digest));
     }
 
     /**
@@ -103,7 +106,9 @@ final readonly class ToolkitImageInstaller
         $driverProgram = $this->providers->of($work->provider)->executableName();
 
         foreach ($this->probes->verify($image, $work, $driverProgram) as $probe) {
-            $this->sendObservation($work, AttemptObservation::checked($work, $probe));
+            $this->commands->dispatch(
+                new RecordProgramProbeCommand($work->buildId, $work->number, $work->worker(), $probe),
+            );
         }
 
         return $image;
@@ -128,7 +133,7 @@ final readonly class ToolkitImageInstaller
                 $printed->add(...),
             );
 
-            $this->sendObservation($work, AttemptObservation::stepFinished($work, $step->reference->key));
+            $this->finishStep($work, $step->reference->key);
         }
 
         if ($sources === [] && $work->lineSteps === []) {
@@ -139,7 +144,7 @@ final readonly class ToolkitImageInstaller
         $image = $this->images->obtain($assembly, $work->deadline, self::nothingToPrepare(...), $printed->add(...));
 
         foreach ($work->lineSteps as $step) {
-            $this->sendObservation($work, AttemptObservation::stepFinished($work, $step->reference->key));
+            $this->finishStep($work, $step->reference->key);
         }
 
         return $image;
@@ -162,25 +167,33 @@ final readonly class ToolkitImageInstaller
     }
 
     /**
-     * Sends a report of the attempt to its build.
+     * Tells the build that the attempt finished the install step.
      */
-    private function sendObservation(BuildWork $work, AttemptObservation $observation): void
+    private function finishStep(BuildWork $work, string $stepKey): void
     {
-        $this->commands->dispatch(new RecordToolkitAttemptCommand($work->buildId, $observation));
+        $step = RecordAttemptStepData::from(['step' => $stepKey]);
+
+        $this->commands->dispatch(new RecordBuildStepCommand($work->buildId, $work->number, $work->worker(), $step));
     }
 
     /**
-     * The report of an attempt that stopped, with what was printed last and why it stopped.
+     * Tells the build how the attempt ended.
      */
-    private static function stoppedReport(
-        BuildWork $work,
-        Throwable $reason,
-        CollectedOutput $printed,
-        bool $hasFailedInstall,
-    ): AttemptObservation {
+    private function finish(BuildWork $work, AttemptEnd $end): void
+    {
+        $this->commands->dispatch(
+            new FinishToolkitAttemptCommand($work->buildId, $work->number, $work->worker(), $end),
+        );
+    }
+
+    /**
+     * The end of an attempt that stopped, with what was printed last and why it stopped.
+     */
+    private static function stoppedBy(Throwable $reason, CollectedOutput $printed, bool $hasFailedInstall): AttemptEnd
+    {
         $text = trim($printed->text()."\n".$reason->getMessage());
 
-        return AttemptObservation::stopped($work, $hasFailedInstall, $text);
+        return AttemptEnd::stopped($hasFailedInstall, $text);
     }
 
     /**

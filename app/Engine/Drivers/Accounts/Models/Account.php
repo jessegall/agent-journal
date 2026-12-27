@@ -57,7 +57,7 @@ use Override;
  * @property DataCollection<int, UsageLimitData> $usage_limits
  * @property string $owner_actor_id
  * @property bool $is_for_everyone
- * @property array<array-key, mixed> $user_ids
+ * @property list<string> $user_ids
  * @property-read Models\Actor $ownerActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> allowedFor(string ...$actorIds)
@@ -97,6 +97,7 @@ final class Account extends RootModel
      * {@inheritDoc}
      *
      * @column delivery_method \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Enums\DeliveryMethod>
+     * @column user_ids list<string>
      */
     #[Override]
     protected function casts(): array

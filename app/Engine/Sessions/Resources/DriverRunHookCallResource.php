@@ -39,7 +39,7 @@ final class DriverRunHookCallResource extends JournalResource
      * @param  Option<string>  $turnId
      * @param  int  $number
      * @param  string  $event
-     * @param  array<array-key, mixed>  $payload
+     * @param  array<string, mixed>  $payload
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $toolName

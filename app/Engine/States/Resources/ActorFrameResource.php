@@ -26,7 +26,7 @@ final class ActorFrameResource extends JournalResource
      * @param  Option<string>  $parentId
      * @param  int  $depth
      * @param  string  $type
-     * @param  array<array-key, mixed>  $data
+     * @param  array<string, mixed>  $data
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<ActorFrameResource>  $parent

@@ -315,7 +315,6 @@ return [
     'refused.busy' => ':name is busy. :reason Choose Delete anyway to stop its work.',
     'refused.cannot_dismiss' => 'Only a subagent whose work is over can be dismissed.',
     'refused.clean_up_by_other' => 'Only a user or an agent above :name can clean it up.',
-    'refused.command_argument' => 'This waits for a process, not for a command.',
     'refused.cut_off_too_often' => 'My work was cut off three times in a row. Send me a message to go on.',
     'refused.delivery_changed' => 'These messages are no longer waiting, or were resumed already.',
     'refused.force_by_agent' => 'Only a user can force a clean-up.',

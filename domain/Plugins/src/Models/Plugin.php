@@ -336,46 +336,6 @@ final class Plugin extends RootModel
             || self::query()->where('source', $source->origin())->exists();
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * The loaded project choices that use the plugin.
-     *
-     * @return Collection<int, ProjectPlugin>
-     */
-    public function switchedOnProjects(): Collection
-    {
-        return $this->projectPlugins->filter(static fn (ProjectPlugin $choice): bool => $choice->isOn());
-    }
-
-    /**
-     * The plugin as the project uses it now; none while it is off there.
-     *
-     * @param  string  $projectId
-     * @return Option<ProjectPlugin>
-     */
-    public function findUseIn(string $projectId): Option
-    {
-        return $this->projectPlugins()->forProject($projectId)->switchedOn()->option();
-    }
-
-    /**
-     * Where this plugin was originally added from, when that source can offer newer releases.
-     *
-     * @return Option<StagePluginReleaseData>
-     */
-    public function updateSource(): Option
-    {
-        $parts = explode(':', $this->source, 2);
-        $type = PluginSourceType::tryFrom($parts[0]);
-
-        if ($type === null || $type->is(PluginSourceType::Folder) || count($parts) !== 2 || strlen($parts[1]) === 0) {
-            return new None();
-        }
-
-        return new Some(StagePluginReleaseData::new($type, $parts[1]));
-    }
-
     /**
      * Whether the release now in use permits discovery of other pre-releases.
      */
@@ -420,6 +380,46 @@ final class Plugin extends RootModel
             ->isSameAs(new Some(PluginUpdateStatus::Checking));
     }
 
+    // ----------[ Getters ]----------
+
+    /**
+     * The loaded project choices that use the plugin.
+     *
+     * @return Collection<int, ProjectPlugin>
+     */
+    public function switchedOnProjects(): Collection
+    {
+        return $this->projectPlugins->filter(static fn (ProjectPlugin $choice): bool => $choice->isOn());
+    }
+
+    /**
+     * The plugin as the project uses it now; none while it is off there.
+     *
+     * @param  string  $projectId
+     * @return Option<ProjectPlugin>
+     */
+    public function findUseIn(string $projectId): Option
+    {
+        return $this->projectPlugins()->forProject($projectId)->switchedOn()->option();
+    }
+
+    /**
+     * Where this plugin was originally added from, when that source can offer newer releases.
+     *
+     * @return Option<StagePluginReleaseData>
+     */
+    public function updateSource(): Option
+    {
+        $parts = explode(':', $this->source, 2);
+        $type = PluginSourceType::tryFrom($parts[0]);
+
+        if ($type === null || $type->is(PluginSourceType::Folder) || count($parts) !== 2 || strlen($parts[1]) === 0) {
+            return new None();
+        }
+
+        return new Some(StagePluginReleaseData::new($type, $parts[1]));
+    }
+
     /**
      * The last check's status, treating an abandoned check as refused after an hour.
      *
@@ -441,26 +441,6 @@ final class Plugin extends RootModel
     public function updateCheckedAt(): Option
     {
         return $this->update_check->map(static fn (PluginUpdateCheck $check): CarbonImmutable => $check->at);
-    }
-
-    /**
-     * Stores a check state and refreshes the plugin wherever it is shown.
-     */
-    private function keepUpdateCheck(string $key, PluginUpdateStatus $status): void
-    {
-        $time = CarbonImmutable::now();
-
-        $check = PluginUpdateCheck::from([
-            'key' => $key,
-            'status' => $status,
-            'at' => $time,
-        ]);
-
-        $this->update_check = new Some($check);
-
-        $this->save();
-
-        $this->raise(new PluginUpdateCheckChanged($this->id));
     }
 
     /**
@@ -569,6 +549,26 @@ final class Plugin extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Stores a check state and refreshes the plugin wherever it is shown.
+     */
+    private function keepUpdateCheck(string $key, PluginUpdateStatus $status): void
+    {
+        $time = CarbonImmutable::now();
+
+        $check = PluginUpdateCheck::from([
+            'key' => $key,
+            'status' => $status,
+            'at' => $time,
+        ]);
+
+        $this->update_check = new Some($check);
+
+        $this->save();
+
+        $this->raise(new PluginUpdateCheckChanged($this->id));
+    }
 
     /**
      * Cancels the project's queued and running checks started under an older revision of its grant, so their findings

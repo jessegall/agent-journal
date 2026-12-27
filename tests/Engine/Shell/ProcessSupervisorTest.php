@@ -8,6 +8,7 @@ use App\Drivers\AgentContainer;
 use App\Drivers\Claude\HookProtocol;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Contracts\TerminalProcessQueue;
+use App\Drivers\Contracts\TerminalProcessReports;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -355,12 +356,11 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
     public function test_a_process_whose_stop_failed_before_ends_once_nothing_of_it_is_seen(): void
     {
         $process = $this->processAtTerminal();
-        $queue = $this->domain(TerminalProcessQueue::class);
 
         $this->dispatch(new StopProcessCommand($process->id));
 
         $this->travel(2)->minutes();
-        $queue->noteRunning([$process->id]);
+        $this->domain(TerminalProcessReports::class)->noteRunning([$process->id]);
         $this->superviseAll();
 
         $failed = Process::query()->findOrFail($process->id);

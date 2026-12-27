@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
-use App\Engine\Domains\Concerns\StaysEnded;
 use App\Http\Enums\StateTone;
 
 /**
@@ -14,7 +13,6 @@ use App\Http\Enums\StateTone;
 enum DocumentStatus: string
 {
     use ComparesSelf;
-    use StaysEnded;
 
     case Open = 'open';
     case Settled = 'settled';
@@ -39,13 +37,5 @@ enum DocumentStatus: string
             self::Open => StateTone::Good,
             self::Settled => StateTone::Quiet,
         };
-    }
-
-    /**
-     * Whether the document has ended.
-     */
-    public function isEnded(): bool
-    {
-        return false;
     }
 }

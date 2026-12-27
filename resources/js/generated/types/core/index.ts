@@ -28,7 +28,7 @@ readonly usedTokens: number,
 readonly subscription: string | null,
 readonly usageLimits: UsageLimitData[],
 readonly isForEveryone: boolean,
-readonly userIds: Record<string | number, any>,
+readonly userIds: string[],
 readonly isLocal: boolean,
 };
 export type Action = 'read' | 'write' | 'edit' | 'delete' | 'network' | 'process_control' | 'elevate' | 'version_control' | 'package_install' | 'verification' | 'build';
@@ -38,7 +38,7 @@ readonly actorId: string,
 readonly parentId: string | null,
 readonly depth: number,
 readonly type: string,
-readonly data: Record<string | number, any>,
+readonly data: Record<string, any>,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly parent: ActorFrameResource | null,
@@ -765,7 +765,7 @@ readonly driverCallId: string | null,
 readonly turnId: string | null,
 readonly number: number,
 readonly event: string,
-readonly payload: Record<string | number, any>,
+readonly payload: Record<string, any>,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly toolName: string | null,
@@ -1131,7 +1131,7 @@ readonly peak: number,
 readonly limit: number,
 readonly total: string | null,
 readonly journalShare: string | null,
-readonly causes: Record<string | number, any>,
+readonly causes: Record<string, any>[],
 readonly nearSince: string | null,
 readonly measuredAt: string,
 };
@@ -2200,6 +2200,12 @@ readonly hasOlder: boolean,
 readonly emptyText: string,
 };
 export type ProcessListFilter = 'pending' | 'all';
+export type ProcessLocation = {
+readonly processId: string,
+readonly driver: string,
+readonly actorId: string,
+readonly runId: string,
+};
 export type ProcessOutputData = {
 readonly process: ProcessItemData,
 readonly command: string,
@@ -3670,6 +3676,7 @@ readonly leastBytes: number,
 readonly mostBytes: number,
 readonly comfortableBytes: number | null,
 };
+export type TurnEnding = 'finished' | 'refused_by_image';
 export type TypeShape = 'named' | 'union' | 'intersection';
 export type UnresolvedReason = 'unknown_program' | 'unknown_subcommand' | 'unknown_option' | 'unknown_wrapper_option' | 'interpreted_source' | 'dynamic_argument' | 'unresolved_executable' | 'unsupported_syntax' | 'uncertain_option';
 export type UpdateAccountData = {

@@ -58,7 +58,7 @@ use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Concerns\Api\AutomationRelationApi;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\EditorAccess;
 use Domain\Automation\Support\Reach;
 use Domain\Automation\Support\RunWaiterReader;
 use Domain\Automation\Support\SaidWordsCache;
@@ -267,7 +267,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         Actor $actor,
         ActionData $action,
         CreateAutomationData $data,
-        AutomationAccess $access,
+        EditorAccess $access,
         ServiceUseBag $services = new ServiceUseBag(),
     ): self {
         foreach ($data->requestKey as $key) {
@@ -332,7 +332,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      * Takes over the draft it is tried with, as if it never ran before. It is approved at once when who pressed is the
      * one to approve it.
      */
-    public function takeDraft(DraftedAutomation $drafted, AutomationAccess $access): void
+    public function takeDraft(DraftedAutomation $drafted, EditorAccess $access): void
     {
         $this->assertNothingRuns();
 
@@ -387,7 +387,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         Actor $editor,
         ActionData $action,
         UpdateAutomationData $data,
-        AutomationAccess $access,
+        EditorAccess $access,
         ServiceUseBag $services,
     ): void {
         $this->assertVersion($data->version);
@@ -1144,7 +1144,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     /**
      * Whether an agent changes it from another chat while no user decided on it yet.
      */
-    private function isNewlySetFromElsewhere(Actor $editor, AutomationAccess $access): bool
+    private function isNewlySetFromElsewhere(Actor $editor, EditorAccess $access): bool
     {
         return $this->decision->is(ReachDecision::None)
             && $access->otherChatOf($editor, $this->homeReference())->isDefined();
@@ -1153,7 +1153,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     /**
      * Stores the places, and waits for approval again when the new definition needs it.
      */
-    private function keepReach(Actor $editor, AutomationAccess $access): void
+    private function keepReach(Actor $editor, EditorAccess $access): void
     {
         $reach = $this->reach();
 

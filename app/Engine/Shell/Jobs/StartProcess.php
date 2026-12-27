@@ -6,7 +6,6 @@ namespace App\Engine\Shell\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
-use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -14,7 +13,7 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Shell\ProcessStartOptions;
+use App\Engine\Shell\ProcessMachineResolver;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -51,13 +50,13 @@ final readonly class StartProcess implements Job
      */
     public function handle(
         ShellSegmentCache $segments,
-        DriverRegistry $drivers,
+        ProcessMachineResolver $machines,
         CommandBus $commands,
         ConnectionInterface $database,
         Encrypter $encrypter,
         Queue $queue,
     ): void {
-        $start = $this->start($segments, $drivers, $encrypter, ...);
+        $start = $this->start($segments, $machines, $encrypter, ...);
         $reason = self::failureOf(static fn (): bool => $database->transaction($start));
 
         if ($reason->isEmpty()) {
@@ -99,8 +98,11 @@ final readonly class StartProcess implements Job
     /**
      * Starts the reserved process while a stop cannot take its row.
      */
-    private function start(ShellSegmentCache $segments, DriverRegistry $drivers, Encrypter $encrypter): bool
-    {
+    private function start(
+        ShellSegmentCache $segments,
+        ProcessMachineResolver $machines,
+        Encrypter $encrypter,
+    ): bool {
         $process = Process::query()->lockForUpdate()->findOrFail($this->processId);
 
         if ($process->status->isNot(ProcessStatus::Running)) {
@@ -111,28 +113,20 @@ final readonly class StartProcess implements Job
             return false;
         }
 
-        $launcher = $drivers->processLauncherFor($process->processDriver());
+        $machine = $machines->at($process->location());
 
         // A start that failed late may have reached the machine, and the command may not run twice.
-        if ($this->attempt > 1 && $launcher->isHandedOver($process->machineActorId(), $this->processId)) {
+        if ($this->attempt > 1 && $machine->isHandedOver()) {
             return true;
         }
 
         $token = $this->tokenFor($encrypter);
 
-        $start = new ProcessStartOptions(
-            $this->processId,
-            $process->machineActorId(),
-            $process->machineRunId(),
-            $process->command,
-            $token,
-        );
-
         $segments->registerProcess($process->actor_id, $this->processId, $process->command, $token);
 
         $segments->start($this->processId, CarbonImmutable::now()->getTimestampMs() / 1000);
 
-        return $launcher->start($start);
+        return $machine->start($process->command, $token);
     }
 
     /**

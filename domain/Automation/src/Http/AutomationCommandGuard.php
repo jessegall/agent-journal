@@ -13,7 +13,7 @@ use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
 use Domain\Automation\Models\Automation;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\ApprovalAccess;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Override;
 
@@ -23,7 +23,7 @@ use Override;
  */
 final readonly class AutomationCommandGuard implements PageCommandGuard
 {
-    public function __construct(private PlaceAccessRegistry $places, private AutomationAccess $access) {}
+    public function __construct(private PlaceAccessRegistry $places, private ApprovalAccess $access) {}
 
     /**
      * {@inheritDoc}

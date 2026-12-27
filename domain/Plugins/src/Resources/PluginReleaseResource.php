@@ -27,8 +27,8 @@ final class PluginReleaseResource extends JournalResource
      * @param  int  $manifestVersion
      * @param  int  $protocolVersion
      * @param  string  $digest
-     * @param  array<array-key, mixed>  $manifest
-     * @param  array<array-key, mixed>  $capabilities
+     * @param  array<string, mixed>  $manifest
+     * @param  list<string>  $capabilities
      * @param  Option<CarbonImmutable>  $approvedAt
      * @param  Option<CarbonImmutable>  $revokedAt
      * @param  Carbon  $createdAt

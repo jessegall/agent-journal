@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use Domain\Projects\Commands\StopFolderAgents\StopFolderAgentsCommand;
+use Domain\Projects\Data\ShownLinkData;
 use Domain\Projects\Events\ProjectLinkAgentsStopped;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Tests\Support\Attributes\CommandTest;
@@ -21,7 +22,7 @@ final class StopFolderAgentsTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new StopFolderAgentsCommand($project->id));
+        $this->dispatch(new StopFolderAgentsCommand($project->id, ShownLinkData::ofProject($project->fresh())));
 
         $this->assertTrue($this->linkOf($project)->agentsKey()->isEmpty());
         $this->assertTrue($this->linkOf($project)->key()->isDefined());

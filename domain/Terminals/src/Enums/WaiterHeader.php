@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Enums;
+
+use App\Engine\Options\Option;
+use Illuminate\Http\Request;
+
+/**
+ * The headers that the waiter beside a driver and the journal send each other.
+ */
+enum WaiterHeader: string
+{
+    /**
+     * The answer has the waiter ask for process work again soon.
+     */
+    case PollSoon = 'Journal-Poll-Processes';
+
+    /**
+     * A waiter that sends this header delivers an interrupt that comes with process work; an older one would lose it.
+     */
+    case TakesInterrupts = 'Journal-Takes-Interrupts';
+
+    /**
+     * Whether the waiter can receive a wake line and has room for it.
+     */
+    case TakesWake = 'Journal-Takes-Wake';
+
+    /**
+     * The waiter asks for a signal and receives its file name and the revision seen before taking work.
+     */
+    case WorkSignal = 'Journal-Work-Signal';
+
+    /**
+     * A waiter sends this header when the display around its driver can type a line that sets the model, the effort or
+     * the window.
+     */
+    case TakesSettings = 'Journal-Takes-Settings';
+
+    /**
+     * How a line reaches the driver: a delivery method, or a waiter action.
+     */
+    case DeliveryMethod = 'Journal-Wake-Way';
+
+    /**
+     * The processes that still run at the terminal, as ids=<id>,<id>.
+     */
+    case LiveProcesses = 'Journal-Live-Processes';
+
+    /**
+     * The commands of the chat of which something may still run, as ids=<id>,<id>.
+     */
+    case LiveCommands = 'Journal-Live-Commands';
+
+    /**
+     * The seconds each command used, as <id>=<seconds>,<id>=<seconds>.
+     */
+    case ProcessorTimes = 'Journal-Processor-Times';
+
+    /**
+     * All the memory in bytes and whether the machine is short of it, as total=<bytes>,short=<yes or no>.
+     */
+    case MachineMemory = 'Journal-Machine-Memory';
+
+    /**
+     * The bytes one container of the agent may use, which answers the memory of the machine.
+     */
+    case ContainerMemory = 'Journal-Container-Memory';
+
+    /**
+     * What the request holds under the header; none without it, such as from an older bundle.
+     *
+     * @param  Request  $request
+     * @return Option<string>
+     */
+    public function in(Request $request): Option
+    {
+        return Option::fromValue($request->headers->get($this->value));
+    }
+}

@@ -31,9 +31,9 @@ use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Extensions\TerminalFolderShell;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\LostProcesses;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -406,7 +406,7 @@ final class TerminalFolderShellTest extends EngineTestCase
     private function takeWork(string $livingProcess): array
     {
         $response = $this->withToken('a-terminal-token')
-            ->withHeader(LostProcesses::LIVE_HEADER, "ids={$livingProcess}")
+            ->withHeader(WaiterHeader::LiveProcesses->value, "ids={$livingProcess}")
             ->post(route('terminals.processes'));
 
         $this->flushHeaders();

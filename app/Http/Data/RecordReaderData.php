@@ -587,17 +587,6 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
     }
 
     /**
-     * The reader with notices at the top of its main column: what is wrong and what to do.
-     *
-     * @param  list<ReaderNoticeData>  $notices
-     * @return static
-     */
-    public function withNotices(array $notices): static
-    {
-        return clone ($this, ['notices' => [...$this->notices, ...$notices]]);
-    }
-
-    /**
      * The reader with one more item at the end of one of its lists.
      */
     private function withAppended(string $list, Data $item): static

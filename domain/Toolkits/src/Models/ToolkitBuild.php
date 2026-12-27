@@ -16,15 +16,17 @@ use Domain\Toolkits\Catalog\ToolkitDigest;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\ToolkitManifestData;
-use Domain\Toolkits\Dto\AttemptObservation;
+use Domain\Toolkits\Dto\AttemptEnd;
 use Domain\Toolkits\Dto\AvailableProgram;
 use Domain\Toolkits\Dto\BoundedProgramOutput;
 use Domain\Toolkits\Dto\BuildRequest;
 use Domain\Toolkits\Dto\BuildWork;
+use Domain\Toolkits\Dto\BuildWorker;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Events\ToolkitBuildChanged;
 use Domain\Toolkits\Events\ToolkitBuildStepFinished;
@@ -158,32 +160,39 @@ final class ToolkitBuild extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Takes in what a worker reports: a claim of the queued build starts its next attempt, and the holder of the active
-     * attempt moves it on or ends it; anything from another worker, an older attempt or another release changes nothing.
+     * Starts the next attempt for the worker that claims the build, while it is queued at that version and the worker
+     * runs under the installed release; any other claim changes nothing.
      */
-    public function record(AttemptObservation $observed, string $release): void
+    public function claim(BuildWorker $worker, int $queuedVersion, string $release): void
     {
-        if ($observed->claims()) {
-            if ($this->isQueued($observed) && $observed->release === $release) {
-                $this->active_attempt = $this->createAttempt($observed)->number;
-
-                $this->changeStatus(BuildStatus::Building);
-            }
-
+        if (! $this->isQueuedAt($queuedVersion) || $worker->release !== $release) {
             return;
         }
 
-        $attempt = $this->firstAttemptsNumbered($observed->number)
-            ->filter(fn (ToolkitAttempt $found): bool => $this->isActive($found) && $found->owns($observed, $release));
+        $this->active_attempt = $this->createAttempt($worker)->number;
 
-        foreach ($attempt as $owned) {
-            if ($observed->continues()) {
-                $this->checkpoint($owned, $observed);
+        $this->changeStatus(BuildStatus::Building);
+    }
 
-                return;
-            }
+    /**
+     * Keeps the step the attempt finished.
+     */
+    public function recordStep(ToolkitAttempt $attempt, RecordAttemptStepData $data): void
+    {
+        $attempt->recordStep($data);
 
-            $this->finish($owned, $observed);
+        $this->raise(new ToolkitBuildStepFinished($this->id, $this->version, $this->status));
+    }
+
+    /**
+     * Keeps the check the attempt made; the first one moves the build to Checking.
+     */
+    public function recordProbe(ToolkitAttempt $attempt, ProgramProbeData $probe): void
+    {
+        $this->createProbe($attempt, $probe);
+
+        if ($this->status->is(BuildStatus::Building)) {
+            $this->changeStatus(BuildStatus::Checking);
         }
     }
 
@@ -255,6 +264,27 @@ final class ToolkitBuild extends RootModel
         return $this->status->is(BuildStatus::Queued);
     }
 
+    /**
+     * Ends the attempt with the outcome its checks prove, and publishes its image when starts may use it.
+     */
+    public function finish(ToolkitAttempt $attempt, AttemptEnd $end): void
+    {
+        $outcome = $this->checkedOutcome($attempt, $end);
+
+        $output = $end->output->map(self::boundedOutputOf(...));
+
+        $attempt->finish($outcome, $output);
+
+        $this->active_attempt->clear();
+
+        if ($outcome->isUsable()) {
+            $this->published_attempt = $attempt->number;
+            $this->availability = 'present';
+        }
+
+        $this->changeStatus($outcome->status);
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -323,17 +353,33 @@ final class ToolkitBuild extends RootModel
      * The work of the build's active attempt when the claim won it: the steps of its choice that install files in build
      * order, the programs they offer and the commands the agent image already holds; none for a claim that lost.
      *
-     * @param  AttemptObservation  $claim
+     * @param  BuildWorker  $worker
      * @param  CarbonImmutable  $deadline
      * @return Option<BuildWork>
      */
-    public function workOwnedBy(AttemptObservation $claim, CarbonImmutable $deadline): Option
+    public function workOwnedBy(BuildWorker $worker, CarbonImmutable $deadline): Option
     {
         $won = $this->active_attempt
             ->flatMap($this->firstAttemptsNumbered(?))
-            ->filter(static fn (ToolkitAttempt $attempt): bool => $attempt->owns($claim, $claim->release));
+            ->filter(static fn (ToolkitAttempt $attempt): bool => $attempt->isHeldBy($worker, $worker->release));
 
-        return $won->map($this->workOf(?, $claim, $deadline));
+        return $won->map($this->workOf(?, $worker, $deadline));
+    }
+
+    /**
+     * The active attempt of the number, while the worker holds it under the installed release; none for a worker that
+     * is late or strange.
+     *
+     * @param  BuildWorker  $worker
+     * @param  int  $number
+     * @param  string  $release
+     * @return Option<ToolkitAttempt>
+     */
+    public function attemptHeldBy(BuildWorker $worker, int $number, string $release): Option
+    {
+        return $this->firstAttemptsNumbered($number)
+            ->filter($this->isActive(...))
+            ->filter(static fn (ToolkitAttempt $attempt): bool => $attempt->isHeldBy($worker, $release));
     }
 
     /**
@@ -529,54 +575,11 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
-     * Whether the build still waits for this claim.
+     * Whether the build still waits for a worker at the version.
      */
-    private function isQueued(AttemptObservation $claim): bool
+    private function isQueuedAt(int $version): bool
     {
-        return $this->status->is(BuildStatus::Queued) && $claim->queuedVersion === $this->version;
-    }
-
-    /**
-     * Keeps the step the attempt finished, or else the check it made; the first check moves the build to Checking.
-     */
-    private function checkpoint(ToolkitAttempt $attempt, AttemptObservation $observed): void
-    {
-        foreach ($observed->step as $step) {
-            $attempt->recordStep(RecordAttemptStepData::from(['step' => $step]));
-
-            $this->raise(new ToolkitBuildStepFinished($this->id, $this->version, $this->status));
-
-            return;
-        }
-
-        foreach ($observed->probe as $probe) {
-            $this->createProbe($attempt, $probe);
-
-            if ($this->status->is(BuildStatus::Building)) {
-                $this->changeStatus(BuildStatus::Checking);
-            }
-        }
-    }
-
-    /**
-     * Ends the attempt with the outcome its checks prove, and publishes its image when starts may use it.
-     */
-    private function finish(ToolkitAttempt $attempt, AttemptObservation $observed): void
-    {
-        $outcome = $this->checkedOutcome($attempt, $observed);
-
-        $output = $observed->output->map(self::boundedOutputOf(...));
-
-        $attempt->finish($outcome, $output);
-
-        $this->active_attempt->clear();
-
-        if ($outcome->isUsable()) {
-            $this->published_attempt = $attempt->number;
-            $this->availability = 'present';
-        }
-
-        $this->changeStatus($outcome->status);
+        return $this->status->is(BuildStatus::Queued) && $version === $this->version;
     }
 
     /**
@@ -592,17 +595,17 @@ final class ToolkitBuild extends RootModel
      * finished interrupts it, a failed optional check withholds its whole tool and leaves it Partial, and all passing
      * makes it Ready, with the digest of the whole ordered proof.
      */
-    private function checkedOutcome(ToolkitAttempt $attempt, AttemptObservation $observed): AttemptOutcomeData
+    private function checkedOutcome(ToolkitAttempt $attempt, AttemptEnd $end): AttemptOutcomeData
     {
         $probes = $this->getProbesOfAttempt($attempt->number);
         $failed = $probes->filter->hasFailed();
         $unfinished = $probes->reject->hasPassed();
-        $isMissing = $observed->imageDigest->isEmpty() || $probes->isEmpty();
+        $isMissing = $end->imageDigest->isEmpty() || $probes->isEmpty();
         $hasIsEssentialFailure = $failed->contains(static fn (ToolkitProbe $probe): bool => $probe->is_essential);
         $refused = $failed->pluck('tool')->unique()->sort()->values()->all();
 
         $status = match (true) {
-            $observed->hasFailedInstall, $hasIsEssentialFailure => BuildStatus::Failed,
+            $end->hasFailedInstall, $hasIsEssentialFailure => BuildStatus::Failed,
             $isMissing, $unfinished->count() > $failed->count() => BuildStatus::Interrupted,
             $failed->isNotEmpty() => BuildStatus::Partial,
             default => BuildStatus::Ready,
@@ -611,8 +614,8 @@ final class ToolkitBuild extends RootModel
         return AttemptOutcomeData::from([
             'status' => $status,
             'refusedTools' => $refused,
-            'imageDigest' => $observed->imageDigest,
-            'proofDigest' => $this->proofDigestOf($status, $attempt, $probes, $observed->imageDigest),
+            'imageDigest' => $end->imageDigest,
+            'proofDigest' => $this->proofDigestOf($status, $attempt, $probes, $end->imageDigest),
         ]);
     }
 
@@ -689,9 +692,9 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
-     * The work of an attempt: what the build's choice installs on its target, under the claim's secret and release.
+     * The work of an attempt: what the build's choice installs on its target, under the worker's secret and release.
      */
-    private function workOf(ToolkitAttempt $attempt, AttemptObservation $claim, CarbonImmutable $deadline): BuildWork
+    private function workOf(ToolkitAttempt $attempt, BuildWorker $worker, CarbonImmutable $deadline): BuildWork
     {
         $entries = $this->manifest->entries;
 
@@ -703,8 +706,8 @@ final class ToolkitBuild extends RootModel
         return BuildWork::builder()
             ->buildId($this->id)
             ->number($attempt->number)
-            ->secret($claim->secret)
-            ->release($claim->release)
+            ->secret($worker->secret)
+            ->release($worker->release)
             ->provider($this->target->provider)
             ->platform($this->target->platform)
             ->steps(array_values($steps))

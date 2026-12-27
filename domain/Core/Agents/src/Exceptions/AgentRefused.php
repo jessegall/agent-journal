@@ -131,18 +131,6 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a wait that names a command line in place of a process.
-     */
-    public static function commandArgument(): self
-    {
-        return new self(
-            'agent.command_argument',
-            __('agents.refused.command_argument'),
-            nextStep: __('agents.prompts.refused.command_argument'),
-        );
-    }
-
-    /**
      * Refuses to resume a delivery that is no longer waiting or changed since it was shown.
      */
     public static function deliveryChanged(): self

@@ -22,7 +22,7 @@ use Override;
  * @property string $plugin_id
  * @property string $project_id
  * @property string $task_id
- * @property array<array-key, mixed> $paths
+ * @property list<string> $paths
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Plugin $root
@@ -41,6 +41,8 @@ final class FindingTask extends ChildModel
     use FindingTaskRelationApi;
 
     /**
+     * @column paths list<string>
+     *
      * @return array<string, string>
      */
     #[Override]

@@ -10,7 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Jobs\PerformCheck;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Policies\AutomationPolicy;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\ReachAccess;
 use Generator;
 use Illuminate\Auth\Access\AuthorizationException;
 
@@ -20,7 +20,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 #[Handles(RunCheckCommand::class)]
 final readonly class RunCheckHandler extends CommandHandler
 {
-    public function __construct(private AutomationAccess $access, private AutomationPolicy $policy) {}
+    public function __construct(private ReachAccess $access, private AutomationPolicy $policy) {}
 
     /**
      * @param  RunCheckCommand  $command

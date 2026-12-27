@@ -117,22 +117,6 @@ final class ReflectedProperty
     }
 
     /**
-     * A static property's current value, read on every call.
-     */
-    public function readStatic(): mixed
-    {
-        return $this->property->getValue();
-    }
-
-    /**
-     * Writes the value to a static property, on every call.
-     */
-    public function writeStatic(mixed $value): void
-    {
-        $this->property->setValue(null, $value);
-    }
-
-    /**
      * Whether the property stores nothing: every read and write goes through its hooks.
      */
     public function isVirtual(): bool
@@ -152,14 +136,6 @@ final class ReflectedProperty
         $getter = $this->property->getHook(PropertyHookType::Get);
 
         return $getter !== null && ! $getter->returnsReference();
-    }
-
-    /**
-     * Whether the property declares a set hook.
-     */
-    public function hasHooks(): bool
-    {
-        return $this->property->getHooks() !== [];
     }
 
     /**

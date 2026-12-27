@@ -8,7 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Models\Automation;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\WorkAccess;
 
 /**
  * Stops active cross-inbox work when any of its actors loses access.
@@ -16,7 +16,7 @@ use Domain\Automation\Support\AutomationAccess;
 #[Handles(CheckAutomationReachCommand::class)]
 final readonly class CheckAutomationReachHandler extends CommandHandler
 {
-    public function __construct(private AutomationAccess $access) {}
+    public function __construct(private WorkAccess $access) {}
 
     /**
      * Rechecks the current reach under the automation lock.

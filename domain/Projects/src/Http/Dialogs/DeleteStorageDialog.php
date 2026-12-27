@@ -7,7 +7,7 @@ namespace Domain\Projects\Http\Dialogs;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Http\Data\DeletionData;
-use App\Http\Dialogs\DeleteDialog;
+use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Projects\Http\Support\ProjectDeletionReader;
 use Domain\Projects\Models\Project;
@@ -18,7 +18,7 @@ use Override;
  * What would be lost with one copy of a project's files, and the Delete that agrees to lose exactly that.
  */
 #[Policy(ProjectStorage::class, Authorize::Delete)]
-final readonly class DeleteStorageDialog extends DeleteDialog
+final readonly class DeleteStorageDialog implements PageDialog
 {
     public function __construct(
         private DialogRequest $request,

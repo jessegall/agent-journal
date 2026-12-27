@@ -21,6 +21,13 @@ type ComposerControl = {
     part: "attachments" | "field" | "action" | "toolbar";
     class: string;
 };
+type ComposerLook = {
+    rows: number;
+    keyLine: string;
+    files: string;
+    grid: string;
+    controls: ComposerControl[];
+};
 
 // ----------[ Setup ]----------
 
@@ -31,14 +38,10 @@ const props = withDefaults(
         sendLabel: string;
         stopLabel?: string;
         isSending: boolean;
-        controls: ComposerControl[];
-        gridClass: string;
-        rows: number;
+        layout: "line" | "box";
         isReadonly?: boolean;
         isSendable?: boolean;
         disablesUnavailable?: boolean;
-        filesClass?: string;
-        keyLineClass?: string;
         actionAttrs?: Record<string, string | boolean>;
         focuses?: boolean;
     }>(),
@@ -59,6 +62,47 @@ const body = defineModel<string>("body", { required: true });
 const files = defineModel<File[]>("files", { required: true });
 const expanded = defineModel<boolean>("expanded", { default: false });
 
+// One line, whose field takes the whole width once its text wraps.
+const LINE = {
+    rows: 1,
+    keyLine: "mx-1 mt-1 mb-2",
+    files: "",
+};
+const COLUMNS = "grid-cols-[auto_minmax(0,1fr)_auto] gap-x-1.5";
+
+const LOOKS: Record<"line" | "wrapped" | "box", ComposerLook> = {
+    line: {
+        ...LINE,
+        grid: COLUMNS,
+        controls: [
+            { part: "attachments", class: "col-start-1" },
+            { part: "field", class: "col-start-2 p-0.5" },
+            { part: "action", class: "col-start-3" },
+        ],
+    },
+    wrapped: {
+        ...LINE,
+        grid: `${COLUMNS} gap-y-2`,
+        controls: [
+            { part: "attachments", class: "col-start-1 row-start-2" },
+            { part: "field", class: "col-span-3 col-start-1 row-start-1 p-0.5" },
+            { part: "action", class: "col-start-3 row-start-2" },
+        ],
+    },
+    box: {
+        rows: 2,
+        keyLine: "mx-1",
+        files: "order-first",
+        grid: "grid-cols-[minmax(0,1fr)_auto_auto] gap-x-0.5 gap-y-2",
+        controls: [
+            { part: "field", class: "col-span-3 col-start-1 row-start-1 max-h-[40vh] px-1 pt-0.5" },
+            { part: "toolbar", class: "col-start-1 row-start-2" },
+            { part: "attachments", class: "col-start-2 row-start-2" },
+            { part: "action", class: "col-start-3 row-start-2" },
+        ],
+    },
+};
+
 // ----------[ State ]----------
 
 const fields = useTemplateRef<InstanceType<typeof Textarea>[]>("fields");
@@ -70,6 +114,7 @@ const { insertion, foundKey, isInsertionOpen, insert, removeFoundKey } = useMess
 
 // ----------[ Computed ]----------
 
+const look = computed(() => LOOKS[props.layout === "line" && expanded.value ? "wrapped" : props.layout]);
 const hasContent = computed(() => body.value.trim() !== "" || files.value.length > 0);
 const action = computed(() => {
     if (props.isSending) return "sending";
@@ -120,7 +165,7 @@ function act(): void {
 }
 
 function fitLayout(text: string): void {
-    if (props.rows > 1) return;
+    if (props.layout === "box") return;
 
     expanded.value = text !== "" && (expanded.value || text.includes("\n") || isFieldWrapped());
 }
@@ -143,7 +188,7 @@ defineExpose({ action, focus, send });
 <template>
     <template v-if="foundKey !== null">
         <ComposerKeyLine
-            :class="keyLineClass"
+            :class="look.keyLine"
             :is-savable="insertion !== null"
             @remove="removeFoundKey"
             @save="isInsertionOpen = true"
@@ -151,10 +196,10 @@ defineExpose({ action, focus, send });
     </template>
     <ComposerInsertedLine :text="body" />
     <template v-if="files.length > 0">
-        <ComposerFiles :class="filesClass" :files="files" @remove-file="remove" />
+        <ComposerFiles :class="look.files" :files="files" @remove-file="remove" />
     </template>
-    <div class="grid min-w-0 items-center" :class="gridClass">
-        <template v-for="control in controls" :key="control.part">
+    <div class="grid min-w-0 items-center" :class="look.grid">
+        <template v-for="control in look.controls" :key="control.part">
             <SwitchCase :value="control.part">
                 <template #attachments>
                     <span class="flex items-center" :class="control.class" @click.stop>
@@ -177,7 +222,7 @@ defineExpose({ action, focus, send });
                         grows
                         size="body"
                         name="body"
-                        :rows="rows"
+                        :rows="look.rows"
                         :readonly="isReadonly"
                         :placeholder="placeholder"
                         :aria-label="placeholder"

@@ -23,9 +23,6 @@ const emit = defineEmits<{
     pick: [value: string];
 }>();
 
-const TRIGGER =
-    "h-7 gap-1.5 rounded-control px-2 text-field text-text-2 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-sel";
-
 // ----------[ State ]----------
 
 const words = ref("");
@@ -42,7 +39,7 @@ const offered = computed(() =>
 </script>
 
 <template>
-    <Menu :label="label" align="left" :trigger-class="TRIGGER" keeps-open-without-items data-profile-picker>
+    <Menu :label="label" align="left" look="quiet" keeps-open-without-items data-profile-picker>
         <template #trigger>
             <Icon name="plus" :size="13" />
             {{ label }}

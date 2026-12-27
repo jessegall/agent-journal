@@ -192,7 +192,7 @@ final class RelationApiWriter
     {
         $creates = [];
 
-        foreach ($this->tree->nodesOf(Class_::class, 'extends') as [, $model]) {
+        foreach ($this->tree->nodesOf(Class_::class, self::modelWords()) as [, $model]) {
             if ($this->isModel($model)) {
                 foreach (self::fullNameOf($model) as $parent) {
                     $this->addCreatesOf($model, $parent, $creates);
@@ -223,6 +223,16 @@ final class RelationApiWriter
                 $creates[$create['child']] ??= [$parent, $create['name']];
             }
         }
+    }
+
+    /**
+     * The names of the base classes: the code of every model holds one of them, and that of few other files does.
+     *
+     * @return list<string>
+     */
+    public static function modelWords(): array
+    {
+        return array_map(class_basename(...), self::MODEL_BASES);
     }
 
     /**

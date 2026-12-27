@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Support;
 
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Toolkits\Catalog\InstalledCatalogueReader;
-use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
+use Domain\Toolkits\Commands\ClaimToolkitBuild\ClaimToolkitBuildCommand;
+use Domain\Toolkits\Commands\FinishToolkitAttempt\FinishToolkitAttemptCommand;
+use Domain\Toolkits\Commands\RecordBuildStep\RecordBuildStepCommand;
+use Domain\Toolkits\Commands\RecordProgramProbe\RecordProgramProbeCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Data\ProgramProbeData;
+use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
-use Domain\Toolkits\Dto\AttemptObservation;
-use Domain\Toolkits\Enums\AttemptOperation;
+use Domain\Toolkits\Dto\AttemptEnd;
+use Domain\Toolkits\Dto\BuildWorker;
 use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Models\ToolkitBuild;
 
@@ -35,7 +37,7 @@ trait WorksToolkitAttempts
      */
     protected function claimAt(ToolkitBuild $build, int $queuedVersion, string $secret): void
     {
-        $this->sendObservation($build, 'claim', $queuedVersion, 0, $secret, false);
+        $this->dispatch(new ClaimToolkitBuildCommand($build->id, $queuedVersion, $this->workerWith($secret)));
     }
 
     /**
@@ -43,7 +45,9 @@ trait WorksToolkitAttempts
      */
     protected function finishStep(ToolkitBuild $build, int $number, string $secret, string $step): void
     {
-        $this->sendObservation($build, 'checkpoint', 0, $number, $secret, false, step: new Some($step));
+        $data = RecordAttemptStepData::from(['step' => $step]);
+
+        $this->dispatch(new RecordBuildStepCommand($build->id, $number, $this->workerWith($secret), $data));
     }
 
     /**
@@ -57,23 +61,21 @@ trait WorksToolkitAttempts
         ProbeStatus $status,
         bool $isEssential = false,
     ): void {
-        $probe = new Some(
-            ProgramProbeData::builder()
-                ->key("{$tool}:{$tool}")
-                ->isEssential($isEssential)
-                ->tool($tool)
-                ->alias($tool)
-                ->expectedPath("/opt/exports/{$tool}")
-                ->resolvedPath(new Some("/opt/exports/{$tool}"))
-                ->status($status)
-                ->exitCode(new Some(0))
-                ->elapsedMs(20)
-                ->droppedBytes(0)
-                ->droppedLines(0)
-                ->build(),
-        );
+        $probe = ProgramProbeData::builder()
+            ->key("{$tool}:{$tool}")
+            ->isEssential($isEssential)
+            ->tool($tool)
+            ->alias($tool)
+            ->expectedPath("/opt/exports/{$tool}")
+            ->resolvedPath(new Some("/opt/exports/{$tool}"))
+            ->status($status)
+            ->exitCode(new Some(0))
+            ->elapsedMs(20)
+            ->droppedBytes(0)
+            ->droppedLines(0)
+            ->build();
 
-        $this->sendObservation($build, 'checkpoint', 0, $number, $secret, false, $probe);
+        $this->dispatch(new RecordProgramProbeCommand($build->id, $number, $this->workerWith($secret), $probe));
     }
 
     /**
@@ -81,7 +83,9 @@ trait WorksToolkitAttempts
      */
     protected function finish(ToolkitBuild $build, int $number, string $secret, bool $hasFailedInstall = false): void
     {
-        $this->sendObservation($build, 'finish', 0, $number, $secret, $hasFailedInstall);
+        $end = new AttemptEnd($hasFailedInstall, new Some('sha256:'.str_repeat('f', 64)));
+
+        $this->dispatch(new FinishToolkitAttemptCommand($build->id, $number, $this->workerWith($secret), $end));
     }
 
     /**
@@ -95,43 +99,10 @@ trait WorksToolkitAttempts
     }
 
     /**
-     * Sends one report of a worker to the build.
-     *
-     * @param  ToolkitBuild  $build
-     * @param  string  $operation
-     * @param  int  $queuedVersion
-     * @param  int  $number
-     * @param  string  $secret
-     * @param  Option<ProgramProbeData>  $probe
-     * @param  bool  $hasFailedInstall
-     * @param  Option<string>  $step
-     * @return void
+     * A worker with the secret, under the release installed now.
      */
-    private function sendObservation(
-        ToolkitBuild $build,
-        string $operation,
-        int $queuedVersion,
-        int $number,
-        string $secret,
-        bool $hasFailedInstall,
-        Option $probe = new None(),
-        Option $step = new None(),
-    ): void {
-        $attemptOperation = AttemptOperation::from($operation);
-        $release = $this->app->make(InstalledCatalogueReader::class)->digest();
-
-        $observation = new AttemptObservation(
-            operation: $attemptOperation,
-            queuedVersion: $queuedVersion,
-            number: $number,
-            secret: $secret,
-            release: $release,
-            step: $step,
-            probe: $probe,
-            imageDigest: new Some('sha256:'.str_repeat('f', 64)),
-            hasFailedInstall: $hasFailedInstall,
-        );
-
-        $this->dispatch(new RecordToolkitAttemptCommand($build->id, $observation));
+    private function workerWith(string $secret): BuildWorker
+    {
+        return new BuildWorker($secret, $this->app->make(InstalledCatalogueReader::class)->digest());
     }
 }

@@ -8,7 +8,9 @@ use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
-use Domain\Integrations\Exceptions\ActionRefused;
+use Domain\Integrations\Dto\ActionCallResult;
+use Domain\Integrations\Resources\IntegrationChangeResource;
+use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -23,6 +25,8 @@ use Override;
 final class CallIntegrationActionTool extends CommandTool
 {
     protected string $command = CallIntegrationActionCommand::class;
+
+    public function __construct(private readonly InstallationAddress $address) {}
 
     /**
      * The name of the action and everything it takes, as one object.
@@ -45,10 +49,45 @@ final class CallIntegrationActionTool extends CommandTool
     #[Override]
     protected function outputOf(mixed $result): mixed
     {
-        if ($result instanceof ActionRefused) {
-            throw $result;
+        if (! $result instanceof ActionCallResult) {
+            return parent::outputOf($result);
         }
 
-        return parent::outputOf($result);
+        foreach ($result->refusal as $refusal) {
+            throw $refusal;
+        }
+
+        foreach ($result->change as $change) {
+            return $this->waitingFactsOf($change);
+        }
+
+        return [
+            'external' => true,
+            ...$result->output->get()->toArray(),
+        ];
+    }
+
+    /**
+     * Where the owner decides about the prepared change, and what the agent does while it waits.
+     *
+     * @param  IntegrationChangeResource  $change
+     * @return array<string, string>
+     */
+    private function waitingFactsOf(IntegrationChangeResource $change): array
+    {
+        return [
+            'change' => $change->id,
+            'state' => $change->status->value,
+            'link' => $this->address->route('integrations.changes.show', ['change' => $change->id]),
+            'note' => self::waitingPrompt(),
+        ];
+    }
+
+    /**
+     * What the agent does while the change waits.
+     */
+    private static function waitingPrompt(): string
+    {
+        return __('integrations.prompts.change_prepared');
     }
 }

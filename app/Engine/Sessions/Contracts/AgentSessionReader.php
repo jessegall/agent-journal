@@ -34,12 +34,4 @@ interface AgentSessionReader
      * @return Option<CarbonInterface>
      */
     public function lastTurnOn(Actor $agent, string $driver): Option;
-
-    /**
-     * How many sessions of the actors run on an image of their own choice of drivers, which each keeps.
-     *
-     * @param  list<string>  $actorIds
-     * @return int
-     */
-    public function countOnImages(array $actorIds): int;
 }

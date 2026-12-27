@@ -9,9 +9,9 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Models\AutomationDraft;
-use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftFieldValidator;
+use Domain\Automation\Support\EditorAccess;
 use Domain\Automation\Support\ExampleDraftFactory;
 use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Support\ServiceUseEditor;
@@ -22,7 +22,7 @@ final readonly class CreateAutomationDraftHandler extends CommandHandler
     public function __construct(
         private DraftFieldValidator $fields,
         private ServiceUseEditor $services,
-        private AutomationAccess $access,
+        private EditorAccess $access,
         private ExampleDraftFactory $examples,
     ) {}
 

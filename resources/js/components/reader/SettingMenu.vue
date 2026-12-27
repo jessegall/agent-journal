@@ -3,7 +3,6 @@ import { computed } from "vue";
 import LevelMark from "@components/display/LevelMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
-import { READER_BUTTON } from "@components/reader/readerFacts";
 import SettingChoices from "@components/reader/SettingChoices.vue";
 import { chosenAmong } from "@shared/askedActions";
 import { translate } from "@shared/translate";
@@ -30,7 +29,7 @@ const value = computed(() => current.value?.label ?? translate("core.frontend.re
         :label="`${setting.title}: ${value}`"
         align="left"
         :keeps-mounted="false"
-        :trigger-class="READER_BUTTON"
+        look="bordered"
         sheet-on-phone
         :data-setting-menu="setting.title.toLowerCase()"
     >

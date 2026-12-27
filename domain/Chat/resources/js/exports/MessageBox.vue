@@ -59,20 +59,11 @@ defineExpose({
             :send-label="sendLabel"
             :is-sending="isSending"
             idle-action="send"
-            :rows="2"
+            layout="box"
             :is-readonly="isSending"
             :is-sendable="isSendable"
             :focuses="focuses"
             disables-unavailable
-            files-class="order-first"
-            key-line-class="mx-1"
-            grid-class="grid-cols-[minmax(0,1fr)_auto_auto] gap-x-0.5 gap-y-2"
-            :controls="[
-                { part: 'field', class: 'col-span-3 col-start-1 row-start-1 max-h-[40vh] px-1 pt-0.5' },
-                { part: 'toolbar', class: 'col-start-1 row-start-2' },
-                { part: 'attachments', class: 'col-start-2 row-start-2' },
-                { part: 'action', class: 'col-start-3 row-start-2' },
-            ]"
             :action-attrs="{ 'data-new-chat-send': true }"
             @send="emit('send')"
         >

@@ -165,7 +165,6 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.command_argument' => 'Start the command with processes_start and pass the id it gives as process.',
     'refused.process_not_running' => 'Pass the id processes_start gave you.',
     'refused.wait_of_native_agent' => 'When you stop, your result goes to the agent that started you. Read the process with processes_read until it ended, then go on.',
 

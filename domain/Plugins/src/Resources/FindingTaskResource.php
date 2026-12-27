@@ -22,7 +22,7 @@ final class FindingTaskResource extends JournalResource
      * @param  string  $pluginId
      * @param  string  $projectId
      * @param  string  $taskId
-     * @param  array<array-key, mixed>  $paths
+     * @param  list<string>  $paths
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<PluginResource>  $root

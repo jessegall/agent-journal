@@ -8,10 +8,7 @@ use App\Drivers\Data\TerminalProcessStartData;
 use App\Drivers\Data\TerminalProcessWorkData;
 use App\Drivers\Enums\TerminalWorkType;
 use App\Engine\Options\Option;
-use App\Engine\Shell\Data\UsedMemoryData;
-use App\Engine\Shell\Support\PrintedText;
 use Carbon\CarbonImmutable;
-use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
@@ -20,8 +17,7 @@ use Override;
 use stdClass;
 
 /**
- * Keeps the process starts and stops that wait for the waiter beside a terminal, each for the run whose waiter it is,
- * and in the cache what each process printed as the waiter reported it.
+ * Keeps the process starts and stops that wait for the waiter beside a terminal, each for the run whose waiter it is.
  */
 final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQueue
 {
@@ -31,7 +27,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     private const string TABLE = 'terminal_process_work';
 
     /**
-     * How long waiting work and reported output are kept, in seconds.
+     * How long waiting work is kept, in seconds.
      */
     private const int KEPT_SECONDS_LIMIT = 86400;
 
@@ -46,14 +42,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      */
     private const int SENDS_LIMIT = 3;
 
-    /**
-     * How long a process counts as running after its waiter saw it, in seconds: a waiter with one reports every few
-     * seconds.
-     */
-    private const int SEEN_SECONDS = 90;
-
     public function __construct(
-        private CacheManager $cache,
         private ConnectionInterface $database,
         private Encrypter $encrypter,
         private DriverWorkSignals $signals,
@@ -154,89 +143,6 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
             ->map(strval(...))
             ->values()
             ->all();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function keepOutput(string $processId, string $output): void
-    {
-        $key = $this->outputKey($processId);
-        $printed = PrintedText::clean($output);
-        $isPrinted = Option::fromValue($printed)->isDefined();
-
-        // The waiter sends the output only when it grew, and once more at the end.
-        if ($isPrinted && $printed !== $this->cache->get($key)) {
-            $this->cache->put("{$key}:at", now()->getTimestamp(), self::KEPT_SECONDS_LIMIT);
-        }
-
-        $this->cache->put($key, $printed, self::KEPT_SECONDS_LIMIT);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function keepMemory(string $processId, UsedMemoryData $memory): void
-    {
-        $this->cache->put($this->memoryKey($processId), $memory->toReport(), self::KEPT_SECONDS_LIMIT);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function noteRunning(array $ids): void
-    {
-        foreach ($ids as $id) {
-            $this->cache->put($this->seenKey($id), true, self::SEEN_SECONDS);
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function isSeenRunning(string $id): bool
-    {
-        return $this->cache->has($this->seenKey($id));
-    }
-
-    /**
-     * When the output of the process last grew, as a Unix timestamp; none while it printed nothing.
-     *
-     * @param  string  $processId
-     * @return Option<int>
-     */
-    public function lastPrintedAt(string $processId): Option
-    {
-        // Redis gives a number back as text.
-        return Option::fromValue($this->cache->get($this->outputKey($processId).':at'))->map(intval(...));
-    }
-
-    /**
-     * The end of what the process printed as its waiter last reported it; none before the first report, and while it
-     * printed nothing.
-     *
-     * @param  string  $processId
-     * @return Option<string>
-     */
-    public function outputOf(string $processId): Option
-    {
-        return Option::fromValue($this->cache->get($this->outputKey($processId)))
-            ->map(EscapeRemover::plainTextOf(...));
-    }
-
-    /**
-     * The most memory the process held until its machine last reported it; none when it reported none.
-     *
-     * @param  string  $processId
-     * @return Option<UsedMemoryData>
-     */
-    public function memoryOf(string $processId): Option
-    {
-        return Option::fromValue($this->cache->get($this->memoryKey($processId)))->flatMap(UsedMemoryData::fromReport(...));
     }
 
     /**
@@ -362,29 +268,5 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     private function table(): Builder
     {
         return $this->database->table(self::TABLE);
-    }
-
-    /**
-     * The cache key of a process's reported output.
-     */
-    private function outputKey(string $processId): string
-    {
-        return "terminal-process-output:{$processId}";
-    }
-
-    /**
-     * The cache key of the memory a process was reported to hold.
-     */
-    private function memoryKey(string $processId): string
-    {
-        return "terminal-process-memory:{$processId}";
-    }
-
-    /**
-     * The cache key that a process was seen running under.
-     */
-    private function seenKey(string $id): string
-    {
-        return "terminal-process-seen:{$id}";
     }
 }

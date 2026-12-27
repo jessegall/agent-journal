@@ -18,11 +18,10 @@ defineProps<{
 <template>
     <FoldableText
         :text="html"
-        folded-class="folded-text"
+        look="page"
         :minimum-hidden="80"
         icon="caret"
         icon-after
-        button-class="mt-2 inline-flex items-center gap-1 text-small text-text-2 hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
         :button-attributes="{ 'data-folded-rich-text-toggle': '' }"
     >
         <RichText class="text-body" :html="html" />

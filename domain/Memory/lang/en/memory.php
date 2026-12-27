@@ -105,10 +105,6 @@ return [
 
     'reader_weight' => 'Weight',
 
-    // ----------[ Refused ]----------
-
-    'refused.ended' => 'Memory :number is finished and cannot be changed to :status.',
-
     // ----------[ Resource ]----------
 
     'resource.created_notice' => 'Memory created',

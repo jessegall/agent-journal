@@ -17,7 +17,8 @@ use Domain\Automation\Dto\ActionForm;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\AgentUsers;
+use Domain\Automation\Support\ApprovalAccess;
 use Domain\Automation\Support\CheckRunnerRegistry;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
@@ -30,7 +31,8 @@ use Domain\Core\Inboxes\Models\Inbox;
 final readonly class DraftApprovalReader
 {
     public function __construct(
-        private AutomationAccess $access,
+        private AgentUsers $agentUsers,
+        private ApprovalAccess $approvalAccess,
         private ActionRegistry $actions,
         private CheckRunnerRegistry $runners,
         private AutomationHomePages $homes,
@@ -46,7 +48,7 @@ final readonly class DraftApprovalReader
      */
     public function approvalsOf(AutomationDraft $draft, Actor $viewer): array
     {
-        if (! $this->access->isDraftOfAgent($draft)) {
+        if (! $this->agentUsers->isDraftOfAgent($draft)) {
             return [];
         }
 
@@ -157,7 +159,9 @@ final readonly class DraftApprovalReader
             'input' => $input,
         ]);
 
-        if (! $this->access->isOutsideHome(ActionData::chosenFor($draft->actor_id, $chosen), $draft->actor_id)) {
+        $data = ActionData::chosenFor($draft->actor_id, $chosen);
+
+        if (! $this->approvalAccess->isOutsideHome($data, $draft->actor_id)) {
             return [];
         }
 

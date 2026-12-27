@@ -15,6 +15,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\TurnTextReceiver;
+use App\Engine\Sessions\Dto\EndedTurn;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnReply;
 use Override;
@@ -25,29 +26,9 @@ use Override;
 final class TurnCollector implements DriverListener
 {
     /**
-     * What the agent wrote at each stop the journal refused, in order.
-     *
-     * @var list<string>
-     */
-    public array $refusedStopTexts = [];
-
-    /**
-     * Whether the agent answered in the journal with its tool and did no other work since: what it closed with then
-     * only repeats that it answered, and is no part of its reply.
-     */
-    public bool $hasJustReplied = false;
-
-    /**
-     * How much of each text of the turn stands in a message already, in bytes, by the id of the text.
-     *
-     * @var array<string, int>
-     */
-    public array $lengthsInMessages = [];
-
-    /**
      * The tokens the driver reported for the turn.
      */
-    public int $usedTokens = 0;
+    public private(set) int $usedTokens = 0;
 
     /**
      * The name of the subscription of the driver's account, once the driver reported it.
@@ -104,6 +85,11 @@ final class TurnCollector implements DriverListener
     private Option $texts;
 
     /**
+     * What the journal keeps of the turn, once it ended.
+     */
+    private EndedTurn $ended;
+
+    /**
      * @param  int  $compactWindow  after how many tokens the driver compacts its context; 0 leaves it to the driver
      */
     public function __construct(private readonly int $compactWindow = 0)
@@ -113,6 +99,7 @@ final class TurnCollector implements DriverListener
         $this->finalText = None::create();
         $this->subscription = None::create();
         $this->contextPercent = None::create();
+        $this->ended = new EndedTurn();
     }
 
     /**
@@ -176,6 +163,14 @@ final class TurnCollector implements DriverListener
     {
         $this->origin = Some::create($origin);
         $this->texts = Some::create(new TurnTextStream($origin, $receivers));
+    }
+
+    /**
+     * Takes up what the journal keeps of the turn, now that it ended.
+     */
+    public function close(EndedTurn $ended): void
+    {
+        $this->ended = $ended;
     }
 
     /**
@@ -322,7 +317,7 @@ final class TurnCollector implements DriverListener
      */
     private function closingWords(): Option
     {
-        if ($this->hasJustReplied) {
+        if ($this->ended->hasJustReplied) {
             return None::create();
         }
 
@@ -332,8 +327,8 @@ final class TurnCollector implements DriverListener
     }
 
     /**
-     * Each text the agent wrote that stands in no message yet, without blanks and repeats. A driver that does not pass its words on gives those it wrote
-     * at a stop.
+     * Each text the agent wrote that stands in no message yet, without blanks and repeats. A driver that does not pass
+     * its words on gives those it wrote at a stop.
      *
      * @return list<string>
      */
@@ -341,11 +336,11 @@ final class TurnCollector implements DriverListener
     {
         $streamed = $this->texts->map(static fn (TurnTextStream $stream): array => $stream->replies())->getOrElse([]);
         $known = array_map(trim(...), $streamed);
-        $others = array_diff(array_map(trim(...), [...$this->refusedStopTexts, ...$this->finalText]), $known);
+        $others = array_diff(array_map(trim(...), [...$this->ended->refusedStopTexts, ...$this->finalText]), $known);
         $texts = [...array_map($this->unwrittenTextOf(...), array_keys($streamed), $streamed), ...$others];
         $filled = array_filter($texts, static fn (string $text): bool => Option::fromValue($text)->isDefined());
 
-        if ($this->hasJustReplied) {
+        if ($this->ended->hasJustReplied) {
             $closing = $this->finalText->map(trim(...))->map(static fn (string $text): array => [$text])->getOrElse([]);
             $filled = array_diff($filled, $closing);
         }
@@ -358,7 +353,7 @@ final class TurnCollector implements DriverListener
      */
     private function unwrittenTextOf(string $textId, string $text): string
     {
-        $written = Option::fromArraysValue($this->lengthsInMessages, $textId);
+        $written = Option::fromArraysValue($this->ended->lengthsInMessages, $textId);
 
         foreach ($written as $length) {
             return trim(substr($text, $length));

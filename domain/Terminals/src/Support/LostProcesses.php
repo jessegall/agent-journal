@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Drivers\Contracts\TerminalProcessQueue;
+use App\Drivers\Contracts\TerminalProcessReports;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
@@ -16,6 +17,7 @@ use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
+use Domain\Terminals\Enums\WaiterHeader;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -26,13 +28,6 @@ use Illuminate\Support\Carbon;
  */
 final readonly class LostProcesses
 {
-    public const string LIVE_HEADER = 'Journal-Live-Processes';
-
-    /**
-     * The header with the commands of the chat of which something may still run.
-     */
-    public const string COMMANDS_HEADER = 'Journal-Live-Commands';
-
     /**
      * The seconds to start.
      */
@@ -48,20 +43,21 @@ final readonly class LostProcesses
     public function __construct(
         private CommandBus $commands,
         private TerminalProcessQueue $queue,
+        private TerminalProcessReports $reports,
         private ShellSegmentReader $segments,
         private Repository $cache,
     ) {}
 
     /**
-     * The processes the waiter says live at the terminal; none from a waiter that sends no list, such as one of an older
-     * bundle.
+     * The processes the waiter says live at the terminal; none from a waiter that sends no list, such as one of an
+     * older bundle.
      *
      * @param  Request  $request
      * @return Option<list<string>>
      */
     public function liveIdsIn(Request $request): Option
     {
-        return self::idsIn($request, self::LIVE_HEADER);
+        return self::idsIn($request, WaiterHeader::LiveProcesses);
     }
 
     /**
@@ -71,12 +67,12 @@ final readonly class LostProcesses
     public function endFor(string $runId, Request $request): void
     {
         foreach ($this->liveIdsIn($request) as $live) {
-            $this->queue->noteRunning($live);
+            $this->reports->noteRunning($live);
 
             $this->endUnseen($runId, $live);
         }
 
-        foreach (self::idsIn($request, self::COMMANDS_HEADER) as $live) {
+        foreach (self::idsIn($request, WaiterHeader::LiveCommands) as $live) {
             $this->endMovedWithout($runId, $live);
         }
     }
@@ -123,14 +119,14 @@ final readonly class LostProcesses
      * The ids the waiter sends in the header; none without the header, such as from an older bundle.
      *
      * @param  Request  $request
-     * @param  string  $name
+     * @param  WaiterHeader  $header
      * @return Option<list<string>>
      */
-    private static function idsIn(Request $request, string $name): Option
+    private static function idsIn(Request $request, WaiterHeader $header): Option
     {
-        return Option::fromValue($request->headers->get($name))
+        return $header->in($request)
             ->filter(str_starts_with(?, 'ids='))
-            ->map(static fn (string $header): array => array_values(array_filter(explode(',', substr($header, 4)))));
+            ->map(static fn (string $ids): array => array_values(array_filter(explode(',', substr($ids, 4)))));
     }
 
     /**

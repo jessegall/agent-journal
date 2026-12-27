@@ -4,7 +4,7 @@ import BaseButton from "@components/button/BaseButton.vue";
 import SettingLine from "@components/form/SettingLine.vue";
 import Menu from "@components/menu/Menu.vue";
 import PageActionMenuItem from "@components/menu/PageActionMenuItem.vue";
-import { READER_BUTTON } from "@components/reader/readerFacts";
+import { MENU_BUTTON_LOOKS } from "@components/menu/menuButtonLooks";
 import ReaderPillWords from "@components/reader/ReaderPillWords.vue";
 import type { ReaderPillData } from "@/generated/types/core";
 import { useHostedActions } from "@shared/usePageActions";
@@ -22,16 +22,13 @@ const props = defineProps<{
     isLine?: boolean;
 }>();
 
-const LINE_VALUE =
-    "-mr-1.5 inline-flex h-6 max-w-45 min-w-0 items-center gap-1.5 rounded-control border border-transparent pr-[5px] pl-[7px] text-field text-text hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus aria-expanded:border-border-3 aria-expanded:bg-bg-2";
-
 // ----------[ Composables ]----------
 
 const { choose } = useHostedActions();
 
 // ----------[ Computed ]----------
 
-const look = computed(() => (props.isLine ? LINE_VALUE : `${READER_BUTTON} max-w-full min-w-0`));
+const look = computed(() => (props.isLine ? "value" : "fitted"));
 
 const label = computed(() =>
     props.pill.value ? `${props.pill.title}: ${props.pill.value}` : (props.pill.emptyLabel ?? props.pill.title),
@@ -46,19 +43,17 @@ const label = computed(() =>
         :data-reader-pill="pill.title.toLowerCase()"
     >
         <template v-if="pill.actions.length === 1">
-            <BaseButton :class="look" :aria-label="label" aria-haspopup="dialog" @click="choose(pill.actions[0])">
+            <BaseButton
+                :class="MENU_BUTTON_LOOKS[look]"
+                :aria-label="label"
+                aria-haspopup="dialog"
+                @click="choose(pill.actions[0])"
+            >
                 <ReaderPillWords :pill="pill" :is-line="isLine" />
             </BaseButton>
         </template>
         <template v-else>
-            <Menu
-                class="min-w-0"
-                :label="label"
-                align="left"
-                :keeps-mounted="false"
-                :trigger-class="look"
-                sheet-on-phone
-            >
+            <Menu class="min-w-0" :label="label" align="left" :keeps-mounted="false" :look="look" sheet-on-phone>
                 <template #trigger><ReaderPillWords :pill="pill" :is-line="isLine" /></template>
                 <template v-for="action in pill.actions" :key="action.label">
                     <PageActionMenuItem :action="action" />

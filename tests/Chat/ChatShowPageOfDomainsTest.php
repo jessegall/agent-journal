@@ -24,6 +24,7 @@ use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
+use Domain\Chat\Support\JournalToolWords;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -141,7 +142,7 @@ final class ChatShowPageOfDomainsTest extends EngineTestCase
         $labels = $this->domain(ToolLabelReader::class);
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('entries.items.0.text', __('memory.mark.saved'))
+            ->where('entries.items.0.text', JournalToolWords::ofRequest('memories_create')->get())
             ->where('entries.items.1.text', __('chat.action_marks.journal'))
             ->where('entries.items.2.text', $labels->labelOf('Bash'))
             ->where('entries.items.3.text', __('chat.mark_summary.unknown_tool')));

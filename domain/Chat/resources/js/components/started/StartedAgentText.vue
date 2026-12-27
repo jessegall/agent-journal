@@ -15,15 +15,17 @@ defineProps<{
     entry: WorkMessageEntryData;
 }>();
 
-const FOLDED = "started-agent-text-folded";
+const SHOWN_LINES: Partial<Record<WorkMessageEntryData["message"]["type"], number>> = {
+    report: 4,
+    message: 6,
+};
 </script>
 
 <template>
     <FoldableText
         :text="entry.html"
-        :folded-class="FOLDED"
-        :content-class="`mt-1 text-small leading-[1.55] [&_.rich-text]:text-small [&_.rich-text]:leading-[1.55] [&_.text-body]:text-small [overflow-wrap:anywhere] started-agent-text-${entry.message.type}`"
-        button-class="relative mt-0.5 -ml-1 flex h-6 items-center gap-1 rounded-control px-1 text-small text-text-3 hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"
+        look="compact"
+        :shown-lines="SHOWN_LINES[entry.message.type]"
         :content-attributes="{ 'data-started-agent-text': '' }"
         :button-attributes="{ 'data-started-agent-more': '' }"
     >
@@ -38,29 +40,3 @@ const FOLDED = "started-agent-text-folded";
         </template>
     </FoldableText>
 </template>
-
-<style>
-.started-agent-text-folded {
-    --lines: 2;
-
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: var(--lines);
-    line-clamp: var(--lines);
-}
-
-/* Folded, only the first paragraph shows, without a heading above it. */
-.started-agent-text-folded .rich-text > p:first-of-type ~ *,
-.started-agent-text-folded .rich-text > :is(h1, h2, h3, h4):first-child:not(:only-child) {
-    display: none;
-}
-
-.started-agent-text-folded.started-agent-text-report {
-    --lines: 4;
-}
-
-.started-agent-text-folded.started-agent-text-message {
-    --lines: 6;
-}
-</style>

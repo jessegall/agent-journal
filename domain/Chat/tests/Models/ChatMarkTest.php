@@ -32,7 +32,7 @@ final class ChatMarkTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        $this->mark($chat, ChatMarkType::Done, 'done');
+        $this->mark($chat, ChatMarkType::Working, 'working');
         $this->mark($chat, ChatMarkType::Using, 'first');
         $this->mark($chat, ChatMarkType::Activity, 'second');
         $this->mark($chat, ChatMarkType::Using, 'third');
@@ -40,7 +40,7 @@ final class ChatMarkTest extends EngineTestCase
         $this->pruneKeeping(ChatMark::KEPT, 2);
 
         $this->assertSame(
-            ['done', 'second', 'third'],
+            ['working', 'second', 'third'],
             ChatMark::query()->orderBy('id')->toBase()->pluck('subject')->all(),
         );
     }
@@ -78,7 +78,7 @@ final class ChatMarkTest extends EngineTestCase
     #[TestWith(['agent-change'])]
     public function test_the_database_refuses_a_mark_without_what_its_type_shows(string $type): void
     {
-        $mark = $this->mark($this->chat(), ChatMarkType::Done, 'done');
+        $mark = $this->mark($this->chat(), ChatMarkType::Working, 'working');
 
         $this->expectException(QueryException::class);
 

@@ -6,6 +6,7 @@ namespace Domain\Projects\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\StopFolderAgents\StopFolderAgentsCommand;
+use Domain\Projects\Data\ShownLinkData;
 use Domain\Projects\Http\Requests\ProjectLinkAgentEndRequest;
 use Illuminate\Http\Response;
 
@@ -23,7 +24,7 @@ final readonly class StopFolderAgentsController
     {
         $project = $request->project();
 
-        $this->commands->dispatch(new StopFolderAgentsCommand($project->id));
+        $this->commands->dispatch(new StopFolderAgentsCommand($project->id, ShownLinkData::ofProject($project)));
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

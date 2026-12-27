@@ -1,4 +1,4 @@
-import { TerminalMenuItemData, MenuNoticeData } from '../core';
+import { TerminalMenuItemData, MenuNoticeData, TerminalProcessWorkData } from '../core';
 import { TransferChangeData, TransferDirection, TransferStep } from '../projects';
 export type AgentLoginData = {
 readonly refusal: string,
@@ -40,6 +40,10 @@ readonly canType: boolean,
 readonly parentActorId: string | null,
 readonly copyBranch: string | null,
 readonly isInCopy: boolean,
+};
+export type DriverLine = {
+readonly text: string,
+readonly deliveryMethod: string | null,
 };
 export type FinishedChatType = 'cleaned-up-subagent' | 'deleted-agent' | 'deleted-chat';
 export type OpenedLocalRun = {
@@ -154,6 +158,19 @@ readonly unsupported: string[],
 };
 export type UpdateAnswer = 'always' | 'ask';
 export type UpdateFailure = 'unreached' | 'damaged' | 'unwritten' | 'refused' | 'unstarted';
+export type WaiterAbilities = {
+readonly usesSignal: boolean,
+readonly takesInterrupts: boolean,
+readonly typesSettings: boolean,
+readonly takesLine: boolean | null,
+};
+export type WaiterAction = 'interrupt' | 'settings';
+export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Machine-Memory' | 'Journal-Container-Memory';
+export type WaiterReply = {
+readonly work: TerminalProcessWorkData,
+readonly headers: Record<string, string>,
+readonly line: string | null,
+};
 export const allowTerminalChatContinuationLimits = {
     "continueCode": 16
 }

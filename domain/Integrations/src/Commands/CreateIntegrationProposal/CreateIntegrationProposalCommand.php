@@ -9,11 +9,12 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Integrations\Commands\IntegrationProposalCommand;
 use Domain\Integrations\Data\CreateIntegrationProposalData;
+use Domain\Integrations\Dto\MadeProposal;
 
 /**
  * Proposes an integration for the user of the acting agent to approve.
  *
- * @extends IntegrationProposalCommand<array<string, mixed>>
+ * @extends IntegrationProposalCommand<MadeProposal>
  */
 #[InternalCommand]
 final readonly class CreateIntegrationProposalCommand extends IntegrationProposalCommand implements AuthenticatedCommand

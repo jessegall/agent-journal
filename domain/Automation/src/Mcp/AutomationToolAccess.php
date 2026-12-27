@@ -21,9 +21,12 @@ use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Resources\AutomationRunResource;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\ApprovalAccess;
+use Domain\Automation\Support\DraftAccess;
+use Domain\Automation\Support\HomeAccess;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\Reach;
+use Domain\Automation\Support\ReachAccess;
 use Domain\Automation\Support\ServiceRegistry;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -41,7 +44,10 @@ final readonly class AutomationToolAccess
         private CurrentInbox $inbox,
         private PlaceAccessRegistry $places,
         private ActionRegistry $actions,
-        private AutomationAccess $access,
+        private HomeAccess $homeAccess,
+        private DraftAccess $draftAccess,
+        private ReachAccess $reachAccess,
+        private ApprovalAccess $approvalAccess,
         private ServiceRegistry $services,
     ) {}
 
@@ -60,7 +66,7 @@ final readonly class AutomationToolAccess
             $named = self::inboxNamed($text)->getOrThrow(AutomationRefused::notYourUsersChat());
 
             if (! $home->equals($named)) {
-                $this->access->assertChatOfItsUser($this->current->actor(), $named);
+                $this->homeAccess->assertChatOfItsUser($this->current->actor(), $named);
             }
 
             return $named;
@@ -137,7 +143,7 @@ final readonly class AutomationToolAccess
      */
     public function mayReadDraft(AutomationDraft $draft): bool
     {
-        return $this->access->mayReadDefinition($this->current->actor(), $draft->definition());
+        return $this->draftAccess->mayReadDefinition($this->current->actor(), $draft->definition());
     }
 
     /**
@@ -213,7 +219,7 @@ final readonly class AutomationToolAccess
      */
     public function mayReadReach(Reach $reach): bool
     {
-        return $this->access->mayReadReach($this->current->actor(), $reach);
+        return $this->reachAccess->mayRead($this->current->actor(), $reach);
     }
 
     /**
@@ -291,7 +297,7 @@ final readonly class AutomationToolAccess
         if ($automation->decision->is(ReachDecision::None)
             && ($this->isElsewhere($automation->homeReference())
                 || $automation->reach()->leavesHome()
-                || $this->access->isOutsideHome($automation->action, $automation->actor_id))) {
+                || $this->approvalAccess->isOutsideHome($automation->action, $automation->actor_id))) {
             throw AutomationRefused::outsideHome();
         }
     }
@@ -301,7 +307,7 @@ final readonly class AutomationToolAccess
      */
     private function isElsewhere(RecordReference $home): bool
     {
-        return $this->access->otherChatOf($this->current->actor(), $home)->isDefined();
+        return $this->homeAccess->otherChatOf($this->current->actor(), $home)->isDefined();
     }
 
     /**

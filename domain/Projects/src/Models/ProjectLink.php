@@ -11,7 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use Domain\Projects\Data\LinkProjectFolderData;
-use Domain\Projects\Data\UpdateProjectLinkData;
+use Domain\Projects\Data\ShownLinkData;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkAgentsAllowed;
 use Domain\Projects\Events\ProjectLinkAgentsStopped;
@@ -280,11 +280,11 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * Whether the choice was made on a page that showed this link, the one whose code ends at the time the page showed.
+     * Whether it is the link the page showed, the one whose code ends at the time the page showed.
      */
-    public function isShownAs(UpdateProjectLinkData $data): bool
+    public function isShownAs(ShownLinkData $shown): bool
     {
-        return $data->codeExpiresAt === $this->codeEnd();
+        return $shown->codeExpiresAt === $this->codeEnd();
     }
 
     /**

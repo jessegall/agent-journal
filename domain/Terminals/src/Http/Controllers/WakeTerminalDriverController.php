@@ -5,24 +5,18 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Drivers\Contracts\TerminalProcessQueue;
-use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\HookCall;
-use App\Engine\Sessions\Contracts\DriverRunContract;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
-use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\States\Contracts\KnownFrameReader;
-use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
+use Domain\Terminals\Dto\DriverLine;
+use Domain\Terminals\Enums\WaiterAction;
+use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Requests\TerminalWakeRequest;
 use Domain\Terminals\Http\Requests\WakeTerminalDriverOnceRequest;
-use Domain\Terminals\Menus\SettingsMenuReader;
-use Domain\Terminals\Support\LostProcesses;
-use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Domain\Terminals\Support\TurnInterrupts;
+use Domain\Terminals\Support\WaiterReportRecorder;
+use Domain\Terminals\Support\WaiterRunReader;
+use Domain\Terminals\Support\WakeLineTaker;
 use Illuminate\Http\Response;
 use Illuminate\Support\Sleep;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Gives the waiter beside a driver in a terminal the line that starts a turn of the driver, an interrupt when the user
@@ -31,34 +25,16 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class WakeTerminalDriverController
 {
     /**
-     * The header that names how the driver is reached, as its owner chose in the terminal settings.
-     */
-    public const string DELIVERY_METHOD_HEADER = 'Journal-Wake-Way';
-
-    /**
-     * The way that makes the waiter interrupt the driver's turn with Escape, in place of a line.
-     */
-    public const string INTERRUPT_WAY = 'interrupt';
-
-    /**
-     * The way of a line that sets the model or the effort of the driver, which is typed for its user and starts no turn.
-     */
-    public const string SETTINGS_WAY = 'settings';
-
-    /**
      * The longest time an idle waiter waits for work in one request.
      */
     private const int WAIT_SECONDS = 25;
 
     public function __construct(
-        private CommandBus $commands,
-        private SettingsMenuReader $settings,
         private TerminalProcessQueue $processes,
-        private LostProcesses $lost,
-        private ProcessorTimeRecorder $times,
+        private WaiterReportRecorder $reports,
         private TurnInterrupts $interrupts,
-        private KnownFrameReader $frames,
-        private DriverRunStore $runs,
+        private WakeLineTaker $lines,
+        private WaiterRunReader $runs,
     ) {}
 
     /**
@@ -66,11 +42,9 @@ final readonly class WakeTerminalDriverController
      */
     public function __invoke(TerminalWakeRequest $request): Response
     {
-        $run = $this->readRun(ActAsDriverRun::runOf($request)->id);
+        $run = $this->runs->read(ActAsDriverRun::runOf($request)->id);
 
-        $this->lost->endFor($run->id, $request);
-
-        $this->times->record($run->actorId, $request);
+        $this->reports->record($run, $request);
 
         for ($second = 0; $second <= self::WAIT_SECONDS; $second++) {
             if ($run->isEnded) {
@@ -84,19 +58,17 @@ final readonly class WakeTerminalDriverController
             if ($run->isWorkingOnTurn() || $this->processes->hasWork($run->id)) {
                 return new Response(
                     status: Response::HTTP_NO_CONTENT,
-                    headers: [TakeTerminalProcessWorkController::POLL_HEADER => 'yes'],
+                    headers: [WaiterHeader::PollSoon->value => 'yes'],
                 );
             }
 
-            $reply = $this->lineFor($run);
-
-            if ($reply->getStatusCode() === Response::HTTP_OK) {
-                return $reply;
+            foreach ($this->lines->takeFor($run) as $line) {
+                return self::lineReply($line);
             }
 
             if ($second < self::WAIT_SECONDS) {
                 Sleep::for(1)->second();
-                $run = $this->readRun($run->id);
+                $run = $this->runs->read($run->id);
             }
         }
 
@@ -113,7 +85,7 @@ final readonly class WakeTerminalDriverController
      */
     public function once(WakeTerminalDriverOnceRequest $request): Response
     {
-        $run = $this->readRun(ActAsDriverRun::runOf($request)->id);
+        $run = $this->runs->read(ActAsDriverRun::runOf($request)->id);
 
         if ($this->interrupts->takeFor($run)) {
             return self::interruptReply();
@@ -123,27 +95,7 @@ final readonly class WakeTerminalDriverController
             return self::noLine();
         }
 
-        return $this->lineFor($run);
-    }
-
-    /**
-     * The line that starts a turn now. The states of an agent are read only when one of them can give it, as that locks
-     * its stack.
-     */
-    public function lineFor(DriverRunContract $run): Response
-    {
-        if (! $this->frames->canAnswer($run->actorId, HookType::WakeRequested)) {
-            return self::noLine();
-        }
-
-        $call = HookCall::ofHookType(HookType::WakeRequested);
-        $reply = $this->commands->dispatch(new ListenHookCommand($run->actorId, $call));
-
-        foreach ($reply->context as $line) {
-            return $this->waitingLine($run, $line);
-        }
-
-        return self::noLine();
+        return $this->lines->takeFor($run)->map(self::lineReply(...))->getOrElse(self::noLine());
     }
 
     /**
@@ -159,30 +111,22 @@ final readonly class WakeTerminalDriverController
      */
     private static function interruptReply(): Response
     {
-        return new Response(status: Response::HTTP_OK, headers: [self::DELIVERY_METHOD_HEADER => self::INTERRUPT_WAY]);
+        $headers = [WaiterHeader::DeliveryMethod->value => WaiterAction::Interrupt->value];
+
+        return new Response(status: Response::HTTP_OK, headers: $headers);
     }
 
     /**
-     * The waiting line as text, naming the way to reach the driver when the run belongs to a terminal chat.
+     * The line as text, naming the way to reach the driver when the run belongs to a terminal chat.
      */
-    private function waitingLine(DriverRunContract $run, string $line): Response
+    private static function lineReply(DriverLine $line): Response
     {
-        $response = new Response($line, Response::HTTP_OK, ['Content-Type' => 'text/plain; charset=utf-8']);
+        $response = new Response($line->text, Response::HTTP_OK, ['Content-Type' => 'text/plain; charset=utf-8']);
 
-        foreach ($this->settings->deliveryMethodOf($run->id) as $deliveryMethod) {
-            $response->headers->set(self::DELIVERY_METHOD_HEADER, $deliveryMethod);
+        foreach ($line->deliveryMethod as $deliveryMethod) {
+            $response->headers->set(WaiterHeader::DeliveryMethod->value, $deliveryMethod);
         }
 
         return $response;
-    }
-
-    /**
-     * The run as it is now, with whether its driver works on a turn.
-     */
-    private function readRun(string $runId): DriverRunContract
-    {
-        $filters = DriverRunFilters::all()->only($runId)->withActivity();
-
-        return $this->runs->findFirst($filters)->getOrThrow(new NotFoundHttpException());
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
-use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\ProcessActivityData;
@@ -22,7 +21,7 @@ final readonly class ProcessActivityReader
     private const int LINE_CHARACTERS_LIMIT = 160;
 
     public function __construct(
-        private DriverRegistry $drivers,
+        private ProcessMachineResolver $machines,
         private ShellSegmentReader $segments,
         private ProcessorTimeCache $times,
     ) {}
@@ -57,8 +56,8 @@ final readonly class ProcessActivityReader
         $actorId = $process->machineActorId();
         $latest = now()->subMinutes($minutes)->getTimestamp();
 
-        $hasPrinted = $this->drivers->processLauncherFor($process->processDriver())
-            ->lastPrintedAt($actorId, $process->id)
+        $hasPrinted = $this->machines->at($process->location())
+            ->lastPrintedAt()
             ->filter(static fn (int $at): bool => $at > $latest)
             ->isDefined();
 
@@ -77,8 +76,8 @@ final readonly class ProcessActivityReader
      */
     public function lastLineOf(Process $process): Option
     {
-        return $this->drivers->processLauncherFor($process->processDriver())
-            ->outputOf($process->machineActorId(), $process->id)
+        return $this->machines->at($process->location())
+            ->output()
             ->map(static fn (string $output): array => preg_split('/\R/', trim($output)) ?: [])
             ->map(static fn (array $lines): string => trim((string) array_last($lines)))
             ->filter(filled(...))
@@ -95,9 +94,8 @@ final readonly class ProcessActivityReader
     {
         $now = now()->getTimestamp();
 
-        $launcher = $this->drivers->processLauncherFor($process->processDriver());
-
-        return $launcher->lastPrintedAt($process->machineActorId(), $process->id)
+        return $this->machines->at($process->location())
+            ->lastPrintedAt()
             ->map(static fn (int $at): int => intdiv(max(0, $now - $at), 60));
     }
 }

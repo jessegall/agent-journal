@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Shell;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
@@ -27,7 +26,7 @@ final readonly class UnreportedProcessFinisher
     private const string ROUND = 'unreported-processes';
 
     public function __construct(
-        private DriverRegistry $drivers,
+        private ProcessMachineResolver $machines,
         private CommandBus $commands,
         private ProcessRound $round,
     ) {}
@@ -41,12 +40,10 @@ final readonly class UnreportedProcessFinisher
         $running = Process::query()->runningInBackground()->unchangedSince($since);
 
         foreach ($this->round->next(self::ROUND, $running) as $process) {
-            $launcher = $this->drivers->processLauncherFor($process->processDriver());
-            $actorId = $process->machineActorId();
+            $machine = $this->machines->at($process->location());
 
-            foreach ($launcher->unreportedEndOf($actorId, $process->id) as $code) {
-                $output = $launcher->outputOf($actorId, $process->id);
-                $data = FinishProcessData::new($code, $output, $launcher->usedMemoryOf($actorId, $process->id));
+            foreach ($machine->unreportedEnd() as $code) {
+                $data = FinishProcessData::new($code, $machine->output(), $machine->usedMemory());
 
                 $this->commands->dispatch(new FinishProcessCommand($process->id, $data));
             }

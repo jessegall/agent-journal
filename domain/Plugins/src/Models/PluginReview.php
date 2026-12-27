@@ -223,43 +223,6 @@ final class PluginReview extends ChildModel
         return ($this->state->is(ReviewStatus::Given) || $this->isInTime()) && $this->isStillApproved();
     }
 
-    // ----------[ Scopes ]----------
-
-    /**
-     * Keeps the reviews an agent still works on.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function running(Builder $query): void
-    {
-        $query->where('state', ReviewStatus::Running);
-    }
-
-    /**
-     * Keeps the reviews of the run, the newest first.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $runId
-     */
-    #[Scope]
-    protected function newestOfRun(Builder $query, string $runId): void
-    {
-        $query->where('run_id', $runId)->latest('id');
-    }
-
-    /**
-     * Keeps the reviews the agent works on or gave.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $agentActorId
-     */
-    #[Scope]
-    protected function openTo(Builder $query, string $agentActorId): void
-    {
-        $query->where('agent_actor_id', $agentActorId)->whereIn('state', [ReviewStatus::Running, ReviewStatus::Given]);
-    }
-
     // ----------[ Getters ]----------
 
     /**
@@ -312,5 +275,42 @@ final class PluginReview extends ChildModel
     private function raiseChanged(): void
     {
         $this->raise(new PluginReviewChanged($this->plugin_id, $this->run_id, $this->id, $this->state));
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the reviews an agent still works on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function running(Builder $query): void
+    {
+        $query->where('state', ReviewStatus::Running);
+    }
+
+    /**
+     * Keeps the reviews of the run, the newest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     */
+    #[Scope]
+    protected function newestOfRun(Builder $query, string $runId): void
+    {
+        $query->where('run_id', $runId)->latest('id');
+    }
+
+    /**
+     * Keeps the reviews the agent works on or gave.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $agentActorId
+     */
+    #[Scope]
+    protected function openTo(Builder $query, string $agentActorId): void
+    {
+        $query->where('agent_actor_id', $agentActorId)->whereIn('state', [ReviewStatus::Running, ReviewStatus::Given]);
     }
 }

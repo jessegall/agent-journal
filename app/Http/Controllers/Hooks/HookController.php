@@ -5,32 +5,28 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hooks;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Bus\Contracts\DisplayDelivery;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\CallerResolver;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Engine\Sessions\Contracts\PreparedStartRegistry;
+use App\Engine\Sessions\Dto\HookReply;
 use App\Engine\Sessions\Dto\HookRequest;
-use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
-use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Sessions\HookId;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunEntrance;
+use App\Engine\Sessions\SessionStartHandler;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Requests\HookStoreRequest;
 use App\Mcp\ToolUseReader;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -55,9 +51,7 @@ final readonly class HookController
     public function __construct(
         private AccountProviderRegistry $providers,
         private CommandBus $commands,
-        private PreparedStartRegistry $starts,
-        private DisplayDelivery $delivery,
-        private Dispatcher $events,
+        private SessionStartHandler $starts,
         private ToolUseReader $toolUses,
         private Settings $settings,
         private CallerResolver $callers,
@@ -83,23 +77,26 @@ final readonly class HookController
     private function replyTo(Request $request, string $provider, DriverRun $run): array
     {
         $hooks = $this->providers->hooksFor($provider)->getOrThrow(new NotFoundHttpException());
-        $hookId = HookId::next();
         $reported = $hooks->callOf($request->json()->all(), $run->working_folder);
-        $call = $this->toolUses->withToolUse($reported)->withHookId($hookId);
+        $call = $this->toolUses->withToolUse($reported);
 
         if ($call->isNativeStart()) {
             return ['exitCode' => 0];
         }
 
         if ($call->isOf(HookType::SessionStarted)) {
-            return $this->replyToStart($request, $hooks, $run, $call, $hookId);
+            $started = $this->starts->replyTo($hooks, $run->origin(), $call, $this->sendingOf($request));
+
+            return $this->shownReplyOf($hooks, $run, $started);
         }
+
+        $call = $call->withHookId(HookId::next());
 
         $response = $this->callers->runOfHook($run, $call)
             ->map($this->responseIn($request, ?, $call))
             ->getOrCall(fn (): HookResponse => $this->responseToUnknown($run, $call));
 
-        $reply = $this->shownReplyOf($hooks, $run, $call, $response, $hooks->replyOf($call, $response));
+        $reply = $this->shownReplyOf($hooks, $run, HookReply::of($hooks, $call, $response));
 
         if (! $response->isReadOnly) {
             return $reply;
@@ -119,7 +116,7 @@ final readonly class HookController
     {
         $this->entrance->enter($run);
 
-        return $this->responseTo($request, $run, $call);
+        return $this->commands->dispatch(new ReceiveHookCallCommand($run->id, $call, $this->sendingOf($request)));
     }
 
     /**
@@ -140,124 +137,34 @@ final readonly class HookController
     }
 
     /**
-     * The reply to a session start, which is admitted first and kept with the text it was sent.
-     *
-     * @param  Request  $request
-     * @param  ProviderHookProtocol  $hooks
-     * @param  DriverRun  $run
-     * @param  HookCall  $call
-     * @param  string  $hookId
-     * @return array{stdout?: string, stderr?: string, exitCode: int}
-     */
-    private function replyToStart(
-        Request $request,
-        ProviderHookProtocol $hooks,
-        DriverRun $run,
-        HookCall $call,
-        string $hookId,
-    ): array {
-        $origin = $run->origin();
-
-        $this->starts->admit($origin, $hookId);
-
-        $response = $this->responseTo($request, $run, $call);
-        $reply = $hooks->replyOf($call, $response);
-        $stdout = Option::fromValue($reply['stdout'] ?? null);
-
-        $this->prepareStart($origin, $hookId, $call, $response, $stdout);
-
-        return $this->shownReplyOf($hooks, $run, $call, $response, $reply);
-    }
-
-    /**
      * The reply as it is, or, for a terminal while the developer setting is on, with the context lines shown there.
      *
      * @param  ProviderHookProtocol  $hooks
      * @param  DriverRun  $run
-     * @param  HookCall  $call
-     * @param  HookResponse  $response
-     * @param  array{stdout?: string, stderr?: string, exitCode: int}  $reply
+     * @param  HookReply  $answered
      * @return array{stdout?: string, stderr?: string, exitCode: int}
      */
-    private function shownReplyOf(
-        ProviderHookProtocol $hooks,
-        DriverRun $run,
-        HookCall $call,
-        HookResponse $response,
-        array $reply,
-    ): array {
+    private function shownReplyOf(ProviderHookProtocol $hooks, DriverRun $run, HookReply $answered): array
+    {
         if (
             ! $run->type->is(DriverRunType::Terminal)
             || ! $this->settings->switchOf(ProviderHookProtocol::SHOW_CONTEXT)
         ) {
-            return $reply;
+            return $answered->reply;
         }
 
-        return $hooks->withShownContext($reply, $call, $response);
+        return $hooks->withShownContext($answered->reply, $answered->call, $answered->response);
     }
 
     /**
-     * What the states answer the call, which is recorded right after they decided.
+     * The name the hook script gives the call each time it sends it; none for a call without one.
+     *
+     * @param  Request  $request
+     * @return Option<HookRequest>
      */
-    private function responseTo(Request $request, DriverRun $run, HookCall $call): HookResponse
+    private function sendingOf(Request $request): Option
     {
-        $sending = Option::fromValue($request->header(self::KEY_HEADER))
+        return Option::fromValue($request->header(self::KEY_HEADER))
             ->map(static fn (string $key): HookRequest => HookRequest::of($key, $request->getContent()));
-
-        return $this->commands->dispatch(new ReceiveHookCallCommand($run->id, $call, $sending));
-    }
-
-    /**
-     * Keeps an allowed start with the exact text it was sent and says it was prepared; a refused start and
-     * one sent again keep nothing, and a failure here never changes the reply.
-     *
-     * @param  RunOrigin  $origin
-     * @param  string  $hookId
-     * @param  HookCall  $call
-     * @param  HookResponse  $response
-     * @param  Option<string>  $stdout
-     * @return void
-     */
-    private function prepareStart(
-        RunOrigin $origin,
-        string $hookId,
-        HookCall $call,
-        HookResponse $response,
-        Option $stdout = new None(),
-    ): void {
-        if ($response->isRepeated || $response->decision->isRefusal()) {
-            $this->starts->forget($hookId);
-
-            return;
-        }
-
-        $this->delivery->attempt(
-            SessionReplyPrepared::class,
-            fn () => $this->announceStart($origin, $hookId, $call, $stdout),
-        );
-    }
-
-    /**
-     * Keeps the start for the rest of the request while its event is sent, and lets go of it after.
-     *
-     * @param  RunOrigin  $origin
-     * @param  string  $hookId
-     * @param  HookCall  $call
-     * @param  Option<string>  $stdout
-     * @return void
-     */
-    private function announceStart(
-        RunOrigin $origin,
-        string $hookId,
-        HookCall $call,
-        Option $stdout = new None(),
-    ): void {
-        try {
-            $this->starts->keep($origin, $hookId, $call->isAfterCompaction(), $stdout);
-
-            $this->events->dispatch(new SessionReplyPrepared($origin, $hookId));
-        } finally {
-            $this->starts->forget($hookId);
-        }
     }
 }

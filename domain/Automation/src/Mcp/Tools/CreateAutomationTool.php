@@ -23,12 +23,14 @@ use Override;
 /**
  * Creates an automation in the verified home.
  */
-#[Name('automations_create')]
+#[Name(self::NAME)]
 #[RequiresSkill('automations')]
 #[Policy(Automation::class, Authorize::Create)]
 #[Description('automation.mcp.tools.create.description')]
 final class CreateAutomationTool extends CommandTool
 {
+    public const string NAME = 'automations_create';
+
     protected string $command = CreateAutomationCommand::class;
 
     public function __construct(

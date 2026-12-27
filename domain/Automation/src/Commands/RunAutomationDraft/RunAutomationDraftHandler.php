@@ -17,8 +17,10 @@ use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Jobs\PerformCheck;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationDraft;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\DraftAccess;
 use Domain\Automation\Support\DraftAssembler;
+use Domain\Automation\Support\EditorAccess;
+use Domain\Automation\Support\ReachAccess;
 use Generator;
 
 #[Handles(RunAutomationDraftCommand::class)]
@@ -26,7 +28,9 @@ final readonly class RunAutomationDraftHandler extends CommandHandler
 {
     public function __construct(
         private DraftAssembler $assembler,
-        private AutomationAccess $access,
+        private DraftAccess $draftAccess,
+        private ReachAccess $reachAccess,
+        private EditorAccess $editorAccess,
         private CauseChain $chain,
     ) {}
 
@@ -49,16 +53,16 @@ final readonly class RunAutomationDraftHandler extends CommandHandler
 
         $draft->assertVersion($command->version);
 
-        $this->access->assertMayStartDraft($actor, $draft);
+        $this->draftAccess->assertMayStart($actor, $draft);
 
         $drafted = $this->assembler->assemble($draft, $actor);
         $automation = $trial->getOrCall(static fn () => Automation::forDraft($drafted->maker));
 
-        $automation->takeDraft($drafted, $this->access);
+        $automation->takeDraft($drafted, $this->editorAccess);
 
         $draft->keepTrial($automation);
 
-        $this->access->assertMayRun($actor, $automation);
+        $this->reachAccess->assertMayRun($actor, $automation);
 
         if ($automation->trigger->isCheck()) {
             foreach ($automation->startCheck(manual: true) as $attempt) {

@@ -58,7 +58,7 @@ final class StartTerminalSessionRequest extends TerminalRequest
         $isHeldUsable = $provider->terminalDriver()::signsInWithHeldAccounts();
 
         return $this->optionalString('account')
-            ->filter(static fn (string $id): bool => $id !== 'local')
+            ->filter(static fn (string $id): bool => $id !== StartSelection::MACHINE_LOGIN)
             ->filter(static fn (): bool => $isHeldUsable);
     }
 

@@ -161,6 +161,16 @@
             "@php -r \"is_file('_ide_helper_models.php') && unlink('_ide_helper_models.php');\"",
             "pint --dirty --format agent"
         ],
+        "generated": [
+            "Composer\\Config::disableProcessTimeout",
+            "@models:docs",
+            "@php tools/refactor relation-api --apply",
+            "@php tools/refactor data-builder --apply",
+            "@php tools/refactor resource-shapes --apply",
+            "@php tools/refactor list-migrations --apply",
+            "npm run types:generate",
+            "pint --dirty --format agent"
+        ],
         "ide:helpers": [
             "@php -d memory_limit=1G artisan ide-helper:generate",
             "@php artisan ide-helper:meta"

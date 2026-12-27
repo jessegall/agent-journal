@@ -3,7 +3,6 @@ import { computed } from "vue";
 import type { SelectChoice } from "@components/form/Select.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
-import { FACT_VALUE } from "./factValue";
 
 /**
  * A value of an automation out of a few, as plain words that open a menu of the choices.
@@ -24,7 +23,7 @@ const chosenLabel = computed(() => props.options.find((option) => option.value =
 </script>
 
 <template>
-    <Menu :label="label" :trigger-class="FACT_VALUE" align="left" :width="200">
+    <Menu :label="label" look="fact" align="left" :width="200">
         <template #trigger>{{ chosenLabel }}</template>
         <template v-for="option in options" :key="option.value">
             <MenuItem radio :checked="option.value === value" @click="value = option.value">

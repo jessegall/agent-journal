@@ -17,7 +17,13 @@ use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationResource;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\AgentUsers;
+use Domain\Automation\Support\ApprovalAccess;
+use Domain\Automation\Support\DraftAccess;
+use Domain\Automation\Support\EditorAccess;
+use Domain\Automation\Support\HomeAccess;
+use Domain\Automation\Support\ReachAccess;
+use Domain\Automation\Support\WorkAccess;
 use Override;
 use Tests\Fixtures\DockCards\Bookmark;
 use Tests\Fixtures\DockCards\BookmarksDomain;
@@ -29,6 +35,19 @@ use Tests\Support\SeedsBookmarks;
 trait MakesAutomations
 {
     use SeedsBookmarks;
+
+    /**
+     * What a request makes once to decide on access.
+     */
+    private const array KEPT_ACCESS = [
+        AgentUsers::class,
+        ApprovalAccess::class,
+        DraftAccess::class,
+        EditorAccess::class,
+        HomeAccess::class,
+        ReachAccess::class,
+        WorkAccess::class,
+    ];
 
     /**
      * {@inheritDoc}
@@ -89,7 +108,9 @@ trait MakesAutomations
     {
         $this->restartDomains();
 
-        $this->app->forgetInstance(AutomationAccess::class);
+        foreach (self::KEPT_ACCESS as $kept) {
+            $this->app->forgetInstance($kept);
+        }
     }
 
     /**

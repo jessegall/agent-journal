@@ -49,6 +49,11 @@ readonly word: string,
 readonly choices: PageActionData[],
 readonly turn: PageActionData,
 };
+export type ActionCallResult = {
+readonly output: ActionOutputData | null,
+readonly change: IntegrationChangeResource | null,
+readonly refusal: undefined | null,
+};
 export type ActionChange = 'changed' | 'new' | 'removed' | 'unchanged';
 export type ActionChoiceData = {
 readonly isAll: boolean,
@@ -1147,6 +1152,10 @@ detail: ListDetailData | null,
 selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type MadeProposal = {
+readonly proposalId: string,
+readonly leftOut: LeftOutAction[],
 };
 export type ManifestDiagnostic = {
 readonly file: string,

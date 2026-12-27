@@ -51,6 +51,7 @@ use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Commands\GiveProjectToChat\GiveProjectToChatCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
+use Domain\Projects\Commands\KeepLinkedFiles\KeepLinkedFilesCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
@@ -70,9 +71,9 @@ use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionComman
 use Domain\Projects\Commands\StopFolderAgents\StopFolderAgentsCommand;
 use Domain\Projects\Commands\StopFolderWork\StopFolderWorkCommand;
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
+use Domain\Projects\Commands\UnlinkProjectFolder\UnlinkProjectFolderCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
-use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Commands\WriteFolderFile\WriteFolderFileCommand;
@@ -181,7 +182,8 @@ use Override;
         WriteFolderFileCommand::class,
         StartFolderWorkCommand::class,
         StopFolderWorkCommand::class,
-        UpdateProjectLinkCommand::class,
+        KeepLinkedFilesCommand::class,
+        UnlinkProjectFolderCommand::class,
         StartStorageInspectionCommand::class,
         RecordStorageInspectionCommand::class,
         StartInstallationInspectionCommand::class,

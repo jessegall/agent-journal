@@ -10,10 +10,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
-use App\Engine\Reflection\Exceptions\AttributeMissing;
 use App\Engine\Reflection\Exceptions\ClassMissing;
 use App\Engine\Reflection\Exceptions\MethodMissing;
-use App\Engine\Reflection\Exceptions\ParameterNotNative;
 use App\Engine\Reflection\Exceptions\PropertyMissing;
 use Closure;
 use Error;
@@ -26,7 +24,6 @@ use ReflectionEnumUnitCase;
 use ReflectionFunction;
 use ReflectionMethod;
 use ReflectionNamedType;
-use ReflectionParameter;
 use ReflectionProperty;
 use Traversable;
 use UnitEnum;
@@ -291,31 +288,6 @@ final class Reflector implements InstanceComparator
     }
 
     /**
-     * The class a closure was made in, such as the resolver whose static method a first-class callable names; none
-     * for a closure made outside a class.
-     *
-     * @param  Closure  $closure
-     * @return Option<class-string>
-     */
-    public static function closureClass(Closure $closure): Option
-    {
-        $class = new ReflectionFunction($closure)->getClosureScopeClass();
-
-        return Option::fromValue($class?->getName());
-    }
-
-    /**
-     * Whether the closure's parameter at the position is declared to take an Option.
-     */
-    public static function acceptsOptionAt(Closure $closure, int $position): bool
-    {
-        $parameter = new ReflectionFunction($closure)->getParameters()[$position] ?? null;
-        $type = $parameter?->getType();
-
-        return $type !== null && str_contains((string) $type, Option::class);
-    }
-
-    /**
      * Where a closure is written, as its file and first line, such as /app/Listeners/Probe.php:12.
      */
     public static function locationOf(Closure $closure): string
@@ -521,25 +493,6 @@ final class Reflector implements InstanceComparator
     }
 
     /**
-     * The parameter Laravel's container hands a contextual attribute, as the native parameter it is.
-     *
-     * @param  object  $parameter
-     * @return ReflectedParameter
-     *
-     * @throws ParameterNotNative
-     */
-    public static function containerParameter(object $parameter): ReflectedParameter
-    {
-        if (! self::isReflectionParameter($parameter)) {
-            throw ParameterNotNative::of($parameter);
-        }
-
-        $method = $parameter->getDeclaringFunction()->getName();
-
-        return new ReflectedParameter($parameter, $method);
-    }
-
-    /**
      * Whether the named class exists and extends or implements the type, read from its name alone, for a name a
      * declaration or a scan hands over as plain text.
      *
@@ -710,22 +663,6 @@ final class Reflector implements InstanceComparator
     }
 
     /**
-     * Whether nothing of it changes once built: a readonly class, or a class whose own properties are all readonly, as
-     * a Laravel Data class declares them over a base class that is not readonly.
-     */
-    public function isImmutable(): bool
-    {
-        if ($this->type->isReadOnly()) {
-            return true;
-        }
-
-        return array_all(
-            $this->declaredProperties(),
-            fn (ReflectedProperty $property) => $property->isReadOnly() || $property->isReadOnlyView(),
-        );
-    }
-
-    /**
      * Whether new can build it: a class that is not abstract, an interface, a trait or an enum, with a public
      * constructor or none.
      */
@@ -768,28 +705,6 @@ final class Reflector implements InstanceComparator
     }
 
     /**
-     * A new lazy ghost whose initializer runs only when a property its constructor promotes is first read; every other
-     * property keeps its default without initializing the object.
-     *
-     * @param  callable(T): void  $initializer
-     * @return T
-     */
-    public function newLazilyConstructed(callable $initializer): object
-    {
-        $ghost = $this->type->newLazyGhost($initializer);
-
-        foreach ($this->properties() as $property) {
-            if ($this->usesDeclaredPropertyType($property)) {
-                continue;
-            }
-
-            $property->skipLazyInitialization($ghost);
-        }
-
-        return $ghost;
-    }
-
-    /**
      * Every property, its own and inherited, in the order PHP lists them.
      *
      * @return list<ReflectedProperty>
@@ -823,23 +738,6 @@ final class Reflector implements InstanceComparator
     public function hasProperty(string $name): bool
     {
         return $this->type->hasProperty($name);
-    }
-
-    /**
-     * The class that declares the constant of this name, its own or one up its lineage; none when no class does.
-     *
-     * @param  string  $name
-     * @return Option<class-string>
-     */
-    public function declaringClassOfConstant(string $name): Option
-    {
-        $constant = $this->type->getReflectionConstant($name);
-
-        if ($constant === false) {
-            return None::create();
-        }
-
-        return Some::create($constant->getDeclaringClass()->getName());
     }
 
     /**
@@ -879,14 +777,6 @@ final class Reflector implements InstanceComparator
         }
 
         return $this->method($name)->isPublicInstance();
-    }
-
-    /**
-     * Calls the named method on the target and answers what it returns.
-     */
-    public function invokeMethod(string $name, object $target, mixed ...$arguments): mixed
-    {
-        return $this->method($name)->invokeOn($target, ...$arguments);
     }
 
     /**
@@ -955,21 +845,6 @@ final class Reflector implements InstanceComparator
         );
 
         return Option::fromValue($carrying);
-    }
-
-    /**
-     * The attribute of this class or of the nearest class it extends that carries one.
-     *
-     * @template A of object
-     *
-     * @param  class-string<A>  $type
-     * @return A
-     *
-     * @throws AttributeMissing
-     */
-    public function inheritedAttribute(string $type): object
-    {
-        return $this->findClassWithAttribute($type)->getOrElse($this)->attribute($type);
     }
 
     /**
@@ -1296,22 +1171,6 @@ final class Reflector implements InstanceComparator
     }
 
     /**
-     * Whether the object is the native reflection of a parameter.
-     *
-     * @param  object  $parameter
-     *
-     * @phpstan-assert-if-true ReflectionParameter $parameter
-     *
-     * @phpstan-assert-if-false !\ReflectionParameter $parameter
-     *
-     * @return bool
-     */
-    private static function isReflectionParameter(object $parameter): bool
-    {
-        return $parameter instanceof ReflectionParameter;
-    }
-
-    /**
      * Whether the name is among the captured variables.
      *
      * @param  string  $name
@@ -1335,14 +1194,6 @@ final class Reflector implements InstanceComparator
     private static function hasEnumType(string $name): bool
     {
         return enum_exists($name);
-    }
-
-    /**
-     * Whether the property takes its type from its declaration, being promoted or static.
-     */
-    private function usesDeclaredPropertyType(ReflectedProperty $property): bool
-    {
-        return $property->isPromoted() || $property->isStatic();
     }
 
     /**

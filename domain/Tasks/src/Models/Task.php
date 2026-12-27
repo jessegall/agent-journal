@@ -435,6 +435,16 @@ final class Task extends RootModel implements
         $this->raise(new TaskRead($this->id, $actor->actorId()));
     }
 
+    /**
+     * Supplies the project from a batch read, if the task has one.
+     *
+     * @param  Option<ProjectName>  $project
+     */
+    public function withProjectName(Option $project): void
+    {
+        $this->selectedProject = $project;
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -633,16 +643,6 @@ final class Task extends RootModel implements
         }
 
         return $this->selectedProject;
-    }
-
-    /**
-     * Supplies the project from a batch read, if the task has one.
-     *
-     * @param  Option<ProjectName>  $project
-     */
-    public function withProjectName(Option $project): void
-    {
-        $this->selectedProject = $project;
     }
 
     /**

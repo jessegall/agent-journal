@@ -32,7 +32,7 @@ final readonly class RunWorker
 
     public function __construct(
         private ActionRegistry $actions,
-        private AutomationAccess $access,
+        private HomeAccess $access,
         private CurrentActor $current,
         private DriverRunStore $runs,
     ) {}
@@ -56,7 +56,7 @@ final readonly class RunWorker
         $action = $this->actions->actionOf($automation->action->key);
         $execution = Execution::ofRun($automation, $run);
 
-        if (! $this->access->mayWriteInHome($maker, $automation)) {
+        if (! $this->access->mayWrite($maker, $automation)) {
             throw AutomationRefused::makerMayNotWrite($maker->name());
         }
 

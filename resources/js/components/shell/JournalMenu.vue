@@ -47,14 +47,6 @@ const { installation } = useAppContext();
 const health = useHealth();
 const host = useMenuHost();
 
-// ----------[ Computed ]----------
-
-const triggerClass = computed(() => {
-    const shape = props.isMini ? "size-8 justify-center" : "min-h-7 max-w-full gap-[7px] px-1.5 py-1 text-left";
-
-    return `min-w-0 rounded-button text-text transition-colors duration-(--duration-hover) hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-expanded:bg-sel max-[760px]:min-h-11 max-[760px]:gap-[9px] max-[760px]:px-2 ${shape}`;
-});
-
 // ----------[ Watchers ]----------
 
 watch(
@@ -96,7 +88,7 @@ function holdsHealth(item: MenuItemData): boolean {
             align="left"
             :width="240"
             :keeps-mounted="false"
-            :trigger-class="triggerClass"
+            :look="isMini ? 'journal-small' : 'journal'"
             raised
             sheet-on-phone
             class="min-w-0"

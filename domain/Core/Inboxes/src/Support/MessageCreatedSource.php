@@ -9,7 +9,6 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\EventSource;
 use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -44,15 +43,7 @@ final readonly class MessageCreatedSource implements EventSource
         $routes = [];
 
         foreach ($messages->get() as $message) {
-            $body = $event->bodyAtCreation();
-
-            if ($body->isEmpty() && $message->version === 1) {
-                $body = new Some($message->body);
-            }
-
-            foreach ($body as $text) {
-                $routes[] = $message->asRoute($text);
-            }
+            $routes[] = $message->asRoute($event->originalBody);
         }
 
         return $routes;

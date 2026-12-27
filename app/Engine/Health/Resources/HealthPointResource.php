@@ -28,7 +28,7 @@ final class HealthPointResource extends JournalResource
      * @param  float  $limit
      * @param  Option<string>  $total
      * @param  Option<string>  $journalShare
-     * @param  array<array-key, mixed>  $causes
+     * @param  list<array<string, mixed>>  $causes
      * @param  Option<string>  $nearSince
      * @param  Carbon  $measuredAt
      */

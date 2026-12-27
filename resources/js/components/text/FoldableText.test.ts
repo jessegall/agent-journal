@@ -12,16 +12,16 @@ it("opens and folds a long text, and keeps short text whole", async () => {
     const height = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(120);
 
     const view = mount(FoldableText, {
-        props: { text: "Words", foldedClass: "folded" },
+        props: { text: "Words", look: "plain" },
         slots: { default: "Words", label: "More" },
     });
     await nextTick();
     const toggle = view.get("button");
 
-    expect(view.get(".folded").text()).toBe("Words");
+    expect(view.get(".line-clamp-3").text()).toBe("Words");
     expect(toggle.attributes("aria-expanded")).toBe("false");
     await toggle.trigger("click");
-    expect(view.find(".folded").exists()).toBe(false);
+    expect(view.find(".line-clamp-3").exists()).toBe(false);
     expect(toggle.attributes("aria-expanded")).toBe("true");
 
     height.mockReturnValue(40);

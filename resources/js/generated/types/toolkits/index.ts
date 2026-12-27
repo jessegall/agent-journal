@@ -27,19 +27,11 @@ readonly archive: ToolkitArchiveResource,
 readonly line: string,
 readonly save: PageActionData,
 };
-export type AttemptObservation = {
-readonly operation: AttemptOperation,
-readonly queuedVersion: number,
-readonly number: number,
-readonly secret: string,
-readonly release: string,
-readonly step: string | null,
-readonly probe: ProgramProbeData | null,
-readonly imageDigest: string | null,
+export type AttemptEnd = {
 readonly hasFailedInstall: boolean,
+readonly imageDigest: string | null,
 readonly output: string | null,
 };
-export type AttemptOperation = 'claim' | 'checkpoint' | 'finish';
 export type AttemptOutcomeData = {
 readonly status: BuildStatus,
 readonly refusedTools: string[],
@@ -88,6 +80,10 @@ readonly exports: Record<string, string>,
 readonly programs: AvailableProgram[],
 readonly baseCommands: string[],
 readonly deadline: string,
+};
+export type BuildWorker = {
+readonly secret: string,
+readonly release: string,
 };
 export type CatalogueChange = {
 readonly previous: undefined | null,

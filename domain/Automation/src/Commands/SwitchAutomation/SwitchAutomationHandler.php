@@ -9,12 +9,17 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Automation;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\ReachAccess;
+use Domain\Automation\Support\WorkAccess;
 
 #[Handles(SwitchAutomationCommand::class)]
 final readonly class SwitchAutomationHandler extends CommandHandler
 {
-    public function __construct(private AutomationAccess $access, private CurrentActor $current) {}
+    public function __construct(
+        private ReachAccess $reachAccess,
+        private WorkAccess $workAccess,
+        private CurrentActor $current,
+    ) {}
 
     /**
      * The automation, on or off.
@@ -24,9 +29,9 @@ final readonly class SwitchAutomationHandler extends CommandHandler
         $automation->assertVersion($command->data->version);
 
         if ($command->data->isOn) {
-            $this->access->assertMayRun($this->current->actor(), $automation);
+            $this->reachAccess->assertMayRun($this->current->actor(), $automation);
 
-            if (! $this->access->allowsWork($automation)) {
+            if (! $this->workAccess->allows($automation)) {
                 throw AutomationRefused::unavailableReach();
             }
         }

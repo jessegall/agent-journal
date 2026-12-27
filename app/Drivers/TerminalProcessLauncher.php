@@ -18,7 +18,7 @@ use Override;
  */
 final readonly class TerminalProcessLauncher implements ProcessLauncher
 {
-    public function __construct(private TerminalProcessQueue $queue) {}
+    public function __construct(private TerminalProcessQueue $queue, private TerminalProcessReports $reports) {}
 
     /**
      * {@inheritDoc}
@@ -56,7 +56,7 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
     {
         $waiting = $this->queue->waitingStartsOf(self::runIdOf($processId));
 
-        return in_array($processId, $waiting, strict: true) || $this->queue->isSeenRunning($processId);
+        return in_array($processId, $waiting, strict: true) || $this->reports->isSeenRunning($processId);
     }
 
     /**
@@ -65,7 +65,7 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
     #[Override]
     public function outputOf(string $actorId, string $processId): Option
     {
-        return $this->queue->outputOf($processId);
+        return $this->reports->outputOf($processId);
     }
 
     /**
@@ -74,7 +74,7 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
     #[Override]
     public function lastPrintedAt(string $actorId, string $processId): Option
     {
-        return $this->queue->lastPrintedAt($processId);
+        return $this->reports->lastPrintedAt($processId);
     }
 
     /**
@@ -112,7 +112,7 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
     #[Override]
     public function usedMemoryOf(string $actorId, string $processId): Option
     {
-        return $this->queue->memoryOf($processId);
+        return $this->reports->memoryOf($processId);
     }
 
     /**
@@ -132,7 +132,7 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
     #[Override]
     public function isSeenRunning(string $actorId, array $ids): bool
     {
-        return array_any($ids, $this->queue->isSeenRunning(...));
+        return array_any($ids, $this->reports->isSeenRunning(...));
     }
 
     /**

@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers;
+
+use App\Engine\Options\Option;
+use App\Engine\Shell\Data\UsedMemoryData;
+use App\Engine\Shell\Support\PrintedText;
+use Illuminate\Cache\CacheManager;
+use Override;
+
+/**
+ * Keeps in the cache what the waiter beside a terminal reported of its processes: what each printed, the memory it held
+ * and when it was last seen running.
+ */
+final readonly class TerminalProcessReports implements Contracts\TerminalProcessReports
+{
+    /**
+     * How long what was reported is kept, in seconds.
+     */
+    private const int KEPT_SECONDS_LIMIT = 86400;
+
+    /**
+     * How long a process counts as running after its waiter saw it, in seconds: a waiter with one reports every few
+     * seconds.
+     */
+    private const int SEEN_SECONDS = 90;
+
+    public function __construct(private CacheManager $cache) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function keepOutput(string $processId, string $output): void
+    {
+        $key = $this->outputKey($processId);
+        $printed = PrintedText::clean($output);
+        $isPrinted = Option::fromValue($printed)->isDefined();
+
+        // The waiter sends the output only when it grew, and once more at the end.
+        if ($isPrinted && $printed !== $this->cache->get($key)) {
+            $this->cache->put("{$key}:at", now()->getTimestamp(), self::KEPT_SECONDS_LIMIT);
+        }
+
+        $this->cache->put($key, $printed, self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function keepMemory(string $processId, UsedMemoryData $memory): void
+    {
+        $this->cache->put($this->memoryKey($processId), $memory->toReport(), self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function noteRunning(array $ids): void
+    {
+        foreach ($ids as $id) {
+            $this->cache->put($this->seenKey($id), true, self::SEEN_SECONDS);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isSeenRunning(string $id): bool
+    {
+        return $this->cache->has($this->seenKey($id));
+    }
+
+    /**
+     * When the output of the process last grew, as a Unix timestamp; none while it printed nothing.
+     *
+     * @param  string  $processId
+     * @return Option<int>
+     */
+    public function lastPrintedAt(string $processId): Option
+    {
+        // Redis gives a number back as text.
+        return Option::fromValue($this->cache->get($this->outputKey($processId).':at'))->map(intval(...));
+    }
+
+    /**
+     * The end of what the process printed as its waiter last reported it; none before the first report, and while it
+     * printed nothing.
+     *
+     * @param  string  $processId
+     * @return Option<string>
+     */
+    public function outputOf(string $processId): Option
+    {
+        return Option::fromValue($this->cache->get($this->outputKey($processId)))
+            ->map(EscapeRemover::plainTextOf(...));
+    }
+
+    /**
+     * The most memory the process held until its machine last reported it; none when it reported none.
+     *
+     * @param  string  $processId
+     * @return Option<UsedMemoryData>
+     */
+    public function memoryOf(string $processId): Option
+    {
+        return Option::fromValue($this->cache->get($this->memoryKey($processId)))->flatMap(UsedMemoryData::fromReport(...));
+    }
+
+    /**
+     * The cache key of a process's reported output.
+     */
+    private function outputKey(string $processId): string
+    {
+        return "terminal-process-output:{$processId}";
+    }
+
+    /**
+     * The cache key of the memory a process was reported to hold.
+     */
+    private function memoryKey(string $processId): string
+    {
+        return "terminal-process-memory:{$processId}";
+    }
+
+    /**
+     * The cache key that a process was seen running under.
+     */
+    private function seenKey(string $id): string
+    {
+        return "terminal-process-seen:{$id}";
+    }
+}

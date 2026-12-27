@@ -61,6 +61,7 @@ final class DriverServiceProvider extends ServiceProvider
     public array $bindings = [
         Drivers\Contracts\ImageKeyCalculator::class => ImageKeyCalculator::class,
         Drivers\Contracts\TerminalProcessQueue::class => TerminalProcessQueue::class,
+        Drivers\Contracts\TerminalProcessReports::class => TerminalProcessReports::class,
     ];
 
     /**

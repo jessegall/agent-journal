@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
-use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 
@@ -13,7 +12,7 @@ use App\Engine\Shell\Models\Process;
  */
 final readonly class ProcessStartReader
 {
-    public function __construct(private DriverRegistry $drivers) {}
+    public function __construct(private ProcessMachineResolver $machines) {}
 
     /**
      * Whether the process started, or its machine has its start; never for one that waits in the line.
@@ -28,7 +27,6 @@ final readonly class ProcessStartReader
             return false;
         }
 
-        return $this->drivers->processLauncherFor($process->processDriver())
-            ->isHandedOver($process->machineActorId(), $process->id);
+        return $this->machines->at($process->location())->isHandedOver();
     }
 }

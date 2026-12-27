@@ -63,22 +63,6 @@ final class WorkScope extends RootModel
         );
     }
 
-    /**
-     * A new period of the actor's work on the record.
-     */
-    private static function create(Actor $actor, string $subject): self
-    {
-        $scope = new self();
-
-        $scope->setActor($actor);
-
-        $scope->subject = $subject;
-
-        $scope->save();
-
-        return $scope;
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -106,6 +90,24 @@ final class WorkScope extends RootModel
     public function asResource(): WorkScopeResource
     {
         return WorkScopeResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * A new period of the actor's work on the record.
+     */
+    private static function create(Actor $actor, string $subject): self
+    {
+        $scope = new self();
+
+        $scope->setActor($actor);
+
+        $scope->subject = $subject;
+
+        $scope->save();
+
+        return $scope;
     }
 
     // ----------[ Scopes ]----------

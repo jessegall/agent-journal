@@ -8,7 +8,7 @@ use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\RelayDriver;
 use App\Drivers\Codex\TerminalDriver;
-use App\Drivers\TerminalProcessQueue;
+use App\Drivers\TerminalProcessReports;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
@@ -397,7 +397,7 @@ final class LocalAgentStarterTest extends EngineTestCase
             'exitCode' => 0,
         ])->assertNoContent();
 
-        $memory = $this->app->make(TerminalProcessQueue::class)->memoryOf($start['process'])->get();
+        $memory = $this->app->make(TerminalProcessReports::class)->memoryOf($start['process'])->get();
 
         $this->assertSame(2 * 1024 ** 2, $memory->bytes);
 

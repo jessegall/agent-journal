@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Models\Automation;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\ApprovalAccess;
 use Illuminate\Auth\Access\AuthorizationException;
 
 /**
@@ -17,7 +17,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 #[Handles(DecideAutomationReachCommand::class)]
 final readonly class DecideAutomationReachHandler extends CommandHandler
 {
-    public function __construct(private AutomationAccess $access) {}
+    public function __construct(private ApprovalAccess $access) {}
 
     /**
      * Records approval or decline for the displayed revision.

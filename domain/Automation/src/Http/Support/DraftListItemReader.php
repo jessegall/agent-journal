@@ -19,7 +19,7 @@ use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Http\Resolvers\AutomationDraftReader;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\DraftAccess;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\TriggerRegistry;
@@ -36,7 +36,7 @@ final readonly class DraftListItemReader
 
     public function __construct(
         private AutomationHomePages $homes,
-        private AutomationAccess $access,
+        private DraftAccess $access,
         private AutomationDraftReader $reader,
         private DraftGapFinder $gaps,
         private ActionRegistry $actions,

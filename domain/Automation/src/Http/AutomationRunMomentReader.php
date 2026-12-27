@@ -11,8 +11,8 @@ use Domain\Automation\Data\AutomationRunMomentData;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Policies\AutomationPolicy;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\PlaceAccessRegistry;
+use Domain\Automation\Support\ReachAccess;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\RecordMoments;
 use Override;
@@ -25,7 +25,7 @@ final readonly class AutomationRunMomentReader implements RecordMoments
 {
     public function __construct(
         private AutomationPolicy $policy,
-        private AutomationAccess $access,
+        private ReachAccess $access,
         private PlaceAccessRegistry $places,
         private ActionRegistry $actions,
         private CurrentActor $current,
@@ -69,7 +69,7 @@ final readonly class AutomationRunMomentReader implements RecordMoments
         $automation = $run->automation;
 
         return $this->policy->view($viewer, $automation)
-            && $this->access->mayReadReach($viewer, $automation->reach())
+            && $this->access->mayRead($viewer, $automation->reach())
             && $run->reachIsReadableBy($viewer, $this->places);
     }
 }

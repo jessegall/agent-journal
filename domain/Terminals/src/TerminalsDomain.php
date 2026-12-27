@@ -22,6 +22,7 @@ use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
+use Domain\Terminals\Commands\ChooseAgentSettings\ChooseAgentSettingsCommand;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
 use Domain\Terminals\Commands\DisconnectChatOfEndedRun\DisconnectChatOfEndedRunCommand;
@@ -103,6 +104,7 @@ use Override;
         RecordTerminalUpdateCommand::class,
         RecordFailedRestartCommand::class,
         AskAboutTerminalUpdatesCommand::class,
+        ChooseAgentSettingsCommand::class,
         OpenTerminalQuestionCommand::class,
         EndTerminalQuestionCommand::class,
     ],

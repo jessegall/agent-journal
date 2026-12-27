@@ -14,8 +14,8 @@ use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Models\Automation;
-use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\CheckRunnerRegistry;
+use Domain\Automation\Support\WorkAccess;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -80,7 +80,7 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
     public function handle(
         CommandBus $commands,
         ActorResolver $actors,
-        AutomationAccess $access,
+        WorkAccess $access,
         CheckRunnerRegistry $runners,
     ): void {
         $commands->dispatch(new BeginCheckCommand($this->automationId, $this->attempt));
@@ -93,7 +93,7 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
             $result = CheckResultData::from(['status' => CheckStatus::Waiting]);
 
             if ($automation->edited_version === $this->version && $automation->decision->permitsWork()) {
-                if ($access->allowsWork($automation)) {
+                if ($access->allows($automation)) {
                     $result = $this->run($automation, $actors, $runners);
                 } else {
                     $commands->dispatch(new CheckAutomationReachCommand($this->automationId));

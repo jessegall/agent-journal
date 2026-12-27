@@ -59,13 +59,11 @@ final class DocumentCardData extends RecordCardData
             'tone' => $document->status->tone(),
         ]);
 
-        $status = $document->status->isEnded() ? RecordCardStatus::Ended : RecordCardStatus::Open;
-
         $card = new self(
             __('documents.card.from_document.label', ['number' => $document->number]),
             $document->title,
             $badge,
-            $status,
+            RecordCardStatus::Open,
             route('documents.show', $document->id),
             self::startOf($document),
         );

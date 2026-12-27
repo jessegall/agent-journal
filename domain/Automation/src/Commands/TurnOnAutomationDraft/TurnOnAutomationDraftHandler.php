@@ -10,13 +10,18 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Data\TurnedOnDraftData;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationDraft;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\DraftAccess;
 use Domain\Automation\Support\DraftAssembler;
+use Domain\Automation\Support\EditorAccess;
 
 #[Handles(TurnOnAutomationDraftCommand::class)]
 final readonly class TurnOnAutomationDraftHandler extends CommandHandler
 {
-    public function __construct(private DraftAssembler $assembler, private AutomationAccess $access) {}
+    public function __construct(
+        private DraftAssembler $assembler,
+        private DraftAccess $draftAccess,
+        private EditorAccess $editorAccess,
+    ) {}
 
     /**
      * The automation the draft became.
@@ -25,12 +30,12 @@ final readonly class TurnOnAutomationDraftHandler extends CommandHandler
     {
         $draft->assertVersion($command->version);
 
-        $this->access->assertMayStartDraft($actor, $draft);
+        $this->draftAccess->assertMayStart($actor, $draft);
 
         $drafted = $this->assembler->assemble($draft, $actor);
         $automation = $draft->lockedTrial()->getOrCall(static fn () => Automation::forDraft($drafted->maker));
 
-        $automation->takeDraft($drafted, $this->access);
+        $automation->takeDraft($drafted, $this->editorAccess);
 
         $automation->leaveDraft();
 

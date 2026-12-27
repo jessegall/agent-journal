@@ -12,8 +12,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
-use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Dto\BoundedProgramOutput;
+use Domain\Toolkits\Dto\BuildWorker;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitAttemptRelationApi;
 use Domain\Toolkits\Resources\ToolkitAttemptResource;
@@ -115,16 +115,20 @@ final class ToolkitAttempt extends ChildModel
     /**
      * Made only by its build, as the attempt of the number a worker claimed, holding the hash of its secret and a lease
      * until the work's time is up.
+     *
+     * @param  ToolkitBuild  $build
+     * @param  BuildWorker  $worker
+     * @return self
      */
-    public static function create(ToolkitBuild $build, AttemptObservation $claim): self
+    public static function create(ToolkitBuild $build, BuildWorker $worker): self
     {
         $attempt = new self();
 
         $attempt->setToolkitBuild($build);
 
-        $attempt->release = $claim->release;
+        $attempt->release = $worker->release;
 
-        $attempt->lease_hash = $claim->secretHash();
+        $attempt->lease_hash = $worker->secretHash();
         $attempt->lease_until = now()->addSeconds(self::LEASE_SECONDS)->toIso8601String();
         $attempt->started_at = now();
 
@@ -196,20 +200,20 @@ final class ToolkitAttempt extends ChildModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the observation comes from the worker holding this attempt: the attempt is open, its lease has not run
-     * out, the release is the one it ran under and the secret matches its hash.
+     * Whether the worker holds this attempt: the attempt is open, its lease has not run out, the release is the one it
+     * ran under and the secret matches its hash.
      */
-    public function owns(AttemptObservation $observation, string $release): bool
+    public function isHeldBy(BuildWorker $worker, string $release): bool
     {
         $isOpen = $this->ended_at->isEmpty();
         $isLeased = $this->lease_until->filter(static fn (string $until): bool => now()->lt($until))->isDefined();
-        $secretHash = $observation->secretHash();
+        $secretHash = $worker->secretHash();
 
         $isHolder = $this->lease_hash
             ->filter(hash_equals(?, $secretHash))
             ->isDefined();
 
-        return $isOpen && $isLeased && $this->isSameRelease($observation, $release) && $isHolder;
+        return $isOpen && $isLeased && $this->isSameRelease($worker, $release) && $isHolder;
     }
 
     /**
@@ -237,8 +241,8 @@ final class ToolkitAttempt extends ChildModel
     /**
      * Whether the attempt and what was seen are both of this release.
      */
-    private function isSameRelease(AttemptObservation $observation, string $release): bool
+    private function isSameRelease(BuildWorker $worker, string $release): bool
     {
-        return $this->release === $release && $observation->release === $release;
+        return $this->release === $release && $worker->release === $release;
     }
 }

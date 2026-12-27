@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
-use App\Engine\Options\Option;
 use App\Engine\Shell\ProcessorTimeCache;
+use Domain\Terminals\Enums\WaiterHeader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -14,11 +14,6 @@ use Illuminate\Support\Str;
  */
 final readonly class ProcessorTimeRecorder
 {
-    /**
-     * The header with the times, as <id>=<seconds>,<id>=<seconds>.
-     */
-    public const string TIMES_HEADER = 'Journal-Processor-Times';
-
     /**
      * The most times one request may hold.
      */
@@ -31,8 +26,8 @@ final readonly class ProcessorTimeRecorder
      */
     public function record(string $actorId, Request $request): void
     {
-        foreach (Option::fromValue($request->header(self::TIMES_HEADER)) as $header) {
-            $entries = explode(',', (string) $header, self::TIMES_LIMIT);
+        foreach (WaiterHeader::ProcessorTimes->in($request) as $times) {
+            $entries = explode(',', $times, self::TIMES_LIMIT);
 
             $this->times->record($actorId, self::secondsIn($entries));
         }

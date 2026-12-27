@@ -25,10 +25,11 @@ const props = defineProps<{
     subject: string;
 }>();
 
-const BUTTON =
-    "relative justify-center rounded-control hover:bg-sel focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-expanded:bg-sel pointer-coarse:after:absolute pointer-coarse:after:-inset-y-2 pointer-coarse:after:inset-x-0";
-
-const SIZES = { compact: "h-5.5 w-6", normal: "size-7", large: "size-8" };
+const LOOKS = {
+    compact: "mark-compact",
+    normal: "mark",
+    large: "mark-large",
+} as const;
 
 // ----------[ Composables ]----------
 
@@ -61,7 +62,7 @@ function readValues(): void {
         :label="label"
         :keeps-mounted="false"
         keeps-open-without-items
-        :trigger-class="`${BUTTON} ${SIZES[size]}`"
+        :look="LOOKS[size]"
         sheet-on-phone
         :data-setting-menu="setting.title.toLowerCase()"
         @opened="readValues"

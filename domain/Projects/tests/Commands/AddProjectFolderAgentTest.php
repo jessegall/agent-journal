@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Commands;
 use App\Engine\Projects\Contracts\WorkingFolderReader;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Commands\StopFolderAgents\StopFolderAgentsCommand;
+use Domain\Projects\Data\ShownLinkData;
 use Domain\Projects\Events\ProjectFolderAgentCreated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
@@ -38,7 +39,7 @@ final class AddProjectFolderAgentTest extends EngineTestCase
     {
         $project = $this->projectWithFolderAgents($this->actor());
 
-        $this->dispatch(new StopFolderAgentsCommand($project->id));
+        $this->dispatch(new StopFolderAgentsCommand($project->id, ShownLinkData::ofProject($project->fresh())));
 
         $this->expectExceptionObject(ProjectRefused::folderAgentsNotAllowed());
 

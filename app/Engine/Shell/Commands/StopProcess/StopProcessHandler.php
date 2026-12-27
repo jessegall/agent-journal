@@ -8,11 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
-use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopProcessData;
@@ -24,7 +22,10 @@ use App\Engine\Shell\ExitCodeReader;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\JournalWorkReader;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\ProcessMachine;
+use App\Engine\Shell\ProcessMachineResolver;
 use App\Engine\Shell\ProcessQueue;
+use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use Generator;
 
 #[Handles(StopProcessCommand::class)]
@@ -32,7 +33,7 @@ final readonly class StopProcessHandler extends CommandHandler
 {
     public function __construct(
         private CurrentActor $actor,
-        private DriverRegistry $drivers,
+        private ProcessMachineResolver $machines,
         private ProcessQueue $queue,
         private ShellSegmentReader $segments,
         private JournalWorkReader $works,
@@ -69,12 +70,12 @@ final readonly class StopProcessHandler extends CommandHandler
             return $process;
         }
 
-        $launcher = $this->drivers->processLauncherFor($process->processDriver());
+        $machine = $this->machines->at($process->location());
 
         $segments = $this->segments->segmentsOfCall($process->tool_call_id);
 
-        if ($this->isLost($process, [$process->id, ...$segments->ids()], $launcher)) {
-            $output = $launcher->outputOf($process->machineActorId(), $process->id);
+        if ($this->isLost($process, $segments, $machine)) {
+            $output = $machine->output();
 
             // In a container the stop leaves a trace of all it could not end; what runs at a terminal only its waiter
             // sees.
@@ -88,19 +89,19 @@ final readonly class StopProcessHandler extends CommandHandler
         }
 
         if ($process->isMovedByDriver()) {
-            $isReachable = $this->isReachable($process, $launcher);
+            $isReachable = $this->isReachable($process, $machine);
 
             if ($isReachable) {
                 if (! $segments->isEachStopped()) {
                     $process->requestStop();
 
-                    $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
+                    $machine->stopSegments($segments->ids());
 
                     return $process;
                 }
 
                 if (! $process->isStopRequested()) {
-                    $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
+                    $machine->stopSegments($segments->ids());
                 }
             }
 
@@ -118,9 +119,9 @@ final readonly class StopProcessHandler extends CommandHandler
             return $process;
         }
 
-        $output = $launcher->outputOf($process->machineActorId(), $process->id);
+        $output = $machine->output();
 
-        if (! $launcher->stop($process->machineActorId(), $process->id)) {
+        if (! $machine->stop()) {
             $process->requestStopOnce();
 
             return $process;
@@ -155,24 +156,19 @@ final readonly class StopProcessHandler extends CommandHandler
 
     /**
      * Whether the stop of the process is overdue while nothing of it is seen running.
-     *
-     * @param  Process  $process
-     * @param  list<string>  $ids  of the process and its segments
-     * @param  ProcessLauncher  $launcher
-     * @return bool
      */
-    private function isLost(Process $process, array $ids, ProcessLauncher $launcher): bool
+    private function isLost(Process $process, ShellCallProgress $segments, ProcessMachine $machine): bool
     {
-        return $process->isStopOverdue() && ! $launcher->isSeenRunning($process->machineActorId(), $ids);
+        return $process->isStopOverdue() && ! $machine->isSeenRunning($segments->ids());
     }
 
     /**
      * Whether something beside the agent can end its programs: its container, or the waiter of its terminal.
      */
-    private function isReachable(Process $process, ProcessLauncher $launcher): bool
+    private function isReachable(Process $process, ProcessMachine $machine): bool
     {
         if ($process->worksInAgentContainer()) {
-            return $launcher->refusalFor($process->machineActorId())->isEmpty();
+            return $machine->refusal()->isEmpty();
         }
 
         return $process->hasOpenTerminal();

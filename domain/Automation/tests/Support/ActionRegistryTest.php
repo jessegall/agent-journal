@@ -10,7 +10,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\DraftAccess;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\Reach;
@@ -60,7 +60,7 @@ final class ActionRegistryTest extends EngineTestCase
     {
         $member = $this->actor();
         $chat = $this->openInbox('Plans', [$member]);
-        $access = $this->app->make(AutomationAccess::class);
+        $access = $this->app->make(DraftAccess::class);
 
         $definition = new DraftDefinition(['action' => [
             'key' => NotifyTeam::KEY,

@@ -525,7 +525,7 @@ readonly isInline: boolean,
 readonly openedRecord: string | null,
 readonly search: ChatSearchData | null,
 };
-export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record' | 'agent-messages' | 'work-message' | 'agent-change';
+export type ChatMarkType = 'working' | 'using' | 'activity' | 'refused' | 'record' | 'agent-messages' | 'work-message' | 'agent-change';
 export type ChatMessageEntryData = {
 type: 'message',
 contextMenu: MenuReferenceData | null,

@@ -33,12 +33,6 @@ const chosen = computed(() =>
         .join(" · "),
 );
 
-const triggerLook = computed(() =>
-    chosen.value
-        ? "h-7 gap-1.5 rounded-l-full bg-sel pr-0.5 pl-2 text-small text-text"
-        : "size-7 justify-center rounded-full text-text-3 hover:bg-hover hover:text-text aria-expanded:bg-sel aria-expanded:text-text",
-);
-
 // ----------[ Methods ]----------
 
 function everyChoice(): Pick<PageLinkData, "label" | "isCurrent">[][] {
@@ -54,7 +48,10 @@ function choose(href: string): void {
 
 <template>
     <div class="flex flex-none items-center" data-page-filters>
-        <Menu :label="chosen ? `${filters.filterLabel}: ${chosen}` : filters.filterLabel" :trigger-class="triggerLook">
+        <Menu
+            :label="chosen ? `${filters.filterLabel}: ${chosen}` : filters.filterLabel"
+            :look="chosen ? 'chosen' : 'icon'"
+        >
             <template #trigger>
                 <Icon name="filter" :size="chosen ? 14 : 16" />
                 <template v-if="chosen">
