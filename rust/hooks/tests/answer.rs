@@ -214,8 +214,7 @@ async fn a_test_or_a_build_belongs_in_a_process_in_every_language(app: Applicati
 async fn php_looks_at_a_line_that_is_not_wholly_clear(app: Application) -> laravel::Result<()> {
     let php = php_answers();
     let secret = format!("curl -H [[{}:{}]] example.com", "secret", str::ulid().to_string().to_lowercase());
-    let lines =
-        ["sleep 30", "pkill node", "frobnicate --all", secret.as_str(), "eslint src/a.ts", "echo 'never closed"];
+    let lines = ["sleep 30", "pkill node", "frobnicate --all", secret.as_str(), "eslint src/a.ts"];
 
     for command in lines {
         let agent = Agent::open().await;
@@ -331,4 +330,53 @@ fn folder_rules() -> Value {
     let rules = [left, shell_rule()].iter().flat_map(|rules| rules.as_array().cloned().unwrap()).collect::<Vec<_>>();
 
     json!(rules)
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_process_that_ends_no_programs_starts_without_php(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+    let mut rules = rule("leave_to_states", None);
+
+    rules[0]["condition"]["origin"] = json!("journal");
+    rules[0]["condition"]["journalTools"] = json!(["processes_start"]);
+    rules[0]["condition"]["isOfEnding"] = json!(true);
+
+    agent.prepare(rules, false).await;
+
+    let start = |key: &'static str, command: &'static str| {
+        agent.send_tool(&app, "PreToolUse", key, "mcp__journal__processes_start", json!({ "command": command }))
+    };
+
+    assert_eq!(start("one", "go test ./...").await.assert_ok().json(), json!({ "exitCode": 0 }));
+
+    php.assert_nothing_sent();
+
+    agent.handle().await;
+
+    assert_eq!(start("two", "pkill node").await.assert_ok().json()["stdout"], "PHP");
+
+    php.assert_sent_count(1);
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_loop_is_answered_here_and_keeps_an_id_as_a_whole(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+
+    agent.prepare(shell_rule(), false).await;
+
+    let reply = agent.run(&app, "one", "for f in a b; do cat $f; done").await;
+    let event = agent.waiting().await.remove(0);
+
+    assert_ne!(reply["stdout"], "PHP");
+    assert_eq!(event["segments"].as_array().unwrap().len(), 1);
+    assert_eq!(event["segments"][0]["text"], "for f in a b; do cat $f; done");
+    php.assert_nothing_sent();
+
+    Ok(())
 }

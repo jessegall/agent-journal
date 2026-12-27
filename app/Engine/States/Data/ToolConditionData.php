@@ -27,7 +27,8 @@ final class ToolConditionData extends JournalData
      * @param  bool  $isToolSearchLeftOut  whether a tool that only finds other tools is left out
      * @param  list<string>  $exceptToolsGiven  tools of the journal that are left out when they are given the value
      * @param  Option<string>  $givenValue  such as the inbox a message goes to
-     * @param  Option<string>  $ownFolder  it holds only when a shell line may leave this folder
+     * @param  Option<string>  $ownFolder  it holds only when the tool may leave this folder
+     * @param  bool  $isOfEnding  whether it holds only when the command of the tool may end programs
      */
     public function __construct(
         public readonly ToolOrigin $origin = ToolOrigin::Anywhere,
@@ -39,6 +40,7 @@ final class ToolConditionData extends JournalData
         public readonly array $exceptToolsGiven = [],
         public readonly Option $givenValue = new None(),
         public readonly Option $ownFolder = new None(),
+        public readonly bool $isOfEnding = false,
     ) {}
 
     // ----------[ Constructors ]----------
@@ -137,12 +139,21 @@ final class ToolConditionData extends JournalData
     }
 
     /**
-     * The condition for a shell line that may leave the folder. It holds here for every line; the program in Rust reads
-     * the paths in it.
+     * The condition for a tool that may leave the folder. It holds here for every tool; the program in Rust reads the
+     * paths it is given.
      */
     public function leaving(string $folder): self
     {
         return clone ($this, ['ownFolder' => new Some($folder)]);
+    }
+
+    /**
+     * The condition for a tool whose command may end programs. It holds here for every command; the program in Rust looks
+     * for the word in it.
+     */
+    public function endingPrograms(): self
+    {
+        return clone ($this, ['isOfEnding' => true]);
     }
 
     // ----------[ Predicates ]----------

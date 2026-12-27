@@ -62,8 +62,8 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     ) {}
 
     /**
-     * Has the states see a shell command and a process, and the files an agent names that has to stay in its folder, as
-     * what may run depends on those.
+     * Has the states see a shell command, a process that may end programs, and the files an agent names that has to stay
+     * in its folder, as what may run depends on those.
      *
      * @param  ToolCaller  $caller
      * @return list<ToolRuleData>
@@ -75,7 +75,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
         $starters = $this->tools->namesWith(RunsShellCommand::class);
 
         if ($starters !== []) {
-            $rules[] = ToolRuleData::leaveToStates(ToolConditionData::ofJournalTools($starters));
+            $rules[] = ToolRuleData::leaveToStates(ToolConditionData::ofJournalTools($starters)->endingPrograms());
         }
 
         return $rules;
@@ -113,8 +113,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     // ----------[ Internals ]----------
 
     /**
-     * The rule for the shell. For an agent that has to stay in its folder the states also see the files it names, and a
-     * line that may leave the folder.
+     * The rule for the shell. For an agent that has to stay in its folder the states also see a tool that may leave it.
      *
      * @return list<ToolRuleData>
      */
@@ -126,17 +125,13 @@ final class ShellLineState extends ActorState implements ToolRuleSource
             return [$line];
         }
 
-        $anyLine = ToolConditionData::ofTypes(ToolType::Shell);
+        $reaching = ToolConditionData::ofTypes(ToolType::Shell, ToolType::Read, ToolType::Write);
 
-        $leavingLine = $this->folderGuard->folderOf($this->actorId)
-            ->map($anyLine->leaving(...))
-            ->getOrElse($anyLine);
+        $leaving = $this->folderGuard->folderOf($this->actorId)
+            ->map($reaching->leaving(...))
+            ->getOrElse($reaching);
 
-        return [
-            ToolRuleData::leaveToStates(ToolConditionData::ofTypes(ToolType::Read, ToolType::Write)),
-            ToolRuleData::leaveToStates($leavingLine),
-            $line,
-        ];
+        return [ToolRuleData::leaveToStates($leaving), $line];
     }
 
     /**

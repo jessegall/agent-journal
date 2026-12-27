@@ -3672,6 +3672,7 @@ readonly isToolSearchLeftOut: boolean,
 readonly exceptToolsGiven: string[],
 readonly givenValue: string | null,
 readonly ownFolder: string | null,
+readonly isOfEnding: boolean,
 };
 export type ToolDescriptionData = {
 readonly purpose: string,

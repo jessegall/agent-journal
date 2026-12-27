@@ -63,6 +63,12 @@ impl ToolUse {
         self.journal_name().or(self.name.as_deref())
     }
 
+    /// Whether its command may end programs: every way to do so names kill, pkill or killall. A tool without a command that
+    /// can be read may do anything.
+    pub fn may_end_programs(&self) -> bool {
+        self.input.get("command").and_then(Value::as_str).is_none_or(|command| command.contains("kill"))
+    }
+
     /// Whether it is a tool of the journal that was given the text, such as the id of a message it opens.
     pub fn is_journal_tool_with(&self, text: &str) -> bool {
         let holds = |value: &Value| value.as_str() == Some(text);

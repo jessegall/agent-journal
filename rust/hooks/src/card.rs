@@ -76,6 +76,9 @@ struct Condition {
     /// The folder the agent stays in: the rule is about a tool that may leave it.
     #[serde(default)]
     own_folder: Option<String>,
+    /// Whether the rule is about a tool whose command may end programs.
+    #[serde(default)]
+    is_of_ending: bool,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
@@ -273,6 +276,7 @@ impl Condition {
             && !self.leaves_out(tool)
             && (self.folders.is_empty() || self.is_unsure_of(tool) || self.file_outside(tool).is_some())
             && self.own_folder.as_deref().is_none_or(|folder| may_leave(folder, tool))
+            && (!self.is_of_ending || tool.may_end_programs())
     }
 
     /// Whether the rule looks at the files of the tool, and only PHP can tell which those are.

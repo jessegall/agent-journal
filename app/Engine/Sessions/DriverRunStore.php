@@ -20,7 +20,6 @@ use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Carbon\CarbonInterface;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -39,8 +38,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * The most runs, tool calls and file changes one read gives.
      */
     private const int READ_LIMIT = 50;
-
-    public function __construct(private ConnectionInterface $database) {}
 
     /**
      * {@inheritDoc}
@@ -184,19 +181,11 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function requestFor(HookCalled $call): Option
     {
-        return $this->database->transaction(static function () use ($call): Option {
-            $lockedRun = DriverRun::query()
-                ->whereKey($call->runId)
-                ->forOrigin($call->actorId, $call->subject)
-                ->lockForUpdate()
-                ->option();
-
-            foreach ($lockedRun as $run) {
-                return $run->requestIdFinishedBy($call);
-            }
-
-            return None::create();
-        });
+        return DriverRun::query()
+            ->whereKey($call->runId)
+            ->forOrigin($call->actorId, $call->subject)
+            ->option()
+            ->flatMap(static fn (DriverRun $run): Option => $run->requestIdFinishedBy($call));
     }
 
     /**

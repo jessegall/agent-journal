@@ -90,7 +90,8 @@ pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running) -> Op
     let line = ShellLine::read(command, Dialect::Bash);
     let wrapping = Wrapping { token_types: &TOKEN_TYPES, fills_tokens: true, marks_line: running.is_unrestricted };
 
-    if line.outcome != Outcome::Complete || wrapping.has_tokens(&line) {
+    // A line that cannot be split, such as one with a loop, runs as a whole: what it waits for or ends has a watched word.
+    if wrapping.has_tokens(&line) {
         return None;
     }
 
@@ -104,7 +105,9 @@ pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running) -> Op
         return verdict;
     }
 
-    let mut answer = RunningLine { is_read_only: does.is_read_only(), ..RunningLine::default() };
+    // Nothing is proven about a line that cannot be split.
+    let is_read_only = line.outcome == Outcome::Complete && does.is_read_only();
+    let mut answer = RunningLine { is_read_only, ..RunningLine::default() };
 
     if running.takes_rewritten_lines {
         let wrapped = wrapping.wrap(&line, || str::ulid().to_string());

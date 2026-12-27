@@ -2,9 +2,7 @@
 //!
 //! Only a line that surely stays inside is let through here: every doubt counts as leaving, and PHP looks at the paths.
 
-use serde_json::Value;
-
-use crate::tool::ToolUse;
+use crate::tool::{ToolType, ToolUse};
 
 /// Marks with which a line can name a place that does not stand in it, or step out of a folder.
 const UNCLEAR: [&str; 4] = ["~", "$", "`", ".."];
@@ -15,22 +13,57 @@ const MOVING: [&str; 3] = ["cd", "pushd", "popd"];
 /// The one file outside every folder that holds nothing.
 const NOTHING: &str = "/dev/null";
 
+/// The fields in which a tool that reads or changes files names them.
+const FILE_FIELDS: [&str; 3] = ["file_path", "notebook_path", "path"];
+
+/// What opens the line of a patch that names a file.
+const PATCH_FILES: [&str; 4] = ["*** Add File: ", "*** Update File: ", "*** Delete File: ", "*** Move to: "];
+
 /// The fields in which a program names the folder a command runs in.
 const FOLDER_FIELDS: [&str; 2] = ["workdir", "cwd"];
 
 /// Whether the tool may reach a file outside the folder.
 pub fn may_leave(folder: &str, tool: &ToolUse) -> bool {
-    let text_of = |field: &str| tool.input.get(field).and_then(Value::as_str);
-    let is_inside = |place: &str| !place.contains("..") && (!place.starts_with('/') || is_in(folder, place));
-    let stands_inside = tool.folder.as_deref().is_some_and(|place| place.starts_with('/') && is_inside(place));
+    let is_file_inside = |file: &str| is_place_inside(folder, file);
+    let stays = match tool.sort {
+        ToolType::Shell => {
+            fields_of(tool, &FOLDER_FIELDS).all(is_file_inside)
+                && fields_of(tool, &["command"]).next().is_some_and(|line| stays_in(folder, line))
+        }
+        // One that names no file searches where it stands.
+        ToolType::Read => files_of(tool).into_iter().chain(whole_pattern_of(tool)).all(is_file_inside),
+        ToolType::Write => {
+            let files = files_of(tool);
 
-    let Some(command) = text_of("command") else {
-        return true;
+            !files.is_empty() && files.into_iter().all(is_file_inside)
+        }
+        _ => false,
     };
 
-    !stands_inside
-        || !FOLDER_FIELDS.iter().filter_map(|field| text_of(field)).all(is_inside)
-        || !stays_in(folder, command)
+    !stays || !tool.folder.as_deref().is_some_and(|place| place.starts_with('/') && is_place_inside(folder, place))
+}
+
+/// The files the tool names: in its fields, or in the patch it was given.
+fn files_of(tool: &ToolUse) -> Vec<&str> {
+    let patch = fields_of(tool, &["command"]).flat_map(str::lines);
+    let patched = patch.filter_map(|line| PATCH_FILES.iter().find_map(|header| line.strip_prefix(header)));
+
+    fields_of(tool, &FILE_FIELDS).chain(patched).map(str::trim).collect()
+}
+
+/// The pattern of a search that says where it begins, such as one from the root on.
+fn whole_pattern_of(tool: &ToolUse) -> Option<&str> {
+    fields_of(tool, &["pattern"]).find(|pattern| ["/", "~", "../"].iter().any(|start| pattern.starts_with(start)))
+}
+
+/// What the tool was given in the fields, of those it has.
+fn fields_of<'tool>(tool: &'tool ToolUse, fields: &[&str]) -> impl Iterator<Item = &'tool str> {
+    fields.iter().filter_map(|field| tool.input.get(field)?.as_str())
+}
+
+/// Whether the place, as a tool is given it, is the folder or lies in it.
+fn is_place_inside(folder: &str, place: &str) -> bool {
+    !place.contains("..") && !place.starts_with('~') && (!place.starts_with('/') || is_in(folder, place))
 }
 
 /// Whether nothing in the line names a place outside the folder.

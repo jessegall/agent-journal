@@ -25,6 +25,9 @@ use crate::whole_line::WholeLine;
 /// The name the hook script gives each sending of a hook, the same when it sends it again.
 const KEY_HEADER: &str = "journal-hook-key";
 
+/// The header in which the hook script says what the hook is about, such as PreToolUse.
+const MOMENT_HEADER: &str = "journal-hook-event";
+
 /// The header in which the front door says when a hook came in (App\Http\Middleware\HookTimeRecorder).
 const DOOR_HEADER: &str = "journal-came-at";
 
@@ -116,7 +119,7 @@ pub async fn answer(request: Request) -> laravel::Result<HttpResponse> {
 
             return Ok(Json(reply).into_response());
         }
-        Ok(Err(reason)) => tracing::debug!(?reason, "PHP answers a hook."),
+        Ok(Err(reason)) => tracing::info!(?reason, event = request.header(MOMENT_HEADER), "PHP answers a hook."),
         // PHP can always answer, also a hook that was saved here already: it finds the receipt.
         Err(fault) => tracing::error!(%fault, "A hook could not be answered here and goes to PHP."),
     }
