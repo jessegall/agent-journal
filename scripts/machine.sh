@@ -9,13 +9,15 @@ set -eu
 . "$(dirname "$0")/lib/found-sign-ins.sh"
 . "$(dirname "$0")/lib/machine-network.sh"
 . "$(dirname "$0")/lib/network-address.sh"
+. "$(dirname "$0")/lib/script-digest.sh"
 
 # The rounds of ten seconds between two reports: often enough for the journal, which calls one of a minute ago old.
 ROUNDS_PER_REPORT=3
 
 main() {
-    local round=0 digest
-    digest=$(print_digest)
+    local round=0 scripts digest
+    scripts=$(dirname "$0")
+    digest=$(print_script_digest "$scripts")
     while :; do
         divide_memory "$1" "$2"
         [ $((round % ROUNDS_PER_REPORT)) -ne 0 ] || write_service_report "$1" "$2"
@@ -25,16 +27,9 @@ main() {
         [ "${3:-}" != once ] || return 0
         round=$((round + 1))
         sleep 10
-        # An update replaced the script: the new one goes on.
-        [ "$(print_digest)" = "$digest" ] || exec sh "$0" "$@"
+        # An update replaced a script: the new ones go on.
+        [ "$(print_script_digest "$scripts")" = "$digest" ] || exec sh "$0" "$@"
     done
-}
-
-# What the script and the parts it uses hold, as one number.
-print_digest() {
-    cat "$0" "$(dirname "$0")/lib/docker-memory.sh" "$(dirname "$0")/lib/service-report.sh" \
-        "$(dirname "$0")/lib/found-sign-ins.sh" "$(dirname "$0")/lib/machine-network.sh" \
-        "$(dirname "$0")/lib/network-address.sh" 2> /dev/null | cksum
 }
 
 main "$@"

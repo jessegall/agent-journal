@@ -1,4 +1,4 @@
-# Opens the journal's pages on the home network as journal.local, only while an owner has that switched on.
+# Opens the journal's pages on the home network as journal.local, unless an owner switched that off.
 
 # What stays on the host stands in storage/network-address: the certificate, who announces the name and what is open.
 update_network_address() {
@@ -17,10 +17,14 @@ update_network_address() {
     opened=$(cat "$kept/opened" 2> /dev/null || :)
 
     if [ "$opened" != "$ip $name" ] || ! is_network_door_running "$folder"; then
+        ! is_network_door_refused "$kept" || return 0
         if ! open_network_door "$folder" "$ip"; then
+            stop_announcing "$kept"
+            date +%s > "$kept/refused"
             report_network_address "$network" ports
             return 1
         fi
+        rm -f "$kept/refused"
         printf '%s\n' "$ip $name" > "$kept/opened"
     fi
 
@@ -117,7 +121,19 @@ prepare_network_certificate() {
 }
 
 open_network_door() {
-    (cd "$1" && NETWORK_ADDRESS_IPV4="$2" docker compose up -d --no-deps --force-recreate network-door)
+    (
+        cd "$1" || exit 1
+        NETWORK_ADDRESS_IPV4="$2" docker compose up -d --no-deps --force-recreate network-door && exit 0
+        docker compose --profile network-door rm --stop --force network-door
+        exit 1
+    )
+}
+
+# Whether another program had the ports less than ten minutes ago, as a try each round would keep Docker busy.
+is_network_door_refused() {
+    local refused
+    refused=$(cat "$1/refused" 2> /dev/null) || return 1
+    [ $(($(date +%s) - refused)) -lt 600 ]
 }
 
 is_network_door_running() {
@@ -135,7 +151,7 @@ report_network_address() {
 close_network_address() {
     local folder=$1 network=$2 kept=$3
     stop_announcing "$kept"
-    rm -f "$network/address"
+    rm -f "$network/address" "$kept/refused"
     [ -f "$kept/opened" ] || return 0
     (cd "$folder" && docker compose --profile network-door stop network-door) || return 1
     rm -f "$kept/opened"

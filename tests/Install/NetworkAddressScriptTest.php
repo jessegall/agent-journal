@@ -123,6 +123,23 @@ final class NetworkAddressScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist($this->kept.'/announcer');
     }
 
+    public function test_ports_in_use_are_tried_again_after_ten_minutes_and_not_each_round(): void
+    {
+        $tries = $this->docker->home.'/tries';
+        $this->docker->addExecutable('docker', "#!/bin/sh\ncase \"\$*\" in *' up '*) echo try >> {$tries} ;; esac\nexit 1\n");
+        $this->switchTo('on');
+        $this->round(exitCode: 1);
+        $this->round();
+
+        $this->assertCount(1, File::lines($tries)->filter());
+        $this->assertSame('ports', $this->address());
+
+        File::put($this->kept.'/refused', (string) (time() - 601));
+        $this->round(exitCode: 1);
+
+        $this->assertCount(2, File::lines($tries)->filter());
+    }
+
     /**
      * Writes what the owner chose in Settings.
      */

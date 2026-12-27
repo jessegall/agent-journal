@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Updates\UpdateFolder;
@@ -27,11 +28,11 @@ final class DeveloperSettingsPageTest extends EngineTestCase
         $this->get(route('settings.developer'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
             ->where('section.key', SettingGroup::Developer->value)
-            ->has('section.settings', 2)
+            ->has('section.settings', 3)
             ->where('section.settings.0.key', UpdateFolder::HOT_RELOAD)
             ->where('section.settings.0.value', true)
             ->where('section.settings.0.default', true)
-            ->has('sectionGroups.0.links', 3)
+            ->has('sectionGroups.0.links', 4)
             ->where('sectionGroups.0.links.2.href', route('settings.developer'))
             ->where('sectionGroups.0.links.2.isCurrent', true));
     }
@@ -45,8 +46,9 @@ final class DeveloperSettingsPageTest extends EngineTestCase
         $this->get(route('settings.developer'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('section.settings.0.key', UpdateFolder::HOT_RELOAD)
             ->where('section.settings.0.value', false)
-            ->where('section.settings.1.key', ProviderHookProtocol::SHOW_CONTEXT)
-            ->where('section.settings.1.value', false));
+            ->where('section.settings.1.key', QueryLimit::SWITCH)
+            ->where('section.settings.2.key', ProviderHookProtocol::SHOW_CONTEXT)
+            ->where('section.settings.2.value', false));
     }
 
     public function test_outside_development_the_section_is_not_found_and_not_linked(): void
@@ -59,6 +61,6 @@ final class DeveloperSettingsPageTest extends EngineTestCase
         $this->get(route('settings.developer'))->assertNotFound();
 
         $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('sectionGroups.0.links', 2));
+            ->has('sectionGroups.0.links', 3));
     }
 }

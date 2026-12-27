@@ -60,12 +60,13 @@ offered_host() {
     list_machine_addresses | head -n 1
 }
 
-# The addresses this machine is reached at, besides the loopback ones, one a line.
+# The addresses this machine is reached at, besides the loopback ones, one a line. A service of macOS starts without
+# /sbin in its path, where ifconfig stands.
 list_machine_addresses() {
     if command -v hostname > /dev/null 2>&1 && hostname -I > /dev/null 2>&1; then
         hostname -I | tr ' ' '\n' | grep -v '^$' | grep -v '^127\.' | grep -v ':'
     else
-        ifconfig 2> /dev/null | inet_addresses
+        PATH=$PATH:/sbin:/usr/sbin ifconfig 2> /dev/null | inet_addresses
     fi
 }
 

@@ -44,13 +44,27 @@ final readonly class NetworkAddress
      */
     public function declarations(): array
     {
-        if (parse_url($this->journalAddress, PHP_URL_SCHEME) === 'https') {
+        if (! $this->isOffered()) {
             return [];
         }
 
-        $label = __('core.engine.settings.declaration_registry.engine_settings.network_address');
+        return [
+            SettingDeclaration::switch(
+                self::SETTING,
+                __('core.engine.settings.declaration_registry.engine_settings.network_address'),
+                $this->description(),
+                SettingGroup::System,
+                isOnByDefault: true,
+            ),
+        ];
+    }
 
-        return [SettingDeclaration::switch(self::SETTING, $label, $this->description(), SettingGroup::System)];
+    /**
+     * Whether the pages can open on the home network: a journal with an address on the internet has one already.
+     */
+    public function isOffered(): bool
+    {
+        return parse_url($this->journalAddress, PHP_URL_SCHEME) !== 'https';
     }
 
     /**

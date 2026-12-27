@@ -14,6 +14,7 @@ set -eu
 . "$(dirname "$0")/lib/found-sign-ins.sh"
 . "$(dirname "$0")/lib/machine-network.sh"
 . "$(dirname "$0")/lib/network-address.sh"
+. "$(dirname "$0")/lib/script-digest.sh"
 . "$(dirname "$0")/../installer/lib/cluster.sh"
 
 main() {
@@ -25,7 +26,7 @@ main() {
         run_round "$folder" "$updates"
         return
     fi
-    digest=$(cksum < "$folder/scripts/updater.sh")
+    digest=$(print_script_digest "$folder/scripts")
     while :; do
         run_round "$folder" "$updates"
         restart_when_replaced "$folder" "$digest"
@@ -33,9 +34,9 @@ main() {
     done
 }
 
-# Starts the updater again from its file when an update replaced it, so the new release's updater runs from then on.
+# Starts the updater again when an update replaced a script it uses, so the new release's updater runs from then on.
 restart_when_replaced() {
-    [ "$(cksum < "$1/scripts/updater.sh")" = "$2" ] || exec sh "$1/scripts/updater.sh"
+    [ "$(print_script_digest "$1/scripts")" = "$2" ] || exec sh "$1/scripts/updater.sh"
 }
 
 # One round: looks for a newer commit when a minute passed or an update was asked for, then runs an uninstall or a factory

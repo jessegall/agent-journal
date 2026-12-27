@@ -58,7 +58,7 @@ final class WriteUpdateSwitchTest extends EngineTestCase
         $this->assertSame('on', trim((string) file_get_contents("{$folder}/hot-reload")));
     }
 
-    public function test_opening_the_pages_on_the_home_network_writes_it_for_the_host(): void
+    public function test_closing_the_pages_on_the_home_network_and_opening_them_again_writes_it_for_the_host(): void
     {
         $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
 
@@ -66,12 +66,12 @@ final class WriteUpdateSwitchTest extends EngineTestCase
 
         $this->actor();
 
-        $this->dispatch(new UpdateSettingCommand(NetworkAddress::SETTING, true));
+        $this->dispatch(new UpdateSettingCommand(NetworkAddress::SETTING, false));
 
-        $this->assertSame('on', trim((string) file_get_contents("{$folder}/network/switch")));
+        $this->assertSame('off', trim((string) file_get_contents("{$folder}/network/switch")));
 
         $this->dispatch(new ResetSettingCommand(NetworkAddress::SETTING));
 
-        $this->assertSame('off', trim((string) file_get_contents("{$folder}/network/switch")));
+        $this->assertSame('on', trim((string) file_get_contents("{$folder}/network/switch")));
     }
 }

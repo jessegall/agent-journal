@@ -140,6 +140,7 @@ use App\Engine\Updates\Commands\RequestDockerMemory\RequestDockerMemoryCommand;
 use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
+use App\Engine\Updates\Jobs\WriteNetworkSwitch;
 use App\Http\Menus\CodeBlockMenu;
 use App\Http\Menus\HelpMenuExtension;
 use App\Http\Menus\ListGroupMenu;
@@ -265,6 +266,7 @@ use Laravel\Mcp\Server\Tool;
         HookWorkerKeeper::class,
         ...self::HEALTH_GAUGES,
         TemporaryFolderCleaner::class,
+        WriteNetworkSwitch::class,
         AgentImageBuilder::class,
         DisposableAgent::class,
         DockerClient::class,

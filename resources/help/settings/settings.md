@@ -17,7 +17,7 @@ Each part, such as the automations, has a section of its own with a switch. Swit
 
 ## Open the journal on your other machines
 
-Under [System](page:settings) stands **Open on my network**. Switch it on, and every machine on the same network opens the journal at `https://journal.local`. Everybody signs in there with their own email and password.
+Every machine on the same network opens the journal at `https://journal.local`. Everybody signs in there with their own email and password. **Open on my network** under [System](page:settings) switches it off.
 
 The browser asks once whether you trust the page, as the journal made the certificate itself. Another journal on the same network gets `https://journal-2.local`: the address stands beside the switch. Switched off, the address is closed at once.
 

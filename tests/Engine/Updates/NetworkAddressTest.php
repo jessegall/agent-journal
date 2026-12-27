@@ -29,9 +29,9 @@ final class NetworkAddressTest extends EngineTestCase
         config(['journal.updates.folder' => $this->folder, 'app.url' => 'http://localhost:54700']);
     }
 
-    public function test_the_pages_are_closed_until_an_owner_opens_them(): void
+    public function test_the_pages_are_open_until_an_owner_closes_them(): void
     {
-        $this->assertFalse($this->declaration()->default);
+        $this->assertTrue($this->declaration()->default);
     }
 
     public function test_the_switch_shows_the_address_the_host_opened(): void
