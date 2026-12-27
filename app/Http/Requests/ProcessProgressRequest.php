@@ -23,7 +23,7 @@ final class ProcessProgressRequest extends FormRequest
      */
     public function processes(): Collection
     {
-        $processes = Process::query()->withoutOutput()->whereKey($this->validated('processes'));
+        $processes = Process::query()->withoutOutput()->withMachineRuns()->whereKey($this->validated('processes'));
 
         Process::limitToViewer($processes, $this->container->make(CurrentActor::class)->actor());
 

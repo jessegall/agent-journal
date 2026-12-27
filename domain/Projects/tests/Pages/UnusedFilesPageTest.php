@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Options\None;
 use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Http\Actions\ReaderActionAddress;
@@ -17,10 +19,13 @@ use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\RecordUnusedVolumesData;
+use Domain\Projects\Data\UnusedVolumeData;
+use Domain\Projects\Enums\VolumeContent;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Http\Pages\UnusedFilesPage;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Tests\Support\SeedsEarlierInstalls;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +38,7 @@ use Tests\Support\EngineTestCase;
 #[PageTest(UnusedFilesPage::class)]
 final class UnusedFilesPageTest extends EngineTestCase
 {
+    use SeedsEarlierInstalls;
     use SeedsStorage;
 
     public function test_a_volume_that_needs_a_look_shows_with_its_reason_and_no_delete(): void
@@ -98,6 +104,58 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('frame.note', null));
+    }
+
+    public function test_all_an_earlier_install_left_is_one_row_with_its_folders(): void
+    {
+        $this->actor();
+        $this->agentsDocker()->volumeSizes = ['journal-a1' => 300 * 1024 ** 2, 'journal-a2' => 110 * 1024 ** 2];
+
+        $this->recordLeft(
+            self::leftBy('first', 'journal-a1', 17, 'repository'),
+            self::leftBy('first', 'journal-a2', 20),
+            self::leftBy('second', 'journal-b1', 12),
+            new VolumeInspection('docker-1', '2026-12-28T09:24:16Z'),
+        );
+
+        $folders = trans_choice('projects.earlier_install.folders', 2);
+        $size = __('core.size_words.megabytes', ['amount' => 410]);
+
+        $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('results.total', 4)
+            ->has('results.items', 3)
+            ->where('results.items.0.key', 'first')
+            ->where('results.items.0.label', __('projects.earlier_install.label', ['days' => '17 to 20 Dec']))
+            ->where('results.items.0.line', "{$folders} · {$size}")
+            ->where('results.items.0.deletion.confirm', __('projects.earlier_install.delete_question', [
+                'what' => "{$folders}, {$size}",
+            ]))
+            ->where('results.items.0.parts.0.rawName', 'journal-a2')
+            ->where('results.items.0.parts.0.name', VolumeContent::AgentFiles->label())
+            ->where('results.items.0.parts.1.name', VolumeContent::ProjectFolder->label())
+            ->where('results.items.0.parts.1.size', __('core.size_words.megabytes', ['amount' => 300]))
+            ->where('results.items.1.key', 'second')
+            ->where('results.items.1.line', trans_choice('projects.earlier_install.folders', 1))
+            ->where('results.items.1.parts.0.size', null)
+            ->where('results.items.1.parts.0.deletion.confirm', __('projects.earlier_install.delete_part'))
+            ->where('results.items.2.label', __('projects.earlier_install.unknown_label', ['days' => '28 Dec'])));
+    }
+
+    public function test_the_files_of_this_journal_stand_above_what_earlier_installs_left(): void
+    {
+        $this->actor();
+        $this->agentsDocker();
+
+        $this->dispatch(new RecordUnusedVolumesCommand(RecordUnusedVolumesData::new([
+            UnusedVolumeData::of(self::leftBy('first', 'journal-a1', 20), VolumeFault::OtherJournal, new None()),
+            UnusedVolumeData::of($this->volumeOfInstallation('journal-x'), VolumeFault::LeftAfterWork, new None()),
+            UnusedVolumeData::of($this->volumeOfInstallation('journal-y'), VolumeFault::NotRecorded, new None()),
+        ])));
+
+        $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('results.items.0.rawName', 'journal-y')
+            ->where('results.items.1.rawName', 'journal-x')
+            ->where('results.items.2.key', 'first'));
     }
 
     public function test_each_group_shows_only_the_volumes_of_that_group(): void

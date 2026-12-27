@@ -181,9 +181,9 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         File::put("{$folder}/display/asks", "AskUserQuestion\n");
 
         // The functions of the waiter, with a sign as often as its loop may give one.
-        $script = 'cd "$1/bundle"; . "$1/functions.sh"; needs_restart=no; asks=no; question_ended=no; '
-            .'follow_question; sign_connection "$2" "$1/chat"; rm "$1/display/asks"; '
-            .'follow_question && sign_connection "$2" "$1/chat"; follow_question; sign_connection "$2" "$1/chat"';
+        $script = 'cd "$1/bundle"; . "$1/functions.sh"; sign() { sign_connection "$1" "$2/chat" "" no; }; '
+            .'follow_question "$1/chat"; sign "$2" "$1"; rm "$1/display/asks"; '
+            .'follow_question "$1/chat" && sign "$2" "$1"; follow_question "$1/chat"; sign "$2" "$1"';
 
         $result = Process::env([
             'JOURNAL_TOKEN' => self::RUN_TOKEN,

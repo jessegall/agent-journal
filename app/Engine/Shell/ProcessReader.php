@@ -15,6 +15,7 @@ use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Progress\ProcessProgressReader;
 use App\Engine\Shell\Resources\ProcessResource;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -37,6 +38,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         private QueueSlotReader $slots,
         private MemoryWaits $waits,
         private ProcessProgressReader $progress,
+        private ProcessMemoryReader $memory,
     ) {}
 
     /**
@@ -200,6 +202,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     {
         $queuePosition = $process->queuePosition();
         $stopperName = $process->stopper_actor_id->map($this->names->nameOf(...));
+        $memories = $this->memory->memoriesOf(new Collection([$process]));
 
         return new ProcessObservation(
             $this->withoutSequences($resource),
@@ -211,6 +214,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             $process->origin(),
             $this->progressOfOutput($resource),
             $process->laneBeside($this->queue->shortSlotHolderIds()),
+            Option::fromArraysValue($memories, $process->id),
         );
     }
 

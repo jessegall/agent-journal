@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
 use Domain\Projects\Data\RecordUnusedVolumesData;
 use Domain\Projects\Events\UnusedVolumesRecorded;
+use Domain\Projects\Jobs\MeasureUnusedVolumes;
 use Domain\Projects\Jobs\RemakeableVolumeCleanup;
 use Domain\Projects\Models\UnusedVolume;
 use Generator;
@@ -35,5 +36,7 @@ final readonly class RecordUnusedVolumesHandler extends CommandHandler
         yield new UnusedVolumesRecorded();
 
         yield new RemakeableVolumeCleanup();
+
+        yield new MeasureUnusedVolumes();
     }
 }

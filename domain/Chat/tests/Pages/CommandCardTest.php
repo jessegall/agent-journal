@@ -11,6 +11,8 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Dto\ExpectedMemory;
+use App\Engine\Shell\Dto\ProcessMemory;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\QueueSlotHolder;
 use App\Engine\Shell\Enums\ProcessSource;
@@ -18,6 +20,7 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
+use App\Http\Data\ProcessMemoryData;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 use Carbon\CarbonImmutable;
@@ -143,6 +146,20 @@ final class CommandCardTest extends EngineTestCase
         $this->assertTrue($card->action->isDefined());
     }
 
+    public function test_the_memory_of_a_command_stands_behind_its_value_and_nothing_when_nobody_knows(): void
+    {
+        $now = CarbonImmutable::now();
+        $needed = ProcessMemory::needed(new ExpectedMemory(1800 * 1024 ** 2, runCount: 5), isGivenByAgent: false);
+        $queued = $this->process(ProcessStatus::Queued, new Some('tests'));
+        $known = $this->process(ProcessStatus::Queued, new Some('tests'), memory: new Some($needed));
+
+        $card = CommandCardData::ofObservation($known, '/chats', $now);
+        $unknown = CommandCardData::ofObservation($queued, '/chats', $now);
+
+        $this->assertEquals(ProcessMemoryData::ofMemory($needed), $card->value?->memory->get());
+        $this->assertTrue($unknown->value?->memory->isEmpty());
+    }
+
     public function test_a_queued_command_says_whose_commands_run_and_for_how_long(): void
     {
         $queued = $this->process(ProcessStatus::Queued, new Some('tests'));
@@ -197,12 +214,14 @@ final class CommandCardTest extends EngineTestCase
      * @param  ProcessStatus  $status
      * @param  Option<string>  $name
      * @param  ProcessType  $type
+     * @param  Option<ProcessMemory>  $memory
      * @return ProcessObservation
      */
     private function process(
         ProcessStatus $status,
         Option $name,
         ProcessType $type = ProcessType::Command,
+        Option $memory = new None(),
     ): ProcessObservation {
         $process = ProcessResource::from([
             'id' => (string) Str::ulid(),
@@ -227,7 +246,7 @@ final class CommandCardTest extends EngineTestCase
             'stopper_actor_id' => new None(),
         ]);
 
-        return new ProcessObservation($process, 'call-1', 2);
+        return new ProcessObservation($process, 'call-1', 2, memory: $memory);
     }
 
     /**

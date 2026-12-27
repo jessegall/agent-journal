@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
@@ -12,6 +13,7 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\UsedMemoryData;
 use App\Engine\Shell\Enums\ProcessLane;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
@@ -128,10 +130,31 @@ final class ProcessesSettingsPageTest extends EngineTestCase
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('outputOf')->andReturn(new Some("[ 12%] first\n[ 45%] second\n"));
+        $launcher->shouldReceive('usedMemoryOf')->andReturn(new None());
 
         $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('processes.items.0.state.progress', ['percentage' => 45, 'step' => 1])
             ->where('processes.items.1.state.progress', null)
+            ->etc());
+    }
+
+    public function test_one_that_runs_shows_the_memory_it_held_and_one_that_waits_what_it_needs(): void
+    {
+        $this->start('running');
+        $this->start('next');
+
+        $memory = UsedMemoryData::from(['bytes' => 332 * 1024 ** 2, 'isIncomplete' => true]);
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('outputOf')->andReturn(new None());
+        $launcher->shouldReceive('usedMemoryOf')->andReturn(new Some($memory));
+
+        $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('processes.items.0.memory', [
+                'words' => '332 MB+',
+                'source' => __('core.process.memory.measured_in_part'),
+            ])
+            ->where('processes.items.1.memory.source', __('core.process.memory.estimate'))
             ->etc());
     }
 

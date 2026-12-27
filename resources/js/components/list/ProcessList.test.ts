@@ -41,6 +41,7 @@ function itemOf(changes: Partial<ProcessItemData>): ProcessItemData {
     return {
         id: "a",
         name: "tests",
+        memory: null,
         facts: "Test · #4 · Ada",
         state: { words: "Queued · 2nd", tone: "waiting", runningSince: null, elapsedMs: null, progress: null },
         hasEnded: false,

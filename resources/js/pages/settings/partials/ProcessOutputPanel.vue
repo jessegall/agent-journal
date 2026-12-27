@@ -2,7 +2,7 @@
 import { usePoll } from "@inertiajs/vue3";
 import { computed, watch } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
-import ProcessState from "@components/feedback/ProcessState.vue";
+import ProcessFacts from "@components/feedback/ProcessFacts.vue";
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
 import { useShownPaths } from "@shared/shownPath";
@@ -57,10 +57,7 @@ function readWhileRunning(): void {
         <header class="flex flex-none items-center gap-3 border-b border-line px-4 py-2.5">
             <div class="min-w-0 flex-1">
                 <h3 class="truncate text-body font-medium">{{ shown(process.name) }}</h3>
-                <p class="truncate text-small text-text-3">
-                    <ProcessState :state="process.state" />
-                    <span class="ml-2">{{ process.facts }}</span>
-                </p>
+                <p class="truncate text-small text-text-3"><ProcessFacts :process="process" /></p>
             </div>
             <template v-if="process.stop"><PageActionButton :action="process.stop" data-process-stop /></template>
         </header>

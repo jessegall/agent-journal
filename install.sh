@@ -4,13 +4,11 @@
 set -eu
 
 main() {
-    local repository branch private folder port location commit tools host=${JOURNAL_HOST:-localhost} machine_type=machine shown=no JOURNAL_BUNDLE JOURNAL_TEXTS JOURNAL_COMMANDS INSTALL_FAILURE INSTALL_WORK
+    local private release commit tools install JOURNAL_BUNDLE JOURNAL_TEXTS JOURNAL_COMMANDS INSTALL_FAILURE INSTALL_WORK
     umask 077
-    branch=${JOURNAL_BRANCH:-version-6}
-    repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
-
     require_tools
     private=$(make_private_folder)
+    release=$private/release
     # shellcheck disable=SC2064
     trap "rm -rf -- '$private'" EXIT
     trap 'exit 130' INT
@@ -18,12 +16,12 @@ main() {
     trap 'exit 129' HUP
     INSTALL_WORK=$private/work
     export INSTALL_WORK
-    download_branch "$repository" "$branch" "$private/branch.tar.gz"
-    unpack_branch "$private/branch.tar.gz" "$private/release"
-    load_libraries "$private/release"
-    JOURNAL_TEXTS=$private/release/resources/terminal/texts.tsv
+    download_branch "$(print_repository)" "$(print_branch)" "$private/branch.tar.gz"
+    unpack_branch "$private/branch.tar.gz" "$release"
+    load_libraries "$release"
+    JOURNAL_TEXTS=$release/resources/terminal/texts.tsv
     # A choice on a screen runs a step or shows a screen of the release, which the steps load their libraries from.
-    JOURNAL_COMMANDS=$private/release
+    JOURNAL_COMMANDS=$release
     export JOURNAL_TEXTS JOURNAL_COMMANDS
     # shellcheck disable=SC2064
     trap "clean_up_install '$private'" EXIT
@@ -33,93 +31,144 @@ main() {
     PATH=$(print_docker_path)
     commit=$(commit_of_release "$private/branch.tar.gz")
     [ -n "$commit" ] || fail "$(print_text install.no_commit)"
+    install=$(print_values private "$private" release "$release" commit "$commit" tools "$tools" \
+        repository "$(print_repository)" branch "$(print_branch)")
     if [ "${JOURNAL_PLACE:-}" = cluster ]; then
-        install_into_cluster "$private/release" "$commit" no
-        exit 0
-    fi
-    if can_show_menu; then
-        command -v jq > /dev/null 2>&1 ||
-            fail "$(print_text install.no_jq)"
-        JOURNAL_BUNDLE=$private/release/resources/terminal
-        export JOURNAL_BUNDLE
-        load_screen_library "$JOURNAL_BUNDLE"
-        hold_menu
-        # A fault is kept until the held screen is given back, so its message stands on the user's own screen.
-        INSTALL_FAILURE=$private/failure
-        export INSTALL_FAILURE
-        # shellcheck disable=SC2064
-        trap "clean_up_shown_install '$private'" EXIT
-        location=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(choose_port "$HOME/agent-journal")") ||
-            exit 1
-        shown=yes
-        folder=$(absolute_folder "$(read_location_value "$location" folder)")
-        port=$(read_location_value "$location" address | sed 's/.*://')
-        host=$(read_location_value "$location" address | sed 's/:[^:]*$//')
-        machine_type=$(read_location_value "$location" place)
-        JOURNAL_NAME=$(read_location_value "$location" name)
-        JOURNAL_SYSTEM_BRIDGE=$(read_location_value "$location" bridge)
-        JOURNAL_REACH=$(read_location_value "$location" reach)
-        JOURNAL_DOMAIN=$(read_location_value "$location" domain)
-        export JOURNAL_NAME JOURNAL_SYSTEM_BRIDGE JOURNAL_REACH JOURNAL_DOMAIN
-        if [ "$machine_type" = cluster ]; then
-            JOURNAL_ADDRESS=$(print_proxied_address)
-            JOURNAL_DOMAIN=$(print_served_domain)
-            # The name offered is this machine's, and the cluster is not this machine.
-            JOURNAL_NAME=
-            install_into_cluster "$private/release" "$commit" yes
-            exit 0
-        fi
+        install_into_cluster "$install" no
+    elif can_show_menu; then
+        install_from_screens "$install"
     else
-        require_docker
-        [ "$host" = localhost ] || machine_type=server
-        [ "$machine_type" = machine ] || host_points_here "$host" || fail "$(print_text menu.address_not_here host "$host")"
-        folder=$(absolute_folder "${JOURNAL_FOLDER:-$HOME/agent-journal}")
-        port=${APP_PORT:-$(choose_port "$folder")}
+        install_as_given "$install"
     fi
+}
+
+# Where the installer downloads the journal from, and the branch of it.
+print_repository() {
+    printf '%s\n' "${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}"
+}
+
+print_branch() {
+    printf '%s\n' "${JOURNAL_BRANCH:-version-6}"
+}
+
+# What the steps of an install work with, one name=value to a line: print_values <name> <value> [<name> <value>...]
+print_values() {
+    while [ "$#" -gt 1 ]; do
+        printf '%s=%s\n' "$1" "$2"
+        shift 2
+    done
+}
+
+# One of those values: read_value <values> <name>
+read_value() {
+    printf '%s\n' "$1" | sed -n "s/^$2=//p"
+}
+
+# Asks on screens where the journal goes, installs it there and ends on the screen that says where it answers.
+install_from_screens() {
+    local install="$1" private release location place address folder
+    private=$(read_value "$install" private)
+    release=$(read_value "$install" release)
+    command -v jq > /dev/null 2>&1 || fail "$(print_text install.no_jq)"
+    JOURNAL_BUNDLE=$release/resources/terminal
+    export JOURNAL_BUNDLE
+    load_screen_library "$JOURNAL_BUNDLE"
+    hold_menu
+    # A fault is kept until the held screen is given back, so its message stands on the user's own screen.
+    INSTALL_FAILURE=$private/failure
+    export INSTALL_FAILURE
+    # shellcheck disable=SC2064
+    trap "clean_up_shown_install '$private'" EXIT
+    location=$(show_install_menu "$release" "$HOME/agent-journal" "$(choose_port "$HOME/agent-journal")") || exit 1
+    JOURNAL_NAME=$(read_location_value "$location" name)
+    JOURNAL_SYSTEM_BRIDGE=$(read_location_value "$location" bridge)
+    JOURNAL_REACH=$(read_location_value "$location" reach)
+    JOURNAL_DOMAIN=$(read_location_value "$location" domain)
+    export JOURNAL_NAME JOURNAL_SYSTEM_BRIDGE JOURNAL_REACH JOURNAL_DOMAIN
+    place=$(read_location_value "$location" place)
+    if [ "$place" = cluster ]; then
+        JOURNAL_ADDRESS=$(print_proxied_address)
+        JOURNAL_DOMAIN=$(print_served_domain)
+        # The name offered is this machine's, and the cluster is not this machine.
+        JOURNAL_NAME=
+        install_into_cluster "$install" yes
+        return 0
+    fi
+    address=$(read_location_value "$location" address)
+    folder=$(absolute_folder "$(read_location_value "$location" folder)")
+    install_here "$install
+$(print_values folder "$folder" port "${address##*:}" host "${address%:*}" place "$place" shown yes)"
+    show_ready "$release" "$(print_setup_address "$(read_setting APP_URL)" "$(read_setting JOURNAL_SETUP_CODE)")" \
+        "$(remote_reach_line "$(read_setting APP_URL)")" "$(print_text menu.installed_in folder "$folder")"
+    store_build_cache_choice
+    # A fault a later try got past is no longer one to show.
+    rm -f -- "$INSTALL_FAILURE"
+    release_menu
+    print_end "$folder"
+}
+
+# Installs without a screen, in the folder and at the address given beforehand, or else the usual ones.
+install_as_given() {
+    local install="$1" host=${JOURNAL_HOST:-localhost} place=machine folder port
+    require_docker
+    [ "$host" = localhost ] || place=server
+    [ "$place" = machine ] || host_points_here "$host" || fail "$(print_text menu.address_not_here host "$host")"
+    folder=$(absolute_folder "${JOURNAL_FOLDER:-$HOME/agent-journal}")
+    port=${APP_PORT:-$(choose_port "$folder")}
+    install_here "$install
+$(print_values folder "$folder" port "$port" host "$host" place "$place" shown no)"
+    print_end "$folder"
+}
+
+# Installs the journal on this machine and ends in its folder; one that stood there is put aside, and deleted at the end.
+install_here() {
+    local install="$1" release folder port shown
+    release=$(read_value "$install" release)
+    folder=$(read_value "$install" folder)
+    port=$(read_value "$install" port)
+    shown=$(read_value "$install" shown)
     require_free_port "$port" "$folder"
-    allow_agents_docker "$private/release" "$shown"
-    allow_projects_docker "$private/release"
+    allow_agents_docker "$release" "$shown"
+    allow_projects_docker "$release"
     offer_replacement "$folder"
     if [ "$shown" = yes ]; then
-        install_until_done "$private/release" "$folder" install-progress run_install_steps || fail "$(print_text install.nothing_more)"
+        install_until_done "$release" "$folder" install-progress run_install_steps "$install" ||
+            fail "$(print_text install.nothing_more)"
         cd "$folder"
     else
-        run_install_steps
+        run_install_steps "$install"
     fi
     end_replacement "$folder" || keep_warning "$(print_text existing.undeleted folder "$(print_aside_folder "$folder")")"
     clear_install_location
-    port=$(read_setting APP_PORT)
-    if [ "$shown" = yes ]; then
-        show_ready "$private/release" "$(print_setup_address "$(read_setting APP_URL)" "$(read_setting JOURNAL_SETUP_CODE)")" "$(remote_reach_line "$(read_setting APP_URL)")" \
-            "$(print_text menu.installed_in folder "$folder")"
-        store_build_cache_choice
-        # A fault a later try got past is no longer one to show.
-        rm -f -- "$INSTALL_FAILURE"
-        release_menu
-    fi
+}
+
+# The last lines: what could not be set up, and where the journal answers.
+print_end() {
     print_warnings
-    print_address "$(read_setting APP_URL)" "$folder"
+    print_address "$(read_setting APP_URL)" "$1"
 }
 
 # A journal in the cluster kubectl names, beside the screens when they were shown: its steps, then the address it
-# answers at.
+# answers at: install_into_cluster <values> <whether the screens were shown>
 install_into_cluster() {
-    local release=$1 commit=$2 shown=$3 context namespace registry address
+    local install="$1" shown=$2 context namespace address
     mkdir -p "$INSTALL_WORK"
-    [ "$shown" = no ] || gain_cluster_rights "$release"
+    [ "$shown" = no ] || gain_cluster_rights "$(read_value "$install" release)"
     use_k3s_config "$INSTALL_WORK"
     context=$(current_cluster) || fail "$(print_text install.cluster_silent)"
     can_get_images "$context" || fail "$(print_text install.cluster_images_unloaded)"
     namespace=$(cluster_namespace)
-    registry=${JOURNAL_IMAGE_REGISTRY:-docker.io/journal}
     address=$(cluster_address) || fail "$(print_text install.cluster_no_address)"
     builds_without_docker "$context" || require_docker_engine
+    install="$install
+$(print_values context "$context" namespace "$namespace" address "$address" \
+        registry "${JOURNAL_IMAGE_REGISTRY:-docker.io/journal}")"
     if [ "$shown" = yes ]; then
-        install_cluster_with_screens
+        install_cluster_with_screens "$install"
     else
         echo "$(print_text install.cluster_named context "$context")"
-        run_cluster_steps
-        keep_cluster_installation
+        run_cluster_steps "$install"
+        keep_cluster_installation "$install"
         echo
         cat "$INSTALL_WORK/certificate"
     fi
@@ -130,15 +179,19 @@ install_into_cluster() {
 
 # The steps beside the progress screen, then the screen that says where the journal answers.
 install_cluster_with_screens() {
-    local reach=
-    install_until_done "$release" "$INSTALL_WORK" install-cluster-progress run_cluster_steps ||
+    local install="$1" reach= release address context namespace
+    release=$(read_value "$install" release)
+    address=$(read_value "$install" address)
+    context=$(read_value "$install" context)
+    namespace=$(read_value "$install" namespace)
+    install_until_done "$release" "$INSTALL_WORK" install-cluster-progress run_cluster_steps "$install" ||
         fail "$(print_text install.nothing_more)"
-    keep_cluster_installation
+    keep_cluster_installation "$install"
     clear_install_location
     [ "$JOURNAL_REACH" != proxy ] || reach=$(print_text menu.proxy_to_port port "${JOURNAL_NODE_PORT:-30700}")
     [ ! -s "$INSTALL_WORK/certificate" ] || reach=$(cat "$INSTALL_WORK/certificate")
     show_ready "$release" "$(print_setup_address "$address" "$(read_cluster_setup_code "$namespace")")" "$reach" \
-        "$(print_text menu.installed_in_cluster context "$context" namespace "$namespace")"
+        "$(print_text menu.installed_in_cluster context "$context" namespace "$namespace")" "$context"
     (cd "$(print_cluster_folder)" && store_build_cache_choice) || :
     # A fault a later try got past is no longer one to show.
     rm -f -- "$INSTALL_FAILURE"
@@ -336,11 +389,10 @@ move_release() {
     cp -Rp "$1/." "$2"
 }
 
-# Prepares the folder, downloads, installs and sets up the database, saying each step as it begins. The steps work with
-# main's values: the release, the folder, the port, the branch and the commit.
+# Prepares the folder, downloads, installs and sets up the database, saying each step as it begins: <values>
 run_install_steps() {
     show_step preparing "$(print_text install.step_preparing)"
-    prepare_folder
+    prepare_folder "$1"
     show_step downloading "$(print_text install.step_downloading)"
     download_services
     show_step installing "$(print_text install.step_installing)"
@@ -350,25 +402,29 @@ run_install_steps() {
     wait_for_install "http://127.0.0.1:$(read_setting APP_PORT)"
     build_agent_images
     # The commit is written last: a stopped install leaves an unfinished one, which its exit takes away.
-    finish_install
+    finish_install "$1"
     keep_installed_docker
     show_step finished ""
 }
 
 # Copies the release into the folder and writes its settings, once: a try again finds them and goes on in the folder.
 prepare_folder() {
+    local install="$1" release folder
+    release=$(read_value "$install" release)
+    folder=$(read_value "$install" folder)
     if [ ! -f "$folder/.env" ]; then
         remember_made_folder "$folder" "$(find_missing_folder "$folder")"
-        move_release "$private/release" "$folder"
+        move_release "$release" "$folder"
         cd "$folder" || fail "$(print_text install.folder_unopened folder "$folder")"
-        write_environment "$folder" "$port" "$host" "$machine_type"
+        write_environment "$folder" "$(read_value "$install" port)" "$(read_value "$install" host)" \
+            "$(read_value "$install" place)"
         name_agent_profile
         fit_agents_docker
-        widen_user_ids "$private/release" "$shown"
-        remember_release "$repository" "$branch"
+        widen_user_ids "$release" "$(read_value "$install" shown)"
+        remember_release "$(read_value "$install" repository)" "$(read_value "$install" branch)"
         write_credentials_key
     else
-        replace_release_files "$private/release" "$folder"
+        replace_release_files "$release" "$folder"
     fi
     cd "$folder" || fail "$(print_text install.folder_unopened folder "$folder")"
 }
@@ -388,10 +444,13 @@ replace_release_files() {
 # Writes the installed commit and sets up the journal command and the updater; what could not be set up is kept for the
 # last lines.
 finish_install() {
+    local install="$1" folder commit
+    folder=$(read_value "$install" folder)
+    commit=$(read_value "$install" commit)
     write_installed_commit "$commit"
-    install_client "$private/release" "$commit" "$repository" "$branch" ||
-        keep_warning "$(print_text install.no_command)"
-    keep_client_jq "$tools" || keep_warning "$(print_text install.jq_not_kept)"
+    install_client "$(read_value "$install" release)" "$commit" "$(read_value "$install" repository)" \
+        "$(read_value "$install" branch)" || keep_warning "$(print_text install.no_command)"
+    keep_client_jq "$(read_value "$install" tools)" || keep_warning "$(print_text install.jq_not_kept)"
     install_updater "$folder" ||
         keep_warning "$(print_text install.no_updater folder "$folder")"
 }

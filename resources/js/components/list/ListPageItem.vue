@@ -64,7 +64,9 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                         />
                     </slot>
                 </template>
-                <template #title>{{ item.label }}</template>
+                <template #title>
+                    <slot name="title">{{ item.label }}</slot>
+                </template>
                 <template #subline>
                     <slot name="subline">
                         <ListPageItemLine :item="item" />

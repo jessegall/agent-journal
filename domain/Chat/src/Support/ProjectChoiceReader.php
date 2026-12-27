@@ -13,6 +13,7 @@ use Domain\Chat\Contracts\ProjectChoiceSource;
 use Domain\Chat\Data\NewChatStartSectionData;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
+use Domain\Chat\Exceptions\ChatStartRefused;
 use Illuminate\Http\Request;
 
 /**
@@ -91,6 +92,18 @@ final readonly class ProjectChoiceReader
             $this->sources(),
             static fn (ProjectChoiceSource $source): bool => $source->offers($project, $folder),
         );
+    }
+
+    /**
+     * The project a chat may start in, which refuses one nobody offers.
+     */
+    public function requireOffered(string $project): string
+    {
+        if (! $this->offers($project)) {
+            throw ChatStartRefused::unknownProject();
+        }
+
+        return $project;
     }
 
     /**

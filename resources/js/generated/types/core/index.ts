@@ -957,6 +957,10 @@ export type ExecState = {
 readonly isRunning: boolean,
 readonly exitCode: number | null,
 };
+export type ExpectedMemory = {
+readonly bytes: number,
+readonly runCount: number,
+};
 export type ExtraSecuritySetupPage = {
 notNowLabel: string,
 notNowHref: string,
@@ -2197,6 +2201,7 @@ readonly minutesSilent: number | null,
 export type ProcessItemData = {
 readonly id: string,
 readonly name: string,
+readonly memory: ProcessMemoryData | null,
 readonly facts: string,
 readonly state: ProcessStateData,
 readonly hasEnded: boolean,
@@ -2216,6 +2221,15 @@ readonly processId: string,
 readonly driver: string,
 readonly actorId: string,
 readonly runId: string,
+};
+export type ProcessMemory = {
+readonly bytes: number,
+readonly source: undefined,
+readonly runCount: number,
+};
+export type ProcessMemoryData = {
+readonly words: string,
+readonly source: string,
 };
 export type ProcessOutputData = {
 readonly process: ProcessItemData,
@@ -2254,6 +2268,7 @@ readonly step: number,
 };
 export type ProcessProgressListData = {
 readonly progress: Record<string, ProcessProgressData>,
+readonly memory: Record<string, ProcessMemoryData>,
 };
 export type ProcessReadiness = {
 readonly refusal: string | null,

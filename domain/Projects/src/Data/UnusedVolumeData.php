@@ -27,6 +27,7 @@ final class UnusedVolumeData extends JournalData
         #[Ulid]
         public readonly string|Optional $scratchVolumeId = new Optional(),
         public readonly string|Optional $agentName = new Optional(),
+        public readonly string|Optional $installationId = new Optional(),
     ) {}
 
     /**
@@ -41,6 +42,7 @@ final class UnusedVolumeData extends JournalData
             'inspection' => VolumeInspectionData::fromVolumeInspection($volume),
             'scratchVolumeId' => $scratchVolumeId,
             'agentName' => $agentName,
+            'installationId' => $volume->installationId()->getOrCall(Optional::create(...)),
         ]);
     }
 
@@ -57,6 +59,13 @@ final class UnusedVolumeData extends JournalData
         $inspection = VolumeInspectionData::fromVolumeInspection($volume);
         $project = $projectId->getOrCall(Optional::create(...));
 
-        return new self($volume->name, $fault, $volume->createdAt, $project, $inspection);
+        return new self(
+            $volume->name,
+            $fault,
+            $volume->createdAt,
+            $project,
+            $inspection,
+            installationId: $volume->installationId()->getOrCall(Optional::create(...)),
+        );
     }
 }

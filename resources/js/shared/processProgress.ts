@@ -1,7 +1,7 @@
 import { http } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, shallowRef, watch, type ComputedRef } from "vue";
 import { progress as progressRoute } from "@generated/routes/processes";
-import type { ProcessProgressData, ProcessProgressListData } from "@/generated/types/core";
+import type { ProcessMemoryData, ProcessProgressData, ProcessProgressListData } from "@/generated/types/core";
 import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
 
 /**
@@ -14,6 +14,7 @@ const places = new Map<string, number>();
 
 /** What was read last of each. */
 const progressById = shallowRef<Record<string, ProcessProgressData>>({});
+const memoryById = shallowRef<Record<string, ProcessMemoryData>>({});
 
 let timer: number | undefined;
 
@@ -25,6 +26,24 @@ export function useProcessProgress(
     processId: () => string | null,
     given: () => ProcessProgressData | null,
 ): ComputedRef<ProcessProgressData | null> {
+    useFollowed(processId);
+
+    return computed(() => progressById.value[processId() ?? ""] ?? given());
+}
+
+/**
+ * The memory the running process holds, read again in the same way.
+ */
+export function useProcessMemory(
+    processId: () => string | null,
+    given: () => ProcessMemoryData | null,
+): ComputedRef<ProcessMemoryData | null> {
+    useFollowed(processId);
+
+    return computed(() => memoryById.value[processId() ?? ""] ?? given());
+}
+
+function useFollowed(processId: () => string | null): void {
     let followedId: string | null = null;
 
     function follow(id: string | null): void {
@@ -36,8 +55,6 @@ export function useProcessProgress(
 
     watch(processId, follow, { immediate: true });
     onBeforeUnmount(() => follow(null));
-
-    return computed(() => progressById.value[processId() ?? ""] ?? given());
 }
 
 function enter(id: string): void {
@@ -57,9 +74,8 @@ function leave(id: string): void {
 
     places.delete(id);
 
-    const { [id]: _gone, ...others } = progressById.value;
-
-    progressById.value = others;
+    progressById.value = onlyShown(progressById.value);
+    memoryById.value = onlyShown(memoryById.value);
 }
 
 function readLater(): void {
@@ -83,8 +99,12 @@ async function read(processes: string[]): Promise<void> {
         headers: { Accept: "application/json", [CAUSE_HEADER]: AUTOMATIC },
     });
 
-    const { progress } = JSON.parse(response.data) as ProcessProgressListData;
-    const shown = Object.entries({ ...progressById.value, ...progress }).filter(([id]) => places.has(id));
+    const { progress, memory } = JSON.parse(response.data) as ProcessProgressListData;
 
-    progressById.value = Object.fromEntries(shown);
+    progressById.value = onlyShown({ ...progressById.value, ...progress });
+    memoryById.value = onlyShown({ ...memoryById.value, ...memory });
+}
+
+function onlyShown<T>(byId: Record<string, T>): Record<string, T> {
+    return Object.fromEntries(Object.entries(byId).filter(([id]) => places.has(id)));
 }

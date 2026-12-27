@@ -12,7 +12,7 @@ use Tests\Support\EngineTestCase;
 /**
  * The checks the install menu does of a machine: each says itself whether it failed, apart from its words.
  */
-#[ScriptTest('installer/lib/install-menu.sh')]
+#[ScriptTest('installer/lib/machine-inspection.sh')]
 final class InstallRequirementsScriptTest extends EngineTestCase
 {
     /**
@@ -52,7 +52,7 @@ final class InstallRequirementsScriptTest extends EngineTestCase
         $script = implode("\n", [
             'set -eu',
             '. resources/terminal/lib/texts.sh',
-            '. installer/lib/install-menu.sh',
+            '. installer/lib/machine-inspection.sh',
             self::POOR_MACHINE,
             "write_requirement_result \"\$1\" '{}' version \"\$({$check})\"",
         ]);

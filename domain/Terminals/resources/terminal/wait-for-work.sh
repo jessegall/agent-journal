@@ -33,44 +33,36 @@ RESTART_QUIET_SECONDS=10
 WAKE_RETRY_SECONDS=61
 
 main() {
-    local driver folder root driver_pid origin response status delay takes_wake last_sign last_times times now
-    local client_digest needs_restart signal revision next_probe poll_fast last_poll wake_retry live interval times_reader
-    local memory last_memory asks question_ended
-    driver=$1
-    folder=$2
+    local driver="$1" folder="$2" driver_pid="$PPID" root origin client_digest needs_restart=no
     root=$(real_folder "${3:-}")
-    driver_pid=$PPID
     load_wake_file "$driver" || exit 0
     origin=$(read_origin) || exit 0
     acquire_wake_lock "$folder" || exit 0
     # shellcheck disable=SC2064
     trap "release_lock '$folder'" EXIT
     client_digest=$(print_client_digest "$JOURNAL_BUNDLE")
-    needs_restart=no
     renew_display
-    ! can_start_again "$folder" ||
-        ! needs_new_start "$(cat "$folder/started-with")" "$JOURNAL_BUNDLE" "$(print_start_files)" || needs_restart=yes
+    ! has_old_start_files "$folder" || needs_restart=yes
     ! command -v renew_settings > /dev/null || renew_settings "$folder" || :
-    response="$folder/wake.response"
-    delay=2
-    last_sign=0
-    last_times=0
-    last_memory=0
-    times_reader=
-    signal=
-    last_poll=0
-    wake_retry=0
-    next_probe=0
-    poll_fast=no
-    asks=no
-    question_ended=no
+    rm -f "$folder/question-open" "$folder/question-ended"
+    wait_for_work "$origin" "$folder" "$root" "$driver_pid" "$client_digest" "$needs_restart" "$@"
+}
+
+# Renews the connection, measures what the agent uses and takes the work that waits, until the driver ends:
+#   wait_for_work <origin> <chat folder> <project folder> <driver id> <client digest> <needs restart> <own arguments>
+wait_for_work() {
+    local origin="$1" folder="$2" root="$3" driver_pid="$4" client_digest="$5" needs_restart="$6"
+    local response="$2/wake.response" delay=2 signal= poll_fast=no times_reader=
+    local last_sign=0 last_times=0 last_memory=0 last_poll=0 next_probe=0 wake_retry=0
+    local now status live times memory takes_wake interval
+    shift 6
     while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
         now=$(date +%s)
-        ! follow_question || last_sign=0
-        if [ $(( now - last_sign )) -ge "$SIGN_SECONDS" ]; then
-            sign_connection "$origin" "$folder"
+        ! follow_question "$folder" || last_sign=0
+        if is_due "$now" "$last_sign" "$SIGN_SECONDS"; then
+            sign_connection "$origin" "$folder" "$client_digest" "$needs_restart"
             last_sign=$now
-            take_sign_reply "$origin" "$folder/sign.headers"
+            take_sign_reply "$origin" "$folder/sign.headers" "$client_digest"
             ! restart_terminal "$folder/sign.headers" "$folder" "$driver_pid" || exit 0
         fi
 
@@ -80,25 +72,18 @@ main() {
         takes_wake=yes
         ! has_line_to_type || takes_wake=no
         live=$(live_processes "$folder")
-        interval=$FULL_POLL_SECONDS
-        if [ "$poll_fast" = yes ] || [ "$takes_wake" = no ] || [ "$live" != ids= ]; then
-            interval=2
-        fi
+        interval=$(poll_seconds "$poll_fast" "$takes_wake" "$live")
 
-        if [ -n "$signal" ] && [ "$now" -ge "$next_probe" ] && [ $(( now - last_poll )) -lt "$interval" ] &&
+        if [ -n "$signal" ] && [ "$now" -ge "$next_probe" ] && ! is_due "$now" "$last_poll" "$interval" &&
             { [ "$wake_retry" -eq 0 ] || [ "$now" -lt "$wake_retry" ]; }; then
-            if revision=$(read_signal "$origin" "${signal%:*}"); then
-                if [ "$revision" = "${signal#*:}" ]; then
-                    sleep 1
-                    continue
-                fi
-            else
-                next_probe=$(( now + FULL_POLL_SECONDS ))
-            fi
+            case "$(look_at_signal "$origin" "$signal")" in
+                same) sleep 1; continue ;;
+                unread) next_probe=$(( now + FULL_POLL_SECONDS )) ;;
+            esac
         fi
 
-        if [ $(( now - last_times )) -ge "$TIMES_SECONDS" ]; then
-            if [ -z "$times_reader" ] || ! kill -0 "$times_reader" 2> /dev/null; then
+        if is_due "$now" "$last_times" "$TIMES_SECONDS"; then
+            if ! is_reading_times "$times_reader"; then
                 keep_times "$folder" "$driver_pid" &
                 times_reader=$!
             fi
@@ -108,40 +93,75 @@ main() {
         fi
         times=$(take_times "$folder")
         memory=
-        if [ $(( now - last_memory )) -ge "$MEMORY_SECONDS" ]; then
+        if is_due "$now" "$last_memory" "$MEMORY_SECONDS"; then
             memory=$(machine_memory)
             last_memory=$now
         fi
+
         last_poll=$now
         status=$(post_with_token "$origin/hooks/journal/processes" "$response" "$response.headers" \
-            "$live" "$times" "$takes_wake" "$(live_commands "$folder")" "$memory") || status=000
+            "$live" "$times" "$takes_wake" "$(live_commands "$folder")" "$memory" "$client_digest") || status=000
         case "$status" in
-            200|204)
-                signal=$(signal_offer "$response.headers")
-                poll_fast=no
-                if [ -n "$signal" ] && grep -qi '^Journal-Poll-Processes: yes' "$response.headers"; then
-                    poll_fast=yes
-                fi
-                take_interrupt "$response.headers" "$folder"
-                keep_container_memory "$response.headers" "$folder"
-                [ "$now" -lt "$wake_retry" ] || wake_retry=0
-                if [ "$status" = 200 ]; then
-                    take_reply "$origin" "$folder" "$response" "$root"
-                    if [ -s "$response.line" ]; then
-                        wake_retry=$(( $(date +%s) + WAKE_RETRY_SECONDS ))
-                    fi
-                fi
-                delay=2
-                if [ -n "$signal" ] && [ "$now" -ge "$next_probe" ]; then
-                    sleep 1
-                    continue
-                fi
-                ;;
-            401|403|404) mark_disconnected "$folder"; exit 0 ;;
+            200 | 204) ;;
+            401 | 403 | 404) mark_disconnected "$folder"; exit 0 ;;
             *) signal=; sleep "$delay"; delay=$(longer_delay "$delay"); continue ;;
         esac
-        sleep "$delay"
+
+        signal=$(signal_offer "$response.headers")
+        poll_fast=no
+        [ -z "$signal" ] || ! asks_fast_polls "$response.headers" || poll_fast=yes
+        take_interrupt "$response.headers" "$folder"
+        keep_container_memory "$response.headers" "$folder"
+        [ "$now" -lt "$wake_retry" ] || wake_retry=0
+        if [ "$status" = 200 ]; then
+            take_reply "$origin" "$folder" "$response" "$root"
+            [ ! -s "$response.line" ] || wake_retry=$(( $(date +%s) + WAKE_RETRY_SECONDS ))
+        fi
+
+        delay=2
+        if [ -n "$signal" ] && [ "$now" -ge "$next_probe" ]; then
+            sleep 1
+        else
+            sleep "$delay"
+        fi
     done
+}
+
+# Whether so many seconds went by since the last time: is_due <now> <last time> <seconds>
+is_due() {
+    [ $(( $1 - $2 )) -ge "$3" ]
+}
+
+# Whether the reader of the processor times still runs: is_reading_times <its id, empty before the first>
+is_reading_times() {
+    [ -n "$1" ] && kill -0 "$1" 2> /dev/null
+}
+
+# The seconds until the next full check, few while the journal asks for that, a line waits or a process runs:
+#   poll_seconds <whether the journal asks for it> <whether a line can be taken> <the processes that run>
+poll_seconds() {
+    if [ "$1" = yes ] || [ "$2" = no ] || [ "$3" != ids= ]; then
+        printf '2\n'
+        return
+    fi
+    printf '%s\n' "$FULL_POLL_SECONDS"
+}
+
+# Whether the signal has the revision of the last answer: same, new, or unread when it cannot be read: <origin> <signal>
+look_at_signal() {
+    local revision
+    revision=$(read_signal "$1" "${2%:*}") || { printf 'unread\n'; return; }
+    if [ "$revision" = "${2#*:}" ]; then printf 'same\n'; else printf 'new\n'; fi
+}
+
+# Whether the answer asks to look at the processes often: asks_fast_polls <headers>
+asks_fast_polls() {
+    grep -qi '^Journal-Poll-Processes: yes' "$1"
+}
+
+# Whether this terminal can start again, and has files that only a new start replaces: has_old_start_files <chat folder>
+has_old_start_files() {
+    can_start_again "$1" && needs_new_start "$(cat "$1/started-with")" "$JOURNAL_BUNDLE" "$(print_start_files)"
 }
 
 # Goes on as the waiter of the newest client for this journal when that is another than this one's, so a terminal that
@@ -177,11 +197,11 @@ can_renew_display() {
 }
 
 # Does what the answer to a sign asks: fetches the files the journal has now, beside this waiter, and has the display ask
-# the user whether this terminal may do that by itself: take_sign_reply <origin> <headers>
+# the user whether this terminal may do that by itself: take_sign_reply <origin> <headers> <digest of its own files>
 take_sign_reply() {
     local digest
     digest=$(read_header "$2" Journal-Client-Digest)
-    if [ -n "$client_digest" ] && [ -n "$digest" ] && [ "$digest" != "$client_digest" ] && updates_by_itself "$1"; then
+    if [ -n "$3" ] && [ -n "$digest" ] && [ "$digest" != "$3" ] && updates_by_itself "$1"; then
         fetch_client "$1" "${JOURNAL_TOKEN:-}" "$1/hooks/journal/client-files" "$digest" "$JOURNAL_BUNDLE" \
             > /dev/null 2>&1 &
     fi
@@ -458,24 +478,26 @@ post_with_token() {
         [ -z "${8:-}" ] || printf 'header = "Journal-Machine-Memory: %s"\n' "$8"
         printf 'header = "Journal-Takes-Interrupts: yes"\n'
         ! types_settings || printf 'header = "Journal-Takes-Settings: yes"\n'
-        [ -z "${client_digest:-}" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$client_digest"
+        [ -z "${9:-}" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$9"
     } | send_signed_lines "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 10 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
 }
 
 # Follows whether the driver asks its user something, by a file in the display folder; ends with 0 once that is over, also
-# after Escape, for which there is no hook.
+# after Escape, for which there is no hook. The chat folder keeps that it asked and that it ended: <chat folder>
 follow_question() {
-    local asked=$asks
-    asks=no
-    [ ! -e "${JOURNAL_DISPLAY_FOLDER:-}/asks" ] || asks=yes
-    [ "$asks" = no ] || question_ended=no
-    [ "$asked$asks" = yesno ] || return 1
-    question_ended=yes
+    if [ -e "${JOURNAL_DISPLAY_FOLDER:-}/asks" ]; then
+        : > "$1/question-open"
+        rm -f "$1/question-ended"
+        return 1
+    fi
+    [ -e "$1/question-open" ] || return 1
+    rm -f "$1/question-open"
+    : > "$1/question-ended"
 }
 
 # Renews the terminal chat's connection and says how this terminal takes newer files; the headers of the answer stay in
-# the chat folder: sign_connection <origin> <chat folder>
+# the chat folder: sign_connection <origin> <chat folder> <digest of its own files> <whether it needs a restart>
 sign_connection() {
     local updates=ask failure
     ! updates_by_itself "$1" || updates=always
@@ -484,12 +506,12 @@ sign_connection() {
     {
         printf 'header = "Journal-Updates: %s"\n' "$updates"
         [ -z "$failure" ] || printf 'header = "Journal-Update-Failure: %s"\n' "$failure"
-        [ "$needs_restart" != yes ] || printf 'header = "Journal-Needs-Restart: yes"\n'
+        [ "$4" != yes ] || printf 'header = "Journal-Needs-Restart: yes"\n'
         ! asks_updates || printf 'header = "Journal-Shows-Updates: yes"\n'
-        [ "$question_ended" != yes ] || printf 'header = "Journal-Question-Ended: yes"\n'
-        [ -z "${client_digest:-}" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$client_digest"
+        [ ! -e "$2/question-ended" ] || printf 'header = "Journal-Question-Ended: yes"\n'
+        [ -z "$3" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$3"
     } | send_signed_lines "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 10 --request POST \
-        --dump-header "$2/sign.headers" --output /dev/null "$1/terminal/sessions/sign" && question_ended=no
+        --dump-header "$2/sign.headers" --output /dev/null "$1/terminal/sessions/sign" && rm -f "$2/question-ended"
 }
 
 # The way the journal's answer names; the driver's own way when it names none or one the driver cannot take yet.

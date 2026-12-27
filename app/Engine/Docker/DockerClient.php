@@ -60,6 +60,11 @@ final readonly class DockerClient implements TemporaryFolderSource
     private const int READ_WAIT_SECOND_LIMIT = 1;
 
     /**
+     * How long Docker may take to measure every volume.
+     */
+    private const int MEASURE_SECONDS = 840;
+
+    /**
      * The folder of the storage that holds what a build sends and answers.
      */
     private const string BUILDS_FOLDER = 'framework/docker-contexts';
@@ -503,6 +508,24 @@ final readonly class DockerClient implements TemporaryFolderSource
     public function listVolumesWithName(string $text): array
     {
         return $this->volumesWhere('name', $text);
+    }
+
+    /**
+     * How many bytes each volume holds, by its name, without those Docker could not measure.
+     *
+     * @return array<string, int>
+     */
+    public function volumeSizes(): array
+    {
+        return $this->endpoint()
+            ->timeout(self::MEASURE_SECONDS)
+            ->get('system/df', ['type' => 'volume'])
+            ->throw()
+            ->collect('Volumes')
+            ->whereNotNull('UsageData.Size')
+            ->where('UsageData.Size', '>=', 0)
+            ->pluck('UsageData.Size', 'Name')
+            ->all();
     }
 
     /**

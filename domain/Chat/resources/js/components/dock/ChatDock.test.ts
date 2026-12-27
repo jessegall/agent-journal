@@ -75,6 +75,7 @@ const WAITS = {
     progress: null,
     processId: null,
     isWaitingForViewer: true,
+    memory: null,
 };
 
 function dock(items: DockItemData[], chatKey = "chat-1"): ChatDockData {

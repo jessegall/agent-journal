@@ -125,25 +125,10 @@ print_chats_folder() {
     printf '%s/chats\n' "$JOURNAL_SERVER_FOLDER"
 }
 
-# Runs the driver until it ends. The web flag, blank for an agent that opens web pages, stays apart from the flags the
-# driver's file gets, as that one counts them:
-# run_driver <driver> <chat folder> <token> <model> <effort> <skip flag> <web flag> [the user's flags...]
-run_driver() {
-    local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first outside
-    local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER JOURNAL_WEB_FLAG JOURNAL_COMMANDS_FOLDER
-    local WITH_FLAGS
-    JOURNAL_TOKEN=$3
-    JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
-    JOURNAL_CONTEXT_USAGE_READER=$(print_usage_reader)
-    JOURNAL_WEB_FLAG=$7
-    shift 7
-    export JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
-    # The commands of this chat are found by what they leave here; the driver itself is no part of a command.
-    JOURNAL_COMMANDS_FOLDER="$config/commands"
-    export JOURNAL_COMMANDS_FOLDER
-    mkdir -p "$JOURNAL_COMMANDS_FOLDER"
-    unset JOURNAL_SEGMENT
-
+# The words the driver starts with, quoted for the shell to read back: those of the user without the model, the effort, the
+# permissions and the session, which the journal gives itself. All after `--` stays as it is.
+print_wanted_words() {
+    local remaining first argument
     remaining=$#
     first=yes
     while [ "$remaining" -gt 0 ]; do
@@ -186,6 +171,31 @@ run_driver() {
             *) is_skip_flag "$argument" || set -- "$@" "$argument" ;;
         esac
     done
+
+    quote_words "$@"
+}
+
+# Runs the driver until it ends. The web flag, blank for an agent that opens web pages, stays apart from the flags the
+# driver's file gets, as that one counts them:
+# run_driver <driver> <chat folder> <token> <model> <effort> <skip flag> <web flag> [the user's flags...]
+run_driver() {
+    local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 wanted outside status
+    local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER JOURNAL_WEB_FLAG JOURNAL_COMMANDS_FOLDER
+    local WITH_FLAGS
+    JOURNAL_TOKEN=$3
+    JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
+    JOURNAL_CONTEXT_USAGE_READER=$(print_usage_reader)
+    JOURNAL_WEB_FLAG=$7
+    shift 7
+    export JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
+    # The commands of this chat are found by what they leave here; the driver itself is no part of a command.
+    JOURNAL_COMMANDS_FOLDER="$config/commands"
+    export JOURNAL_COMMANDS_FOLDER
+    mkdir -p "$JOURNAL_COMMANDS_FOLDER"
+    unset JOURNAL_SEGMENT
+
+    wanted=$(print_wanted_words "$@") || exit 1
+    eval "set -- $wanted"
 
     if [ "${JOURNAL_HEADLESS:-}" != yes ]; then
         # A new start gets the kept flags and nothing else, so a driver given more than those is not started again.

@@ -105,6 +105,6 @@ final readonly class FreeMemoryReader
      */
     private function expectedBytesOf(Process $process): int
     {
-        return $this->expected->bytesFor($process->expectedBytes(), $process->repeat_key);
+        return $this->expected->memoryFor($process->expectedBytes(), $process->repeat_key)->bytes;
     }
 }

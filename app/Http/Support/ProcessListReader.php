@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\MemoryWaits;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\ProcessMemoryReader;
 use App\Engine\Shell\ProcessQueue;
 use App\Http\Data\ProcessItemData;
 use App\Http\Data\ProcessListData;
@@ -39,6 +40,7 @@ final readonly class ProcessListReader
         private PanelListRequest $request,
         private MemoryWaits $waits,
         private ProcessProgressReader $progress,
+        private ProcessMemoryReader $memory,
     ) {}
 
     /**
@@ -53,7 +55,7 @@ final readonly class ProcessListReader
         $endedLimit = self::PAGE_SIZE * $this->request->pageCountOf(ProcessListData::ENDED);
         $listed = $processes->startedByTool()->withoutOutput();
 
-        $pending = $listed->clone()->pendingInBackground()->inTurnOrder()->limit(self::PENDING_LIMIT)->get();
+        $pending = $listed->clone()->withMachineRuns()->pendingInBackground()->inTurnOrder()->limit(self::PENDING_LIMIT)->get();
         $ended = $listed->clone()->endedLastFirst()->limit($endedLimit + 1)->get();
         $shown = $pending->concat($ended->take($endedLimit));
 
@@ -78,6 +80,7 @@ final readonly class ProcessListReader
         $positions = [...$positions, ...Process::queuePositions()];
         $names = $this->namesIn($processes);
         $progress = $this->progress->progressOf($processes);
+        $memories = $this->memory->memoriesOf($processes);
         $shortSlotHolderIds = $this->queue->shortSlotHolderIds();
         $items = [];
 
@@ -93,6 +96,7 @@ final readonly class ProcessListReader
                 memoryReason: $this->waits->reasonFor($process),
                 progress: Option::fromValue($progress[$process->id] ?? null),
                 lane: $process->laneBeside($shortSlotHolderIds),
+                memory: Option::fromArraysValue($memories, $process->id),
             );
 
             $agentName = $names[$process->actor_id] ?? $process->actor_id;

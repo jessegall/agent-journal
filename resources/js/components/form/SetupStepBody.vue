@@ -5,6 +5,7 @@ import Icon from "@components/icon/Icon.vue";
 import SetupActions from "@components/layout/SetupActions.vue";
 import SetupOptions from "@components/layout/SetupOptions.vue";
 import type { NextStepData, SetupOptionData, SetupStepLayoutData } from "@generated/types/core";
+import { focusFirstField } from "@shared/firstField";
 import { goOnWhenKnown } from "@shared/goOnWhenKnown";
 import { goToStep } from "@shared/nextStep";
 import { stepHeadingSize } from "@/composables/stepHeading";
@@ -34,8 +35,6 @@ const emit = defineEmits<{
     option: [option: SetupOptionData];
 }>();
 
-const FIELDS = "input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])";
-
 const HEADING_CLASSES = {
     page: "text-[24px] leading-[1.25] tracking-[-0.01em]",
     dialog: "text-card leading-snug",
@@ -60,7 +59,7 @@ const FORM_ID = useId();
 
 goOnWhenKnown(() => props.nextStep);
 onMounted(takeOnlyWay);
-onMounted(focusFirstField);
+onMounted(takeCursor);
 
 // ----------[ Methods ]----------
 
@@ -78,8 +77,8 @@ function takeOnlyWay(): void {
     }
 }
 
-function focusFirstField(): void {
-    body.value?.querySelector<HTMLElement>(FIELDS)?.focus();
+function takeCursor(): void {
+    focusFirstField(body.value);
 }
 
 function choose(option: SetupOptionData): void {

@@ -40,6 +40,7 @@ use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\CreateProjectTransfer\CreateProjectTransferCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
+use Domain\Projects\Commands\DeleteEarlierInstall\DeleteEarlierInstallCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
@@ -55,6 +56,7 @@ use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
+use Domain\Projects\Commands\RecordVolumeSizes\RecordVolumeSizesCommand;
 use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
@@ -188,6 +190,8 @@ use Override;
         RecordUnusedVolumesCommand::class,
         DeleteUnusedVolumeCommand::class,
         DeleteUnusedVolumesCommand::class,
+        DeleteEarlierInstallCommand::class,
+        RecordVolumeSizesCommand::class,
         CreateProjectStorageCommand::class,
         CloneProjectRepositoryCommand::class,
         UpdateStorageOperationCommand::class,

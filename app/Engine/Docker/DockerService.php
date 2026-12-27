@@ -307,6 +307,15 @@ final readonly class DockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function volumeSizes(): array
+    {
+        return $this->client->volumeSizes();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function volumesNamed(string $prefix): array
     {
         $named = array_filter(

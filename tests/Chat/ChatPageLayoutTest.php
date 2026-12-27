@@ -101,8 +101,7 @@ final class ChatPageLayoutTest extends EngineTestCase
 
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
-        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
-        $launcher->shouldReceive('outputOf')->andReturn(None::create());
+        $launcher->shouldReceive('refusalFor', 'outputOf', 'usedMemoryOf')->andReturn(None::create());
         $launcher->shouldReceive('start')->andReturnTrue();
 
         // No agent starts to answer what the test does.

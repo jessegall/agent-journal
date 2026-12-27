@@ -32,10 +32,10 @@ main() {
     trap 'exit 1' HUP INT TERM
     provide_buildkit
     start_builder
-    build_image app "$release/.docker/app" --opt target=app --opt build-arg:VITE_REVERB_APP_KEY=journal6
-    build_image credentials "$release/.docker/app" --opt target=credentials
-    build_image web "$release/.docker/web"
-    build_image hooks "$release/.docker/hooks"
+    build_image "$release" "$registry" "$commit" app app --opt target=app --opt build-arg:VITE_REVERB_APP_KEY=journal6
+    build_image "$release" "$registry" "$commit" credentials app --opt target=credentials
+    build_image "$release" "$registry" "$commit" web web
+    build_image "$release" "$registry" "$commit" hooks hooks
     run_buildctl prune --keep-duration 168h > /dev/null 2>&1 || :
 }
 
@@ -77,11 +77,11 @@ start_builder() {
     done
 }
 
-# Builds one image from the Dockerfile in the folder, with BuildKit's options, and gives it to k3s.
+# Builds one image with BuildKit's options and gives it to k3s:
+#   build_image <release> <registry> <commit> <name> <folder of its Dockerfile in .docker> [options...]
 build_image() {
-    local name=$1 recipe=$2 image
-    shift 2
-    image=$registry/$name:$commit
+    local release=$1 image=$2/$4:$3 name=$4 recipe=$1/.docker/$5
+    shift 5
     run_buildctl build --progress=plain --frontend dockerfile.v0 --local "context=$release" --local "dockerfile=$recipe" \
         --secret id=github_key,env=JOURNAL_GITHUB_KEY "$@" --output "type=docker,name=$image,dest=$WORK/$name.tar"
     hand_over_image "$WORK/$name.tar" "$image"

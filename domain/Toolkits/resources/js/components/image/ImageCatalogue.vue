@@ -49,7 +49,11 @@ function matches(toolkit: ImageToolkitData, words: string): boolean {
 }
 
 function writeNewTool(): void {
-    draft.value = { name: search.value.trim(), lines: translate("toolkits.frontend.image_editor.new_tool_lines"), check: "" };
+    draft.value = {
+        name: search.value.trim(),
+        lines: translate("toolkits.frontend.image_editor.new_tool_lines"),
+        check: "",
+    };
 }
 </script>
 

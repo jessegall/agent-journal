@@ -26,7 +26,7 @@ main() {
         turns) is_spinner_turning "$STATE_JSON" > "$HOME/result" ;;
         details) printf '%s' "$LOG_TEXT" > "$HOME/steps.log"
             # shellcheck disable=SC1091
-            . "$RELEASE/installer/lib/install-menu.sh"
+            . "$RELEASE/installer/lib/install-progress.sh"
             print_detail_lines "$HOME/steps.log" journal-fake > "$HOME/result" ;;
         enter) press_enter_on "$RELEASE/installer/menus/$SCREEN.json" ;;
         fill) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/installer/menus/$SCREEN.json" |

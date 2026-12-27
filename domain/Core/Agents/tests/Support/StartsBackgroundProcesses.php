@@ -48,7 +48,9 @@ trait StartsBackgroundProcesses
     {
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
-        foreach (['refusalFor', 'outputOf', 'lastPrintedAt', 'usedSecondsOf', 'unreportedEndOf'] as $reader) {
+        $readers = ['refusalFor', 'outputOf', 'lastPrintedAt', 'usedSecondsOf', 'usedMemoryOf', 'unreportedEndOf'];
+
+        foreach ($readers as $reader) {
             $launcher->shouldReceive($reader)->andReturn(None::create());
         }
 

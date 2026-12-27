@@ -7,7 +7,7 @@ describe("ProcessProgressBar", () => {
     it("shows the percentage as a bar and as a number, for a screen reader too", () => {
         const bar = mount(ProcessProgressBar, { props: { progress: { percentage: 45, step: 1 }, note: "1 min 14 s" } });
 
-        expect(bar.text()).toBe("1 min 14 s45%");
+        expect(bar.text()).toBe("1 min 14 s 45%");
         expect(bar.get("[data-process-progress-bar]").attributes("style")).toContain("width: 45%");
         expect(bar.get("[role=progressbar]").attributes("aria-valuenow")).toBe("45");
         expect(bar.findAll("[data-process-progress-done]")).toHaveLength(0);

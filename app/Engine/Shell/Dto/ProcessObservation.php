@@ -34,6 +34,7 @@ final readonly class ProcessObservation
      * @param  Option<ProcessOrigin>  $origin  whose it is and what it is shown with; none for one no chat shows
      * @param  Option<ProcessProgress>  $progress  how far it is or was; none for one that does not print that
      * @param  Option<ProcessLane>  $lane  where it runs or waits; none for one that ended
+     * @param  Option<ProcessMemory>  $memory  the most it held, or what it needs while it waits; none when nobody knows
      */
     public function __construct(
         public ProcessResource $process,
@@ -45,6 +46,7 @@ final readonly class ProcessObservation
         public Option $origin = new None(),
         public Option $progress = new None(),
         public Option $lane = new None(),
+        public Option $memory = new None(),
     ) {}
 
     /**

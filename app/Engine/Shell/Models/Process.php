@@ -41,6 +41,7 @@ use App\Engine\Shell\Data\ProcessActivityData;
 use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Data\UpdateProcessData;
+use App\Engine\Shell\Data\UsedMemoryData;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ElapsedTime;
 use App\Engine\Shell\Dto\ProcessLocation;
@@ -1127,6 +1128,19 @@ final class Process extends RootModel implements
     public function asResource(): ProcessResource
     {
         return ProcessResource::from($this);
+    }
+
+    /**
+     * The most memory the process held at one moment; none while it runs, and when nothing measured it.
+     *
+     * @return Option<UsedMemoryData>
+     */
+    public function usedMemory(): Option
+    {
+        return $this->memory_bytes->map(fn (int $bytes): UsedMemoryData => UsedMemoryData::from([
+            'bytes' => $bytes,
+            'isIncomplete' => $this->is_memory_incomplete,
+        ]));
     }
 
     /**

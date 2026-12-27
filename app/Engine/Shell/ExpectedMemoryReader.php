@@ -6,6 +6,7 @@ namespace App\Engine\Shell;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Dto\ExpectedMemory;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -30,27 +31,27 @@ final readonly class ExpectedMemoryReader
     private const float MARGIN = 0.2;
 
     /**
-     * The bytes a process counts for: the estimate, until the same command in the same project was measured.
+     * What a process counts for: the estimate, until the same command in the same project was measured.
      *
      * @param  int  $estimate
      * @param  Option<string>  $repeatKey  none for work that is not compared with any other
-     * @return int
+     * @return ExpectedMemory
      */
-    public function bytesFor(int $estimate, Option $repeatKey = new None()): int
+    public function memoryFor(int $estimate, Option $repeatKey = new None()): ExpectedMemory
     {
-        return $repeatKey->map($this->measuredBytes(?, $estimate))->getOrElse($estimate);
+        return $repeatKey->map($this->measuredMemory(?, $estimate))->getOrElse(new ExpectedMemory($estimate));
     }
 
     /**
-     * The bytes the earlier runs with the key needed, and the estimate where they say too little.
+     * What the earlier runs with the key needed, and the estimate where they say too little.
      */
-    private function measuredBytes(string $repeatKey, int $estimate): int
+    private function measuredMemory(string $repeatKey, int $estimate): ExpectedMemory
     {
         $runs = Process::query()->measuredRepeatsOf($repeatKey)->latest('id')->limit(self::READ_LIMIT)->get();
         $ended = $runs->filter(static fn (Process $run): bool => $run->isEndedByItself())->take(self::RUNS_LIMIT);
 
         if ($ended->isEmpty()) {
-            return max($estimate, self::mostHeldIn($runs));
+            return self::largestOf($estimate, self::mostHeldIn($runs), $runs->count());
         }
 
         $counted = $ended->merge(self::cutShortSince($ended, $runs));
@@ -58,10 +59,22 @@ final readonly class ExpectedMemoryReader
 
         // What was not measured of it may be the most of it.
         if ($counted->contains(static fn (Process $run): bool => $run->is_memory_incomplete)) {
-            return max($estimate, $held);
+            return self::largestOf($estimate, $held, $ended->count());
         }
 
-        return $held;
+        return new ExpectedMemory($held, $ended->count());
+    }
+
+    /**
+     * The estimate, unless the runs held more than that.
+     */
+    private static function largestOf(int $estimate, int $heldBytes, int $runCount): ExpectedMemory
+    {
+        if ($heldBytes > $estimate) {
+            return new ExpectedMemory($heldBytes, $runCount);
+        }
+
+        return new ExpectedMemory($estimate);
     }
 
     /**

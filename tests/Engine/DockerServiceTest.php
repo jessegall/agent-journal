@@ -188,6 +188,15 @@ final class DockerServiceTest extends EngineTestCase
             && str_contains($request->url(), 'v=true'));
     }
 
+    public function test_the_size_of_each_volume_comes_by_its_name_without_those_docker_could_not_measure(): void
+    {
+        Http::fake(['docker/system/df*' => Http::response($this->recording('volume-sizes.json'))]);
+
+        $this->assertSame(['journal-one' => 1393551, 'journal-two' => 0], $this->docker()->volumeSizes());
+
+        Http::assertSent(static fn (Request $request): bool => $request['type'] === 'volume');
+    }
+
     public function test_a_wait_gives_the_exit_code_docker_reported(): void
     {
         Http::fake(['docker/containers/*/wait' => Http::response($this->recording('wait-exited.json'))]);

@@ -55,8 +55,7 @@ final class ShowBackgroundProcessTest extends EngineTestCase
 
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
-        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
-        $launcher->shouldReceive('outputOf')->andReturn(None::create());
+        $launcher->shouldReceive('refusalFor', 'outputOf', 'usedMemoryOf')->andReturn(None::create());
     }
 
     public function test_a_process_an_agent_starts_is_a_card_in_the_chat_instead_of_a_line_and_may_dock(): void

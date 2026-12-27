@@ -5,7 +5,8 @@ import type { ProcessProgressData } from "@/generated/types/core";
 
 /**
  * How far a running process is: a small bar with the percentage, and before it a few words such as its running time. A
- * next step has a part of the bar for itself, so the bar never seems to go back; the parts that are done turn grey.
+ * next step has a part of the bar for itself, so the bar never seems to go back; the parts that are done turn grey. The
+ * words leave a narrow card, unless the bar is shown whole.
  */
 
 // ----------[ Setup ]----------
@@ -13,6 +14,7 @@ import type { ProcessProgressData } from "@/generated/types/core";
 const props = defineProps<{
     progress: ProcessProgressData;
     note: string;
+    isWhole?: boolean;
 }>();
 
 const PARTS_LIMIT = 4;
@@ -25,8 +27,11 @@ const doneParts = computed(() => Math.min(props.progress.step, PARTS_LIMIT) - 1)
 
 <template>
     <span class="inline-flex shrink-0 items-center gap-2 text-small tabular-nums" data-process-progress>
-        <template v-if="note">
-            <span class="text-text-3 @max-[480px]:hidden" data-process-progress-note>{{ note }}</span>
+        <template v-if="note || $slots.default">
+            <span class="text-text-3" :class="{ '@max-[480px]:hidden': !isWhole }" data-process-progress-note>
+                {{ note }}
+                <slot />
+            </span>
         </template>
         <span
             class="flex h-1 w-[72px] flex-none gap-0.5 @max-[480px]:w-12"

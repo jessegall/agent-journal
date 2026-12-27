@@ -1183,6 +1183,7 @@ export const texts = {
     "projects.frontend.reader.pages": "Pages of the project",
     "projects.frontend.reader.project_tab": "Project",
     "projects.frontend.transfer.transfer_dialog.unsupported": "Cannot be moved",
+    "projects.frontend.unused_files.more": ":count more",
     "questions.frontend.exports.card_body.answer": "Answer",
     "questions.frontend.exports.card_body.own_words": "Your answer",
     "questions.frontend.exports.card_body.several": "Select multiple",

@@ -97,6 +97,7 @@ describe("DockedCard", () => {
             progress: null,
             processId: null,
             isWaitingForViewer: true,
+            memory: null,
         };
         const shown = mount(hosted(DockedCard), { props: { item: { ...waiting, card: { ...waiting.card, value } } } });
         const isOpen = (): string | undefined => shown.get("[data-record-card-toggle]").attributes("aria-expanded");

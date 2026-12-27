@@ -77,8 +77,10 @@ load_installer() {
     JOURNAL_BUNDLE="$RELEASE/resources/terminal"
     . "$RELEASE/resources/terminal/lib/menu.sh"
     run_one_screen() { fake_screen_run "$@"; }
-    . "$RELEASE/installer/lib/install-menu.sh"
-    . "$RELEASE/installer/lib/install-existing.sh"
+    for library in install-menu location-screens address-checks install-location install-progress machine-inspection \
+        install-existing; do
+        . "$RELEASE/installer/lib/$library.sh"
+    done
     # The domain points here unless the test says it points elsewhere; the lookup never leaves the machine.
     domain_points_here() { [ "${DOMAIN_POINTS:-here}" = here ]; }
     list_domain_addresses() { [ "${DOMAIN_POINTS:-here}" = here ] || printf '203.0.113.9\n'; }

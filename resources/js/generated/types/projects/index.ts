@@ -1,4 +1,4 @@
-import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, NextStepData, Mount, VolumeInspectionData, CreationOptionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, StateTone, WayData, ReaderFieldData, UsageData, BadgeData, RecordReaderData } from '../core';
+import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, Icon, IconStatus, MenuReferenceData, NextStepData, Mount, VolumeInspectionData, CreationOptionData, CreationFormData, ReaderStateData, PageLinkData, StateTone, WayData, ReaderFieldData, UsageData, BadgeData, RecordReaderData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddProjectDialog = {
 choice: DialogChoiceData,
@@ -134,6 +134,33 @@ readonly generation: string,
 export type DockerWriter = {
 readonly containerId: string,
 readonly actorId: string,
+};
+export type EarlierInstallListItemData = {
+readonly deletion: PageActionData,
+readonly parts: EarlierInstallPartData[],
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly icon: Icon,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
+readonly contextMenu: MenuReferenceData | null,
+readonly actions: PageActionData[],
+readonly href: string | null,
+readonly isUnread: boolean,
+readonly lineType: string | null,
+readonly section: string | null,
+readonly ownerGroup: string | null,
+readonly sharedWith: string | null,
+readonly image: string | null,
+};
+export type EarlierInstallPartData = {
+readonly key: string,
+readonly name: string,
+readonly day: string,
+readonly size: string | null,
+readonly rawName: string,
+readonly deletion: PageActionData,
 };
 export type FolderAccessReading = {
 readonly givenIds: string[],
@@ -804,6 +831,9 @@ readonly inspections: StorageInspectionData[],
 export type RecordUnusedVolumesData = {
 readonly volumes: UnusedVolumeData[],
 };
+export type RecordVolumeSizesData = {
+readonly sizes: Record<string, number>,
+};
 export type ReleaseProjectDockerData = {
 readonly container: string,
 };
@@ -962,8 +992,10 @@ readonly projectId?: string,
 readonly inspection?: VolumeInspectionData,
 readonly scratchVolumeId?: string,
 readonly agentName?: string,
+readonly installationId?: string,
 };
 export type UnusedVolumeListItemData = {
+readonly rawName: string,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -984,6 +1016,7 @@ export type UnusedVolumeResource = {
 readonly id: string,
 readonly projectId: string | null,
 readonly scratchVolumeId: string | null,
+readonly installationId: string | null,
 readonly name: string,
 readonly fault: VolumeFault,
 readonly madeAt: string,
@@ -991,6 +1024,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly inspection: VolumeInspectionData | null,
 readonly agentName: string | null,
+readonly sizeBytes: number | null,
 readonly project: ProjectResource | null,
 };
 export type UpdateProjectData = {
@@ -1010,6 +1044,7 @@ export type UpdateStorageOperationData = {
 readonly state: StorageOperationStateData,
 readonly result: StorageStepResultData,
 };
+export type VolumeContent = 'project-folder' | 'project-copy' | 'project-docker' | 'agent-files' | 'temporary-files' | 'backup-test';
 export type VolumeFault = 'not-recorded' | 'other-labels' | 'not-current' | 'left-after-work' | 'agent-deleted' | 'other-journal';
 export type VolumeRoom = {
 readonly neededBytes: number,

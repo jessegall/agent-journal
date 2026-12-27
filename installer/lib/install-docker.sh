@@ -1,7 +1,7 @@
 # Offers Docker when it is missing or not running, before the installer looks at this machine: after the user agrees it
 # installs Docker Desktop on a Mac and Docker's own packages on Ubuntu, Debian, Fedora, RHEL and CentOS; elsewhere it
 # starts Docker or shows how to get it.
-# Sourced by install.sh after install-menu.sh.
+# Sourced by install.sh through libraries.sh.
 
 WINDOWS_DOCKER_DESKTOP="/mnt/c/Program Files/Docker/Docker/Docker Desktop.exe"
 MAC_DOCKER_DOWNLOAD="${JOURNAL_DOCKER_DOWNLOAD:-https://desktop.docker.com/mac/main}"

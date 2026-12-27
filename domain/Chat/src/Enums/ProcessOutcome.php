@@ -9,7 +9,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStage;
-use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Data\ProcessProgressData;
 use App\Http\Enums\IconStatus;
@@ -149,10 +148,6 @@ enum ProcessOutcome: string
     {
         $process = $observation->process;
         $value = RecordCardValueData::running($elapsedMs, __('chat.command_card.running'));
-
-        if ($process->type->is(ProcessType::Server)) {
-            return $value;
-        }
 
         return $value->ofProcess($process->id, $observation->progress->map(ProcessProgressData::ofProgress(...)));
     }

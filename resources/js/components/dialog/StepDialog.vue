@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { router, usePage } from "@inertiajs/vue3";
-import { computed, watch } from "vue";
+import { computed, useTemplateRef, watch } from "vue";
 import StepDialogFrame from "@components/dialog/StepDialogFrame.vue";
 import FadeSwap from "@components/feedback/FadeSwap.vue";
 import { pageComponent } from "@layouts/pageComponents";
+import { focusFirstFieldOfDialog } from "@shared/firstField";
 import { useDialog, type DialogValues } from "@shared/useDialog";
 import type { PageComponentData, StepProgressData } from "@generated/types/core";
 
@@ -27,6 +28,10 @@ type StepValues = DialogValues & {
 const props = defineProps<{
     content?: StepValues;
 }>();
+
+// ----------[ State ]----------
+
+const body = useTemplateRef<HTMLElement>("body");
 
 // ----------[ Composables ]----------
 
@@ -56,12 +61,18 @@ function finish(): void {
     close();
     router.visit(page.url, { data: values });
 }
+
+function takeCursor(): void {
+    focusFirstFieldOfDialog(body.value);
+}
 </script>
 
 <template>
     <StepDialogFrame :title="content?.dialogTitle" :progress="content?.shownStep" :step-key="stepKey">
         <FadeSwap class="h-full grid-rows-[minmax(0,1fr)]" :swap-key="stepKey">
-            <Suspense><component :is="step" v-bind="content" /></Suspense>
+            <div ref="body" class="h-full">
+                <Suspense @resolve="takeCursor"><component :is="step" v-bind="content" /></Suspense>
+            </div>
         </FadeSwap>
     </StepDialogFrame>
 </template>

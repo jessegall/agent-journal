@@ -64,6 +64,7 @@ final class ProcessReaderTest extends TestDomainTestCase
         $processId = $this->backgroundProcessOf($this->actor(), 'chat', 'judge', 'make');
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
+        $launcher->shouldReceive('usedMemoryOf')->andReturn(new None());
         $launcher->shouldReceive('outputOf')->andReturn(new Some("reads \e]9;4;1;45\x07files"));
 
         $details = $this->app->make(ProcessReader::class)->read($processId, 5)->detailsAt(now());

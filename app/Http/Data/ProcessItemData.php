@@ -23,6 +23,7 @@ final class ProcessItemData extends JournalData
     /**
      * @param  string  $id
      * @param  string  $name
+     * @param  Option<ProcessMemoryData>  $memory  none when nobody knows what it holds or needs
      * @param  string  $facts  its type, its number, its agent and the lane it runs or waits in
      * @param  ProcessStateData  $state
      * @param  bool  $hasEnded
@@ -33,6 +34,7 @@ final class ProcessItemData extends JournalData
         #[Ulid]
         public readonly string $id,
         public readonly string $name,
+        public readonly Option $memory,
         public readonly string $facts,
         public readonly ProcessStateData $state,
         public readonly bool $hasEnded,
@@ -54,6 +56,7 @@ final class ProcessItemData extends JournalData
         return new self(
             $process->id,
             $process->name->getOrElse($process->command),
+            $observation->memory->map(ProcessMemoryData::ofMemory(...)),
             self::factsOf($observation, $agentName),
             $state,
             ! $isPending,

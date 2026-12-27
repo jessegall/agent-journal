@@ -556,8 +556,10 @@ final class ClientFilesFileTest extends EngineTestCase
         }
 
         File::put("{$folder}/bin/codex", "#!/bin/sh\necho \"\$*\" >> {$folder}/codex.log\n");
+        File::put("{$folder}/bin/sleep", "#!/bin/sh\nexec /bin/sleep 0.05\n");
 
         chmod("{$folder}/bin/codex", 0755);
+        chmod("{$folder}/bin/sleep", 0755);
 
         $journal = MockServer::start(base_path('tests/Fixtures/TerminalWake/wake-journal.php'), [
             'WAKE_WAY' => $deliveryMethod,

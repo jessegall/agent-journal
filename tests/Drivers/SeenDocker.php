@@ -111,6 +111,18 @@ final class SeenDocker implements DockerService
     public array $volumes = [];
 
     /**
+     * How many bytes each volume holds, by its name.
+     *
+     * @var array<string, int>
+     */
+    public array $volumeSizes = [];
+
+    /**
+     * How often the volumes were measured.
+     */
+    public int $volumeMeasurements = 0;
+
+    /**
      * The names of the volumes deleted, in order.
      *
      * @var list<string>
@@ -431,6 +443,17 @@ final class SeenDocker implements DockerService
         $isOfInstallation = static fn (VolumeInspection $volume): bool => $volume->isOfInstallation($installationId);
 
         return array_values(array_filter($this->volumes, $isOfInstallation));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function volumeSizes(): array
+    {
+        $this->volumeMeasurements++;
+
+        return $this->volumeSizes;
     }
 
     /**

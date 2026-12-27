@@ -65,7 +65,7 @@ final class MarkProcessOfChatTest extends EngineTestCase
 
     public function test_a_command_docks_nothing_by_itself_and_its_dialog_docks_it_in_its_chat(): void
     {
-        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn(None::create());
+        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf', 'usedMemoryOf')->andReturn(None::create());
 
         $chatId = $this->workingChat();
 
@@ -83,7 +83,7 @@ final class MarkProcessOfChatTest extends EngineTestCase
 
     public function test_a_command_of_a_chat_run_is_marked_with_its_command_and_opens_running_with_its_command(): void
     {
-        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn(None::create());
+        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf', 'usedMemoryOf')->andReturn(None::create());
 
         $chatId = $this->workingChat();
 
@@ -100,7 +100,7 @@ final class MarkProcessOfChatTest extends EngineTestCase
 
     public function test_a_finished_command_settles_on_its_outcome_by_its_exit_code(): void
     {
-        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn(None::create());
+        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf', 'usedMemoryOf')->andReturn(None::create());
 
         $outcomes = [
             ProcessOutcome::Finished->label() => FinishProcessData::new(output: 'done'),

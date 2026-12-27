@@ -53,6 +53,16 @@ final class VolumeInspection extends JournalDto
     }
 
     /**
+     * The id of the installation of the journal that made the volume, by its label.
+     *
+     * @return Option<string>
+     */
+    public function installationId(): Option
+    {
+        return Option::fromArraysValue($this->labels, VolumeLabel::Installation->value);
+    }
+
+    /**
      * Whether the volume was made for the purpose, by its label.
      */
     public function hasPurpose(string $purpose): bool

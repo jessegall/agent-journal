@@ -24,6 +24,8 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
+use Domain\Projects\Data\EarlierInstallListItemData;
+use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Events\ProjectLeftoverEvent;
 use Domain\Projects\Events\VolumeEvent;
 use Domain\Projects\Http\Filters\UnusedFilesFilter;
@@ -61,11 +63,32 @@ final class UnusedFilesPage extends ListPageLayout
     #[Override]
     protected function query(): ListSource
     {
-        return new ListQuery(UnusedVolume::query()->notDeleted()->byName());
+        return new ListQuery(UnusedVolume::query()->notDeleted()->oneOfEachInstall()->inListOrder());
     }
 
     /**
-     * The items with the projects their labels name, read at once for the whole page.
+     * Every volume, as the row of an earlier install stands for all it left.
+     *
+     * @return Option<ListSource<UnusedVolume>>
+     */
+    #[Override]
+    protected function countedRecords(): Option
+    {
+        return new Some(new ListQuery(UnusedVolume::query()->notDeleted()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function itemComponent(): Option
+    {
+        return self::relativeComponent('components/unused/UnusedFilesItem');
+    }
+
+    /**
+     * The rows with the projects their labels name and the folders of each earlier install, read at once for the whole
+     * page.
      *
      * @param  list<UnusedVolume>  $records
      * @return list<ListPageItemData>
@@ -73,9 +96,42 @@ final class UnusedFilesPage extends ListPageLayout
     #[Override]
     protected function itemsOf(array $records): array
     {
-        new Collection($records)->load('project.storages');
+        $volumes = new Collection($records)->load('project.storages');
+        $installs = $volumes->where('fault', VolumeFault::OtherJournal);
+        $installKeys = $installs->map(self::installKeyOf(...))->values()->all();
 
-        return parent::itemsOf($records);
+        $left = UnusedVolume::query()
+            ->forInstalls($installKeys)
+            ->newestMadeFirst()
+            ->get()
+            ->groupBy(self::installKeyOf(...))
+            ->all();
+
+        return $volumes->map(self::rowOf(?, $left))->values()->all();
+    }
+
+    /**
+     * The row of the volume, or of the earlier install it stands for.
+     *
+     * @param  UnusedVolume  $volume
+     * @param  array<string, Collection<int, UnusedVolume>>  $left  what each earlier install left
+     * @return ListPageItemData
+     */
+    private static function rowOf(UnusedVolume $volume, array $left): ListPageItemData
+    {
+        if ($volume->fault->is(VolumeFault::OtherJournal)) {
+            return EarlierInstallListItemData::ofVolumes($left[self::installKeyOf($volume)]);
+        }
+
+        return $volume->toListItem();
+    }
+
+    /**
+     * The key of the install that made the volume.
+     */
+    private static function installKeyOf(UnusedVolume $volume): string
+    {
+        return $volume->installKey();
     }
 
     /**
@@ -172,6 +228,7 @@ final class UnusedFilesPage extends ListPageLayout
 
         $deleteAll = PageActionData::post(__('projects.pages.unused_files.delete_all'), $address)
             ->withConfirm(__('projects.pages.unused_files.delete_all_question'))
+            ->withConfirmLine(__('projects.pages.unused_files.delete_all_line'))
             ->asDangerous();
 
         return new Some($deleteAll);

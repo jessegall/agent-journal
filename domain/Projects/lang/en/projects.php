@@ -163,6 +163,21 @@ return [
     'domain.description' => 'Give agents a folder or a repository to work in, on your machine or in the journal.',
     'domain.title' => 'Projects',
 
+    // ----------[ Earlier Install ]----------
+
+    'earlier_install.day_format' => 'D MMM',
+    'earlier_install.day_in_month_format' => 'D',
+    'earlier_install.days' => ':first to :last',
+    'earlier_install.delete_label' => 'Delete :folders',
+    'earlier_install.delete_line' => ':name. What is in them is lost, also for another journal that still uses them.',
+    'earlier_install.delete_part' => 'Delete this folder?',
+    'earlier_install.delete_part_line' => ':name. What is in it is lost, also for another journal that still uses it.',
+    'earlier_install.delete_part_sized' => 'Delete this folder, :size?',
+    'earlier_install.delete_question' => 'Delete :what?',
+    'earlier_install.folders' => '{1} 1 folder|[2,*] :count folders',
+    'earlier_install.label' => 'Earlier install · :days',
+    'earlier_install.unknown_label' => 'Unknown install · :days',
+
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'Folders for agent work',
@@ -220,6 +235,7 @@ return [
     'frontend.reader.pages' => 'Pages of the project',
     'frontend.reader.project_tab' => 'Project',
     'frontend.transfer.transfer_dialog.unsupported' => 'Cannot be moved',
+    'frontend.unused_files.more' => ':count more',
 
     // ----------[ Get Files Dialog ]----------
 
@@ -488,7 +504,8 @@ return [
     'pages.unused_files.check' => 'Check now',
     'pages.unused_files.checking' => 'Checking storage…',
     'pages.unused_files.delete_all' => 'Delete unused files',
-    'pages.unused_files.delete_all_question' => 'Delete all unused files? What is in them is lost; the files of deleted agents stay.',
+    'pages.unused_files.delete_all_line' => 'What is in them is lost. The files of deleted agents and what earlier installs left stay.',
+    'pages.unused_files.delete_all_question' => 'Delete all unused files?',
     'pages.unused_files.deleted' => 'Unused files deleted',
     'pages.unused_files.empty_notice.text' => 'Unused project files · Only files that can be recreated are deleted automatically',
     'pages.unused_files.empty_notice.title' => 'Nothing to review',
@@ -804,10 +821,18 @@ return [
 
     'unknown_volume.agent_label' => 'Files of :name',
     'unknown_volume.delete' => 'Delete',
-    'unknown_volume.delete_question' => 'Delete “:name”? What is in it is lost, also for another journal that still uses it.',
     'unknown_volume.deleted' => 'Deleted',
     'unknown_volume.label' => ':project: :files',
     'unknown_volume.line' => ':fault · created :made_on',
+
+    // ----------[ Volume Content ]----------
+
+    'volume_content.label.agent_files' => 'Files of an agent',
+    'volume_content.label.backup_test' => 'Backup test',
+    'volume_content.label.project_copy' => 'Copy of a project',
+    'volume_content.label.project_docker' => 'Docker of a project',
+    'volume_content.label.project_folder' => 'Folder of a project',
+    'volume_content.label.temporary_files' => 'Temporary files',
 
     // ----------[ Volume Fault ]----------
 

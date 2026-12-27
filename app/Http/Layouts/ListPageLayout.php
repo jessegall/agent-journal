@@ -724,6 +724,16 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The records the head of the list counts, on a page where one row stands for several; none counts the rows.
+     *
+     * @return Option<ListSource<TRecord>>
+     */
+    protected function countedRecords(): Option
+    {
+        return None::create();
+    }
+
+    /**
      * The page's own row component, for rows that draw more than a label and a line; none for the default row.
      *
      * @return Option<PageComponentData>
@@ -830,10 +840,21 @@ abstract class ListPageLayout extends PageObject implements Screen
         return ListResultsData::from([
             'items' => $this->besideList([...$onTop, ...$listed]),
             'pager' => $pager,
-            'total' => $total,
+            'total' => $this->countedRecords()->flatMap($this->countIn(...))->getOrElse($total),
             'isBlank' => $onTop === [] && $this->isBlank($total),
             'sections' => $sections,
         ]);
+    }
+
+    /**
+     * How many records of the source the search and the filter leave.
+     *
+     * @param  ListSource<TRecord>  $source
+     * @return Option<int>
+     */
+    private function countIn(ListSource $source): Option
+    {
+        return $source->count($this->arrange(...));
     }
 
     /**

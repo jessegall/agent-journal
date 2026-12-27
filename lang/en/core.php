@@ -1309,6 +1309,13 @@ return [
     'process.lanes.long' => 'Long lane',
     'process.lanes.outside' => 'No lane',
     'process.lanes.short' => 'Short lane',
+    'process.memory.by_agent' => 'Given by the agent',
+    'process.memory.earlier_runs' => '{1} Last run|[2,*] Last :count runs',
+    'process.memory.estimate' => 'Estimate',
+    'process.memory.in_part' => ':size+',
+    'process.memory.measured' => 'Most at one moment',
+    'process.memory.measured_in_part' => 'Without what Docker builds',
+    'process.memory.needed' => 'Needs :size',
     'process.no_output' => 'No output',
     'process.number' => 'Process :number',
     'process.open' => 'Open process',
@@ -1407,6 +1414,11 @@ return [
     'sign_in.needed' => 'Needed',
     'sign_in.not_valid' => 'Not valid',
     'sign_in.wrong_code' => 'Wrong code · Try again',
+
+    // ----------[ Size Words ]----------
+
+    'size_words.gigabytes' => ':amount GB',
+    'size_words.megabytes' => ':amount MB',
 
     // ----------[ Support ]----------
 

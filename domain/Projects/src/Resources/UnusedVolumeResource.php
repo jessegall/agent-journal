@@ -23,6 +23,7 @@ final class UnusedVolumeResource extends JournalResource
      * @param  string  $id
      * @param  Option<string>  $projectId
      * @param  Option<string>  $scratchVolumeId
+     * @param  Option<string>  $installationId
      * @param  string  $name
      * @param  VolumeFault  $fault
      * @param  string  $madeAt
@@ -30,12 +31,14 @@ final class UnusedVolumeResource extends JournalResource
      * @param  Carbon  $updatedAt
      * @param  Option<VolumeInspectionData>  $inspection
      * @param  Option<string>  $agentName
+     * @param  Option<int>  $sizeBytes
      * @param  Option<ProjectResource>  $project
      */
     public function __construct(
         public readonly string $id,
         public readonly Option $projectId,
         public readonly Option $scratchVolumeId,
+        public readonly Option $installationId,
         public readonly string $name,
         public readonly VolumeFault $fault,
         public readonly string $madeAt,
@@ -43,6 +46,7 @@ final class UnusedVolumeResource extends JournalResource
         public readonly Carbon $updatedAt,
         public readonly Option $inspection,
         public readonly Option $agentName,
+        public readonly Option $sizeBytes,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $project,
     ) {}

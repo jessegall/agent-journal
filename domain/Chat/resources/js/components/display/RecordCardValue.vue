@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import ProcessMemory from "@components/feedback/ProcessMemory.vue";
 import ProcessProgressBar from "@components/feedback/ProcessProgressBar.vue";
 import { useTimeLeft } from "@/composables/useTimeLeft";
 import { runTime } from "@shared/format";
@@ -11,13 +12,15 @@ import type { StateTone } from "@generated/types/core";
 /**
  * A card's one value in even figures: its words, or how long its record ran, counted on each second while it runs;
  * quiet, unless it says that the record is busy, waits for you or failed. On a narrow card the time leaves out the
- * seconds after a minute. A process that prints how far it is shows that as a bar.
+ * seconds after a minute and the memory of a process; one shown whole keeps both. A process that prints how far it is
+ * shows that as a bar.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     value: RecordCardValueData;
+    isWhole?: boolean;
 }>();
 
 const SECOND = 1000;
@@ -92,11 +95,24 @@ function elapsedMs(): number {
 
 <template>
     <span class="shrink-0 text-small tabular-nums" :class="COLOURS[value.tone] ?? 'text-text-3'" data-record-card-value>
-        <template v-if="progress"><ProcessProgressBar :progress="progress" :note="progressNote" /></template>
-        <template v-else-if="shown === shownNarrow">{{ shown }}</template>
+        <template v-if="progress">
+            <ProcessProgressBar :progress="progress" :note="progressNote" :is-whole="isWhole">
+                <template v-if="value.memory">
+                    ·
+                    <ProcessMemory :memory="value.memory" :running-id="value.processId" />
+                </template>
+            </ProcessProgressBar>
+        </template>
+        <template v-else-if="isWhole || shown === shownNarrow">{{ shown }}</template>
         <template v-else>
             <span class="@max-[480px]:hidden">{{ shown }}</span>
             <span class="hidden @max-[480px]:inline" data-record-card-value-narrow>{{ shownNarrow }}</span>
+        </template>
+        <template v-if="value.memory && !progress">
+            <span class="text-text-3" :class="{ '@max-[480px]:hidden': !isWhole }">
+                ·
+                <ProcessMemory :memory="value.memory" :running-id="value.processId" />
+            </span>
         </template>
     </span>
 </template>

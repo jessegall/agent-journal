@@ -63,7 +63,7 @@ final class ChatProcessPageTest extends EngineTestCase
         $chatId = $this->workingChat();
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
-        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('refusalFor', 'usedMemoryOf')->andReturn(None::create());
         $launcher->shouldReceive('outputOf')->andReturn(new Some('listening'));
         $launcher->shouldReceive('start')->andReturnTrue();
 

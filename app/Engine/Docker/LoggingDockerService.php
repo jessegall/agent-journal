@@ -229,6 +229,15 @@ final readonly class LoggingDockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function volumeSizes(): array
+    {
+        return $this->logged('measure volumes', 'daemon', $this->docker->volumeSizes(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function volumesNamed(string $prefix): array
     {
         return $this->logged('list volumes', 'daemon', fn () => $this->docker->volumesNamed($prefix));

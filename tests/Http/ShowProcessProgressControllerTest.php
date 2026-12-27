@@ -7,6 +7,7 @@ namespace Tests\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Data\UsedMemoryData;
 use App\Http\Controllers\ShowProcessProgressController;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
@@ -19,13 +20,16 @@ final class ShowProcessProgressControllerTest extends EngineTestCase
     use SeedsAccounts;
     use StartsBackgroundProcesses;
 
-    public function test_a_page_reads_how_far_its_processes_are_again(): void
+    public function test_a_page_reads_how_far_its_processes_are_and_the_memory_they_hold_again(): void
     {
         $processId = $this->printingProcessOf($this->ownedAgent());
 
         $this->getJson(route('processes.progress', ['processes' => [$processId]]))
             ->assertOk()
-            ->assertExactJson(['progress' => [$processId => ['percentage' => 45, 'step' => 1]]]);
+            ->assertExactJson([
+                'progress' => [$processId => ['percentage' => 45, 'step' => 1]],
+                'memory' => [$processId => ['words' => '1.2 GB', 'source' => __('core.process.memory.measured')]],
+            ]);
     }
 
     public function test_a_process_the_viewer_may_not_see_is_left_out_and_ids_are_needed(): void
@@ -36,7 +40,7 @@ final class ShowProcessProgressControllerTest extends EngineTestCase
 
         $this->getJson(route('processes.progress', ['processes' => [$processId]]))
             ->assertOk()
-            ->assertExactJson(['progress' => []]);
+            ->assertExactJson(['progress' => [], 'memory' => []]);
 
         $this->withExceptionHandling();
 
@@ -54,14 +58,17 @@ final class ShowProcessProgressControllerTest extends EngineTestCase
     }
 
     /**
-     * Starts a process of the agent that prints how far it is, and gives its id.
+     * Starts a process of the agent that prints how far it is and holds memory, and gives its id.
      */
     private function printingProcessOf(Actor $agent): string
     {
         $processId = $this->backgroundProcessOf($agent, 'chat', 'judge', 'make');
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
+        $memory = UsedMemoryData::from(['bytes' => 1200 * 1024 ** 2, 'isIncomplete' => false]);
+
         $launcher->shouldReceive('outputOf')->andReturn(new Some("[ 12%] first\n[ 45%] second\n"));
+        $launcher->shouldReceive('usedMemoryOf')->andReturn(new Some($memory));
 
         return $processId;
     }

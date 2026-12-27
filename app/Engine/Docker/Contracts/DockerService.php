@@ -246,6 +246,14 @@ interface DockerService
     public function volumesOfOthers(string $installationId): array;
 
     /**
+     * How many bytes each volume holds, by its name. Docker measures all of them, which may take minutes; one it could
+     * not measure is left out.
+     *
+     * @return array<string, int>
+     */
+    public function volumeSizes(): array;
+
+    /**
      * Every volume whose name begins so, with or without a label.
      *
      * @param  string  $prefix

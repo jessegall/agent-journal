@@ -25,6 +25,7 @@ const props = withDefaults(
         isPrimary?: boolean;
         isOutlined?: boolean;
         isQuiet?: boolean;
+        isNeutral?: boolean;
         pending?: boolean;
         size?: FramedButtonProps["size"];
     }>(),
@@ -46,6 +47,7 @@ const isDisabled = computed(() => Boolean(props.action.disabledReason));
 // ----------[ Methods ]----------
 
 function lookOf(): typeof PrimaryButton {
+    if (props.isNeutral) return SecondaryButton;
     if (props.action.isDangerous) return props.isOutlined ? DangerOutlineButton : DangerButton;
     if (props.isQuiet) return GhostButton;
 

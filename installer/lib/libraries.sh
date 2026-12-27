@@ -7,7 +7,8 @@ load_installer_libraries() {
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
-    for library in process-tree install-menu install-existing install-docker agents-docker client updater-service cluster cluster-steps; do
+    for library in process-tree install-menu location-screens address-checks install-location install-progress \
+        machine-inspection install-existing install-docker agents-docker client updater-service cluster cluster-steps; do
         # shellcheck disable=SC1090
         . "$1/installer/lib/$library.sh"
     done

@@ -128,6 +128,24 @@ final class StartChatToolTest extends EngineTestCase
         $this->assertSame(1, Agent::query()->count());
     }
 
+    public function test_a_project_nobody_offers_is_refused_before_there_is_a_chat_or_an_agent(): void
+    {
+        $this->actor();
+
+        $first = $this->conversation();
+        $agent = $this->agentIn($first);
+
+        $this->asActor($agent, function () use ($agent, $first): void {
+            $this->workInRun($agent, $first->inbox->id);
+
+            JournalServer::tool(StartChatTool::class, [...self::CHAT, 'project' => 'none'])
+                ->assertHasErrors([__('chat.chat_start_refused.unknown_project')]);
+        });
+
+        $this->assertSame(1, Agent::query()->count());
+        $this->assertCount(1, $this->domain(InboxesApi::class)->findMany(InboxFilters::all()->limit(5)));
+    }
+
     public function test_an_agent_in_a_chat_without_a_user_such_as_a_child_is_refused(): void
     {
         $this->actor();

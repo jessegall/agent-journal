@@ -2,8 +2,8 @@
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
+import ProcessFacts from "@components/feedback/ProcessFacts.vue";
 import ProcessProgressBar from "@components/feedback/ProcessProgressBar.vue";
-import ProcessState from "@components/feedback/ProcessState.vue";
 import ListItem from "@components/list/ListItem.vue";
 import { useTimeLeft } from "@/composables/useTimeLeft";
 import { useProcessProgress } from "@shared/processProgress";
@@ -57,10 +57,7 @@ function elapsedMs(): number {
         <Link :href="item.href" class="group/link block outline-none" preserve-scroll preserve-state>
             <ListItem variant="panel" opens static :selected="selected" :dim="item.hasEnded">
                 <template #title>{{ shown(item.name) }}</template>
-                <template #subline>
-                    <ProcessState :state="item.state" />
-                    <span class="ml-2">{{ item.facts }}</span>
-                </template>
+                <template #subline><ProcessFacts :process="item" is-in-list /></template>
                 <template #trail>
                     <template v-if="progress && !item.hasEnded">
                         <ProcessProgressBar :progress="progress" :note="progressNote" />

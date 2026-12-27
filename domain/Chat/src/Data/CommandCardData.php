@@ -15,6 +15,7 @@ use App\Engine\Shell\Resources\ProcessResource;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
+use App\Http\Data\ProcessMemoryData;
 use App\Http\Data\ReaderStateData;
 use Carbon\CarbonInterface;
 use Domain\Chat\Enums\ProcessOutcome;
@@ -65,6 +66,7 @@ final class CommandCardData extends RecordCardData
         $process = $observation->process;
         $outcome = ProcessOutcome::of($process);
         $state = ReaderStateData::of($outcome->label(), $outcome->tone());
+        $memory = $observation->memory->map(ProcessMemoryData::ofMemory(...));
 
         $card = new self(
             $process->type->label(),
@@ -79,7 +81,7 @@ final class CommandCardData extends RecordCardData
         );
 
         return $card
-            ->withValue($outcome->valueOf($observation, $now))
+            ->withValue($outcome->valueOf($observation, $now)->withMemory($memory))
             ->withIconStatus($outcome->iconStatus())
             ->withWritersAction(self::stopOf($process));
     }

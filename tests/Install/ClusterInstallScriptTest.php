@@ -522,6 +522,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
             . "$root/installer/lib/cluster.sh"
             . "$root/installer/lib/agents-docker.sh"
             . "$root/installer/lib/install-docker.sh"
+            . "$root/installer/lib/install-location.sh"
             . "\$HOME/install-menu.sh"
             INSTALL_WORK=\$HOME/work
             run_one_screen() { :; }

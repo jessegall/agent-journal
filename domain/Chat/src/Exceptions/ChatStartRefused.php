@@ -31,6 +31,14 @@ final class ChatStartRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a project that does not exist or whose files are not ready.
+     */
+    public static function unknownProject(): self
+    {
+        return new self('chat_start.unknown_project', __('chat.chat_start_refused.unknown_project'));
+    }
+
+    /**
      * The refusal for a choice nobody offers, as its part of the journal is off.
      */
     public static function unknownChoice(string $key): self

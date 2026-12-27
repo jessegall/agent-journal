@@ -6,6 +6,8 @@ namespace App\Engine\Docker\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Docker\Enums\VolumeLabel;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
@@ -31,5 +33,15 @@ final class VolumeInspectionData extends JournalData
     public static function fromVolumeInspection(VolumeInspection $volume): self
     {
         return new self($volume->name, $volume->createdAt, $volume->labels);
+    }
+
+    /**
+     * What the volume was made for, by its label.
+     *
+     * @return Option<string>
+     */
+    public function purpose(): Option
+    {
+        return Option::fromArraysValue($this->labels, VolumeLabel::Purpose->value);
     }
 }

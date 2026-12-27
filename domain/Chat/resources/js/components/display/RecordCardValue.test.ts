@@ -22,6 +22,7 @@ describe("RecordCardValue", () => {
                     progress: null,
                     processId: null,
                     isWaitingForViewer: false,
+                    memory: null,
                 },
             },
         });
@@ -36,6 +37,7 @@ describe("RecordCardValue", () => {
                     progress: null,
                     processId: null,
                     isWaitingForViewer: false,
+                    memory: null,
                 },
             },
         });
@@ -59,6 +61,7 @@ describe("RecordCardValue", () => {
                     progress: null,
                     processId: null,
                     isWaitingForViewer: false,
+                    memory: null,
                 },
             },
         });
@@ -80,6 +83,7 @@ describe("RecordCardValue", () => {
                     progress: null,
                     processId: null,
                     isWaitingForViewer: false,
+                    memory: null,
                 },
             },
         });
@@ -104,6 +108,7 @@ describe("RecordCardValue", () => {
                     progress: { percentage: 10, step: 2 },
                     processId: null,
                     isWaitingForViewer: false,
+                    memory: null,
                 },
             },
         });

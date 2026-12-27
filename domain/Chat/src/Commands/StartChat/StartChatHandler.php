@@ -23,6 +23,7 @@ use Domain\Chat\Data\StartChatData;
 use Domain\Chat\Exceptions\ChatStartRefused;
 use Domain\Chat\Jobs\MarkStartedChat;
 use Domain\Chat\Support\NewAgentChoices;
+use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -39,6 +40,7 @@ final readonly class StartChatHandler extends CommandHandler
         private AgentsApi $agents,
         private InboxesApi $inboxes,
         private NewAgentChoices $choices,
+        private ProjectChoiceReader $projects,
         private ActorResolver $actors,
         private CurrentActor $current,
         private CommandBus $commands,
@@ -114,8 +116,9 @@ final readonly class StartChatHandler extends CommandHandler
 
         $accountId = self::accountFor($choice->driver, $account, $user)->id;
         $chat = CreateChatData::new($data->title, $choice->model, $choice->effort);
+        $project = Option::given($data->project)->map($this->projects->requireOffered(...));
 
-        return new CreateChatCommand($accountId, $chat, Option::given($data->project), choices: $choices);
+        return new CreateChatCommand($accountId, $chat, $project, choices: $choices);
     }
 
     /**

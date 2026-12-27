@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\ProcessMemoryData;
 use App\Http\Data\ProcessProgressData;
 use App\Http\Enums\StateTone;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -26,6 +27,7 @@ final class RecordCardValueData extends JournalData
      * @param  bool  $isCounting
      * @param  Option<string>  $phrase  the words around the time, with :time where it stands
      * @param  StateTone  $tone
+     * @param  Option<ProcessMemoryData>  $memory  what a process holds or needs, shown behind the value
      * @param  Option<ProcessProgressData>  $progress  how far a running process is, shown as a bar
      * @param  Option<string>  $processId  the running process whose progress the page keeps reading
      * @param  bool  $isWaitingForViewer  whether the record goes on only once the viewer did something
@@ -36,6 +38,7 @@ final class RecordCardValueData extends JournalData
         public readonly bool $isCounting,
         public readonly Option $phrase = new None(),
         public readonly StateTone $tone = StateTone::Quiet,
+        public readonly Option $memory = new None(),
         public readonly Option $progress = new None(),
         public readonly Option $processId = new None(),
         public readonly bool $isWaitingForViewer = false,
@@ -69,6 +72,17 @@ final class RecordCardValueData extends JournalData
     public static function running(int $elapsedMs, string $phrase): self
     {
         return new self(new None(), new Some($elapsedMs), true, new Some($phrase), StateTone::Busy);
+    }
+
+    /**
+     * The same value with the memory of its process behind it.
+     *
+     * @param  Option<ProcessMemoryData>  $memory
+     * @return self
+     */
+    public function withMemory(Option $memory): self
+    {
+        return clone ($this, ['memory' => $memory]);
     }
 
     /**

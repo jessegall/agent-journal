@@ -1,0 +1,7 @@
+{
+    "Volumes": [
+        {"Name": "journal-one", "Driver": "local", "Mountpoint": "/var/lib/docker/volumes/journal-one/_data", "Scope": "local", "Labels": {"journal.purpose": "scratch"}, "UsageData": {"RefCount": 0, "Size": 1393551}},
+        {"Name": "journal-two", "Driver": "local", "Mountpoint": "/var/lib/docker/volumes/journal-two/_data", "Scope": "local", "Labels": null, "UsageData": {"RefCount": 1, "Size": 0}},
+        {"Name": "journal-three", "Driver": "local", "Mountpoint": "/var/lib/docker/volumes/journal-three/_data", "Scope": "local", "Labels": null, "UsageData": {"RefCount": -1, "Size": -1}}
+    ]
+}

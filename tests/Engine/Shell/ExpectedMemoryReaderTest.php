@@ -4,23 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Shell;
 
-use App\Drivers\AgentContainer;
-use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
-use App\Engine\Shell\Data\CreateBackgroundProcessData;
-use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\ExpectedMemoryReader;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Shell\Resources\ProcessResource;
-use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\MeasuresProcesses;
 
 #[Tests(ExpectedMemoryReader::class)]
 final class ExpectedMemoryReaderTest extends AgentContainerTestCase
 {
+    use MeasuresProcesses;
+
     /**
      * What a test run counts for that nobody knows anything of.
      */
@@ -112,39 +109,16 @@ final class ExpectedMemoryReaderTest extends AgentContainerTestCase
     }
 
     /**
-     * Runs the command to its end, with the most memory the program beside it saw it hold.
-     */
-    private function ran(string $command, int $megabytes, int $exitCode = 0, string $isIncomplete = 'no'): void
-    {
-        $process = $this->start($command);
-        $root = config()->string('journal.accounts.driver_stdio_root');
-        $folder = new AgentContainer($process->actorId)->processesFolderIn($root);
-        $kilobytes = $megabytes * 1024;
-
-        File::ensureDirectoryExists($folder);
-        File::put("{$folder}/{$process->id}.memory", "{$kilobytes} {$isIncomplete}\n");
-
-        $this->recordEnd($process, $exitCode);
-    }
-
-    /**
      * The megabytes a new run of the command counts for; that run is stopped and measured nothing.
      */
     private function expectedOf(string $command, int|null $given = null): int
     {
         $process = Process::query()->findOrFail($this->start($command, $given)->id);
         $reader = $this->app->make(ExpectedMemoryReader::class);
-        $bytes = $reader->bytesFor($process->expectedBytes(), $process->repeat_key);
+        $expected = $reader->memoryFor($process->expectedBytes(), $process->repeat_key);
 
         $this->dispatch(new StopProcessCommand($process->id));
 
-        return intdiv($bytes, 1024 ** 2);
-    }
-
-    private function start(string $command, int|null $given = null): ProcessResource
-    {
-        $data = CreateBackgroundProcessData::new('tests', $command, ProcessType::Test, memoryMegabytes: $given);
-
-        return $this->dispatch(new CreateBackgroundProcessCommand($data));
+        return intdiv($expected->bytes, 1024 ** 2);
     }
 }

@@ -6,6 +6,7 @@ import Dialog from "@components/dialog/Dialog.vue";
 import FadeSwap from "@components/feedback/FadeSwap.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
+import { focusFirstFieldOfDialog } from "@shared/firstField";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
 import { provideDialogValues } from "@shared/useHostValues";
@@ -38,7 +39,6 @@ const slots = defineSlots<{
 
 const WAITING = translate("core.frontend.dialog.reading.waiting");
 const TRY_AGAIN = translate("core.frontend.words.try_again");
-const FIELD = "input:not([disabled]), select:not([disabled]), textarea:not([disabled])";
 const OPENING_MILLISECONDS = 180;
 const OPENED_AT = performance.now();
 
@@ -58,7 +58,7 @@ const restOfOpening = computed(() => (isRead.value ? openingLeft() : 0));
 
 // ----------[ Watchers ]----------
 
-watch(isRead, focusFirstField);
+watch(isRead, takeCursor);
 
 // ----------[ Lifecycle ]----------
 
@@ -66,12 +66,9 @@ provideDialogValues();
 
 // ----------[ Methods ]----------
 
-async function focusFirstField(): Promise<void> {
+async function takeCursor(): Promise<void> {
     await nextTick();
-
-    if (document.activeElement?.getAttribute("role") !== "dialog") return;
-
-    body.value?.querySelector<HTMLElement>(FIELD)?.focus();
+    focusFirstFieldOfDialog(body.value);
 }
 
 function openingLeft(): number {

@@ -18,26 +18,26 @@ remove_cluster_journal() {
     mkdir -p .update
     connect_to_cluster "$folder" "$folder/.update" || return 1
     kubectl delete namespace "$namespace" --ignore-not-found --timeout=10m
-    remove_cluster_images "$(cat .installed-commit)"
+    remove_cluster_images "$(cat .installed-commit)" "$registry" "$context"
     ! needs_k3s_rights "$context" || run_k3s_build "$folder" clear || :
 }
 
 # Removes the journal's volumes, with the database, the logins and the agents' work, and starts it anew on empty ones.
 reset_cluster_journal() {
-    local folder=$1 context namespace registry address values stage release=$1 commit private=$1/.update INSTALL_WORK=$1/.update
+    local folder=$1 context namespace registry address values stage commit INSTALL_WORK=$1/.update
     commit=$(cat .installed-commit)
     read_cluster_settings
-    mkdir -p "$private"
-    connect_to_cluster "$folder" "$private" || return 1
-    PATH=$(add_tools "$(provide_jq "$private")")
-    provide_cluster_helm
-    values=$(prepare_cluster_values)
+    mkdir -p "$INSTALL_WORK"
+    connect_to_cluster "$folder" "$INSTALL_WORK" || return 1
+    PATH=$(add_tools "$(provide_jq "$INSTALL_WORK")")
+    provide_cluster_helm "$INSTALL_WORK"
+    values=$(prepare_cluster_values "$folder" "$namespace" "$registry" "$commit" "$address")
     kubectl -n "$namespace" scale statefulset journal postgres redis --replicas=0
     ! kubectl -n "$namespace" get deployment app > /dev/null 2>&1 || kubectl -n "$namespace" scale deployment app --replicas=0
     kubectl -n "$namespace" wait pod -l 'journal-role in (journal,app,postgres,redis)' --for=delete --timeout=10m
     kubectl -n "$namespace" delete pvc --all --timeout=5m
     for stage in data schema serve; do
-        install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" "$stage" || return 1
+        install_chart_stage "$folder/installer/helm/journal" "$namespace" "$values" "$stage" || return 1
     done
 }
 
