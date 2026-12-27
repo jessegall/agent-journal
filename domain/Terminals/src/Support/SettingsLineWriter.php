@@ -58,13 +58,13 @@ final readonly class SettingsLineWriter
         $effort = $agent->effort->key();
 
         foreach ($agent->usedChoice as $used) {
-            if ($chat->typed_model->getOrElse($used->model) !== $model) {
+            if (! $chat->runsOnModelOf($agent, $used)) {
                 $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id, new Some($model)));
 
                 return new Some($driver::modelLine($model));
             }
 
-            if (! self::runsOnEffort($chat, $used, $agent)) {
+            if (! $chat->runsOnEffortOf($agent, $used)) {
                 $typed = new RecordTypedSettingsCommand($chat->id, $chat->typed_model, new Some($effort));
 
                 $this->commands->dispatch($typed);
@@ -80,19 +80,6 @@ final readonly class SettingsLineWriter
         }
 
         return $window->flatMap($this->takeWindowLine($chat, ?, $driver));
-    }
-
-    /**
-     * Whether the driver runs on the effort chosen for the agent. Another model that was typed brought an effort of its
-     * own.
-     */
-    private static function runsOnEffort(TerminalChat $chat, UsedChoiceData $used, AgentContract $agent): bool
-    {
-        if ($chat->typed_effort->isDefined()) {
-            return $chat->typed_effort->isSameAs(new Some($agent->effort->key()));
-        }
-
-        return self::isChosenFor($used, $agent);
     }
 
     /**

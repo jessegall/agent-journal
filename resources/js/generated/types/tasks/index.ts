@@ -164,6 +164,7 @@ readonly standsInChat?: boolean,
 readonly isActionForWriters: boolean,
 readonly author?: PageLinkData,
 };
+export type TaskComplexity = 1 | 2 | 3 | 4 | 5;
 export type TaskCreatedPayload = {
 readonly number: number,
 readonly title: string,

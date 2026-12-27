@@ -22,7 +22,7 @@ final readonly class UpdateProfileHandler extends CommandHandler
         Profile $profile,
         UpdateProfileData $data,
     ): Profile {
-        $profile->updateWith($actor, $data, $command->changesGrants);
+        $profile->updateWith($actor, $data);
         $profile->endOpenedRequests();
         $profile->requestAddresses($actor, $data, $command->reason);
 

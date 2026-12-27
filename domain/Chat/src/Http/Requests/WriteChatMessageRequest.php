@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
+use App\Engine\Files\FileSizeLimit;
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Container\Attributes\Scoped;
@@ -32,7 +33,7 @@ final class WriteChatMessageRequest extends ChatRequest
             'key' => ['nullable', 'string', 'max:64'],
             'revision' => ['nullable', 'integer', 'min:0'],
             'files' => ['array', 'max:10'],
-            'files.*' => ['file', 'max:20480'],
+            'files.*' => ['file', FileSizeLimit::RULE],
         ];
     }
 
@@ -44,9 +45,11 @@ final class WriteChatMessageRequest extends ChatRequest
     #[Override]
     public function messages(): array
     {
+        $tooLarge = __('chat.message_request.file_too_large', ['megabytes' => FileSizeLimit::MEGABYTES]);
+
         return [
-            'files.*.max' => __('chat.message_request.file_too_large'),
-            'files.*.uploaded' => __('chat.message_request.file_too_large'),
+            'files.*.max' => $tooLarge,
+            'files.*.uploaded' => $tooLarge,
             'files.max' => __('chat.message_request.too_many_files'),
         ];
     }

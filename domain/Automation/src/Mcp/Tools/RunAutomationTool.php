@@ -11,6 +11,7 @@ use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\UseWords;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\RunCheck\RunCheckCommand;
+use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Mcp\AutomationCommandTool;
 use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Models\Automation;
@@ -61,7 +62,10 @@ final class RunAutomationTool extends AutomationCommandTool
     {
         return [
             ...AutomationToolSchema::versionedTarget($schema),
-            'requestKey' => $schema->string()->max(100)->description(__('automation.mcp.request_key'))->required(),
+            'requestKey' => $schema->string()
+                ->max(CreateAutomationData::REQUEST_KEY_LIMIT)
+                ->description(__('automation.mcp.request_key'))
+                ->required(),
         ];
     }
 }

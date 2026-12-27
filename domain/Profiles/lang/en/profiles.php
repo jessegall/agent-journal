@@ -220,6 +220,7 @@ return [
     'refused.addresses_without_reason' => 'Send why you need :addresses in reason: your user reads it, and allows or denies the request.',
     'refused.agent_of_hidden' => 'This agent\'s profile cannot be changed.',
     'refused.chosen_once' => 'This agent works by :name and keeps that profile. Start a new chat for another one.',
+    'refused.grants_of_user' => 'Only a user changes what the agents of a profile may use of other parts, such as secrets and services. Your user does that in the journal: Profiles, :name, Access.',
     'refused.hidden' => 'There is no such profile.',
     'refused.journal_required' => 'Subagents of Claude Code or Codex need subagents of the journal.',
     'refused.moved_by_agent' => 'A user gave :name addresses, secrets or integrations, so only a user puts a working agent on it.',

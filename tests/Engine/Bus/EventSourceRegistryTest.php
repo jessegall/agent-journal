@@ -24,8 +24,6 @@ final class EventSourceRegistryTest extends EngineTestCase
 
         $this->assertTrue($sources->carriesWords($called));
         $this->assertSame('Hello', $sources->routesOf($called)[0]->text);
-        $this->assertCount(1, $sources->routesFor($called, $actor));
-        $this->assertSame([], $sources->routesFor($called, $this->newActor()));
         $this->assertTrue($sources->chainOf($called)->isEmpty());
     }
 
@@ -36,7 +34,6 @@ final class EventSourceRegistryTest extends EngineTestCase
 
         $this->assertFalse($sources->carriesWords($unknown));
         $this->assertSame([], $sources->routesOf($unknown));
-        $this->assertSame([], $sources->routesFor($unknown, $this->actor()));
         $this->assertTrue($sources->chainOf($unknown)->isEmpty());
     }
 

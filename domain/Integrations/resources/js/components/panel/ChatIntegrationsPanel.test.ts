@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
-import { beforeEach, expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { rememberAsked } from "@shared/askedActions";
 import { panelHosted } from "@shared/testing/panelHost";
@@ -24,7 +24,17 @@ vi.mock("@shared/usePageActions", () => ({ useHostedActions: () => ({ choose }) 
 
 const { default: ChatIntegrationsPanel } = await import("./ChatIntegrationsPanel.vue");
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+    vi.useFakeTimers();
+    vi.clearAllMocks();
+});
+
+afterEach(() => {
+    vi.runAllTimers();
+    vi.useRealTimers();
+});
+
+enableAutoUnmount(afterEach);
 
 const actionOf = (label: string) => ({ label, method: "post", href: `/actions/${label}` }) as never;
 
@@ -118,6 +128,19 @@ it("keeps a removed repository in its place with Undo", async () => {
     expect(rows).toEqual(["shop", "tools"]);
 
     await panel.find("[data-undo-remove]").trigger("click");
+    expect(choose).toHaveBeenLastCalledWith(expect.objectContaining({ label: "undo shop" }));
+});
+
+it("keeps Undo beside a removed repository when the card moves to another place", async () => {
+    const card = draw({ repositories: [lineOf("shop")] });
+
+    await card.find("[data-remove-repository]").trigger("click");
+    card.unmount();
+
+    const moved = draw({ repositories: [] });
+
+    await moved.find("[data-undo-remove]").trigger("click");
+
     expect(choose).toHaveBeenLastCalledWith(expect.objectContaining({ label: "undo shop" }));
 });
 

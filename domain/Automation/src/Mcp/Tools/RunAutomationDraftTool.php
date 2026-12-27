@@ -10,6 +10,7 @@ use App\Engine\Bus\Command;
 use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\UseWords;
 use Domain\Automation\Commands\RunAutomationDraft\RunAutomationDraftCommand;
+use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Mcp\DraftCommandTool;
 use Domain\Automation\Models\AutomationDraft;
@@ -39,7 +40,10 @@ final class RunAutomationDraftTool extends DraftCommandTool
     {
         return [
             ...self::versionedTarget($schema),
-            'requestKey' => $schema->string()->max(100)->description(__('automation.mcp.request_key'))->required(),
+            'requestKey' => $schema->string()
+                ->max(CreateAutomationData::REQUEST_KEY_LIMIT)
+                ->description(__('automation.mcp.request_key'))
+                ->required(),
         ];
     }
 

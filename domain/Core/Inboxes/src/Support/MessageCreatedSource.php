@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Support;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\SourceOf;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\EventSource;
@@ -31,19 +30,6 @@ final readonly class MessageCreatedSource implements EventSource
     public function routesOf(BusMessage $event): array
     {
         return self::routesIn($event, self::messageOf($event));
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * @param  MessageCreated  $event
-     */
-    #[Override]
-    public function routesFor(BusMessage $event, Actor $actor): array
-    {
-        $visible = self::messageOf($event)->inInboxOf($actor);
-
-        return self::routesIn($event, $visible);
     }
 
     /**

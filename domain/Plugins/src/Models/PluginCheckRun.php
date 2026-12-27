@@ -336,25 +336,28 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     /**
-     * Ends the queued run as failed for the reason, such as a queue that refused its job; whether it ended.
+     * Ends the queued run as failed for the reason, such as a queue that refused its job; whether it ended. Raises the
+     * event for it.
      */
     public function failQueued(string $reason): bool
     {
-        return self::queryUnder(Plugin::query())->whereKey($this->id)
+        $isEnded = self::queryUnder(Plugin::query())->whereKey($this->id)
             ->queued()
             ->update([
                 'state' => CheckRunState::Failed,
                 'reason' => $reason,
                 'ended_at' => CarbonImmutable::now(),
             ]) === 1;
+
+        return $this->raiseEndWhen($isEnded);
     }
 
     /**
-     * Cancels the run while it has not ended; whether it was cancelled.
+     * Cancels the run while it has not ended; whether it was cancelled. Raises the event for it.
      */
     public function cancel(): bool
     {
-        $cancelled = self::queryUnder(Plugin::query())->whereKey($this->id)
+        $isEnded = self::queryUnder(Plugin::query())->whereKey($this->id)
             ->cancellable()
             ->update([
                 'state' => CheckRunState::Cancelled,
@@ -362,11 +365,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
                 'ended_at' => CarbonImmutable::now(),
             ]) === 1;
 
-        if ($cancelled) {
-            $this->raise($this->refresh()->endedEvent());
-        }
-
-        return $cancelled;
+        return $this->raiseEndWhen($isEnded);
     }
 
     // ----------[ Relations ]----------
@@ -401,7 +400,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
 
     /**
      * Ends the run held by the claim with its one outcome from the snapshot it read, only while the plugin is still on
-     * for the project under the grant revision the run started with; whether it ended.
+     * for the project under the grant revision the run started with; whether it ended. Raises the event for it.
      *
      * @param  string  $claim
      * @param  CheckoutSnapshot  $snapshot
@@ -423,18 +422,22 @@ final class PluginCheckRun extends ChildModel implements Prunable
             return false;
         }
 
-        return $this->getConnection()->transaction(fn (): bool => $this->endHeldWith($claim, $outcome, $report));
+        $isEnded = $this->getConnection()->transaction(fn (): bool => $this->endHeldWith($claim, $outcome, $report));
+
+        return $this->raiseEndWhen($isEnded);
     }
 
     /**
-     * Ends the run held by the claim as failed for the reason; whether it ended.
+     * Ends the run held by the claim as failed for the reason; whether it ended. Raises the event for it.
      */
     public function failWith(string $claim, string $reason): bool
     {
-        return $this->endHeld($claim, [
+        $isEnded = $this->endHeld($claim, [
             'state' => CheckRunState::Failed,
             'reason' => $reason,
         ]);
+
+        return $this->raiseEndWhen($isEnded);
     }
 
     /**
@@ -531,24 +534,6 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     /**
-     * That the run ended, with its outcome, its findings counted and the snapshot it read, for the actor that started
-     * it.
-     */
-    public function endedEvent(): PluginCheckEnded
-    {
-        return new PluginCheckEnded(
-            $this->plugin_id,
-            $this->id,
-            $this->actor_id,
-            $this->grant_revision,
-            $this->state,
-            $this->findings_count,
-            $this->checkout_id,
-            Option::fromValue($this->snapshot_digest),
-        );
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -558,6 +543,32 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Raises that the run ended when it did, with its outcome, its findings counted and the snapshot it read, for the
+     * actor that started it; whether it did.
+     */
+    private function raiseEndWhen(bool $isEnded): bool
+    {
+        if (! $isEnded) {
+            return false;
+        }
+
+        $this->refresh();
+
+        $this->raise(new PluginCheckEnded(
+            $this->plugin_id,
+            $this->id,
+            $this->actor_id,
+            $this->grant_revision,
+            $this->state,
+            $this->findings_count,
+            $this->checkout_id,
+            Option::fromValue($this->snapshot_digest),
+        ));
+
+        return true;
+    }
 
     /**
      * Ends the running run the claim holds with its outcome and its findings, those compared with the ones of the check

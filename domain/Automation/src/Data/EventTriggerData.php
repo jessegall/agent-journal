@@ -19,14 +19,24 @@ use Spatie\LaravelData\Attributes\Validation\Rule;
 final class EventTriggerData extends TriggerData
 {
     /**
+     * The most characters the key of an event has.
+     */
+    public const int KEY_LIMIT = 80;
+
+    /**
+     * The most characters the record of an event has.
+     */
+    public const int SUBJECT_LIMIT = 100;
+
+    /**
      * @param  string  $key
      * @param  Option<string>  $subject
      * @param  Option<string>  $source
      */
     public function __construct(
-        #[Max(80)]
+        #[Max(self::KEY_LIMIT)]
         public readonly string $key,
-        #[Max(100)]
+        #[Max(self::SUBJECT_LIMIT)]
         public readonly Option $subject = new None(),
         #[Rule('ulid')]
         public readonly Option $source = new None(),

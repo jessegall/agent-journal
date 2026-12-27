@@ -17,7 +17,6 @@ use Domain\Plugins\Support\CheckRunner;
 use Domain\Plugins\Support\FolderFilesRequester;
 use Domain\Plugins\Support\ReceivedFileDisk;
 use Domain\Plugins\Support\SnapshotVolume;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -41,7 +40,6 @@ final class RunPluginCheck implements Job, ShouldQueue
         CheckRunner $runner,
         FolderFilesRequester $requester,
         ReceivedFileDisk $received,
-        Dispatcher $events,
         JournalProcessSupervisor $processes,
         CommandBus $commands,
         SnapshotVolume $snapshots,
@@ -56,11 +54,7 @@ final class RunPluginCheck implements Job, ShouldQueue
         $run = $found->get();
 
         if ($run->isWaitingForFolder() && ! $received->has($run->id)) {
-            if (! $requester->request($run)) {
-                foreach (Option::fromValue($run->fresh()) as $finished) {
-                    $this->tellEnd($finished, $events);
-                }
-            }
+            $requester->request($run);
 
             return;
         }
@@ -80,11 +74,7 @@ final class RunPluginCheck implements Job, ShouldQueue
                 return;
             }
 
-            $ended = $finished->get();
-
-            $this->tellEnd($ended, $events);
-
-            $this->renewDashboard($ended, $commands);
+            $this->renewDashboard($finished->get(), $commands);
         }
 
         $remaining = Option::fromValue($run->fresh())
@@ -92,16 +82,6 @@ final class RunPluginCheck implements Job, ShouldQueue
 
         if ($remaining->isEmpty()) {
             $received->forget($run->id);
-        }
-    }
-
-    /**
-     * Tells the actor that started the run that it ended; a run another worker took over meanwhile says nothing.
-     */
-    private function tellEnd(PluginCheckRun $run, Dispatcher $events): void
-    {
-        if ($run->state->isEnded()) {
-            $events->dispatch($run->endedEvent());
         }
     }
 

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
+use Domain\Chat\Contracts\GivenChoiceSource;
 use Domain\Chat\Data\AgentChangeData;
 use Domain\Chat\Enums\AgentChangeState;
 use Domain\Core\Agents\AgentStartFilters;
@@ -27,7 +29,11 @@ use Domain\Core\Agents\TurnDeliveryFilters;
  */
 final readonly class PendingChangeReader
 {
-    public function __construct(private AgentsApi $agents, private AgentChangeWriter $words) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private AgentChangeWriter $words,
+        private Journal $journal,
+    ) {}
 
     /**
      * The change that waits in the chat for the agent's next turn; none when the agent goes on as it was, or runs in a
@@ -45,6 +51,33 @@ final readonly class PendingChangeReader
             ->filter($agent->hasChoosableSettings(...))
             ->filterNot($choice->isSameAs(...))
             ->flatMap(fn (UsedChoiceData $used): Option => $this->pendingOf($used, $choice, $agent, $inboxId));
+    }
+
+    /**
+     * The broadcasts after which the program of the chat's agent may run on another choice.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    public function reloadEventsOf(string $inboxId): array
+    {
+        $events = [];
+
+        foreach ($this->givenChoices() as $source) {
+            array_push($events, ...$source->reloadEventsOf($inboxId));
+        }
+
+        return $events;
+    }
+
+    /**
+     * Those who know what the program of an agent was given.
+     *
+     * @return list<GivenChoiceSource>
+     */
+    private function givenChoices(): array
+    {
+        return $this->journal->extensions()->implementing(GivenChoiceSource::class)->make();
     }
 
     /**
@@ -68,6 +101,7 @@ final readonly class PendingChangeReader
         $state = match (true) {
             $failure->isDefined() => AgentChangeState::Failed,
             $start->isDefined() => AgentChangeState::Starting,
+            $this->isGiven($agent) => AgentChangeState::Ready,
             default => AgentChangeState::Queued,
         };
 
@@ -80,6 +114,17 @@ final readonly class PendingChangeReader
 
         return $this->words->changeOf($used, $choice, $state)->map(
             static fn (AgentChangeData $change): AgentChangeData => $change->explainedBy($label, $action),
+        );
+    }
+
+    /**
+     * Whether the program of the agent has the choice already, so it runs on it before its next turn.
+     */
+    private function isGiven(AgentContract $agent): bool
+    {
+        return array_any(
+            $this->givenChoices(),
+            static fn (GivenChoiceSource $source): bool => $source->hasChoice($agent),
         );
     }
 
@@ -108,7 +153,11 @@ final readonly class PendingChangeReader
      */
     private static function failureLabelOf(StartFailureData $failure): string
     {
-        return $failure->isSignInNeeded ? __('chat.agent_change.signed_out') : __('chat.agent_change.not_started');
+        if ($failure->isSignInNeeded) {
+            return __('chat.agent_change.signed_out');
+        }
+
+        return __('chat.agent_change.not_started');
     }
 
     /**

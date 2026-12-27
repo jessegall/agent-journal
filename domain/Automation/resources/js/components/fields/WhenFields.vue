@@ -102,6 +102,7 @@ const phrase = computed({
                 :trigger="trigger"
                 :targets="choices.checkTargets"
                 :place="place"
+                :limit="choices.limits.command"
                 @change="emit('change', $event)"
                 @type="emit('type', $event)"
             />
@@ -113,7 +114,7 @@ const phrase = computed({
                 v-model="phrase"
                 :label="translate('automation.frontend.chat.phrase')"
                 :placeholder="translate('automation.frontend.chat.phrase')"
-                :maxlength="80"
+                :maxlength="choices.limits.phrase"
                 class="w-37.5"
                 data-field="trigger.phrase"
             />
@@ -129,6 +130,11 @@ const phrase = computed({
         </FieldLine>
     </template>
     <template v-if="trigger.type === 'time'">
-        <TimeLines :trigger="trigger" @change="emit('change', $event)" @type="emit('type', $event)" />
+        <TimeLines
+            :trigger="trigger"
+            :hours-limit="choices.limits.hours"
+            @change="emit('change', $event)"
+            @type="emit('type', $event)"
+        />
     </template>
 </template>

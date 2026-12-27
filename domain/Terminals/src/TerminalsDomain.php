@@ -48,6 +48,7 @@ use Domain\Terminals\Http\Extensions\TerminalChatNotice;
 use Domain\Terminals\Http\Extensions\TerminalFolderShell;
 use Domain\Terminals\Http\Extensions\TerminalProjectAgents;
 use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
+use Domain\Terminals\Http\Extensions\TypedChoice;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
 use Domain\Terminals\Listeners\FollowTerminalQuestion;
@@ -115,6 +116,7 @@ use Override;
         TerminalWorkingProject::class,
         TerminalFolderShell::class,
         TerminalChatNotice::class,
+        TypedChoice::class,
         DisconnectedMenu::class,
         JournalOfflineMenu::class,
         LeftoverLoginsMenu::class,

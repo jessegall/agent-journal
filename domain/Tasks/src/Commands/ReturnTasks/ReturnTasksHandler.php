@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
@@ -20,6 +21,8 @@ use Generator;
 #[Handles(ReturnTasksCommand::class)]
 final readonly class ReturnTasksHandler extends CommandHandler
 {
+    use HandsTaskOver;
+
     public function __construct(private AgentsApi $agents, private ActorResolver $actors) {}
 
     /**
@@ -38,11 +41,7 @@ final readonly class ReturnTasksHandler extends CommandHandler
         $tasks = Task::query()->heldBy($command->childId)->notEnded()->lowestNumberFirst()->lockForUpdate()->get();
 
         foreach ($tasks as $task) {
-            $previousHolderId = $task->handTo(new Some($parent));
-
-            yield from WithdrawTaskNotice::forHolder($task->id, $previousHolderId);
-            yield new TellWorkerOfComments($task->id);
-
+            yield from $this->handOver($task, new Some($parent));
             yield new NotifyTaskChange($task->id, $parent->actorId(), $command->childId, TaskNews::WorkOver);
         }
     }

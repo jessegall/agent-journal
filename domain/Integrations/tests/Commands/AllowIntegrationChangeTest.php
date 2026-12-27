@@ -171,6 +171,6 @@ final class AllowIntegrationChangeTest extends EngineTestCase
         ];
         $data = UpdateProfileData::new(access: ProfileAccessData::from(['grants' => $nothing]));
 
-        $this->dispatch(new UpdateProfileCommand($profile->id, $data, changesGrants: true));
+        $this->dispatch(new UpdateProfileCommand($profile->id, $data));
     }
 }

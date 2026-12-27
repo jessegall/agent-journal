@@ -152,6 +152,12 @@ readonly ways: WayData[],
 readonly sections: ReaderSectionData[],
 readonly component?: PageComponentData,
 };
+export type AutomationLimitsData = {
+readonly title: number,
+readonly phrase: number,
+readonly command: number,
+readonly hours: number,
+};
 export type AutomationListFilter = 'all' | 'on' | 'off' | 'done' | 'needs_you';
 export type AutomationListItemData = {
 readonly when: string | null,
@@ -341,6 +347,7 @@ readonly destinations: ChatAutomationPlaceData[],
 readonly sources: ChatAutomationPlaceData[],
 readonly checkTargets: CreationOptionData[],
 readonly integrations: AutomationIntegrationData[],
+readonly limits: AutomationLimitsData,
 readonly connectHref: string,
 };
 export type ChatAutomationData = {
@@ -396,6 +403,7 @@ readonly readerLabel: string,
 readonly menuLabel: string,
 readonly openChat: PageActionData,
 readonly maker: string,
+readonly limits: AutomationLimitsData,
 };
 export type ChatAutomationRunData = {
 readonly id: string,

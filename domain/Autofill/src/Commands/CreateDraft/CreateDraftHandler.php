@@ -78,7 +78,7 @@ final readonly class CreateDraftHandler extends CommandHandler
      */
     private function newChat(Actor $actor): Option
     {
-        $account = Account::query()->held()->allowedFor($actor->actorId())->newestFirst()->option();
+        $account = Account::query()->readyFor($actor->actorId())->newestFirst()->option();
 
         return $account->map($this->startChat(...));
     }

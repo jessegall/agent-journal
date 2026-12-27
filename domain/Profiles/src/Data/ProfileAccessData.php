@@ -108,6 +108,14 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
+     * Whether it names grants, and others than the other access has.
+     */
+    public function namesOtherGrantsThan(self $other): bool
+    {
+        return $this->grants !== [] && $this->grants !== $other->grants;
+    }
+
+    /**
      * Each address with its port, such as 203.0.113.7:22.
      *
      * @return list<string>

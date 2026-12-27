@@ -22,7 +22,7 @@ final readonly class UpdateProfileController
      */
     public function __invoke(ProfileChangeRequest $request): RedirectResponse
     {
-        $command = new UpdateProfileCommand($request->recordId(), $request->changes(), changesGrants: true);
+        $command = new UpdateProfileCommand($request->recordId(), $request->changes());
 
         $this->commands->dispatch($command);
 

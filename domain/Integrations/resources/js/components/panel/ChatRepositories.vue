@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import Icon from "@components/icon/Icon.vue";
+import { usePanelListPlace } from "@shared/panelListPlace";
 import { translate } from "@shared/translate";
+import { useKeptValue } from "@shared/useKeptValue";
 import { useHostedActions } from "@shared/usePageActions";
 import type { ChatRepositoryLineData } from "@generated/types/integrations";
 import ChatRepositoryRow from "./ChatRepositoryRow.vue";
 
 /**
- * The repositories the agents of a chat reach. One that is taken off stays in its place with Undo until the card closes.
+ * The repositories the agents of a chat reach. One that is taken off stays in its place with Undo until the card closes,
+ * also when the card moves to another place.
  */
 
 // ----------[ Types ]----------
@@ -27,12 +30,9 @@ defineEmits<{
     add: [];
 }>();
 
-// ----------[ State ]----------
-
-const removed = ref<RemovedLine[]>([]);
-
 // ----------[ Composables ]----------
 
+const removed = useKeptValue<RemovedLine[]>(`removed-repositories:${usePanelListPlace().address}`, []);
 const { choose } = useHostedActions();
 
 // ----------[ Computed ]----------

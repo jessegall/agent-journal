@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Requests;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Files\FileSizeLimit;
 use Domain\Chat\ChatDomain;
 use Domain\Profiles\ProfilesDomain;
 use Illuminate\Container\Attributes\Scoped;
@@ -31,7 +32,7 @@ final class StartScriptChatRequest extends ScriptRequest
         return [
             'body' => ['required', 'string'],
             'files' => ['array', 'max:10'],
-            'files.*' => ['file', 'max:20480'],
+            'files.*' => ['file', FileSizeLimit::RULE],
         ];
     }
 

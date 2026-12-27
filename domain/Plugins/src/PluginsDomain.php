@@ -26,7 +26,10 @@ use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSetti
 use Domain\Plugins\Commands\CheckPluginUpdate\CheckPluginUpdateCommand;
 use Domain\Plugins\Commands\CreatePluginProposal\CreatePluginProposalCommand;
 use Domain\Plugins\Commands\DeletePlugin\DeletePluginCommand;
+use Domain\Plugins\Commands\EndPluginCheck\EndPluginCheckCommand;
 use Domain\Plugins\Commands\EndPluginReview\EndPluginReviewCommand;
+use Domain\Plugins\Commands\FailPluginCheck\FailPluginCheckCommand;
+use Domain\Plugins\Commands\FailQueuedPluginCheck\FailQueuedPluginCheckCommand;
 use Domain\Plugins\Commands\FillProjectFolders\FillProjectFoldersCommand;
 use Domain\Plugins\Commands\FinishPluginUpdateCheck\FinishPluginUpdateCheckCommand;
 use Domain\Plugins\Commands\ForgetProject\ForgetProjectCommand;
@@ -167,6 +170,9 @@ use Override;
         StartFolderSearchCommand::class,
         SearchFoldersAgainCommand::class,
         CancelPluginCheckCommand::class,
+        EndPluginCheckCommand::class,
+        FailPluginCheckCommand::class,
+        FailQueuedPluginCheckCommand::class,
         RetryPluginCheckCommand::class,
         UpdateProjectPluginCommand::class,
         ApplyPluginReleaseCommand::class,

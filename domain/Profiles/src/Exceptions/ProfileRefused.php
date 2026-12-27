@@ -69,6 +69,18 @@ final class ProfileRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to change what the agents of the profile may use of other parts of the journal, which a user does.
+     */
+    public static function grantsOfUser(string $name): self
+    {
+        return new self(
+            'profile.grants_of_user',
+            __('profiles.refused.grants_of_user', ['name' => $name]),
+            'access.grants',
+        );
+    }
+
+    /**
      * Refuses a request for addresses without the reason a user decides by.
      *
      * @param  list<string>  $addresses  those that were requested

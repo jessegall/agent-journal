@@ -13,11 +13,16 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 final class ChosenActionData extends JournalData
 {
     /**
+     * The most characters the key of an action has.
+     */
+    public const int KEY_LIMIT = 100;
+
+    /**
      * @param  string  $key
      * @param  array<string, string>  $input
      */
     public function __construct(
-        #[Max(100)]
+        #[Max(self::KEY_LIMIT)]
         public readonly string $key,
         public readonly array $input = [],
     ) {}

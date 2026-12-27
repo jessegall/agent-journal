@@ -6,6 +6,7 @@ namespace Domain\Tasks\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use Domain\Tasks\Enums\TaskComplexity;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Spatie\LaravelData\Attributes\Validation\Between;
@@ -27,7 +28,7 @@ final class UpdateTaskData extends CommandData
         public readonly string|Optional $outcome = new Optional(),
         #[Between(TaskPriority::LOWEST, TaskPriority::HIGHEST)]
         public readonly int|Optional $priority = new Optional(),
-        #[Between(1, 5)]
+        #[Between(TaskComplexity::LOWEST, TaskComplexity::HIGHEST)]
         public readonly int|Optional $complexity = new Optional(),
     ) {}
 

@@ -311,10 +311,10 @@ final class Profile extends RootModel implements
     }
 
     /**
-     * Changes the profile by the given values and raises its update event. What its agents may use of other parts of the
-     * journal stays as it is, unless the change is one of those too.
+     * Changes the profile by the given values and raises its update event. Only a user changes what its agents may use of
+     * other parts of the journal.
      */
-    public function updateWith(Actor $actor, UpdateProfileData $data, bool $changesGrants): void
+    public function updateWith(Actor $actor, UpdateProfileData $data): void
     {
         $this->assertOffered();
         $this->assertNotShipped();
@@ -326,10 +326,7 @@ final class Profile extends RootModel implements
 
         $this->keepAddressPermission($actor, $access);
         $this->keepAddresses($actor, $access);
-
-        if (! $changesGrants) {
-            $this->access = $this->access->withGrants($access->grants);
-        }
+        $this->keepGrants($actor, $access);
 
         $this->saveWhenValid();
 
@@ -739,6 +736,17 @@ final class Profile extends RootModel implements
     }
 
     /**
+     * Refuses to give the agents of the profile more or less of other parts of the journal than a user gave them. A change
+     * that names none of it is no such change.
+     */
+    private function assertGrantsKept(ProfileAccessData $before): void
+    {
+        if ($this->access->namesOtherGrantsThan($before)) {
+            throw ProfileRefused::grantsOfUser($this->name);
+        }
+    }
+
+    /**
      * Refuses a model or an effort the driver does not have.
      */
     private function assertStarts(): void
@@ -792,9 +800,13 @@ final class Profile extends RootModel implements
      */
     private function keepGrants(Actor $actor, ProfileAccessData $before): void
     {
-        if (! new UserActorType()->includes($actor)) {
-            $this->access = $this->access->withGrants($before->grants);
+        if (new UserActorType()->includes($actor)) {
+            return;
         }
+
+        $this->assertGrantsKept($before);
+
+        $this->access = $this->access->withGrants($before->grants);
     }
 
     /**

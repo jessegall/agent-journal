@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Files\FileSizeLimit;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -146,8 +147,10 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
+        $refusal = __('chat.message_request.file_too_large', ['megabytes' => FileSizeLimit::MEGABYTES]);
+
         $this->post("/chats/{$chat->id}/messages", ['files' => [UploadedFile::fake()->create('film.mp4', 21000)]])
-            ->assertSessionHasErrors(['files.0' => __('chat.message_request.file_too_large')]);
+            ->assertSessionHasErrors(['files.0' => $refusal]);
     }
 
     public function test_a_message_without_text_or_files_is_refused(): void

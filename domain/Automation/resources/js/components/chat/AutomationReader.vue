@@ -86,7 +86,7 @@ function flip(): void {
                         :key="automation.id"
                         :value="automation.title"
                         :label="translate('automation.frontend.chat.name')"
-                        :maxlength="120"
+                        :maxlength="automationReader.limits.title"
                         is-required
                         class="-mx-1.5 w-[calc(100%+12px)] rounded-control px-1.5 hover:bg-hover focus:bg-hover"
                         data-automation-name

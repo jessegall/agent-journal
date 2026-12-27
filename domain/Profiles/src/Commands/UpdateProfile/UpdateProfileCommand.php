@@ -18,7 +18,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 
 /**
- * Changes a profile. What its agents may use of other parts of the journal stays, unless the user changes it on the page.
+ * Changes a profile. Only a user changes what its agents may use of other parts of the journal.
  *
  * @extends ProfileCommand<ProfileResource>
  */
@@ -31,14 +31,12 @@ final readonly class UpdateProfileCommand extends ProfileCommand implements Auth
     /**
      * @param  string  $profileId
      * @param  UpdateProfileData  $data
-     * @param  bool  $changesGrants
      * @param  Option<string>  $reason  why an agent needs the addresses in it, for the user who decides about them
      */
     public function __construct(
         #[Target(Profile::class)]
         public string $profileId,
         public UpdateProfileData $data,
-        public bool $changesGrants = false,
         public Option $reason = new None(),
     ) {}
 }

@@ -25,7 +25,7 @@ final class CreateAutomationDraftData extends CommandData
         #[RecordReferenceText]
         public readonly string $place,
         public readonly array $fields = [],
-        #[Max(100)]
+        #[Max(CreateAutomationData::REQUEST_KEY_LIMIT)]
         public readonly Option $requestKey = new None(),
         #[Max(40)]
         public readonly Option $example = new None(),

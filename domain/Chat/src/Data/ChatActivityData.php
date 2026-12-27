@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Enums\Icon;
@@ -51,26 +50,10 @@ final class ChatActivityData extends JournalData
             $request->id,
             $label,
             $request->detail,
-            self::iconOf($request->toolType),
+            $request->toolType->icon(),
             $call->input,
             $call->output,
             $request->refusal,
         );
-    }
-
-    /**
-     * The icon a tool of the type shows.
-     */
-    private static function iconOf(ToolType $type): Icon
-    {
-        return match ($type) {
-            ToolType::Read, ToolType::Write => Icon::File,
-            ToolType::Web => Icon::Link,
-            ToolType::Shell => Icon::Terminal,
-            ToolType::Journal => Icon::Records,
-            ToolType::Agent => Icon::Agents,
-            ToolType::Skill => Icon::Book,
-            ToolType::Other => Icon::Command,
-        };
     }
 }

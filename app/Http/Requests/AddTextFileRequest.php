@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Engine\Files\FileSizeLimit;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
 use Override;
@@ -20,7 +21,7 @@ final class AddTextFileRequest extends TextFileRequest
     #[Override]
     public function rules(): array
     {
-        return ['file' => ['required', 'file', 'max:20480']];
+        return ['file' => ['required', 'file', FileSizeLimit::RULE]];
     }
 
     /**

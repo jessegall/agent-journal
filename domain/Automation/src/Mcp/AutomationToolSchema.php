@@ -7,6 +7,10 @@ namespace Domain\Automation\Mcp;
 use Closure;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\ConfiguresAction;
+use Domain\Automation\Data\CheckTriggerData;
+use Domain\Automation\Data\EventTriggerData;
+use Domain\Automation\Data\RepeatData;
+use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\RepeatType;
@@ -51,7 +55,7 @@ final class AutomationToolSchema
     {
         $repeat = $schema->object([
             'type' => $schema->string()->enum(RepeatType::class),
-            'hours' => $schema->integer()->min(1)->max(168),
+            'hours' => $schema->integer()->min(1)->max(RepeatData::HOURS_LIMIT),
             'days' => $schema->array()
                 ->items($schema->integer()->min(1)->max(7))
                 ->description(__('automation.mcp.days')),
@@ -68,18 +72,24 @@ final class AutomationToolSchema
 
         $said = $schema->object([
             'type' => $schema->string()->enum([TriggerType::Said->value])->required(),
-            'phrase' => $schema->string()->max(80)->description(__('automation.mcp.phrase'))->required(),
-            'actorId' => $schema->string()->max(64)->nullable()->description(__('automation.mcp.speaker')),
+            'phrase' => $schema->string()
+                ->max(SaidTriggerData::PHRASE_LIMIT)
+                ->description(__('automation.mcp.phrase'))
+                ->required(),
+            'actorId' => $schema->string()
+                ->max(SaidTriggerData::ACTOR_LIMIT)
+                ->nullable()
+                ->description(__('automation.mcp.speaker')),
             'source' => $schema->string()->max(26)->description(__('automation.mcp.source')),
         ])->withoutAdditionalProperties();
 
         $check = $schema->object([
             'type' => $schema->string()->enum([TriggerType::Check->value])->required(),
             'target' => $schema->string()->description(__('automation.check.mcp.target'))->required(),
-            'command' => $schema->string()->max(4000)->required(),
-            'everyMinutes' => $schema->integer()->min(0)->max(525600),
+            'command' => $schema->string()->max(CheckTriggerData::COMMAND_LIMIT)->required(),
+            'everyMinutes' => $schema->integer()->min(0)->max(CheckTriggerData::MINUTES_LIMIT),
             'explanation' => $schema->string()
-                ->max(600)
+                ->max(CheckTriggerData::EXPLANATION_LIMIT)
                 ->description(__('automation.check.mcp.explanation'))
                 ->required(),
         ])->withoutAdditionalProperties();
@@ -91,7 +101,9 @@ final class AutomationToolSchema
             $triggers[] = $schema->object([
                 'type' => $schema->string()->enum([TriggerType::Event->value])->required(),
                 'key' => $schema->string()->enum($eventKeys)->description(__('automation.mcp.event_key'))->required(),
-                'subject' => $schema->string()->max(100)->description(__('automation.mcp.event_subject')),
+                'subject' => $schema->string()
+                    ->max(EventTriggerData::SUBJECT_LIMIT)
+                    ->description(__('automation.mcp.event_subject')),
                 'source' => $schema->string()->max(26)->description(__('automation.mcp.source')),
             ])->withoutAdditionalProperties();
         }

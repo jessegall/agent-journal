@@ -7,6 +7,7 @@ namespace Domain\Tasks\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
@@ -19,6 +20,8 @@ use Generator;
  */
 final readonly class TaskGiver
 {
+    use HandsTaskOver;
+
     public function __construct(private TaskAccess $access, private TaskReceivers $receivers) {}
 
     /**
@@ -67,9 +70,6 @@ final readonly class TaskGiver
             $this->receivers->assertMayGet($holder, $giver);
         }
 
-        $previousHolderId = $task->handTo($receiver, new Some($giver));
-
-        yield from WithdrawTaskNotice::forHolder($task->id, $previousHolderId);
-        yield new TellWorkerOfComments($task->id);
+        yield from $this->handOver($task, $receiver, new Some($giver));
     }
 }

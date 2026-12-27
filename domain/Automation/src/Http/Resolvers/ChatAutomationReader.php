@@ -18,6 +18,7 @@ use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftComman
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\AutomationIntegrationData;
+use Domain\Automation\Data\AutomationLimitsData;
 use Domain\Automation\Data\ChatAutomationActionData;
 use Domain\Automation\Data\ChatAutomationChoicesData;
 use Domain\Automation\Data\ChatAutomationEventData;
@@ -125,6 +126,7 @@ final readonly class ChatAutomationReader
                 ),
                 $this->services->offeredIn($place),
             ),
+            'limits' => AutomationLimitsData::from(),
             'connectHref' => $this->services->connectAddress(),
         ]);
     }

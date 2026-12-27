@@ -59,6 +59,7 @@ trait MakesPageEvents
             'StartedAgentWorkEvent' => $this->startedAgentEvents($event),
             'TagEvent' => $this->tagEvents($event),
             'TaskEvent' => $this->taskEvents($event),
+            'TerminalSettingsEvent' => $this->terminalSettingsEvents($event),
             'TerminalWaitEvent' => $this->terminalWaitEvents($event),
         };
     }

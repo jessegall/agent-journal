@@ -51,6 +51,7 @@ use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Data\AssignTaskData;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
@@ -241,6 +242,20 @@ trait MakesAgentEvents
         $this->dispatch(new EndDriverRunCommand($runId, new Some(40)));
 
         yield 'a run ends';
+    }
+
+    /**
+     * A model that is typed in the terminal of the chat.
+     *
+     * @return Generator<int, string>
+     */
+    private function terminalSettingsEvents(PageEvent $event): Generator
+    {
+        $chat = TerminalChat::query()->inInbox($this->chatOf($event))->sole();
+
+        $this->dispatch(new RecordTypedSettingsCommand($chat->id, new Some('opus')));
+
+        yield 'a model is typed in a terminal';
     }
 
     /**

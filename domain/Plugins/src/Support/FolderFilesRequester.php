@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Files\JournalFilesystem;
 use App\Engine\Options\Option;
+use Domain\Plugins\Commands\FailQueuedPluginCheck\FailQueuedPluginCheckCommand;
 use Domain\Plugins\Contracts\LinkedFolderShell;
 use Domain\Plugins\Dto\LinkedFolderScript;
 use Domain\Plugins\Dto\PluginManifest;
@@ -50,6 +52,7 @@ final readonly class FolderFilesRequester
         private FolderRequestLock $requests,
         private FolderCopySupervisor $copies,
         private RunRangeReader $ranges,
+        private CommandBus $commands,
     ) {}
 
     /**
@@ -60,18 +63,26 @@ final readonly class FolderFilesRequester
     public function request(PluginCheckRun $run): bool
     {
         if (! $run->isStillGranted()) {
-            return ! $run->failQueued(PluginCheckRun::GRANT_CHANGED);
+            return ! $this->fail($run, PluginCheckRun::GRANT_CHANGED);
         }
 
         $folder = $this->folderOf($run->project_id);
 
         if ($folder->isEmpty()) {
-            return ! $run->failQueued(SnapshotResult::Unavailable->value);
+            return ! $this->fail($run, SnapshotResult::Unavailable->value);
         }
 
         $run->waitFor($this->requestUnlessPending($run, $folder->get()));
 
         return true;
+    }
+
+    /**
+     * Ends the run as failed before it started; whether it was still in the queue.
+     */
+    private function fail(PluginCheckRun $run, string $reason): bool
+    {
+        return $this->commands->dispatch(new FailQueuedPluginCheckCommand($run->plugin_id, $run->id, $reason));
     }
 
     /**

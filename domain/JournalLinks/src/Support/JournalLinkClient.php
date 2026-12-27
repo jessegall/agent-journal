@@ -6,6 +6,7 @@ namespace Domain\JournalLinks\Support;
 
 use App\Engine\Data\CommandData;
 use App\Engine\Data\JournalData;
+use App\Engine\Files\FileSizeLimit;
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\ResponseSizeLimit;
@@ -130,7 +131,7 @@ final readonly class JournalLinkClient
 
         $address = $this->urls->route('journal-links.files.show', $parameters, false);
 
-        $isTaken = $this->carry($link, LinkFile::MOST_BYTES, static fn (PendingRequest $request): Response => $request
+        $isTaken = $this->carry($link, FileSizeLimit::BYTES, static fn (PendingRequest $request): Response => $request
             ->withToken($key)
             ->sink($path)
             ->get($address));

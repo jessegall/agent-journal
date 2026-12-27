@@ -38,6 +38,7 @@ const CHOICES = {
     sources: [],
     checkTargets: [],
     integrations: [],
+    limits: { title: 120, phrase: 80, command: 4000, hours: 168 },
     connectHref: "",
 };
 

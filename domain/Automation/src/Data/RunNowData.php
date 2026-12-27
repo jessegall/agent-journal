@@ -13,7 +13,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 final class RunNowData extends CommandData
 {
     public function __construct(
-        #[Max(100)]
+        #[Max(CreateAutomationData::REQUEST_KEY_LIMIT)]
         public readonly string $requestKey,
     ) {}
 

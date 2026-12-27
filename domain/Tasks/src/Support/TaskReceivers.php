@@ -36,6 +36,7 @@ final readonly class TaskReceivers
         private AgentsApi $agents,
         private ClosedWorkActorIds $closedWork,
         private WorkerAccess $workers,
+        private TaskAccess $access,
     ) {}
 
     /**
@@ -96,15 +97,7 @@ final readonly class TaskReceivers
      */
     private function isFamily(string $firstActorId, string $secondActorId): bool
     {
-        return $this->isAbove($firstActorId, $secondActorId) || $this->isAbove($secondActorId, $firstActorId);
-    }
-
-    /**
-     * Whether the second agent is above the first.
-     */
-    private function isAbove(string $actorId, string $aboveActorId): bool
-    {
-        return $this->agents->findMany(AgentFilters::above($actorId))
-            ->contains(static fn (AgentContract $agent): bool => $agent->actorId === $aboveActorId);
+        return $this->access->isAbove($firstActorId, $secondActorId)
+            || $this->access->isAbove($secondActorId, $firstActorId);
     }
 }

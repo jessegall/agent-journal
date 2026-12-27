@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Support;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\SourceOf;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\EventSource;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Models\Question;
@@ -37,24 +35,6 @@ final readonly class QuestionAnsweredSource implements EventSource
 
             if ($this->inboxes->findById($inboxId)->isDefined() && $this->reaches($place, $subject)) {
                 return [$event->origin->routeIn($place, $subject)];
-            }
-        }
-
-        return [];
-    }
-
-    /**
-     * @param  QuestionAnswered  $event
-     */
-    #[Override]
-    public function routesFor(BusMessage $event, Actor $actor): array
-    {
-        foreach ($this->routesOf($event) as $route) {
-            $place = RecordReference::fromText($route->place);
-            $visible = InboxFilters::visibleTo($actor)->only($place->id);
-
-            if ($this->inboxes->exists($visible)) {
-                return [$route];
             }
         }
 

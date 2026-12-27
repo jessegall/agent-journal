@@ -9,6 +9,7 @@ use App\Engine\Bus\Command;
 use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Enums\TaskComplexity;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskRead;
@@ -58,8 +59,8 @@ final class UpdateTaskTool extends CommandTool
                 ->max(TaskPriority::HIGHEST)
                 ->description(__('tasks.mcp.tools.create.priority.description')),
             'complexity' => $schema->integer()
-                ->min(1)
-                ->max(5)
+                ->min(TaskComplexity::LOWEST)
+                ->max(TaskComplexity::HIGHEST)
                 ->description(__('tasks.mcp.tools.create.complexity.description')),
         ];
     }

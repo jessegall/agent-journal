@@ -19,6 +19,7 @@ use App\Http\Data\PageComponentData;
 use App\Http\Support\RecordNumberWriter;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Contracts\AutomationHomePage;
+use Domain\Automation\Data\AutomationLimitsData;
 use Domain\Automation\Data\AutomationStartPlaceData;
 use Domain\Automation\Data\ChatAutomationReaderData;
 use Domain\Automation\Http\Resolvers\ChatAutomationReader;
@@ -146,6 +147,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
             'maker' => $isMine
                 ? __('automation.page.made_by_you')
                 : __('automation.page.made_by', ['name' => $maker]),
+            'limits' => AutomationLimitsData::from(),
         ]);
     }
 

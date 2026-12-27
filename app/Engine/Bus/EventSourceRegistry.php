@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\SourceOf;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\EventSource;
@@ -59,20 +58,6 @@ final readonly class EventSourceRegistry
     {
         return $this->sourceOf($event)
             ->map(static fn (EventSource $source): array => $source->routesOf($event))
-            ->getOrElse([]);
-    }
-
-    /**
-     * What happened, as far as the actor may read it.
-     *
-     * @param  BusMessage  $event
-     * @param  Actor  $actor
-     * @return list<EventRouteData>
-     */
-    public function routesFor(BusMessage $event, Actor $actor): array
-    {
-        return $this->sourceOf($event)
-            ->map(static fn (EventSource $source): array => $source->routesFor($event, $actor))
             ->getOrElse([]);
     }
 

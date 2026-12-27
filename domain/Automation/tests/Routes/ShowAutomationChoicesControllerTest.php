@@ -6,6 +6,7 @@ namespace Domain\Automation\Tests\Routes;
 
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Actions\SendMessage;
+use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Http\Controllers\ShowAutomationChoicesController;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -32,6 +33,7 @@ final class ShowAutomationChoicesControllerTest extends EngineTestCase
         $actions = array_column($choices->json('actions'), null, 'value');
 
         $this->assertTrue($actions[SendMessage::KEY]['sendsToChat']);
+        $this->assertSame(CheckTriggerData::COMMAND_LIMIT, $choices->json('limits.command'));
     }
 
     public function test_someone_outside_the_chat_gets_no_form(): void

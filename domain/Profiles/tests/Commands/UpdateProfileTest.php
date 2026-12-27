@@ -9,12 +9,15 @@ use App\Drivers\Claude\Effort;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Instructions\InstructionComposer;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileUpdated;
+use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +29,8 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(UpdateProfileCommand::class)]
 final class UpdateProfileTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private const string BRIEF = 'Write the code the task asks for.';
 
     public function test_the_segments_given_change(): void
@@ -60,6 +65,31 @@ final class UpdateProfileTest extends EngineTestCase
         $change = new UpdateProfileCommand($profile->id, UpdateProfileData::new(effort: Effort::High->value));
 
         $this->assertThrows(fn () => $this->dispatch($change), DriverSettingRefused::class);
+    }
+
+    public function test_only_a_user_changes_what_the_agents_may_use_of_other_parts(): void
+    {
+        $profile = $this->profile();
+        $shared = UpdateProfileData::new(access: ProfileAccessData::from(['grants' => ['secrets' => ['shared']]]));
+        $agent = $this->agentActor();
+
+        $this->assertThrows(
+            fn (): mixed => $this->asActor(
+                $agent,
+                fn (): mixed => $this->dispatch(new UpdateProfileCommand($profile->id, $shared)),
+            ),
+            ProfileRefused::class,
+        );
+
+        $this->dispatch(new UpdateProfileCommand($profile->id, $shared));
+
+        $this->assertSame(['secrets' => ['shared']], Profile::query()->findOrFail($profile->id)->access->grants);
+
+        $tools = UpdateProfileData::new(access: ProfileAccessData::from(['journalTools' => ['tasks_index']]));
+
+        $this->asActor($agent, fn (): mixed => $this->dispatch(new UpdateProfileCommand($profile->id, $tools)));
+
+        $this->assertSame(['secrets' => ['shared']], Profile::query()->findOrFail($profile->id)->access->grants);
     }
 
     public function test_a_rename_keeps_the_digest_and_who_wrote_the_brief(): void

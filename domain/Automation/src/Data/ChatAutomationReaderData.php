@@ -37,5 +37,6 @@ final class ChatAutomationReaderData extends JournalData
         public readonly string $menuLabel,
         public readonly PageActionData $openChat,
         public readonly string $maker,
+        public readonly AutomationLimitsData $limits,
     ) {}
 }

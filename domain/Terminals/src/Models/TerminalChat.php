@@ -14,6 +14,8 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Contracts\ProjectContract;
@@ -33,6 +35,7 @@ use Domain\Terminals\Events\TerminalChatDisconnected;
 use Domain\Terminals\Events\TerminalChatReconnected;
 use Domain\Terminals\Events\TerminalQuestionEnded;
 use Domain\Terminals\Events\TerminalQuestionOpened;
+use Domain\Terminals\Events\TerminalSettingsTyped;
 use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\Concerns\Api\TerminalChatRelationApi;
@@ -241,7 +244,8 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Keeps the model, the effort and the window the journal typed in the driver, which does not run on them yet.
+     * Keeps the model, the effort and the window the journal typed in the driver, which has not reported them yet. Raises
+     * the event for it.
      *
      * @param  Option<string>  $model
      * @param  Option<string>  $effort
@@ -260,6 +264,8 @@ final class TerminalChat extends RootModel
         $compactWindow->forAll(fn (int $window) => $this->typed_compact_window = new Some($window));
 
         $this->save();
+
+        $this->raise(new TerminalSettingsTyped($this->id, $this->agent_actor_id, $this->inbox_id));
     }
 
     /**
@@ -575,6 +581,41 @@ final class TerminalChat extends RootModel
     public function isConnectedOn(string $runId): bool
     {
         return $this->is_connected && $this->driver_run_id === $runId;
+    }
+
+    /**
+     * Whether the driver runs on the account, the model and the effort chosen for the agent; not while it reported none.
+     */
+    public function runsOnChoiceOf(AgentContract $agent): bool
+    {
+        return $agent->usedChoice
+            ->filter(static fn (UsedChoiceData $used): bool => $used->accountId === $agent->accountId)
+            ->filter($this->runsOnModelOf($agent, ?))
+            ->filter($this->runsOnEffortOf($agent, ?))
+            ->isDefined();
+    }
+
+    /**
+     * Whether the driver runs on the model chosen for the agent, by what was typed last or else by what it reported.
+     */
+    public function runsOnModelOf(AgentContract $agent, UsedChoiceData $reported): bool
+    {
+        return $this->typed_model->getOrElse($reported->model) === $agent->model->key();
+    }
+
+    /**
+     * Whether the driver runs on the effort chosen for the agent, by what was typed last or else by what it reported.
+     * Another model that was typed brought an effort of its own.
+     */
+    public function runsOnEffortOf(AgentContract $agent, UsedChoiceData $reported): bool
+    {
+        $effort = $agent->effort->key();
+
+        if ($this->typed_effort->isDefined()) {
+            return $this->typed_effort->isSameAs(new Some($effort));
+        }
+
+        return $reported->model === $agent->model->key() && $reported->effort === $effort;
     }
 
     // ----------[ Getters ]----------

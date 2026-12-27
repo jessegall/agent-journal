@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Support;
 
+use App\Engine\Files\FileSizeLimit;
 use Closure;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Dto\LinkFile;
@@ -50,7 +51,7 @@ final readonly class LinkFileStore
     {
         $name = "journal-link:{$linkId}:file-bytes";
 
-        if ($bytes > LinkFile::MOST_BYTES || $this->limiter->attempts($name) + $bytes > self::BYTES_PER_DAY) {
+        if ($bytes > FileSizeLimit::BYTES || $this->limiter->attempts($name) + $bytes > self::BYTES_PER_DAY) {
             return false;
         }
 

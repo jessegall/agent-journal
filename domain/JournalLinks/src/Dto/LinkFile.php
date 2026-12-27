@@ -19,11 +19,6 @@ use Domain\JournalLinks\Support\SharedId;
 final class LinkFile extends JournalDto
 {
     /**
-     * The most bytes of a file, as in a chat here.
-     */
-    public const int MOST_BYTES = 20_971_520;
-
-    /**
      * How many files of one message cross.
      */
     private const int MOST = 10;

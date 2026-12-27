@@ -21,6 +21,11 @@ use Spatie\LaravelData\Attributes\Validation\RequiredIf;
 final class RepeatData extends JournalData
 {
     /**
+     * The most hours between two times: a week.
+     */
+    public const int HOURS_LIMIT = 168;
+
+    /**
      * A day as a form writes it.
      */
     private const string DAY_FORMAT = 'Y-m-d';
@@ -34,7 +39,7 @@ final class RepeatData extends JournalData
      */
     public function __construct(
         public readonly RepeatType $type = RepeatType::Once,
-        #[Between(1, 168)]
+        #[Between(1, self::HOURS_LIMIT)]
         public readonly int $hours = 1,
         #[RequiredIf('type', RepeatType::ChosenDays), IntegerValuesBetween(1, 7)]
         public readonly array $days = [],

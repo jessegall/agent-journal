@@ -18,6 +18,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
+use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Http\Menus\Actions\AutomateMessageMenuActionData;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Chat\ChatDomain;
@@ -37,8 +38,6 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class AutomationMessageMenuExtension implements MenuExtension
 {
-    private const int PHRASE_LENGTH = 80;
-
     public function __construct(
         private InboxesApi $inboxes,
         private PlaceAccessRegistry $access,
@@ -112,7 +111,7 @@ final readonly class AutomationMessageMenuExtension implements MenuExtension
 
         $body = Str::replaceMatches('/^\h*>.*$/mu', '', $message->body);
         $text = ChatReplyData::startOf($body, 300);
-        $phrase = Str::limit($text, self::PHRASE_LENGTH, '', preserveWords: true);
+        $phrase = Str::limit($text, SaidTriggerData::PHRASE_LIMIT, '', preserveWords: true);
 
         $hasWords = preg_match('/[\p{L}\p{N}]/u', $phrase) === 1;
 

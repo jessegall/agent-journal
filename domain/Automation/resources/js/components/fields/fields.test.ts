@@ -71,6 +71,7 @@ const CHOICES = {
     sources: [{ value: "c2", label: "Release team", place: "inbox:c2" }],
     checkTargets: [{ value: "project:p1", label: "Website" }],
     integrations: [{ key: "account:a1", reference: "account:a1", name: "Sentry", icon: "connections" }],
+    limits: { title: 120, phrase: 80, command: 4000, hours: 168 },
     connectHref: "/integrations",
 } as unknown as ChatAutomationChoicesData;
 

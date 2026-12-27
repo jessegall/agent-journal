@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Language;
 
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Language\ScriptFormatter;
+use Domain\Scripts\Language\ScriptRegistry;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -33,6 +35,23 @@ final class ScriptFormatterTest extends EngineTestCase
         $broken = "USE Journal.Agents.Hooks\nON StopRequested AS hook\n  SEND \"stop\"\n";
 
         $this->assertSame(self::wordsOf($broken), self::wordsOf(ScriptFormatter::format($broken)));
+    }
+
+    public function test_every_word_that_opens_a_block_keeps_its_lines_together(): void
+    {
+        foreach ($this->app->make(ScriptRegistry::class)->keywords() as $keyword) {
+            $syntax = $keyword->syntax();
+
+            if (! $syntax->isBlock || $syntax->isTopLevel) {
+                continue;
+            }
+
+            $words = Keyword::of($keyword)->words;
+            $block = "ON StopRequested AS hook\n  {$words} hook\n    SEND \"a\"\n  END\n  SEND \"b\"\nEND\n";
+            $use = "USE Journal.Agents.Hooks\n";
+
+            $this->assertSame("{$use}\n{$block}", ScriptFormatter::format($block.$use), "{$words} opens no block here.");
+        }
     }
 
     /**

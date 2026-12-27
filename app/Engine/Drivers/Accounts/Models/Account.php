@@ -74,6 +74,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> offeredTo(\App\Engine\Drivers\Accounts\Providers\AccountProvider $provider, list<string> $actorIds, \App\Engine\Options\Option<string> $currentId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> readyFor(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> usableBy(string $actorId, \App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
  *
  * @mixin \Eloquent
@@ -492,7 +493,7 @@ final class Account extends RootModel
     private static function limitToActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId)
-            ->orWhere(static fn (Builder $held) => $held->held()->allowedFor($actorId));
+            ->orWhere(static fn (Builder $held) => $held->readyFor($actorId));
     }
 
     /**
@@ -626,6 +627,18 @@ final class Account extends RootModel
     protected function held(Builder $query): void
     {
         $query->whereNull('actor_id');
+    }
+
+    /**
+     * Limits the accounts to the logins the journal holds that every one of the actors may run agents on.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  ...$actorIds
+     */
+    #[Scope]
+    protected function readyFor(Builder $query, string ...$actorIds): void
+    {
+        $query->held()->allowedFor(...$actorIds);
     }
 
     /**

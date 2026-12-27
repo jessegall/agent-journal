@@ -43,6 +43,7 @@ final class AutomationShowPageTest extends EngineTestCase
             ->where('automationReader.openChat.href', route('chats.show', $chat->id))
             ->where('automationReader.automations.canChange', true)
             ->where('automationReader.readerLabel', "Automation {$automation->number}")
+            ->where('automationReader.limits.title', CreateAutomationData::TITLE_LIMIT)
             ->where('automationReader.automation.when', '“Ready”')
             ->where('automationHistory.runs', []));
 

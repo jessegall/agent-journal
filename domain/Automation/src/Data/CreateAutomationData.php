@@ -23,6 +23,16 @@ final class CreateAutomationData extends CommandData
     use NamedByWork;
 
     /**
+     * The most characters a title has.
+     */
+    public const int TITLE_LIMIT = 120;
+
+    /**
+     * The most characters the key of a request has.
+     */
+    public const int REQUEST_KEY_LIMIT = 100;
+
+    /**
      * @param  string  $title
      * @param  string  $place
      * @param  TriggerData  $trigger
@@ -32,9 +42,8 @@ final class CreateAutomationData extends CommandData
      * @param  array<string, array<string, mixed>|null>  $integrations  the integrations it uses, by their reference
      */
     public function __construct(
-        #[Present]
         #[Trimmed]
-        #[Max(120)]
+        #[Present, Max(self::TITLE_LIMIT)]
         public readonly string $title,
         #[RecordReferenceText]
         public readonly string $place,
@@ -42,7 +51,7 @@ final class CreateAutomationData extends CommandData
         #[ChildValue]
         public readonly ChosenActionData $action,
         public readonly Limit $limit = Limit::None,
-        #[Max(100)]
+        #[Max(self::REQUEST_KEY_LIMIT)]
         public readonly Option $requestKey = new None(),
         public readonly array $integrations = [],
     ) {}

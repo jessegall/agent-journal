@@ -25,7 +25,7 @@ final readonly class ReviewAccountReader
      */
     public function accountsFor(string $actorId): Collection
     {
-        return Account::query()->held()->allowedFor($actorId)->newestFirst()->get()->toBase();
+        return Account::query()->readyFor($actorId)->newestFirst()->get()->toBase();
     }
 
     /**
@@ -37,7 +37,7 @@ final readonly class ReviewAccountReader
      */
     public function accountFor(string $accountId, string $actorId): Option
     {
-        return Account::query()->held()->allowedFor($actorId)->whereKey($accountId)->option();
+        return Account::query()->readyFor($actorId)->whereKey($accountId)->option();
     }
 
     /**

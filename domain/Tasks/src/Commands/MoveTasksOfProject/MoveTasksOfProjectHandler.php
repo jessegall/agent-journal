@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
+use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Jobs\NotifyTaskChange;
@@ -20,6 +21,8 @@ use Generator;
 #[Handles(MoveTasksOfProjectCommand::class)]
 final readonly class MoveTasksOfProjectHandler extends CommandHandler
 {
+    use HandsTaskOver;
+
     public function __construct(private TaskProjectFinder $projects) {}
 
     /**
@@ -45,9 +48,7 @@ final readonly class MoveTasksOfProjectHandler extends CommandHandler
             }
 
             if ($task->holder_actor_id->isEmpty() && ! $task->hasEnded()) {
-                $task->handTo(new Some($actor));
-
-                yield new TellWorkerOfComments($task->id);
+                yield from $this->handOver($task, new Some($actor));
             }
 
             foreach ($task->holder_actor_id->filter(static fn (): bool => $wasInHand) as $holderId) {

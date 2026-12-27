@@ -57,9 +57,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         $callerHasAccess = $this->access->callerHasAccess($command->callerActorId, $automation);
 
         if (! $automation->stillAsksFor($run) || ! $callerHasAccess || ! $this->reaches($automation, $run)) {
-            $automation->cancel($run);
-
-            $automation->keepNewestRuns($this->history->kept());
+            $automation->cancel($run, $this->history->kept());
 
             return $run;
         }
@@ -72,17 +70,13 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
 
             $automation->lostReach($needsDecision);
 
-            $automation->fail($run, $failure);
-
-            $automation->keepNewestRuns($this->history->kept());
+            $automation->fail($run, $failure, $this->history->kept());
 
             return $run;
         }
 
         foreach ($this->services->obstaclesOf($automation->services(), $automation->homeReference()) as $obstacle) {
-            $automation->fail($run, FailureData::because($obstacle));
-
-            $automation->keepNewestRuns($this->history->kept());
+            $automation->fail($run, FailureData::because($obstacle), $this->history->kept());
 
             return $run;
         }
@@ -96,9 +90,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         }
 
         foreach ($work as $outcome) {
-            $automation->complete($run, $outcome);
-
-            $automation->keepNewestRuns($this->history->kept());
+            $automation->complete($run, $outcome, $this->history->kept());
         }
 
         return $run;

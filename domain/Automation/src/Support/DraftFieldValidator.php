@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Support;
 
+use Domain\Automation\Data\CheckTriggerData;
+use Domain\Automation\Data\ChosenActionData;
+use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\EventTriggerData;
+use Domain\Automation\Data\RepeatData;
+use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\RepeatType;
@@ -40,7 +46,7 @@ final readonly class DraftFieldValidator
     private static function rules(): array
     {
         return [
-            'title' => ['nullable', 'string', 'max:120'],
+            'title' => ['nullable', 'string', 'max:'.CreateAutomationData::TITLE_LIMIT],
             'limit' => ['nullable', Rule::enum(Limit::class)],
             'trigger' => ['array'],
             'trigger.type' => ['nullable', Rule::enum(TriggerType::class)],
@@ -48,22 +54,22 @@ final readonly class DraftFieldValidator
             'trigger.timezone' => ['nullable', 'timezone:all_with_bc'],
             'trigger.repeat' => ['nullable', 'array'],
             'trigger.repeat.type' => ['nullable', Rule::enum(RepeatType::class)],
-            'trigger.repeat.hours' => ['nullable', 'integer', 'between:1,168'],
+            'trigger.repeat.hours' => ['nullable', 'integer', 'between:1,'.RepeatData::HOURS_LIMIT],
             'trigger.repeat.days' => ['nullable', 'list'],
             'trigger.repeat.days.*' => ['integer', 'between:1,7', 'distinct'],
             'trigger.repeat.missedTimes' => ['nullable', Rule::enum(CatchUp::class)],
             'trigger.repeat.until' => ['nullable', 'date_format:Y-m-d'],
-            'trigger.phrase' => ['nullable', 'string', 'max:80'],
-            'trigger.actorId' => ['nullable', 'string', 'max:64'],
+            'trigger.phrase' => ['nullable', 'string', 'max:'.SaidTriggerData::PHRASE_LIMIT],
+            'trigger.actorId' => ['nullable', 'string', 'max:'.SaidTriggerData::ACTOR_LIMIT],
             'trigger.source' => ['nullable', 'ulid'],
-            'trigger.key' => ['nullable', 'string', 'max:80'],
-            'trigger.subject' => ['nullable', 'string', 'max:100'],
+            'trigger.key' => ['nullable', 'string', 'max:'.EventTriggerData::KEY_LIMIT],
+            'trigger.subject' => ['nullable', 'string', 'max:'.EventTriggerData::SUBJECT_LIMIT],
             'trigger.target' => ['nullable', 'string', 'max:100'],
-            'trigger.command' => ['nullable', 'string', 'max:4000', 'not_regex:/\x00/'],
-            'trigger.everyMinutes' => ['nullable', 'integer', 'between:0,525600'],
-            'trigger.explanation' => ['nullable', 'string', 'max:600'],
+            'trigger.command' => ['nullable', 'string', 'max:'.CheckTriggerData::COMMAND_LIMIT, 'not_regex:/\x00/'],
+            'trigger.everyMinutes' => ['nullable', 'integer', 'between:0,'.CheckTriggerData::MINUTES_LIMIT],
+            'trigger.explanation' => ['nullable', 'string', 'max:'.CheckTriggerData::EXPLANATION_LIMIT],
             'action' => ['array'],
-            'action.key' => ['nullable', 'string', 'max:100'],
+            'action.key' => ['nullable', 'string', 'max:'.ChosenActionData::KEY_LIMIT],
             'action.input' => ['nullable', 'array', 'max:30'],
             'action.input.*' => ['nullable', 'string', 'max:20000'],
             ...ServiceUseEditor::RULES,

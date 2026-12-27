@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, shallowRef, watch, type ComputedRef, type ShallowRef } from "vue";
 
 /** How long the content of a window outlives it, for the page that draws the same window again right after. */
-const REDRAW_TIME = 1000;
+export const REDRAW_TIME = 1000;
 
 const lastContents = new Map<string, object>();
 

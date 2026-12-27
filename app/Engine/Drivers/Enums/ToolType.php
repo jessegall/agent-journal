@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Enums\Icon;
 
 /**
  * What a tool an agent calls does, as its driver declares it: only reads files, opens web pages, writes files, runs a shell
@@ -36,6 +37,22 @@ enum ToolType: string
             self::Skill => __('core.engine.drivers.tool_type.label.skills'),
             self::Agent => __('core.engine.drivers.tool_type.label.started_agents'),
             self::Other => __('core.engine.drivers.tool_type.label.other_tools'),
+        };
+    }
+
+    /**
+     * The icon of a step with a tool of the type.
+     */
+    public function icon(): Icon
+    {
+        return match ($this) {
+            self::Read, self::Write => Icon::File,
+            self::Web => Icon::Link,
+            self::Shell => Icon::Terminal,
+            self::Journal => Icon::Records,
+            self::Agent => Icon::Agents,
+            self::Skill => Icon::Book,
+            self::Other => Icon::Command,
         };
     }
 

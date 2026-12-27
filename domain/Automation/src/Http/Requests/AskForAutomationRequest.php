@@ -6,6 +6,7 @@ namespace Domain\Automation\Http\Requests;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Files\FileSizeLimit;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Data\AskForAutomationData;
 use Domain\Automation\Support\PlaceAccessRegistry;
@@ -42,7 +43,7 @@ final class AskForAutomationRequest extends FormRequest
             'body' => ['required_without:files', 'nullable', 'string'],
             'timezone' => ['required', 'timezone:all_with_bc'],
             'files' => ['array', 'max:10'],
-            'files.*' => ['file', 'max:20480'],
+            'files.*' => ['file', FileSizeLimit::RULE],
         ];
     }
 

@@ -38,7 +38,7 @@ final class ChatStartData extends JournalData
         string $purpose,
         string $placeholder,
     ): self {
-        $hasAccount = Account::query()->held()->allowedFor($actor->actorId())->exists();
+        $hasAccount = Account::query()->readyFor($actor->actorId())->exists();
 
         $noAccount = __('chat.chat_start.no_account');
         $text = $hasAccount ? $purpose : $noAccount;

@@ -43,6 +43,7 @@ use Domain\Chat\Support\ChatAgentTurnReader;
 use Domain\Chat\Support\ChatAgentUsageReader;
 use Domain\Chat\Support\ChatConnections;
 use Domain\Chat\Support\ChatNoticeReader;
+use Domain\Chat\Support\PendingChangeReader;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentChangeEvent;
@@ -82,6 +83,7 @@ final class Conversation
         private readonly ChatAgentTurnReader $turns,
         private readonly ChatConnections $connections,
         private readonly ChatNoticeReader $notices,
+        private readonly PendingChangeReader $changes,
         private readonly UserReader $users,
     ) {}
 
@@ -345,6 +347,7 @@ final class Conversation
             ...DataResolver::broadcastNamesAt($ofChat, [$this->chat->place()]),
             ...$this->agentEvents(...$ofAgent),
             ...$this->notices->reloadEventsOf([$this->chat->recordId()]),
+            ...$this->changes->reloadEventsOf($this->chat->recordId()),
         ];
     }
 

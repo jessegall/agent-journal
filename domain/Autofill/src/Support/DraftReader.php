@@ -46,7 +46,7 @@ final readonly class DraftReader implements DialogDraftReader
     #[Override]
     public function canDraft(): bool
     {
-        return Account::query()->held()->allowedFor($this->current->actor()->actorId())->exists();
+        return Account::query()->readyFor($this->current->actor()->actorId())->exists();
     }
 
     /**

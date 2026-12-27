@@ -7,8 +7,12 @@ namespace Domain\Automation\Mcp;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\Action;
+use Domain\Automation\Data\CheckTriggerData;
+use Domain\Automation\Data\EventTriggerData;
 use Domain\Automation\Data\NextTimeData;
 use Domain\Automation\Data\NextTimesData;
+use Domain\Automation\Data\RepeatData;
+use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\Limit;
@@ -102,21 +106,30 @@ final readonly class DraftToolSchema
             'timezone' => $schema->string()->nullable()->description(__('automation.mcp.timezone')),
             'repeat' => $schema->object([
                 'type' => $schema->string()->enum(RepeatType::class)->nullable(),
-                'hours' => $schema->integer()->min(1)->max(168)->nullable(),
+                'hours' => $schema->integer()->min(1)->max(RepeatData::HOURS_LIMIT)->nullable(),
                 'days' => $schema->array()->items($schema->integer()->min(1)->max(7))->nullable()
                     ->description(__('automation.mcp.days')),
                 'missedTimes' => $schema->string()->enum(CatchUp::class)->nullable(),
                 'until' => $schema->string()->nullable()->description(__('automation.mcp.until')),
             ]),
-            'phrase' => $schema->string()->max(80)->nullable()->description(__('automation.mcp.phrase')),
-            'actorId' => $schema->string()->max(64)->nullable()->description(__('automation.mcp.speaker')),
+            'phrase' => $schema->string()
+                ->max(SaidTriggerData::PHRASE_LIMIT)
+                ->nullable()
+                ->description(__('automation.mcp.phrase')),
+            'actorId' => $schema->string()
+                ->max(SaidTriggerData::ACTOR_LIMIT)
+                ->nullable()
+                ->description(__('automation.mcp.speaker')),
             'source' => $schema->string()->max(26)->nullable()->description(__('automation.mcp.source')),
             'key' => $schema->string()->nullable()->description(__('automation.mcp.event_key')),
-            'subject' => $schema->string()->max(100)->nullable()->description(__('automation.mcp.event_subject')),
+            'subject' => $schema->string()
+                ->max(EventTriggerData::SUBJECT_LIMIT)
+                ->nullable()
+                ->description(__('automation.mcp.event_subject')),
             'target' => $schema->string()->nullable()->description(__('automation.check.mcp.target')),
-            'command' => $schema->string()->max(4000)->nullable(),
-            'everyMinutes' => $schema->integer()->min(0)->max(525600)->nullable(),
-            'explanation' => $schema->string()->max(600)->nullable()
+            'command' => $schema->string()->max(CheckTriggerData::COMMAND_LIMIT)->nullable(),
+            'everyMinutes' => $schema->integer()->min(0)->max(CheckTriggerData::MINUTES_LIMIT)->nullable(),
+            'explanation' => $schema->string()->max(CheckTriggerData::EXPLANATION_LIMIT)->nullable()
                 ->description(__('automation.check.mcp.explanation')),
         ])->withoutAdditionalProperties();
     }

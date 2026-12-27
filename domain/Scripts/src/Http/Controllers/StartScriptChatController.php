@@ -38,7 +38,7 @@ final readonly class StartScriptChatController
     {
         $script = $request->record();
 
-        $account = Account::query()->held()->allowedFor(
+        $account = Account::query()->readyFor(
             $this->current->actor()->actorId(),
         )->newestFirst()->firstOrFail();
 

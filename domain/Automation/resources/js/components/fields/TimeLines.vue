@@ -19,6 +19,7 @@ import NextTimesLine from "./NextTimesLine.vue";
 
 const props = defineProps<{
     trigger: DraftTrigger;
+    hoursLimit: number;
 }>();
 
 const emit = defineEmits<{
@@ -102,7 +103,7 @@ function changeTime(date: string, clock: string): void {
                 v-model.lazy="hours"
                 type="number"
                 min="1"
-                max="168"
+                :max="hoursLimit"
                 :label="translate('automation.frontend.repeat.hours')"
                 class="w-14 text-center"
                 data-repeat-hours

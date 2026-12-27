@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http\Requests;
 
+use App\Engine\Files\FileSizeLimit;
 use Domain\JournalLinks\Support\SharedId;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -24,7 +25,7 @@ final class JournalLinkFileRequest extends FormRequest
     {
         return [
             'id' => ['required', 'string', 'regex:'.SharedId::FORM],
-            'file' => ['required', 'file', 'max:20480'],
+            'file' => ['required', 'file', FileSizeLimit::RULE],
         ];
     }
 

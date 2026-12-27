@@ -730,45 +730,48 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Ends the run with the receipt of its work, after which an automation that is on without a next time is done.
+     * Ends the run with the receipt of its work, after which an automation that is on without a next time is done. Of the
+     * runs that ended it keeps so many of the newest ones.
      */
-    public function complete(AutomationRun $run, OutcomeData $outcome): void
+    public function complete(AutomationRun $run, OutcomeData $outcome, int $kept): void
     {
         $run->succeed($outcome);
 
         if ($this->status->is(AutomationStatus::On) && $this->isFinishedAfterRun()) {
             $this->settle($run, AutomationStatus::Done);
-
-            return;
+        } else {
+            $this->raiseEndOf($run);
         }
 
-        $this->raiseEndOf($run);
+        $this->keepNewestRuns($kept);
     }
 
     /**
-     * Ends the run as failed, after which the automation needs someone to look at it, unless it is off.
+     * Ends the run as failed, after which the automation needs someone to look at it, unless it is off. Of the runs that
+     * ended it keeps so many of the newest ones.
      */
-    public function fail(AutomationRun $run, FailureData $failure): void
+    public function fail(AutomationRun $run, FailureData $failure, int $kept): void
     {
         $run->fail($failure);
 
         if ($this->stillAsksFor($run) && $this->status->isNotOneOf(AutomationStatus::Off, AutomationStatus::Draft)) {
             $this->settle($run, AutomationStatus::NeedsYou);
-
-            return;
+        } else {
+            $this->raiseEndOf($run);
         }
 
-        $this->raiseEndOf($run);
+        $this->keepNewestRuns($kept);
     }
 
     /**
-     * Ends a run the automation no longer calls for.
+     * Ends a run the automation no longer calls for. Of the runs that ended it keeps so many of the newest ones.
      */
-    public function cancel(AutomationRun $run): void
+    public function cancel(AutomationRun $run, int $kept): void
     {
         $run->cancel();
 
         $this->raiseEndOf($run);
+        $this->keepNewestRuns($kept);
     }
 
     /**

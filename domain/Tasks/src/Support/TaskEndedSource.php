@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\SourceOf;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\EventSource;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEnded;
@@ -49,26 +47,6 @@ final readonly class TaskEndedSource implements EventSource
             $place = RecordReference::to(Inbox::class, $inbox->id);
 
             $routes[] = $event->origin->routeIn($place, $subject);
-        }
-
-        return $routes;
-    }
-
-    /**
-     * @param  TaskEnded  $event
-     */
-    #[Override]
-    public function routesFor(BusMessage $event, Actor $actor): array
-    {
-        $routes = [];
-
-        foreach ($this->routesOf($event) as $route) {
-            $place = RecordReference::fromText($route->place);
-            $visible = InboxFilters::visibleTo($actor)->only($place->id);
-
-            if ($this->inboxes->exists($visible)) {
-                $routes[] = $route;
-            }
         }
 
         return $routes;

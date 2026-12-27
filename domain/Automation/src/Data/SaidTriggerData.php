@@ -21,15 +21,25 @@ use Spatie\LaravelData\Attributes\Validation\Rule;
 final class SaidTriggerData extends TriggerData
 {
     /**
+     * The most characters the words have.
+     */
+    public const int PHRASE_LIMIT = 80;
+
+    /**
+     * The most characters the id of who says them has.
+     */
+    public const int ACTOR_LIMIT = 64;
+
+    /**
      * @param  string  $phrase
      * @param  Option<string>  $actorId  the one who has to write it; none for anyone
      * @param  Option<string>  $source  the inbox where the words must be said; none for the home
      */
     public function __construct(
         #[Trimmed]
-        #[Max(80)]
+        #[Max(self::PHRASE_LIMIT)]
         public readonly string $phrase,
-        #[Max(64)]
+        #[Max(self::ACTOR_LIMIT)]
         public readonly Option $actorId = new None(),
         #[Rule('ulid')]
         public readonly Option $source = new None(),

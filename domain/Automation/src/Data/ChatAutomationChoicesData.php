@@ -23,6 +23,7 @@ final class ChatAutomationChoicesData extends JournalData
      * @param  list<ChatAutomationPlaceData>  $sources
      * @param  list<CreationOptionData>  $checkTargets
      * @param  list<AutomationIntegrationData>  $integrations
+     * @param  AutomationLimitsData  $limits
      * @param  string  $connectHref  where to connect another integration; empty while there is no way
      */
     public function __construct(
@@ -40,6 +41,7 @@ final class ChatAutomationChoicesData extends JournalData
         public readonly array $checkTargets,
         #[DataCollectionOf(AutomationIntegrationData::class)]
         public readonly array $integrations,
+        public readonly AutomationLimitsData $limits,
         public readonly string $connectHref,
     ) {}
 }

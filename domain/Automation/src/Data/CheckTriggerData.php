@@ -21,6 +21,21 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 final class CheckTriggerData extends TriggerData
 {
     /**
+     * The most characters a command has.
+     */
+    public const int COMMAND_LIMIT = 4_000;
+
+    /**
+     * The most minutes between two checks: a year.
+     */
+    public const int MINUTES_LIMIT = 525_600;
+
+    /**
+     * The most characters the explanation of a command has.
+     */
+    public const int EXPLANATION_LIMIT = 600;
+
+    /**
      * The minutes in an hour.
      */
     private const int HOUR = 60;
@@ -33,14 +48,11 @@ final class CheckTriggerData extends TriggerData
     public function __construct(
         #[RecordReferenceText]
         public readonly string $target,
-        #[Required]
-        #[Max(4000)]
-        #[Regex('/^[^\x00]*$/D')]
+        #[Required, Max(self::COMMAND_LIMIT), Regex('/^[^\x00]*$/D')]
         public readonly string $command,
-        #[Min(0)]
-        #[Max(525600)]
+        #[Min(0), Max(self::MINUTES_LIMIT)]
         public readonly int $everyMinutes = 0,
-        #[Max(600)]
+        #[Max(self::EXPLANATION_LIMIT)]
         public readonly string $explanation = '',
     ) {
         parent::__construct(TriggerType::Check);

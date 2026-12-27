@@ -13,6 +13,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Jobs\TaskMentionLinker;
@@ -26,6 +27,8 @@ use Generator;
 #[Handles(UpdateTaskCommand::class)]
 final readonly class UpdateTaskHandler extends CommandHandler
 {
+    use HandsTaskOver;
+
     public function __construct(
         private TaskAccess $access,
         private TaskStartHolds $holds,
@@ -47,9 +50,7 @@ final readonly class UpdateTaskHandler extends CommandHandler
         if ($task->isTakenWith($data)) {
             $this->access->assertMayTake($actor, $task);
 
-            $task->handTo(new Some($actor));
-
-            yield new TellWorkerOfComments($command->taskId);
+            yield from $this->handOver($task, new Some($actor));
         }
 
         $this->access->assertMayWork($actor, $task);

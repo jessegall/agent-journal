@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Commands;
 
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
+use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
+use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Events\AutomationRunEnded;
+use Domain\Automation\Support\HistoryPruner;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\PicksOccurrences;
 use Tests\Support\Attributes\CommandTest;
@@ -51,5 +55,22 @@ final class FailAutomationRunTest extends EngineTestCase
         $this->assertSame(RunStatus::Succeeded, $kept->status);
         $this->assertTrue($kept->reason->isEmpty());
         $this->assertSame(AutomationStatus::Done, $this->stored($automation->id)->status);
+    }
+
+    public function test_a_run_that_fails_leaves_no_more_than_the_runs_that_are_kept(): void
+    {
+        $this->actor();
+
+        $this->dispatch(new UpdateSettingCommand(HistoryPruner::KEPT, 1));
+
+        $automation = $this->automationAt('2027-02-01T10:30');
+
+        $this->dispatch(new RunAutomationNowCommand($automation->id, RunNowData::new('first')));
+
+        $run = $this->admit($automation->id, self::occurrenceOf($automation))->get();
+
+        $this->dispatch(new FailAutomationRunCommand($automation->id, $run->id, 'The desk is gone.'));
+
+        $this->assertSame([$run->id], $this->stored($automation->id)->runs()->pluck('id')->all());
     }
 }

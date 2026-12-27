@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
+use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
@@ -18,6 +19,8 @@ use Generator;
 #[Handles(GiveTaskToAgentCommand::class)]
 final readonly class GiveTaskToAgentHandler extends CommandHandler
 {
+    use HandsTaskOver;
+
     public function __construct(private TaskAccess $access, private TaskReceivers $receivers) {}
 
     /**
@@ -34,10 +37,7 @@ final readonly class GiveTaskToAgentHandler extends CommandHandler
         $this->access->assertMayGive($actor, $task);
         $this->receivers->assertMayGet($child, $actor);
 
-        $previousHolderId = $task->handTo(new Some($child), new Some($actor));
-
-        yield from WithdrawTaskNotice::forHolder($command->taskId, $previousHolderId);
-        yield new TellWorkerOfComments($command->taskId);
+        yield from $this->handOver($task, new Some($child), new Some($actor));
 
         return $task;
     }

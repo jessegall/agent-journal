@@ -10,7 +10,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Shell\Support\FolderRemover;
-use App\Enums\Icon;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Chat\Data\ChatTerminalLineData;
@@ -156,7 +155,7 @@ final readonly class StartedAgentActivityReader
 
         return StartedAgentActivityData::from([
             'key' => array_last($calls)->request->id,
-            'icon' => self::iconOf($newest),
+            'icon' => $newest->request->toolType->icon(),
             'words' => $shortWords,
             'isRawCommand' => $isCommand && $newest->purpose->isEmpty(),
             'names' => $groupNames,
@@ -322,21 +321,5 @@ final readonly class StartedAgentActivityReader
         }
 
         return Option::when($call->hasFailed, $this->labels->failedWord(...));
-    }
-
-    /**
-     * The icon of the tool's sort of work.
-     */
-    private static function iconOf(DriverRunToolCall $call): Icon
-    {
-        return match ($call->request->toolType) {
-            ToolType::Read => Icon::Book,
-            ToolType::Web => Icon::Link,
-            ToolType::Write => Icon::File,
-            ToolType::Shell => Icon::Terminal,
-            ToolType::Journal => Icon::Records,
-            ToolType::Agent => Icon::Agents,
-            ToolType::Skill, ToolType::Other => Icon::Command,
-        };
     }
 }

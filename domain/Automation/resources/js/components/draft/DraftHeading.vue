@@ -64,7 +64,7 @@ const chat = computed({
                         :aria-label="translate('automation.frontend.chat.name')"
                         :placeholder="translate('automation.frontend.chat.name')"
                         bare
-                        maxlength="120"
+                        :maxlength="choices.limits.title"
                         class="w-full text-[length:inherit]! pointer-coarse:min-h-11"
                         data-automation-name
                     />

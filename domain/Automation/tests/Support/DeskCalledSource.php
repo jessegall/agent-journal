@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Support;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\SourceOf;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\EventSource;
@@ -38,16 +37,5 @@ final readonly class DeskCalledSource implements EventSource
                 chain: $event->chain,
             ),
         ];
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * @param  DeskCalled  $event
-     */
-    #[Override]
-    public function routesFor(BusMessage $event, Actor $actor): array
-    {
-        return $actor->actorId() === $event->actorId ? $this->routesOf($event) : [];
     }
 }

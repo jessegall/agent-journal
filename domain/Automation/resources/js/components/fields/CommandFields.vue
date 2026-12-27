@@ -20,6 +20,7 @@ const props = defineProps<{
     trigger: DraftTrigger;
     targets: CreationOptionData[];
     place: string;
+    limit: number;
 }>();
 
 const emit = defineEmits<{
@@ -112,7 +113,7 @@ function intervalLabel(minutes: number): string {
             bare
             :aria-label="translate('automation.frontend.check.command')"
             :placeholder="translate('automation.frontend.check.command')"
-            maxlength="4000"
+            :maxlength="limit"
             spellcheck="false"
             class="field-sizing-content w-full rounded-lg border border-border-2 bg-bg-2! px-3 py-2.25 font-mono text-small! hover:border-border-3 focus-visible:border-focus pointer-coarse:text-[16px]!"
             data-field="trigger.command"

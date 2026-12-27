@@ -9,6 +9,7 @@ use App\Engine\Data\CommandData;
 use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Tasks\Enums\TaskComplexity;
 use Domain\Tasks\Enums\TaskPriority;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -34,7 +35,7 @@ final class CreateTaskData extends CommandData
         public readonly Option $brief,
         #[Between(TaskPriority::LOWEST, TaskPriority::HIGHEST)]
         public readonly int $priority = TaskPriority::Normal->value,
-        #[Between(1, 5)]
+        #[Between(TaskComplexity::LOWEST, TaskComplexity::HIGHEST)]
         public readonly Option $complexity = new None(),
         #[Max(20)]
         #[ChildValue]

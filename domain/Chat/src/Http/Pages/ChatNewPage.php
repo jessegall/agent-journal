@@ -211,7 +211,7 @@ final class ChatNewPage extends PageObject implements Screen
     private function formOf(): NewChatFormData
     {
         $projects = $this->projectOptions();
-        $accounts = Account::query()->held()->allowedFor($this->current->actor()->actorId())->newestFirst()->get();
+        $accounts = Account::query()->readyFor($this->current->actor()->actorId())->newestFirst()->get();
 
         return NewChatFormData::builder()
             ->name($this->request->requestedName())

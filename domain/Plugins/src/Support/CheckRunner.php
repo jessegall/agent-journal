@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Plugins\Commands\EndPluginCheck\EndPluginCheckCommand;
+use Domain\Plugins\Commands\FailPluginCheck\FailPluginCheckCommand;
 use Domain\Plugins\Commands\FillProjectFolders\FillProjectFoldersCommand;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
@@ -38,7 +40,7 @@ final readonly class CheckRunner
         $snapshot = $this->snapshotter->snapshotFor($run);
 
         if (! $snapshot->isCaptured()) {
-            $run->failWith($claim, $snapshot->result->value);
+            $this->failWith($run, $claim, $snapshot->result->value);
 
             return $snapshot;
         }
@@ -73,7 +75,7 @@ final readonly class CheckRunner
         $folders = $this->checker->foldersIn($manifest, $snapshot, $run->trigger);
 
         if ($folders->isEmpty()) {
-            $run->failWith($claim, PluginCheckRun::NO_FOLDERS);
+            $this->failWith($run, $claim, PluginCheckRun::NO_FOLDERS);
 
             return;
         }
@@ -96,7 +98,7 @@ final readonly class CheckRunner
     }
 
     /**
-     * Ends the run with the report, or as failed when the project changed what the plugin may do meanwhile.
+     * Ends the run the claim holds with the report.
      */
     private function endWith(
         PluginCheckRun $run,
@@ -104,9 +106,15 @@ final readonly class CheckRunner
         CheckoutSnapshot $snapshot,
         CheckReport $report,
     ): void {
-        if (! $run->endWith($claim, $snapshot, $report)) {
-            $run->failWith($claim, PluginCheckRun::GRANT_CHANGED);
-        }
+        $this->commands->dispatch(new EndPluginCheckCommand($run->plugin_id, $run->id, $claim, $snapshot, $report));
+    }
+
+    /**
+     * Ends the run the claim holds as failed for the reason.
+     */
+    private function failWith(PluginCheckRun $run, string $claim, string $reason): void
+    {
+        $this->commands->dispatch(new FailPluginCheckCommand($run->plugin_id, $run->id, $claim, $reason));
     }
 
     /**

@@ -28,9 +28,8 @@ final class UpdateAutomationData extends CommandData
      * @param  array<string, array<string, mixed>|null>  $integrations  only those that change
      */
     public function __construct(
-        #[Present]
         #[Trimmed]
-        #[Max(120)]
+        #[Present, Max(CreateAutomationData::TITLE_LIMIT)]
         public readonly string $title,
         public readonly TriggerData $trigger,
         #[ChildValue]

@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\ActorIds;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskHolding;
@@ -48,7 +47,7 @@ final readonly class TaskAccess
 
         $holderId = $task->holder_actor_id->getOrThrow(TaskRefused::untaken($task));
 
-        if ($holderId !== $actor->actorId() && ! $this->isAbove($actor, $holderId)) {
+        if ($holderId !== $actor->actorId() && ! $this->isAbove($actor->actorId(), $holderId)) {
             throw TaskRefused::heldByAnother($task->label(), $this->names->nameOf($holderId));
         }
     }
@@ -135,16 +134,15 @@ final readonly class TaskAccess
      */
     private function isMakerOrAbove(Actor $actor, Task $task): bool
     {
-        return $task->isMadeBy($actor) || $this->isAbove($actor, $task->actor_id);
+        return $task->isMadeBy($actor) || $this->isAbove($actor->actorId(), $task->actor_id);
     }
 
     /**
-     * Whether the actor started the holder, itself or through a child agent of its own.
+     * Whether the first actor started the second one, itself or through a child agent of its own.
      */
-    private function isAbove(Actor $actor, string $holderId): bool
+    public function isAbove(string $actorId, string $belowActorId): bool
     {
-        return $this->agents->findMany(AgentFilters::above($holderId))
-            ->contains(static fn (AgentContract $agent): bool => $agent->actorId === $actor->actorId());
+        return in_array($actorId, $this->agents->findMany(AgentFilters::above($belowActorId), new ActorIds()), true);
     }
 
     /**

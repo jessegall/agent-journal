@@ -12,6 +12,7 @@ use App\Http\Data\ReaderSettingData;
 use App\Http\Enums\ReaderMark;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Enums\TaskComplexity;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Http\Menus\TaskPriorityMenu;
 use Domain\Tasks\Models\Task;
@@ -21,11 +22,6 @@ use Domain\Tasks\Models\Task;
  */
 final class TaskSettings
 {
-    /**
-     * The hardest a task can be.
-     */
-    private const int HARDEST = 5;
-
     /**
      * The four priorities, highest first, the one nearest to the task's own marked.
      */
@@ -76,12 +72,12 @@ final class TaskSettings
     {
         $choices = [];
 
-        foreach (range(1, self::HARDEST) as $complexity) {
-            $label = __("tasks.complexity.label.{$complexity}");
-            $isCurrent = $task->complexity->select($complexity)->isDefined();
-            $choice = self::choiceOf($task, 'complexity', $complexity, $label, $isCurrent);
+        foreach (TaskComplexity::cases() as $complexity) {
+            $number = $complexity->value;
+            $isCurrent = $task->complexity->select($number)->isDefined();
+            $choice = self::choiceOf($task, 'complexity', $number, $complexity->label(), $isCurrent);
 
-            $choices[] = $choice->atLevel($complexity, new Some(__("tasks.complexity.line.$complexity")));
+            $choices[] = $choice->atLevel($number, new Some($complexity->line()));
         }
 
         return ReaderSettingData::from([

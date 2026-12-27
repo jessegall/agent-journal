@@ -54,9 +54,9 @@ final class PluginCheckRunTest extends EngineTestCase
             new ReportedFinding('line-width', 'a.php', 3),
         ], CheckCoverageData::from(['checked' => ['line-width']]));
 
-        $this->assertTrue($run->endWith($claim, $this->snapshot(), $report));
-        $this->assertFalse($run->endWith($claim, $this->snapshot(), new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([]))));
-        $this->assertFalse($run->cancel());
+        $this->assertTrue($this->seedAsCommand(fn (): bool => $run->endWith($claim, $this->snapshot(), $report)));
+        $this->assertFalse($this->seedAsCommand(fn (): bool => $run->endWith($claim, $this->snapshot(), new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([])))));
+        $this->assertFalse($this->seedAsCommand(static fn (): bool => $run->cancel()));
 
         $ended = $run->fresh();
 
@@ -76,8 +76,8 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $new = $run->claimFor(60)->get();
 
-        $this->assertFalse($run->failWith($old, 'timeout'));
-        $this->assertTrue($run->failWith($new, 'timeout'));
+        $this->assertFalse($this->seedAsCommand(static fn (): bool => $run->failWith($old, 'timeout')));
+        $this->assertTrue($this->seedAsCommand(static fn (): bool => $run->failWith($new, 'timeout')));
         $this->assertSame(CheckRunState::Failed, $run->fresh()->state);
     }
 
@@ -130,11 +130,11 @@ final class PluginCheckRunTest extends EngineTestCase
     {
         $whole = $this->queuedRun();
 
-        $whole->endWith($whole->claimFor(60)->get(), $this->snapshot(), CheckReport::withoutChanges());
+        $this->seedAsCommand(fn (): bool => $whole->endWith($whole->claimFor(60)->get(), $this->snapshot(), CheckReport::withoutChanges()));
 
         $failed = $this->anotherRunOf($whole);
 
-        $failed->failQueued('timeout');
+        $this->seedAsCommand(static fn (): bool => $failed->failQueued('timeout'));
 
         $this->assertSame($whole->refresh()->head, $this->anotherRunOf($whole)->lastWholeHead()->get());
         $this->assertTrue($whole->lastWholeHead()->isEmpty());
@@ -160,7 +160,7 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $this->dispatch(new RevokePluginReleaseCommand($run->plugin_id, $run->release_id));
 
-        $this->assertFalse($run->endWith($claim, $this->snapshot(), new CheckReport(CheckRunState::Findings, [], CheckCoverageData::from([]))));
+        $this->assertFalse($this->seedAsCommand(fn (): bool => $run->endWith($claim, $this->snapshot(), new CheckReport(CheckRunState::Findings, [], CheckCoverageData::from([])))));
         $this->assertSame(CheckRunState::Running, $run->fresh()->state);
         $this->assertSame(0, $run->fresh()->findings_count);
         $this->assertDatabaseCount('plugin_findings', 0);
@@ -235,9 +235,11 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $run->addFindings([new ReportedFinding('line-width', 'a.php', 3)]);
 
-        $run->failQueued('timeout');
+        $this->seedAsCommand(static fn (): bool => $run->failQueued('timeout'));
 
-        $this->anotherRunOf($run)->failQueued('timeout');
+        $another = $this->anotherRunOf($run);
+
+        $this->seedAsCommand(static fn (): bool => $another->failQueued('timeout'));
         $this->anotherRunOf($run);
 
         $this->pruneKeeping(PluginCheckRun::KEPT, 1);
@@ -269,7 +271,7 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $report = new CheckReport(CheckRunState::Findings, $reported, CheckCoverageData::from([]), new Some($scope));
 
-        $this->assertTrue($run->endWith($run->claimFor(60)->get(), $this->snapshot(), $report));
+        $this->assertTrue($this->seedAsCommand(fn (): bool => $run->endWith($run->claimFor(60)->get(), $this->snapshot(), $report)));
     }
 
     /**
