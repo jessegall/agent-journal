@@ -3,6 +3,7 @@ set -eu
 
 . "$RELEASE/scripts/lib/machine-network.sh"
 . "$RELEASE/scripts/lib/network-address.sh"
+. "$RELEASE/scripts/lib/settings.sh"
 
 machine_network_ip() { printf '%s\n' "$NETWORK_IP"; }
 

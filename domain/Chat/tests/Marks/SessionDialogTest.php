@@ -53,9 +53,15 @@ final class SessionDialogTest extends EngineTestCase
         $this->assertSame(self::HOOK, $dialog->content->get()->hook->get());
     }
 
-    public function test_a_start_that_could_not_be_read_and_a_damaged_payload_show_only_the_summary(): void
+    public function test_a_mark_from_when_it_also_held_an_instruction_file_shows_the_reply_alone(): void
     {
-        $this->assertTrue($this->read(['unavailable' => true])->content->isEmpty());
+        $content = $this->read(['file' => 'The skill the agent read later', 'unavailable' => false])->content->get();
+
+        $this->assertSame(['hook' => self::HOOK], $content->toArray());
+    }
+
+    public function test_a_damaged_payload_shows_only_the_summary(): void
+    {
         $this->assertTrue($this->read(['hook' => 42])->content->isEmpty());
     }
 
@@ -69,8 +75,6 @@ final class SessionDialogTest extends EngineTestCase
     {
         return $this->app->make(SessionDialog::class)->read($this->mark->asResource(), [
             'hook' => self::HOOK,
-            'file' => null,
-            'unavailable' => false,
             ...$changes,
         ]);
     }

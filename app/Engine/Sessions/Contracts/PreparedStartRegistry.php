@@ -19,12 +19,6 @@ use Illuminate\Container\Attributes\Bind;
 interface PreparedStartRegistry
 {
     /**
-     * Reads the instruction file the run's agent has in use as its start comes in, before any state answers; a file
-     * that cannot be read makes the start's content unavailable, and changes nothing the agent is given.
-     */
-    public function admit(RunOrigin $origin, string $hookId): void;
-
-    /**
      * Keeps the start the run was given, with the exact text of its reply.
      *
      * @param  RunOrigin  $origin
@@ -45,7 +39,7 @@ interface PreparedStartRegistry
     public function get(RunOrigin $origin, string $hookId): Option;
 
     /**
-     * Lets go of the start and its file.
+     * Lets go of the start.
      */
     public function forget(string $hookId): void;
 }

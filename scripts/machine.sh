@@ -9,6 +9,7 @@ set -eu
 . "$(dirname "$0")/lib/found-sign-ins.sh"
 . "$(dirname "$0")/lib/machine-network.sh"
 . "$(dirname "$0")/lib/network-address.sh"
+. "$(dirname "$0")/lib/settings.sh"
 . "$(dirname "$0")/lib/script-digest.sh"
 
 # The rounds of ten seconds between two reports: often enough for the journal, which calls one of a minute ago old.

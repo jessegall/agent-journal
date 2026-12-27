@@ -17,10 +17,8 @@ final class SessionMarkData extends JournalData
 {
     /**
      * @param  Option<string>  $hook  none when the start gave the driver nothing to read
-     * @param  Option<string>  $file  none for an agent that has no instruction file of its own
      */
     public function __construct(
         public readonly Option $hook,
-        public readonly Option $file,
     ) {}
 }

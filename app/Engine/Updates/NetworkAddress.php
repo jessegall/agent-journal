@@ -44,7 +44,7 @@ final readonly class NetworkAddress
      */
     public function declarations(): array
     {
-        if (! $this->isOffered()) {
+        if (parse_url($this->journalAddress, PHP_URL_SCHEME) === 'https') {
             return [];
         }
 
@@ -57,14 +57,6 @@ final readonly class NetworkAddress
                 isOnByDefault: true,
             ),
         ];
-    }
-
-    /**
-     * Whether the pages can open on the home network: a journal with an address on the internet has one already.
-     */
-    public function isOffered(): bool
-    {
-        return parse_url($this->journalAddress, PHP_URL_SCHEME) !== 'https';
     }
 
     /**

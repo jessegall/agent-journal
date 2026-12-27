@@ -63,8 +63,28 @@ final class NetworkAddressScriptTest extends EngineTestCase
         parent::tearDown();
     }
 
-    public function test_nothing_opens_until_the_switch_is_on(): void
+    public function test_a_new_journal_opens_before_anybody_looked_at_its_settings(): void
     {
+        File::put($this->docker->home.'/.env', "APP_URL=http://localhost:54700\n");
+        File::deleteDirectory($this->network);
+        $this->round();
+
+        $this->assertSame('on', trim(File::get($this->network.'/switch')));
+        $this->assertSame('https://journal.local', $this->address());
+    }
+
+    public function test_a_journal_with_an_address_on_the_internet_stays_closed(): void
+    {
+        File::put($this->docker->home.'/.env', "APP_URL=https://journal.example.com\n");
+        $this->round();
+
+        $this->assertSame([], $this->docker->calls());
+        $this->assertFileDoesNotExist($this->network.'/switch');
+    }
+
+    public function test_nothing_opens_once_an_owner_switched_it_off(): void
+    {
+        $this->switchTo('off');
         $this->round();
 
         $this->assertSame([], $this->docker->calls());

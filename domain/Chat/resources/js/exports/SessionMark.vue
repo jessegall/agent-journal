@@ -3,8 +3,7 @@ import { translate } from "@shared/translate";
 import type { SessionMarkData } from "@generated/types/chat";
 
 /**
- * What an agent was given when its session started, in the dialog of the start's chat mark: the exact reply, and the
- * instruction file it had in use under a label of its own. An empty reply says so.
+ * What an agent was given when its session started, in the dialog of the start's chat mark. An empty reply says so.
  */
 
 // ----------[ Setup ]----------
@@ -14,7 +13,6 @@ defineProps<{
 }>();
 
 const HOOK = translate("chat.frontend.exports.session_mark.hook");
-const FILE = translate("chat.frontend.exports.session_mark.file");
 const EMPTY = translate("chat.frontend.exports.session_mark.empty");
 </script>
 
@@ -26,13 +24,5 @@ const EMPTY = translate("chat.frontend.exports.session_mark.empty");
             data-session-hook
             v-text="content.hook || EMPTY"
         />
-        <template v-if="content.file">
-            <h3 class="text-small text-text-3">{{ FILE }}</h3>
-            <pre
-                class="font-mono text-badge wrap-anywhere whitespace-pre-wrap text-text"
-                data-session-file
-                v-text="content.file || EMPTY"
-            />
-        </template>
     </div>
 </template>

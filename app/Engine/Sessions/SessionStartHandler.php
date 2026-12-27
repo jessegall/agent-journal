@@ -31,7 +31,7 @@ final readonly class SessionStartHandler
     ) {}
 
     /**
-     * The reply to the start, which is admitted before any state answers it.
+     * The reply to the start.
      *
      * @param  ProviderHookProtocol  $hooks
      * @param  RunOrigin  $origin
@@ -48,14 +48,10 @@ final readonly class SessionStartHandler
         $hookId = HookId::next();
         $call = $start->withHookId($hookId);
 
-        $this->starts->admit($origin, $hookId);
-
         $response = $this->commands->dispatch(new ReceiveHookCallCommand($origin->runId, $call, $sending));
         $reply = HookReply::of($hooks, $call, $response);
 
         if ($reply->isRepeatedOrRefused()) {
-            $this->starts->forget($hookId);
-
             return $reply;
         }
 

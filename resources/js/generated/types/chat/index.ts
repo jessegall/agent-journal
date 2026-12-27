@@ -1420,7 +1420,6 @@ readonly isOfMessages: boolean,
 };
 export type SessionMarkData = {
 readonly hook: string | null,
-readonly file: string | null,
 };
 export type SetChatTabPinActionData = {
 readonly page: PageActionData,

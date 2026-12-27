@@ -103,12 +103,8 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
         $this->files->ensureDirectoryExists(dirname($path));
 
         $word = $this->settings->switchOf($setting) ? $onWord : $offWord;
-        $line = $word.PHP_EOL;
 
-        // The host may read the file at any moment, so one that says the same already stays as it is.
-        if (! $this->files->exists($path) || $this->files->get($path) !== $line) {
-            $this->files->put($path, $line);
-        }
+        $this->files->put($path, $word.PHP_EOL);
     }
 
     /**

@@ -261,7 +261,6 @@ export const texts = {
     "chat.frontend.exports.conversation.too_large": "Files too large to send together",
     "chat.frontend.exports.process_mark.exit": "Exit :code",
     "chat.frontend.exports.session_mark.empty": "Empty",
-    "chat.frontend.exports.session_mark.file": "Instructions",
     "chat.frontend.exports.session_mark.hook": "Start message",
     "chat.frontend.form.composer.attach_files": "Attach files",
     "chat.frontend.form.composer.cancel_the_edit": "Cancel edit",

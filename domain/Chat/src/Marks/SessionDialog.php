@@ -16,8 +16,7 @@ use Domain\Chat\Resources\ChatMarkResource;
 use Override;
 
 /**
- * Opens the mark of a session start: the exact reply and the instruction file the agent was given; the summary alone for
- * a start whose instruction file could not be read.
+ * Opens the mark of a session start: the exact reply the agent was given.
  */
 #[OpensAtHeight(DialogHeight::Middle)]
 final readonly class SessionDialog implements MarkDialog
@@ -49,7 +48,7 @@ final readonly class SessionDialog implements MarkDialog
     }
 
     /**
-     * The start the payload holds; none for a payload of another shape or a start that could not be read.
+     * The start the payload holds; none for a payload of another shape.
      *
      * @param  array<string, mixed>  $payload
      * @return Option<SessionMarkData>
@@ -57,20 +56,12 @@ final readonly class SessionDialog implements MarkDialog
     private static function startIn(array $payload): Option
     {
         $hook = $payload['hook'] ?? null;
-        $file = $payload['file'] ?? null;
 
-        $isStart = ($hook === null || is_string($hook))
-            && ($file === null || is_string($file))
-            && ($payload['unavailable'] ?? null) === false;
-
-        if (! $isStart) {
+        if ($hook !== null && ! is_string($hook)) {
             return None::create();
         }
 
-        $start = SessionMarkData::from([
-            'hook' => $hook,
-            'file' => $file,
-        ]);
+        $start = SessionMarkData::from(['hook' => $hook]);
 
         return Option::fromValue($start);
     }

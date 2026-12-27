@@ -324,7 +324,6 @@ return [
     'frontend.exports.conversation.too_large' => 'Files too large to send together',
     'frontend.exports.process_mark.exit' => 'Exit :code',
     'frontend.exports.session_mark.empty' => 'Empty',
-    'frontend.exports.session_mark.file' => 'Instructions',
     'frontend.exports.session_mark.hook' => 'Start message',
     'frontend.form.composer.attach_files' => 'Attach files',
     'frontend.form.composer.cancel_the_edit' => 'Cancel edit',

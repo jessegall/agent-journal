@@ -3,6 +3,7 @@
 # What stays on the host stands in storage/network-address: the certificate, who announces the name and what is open.
 update_network_address() {
     local folder=$1 network=$2/network kept=$1/storage/network-address mode=off ip name opened
+    write_first_network_switch "$folder" "$network" || return 1
     [ ! -r "$network/switch" ] || IFS= read -r mode < "$network/switch" || mode=off
     ip=$(machine_network_ip "$folder")
 
@@ -30,6 +31,18 @@ update_network_address() {
 
     announce_network_name "$kept" "$name" "$ip" || return 1
     report_network_address "$network" "https://$name"
+}
+
+# Opens a journal nobody chose for yet, so one that was just installed is on the network at once. One with an address on
+# the internet has no such switch.
+write_first_network_switch() {
+    [ ! -e "$2/switch" ] || return 0
+    case "$(read_setting APP_URL "$1")" in
+        http://*) ;;
+        *) return 0 ;;
+    esac
+    mkdir -p "$2"
+    printf 'on\n' > "$2/switch"
 }
 
 # The first of journal.local, journal-2.local and so on that no other machine answers to; the one announced now stays.
