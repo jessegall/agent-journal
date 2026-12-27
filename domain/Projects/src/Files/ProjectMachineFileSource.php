@@ -21,6 +21,8 @@ final readonly class ProjectMachineFileSource implements MachineFileSource
         'lib/copy-state.sh' => 'checkout/lib/copy-state.sh',
         'lib/plain-settings.sh' => 'checkout/lib/plain-settings.sh',
         'lib/private-paths.sh' => 'file-transfer/private-paths.sh',
+        'lib/branch-bundle.sh' => 'file-transfer/lib/branch-bundle.sh',
+        'lib/private-bundle.sh' => 'file-transfer/lib/private-bundle.sh',
     ];
 
     /**

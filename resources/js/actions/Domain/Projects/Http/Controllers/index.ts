@@ -1,3 +1,8 @@
+import TakeBundleWorkController from './TakeBundleWorkController'
+import ReadBundlePartController from './ReadBundlePartController'
+import UploadBundlePartController from './UploadBundlePartController'
+import FinishBundleUploadController from './FinishBundleUploadController'
+import PublishProjectBundleController from './PublishProjectBundleController'
 import StartLocalProjectSetupController from './StartLocalProjectSetupController'
 import CancelLocalProjectSetupController from './CancelLocalProjectSetupController'
 import ConnectFolderSetupController from './ConnectFolderSetupController'
@@ -19,6 +24,11 @@ import KeepFolderWorkOutputController from './KeepFolderWorkOutputController'
 import EndFolderWorkController from './EndFolderWorkController'
 
 const Controllers = {
+    TakeBundleWorkController: Object.assign(TakeBundleWorkController, TakeBundleWorkController),
+    ReadBundlePartController: Object.assign(ReadBundlePartController, ReadBundlePartController),
+    UploadBundlePartController: Object.assign(UploadBundlePartController, UploadBundlePartController),
+    FinishBundleUploadController: Object.assign(FinishBundleUploadController, FinishBundleUploadController),
+    PublishProjectBundleController: Object.assign(PublishProjectBundleController, PublishProjectBundleController),
     StartLocalProjectSetupController: Object.assign(StartLocalProjectSetupController, StartLocalProjectSetupController),
     CancelLocalProjectSetupController: Object.assign(CancelLocalProjectSetupController, CancelLocalProjectSetupController),
     ConnectFolderSetupController: Object.assign(ConnectFolderSetupController, ConnectFolderSetupController),

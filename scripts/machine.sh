@@ -7,6 +7,7 @@ set -eu
 . "$(dirname "$0")/lib/docker-memory.sh"
 . "$(dirname "$0")/lib/service-report.sh"
 . "$(dirname "$0")/lib/found-sign-ins.sh"
+. "$(dirname "$0")/lib/machine-network.sh"
 
 # The rounds of ten seconds between two reports: often enough for the journal, which calls one of a minute ago old.
 ROUNDS_PER_REPORT=3
@@ -18,6 +19,7 @@ main() {
         divide_memory "$1" "$2"
         [ $((round % ROUNDS_PER_REPORT)) -ne 0 ] || write_service_report "$1" "$2"
         write_found_sign_ins "$1" "$2" || :
+        update_machine_network "$1" "$2" || :
         [ "${3:-}" != once ] || return 0
         round=$((round + 1))
         sleep 10
@@ -29,7 +31,7 @@ main() {
 # What the script and the parts it uses hold, as one number.
 print_digest() {
     cat "$0" "$(dirname "$0")/lib/docker-memory.sh" "$(dirname "$0")/lib/service-report.sh" \
-        "$(dirname "$0")/lib/found-sign-ins.sh" 2> /dev/null | cksum
+        "$(dirname "$0")/lib/found-sign-ins.sh" "$(dirname "$0")/lib/machine-network.sh" 2> /dev/null | cksum
 }
 
 main "$@"

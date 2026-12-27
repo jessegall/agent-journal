@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Http\Pages;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Settings\Data\SettingData;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Settings\SettingsPageLayout;
@@ -21,6 +22,8 @@ use Domain\JournalLinks\Events\JournalTunnelEvent;
 use Domain\JournalLinks\Http\Requests\TunnelsRequest;
 use Domain\JournalLinks\Http\Resolvers\TunnelsDataResolver;
 use Domain\JournalLinks\Http\Settings\TunnelsSection;
+use Domain\JournalLinks\JournalLinksDomain;
+use Domain\JournalLinks\Support\MachineTunnel;
 use Inertia\LiveProp;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -55,7 +58,7 @@ final class TunnelsPage extends SettingsPageLayout
             'key' => 'tunnels',
             'title' => __('journal-links.tunnels.title'),
             'line' => __('journal-links.tunnels.line'),
-            'settings' => [],
+            'settings' => $this->machineSettings(),
         ]);
     }
 
@@ -75,5 +78,25 @@ final class TunnelsPage extends SettingsPageLayout
     protected function sectionContent(): Option
     {
         return new Some(PageComponentData::ofPage(self::class, 'components/tunnels/Tunnels'));
+    }
+
+    /**
+     * The controls for calls from connected machines.
+     *
+     * @return list<SettingData>
+     */
+    private function machineSettings(): array
+    {
+        $settings = $this->settings->ofDomain(new JournalLinksDomain());
+
+        return array_values(array_filter($settings, self::isMachineSetting(...)));
+    }
+
+    /**
+     * Whether the setting allows machines to reach this tunnel.
+     */
+    private static function isMachineSetting(SettingData $setting): bool
+    {
+        return $setting->key === MachineTunnel::SETTING;
     }
 }

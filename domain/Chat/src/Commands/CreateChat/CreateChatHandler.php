@@ -13,7 +13,10 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Dto\ChatMachineStart;
 use Domain\Chat\Events\ChatStartedInProject;
+use Domain\Chat\Exceptions\ChatStartRefused;
+use Domain\Chat\Support\ChatMachineChoices;
 use Domain\Chat\Support\NewAgentChoices;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
@@ -30,6 +33,7 @@ final readonly class CreateChatHandler extends CommandHandler
         private InboxesApi $inboxes,
         private NewAgentChoices $choices,
         private CommandBus $commands,
+        private ChatMachineChoices $machines,
     ) {}
 
     /**
@@ -52,6 +56,10 @@ final readonly class CreateChatHandler extends CommandHandler
             $setup->setUp($conversation->agentActorId, $choice);
         }
 
+        foreach ($command->machine as $machine) {
+            $this->prepareMachine($command, $account, $conversation, $machine);
+        }
+
         yield from $this->linkChat($conversation, $command);
 
         foreach ($command->message as $message) {
@@ -67,14 +75,39 @@ final readonly class CreateChatHandler extends CommandHandler
     private function startConversation(CreateChatCommand $command, Account $account): StartedConversationData
     {
         $data = $command->data;
+        $driver = $command->machine->isDefined() ? $account->provider->relayDriver() : self::driverOf($data, $account);
 
         return $this->agents->startConversation(
             $command->accountId,
             $data->label,
-            self::driverOf($data, $account),
+            $driver,
             $data->model,
             $data->effort,
         );
+    }
+
+    /**
+     * Prepares the selected machine with the existing conversation and account choices.
+     */
+    private function prepareMachine(
+        CreateChatCommand $command,
+        Account $account,
+        StartedConversationData $conversation,
+        string $machine,
+    ): void {
+        $project = $command->project->filter(static fn (): bool => $command->data->isRepositoryOpened)
+            ->getOrThrow(ChatStartRefused::machineNeedsProject());
+
+        $start = new ChatMachineStart(
+            $machine,
+            $project,
+            $conversation,
+            $account->provider,
+            $command->data->label,
+            $command->sourceInbox,
+        );
+
+        $this->machines->prepare($start);
     }
 
     /**
@@ -95,6 +128,7 @@ final readonly class CreateChatHandler extends CommandHandler
                 $project,
                 $command->data->folder,
                 $command->data->isRepositoryOpened,
+                $command->machine->isDefined(),
             );
         }
 

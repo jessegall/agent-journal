@@ -34,6 +34,7 @@ final readonly class CreateDriverRunCommand extends Command
      *                                                machine
      * @param  Option<string>  $folderKey  what the source of the working folder calls it
      * @param  list<string>  $addedSubjects  what the turn counts for beside the record, from its start
+     * @param  Option<string>  $executionHost  the id that separates the host's queue when one is known
      */
     public function __construct(
         #[Target(Actor::class)]
@@ -46,5 +47,6 @@ final readonly class CreateDriverRunCommand extends Command
         public Option $workingFolder = new None(),
         public Option $folderKey = new None(),
         public array $addedSubjects = [],
+        public Option $executionHost = new None(),
     ) {}
 }

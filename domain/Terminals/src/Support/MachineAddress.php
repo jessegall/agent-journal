@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Support;
+
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\Some;
+use Domain\Terminals\Contracts\MachineAddressSource;
+use Domain\Terminals\Dto\MachineSite;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Contracts\Filesystem\FileNotFoundException;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\IpUtils;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
+
+/**
+ * The trusted installation address used for a machine's connection line.
+ */
+final readonly class MachineAddress
+{
+    public function __construct(
+        private MachineNetwork $network,
+        private Filesystem $files,
+        private Journal $journal,
+        #[Config('app.url')]
+        private string $address,
+        #[Config('journal.updates.folder')]
+        private string $updates,
+    ) {}
+
+    /**
+     * The configured HTTPS address or an HTTP address that stays on the connecting machine.
+     */
+    public function site(): MachineSite
+    {
+        $scheme = parse_url($this->address, PHP_URL_SCHEME);
+        $host = parse_url($this->address, PHP_URL_HOST);
+        $origin = rtrim($this->address, '/');
+
+        if ($scheme === 'https' && is_string($host)) {
+            return new MachineSite($origin);
+        }
+
+        foreach ($this->journal->extensions()->implementing(MachineAddressSource::class)->make() as $source) {
+            foreach ($source->address() as $address) {
+                return new MachineSite(rtrim($address, '/'));
+            }
+        }
+
+        if ($this->network->isOn()) {
+            return $this->networkSite();
+        }
+
+        $isLoopback = in_array($host, ['localhost', '127.0.0.1', '[::1]'], true);
+        $isHttpLoopback = $scheme === 'http' && $isLoopback;
+
+        if (! $isHttpLoopback) {
+            throw new ServiceUnavailableHttpException(0, __('terminals.machines.address_required'));
+        }
+
+        return new MachineSite($origin);
+    }
+
+    /**
+     * The current local address and fingerprint reported by the host.
+     */
+    private function networkSite(): MachineSite
+    {
+        $path = $this->updates.'/machine-network-report';
+
+        try {
+            $contents = $this->files->get($path);
+        } catch (FileNotFoundException) {
+            throw $this->starting();
+        }
+
+        $report = json_decode($contents, true);
+        $ip = data_get($report, 'ip');
+        $name = data_get($report, 'name');
+        $pin = data_get($report, 'pin');
+        $reportedAt = data_get($report, 'reportedAt');
+
+        if (! $this->isFresh($reportedAt) || ! is_string($ip) || ! is_string($pin) || ! $this->isValid($ip, $pin)) {
+            throw $this->starting();
+        }
+
+        $origin = "https://{$ip}:54719";
+
+        if (! is_string($name) || ! preg_match('/\A[a-z0-9-]{1,63}\.local\z/i', $name)) {
+            return new MachineSite($origin, pin: new Some($pin));
+        }
+
+        return new MachineSite("https://{$name}:54719", new Some($origin), new Some($pin));
+    }
+
+    /**
+     * Whether the report describes a private IPv4 address and a SHA-256 public-key pin.
+     */
+    private function isValid(string $ip, string $pin): bool
+    {
+        $ranges = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'];
+
+        return IpUtils::checkIp($ip, $ranges) && preg_match('~\Asha256//[A-Za-z0-9+/]{43}=\z~', $pin) === 1;
+    }
+
+    /**
+     * Whether the host still reports that the network port is listening.
+     */
+    private function isFresh(mixed $reportedAt): bool
+    {
+        $minimum = now()->subMinute()->getTimestamp();
+
+        return is_int($reportedAt) && $reportedAt >= $minimum;
+    }
+
+    /**
+     * The network address is offered only after the host has opened the port.
+     */
+    private function starting(): ValidationException
+    {
+        return ValidationException::withMessages(['machine' => __('terminals.machines.network_starting')]);
+    }
+}

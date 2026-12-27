@@ -8,7 +8,11 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Terminals\Commands\EndQuietTerminalRun\EndQuietTerminalRunCommand;
+use Domain\Terminals\Commands\ReportMachineWait\ReportMachineWaitCommand;
+use Domain\Terminals\Models\Machine;
+use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\TerminalExpiryClock;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -27,16 +31,34 @@ final class EndQuietTerminalRun implements BusMessage, ShouldQueue
     /**
      * Ends the run of each connected terminal that is gone, in one round; the chat goes offline when its run ends.
      */
-    public function handle(CommandBus $commands): void
+    public function handle(CommandBus $commands, TerminalExpiryClock $clock): void
     {
+        $clock->tick();
+
+        if (! $clock->mayExpire(false)) {
+            return;
+        }
+
+        $checkMachines = $clock->mayExpire(true);
+        $time = now();
+
         $chatIds = TerminalChat::query()
-            ->goneAt(now())
+            ->goneAt($time, $checkMachines)
             ->oldest('id')
             ->limit(self::ROUND_LIMIT)
             ->pluck('id');
 
         foreach ($chatIds as $chatId) {
             $commands->dispatch(new EndQuietTerminalRunCommand($chatId));
+        }
+
+        $quiet = Machine::query()->quietForAWhile()->select('id');
+
+        $waiting = MachineAgent::query()->usingRoom()->whereNull('wait_reported_at')->whereIn('machine_id', $quiet)
+            ->oldest('id')->limit(self::ROUND_LIMIT)->pluck('id');
+
+        foreach ($waiting as $runId) {
+            $commands->dispatch(new ReportMachineWaitCommand($runId));
         }
     }
 }

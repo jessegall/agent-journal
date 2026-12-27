@@ -27,10 +27,20 @@ prepare_driver() {
     write_project_commands "$config/commands" || return 1
     cp "$JOURNAL_BUNDLE/claude-journal-command.md" "$config/commands/journal.md" || return 1
     print_claude_settings > "$config/settings.json" || return 1
-    jq --arg origin "$origin" '.mcpServers.journal.url |= sub("^__ORIGIN__"; $origin)' \
-        "$JOURNAL_BUNDLE/claude-mcp.json" > "$config/journal-mcp.json" || return 1
+    write_mcp_config "$config" "$origin" || return 1
     write_project_instructions "$JOURNAL_PROJECT_ROOT" "$config/CLAUDE.md" || return 1
     write_claude_state "$config"
+}
+
+# Claude reaches a pinned journal through the same local relay as its hooks.
+write_mcp_config() {
+    if [ -n "${JOURNAL_TLS_PIN:-}" ]; then
+        jq -n --arg relay "$JOURNAL_BUNDLE/mcp-relay.sh" \
+            '{mcpServers: {journal: {type: "stdio", command: "sh", args: [$relay]}}}' > "$1/journal-mcp.json"
+    else
+        jq --arg origin "$2" '.mcpServers.journal.url |= sub("^__ORIGIN__"; $origin)' \
+            "$JOURNAL_BUNDLE/claude-mcp.json" > "$1/journal-mcp.json"
+    fi
 }
 
 # Has Claude compact the context after the tokens, for every model; with 0 it finds the size itself. What the user chooses

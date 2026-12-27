@@ -30,6 +30,14 @@ final readonly class DriverRunFilters extends ResourceFilters
     }
 
     /**
+     * The runs placed on one execution host.
+     */
+    public static function atExecutionHost(string $host): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->where('execution_host', $host));
+    }
+
+    /**
      * The runs of the actors.
      *
      * @param  string|list<string>  ...$actorIds

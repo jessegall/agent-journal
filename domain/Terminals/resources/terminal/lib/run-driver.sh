@@ -214,7 +214,13 @@ run_driver() {
     trap 'end_left_processes "$config"; forget_run "$config"; end_commands_beside "$config"; end_chat_run; exit 129' \
         HUP TERM
     if [ "${JOURNAL_HEADLESS:-}" = yes ]; then
+        if [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
+            : > "$JOURNAL_MACHINE_RUN/started"
+        fi
         run_headless "$driver" "$config" "$model" "$effort" "$@"
+        if [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
+            return_machine_branch "$JOURNAL_MACHINE_RUN" || :
+        fi
         end_left_processes "$config"
         forget_run "$config"
         leave_temporary_folder "$outside"

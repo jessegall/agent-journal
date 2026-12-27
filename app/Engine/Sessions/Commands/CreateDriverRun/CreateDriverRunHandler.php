@@ -30,6 +30,7 @@ final readonly class CreateDriverRunHandler extends CommandHandler
         $subject = $this->subjects->subjectOf($command->recordId);
 
         $this->endOpenRunsOn($subject, $command->actorId);
+
         $this->leaveCutOffRunsOn($subject, $command->actorId);
 
         $added = array_unique(array_diff($command->addedSubjects, [$subject]));
@@ -43,6 +44,7 @@ final readonly class CreateDriverRunHandler extends CommandHandler
             driverImage: $command->driverImage,
             folderKey: $command->folderKey,
             addedSubjects: array_values($added),
+            executionHost: $command->executionHost,
         );
 
         return DriverRun::create($actor, WorkScope::openFor($actor, $subject), $data);

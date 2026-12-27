@@ -25,6 +25,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
+use Domain\Terminals\Files\MachineWindowFile;
 use Domain\Terminals\Menus\TerminalChatsMenuReader;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
@@ -89,14 +90,38 @@ final class JournalCommandScreensTest extends EngineTestCase
     {
         $tour = new ScreenTour(fn (): JournalCommandMachine => $this->machineOf($world), $world->passingMove(...));
 
+        $seen = [];
+
         foreach ($tour->walks() as $walk) {
             $this->assertKeepsPromises($walk);
+
+            if ($world->is(JournalCommandWorld::ConnectedMachine)) {
+                $this->assertSame(0, $walk->exitCode, $walk->report());
+                array_push($seen, ...array_column($walk->visits, 'screen'));
+            }
         }
 
         $this->assertSame([], $tour->map->untakenMoves());
-        $this->assertSame([], array_diff($world->screens(), $tour->map->screens()));
+        $this->assertSame([], array_diff($world->screens(), [...$tour->map->screens(), ...$seen]));
 
         ScreenReport::add('The journal command', $tour->map->screens(), $tour->map->takenCount());
+    }
+
+    public function test_a_plain_terminal_can_background_reopen_and_stop_the_machine(): void
+    {
+        $machine = $this->machineOf(JournalCommandWorld::ConnectedMachine);
+        $walk = new PlainWalk($machine);
+
+        try {
+            $walk->waitFor('Journal Connect')->choose('Open')
+                ->choose('Background')->choose('Background')
+                ->choose('Stop')->choose('Stop');
+
+            $this->assertSame(0, $walk->end());
+            $this->assertStringContainsString('Agents stop', $walk->written());
+        } finally {
+            $walk->close();
+        }
     }
 
     public function test_a_plain_terminal_writes_how_long_it_waits_and_leaves_the_failure_screen_with_enter(): void
@@ -229,11 +254,14 @@ final class JournalCommandScreensTest extends EngineTestCase
 
         $this->machine = $machine;
 
-        if ($world->isNot(JournalCommandWorld::NotLinked)) {
+        if ($world->isNotOneOf(JournalCommandWorld::NotLinked, JournalCommandWorld::ConnectedMachine)) {
             $machine->link($key);
         }
 
         match ($world) {
+            JournalCommandWorld::ConnectedMachine => $machine->connectMachine(
+                $this->domain(MachineWindowFile::class)->contents(),
+            ),
             JournalCommandWorld::SeveralJournals => $machine->link($key, 'second.example'),
             JournalCommandWorld::AllowedChat, JournalCommandWorld::UnansweredChat => $this->startAndEndChat($key),
             JournalCommandWorld::BrokenChats => $this->breakChats(),
@@ -248,7 +276,7 @@ final class JournalCommandScreensTest extends EngineTestCase
             default => $machine,
         };
 
-        if ($world->isNotOneOf(JournalCommandWorld::NotLinked, JournalCommandWorld::UnknownFolder)) {
+        if ($world->isNotOneOf(JournalCommandWorld::NotLinked, JournalCommandWorld::UnknownFolder, JournalCommandWorld::ConnectedMachine)) {
             $machine->noteLinks();
         }
 

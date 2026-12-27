@@ -41,13 +41,13 @@ final class StartLocalAgentAgainTest extends EngineTestCase
         $parent = $this->startedParent();
         $receipt = $this->dispatchedBy($parent, ['write']);
         $chat = TerminalChat::query()->forAgent(Agent::query()->findOrFail($receipt->agentId)->actor_id)->sole();
-        $first = $this->startsOf($parent)[0]->branch;
+        $first = $this->startsOf($parent)[0]->branch->get();
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
         $this->dispatch(new StartLocalAgentAgainCommand($chat->id));
 
         $this->assertTrue($chat->is_in_copy);
         $this->assertStringStartsWith('journal/ada-', $first);
-        $this->assertSame($first, $this->startsOf($parent)[0]->branch);
+        $this->assertSame($first, $this->startsOf($parent)[0]->branch->get());
     }
 }

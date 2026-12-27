@@ -333,9 +333,9 @@ final class DispatchAgentToolTest extends EngineTestCase
             'profile' => $this->readerProfile(),
             'role' => 'Ada',
             'work' => self::WORK,
-            'project' => '7',
+            'branch' => 'main',
         ])
-            ->assertHasErrors([__('core.mcp.unknown_arguments', ['names' => 'project'])]);
+            ->assertHasErrors([__('core.mcp.unknown_arguments', ['names' => 'branch'])]);
 
         $this->assertDatabaseCount('agents', 1);
     }

@@ -278,7 +278,10 @@ final readonly class WalkedScreen
                 $presses = [...array_fill(0, $position++, 'down'), 'enter'];
                 $action = $item['onSelect']['type'] ?? 'choose';
 
-                $moves[] = new ScreenMove('item:'.$item['key'], $item['label'] ?? $item['key'], $presses, $action);
+                $label = $item['label'] ?? $item['key'];
+                $mayBeHidden = isset($item['showsWith']);
+
+                $moves[] = new ScreenMove("item:{$item['key']}", $label, $presses, $action, $mayBeHidden);
             }
         }
 

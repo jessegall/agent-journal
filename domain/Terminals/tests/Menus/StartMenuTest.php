@@ -29,7 +29,7 @@ final class StartMenuTest extends EngineTestCase
         ], $screen->values);
 
         $this->assertSame(['header', 'list', 'field', 'button', 'keys'], array_column($screen->sections, 'type'));
-        $this->assertSame(['driver'], array_column($screen->sections[1]->items, 'key'));
+        $this->assertSame(['journal-connect', 'driver'], array_column($screen->sections[1]->items, 'key'));
         $this->assertSame('name', $screen->sections[2]->field->name);
         $this->assertSame('Work', $screen->sections[2]->field->value->get());
         $this->assertSame('start', $screen->sections[3]->key);

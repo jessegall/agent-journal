@@ -5,16 +5,23 @@ declare(strict_types=1);
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\PolledRoute;
 use App\Http\Support\MachineRoute;
+use App\Http\Support\SensitiveRoute;
+use Domain\Terminals\Http\Controllers\CheckMachineNetworkController;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;
+use Domain\Terminals\Http\Controllers\ConnectMachineController;
 use Domain\Terminals\Http\Controllers\EndTerminalChatController;
+use Domain\Terminals\Http\Controllers\OfferMachineController;
+use Domain\Terminals\Http\Controllers\OpenMachineSnapshotController;
 use Domain\Terminals\Http\Controllers\ReconnectTerminalChatController;
+use Domain\Terminals\Http\Controllers\ReportMachineController;
 use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
 use Domain\Terminals\Http\Controllers\ShowClientCommitController;
 use Domain\Terminals\Http\Controllers\ShowClientFilesController;
 use Domain\Terminals\Http\Controllers\ShowConnectionMenuController;
 use Domain\Terminals\Http\Controllers\ShowContextWindowController;
+use Domain\Terminals\Http\Controllers\ShowMachineLineController;
 use Domain\Terminals\Http\Controllers\ShowProfileMenuController;
 use Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController;
 use Domain\Terminals\Http\Controllers\ShowSettingsMenuController;
@@ -37,6 +44,36 @@ use Domain\Terminals\Menus\ProjectFilesMenu;
 use Domain\Terminals\Menus\StartMenuTab;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/settings/machines/line', OfferMachineController::class)
+    ->middleware(['auth', 'throttle:10,1'])
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('machines.offer');
+
+Route::get('/connect/{code}', ShowMachineLineController::class)
+    ->where('code', '[a-f0-9]{12}')
+    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
+    ->middleware(['throttle:10,1', 'cache.headers:no_store'])
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('machines.line');
+
+Route::post('/machines/connect', ConnectMachineController::class)
+    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
+    ->middleware(['throttle:10,1', 'cache.headers:no_store'])
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('machines.connect');
+
+Route::post('/machines/next', ReportMachineController::class)
+    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
+    ->middleware(['throttle:240,1', 'cache.headers:no_store'])
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->defaults(PolledRoute::DEFAULT, PolledRoute::UNTIL_WORK)
+    ->name('machines.next');
+
+Route::get('/machines/network/check', CheckMachineNetworkController::class)
+    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
+    ->middleware('cache.headers:no_store')
+    ->name('machines.network.check');
 
 // The journal command on the user's machine calls these with its linked folder's key, never with a session. The key is
 // checked before any count; a folder reads screens 120 times a minute and sends 60 other requests, counted apart.
@@ -121,6 +158,10 @@ Route::withoutMiddleware([
     PreventRequestForgery::class,
     ...MachineRoute::BROWSER_MIDDLEWARE,
 ])->middleware(ActAsDriverRun::class)->group(function (): void {
+    Route::post('/machines/snapshots', OpenMachineSnapshotController::class)
+        ->middleware('cache.headers:no_store')
+        ->name('machines.snapshots');
+
     /**
      * @deprecated Older terminal bundles keep using these addresses until their chats close.
      */

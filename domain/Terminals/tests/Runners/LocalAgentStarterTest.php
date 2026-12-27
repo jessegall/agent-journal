@@ -69,9 +69,11 @@ final class LocalAgentStarterTest extends EngineTestCase
         $start = $this->startsOf($parent)[0];
 
         $this->assertSame(
-            ['codex', 'gpt-6-luna', 'low', '', ''],
-            [$start->driver, $start->model, $start->effort, $start->branch, $start->previousRun],
+            ['codex', 'gpt-6-luna', 'low', ''],
+            [$start->driver, $start->model, $start->effort, $start->previousRun],
         );
+
+        $this->assertTrue($start->branch->isEmpty());
 
         $run = DriverRun::query()->withToken($start->token)->sole();
 

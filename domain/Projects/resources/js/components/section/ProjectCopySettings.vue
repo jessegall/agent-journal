@@ -1,0 +1,76 @@
+<script setup lang="ts">
+import { useForm } from "@inertiajs/vue3";
+import PageActionButton from "@components/button/PageActionButton.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
+import TerminalCommand from "@components/display/TerminalCommand.vue";
+import Field from "@components/form/Field.vue";
+import type { ProjectCopySettingsData } from "@generated/types/projects";
+import { translate } from "@shared/translate";
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    settings: ProjectCopySettingsData;
+}>();
+
+// ----------[ State ]----------
+
+const form = useForm({
+    prepareCommand: props.settings.prepareCommand ?? "",
+    alsoSend: props.settings.alsoSend.join("\n"),
+});
+
+// ----------[ Methods ]----------
+
+function save(): void {
+    if (props.settings.save.href === null) return;
+
+    form.transform((data) => ({
+        prepareCommand: data.prepareCommand.trim() || null,
+        alsoSend: data.alsoSend
+            .split("\n")
+            .map((path) => path.trim())
+            .filter(Boolean),
+    })).post(props.settings.save.href, {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => form.defaults(),
+    });
+}
+</script>
+
+<template>
+    <div class="grid gap-4 px-6 py-4">
+        <form class="grid gap-3" @submit.prevent="save">
+            <Field
+                v-model="form.prepareCommand"
+                :label="translate('projects.frontend.copy.prepare')"
+                :error="form.errors.prepareCommand"
+                multiline
+                :rows="2"
+            />
+            <Field
+                v-model="form.alsoSend"
+                :label="translate('projects.frontend.copy.also_send')"
+                :error="form.errors.alsoSend"
+                :placeholder="translate('projects.frontend.copy.paths')"
+                multiline
+                :rows="2"
+            />
+            <PrimaryButton v-if="form.isDirty" class="justify-self-start" :disabled="form.processing" type="submit">
+                {{ settings.save.label }}
+            </PrimaryButton>
+        </form>
+        <div class="grid gap-2">
+            <p v-if="settings.folders.length" class="font-medium">{{ translate("projects.frontend.copy.folders") }}</p>
+            <ul v-if="settings.folders.length" class="grid list-none gap-1">
+                <li v-for="folder in settings.folders" :key="folder.machine" class="grid">
+                    <span>{{ folder.machine }}</span>
+                    <span class="break-all text-text-3">{{ folder.folder }}</span>
+                </li>
+            </ul>
+            <PageActionButton class="justify-self-start" :action="settings.link" />
+            <TerminalCommand v-if="settings.linkLine" :command="settings.linkLine" />
+        </div>
+    </div>
+</template>

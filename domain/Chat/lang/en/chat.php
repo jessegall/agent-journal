@@ -134,6 +134,8 @@ return [
 
     'chat_start_refused.unknown_choice' => 'This journal has no choice of a :choice now.',
     'chat_start_refused.unknown_project' => 'No project with this id is ready to work in, so no chat was started. Take the id from projects_index, or leave the project out for a chat without one. A project that was just created needs a moment before its files are ready.',
+    'chat_start_refused.machines_unavailable' => 'Connected machines are unavailable.',
+    'chat_start_refused.machine_needs_project' => 'Choose a project and open its repository to start on a machine.',
     'chat_start_refused.without_held_account' => 'The new agent needs a :provider account in the journal: yours is the sign-in on the user\'s own machine. Ask the user to add one on the Accounts page.',
     'chat_start_refused.without_user' => 'Only an agent that works in a chat with a user starts a new chat. Tell the agent you work for that one is needed.',
 
@@ -381,6 +383,8 @@ return [
     'frontend.menu.chat_switcher.new_chat_named' => 'New chat “:words”',
     'frontend.menu.chat_switcher.none' => 'No matching chats',
     'frontend.new_chat.no_account' => 'Add an account to start a chat',
+    'frontend.new_chat.machine' => 'Machine',
+    'frontend.new_chat.server' => 'Server',
     'frontend.new_chat.placeholder' => 'Start a chat',
     'frontend.new_chat.repository' => 'Agents may use :name',
     'frontend.new_chat.send' => 'Send',
@@ -532,6 +536,7 @@ return [
     'mcp.tools.start_chat.message.description' => 'What the new agent is to do. It knows only what you write here.',
     'mcp.tools.start_chat.model.description' => 'The model of the new agent; yours when left out.',
     'mcp.tools.start_chat.profile.description' => 'The id of the profile it works by, from profiles_index. Its image gives the programs, and only an agent with a profile reaches the Docker of its project. Its model and effort are used unless you name others.',
+    'mcp.tools.start_chat.machine.description' => 'The name of one of the user’s connected machines. Supply the project when choosing a machine.',
     'mcp.tools.start_chat.project.description' => 'The id of the project it works in, from projects_index, or from projects_create with a remote and branch for a project of a Git repository. Leave it out for a chat without a project.',
     'mcp.tools.start_chat.title.description' => 'The title of the chat, in a few words.',
 

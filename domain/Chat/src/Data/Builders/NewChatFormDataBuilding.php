@@ -135,6 +135,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the machines set.
+     *
+     * @param  list<string>  $machines
+     * @return self
+     */
+    public function machines(array $machines): self
+    {
+        return $this->with('machines', $machines);
+    }
+
+    /**
      * The NewChatFormData of the values set; refused while a required value is missing.
      *
      * @return NewChatFormData

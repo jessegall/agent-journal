@@ -41,6 +41,8 @@ final readonly class StartTerminalSessionController
             $provider,
             $request->chat(),
             $request->chosenAccountId($provider),
+            $request->executionHost(),
+            $request->project()->linkedFolder(),
         );
 
         /**

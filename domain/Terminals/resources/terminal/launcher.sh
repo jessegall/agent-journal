@@ -34,6 +34,11 @@ main() {
     local JOURNAL_ORIGIN JOURNAL_SCREEN_KEY
     show_help "$@"
     use_temporary_root
+    if [ "${1:-}" = machine-agent ] && [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
+        keep_work_folder
+        start_machine_agent "$(cat "$JOURNAL_SERVER_FOLDER/origin")"
+        exit $?
+    fi
     # The journal's screens a choice leads to are read from here, with the folder's key.
     JOURNAL_ORIGIN=$(cat "$JOURNAL_SERVER_FOLDER/origin")
     JOURNAL_SCREEN_KEY=$(cat "$JOURNAL_SERVER_FOLDER/key")
@@ -186,12 +191,20 @@ register_chat() {
     local origin=$1 key=$2 token=$3 start=$4 values=$5 digest terminal reply
     digest=$(printf '%s' "$token" | sha256_of)
     terminal="tty-$(make_secret | cut -c1-8)"
-    reply=$(printf '%s\n' "$values" | jq -r -f "$JOURNAL_BUNDLE/curl-values.jq" |
+    reply=$({ printf '%s\n' "$values" | jq -r -f "$JOURNAL_BUNDLE/curl-values.jq"; machine_request_header "$origin"; } |
         send_signed_lines "$key" --fail --max-time 20 --data-urlencode "terminal=$terminal" \
             --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
             --header "Journal-Typing: $(print_typing_support)" --header 'Accept: application/json' \
             "$origin/terminal/sessions") || return 1
     printf '%s' "$reply" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, driverLabel, deliveryMethod, chatAddress}'
+}
+
+machine_request_header() {
+    local file="${XDG_CONFIG_HOME:-$HOME/.config}/journal/connect/machine.json"
+    [ -s "$file" ] || return 0
+    jq -r --arg origin "$1" '
+        select(.address == $origin) | .key | select(test("^[a-f0-9]{64}$")) | "header = \"Journal-Machine: \(.)\""
+    ' "$file"
 }
 
 stop_unregistered() {

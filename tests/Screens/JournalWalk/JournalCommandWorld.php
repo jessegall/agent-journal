@@ -16,6 +16,7 @@ enum JournalCommandWorld: string
     use ComparesSelf;
 
     case NotLinked = 'a folder without a journal';
+    case ConnectedMachine = 'Journal Connect outside a linked folder';
     case UnknownFolder = 'a folder with a link the user did not make on this machine';
     case FirstChat = 'a linked folder without a chat';
     case SeveralJournals = 'a folder linked to two journals';
@@ -58,8 +59,20 @@ enum JournalCommandWorld: string
      */
     public function passingMove(WalkedScreen $screen, int $visit): ScreenMove|null
     {
+        if ($this->is(self::ConnectedMachine)) {
+            $choice = match ($screen->key) {
+                'machine-home' => $visit === 1 ? 'item:open' : 'item:stop',
+                'machine-window' => 'key:text:b',
+                'machine-confirmation' => 'item:accept',
+                default => 'key:escape',
+            };
+
+            return $screen->move($choice);
+        }
+
         $moves = match ($this) {
             self::NotLinked,
+            self::ConnectedMachine,
             self::FirstChat,
             self::SwitchKey,
             self::Updates,
@@ -98,6 +111,7 @@ enum JournalCommandWorld: string
     {
         return match ($this) {
             self::NotLinked => ['folder-not-connected'],
+            self::ConnectedMachine => ['machine-home', 'machine-window', 'machine-confirmation'],
             self::UnknownFolder => ['unknown-folder'],
             self::FirstChat => ['start', 'start-choice model', 'connection', 'project-files', 'profiles', 'chats'],
             self::SeveralJournals => ['choose-server'],

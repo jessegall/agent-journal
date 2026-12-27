@@ -139,6 +139,7 @@ final class ScreenTour
 
             if ($passingMove === null) {
                 $this->map->add($screen);
+                $this->leaveOutHiddenRows($session, $screen);
             }
 
             $move = $passingMove ?? $this->map->moveOn($screen);
@@ -151,6 +152,22 @@ final class ScreenTour
         }
 
         $session->press('ctrl+c');
+    }
+
+    /**
+     * Notes the moves of the rows this screen does not show now as taken, as nobody can choose them.
+     */
+    private function leaveOutHiddenRows(TerminalSession $session, WalkedScreen $screen): void
+    {
+        $shown = $session->screen()->text();
+
+        foreach ($screen->moves as $move) {
+            $hasFixedLabel = ! str_contains($move->label, '{');
+
+            if ($move->mayBeHidden && $hasFixedLabel && ! str_contains($shown, $move->label)) {
+                $this->map->note($screen, $move);
+            }
+        }
     }
 
     /**

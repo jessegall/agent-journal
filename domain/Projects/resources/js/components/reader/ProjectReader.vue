@@ -5,6 +5,7 @@ import WayCards from "@components/list/WayCards.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import PageTabs from "@components/tabs/PageTabs.vue";
 import ProjectFacts from "../section/ProjectFacts.vue";
+import ProjectCopySettings from "../section/ProjectCopySettings.vue";
 import ProjectFiles from "../section/ProjectFiles.vue";
 import ProjectMoments from "../section/ProjectMoments.vue";
 import ProjectNotice from "../section/ProjectNotice.vue";
@@ -21,7 +22,7 @@ import type { ProjectShowPage } from "@generated/types/projects";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<ProjectShowPage, "reader" | "sections" | "isMachineOnline">>();
+const props = defineProps<Pick<ProjectShowPage, "reader" | "sections" | "isMachineOnline" | "copySettings">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -119,6 +120,11 @@ function showPresence(): void {
                         <template v-for="section in sideSections" :key="section.title">
                             <ProjectSection :section="section" />
                         </template>
+                        <ProjectCopySettings
+                            v-if="copySettings"
+                            :key="copySettings.save.href ?? copySettings.save.label"
+                            :settings="copySettings"
+                        />
                         <ProjectMoments :title="sections.momentsTitle" :moments="sections.moments" />
                         <ProjectFacts :title="sections.factsTitle" :fields="sections.fields" />
                     </div>

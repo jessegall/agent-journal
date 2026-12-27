@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Delegation\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
@@ -31,6 +32,7 @@ final class DispatchedAgentData extends JournalData
      * @param  Option<string>  $provider  whose agent it is; none when that is not known
      * @param  Option<string>  $model
      * @param  Option<string>  $effort
+     * @param  Option<string>  $placement
      */
     public function __construct(
         #[Ulid]
@@ -46,6 +48,7 @@ final class DispatchedAgentData extends JournalData
         public readonly Option $provider,
         public readonly Option $model,
         public readonly Option $effort,
+        public readonly Option $placement = new None(),
     ) {}
 
     /**
@@ -57,6 +60,7 @@ final class DispatchedAgentData extends JournalData
      * @param  WorkspaceMode  $mode
      * @param  string  $inboxId
      * @param  AgentChoice  $choice
+     * @param  Option<string>  $placement
      * @return self
      */
     public static function of(
@@ -66,6 +70,7 @@ final class DispatchedAgentData extends JournalData
         WorkspaceMode $mode,
         string $inboxId,
         AgentChoice $choice,
+        Option $placement = new None(),
     ): self {
         return new self(
             $child->id,
@@ -78,6 +83,7 @@ final class DispatchedAgentData extends JournalData
             new Some($choice->driver->key()),
             new Some($choice->model),
             new Some($choice->effort),
+            $placement,
         );
     }
 

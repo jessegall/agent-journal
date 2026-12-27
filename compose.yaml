@@ -131,6 +131,22 @@ services:
         depends_on:
             - app
 
+    # Gives a local machine only the paths it needs, on a separate port with a certificate of its own.
+    machine-connect:
+        profiles: [machine-connect]
+        labels:
+            journal.role: Machine connections
+        image: ${COMPOSE_PROJECT_NAME}-web
+        restart: unless-stopped
+        command: [caddy, run, --config, /etc/caddy/ConnectCaddyfile, --adapter, caddyfile]
+        ports:
+            - "${MACHINE_CONNECT_IPV4:-127.0.0.1}:54719:54719"
+        volumes:
+            - ./.docker/web/ConnectCaddyfile:/etc/caddy/ConnectCaddyfile:ro
+            - ./storage/connect-certificate:/connect:ro
+        depends_on:
+            - web
+
     # Answers the hooks around the tools of agents (rust/hooks). The front door reaches it at hooks:54711. It reads what
     # agents send, so it gets as little as can be: no setting but the ones named here, no file to write, no right of the
     # system, and no way out of its network, which only the front door, the app and the database are on.

@@ -54,7 +54,7 @@ start_apart() (
     export JOURNAL_PARENT_PID
     unset JOURNAL_SEGMENT JOURNAL_COMMANDS_FOLDER
     unset JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_DISPLAY_FOLDER JOURNAL_SESSION_FILE JOURNAL_CONTEXT_USAGE_READER \
-        JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER JOURNAL_CONTEXT_WINDOW
+        JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER JOURNAL_CONTEXT_WINDOW JOURNAL_MACHINE_RUN
     forget_driver_sessions
     shorten_subagents_log
     # A Mac has no setsid; its shell makes the process group itself.
@@ -84,6 +84,90 @@ start_subagent() {
     start_driver "$1" "$values" "$(start_value "$values" token)"
 }
 
+# Starts a headless driver in the project copy the connected machine already prepared for this run.
+start_machine_agent() {
+    local values driver
+    values=$(cat)
+    driver=$(start_value "$values" driver)
+    JOURNAL_HEADLESS=yes
+    export JOURNAL_HEADLESS
+    unset SUBAGENT_LOGIN_KEY SUBAGENT_LOGIN
+    SUBAGENT_LOGIN_KEY=$(start_value "$values" loginKey)
+    forget_driver_sessions
+    . "$JOURNAL_BUNDLE/lib/machine-process.sh"
+    note_machine_process "$JOURNAL_MACHINE_RUN/launcher.pid" "$$" || exit 1
+    [ ! -e "$JOURNAL_MACHINE_RUN/stop" ] || exit 1
+    command -v "$driver" > /dev/null 2>&1 ||
+        refuse_subagent "$values" "$(print_text launcher.program_missing driver "$(start_value "$values" driverLabel)")"
+    start_driver "$1" "$values" "$(start_value "$values" token)"
+}
+
+# Returns the committed branch of a machine run before its own token ends.
+return_machine_branch() (
+    local run=$1 origin project address branch bundle base head
+    [ ! -f "$run/returned" ] || return 0
+    . "$JOURNAL_BUNDLE/lib/private-paths.sh"
+    . "$JOURNAL_BUNDLE/lib/branch-bundle.sh"
+    . "$JOURNAL_BUNDLE/lib/bundle-parts.sh"
+    origin=$(read_origin) || return 1
+    project="$run/project.json"
+    address=$(bundle_address "$origin" "$(jq -r '.projectId' "$project")" "$(jq -r '.returnId' "$project")") || return 1
+    branch=$(jq -er '.branch | strings' "$project") || return 1
+    base=$(jq -er '.commit | strings' "$project") || return 1
+    head=$(bundle_git -C "$JOURNAL_PROJECT_ROOT" rev-parse --verify HEAD) || return 1
+    [ "$base" != "$head" ] || return 0
+    bundle="$run/return.bundle"
+
+    [ -f "$bundle" ] || pack_branch_bundle "$JOURNAL_PROJECT_ROOT" "$head" "$branch" "$bundle" \
+        "$(cat "$JOURNAL_BUNDLE/private-files")" "$base" > /dev/null || return 1
+    upload_bundle "$JOURNAL_TOKEN" "$address" "$bundle" && : > "$run/returned"
+)
+
+# Uploads the branch and loose work after a turn reaches its end.
+return_machine_snapshot() (
+    local run=$1 origin offer address branch project bundle known work
+    . "$JOURNAL_BUNDLE/lib/private-paths.sh"
+    . "$JOURNAL_BUNDLE/lib/branch-bundle.sh"
+    . "$JOURNAL_BUNDLE/lib/bundle-parts.sh"
+    . "$JOURNAL_BUNDLE/lib/private-bundle.sh"
+    origin=$(read_origin) || return 1
+    work=$(mktemp -d "$run/snapshot.XXXXXX") || return 1
+    trap 'rm -rf -- "$work"' 0
+    offer="$work/offer.json"
+    send_signed "$JOURNAL_TOKEN" --fail --max-time 12 --data '' \
+        --output "$offer" "$origin/machines/snapshots" || return 1
+    project=$(jq -er '.projectId' "$offer") || return 1
+    bundle=$(jq -er '.bundleId' "$offer") || return 1
+    branch=$(jq -er '.branch | strings' "$offer") || return 1
+    known=$(jq -r '.knownCommit // ""' "$offer")
+    address=$(bundle_address "$origin" "$project" "$bundle") || return 1
+    pack_branch_snapshot "$JOURNAL_PROJECT_ROOT" "$branch" "$work/snapshot.bundle" \
+        "$(cat "$JOURNAL_BUNDLE/private-files")" "$known" > /dev/null || return 1
+    upload_bundle "$JOURNAL_TOKEN" "$address" "$work/snapshot.bundle" || return 1
+    return_snapshot_extras "$origin" "$project" "$offer" "$work"
+)
+
+return_snapshot_extras() {
+    local origin=$1 project=$2 offer=$3 work=$4 bundle paths address
+    bundle=$(jq -er '.extras.bundleId | strings' "$offer") || return 0
+    paths=$(jq -er '.extras.paths[]' "$offer") || return 1
+    address=$(bundle_address "$origin" "$project" "$bundle") || return 1
+    pack_private_files "$JOURNAL_PROJECT_ROOT" "$paths" "$work/extras.bundle" || return 1
+    upload_bundle "$JOURNAL_TOKEN" "$address" "$work/extras.bundle"
+}
+
+snapshot_before_move() {
+    local run=${JOURNAL_MACHINE_RUN:-} asked now
+    [ -n "$run" ] && [ -f "$run/snapshot-requested" ] && [ ! -f "$run/move-snapshot-sent" ] || return 0
+    now=$(date +%s)
+    asked=$(cat "$run/move-snapshot-at" 2> /dev/null) || asked=0
+    [ "$((now - asked))" -ge 10 ] || return 0
+    printf '%s\n' "$now" > "$run/move-snapshot-at"
+    if return_machine_snapshot "$run"; then
+        : > "$run/move-snapshot-sent"
+    fi
+}
+
 # Ends the subagent before its first turn, with the reason for its parent: refuse_subagent <values> <reason>
 refuse_subagent() {
     JOURNAL_TOKEN=$(start_value "$1" token)
@@ -104,7 +188,10 @@ run_headless() {
     sh "$JOURNAL_BUNDLE/wait-for-work.sh" "$driver" "$config" "$JOURNAL_PROJECT_ROOT" > /dev/null 2>&1 &
     waiter=$!
     while [ -z "$failure" ] && is_subagent_wanted "$config"; do
-        if [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ]; then
+        snapshot_before_move
+        if [ -n "${JOURNAL_MACHINE_RUN:-}" ] && [ -f "$JOURNAL_MACHINE_RUN/snapshot-requested" ]; then
+            sleep 1
+        elif [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ]; then
             mv "$JOURNAL_DISPLAY_FOLDER/wake-line" "$config/prompt"
             await_journal "$config"
             pull_context_window
@@ -112,6 +199,10 @@ run_headless() {
                 run_headless_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
                 session=$(read_turn_session "$config" "$session")
                 printf '%s\n' "$session" > "$config/session"
+                if [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
+                    return_machine_branch "$JOURNAL_MACHINE_RUN" || :
+                    return_machine_snapshot "$JOURNAL_MACHINE_RUN" || :
+                fi
             else
                 failure=$(read_login_refusal)
             fi
@@ -128,6 +219,7 @@ run_headless() {
 # Whether its parent's driver still runs and the journal still knows its run.
 is_subagent_wanted() {
     [ -d "$1" ] && [ ! -e "$1/disconnected" ] || return 1
+    [ -z "${JOURNAL_MACHINE_RUN:-}" ] || [ ! -e "$JOURNAL_MACHINE_RUN/stop" ] || return 1
     [ -z "${JOURNAL_PARENT_PID:-}" ] || kill -0 "$JOURNAL_PARENT_PID" 2> /dev/null
 }
 
@@ -189,7 +281,11 @@ run_headless_turn() {
         if [ -e "$JOURNAL_DISPLAY_FOLDER/interrupt" ] || ! is_subagent_wanted "$config"; then
             rm -f -- "$JOURNAL_DISPLAY_FOLDER/interrupt"
             stopped=yes
-            kill -s TERM -- "-$turn" 2> /dev/null
+            if [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
+                sh -c '. "$1" && end_tree "$2"' - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$turn"
+            else
+                kill -s TERM -- "-$turn" 2> /dev/null
+            fi
         fi
         sleep 1
     done

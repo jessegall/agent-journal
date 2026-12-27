@@ -36,6 +36,8 @@ final readonly class StartTerminalSessionCommand extends TerminalCommand impleme
      * @param  AccountProvider  $provider
      * @param  CreateTerminalChatData  $chat
      * @param  Option<string>  $accountId
+     * @param  Option<string>  $executionHost
+     * @param  Option<string>  $linkedFolder
      */
     public function __construct(
         #[Target(Project::class)]
@@ -45,5 +47,7 @@ final readonly class StartTerminalSessionCommand extends TerminalCommand impleme
         public AccountProvider $provider,
         public CreateTerminalChatData $chat,
         public Option $accountId = new None(),
+        public Option $executionHost = new None(),
+        public Option $linkedFolder = new None(),
     ) {}
 }

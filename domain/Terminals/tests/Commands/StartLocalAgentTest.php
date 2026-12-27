@@ -36,7 +36,7 @@ final class StartLocalAgentTest extends EngineTestCase
 
         $this->assertTrue($chat->is_in_copy);
         $this->assertSame($parent->agent_actor_id, $chat->parent_actor_id->get());
-        $this->assertSame([$chat->copy_branch->get()], array_column($this->startsOf($parent), 'branch'));
+        $this->assertSame($chat->copy_branch->get(), $this->startsOf($parent)[0]->branch->get());
     }
 
     public function test_an_agent_without_a_connected_terminal_starts_none(): void

@@ -25,12 +25,14 @@ final readonly class ScreenMove
      * @param  string  $label
      * @param  list<string>  $presses
      * @param  string  $action
+     * @param  bool  $mayBeHidden  whether its row shows only while a value of the screen holds something
      */
     public function __construct(
         public string $key,
         public string $label,
         public array $presses,
         public string $action,
+        public bool $mayBeHidden = false,
     ) {}
 
     /**

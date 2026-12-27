@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Shell;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\QueueSlotHolder;
 use App\Engine\Shell\Models\Process;
 
@@ -23,11 +25,12 @@ final readonly class QueueSlotReader
     /**
      * What runs in the slots now, the one that runs longest first.
      *
+     * @param  Option<string>  $host
      * @return list<QueueSlotHolder>
      */
-    public function holders(): array
+    public function holders(Option $host = new None()): array
     {
-        $running = Process::query()->usingQueueSlot()
+        $running = Process::query()->usingQueueSlot()->onExecutionHost($host)
             ->oldest('started_at')
             ->limit(self::HOLDERS_LIMIT)
             ->get(['id', 'actor_id', 'name', 'command', 'number', 'started_at']);

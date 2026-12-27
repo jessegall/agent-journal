@@ -45,7 +45,7 @@ final class AllowFolderAgentsTest extends EngineTestCase
 
         $this->dispatch(new CreateProjectLinkCommand($project->id));
 
-        $code = $this->linkOf($project)->oneTimeCode()->get();
+        $code = $project->links()->waitingForMachine()->sole()->oneTimeCode()->get();
 
         $this->sendReport($project, $code, '/Users/someone/another');
 

@@ -33,9 +33,7 @@ final readonly class LinkProjectFolderController
             ...$request->reported(),
         ]);
 
-        $this->commands->dispatch(new LinkProjectFolderCommand($project->id, $data));
-
-        $key = $project->refresh()->getLink()->key()->getOrThrow(ProjectRefused::linkCodeRefused());
+        $key = $this->commands->dispatch(new LinkProjectFolderCommand($project->id, $data));
 
         return new Response("status=linked\nkey={$key}\n", 200, [
             'Content-Type' => 'text/plain',

@@ -19,6 +19,7 @@ show_start_screen() {
     refresher=$!
     while :; do
         status=0
+        read_machine_window_status "$folder/values.json.more"
         run_screen "$folder/screen.json" "$folder/values.json" || status=$?
         [ "$status" -ne 0 ] || status=$(jq -r '.ended // 0' "$folder/values.json")
         if [ "$status" != 0 ] || [ -s "$folder/continued" ]; then
@@ -44,6 +45,20 @@ show_start_screen() {
     fi
     rm -rf -- "$folder"
     [ "$status" = 0 ] || end_start_screen "$status"
+}
+
+# The start screen shows the worker on this machine as a separate row.
+read_machine_window_status() {
+    local values=$1 machine="${XDG_CONFIG_HOME:-$HOME/.config}/journal/connect"
+    [ -s "$machine/machine.json" ] && [ -s "$machine/state/dashboard.json" ] || return 0
+    jq -ce '{machine_status: ([.label, (.active // 0 | tostring)] | join(" · "))}' \
+        "$machine/state/dashboard.json" > "$values"
+}
+
+action_open_machine_window() {
+    local machine="${XDG_CONFIG_HOME:-$HOME/.config}/journal/connect"
+    [ ! -f "$machine/connect-window.sh" ] || sh "$machine/connect-window.sh" "$machine/machine.json" < /dev/tty > /dev/tty 2> /dev/tty
+    return 3
 }
 
 # Sends Start with the values of the screen the user saw, not of one read since.

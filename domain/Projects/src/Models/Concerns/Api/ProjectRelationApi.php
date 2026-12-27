@@ -14,6 +14,7 @@ trait ProjectRelationApi
 {
     use ProjectJoinedProjectApi;
     use ProjectLinkApi;
+    use ProjectLinksApi;
     use ProjectStoragesApi;
     use ProjectDockerStoresApi;
     use ProjectDockerStoreOfApi;

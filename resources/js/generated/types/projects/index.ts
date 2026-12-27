@@ -30,6 +30,16 @@ export type BackupDisk = 'other' | 'same' | 'unknown';
 export type BreakOffStorageOperationData = {
 readonly error: string,
 };
+export type BundleManifestData = {
+readonly bytes: number,
+readonly digest: string,
+};
+export type BundleSource = 'server' | 'terminal' | 'machine' | 'snapshot' | 'depot' | 'snapshot_depot' | 'project' | 'project_return';
+export type BundleStatus = 'waiting' | 'checking' | 'ready' | 'refused' | 'published';
+export type ChangeProjectCopyData = {
+readonly alsoSend: string[],
+readonly prepareCommand: string | null,
+};
 export type ChangeProjectDockerData = {
 readonly action: DockerAction,
 };
@@ -399,6 +409,20 @@ layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type OpenProjectBundleData = {
+readonly sourceRunId: string,
+readonly readerRunId: string,
+readonly branch: string,
+readonly source: BundleSource,
+readonly requestedCommit?: string,
+};
+export type PackedBundle = {
+readonly commit: string,
+readonly manifest: BundleManifestData,
+};
+export type PackedPrivateFiles = {
+readonly manifest: BundleManifestData,
+};
 export type PreparedCheckoutData = {
 readonly commit: string | null,
 readonly branch: string | null,
@@ -439,6 +463,25 @@ readonly isRestoreTested: boolean,
 readonly restoreFault: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly root: ProjectResource | null,
+};
+export type ProjectBundleResource = {
+readonly id: string,
+readonly projectId: string,
+readonly sourceRunId: string,
+readonly readerRunId: string,
+readonly extrasBundleId: string | null,
+readonly branch: string,
+readonly requestedCommit: string | null,
+readonly commit: string | null,
+readonly source: BundleSource,
+readonly status: BundleStatus,
+readonly manifest: BundleManifestData | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly knownCommit: string | null,
+readonly prepareCommand: string | null,
+readonly privatePaths: string[],
 readonly root: ProjectResource | null,
 };
 export type ProjectCardData = {
@@ -506,6 +549,17 @@ export type ProjectCheckoutStatus = 'preparing' | 'ready' | 'failed' | 'ended';
 export type ProjectCommitData = {
 readonly branch: string,
 readonly commit: string,
+};
+export type ProjectCopySettingsData = {
+readonly alsoSend: string[],
+readonly save: PageActionData,
+readonly link: PageActionData,
+readonly folders: {
+machine: string,
+folder: string,
+}[],
+readonly linkLine: string | null,
+readonly prepareCommand: string | null,
 };
 export type ProjectDockerData = {
 readonly note: string,
@@ -657,6 +711,7 @@ readonly lastBackup: ProjectBackupResource | null,
 readonly lastFill: StorageOperationResource | null,
 readonly lastOperation: StorageOperationResource | null,
 readonly link?: ProjectLinkResource | null,
+readonly links: ProjectLinkResource[] | null,
 readonly newestVolumeStorage?: ProjectStorageResource | null,
 readonly operations: StorageOperationResource[] | null,
 readonly preparingOperation: StorageOperationResource | null,
@@ -696,6 +751,7 @@ readonly rows: ProjectRowData[],
 };
 export type ProjectShowPage = {
 reader: RecordReaderData,
+copySettings: ProjectCopySettingsData | null,
 sections: ProjectPageData,
 isMachineOnline: boolean,
 folderListing?: FolderListingData,
@@ -855,6 +911,11 @@ readonly href: string,
 };
 export type RequestFolderAccessData = {
 readonly folder: string,
+};
+export type ReturnedBundle = {
+readonly runId: string,
+readonly commit: string | null,
+readonly digest: string | null,
 };
 export type SetupProjectData = {
 readonly projectId: string,
@@ -1072,6 +1133,12 @@ readonly digest: string,
 readonly keyReference: string,
 readonly disk: BackupDisk,
 };
+export const bundleManifestLimits = {
+    "bytes": 9223372036850581503
+}
+export const changeProjectCopyLimits = {
+    "prepareCommand": 4096
+}
 export const cloneProjectRepositoryLimits = {
     "branch": 250
 }

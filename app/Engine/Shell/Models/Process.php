@@ -121,6 +121,7 @@ use Override;
  * @property ClearableOption<int> $memory_megabytes
  * @property ClearableOption<string> $repeat_key
  * @property ProcessSource $source
+ * @property ClearableOption<string> $execution_host
  * @property-read DriverRun|null $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
@@ -156,6 +157,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofToolCalls(list<string> $toolCallIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> onExecutionHost(\App\Engine\Options\Option<string> $host)
  * @method static \App\Engine\Domains\ModelQuery<static> onMachineOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInTurnOf(\App\Engine\Sessions\Models\DriverRun $run)
@@ -303,6 +305,7 @@ final class Process extends RootModel implements
      * @var list<string>
      */
     protected $hidden = [
+        'execution_host',
         'queue_order',
         'is_short',
         'is_external',
@@ -335,6 +338,7 @@ final class Process extends RootModel implements
             'type' => ProcessType::class,
             'source' => ProcessSource::class,
             'run_id' => ClearableOption::class,
+            'execution_host' => ClearableOption::class,
             'journal_work' => ClearableOption::class,
             'work_subject' => ClearableOption::class,
             'added_subjects' => 'array',
@@ -1174,7 +1178,7 @@ final class Process extends RootModel implements
             return 0;
         }
 
-        return self::query()->queuedInBackground()->aheadOf($this)->count() + 1;
+        return self::query()->queuedInBackground()->onExecutionHost($this->execution_host)->aheadOf($this)->count() + 1;
     }
 
     /**
@@ -1184,19 +1188,26 @@ final class Process extends RootModel implements
      */
     public static function queuePositions(): array
     {
-        $waiting = self::query()->queuedInBackground()->oldest('queue_order')->get(['id', 'is_short']);
+        $waiting = self::query()->queuedInBackground()->oldest('queue_order')->get([
+            'id',
+            'is_short',
+            'execution_host',
+        ]);
+
         $positions = [];
-        $count = 0;
-        $shortCount = 0;
+        $counts = [];
+        $shortCounts = [];
 
         foreach ($waiting as $process) {
-            $count++;
+            $host = $process->execution_host->getOrElse('journal');
+
+            $counts[$host] = isset($counts[$host]) ? $counts[$host] + 1 : 1;
 
             if ($process->is_short) {
-                $shortCount++;
+                $shortCounts[$host] = isset($shortCounts[$host]) ? $shortCounts[$host] + 1 : 1;
             }
 
-            $positions[$process->id] = $process->is_short ? $shortCount : $count;
+            $positions[$process->id] = $process->is_short ? $shortCounts[$host] : $counts[$host];
         }
 
         return $positions;
@@ -1411,6 +1422,8 @@ final class Process extends RootModel implements
         $this->setActor($actor);
 
         $this->setRun($run);
+
+        $this->execution_host = $run->machineRun()->execution_host;
 
         $this->working_folder = $run->working_folder;
         $this->added_subjects = $run->added_subjects;
@@ -1865,6 +1878,24 @@ final class Process extends RootModel implements
             ->whereNull('stop_failed_at')
             ->whereNotIn('type', ProcessType::STARTING_AT_ONCE)
             ->where('is_external', false);
+    }
+
+    /**
+     * Limits results to a single execution host, with the original queue for work without a host id.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<string>  $host
+     */
+    #[Scope]
+    protected function onExecutionHost(Builder $query, Option $host = new None()): void
+    {
+        foreach ($host as $id) {
+            $query->where('execution_host', $id);
+
+            return;
+        }
+
+        $query->whereNull('execution_host');
     }
 
     /**

@@ -5,8 +5,16 @@ set +x
 set -u
 
 main() {
-    local client
-    client=$(find_client) || stop_uninstalled
+    local client machine="${XDG_CONFIG_HOME:-$HOME/.config}/journal/connect"
+    if [ "${1:-}" = connect ] && [ -f "$machine/connect-window.sh" ]; then
+        exec sh "$machine/connect-window.sh" "$machine/machine.json"
+    fi
+    if ! client=$(find_client); then
+        if [ "$#" -eq 0 ] && [ -f "$machine/connect-window.sh" ]; then
+            exec sh "$machine/connect-window.sh" "$machine/machine.json" --home
+        fi
+        stop_uninstalled
+    fi
     JOURNAL_BUNDLE=$client
     JOURNAL_START_FOLDER=$(find_start_folder "$0") || exit 1
     export JOURNAL_BUNDLE JOURNAL_START_FOLDER

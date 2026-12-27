@@ -12,6 +12,30 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class DelegationRefused extends DomainRefusal
 {
     /**
+     * The journal has no provider that starts agents on a named machine.
+     */
+    public static function machinesUnavailable(): self
+    {
+        return new self('machines_unavailable', __('delegation.refused.machines_unavailable'), 'machine');
+    }
+
+    /**
+     * An image requires a server rather than a connected machine.
+     */
+    public static function machineHasNoImages(): self
+    {
+        return new self('machine_image', __('delegation.refused.machine_image'), 'image');
+    }
+
+    /**
+     * A connected machine always gives the agent a separate copy.
+     */
+    public static function machineNeedsCopy(): self
+    {
+        return new self('machine_needs_copy', __('delegation.refused.machine_needs_copy'), 'workspaceMode');
+    }
+
+    /**
      * Refuses an automation outside a chat.
      */
     public static function needsChat(): self

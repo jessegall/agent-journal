@@ -422,6 +422,13 @@ export type LeftOutAgent = {
 readonly agent: string,
 readonly reason: string,
 };
+export type MachineAgentStart = {
+readonly name: string,
+readonly origin: undefined,
+readonly options: AgentStartOptions,
+readonly commit: string | null,
+readonly project: string | null,
+};
 export type MainAgentStatus = 'working' | 'idle' | 'offline';
 export type MessageBatch = {
 readonly text: string,
@@ -502,6 +509,7 @@ export type StartStepStatus = 'waiting' | 'running' | 'done' | 'failed';
 export type StartedConversationData = {
 readonly agentActorId: string,
 readonly inbox: undefined,
+readonly placement: string | null,
 };
 export type SwitchAgentAccountData = {
 readonly model: string,

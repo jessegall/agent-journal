@@ -58,6 +58,34 @@ final class FrontDoorTest extends EngineTestCase
 
     #[TestWith([self::CUSTOM_SERVER])]
     #[TestWith([self::CLUSTER])]
+    public function test_the_connection_line_stays_out_of_the_access_log(string $file): void
+    {
+        $settings = File::get(base_path($file));
+
+        $this->assertStringContainsString('@connect_line path /connect/* /settings/machines/line /machines/connect', $settings);
+        $this->assertStringContainsString('log_skip @connect_line', $settings);
+    }
+
+    #[TestWith([self::CUSTOM_SERVER])]
+    #[TestWith([self::CLUSTER])]
+    public function test_the_tunnel_keeps_machine_requests_behind_an_explicit_allowlist(string $file): void
+    {
+        $settings = File::get(base_path($file));
+        $tunnel = self::blockOf(':54707', $settings);
+        $machines = self::blockOf('(machine_tunnel)', $settings);
+
+        $this->assertStringContainsString('uri /machine-tunnel/check', $machines);
+        $this->assertStringContainsString('request_header -Cookie', $tunnel);
+        $this->assertStringContainsString('method GET', $tunnel);
+        $this->assertStringContainsString('method POST', $tunnel);
+        $this->assertStringContainsString('/machines/next /machines/snapshots', $tunnel);
+        $this->assertStringNotContainsString('/login', str_replace('/terminal/sessions/login', '', $tunnel));
+        $this->assertStringNotContainsString('/settings/*', $tunnel);
+        $this->assertMatchesRegularExpression('/handle \{\n\s*respond 404\n\s*\}/', $tunnel);
+    }
+
+    #[TestWith([self::CUSTOM_SERVER])]
+    #[TestWith([self::CLUSTER])]
     public function test_the_app_waits_for_the_largest_files_as_long_as_the_door_lets_them_come_in(string $file): void
     {
         $settings = File::get(base_path($file));

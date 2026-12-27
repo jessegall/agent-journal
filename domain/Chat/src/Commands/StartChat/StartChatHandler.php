@@ -18,6 +18,7 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
@@ -64,7 +65,7 @@ final readonly class StartChatHandler extends CommandHandler
     {
         $agent = $this->agents->findFirst(AgentFilters::forActors($actor->actorId()))->get();
         $user = $this->userOf($command->inboxId, $agent->accountId)->getOrThrow(ChatStartRefused::withoutUser());
-        $create = $this->createCommandOf($agent, $user, $data);
+        $create = $this->createCommandOf($agent, $user, $data, $command->inboxId);
 
         $conversation = $this->current->actingAs(
             $user->actorId(),
@@ -101,9 +102,10 @@ final readonly class StartChatHandler extends CommandHandler
      * @param  AgentContract  $agent
      * @param  Actor  $user
      * @param  StartChatData  $data
+     * @param  string  $inboxId
      * @return CreateChatCommand
      */
-    private function createCommandOf(AgentContract $agent, Actor $user, StartChatData $data): CreateChatCommand
+    private function createCommandOf(AgentContract $agent, Actor $user, StartChatData $data, string $inboxId): CreateChatCommand
     {
         $account = $this->accounts->findOrFailById($agent->accountId);
         $ofAgent = new AgentChoice($account->provider, $agent->model->key(), $agent->effort->key());
@@ -116,11 +118,23 @@ final readonly class StartChatHandler extends CommandHandler
             ->getOrElse($ofAgent)
             ->with($this->providers, model: Option::given($data->model), effort: Option::given($data->effort));
 
-        $accountId = $this->accountFor($choice->driver, $account, $user)->id;
+        $machine = Option::given($data->machine);
+
+        $accountId = $machine->isDefined() && $choice->driver->equals($account->provider)
+            ? $account->id
+            : $this->accountFor($choice->driver, $account, $user)->id;
+
         $chat = CreateChatData::new($data->title, $choice->model, $choice->effort);
         $project = Option::given($data->project)->map($this->projects->requireOffered(...));
 
-        return new CreateChatCommand($accountId, $chat, $project, choices: $choices);
+        return new CreateChatCommand(
+            $accountId,
+            $chat,
+            $project,
+            choices: $choices,
+            machine: $machine,
+            sourceInbox: new Some($inboxId),
+        );
     }
 
     /**

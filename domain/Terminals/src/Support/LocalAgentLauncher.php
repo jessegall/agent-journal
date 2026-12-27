@@ -16,6 +16,7 @@ use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Data\TerminalAgentStartData;
 use Domain\Terminals\Dto\OpenedLocalRun;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Resources\TerminalChatResource;
 use Illuminate\Support\Str;
 
 /**
@@ -44,6 +45,14 @@ final readonly class LocalAgentLauncher
 
     /**
      * Opens the run the child agent's hooks and tools report to, on the provider's headless driver.
+     *
+     * @param  string  $agentActorId
+     * @param  string  $inboxId
+     * @param  ProjectContract  $project
+     * @param  AccountProvider  $provider
+     * @param  bool  $isInCopy
+     * @param  Option<string>  $executionHost
+     * @return OpenedLocalRun
      */
     public function openRun(
         string $agentActorId,
@@ -51,12 +60,13 @@ final readonly class LocalAgentLauncher
         ProjectContract $project,
         AccountProvider $provider,
         bool $isInCopy,
+        Option $executionHost = new None(),
     ): OpenedLocalRun {
         $token = Str::random(self::TOKEN_LENGTH);
         $tokenHash = DriverRun::hashOf($token);
         $driver = $provider->relayDriver();
 
-        $run = $this->runs->start($agentActorId, $inboxId, $tokenHash, $driver, $project, $isInCopy);
+        $run = $this->runs->start($agentActorId, $inboxId, $tokenHash, $driver, $project, $isInCopy, $executionHost);
 
         return new OpenedLocalRun($run, $token);
     }
@@ -77,25 +87,43 @@ final readonly class LocalAgentLauncher
         AccountProvider $provider,
         Option $previousRunId = new None(),
     ): void {
-        $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+        $values = $this->startData($chat->asResource(), $start, $provider, $previousRunId);
 
-        $values = TerminalAgentStartData::builder()
+        foreach ($chat->parent_actor_id as $parentActorId) {
+            $this->queue->add($parentActorId, $start->run->id, $values);
+        }
+    }
+
+    /**
+     * The values the headless driver needs to open the run.
+     *
+     * @param  TerminalChatResource  $chat
+     * @param  OpenedLocalRun  $start
+     * @param  AccountProvider  $provider
+     * @param  Option<string>  $previousRunId
+     * @return TerminalAgentStartData
+     */
+    public function startData(
+        TerminalChatResource $chat,
+        OpenedLocalRun $start,
+        AccountProvider $provider,
+        Option $previousRunId = new None(),
+    ): TerminalAgentStartData {
+        $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agentActorId))->get();
+
+        return TerminalAgentStartData::builder()
             ->session(strtolower($start->run->id))
             ->token($start->token)
             ->driver($provider->key())
             ->driverLabel($provider->label())
             ->model($agent->model->key())
             ->effort($agent->effort->key())
-            ->skipFlag($provider->skipFlagWhen($chat->skips_permissions)->getOrElse(''))
-            ->branch($chat->copy_branch->getOrElse(''))
-            ->startBranch($this->branchOfParent($chat)->getOrElse(''))
+            ->skipFlag($provider->skipFlagWhen($chat->skipsPermissions))
+            ->branch($chat->copyBranch)
+            ->startBranch($this->branchOfParent($chat))
             ->previousRun($previousRunId->map(strtolower(...))->getOrElse(''))
             ->loginKey(new Some($this->loginKeys->of($start->run->id)))
             ->build();
-
-        foreach ($chat->parent_actor_id as $parentActorId) {
-            $this->queue->add($parentActorId, $start->run->id, $values);
-        }
     }
 
     /**
@@ -112,12 +140,12 @@ final readonly class LocalAgentLauncher
     /**
      * The branch the parent of the child agent works on, as its driver last reported it.
      *
-     * @param  TerminalChat  $chat
+     * @param  TerminalChatResource  $chat
      * @return Option<string>
      */
-    private function branchOfParent(TerminalChat $chat): Option
+    private function branchOfParent(TerminalChatResource $chat): Option
     {
-        return $chat->parent_actor_id
+        return $chat->parentActorId
             ->flatMap(fn (string $parentActorId): Option => $this->agents->findFirst(AgentFilters::forActors($parentActorId)))
             ->flatMap(static fn (AgentContract $parent): Option => $parent->branch);
     }

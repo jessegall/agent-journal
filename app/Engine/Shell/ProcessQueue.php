@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
@@ -68,9 +71,15 @@ final readonly class ProcessQueue
 
         yield from $this->startAll($slotless);
 
-        yield from $this->fillShortSlots();
+        $hosts = Process::query()->queuedInBackground()->distinct()->toBase()->pluck('execution_host');
 
-        yield from $this->fillFreeSlots();
+        foreach ($hosts as $id) {
+            $host = Option::fromValue($id);
+
+            yield from $this->fillShortSlots($host);
+
+            yield from $this->fillFreeSlots($host);
+        }
     }
 
     /**
@@ -92,32 +101,46 @@ final readonly class ProcessQueue
     /**
      * The ids of the processes that have the slots for short ones: the short ones that run longest.
      *
+     * @param  Option<string>  $host
      * @return list<string>
      */
-    public function shortSlotHolderIds(): array
+    public function shortSlotHolderIds(Option $host = new None()): array
     {
-        $running = Process::query()->usingQueueSlot()->short();
+        $running = Process::query()->usingQueueSlot()->onExecutionHost($host)->short();
 
         return $running->oldest('started_at')->oldest('id')->limit($this->shortSlotCount())->pluck('id')->values()->all();
     }
 
     /**
      * How many slots of the limit are used; a short process uses one only when those for short ones are taken.
+     *
+     * @param  Option<string>  $host
+     * @return int
      */
-    public function usedSlotCount(): int
+    public function usedSlotCount(Option $host = new None()): int
     {
-        return Process::query()->usingQueueSlot()->count() - count($this->shortSlotHolderIds());
+        return Process::query()->usingQueueSlot()->onExecutionHost($host)->count()
+            - count($this->shortSlotHolderIds($host));
+    }
+
+    /**
+     * The processes still in line on the given execution host.
+     */
+    public static function waitingOnExecutionHost(string $id): int
+    {
+        return Process::query()->queuedInBackground()->onExecutionHost(new Some($id))->count();
     }
 
     /**
      * Starts the short processes that wait longest, as many as there are free slots for them and as fit in the free memory.
      *
+     * @param  Option<string>  $host
      * @return Generator<int, StartProcess>
      */
-    private function fillShortSlots(): Generator
+    private function fillShortSlots(Option $host = new None()): Generator
     {
-        $used = count($this->shortSlotHolderIds());
-        $waiting = Process::query()->queuedInBackground()->short();
+        $used = count($this->shortSlotHolderIds($host));
+        $waiting = Process::query()->queuedInBackground()->onExecutionHost($host)->short();
 
         yield from $this->startWithin($waiting, $used, $this->shortSlotCount());
     }
@@ -125,13 +148,14 @@ final readonly class ProcessQueue
     /**
      * Starts the processes that wait longest, as many as there are free slots and as fit in the free memory.
      *
+     * @param  Option<string>  $host
      * @return Generator<int, StartProcess>
      */
-    private function fillFreeSlots(): Generator
+    private function fillFreeSlots(Option $host = new None()): Generator
     {
-        $waiting = Process::query()->queuedInBackground();
+        $waiting = Process::query()->queuedInBackground()->onExecutionHost($host);
 
-        yield from $this->startWithin($waiting, $this->usedSlotCount(), $this->slotCount());
+        yield from $this->startWithin($waiting, $this->usedSlotCount($host), $this->slotCount());
     }
 
     /**

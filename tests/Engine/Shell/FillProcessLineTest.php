@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Shell;
 
+use App\Engine\Options\Some;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
@@ -15,6 +16,7 @@ use App\Engine\Shell\Events\ProcessMovedUp;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\Resources\ProcessResource;
+use Illuminate\Support\Str;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\MovesCommandsToBackground;
@@ -136,6 +138,25 @@ final class FillProcessLineTest extends AgentContainerTestCase
         $this->recordEnd($long, 0);
 
         $this->assertSame(ProcessStatus::Running, $this->statusOf($nextLong));
+    }
+
+    public function test_one_machines_full_queue_does_not_hold_another_machines_process(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+        $firstHost = new Some((string) Str::ulid());
+        $secondHost = new Some((string) Str::ulid());
+
+        $this->workingAgent($firstHost);
+        $first = $this->startProcess();
+        $waiting = $this->startProcess();
+        $this->workingAgent($secondHost);
+        $second = $this->startProcess();
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($first));
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($waiting));
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($second));
+        $this->assertSame(1, ProcessQueue::waitingOnExecutionHost($firstHost->get()));
+        $this->assertSame(0, ProcessQueue::waitingOnExecutionHost($secondHost->get()));
     }
 
     private function startShortProcess(): ProcessResource

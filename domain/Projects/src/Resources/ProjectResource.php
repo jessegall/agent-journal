@@ -63,6 +63,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * @param  Option<StorageOperationResource>  $lastFill
      * @param  Option<StorageOperationResource>  $lastOperation
      * @param  Option<ProjectLinkResource>|Optional  $link
+     * @param  Option<Collection<int, ProjectLinkResource>>  $links
      * @param  Option<ProjectStorageResource>|Optional  $newestVolumeStorage
      * @param  Option<Collection<int, StorageOperationResource>>  $operations
      * @param  Option<StorageOperationResource>  $preparingOperation
@@ -117,6 +118,8 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
         public readonly Option $lastOperation,
         #[RelatedResourceOf(ProjectLink::class)]
         public readonly Option|Optional $link,
+        #[RelatedResourceOf(ProjectLink::class)]
+        public readonly Option $links,
         #[RelatedResourceOf(ProjectStorage::class)]
         public readonly Option|Optional $newestVolumeStorage,
         #[RelatedResourceOf(StorageOperation::class)]

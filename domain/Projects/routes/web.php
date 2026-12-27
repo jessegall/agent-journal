@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\ActAsDriverRun;
+use App\Http\Support\MachineRoute;
 use App\Http\Support\SensitiveRoute;
 use Domain\Projects\Http\Controllers\AddAgentProjectController;
 use Domain\Projects\Http\Controllers\AllowFolderAgentsController;
@@ -13,17 +15,38 @@ use Domain\Projects\Http\Controllers\CreateNewProjectController;
 use Domain\Projects\Http\Controllers\CreateProjectLinkController;
 use Domain\Projects\Http\Controllers\CreateProjectTransferController;
 use Domain\Projects\Http\Controllers\EndFolderWorkController;
+use Domain\Projects\Http\Controllers\FinishBundleUploadController;
 use Domain\Projects\Http\Controllers\KeepFolderWorkOutputController;
 use Domain\Projects\Http\Controllers\LinkProjectFolderController;
+use Domain\Projects\Http\Controllers\PublishProjectBundleController;
+use Domain\Projects\Http\Controllers\ReadBundlePartController;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferFilesController;
 use Domain\Projects\Http\Controllers\StartLocalProjectSetupController;
 use Domain\Projects\Http\Controllers\StopFolderAgentsController;
 use Domain\Projects\Http\Controllers\SwitchProjectCheckoutController;
+use Domain\Projects\Http\Controllers\TakeBundleWorkController;
 use Domain\Projects\Http\Controllers\TakeFolderWorkController;
+use Domain\Projects\Http\Controllers\UploadBundlePartController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('/projects/bundles')
+    ->middleware([ActAsDriverRun::class, 'cache.headers:no_store'])
+    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
+    ->group(function (): void {
+        Route::get('/work', TakeBundleWorkController::class)->name('projects.bundles.work');
+
+        Route::get('/{project}/{bundle}/parts/{part}', ReadBundlePartController::class)
+            ->whereNumber('part')->name('projects.bundles.parts.show');
+
+        Route::post('/{project}/{bundle}/parts/{part}', UploadBundlePartController::class)
+            ->whereNumber('part')->name('projects.bundles.parts.store');
+
+        Route::post('/{project}/{bundle}/finish', FinishBundleUploadController::class)->name('projects.bundles.finish');
+        Route::post('/{project}/{bundle}/published', PublishProjectBundleController::class)->name('projects.bundles.published');
+    });
 
 Route::post('/setup/local', StartLocalProjectSetupController::class)->name('setup.connect.local.store');
 Route::delete('/setup/local', CancelLocalProjectSetupController::class)->name('setup.connect.local.destroy');

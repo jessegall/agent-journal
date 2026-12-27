@@ -33,6 +33,8 @@ final readonly class CreateChatCommand extends ChatCommand
      * @param  Option<NewAgentSetup>  $setup  what the domain that starts the chat does with its agent; none for any other chat
      * @param  Option<FirstMessageData>  $message  the first message in the chat; none for a chat that starts empty
      * @param  array<string, string>  $choices  what was chosen for the agent, by the key of the choice
+     * @param  Option<string>  $machine
+     * @param  Option<string>  $sourceInbox
      */
     public function __construct(
         #[Target(Account::class)]
@@ -43,5 +45,7 @@ final readonly class CreateChatCommand extends ChatCommand
         public Option $setup = new None(),
         public Option $message = new None(),
         public array $choices = [],
+        public Option $machine = new None(),
+        public Option $sourceInbox = new None(),
     ) {}
 }

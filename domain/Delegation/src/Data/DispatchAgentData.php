@@ -7,11 +7,15 @@ namespace Domain\Delegation\Data;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Core\Agents\Dto\AgentChoice;
+use Domain\Core\Agents\Dto\MachineAgentStart;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Projects\Enums\WorkspaceMode;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
+use Spatie\LaravelData\Attributes\Validation\RequiredWith;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -45,6 +49,15 @@ final class DispatchAgentData extends CommandData
         #[Trimmed]
         #[Filled, Max(32)]
         public readonly string|Optional $provider = new Optional(),
+        #[Trimmed]
+        #[Filled, Max(60), RequiredWith('commit', 'project')]
+        public readonly string|Optional $machine = new Optional(),
+        #[Trimmed]
+        #[Regex('/\A[a-f0-9]{7,64}\z/i')]
+        public readonly string|Optional $commit = new Optional(),
+        #[Trimmed]
+        #[Filled, Max(26)]
+        public readonly string|Optional $project = new Optional(),
     ) {}
 
     /**
@@ -60,6 +73,9 @@ final class DispatchAgentData extends CommandData
         string|Optional $task = new Optional(),
         string|Optional $image = new Optional(),
         string|Optional $provider = new Optional(),
+        string|Optional $machine = new Optional(),
+        string|Optional $commit = new Optional(),
+        string|Optional $project = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }
@@ -153,6 +169,54 @@ final class DispatchAgentData extends CommandData
     public function taskName(): Option
     {
         return Option::given($this->task);
+    }
+
+    /**
+     * The machine explicitly named by the caller, when it chose one.
+     *
+     * @return Option<string>
+     */
+    public function machineChoice(): Option
+    {
+        if (is_string($this->machine)) {
+            if ($this->imageChoice()->isDefined()) {
+                throw DelegationRefused::machineHasNoImages();
+            }
+
+            if ($this->workspaceMode === WorkspaceMode::Direct) {
+                throw DelegationRefused::machineNeedsCopy();
+            }
+        }
+
+        return Option::given($this->machine);
+    }
+
+    /**
+     * The Git commit explicitly requested for the machine's copy.
+     *
+     * @return Option<string>
+     */
+    public function commitChoice(): Option
+    {
+        return Option::given($this->commit);
+    }
+
+    /**
+     * The project explicitly selected for the copy, when one was given.
+     *
+     * @return Option<string>
+     */
+    public function projectChoice(): Option
+    {
+        return Option::given($this->project);
+    }
+
+    /**
+     * The selected settings, role and requested revision for the machine's copy.
+     */
+    public function startForMachine(AgentChoice $choice, string $name, RunOrigin $origin): MachineAgentStart
+    {
+        return $choice->onMachine($name, $origin, $this->role, $this->commitChoice(), $this->projectChoice());
     }
 
     /**

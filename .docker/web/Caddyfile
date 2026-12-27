@@ -56,6 +56,8 @@
 	# A sign-in, a handoff or a credential request carries a secret in its address or body: it never reaches the log.
 	@secret path /login /login/code /setup/code /setup/open/* /join/* /settings/uninstall /settings/factory-reset /github/* /link/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /git/server/* /integrations/github/* /integrations/git-servers/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /secret-values/* /line-tokens/* /plugins/*/checks/*/files /journal-invites /journal-invites/* /journal-links /journal-links/* /journal-tunnels/*
 	log_skip @secret
+	@connect_line path /connect/* /settings/machines/line /machines/connect
+	log_skip @connect_line
 
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
 	log_skip @terminal_work
@@ -180,14 +182,44 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 	import app
 }
 
-# What another journal reaches through the tunnel its owner switched on (domain/JournalLinks/src/Tunnels), and nothing
-# else of the journal: no page to sign in on, and nobody is signed in here, whatever a visitor sends along.
+(machine_tunnel) {
+	forward_auth app:54706 {
+		uri /machine-tunnel/check
+	}
+	request_body {
+		max_size 8MiB
+	}
+	reverse_proxy 127.0.0.1:54700
+}
+
+# The tunnel carries journal exchanges and, when enabled, signed requests from connected machines.
 :54707 {
-	@other not path /journal-invites/* /journal-links/*
-	respond @other 404
+	log_skip
 	request_header -Cookie
-	import journal
+	header -Set-Cookie
 	import visitors
+
+	@shared path /journal-invites/* /journal-links/*
+	handle @shared {
+		reverse_proxy 127.0.0.1:54700
+	}
+	@machine_read {
+		method GET
+		path /connect/* /hooks/journal/client-files /projects/bundles/work /projects/bundles/*/parts/*
+	}
+	@machine_write {
+		method POST
+		path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/wake /hooks/journal/processes /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /agent/mcp/v1 /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/parts/* /projects/bundles/*/finish /projects/bundles/*/published
+	}
+	handle @machine_read {
+		import machine_tunnel
+	}
+	handle @machine_write {
+		import machine_tunnel
+	}
+	handle {
+		respond 404
+	}
 }
 
 # The domain the journal serves itself when its owner chose so: Caddy answers on ports 80 and 443 and fetches and renews

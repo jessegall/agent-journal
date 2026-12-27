@@ -5,22 +5,34 @@ declare(strict_types=1);
 namespace Domain\Projects;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
+use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
+use Domain\Projects\Commands\OpenProjectBundle\OpenProjectBundleCommand;
 use Domain\Projects\Commands\StartAgentCheckout\StartAgentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Contracts\ImportOperation;
+use Domain\Projects\Contracts\ProjectBundleContract;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\OpenProjectBundleData;
 use Domain\Projects\Data\StartAgentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
+use Domain\Projects\Enums\BundleSource;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectBundle;
+use Domain\Projects\Resources\ProjectBundleResource;
 use Domain\Projects\Resources\ProjectResource;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Override;
+use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the projects for other domains.
@@ -80,6 +92,39 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
         $data = CreateProjectData::clonedFrom($remote, $branch);
 
         return $this->commands->dispatch(new ImportProjectCommand($data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function openBundle(
+        string $projectId,
+        string $sourceRunId,
+        string $readerRunId,
+        string $branch,
+        BundleSource $source,
+        Option $requestedCommit = new None(),
+    ): ProjectBundleContract {
+        $revision = $requestedCommit->getOrElse(new Optional());
+        $data = OpenProjectBundleData::new($sourceRunId, $readerRunId, $branch, $source, $revision);
+
+        return $this->commands->dispatch(new OpenProjectBundleCommand($projectId, $data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function findBundles(
+        ProjectBundleFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array {
+        return $format->read(
+            $filters,
+            ProjectBundle::queryUnder(Project::query()),
+            static fn (ProjectBundle $bundle): ProjectBundleResource => $bundle->asResource(),
+        );
     }
 
     /**

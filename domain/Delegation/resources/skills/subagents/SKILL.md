@@ -21,6 +21,9 @@ together per 3 to 5, and reports once per batch.
   ones it needs. Your memories stay yours, and a task it gets from you.
 - Give the job a `requestKey`, such as `route-review`. The same key gives the same subagent back; new work gets a new one.
 - Is the job a task? Name it as `task`, and the subagent gets it.
+- To give a subagent a separate copy on a connected machine, give its name in `machine`. Find your machines with
+  `machines_index` or use `any` to take an available place. It uses your current project unless you give another
+  project your user owns in `project`. Give a `commit` to start the copy at a particular revision.
 - Say in `role` what it is there for, such as "Route reviewer". For a subagent of your own driver, its description becomes
   its role. The journal gives each a name of its own.
 - Its answer comes in your shared inbox. Correct or add to the work there. Check the answer before you pass it on.

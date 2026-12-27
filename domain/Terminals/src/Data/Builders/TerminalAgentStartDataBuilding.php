@@ -19,18 +19,7 @@ final class TerminalAgentStartDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = [
-        'session',
-        'token',
-        'driver',
-        'driverLabel',
-        'model',
-        'effort',
-        'skipFlag',
-        'branch',
-        'startBranch',
-        'previousRun',
-    ];
+    private const array REQUIRED = ['session', 'token', 'driver', 'driverLabel', 'model', 'effort', 'previousRun'];
 
     /**
      * The builder with the session set.
@@ -101,10 +90,10 @@ final class TerminalAgentStartDataBuilding extends ValueBuilding
     /**
      * The builder with the skip flag set.
      *
-     * @param  string  $skipFlag
+     * @param  Option<string>|string  $skipFlag
      * @return self
      */
-    public function skipFlag(string $skipFlag): self
+    public function skipFlag(mixed $skipFlag): self
     {
         return $this->with('skipFlag', $skipFlag);
     }
@@ -112,10 +101,10 @@ final class TerminalAgentStartDataBuilding extends ValueBuilding
     /**
      * The builder with the branch set.
      *
-     * @param  string  $branch
+     * @param  Option<string>|string  $branch
      * @return self
      */
-    public function branch(string $branch): self
+    public function branch(mixed $branch): self
     {
         return $this->with('branch', $branch);
     }
@@ -123,10 +112,10 @@ final class TerminalAgentStartDataBuilding extends ValueBuilding
     /**
      * The builder with the start branch set.
      *
-     * @param  string  $startBranch
+     * @param  Option<string>|string  $startBranch
      * @return self
      */
-    public function startBranch(string $startBranch): self
+    public function startBranch(mixed $startBranch): self
     {
         return $this->with('startBranch', $startBranch);
     }

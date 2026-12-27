@@ -32,6 +32,7 @@ final readonly class CreateChatController
             $request->project(),
             message: new Some($request->message()),
             choices: $request->choices(),
+            machine: $request->machine(),
         );
 
         $conversation = $this->commands->dispatch($command);

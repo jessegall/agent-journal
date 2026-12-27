@@ -33,10 +33,9 @@ final readonly class CreateCheckoutOfNewAgent
     ) {}
 
     /**
-     * Gives the project to the chat, unless its user kept the repository closed, and creates the new agent's checkout on
-     * it, in the folder chosen for it, or lets it work in the folder on the user's machine where agents may; a refused
-     * checkout, such as a folder another agent writes in, becomes the agent's first message in the new chat, so the chat
-     * itself is kept.
+     * Gives the project to the chat, unless its user kept the repository closed, and creates the checkout of the new agent
+     * on it, or lets it work in the folder on the user's machine. A refused checkout becomes the first message of the agent,
+     * so the chat itself is kept.
      */
     public function handle(ChatStartedInProject $event): void
     {
@@ -44,7 +43,9 @@ final readonly class CreateCheckoutOfNewAgent
             $this->commands->dispatch(new GiveProjectToChatCommand($event->project, $event->inboxId));
         }
 
-        $this->current->actingAs($event->agentActorId, fn (): bool => $this->createCheckout($event));
+        if (! $event->hasSeparatePreparation) {
+            $this->current->actingAs($event->agentActorId, fn (): bool => $this->createCheckout($event));
+        }
     }
 
     /**

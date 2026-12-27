@@ -2,6 +2,7 @@ import CreateJournalInviteController from './CreateJournalInviteController'
 import JoinJournalController from './JoinJournalController'
 import PreviewJournalController from './PreviewJournalController'
 import SignInToTunnelController from './SignInToTunnelController'
+import CheckMachineTunnelController from './CheckMachineTunnelController'
 import ShowTunnelLineController from './ShowTunnelLineController'
 import TakeTunnelSignInController from './TakeTunnelSignInController'
 import ShowJournalInviteController from './ShowJournalInviteController'
@@ -16,6 +17,7 @@ const Controllers = {
     JoinJournalController: Object.assign(JoinJournalController, JoinJournalController),
     PreviewJournalController: Object.assign(PreviewJournalController, PreviewJournalController),
     SignInToTunnelController: Object.assign(SignInToTunnelController, SignInToTunnelController),
+    CheckMachineTunnelController: Object.assign(CheckMachineTunnelController, CheckMachineTunnelController),
     ShowTunnelLineController: Object.assign(ShowTunnelLineController, ShowTunnelLineController),
     TakeTunnelSignInController: Object.assign(TakeTunnelSignInController, TakeTunnelSignInController),
     ShowJournalInviteController: Object.assign(ShowJournalInviteController, ShowJournalInviteController),

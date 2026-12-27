@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import bundles from './bundles'
 import newMethod from './new'
 import agents from './agents'
 import checkouts from './checkouts'
@@ -321,6 +322,7 @@ show.head = (args: { project: string | number } | [project: string | number ] | 
 })
 
 const projects = {
+    bundles: Object.assign(bundles, bundles),
     new: Object.assign(newMethod, newMethod),
     link: Object.assign(link, link),
     agents: Object.assign(agents, agents),

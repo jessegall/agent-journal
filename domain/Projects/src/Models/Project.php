@@ -6,6 +6,7 @@ namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -34,6 +35,7 @@ use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Data\BreakOffStorageOperationData;
+use Domain\Projects\Data\ChangeProjectCopyData;
 use Domain\Projects\Data\ChangeProjectDockerData;
 use Domain\Projects\Data\CloneProjectRepositoryData;
 use Domain\Projects\Data\ConnectProjectFolderData;
@@ -48,6 +50,7 @@ use Domain\Projects\Data\LeftoverBackupData;
 use Domain\Projects\Data\LeftoverVolumeData;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\MoveProjectStorageData;
+use Domain\Projects\Data\OpenProjectBundleData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
 use Domain\Projects\Data\ProjectPageData;
@@ -64,6 +67,8 @@ use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Dto\HostFolderAvailability;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Dto\VolumeRoom;
+use Domain\Projects\Enums\BundleSource;
+use Domain\Projects\Enums\BundleStatus;
 use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectLinkStatus;
@@ -74,6 +79,7 @@ use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\TransferDirection;
+use Domain\Projects\Events\ProjectCopyChanged;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectDockerAccessChanged;
@@ -120,6 +126,8 @@ use Override;
  * @property ClearableOption<string> $remote
  * @property string $short_name
  * @property ClearableOption<string> $branch
+ * @property ClearableOption<string> $prepare_command
+ * @property list<string> $also_send
  * @property-read Collection<int, ProjectBackup> $backups
  * @property-read int|null $backups_count
  * @property-read Collection<int, ProjectCheckout> $checkouts
@@ -138,6 +146,8 @@ use Override;
  * @property-read StorageOperation|null $lastFill
  * @property-read StorageOperation|null $lastOperation
  * @property-read ProjectLink|null $link
+ * @property-read Collection<int, ProjectLink> $links
+ * @property-read int|null $links_count
  * @property-read ProjectStorage|null $newestVolumeStorage
  * @property-read Collection<int, StorageOperation> $operations
  * @property-read int|null $operations_count
@@ -250,15 +260,28 @@ final class Project extends RootModel implements
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['is_docker_allowed' => true];
+    protected $attributes = [
+        'is_docker_allowed' => true,
+        'prepare_command' => Option::NONE,
+        'also_send' => '[]',
+    ];
 
     /**
+     * The preparation command and private paths belong to the owner's copy settings.
+     */
+    protected $hidden = ['prepare_command', 'also_send'];
+
+    /**
+     * @column also_send list<string>
+     *
      * @return array<string, string>
      */
     #[Override]
     protected function casts(): array
     {
         return [
+            'prepare_command' => ClearableOption::class,
+            'also_send' => 'array',
             'is_docker_allowed' => 'boolean',
             'remote' => ClearableOption::class,
             'branch' => ClearableOption::class,
@@ -360,13 +383,29 @@ final class Project extends RootModel implements
      */
     public function issueLinkCode(): void
     {
-        if (! $this->hasLink()) {
-            $this->createLink();
+        foreach ($this->pendingLink() as $link) {
+            $link->waitOnNewCode($this);
 
             return;
         }
 
-        $this->getLink()->waitOnNewCode($this);
+        $this->createLink();
+    }
+
+    /**
+     * Saves the command and ignored files to use for future machine copies.
+     */
+    public function changeCopy(Actor $actor, ChangeProjectCopyData $data, UserActorType $users): void
+    {
+        if (! $users->includes($actor)) {
+            throw ProjectRefused::copySettingsUserOnly();
+        }
+
+        $this->fillFromData($data);
+
+        $this->save();
+
+        $this->raise(new ProjectCopyChanged($this->id, $this->number));
     }
 
     /**
@@ -374,15 +413,17 @@ final class Project extends RootModel implements
      * project made for the link joins the project that already holds that folder instead.
      *
      * @param  LinkProjectFolderData  $data
-     * @return void
+     * @return ProjectLink
      */
-    public function linkFolder(LinkProjectFolderData $data): void
+    public function linkFolder(LinkProjectFolderData $data): ProjectLink
     {
         $holder = self::query()->holdingFolder($data->machine, $data->folder, $this->id)->option();
+        $pending = $this->pendingLink()->getOrThrow(ProjectRefused::linkCodeRefused());
+        $previous = $this->links()->where('machine', $data->machine)->option();
 
-        $this->assertHasLink();
+        $link = $previous->getOrElse($pending);
 
-        $this->getLink()->updateWith($this, $data);
+        $link->updateWith($this, $pending, $data);
 
         if ($holder->isDefined()) {
             $this->joined_project_id = $holder->get()->id;
@@ -391,11 +432,11 @@ final class Project extends RootModel implements
 
             $this->raise(new ProjectFolderLinked($this->id, $this->number));
 
-            return;
+            return $link;
         }
 
         if ($this->hasFolderStorage()) {
-            return;
+            return $link;
         }
 
         $storage = $this->createStorage(CreateProjectStorageData::ofFolder($data->folder));
@@ -406,6 +447,8 @@ final class Project extends RootModel implements
         $this->save();
 
         $this->raise(new ProjectFolderLinked($this->id, $this->number));
+
+        return $link;
     }
 
     /**
@@ -694,6 +737,62 @@ final class Project extends RootModel implements
     }
 
     /**
+     * Adds the branch transfer that will supply a separate copy of the project.
+     */
+    public function addBundle(OpenProjectBundleData $data): ProjectBundle
+    {
+        $bundle = ProjectBundle::create($this, $data);
+
+        if ($data->source->is(BundleSource::SnapshotDepot)) {
+            $this->moveSnapshotExtras($bundle, $data);
+        } elseif ($data->source->sendsPrivateFiles() && $this->also_send !== []) {
+            $extras = ProjectBundle::create($this, $data, isPrivate: true);
+
+            $bundle->attachExtras($extras);
+        }
+
+        return $bundle;
+    }
+
+    /**
+     * Keeps the verified private files with the destination run of the same snapshot.
+     */
+    private function moveSnapshotExtras(ProjectBundle $bundle, OpenProjectBundleData $data): void
+    {
+        $commit = Option::given($data->requestedCommit)->getOrThrow(ProjectRefused::bundleOwner());
+        $bundles = ProjectBundle::queryUnder(self::query()->whereKey($this->id));
+
+        $snapshot = (clone $bundles)->where('source', BundleSource::Snapshot)->where('commit', $commit)
+            ->where('status', BundleStatus::Ready)->latest('id')->option()->getOrThrow(ProjectRefused::bundleOwner());
+
+        foreach ($snapshot->extras_bundle_id as $id) {
+            $extras = $bundles->whereKey($id)->firstOrFail();
+
+            $extras->movePrivateFilesTo($bundle);
+
+            $bundle->attachExtras($extras);
+        }
+    }
+
+    /**
+     * The last commit the project's Git store kept for this source run.
+     *
+     * @param  string  $sourceRunId
+     * @return Option<string>
+     */
+    public function lastBundledCommit(string $sourceRunId): Option
+    {
+        $projects = self::query()->whereKey($this->id);
+
+        $bundle = ProjectBundle::queryUnder($projects)->where('source_run_id', $sourceRunId)
+            ->whereNotNull('commit')->where('source', '!=', BundleSource::Snapshot)
+            ->whereIn('status', [BundleStatus::Ready, BundleStatus::Published])
+            ->latest('id')->option();
+
+        return $bundle->flatMap(static fn (ProjectBundle $bundle): Option => $bundle->commit);
+    }
+
+    /**
      * The work that backs up the source, refused while other work goes on in it.
      */
     public function startBackupOf(ProjectStorage $source): StorageOperation
@@ -941,7 +1040,17 @@ final class Project extends RootModel implements
      */
     public function link(): HasOne
     {
-        return $this->hasOne(ProjectLink::class, 'project_id');
+        return $this->hasOne(ProjectLink::class, 'project_id')->oldest('id');
+    }
+
+    /**
+     * The separate folder links of this project, including a link that still waits on its code.
+     *
+     * @return HasMany<ProjectLink, $this>
+     */
+    public function links(): HasMany
+    {
+        return $this->hasMany(ProjectLink::class, 'project_id')->oldest('id');
     }
 
     /**
@@ -1316,6 +1425,8 @@ final class Project extends RootModel implements
     /**
      * The newest try of its import, which failed.
      *
+     * @return StorageOperation
+     *
      * @throws ProjectRefused when it did not fail
      */
     public function failedImport(): StorageOperation
@@ -1339,7 +1450,7 @@ final class Project extends RootModel implements
 
         $fills = $this->getStorage($made->storage_id)->allRunningFills();
 
-        return array_values($fills->map(fn (StorageOperation $fill): StorageJob => $fill->jobOf($this))->all());
+        return $fills->map(fn (StorageOperation $fill): StorageJob => $fill->jobOf($this))->values()->all();
     }
 
     /**
@@ -1455,7 +1566,7 @@ final class Project extends RootModel implements
      */
     public function linkCodeExpiresAt(): int
     {
-        return $this->findLink()->map(static fn (ProjectLink $link): int => $link->codeEnd())->getOrElse(0);
+        return $this->shownLink()->map(static fn (ProjectLink $link): int => $link->codeEnd())->getOrElse(0);
     }
 
     /**
@@ -1562,7 +1673,7 @@ final class Project extends RootModel implements
      */
     public function linkCodeExpiry(): Option
     {
-        return $this->shownLink()->flatMap(static fn (ProjectLink $link): Option => $link->codeExpiry());
+        return $this->pendingLink()->flatMap(static fn (ProjectLink $link): Option => $link->codeExpiry());
     }
 
     /**
@@ -1608,7 +1719,7 @@ final class Project extends RootModel implements
      */
     public function linkCommand(): Option
     {
-        return $this->shownLink()
+        return $this->pendingLink()
             ->flatMap(static fn (ProjectLink $link): Option => $link->oneTimeCode())
             ->map(self::linkCommandFor(...));
     }
@@ -1692,7 +1803,7 @@ final class Project extends RootModel implements
      */
     public function linkAndOpenCommand(): Option
     {
-        return $this->shownLink()
+        return $this->pendingLink()
             ->flatMap(static fn (ProjectLink $link): Option => $link->oneTimeCode())
             ->map(self::linkAndOpenCommandFor(...));
     }
@@ -1815,6 +1926,20 @@ final class Project extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The folder link that waits for the next machine to report.
+     *
+     * @return Option<ProjectLink>
+     */
+    private function pendingLink(): Option
+    {
+        if ($this->relationLoaded('link') && $this->link?->status->is(ProjectLinkStatus::Waiting)) {
+            return new Some($this->link);
+        }
+
+        return $this->links()->waitingForMachine()->option();
+    }
 
     /**
      * The link as it was loaded with a list or a page, or else as it is stored now.
@@ -2076,7 +2201,7 @@ final class Project extends RootModel implements
     {
         $query->whereKeyNot($exceptId)
             ->whereNull('joined_project_id')
-            ->whereHas('link', static function (Builder $link) use ($machine, $folder): void {
+            ->whereHas('links', static function (Builder $link) use ($machine, $folder): void {
                 $link->where('machine', $machine)->where('folder', $folder);
             })->oldest();
     }
@@ -2129,7 +2254,7 @@ final class Project extends RootModel implements
     #[Scope]
     protected function linkedByKeyDigest(Builder $query, string $digest): void
     {
-        $query->whereHas('link', static function (Builder $link) use ($digest): void {
+        $query->whereHas('links', static function (Builder $link) use ($digest): void {
             $link->where('key_digest', $digest);
         });
     }
@@ -2242,7 +2367,7 @@ final class Project extends RootModel implements
     {
         $digest = ProjectLink::digestOf($code);
 
-        $query->whereHas('link', static function (Builder $link) use ($digest): void {
+        $query->whereHas('links', static function (Builder $link) use ($digest): void {
             $link->where('status', ProjectLinkStatus::Waiting)
                 ->where('code_digest', $digest)
                 ->where('code_expires_at', '>', now());

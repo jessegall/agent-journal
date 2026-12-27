@@ -38,9 +38,15 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
      * {@inheritDoc}
      */
     #[Override]
-    public function startOf(string $path, int $bytes): string
+    public function startOf(string $path, int $bytes, int $offset = 0): string
     {
-        return (string) new SplFileObject($path, 'rb')->fread($bytes);
+        $file = new SplFileObject($path, 'rb');
+
+        if ($offset > 0 && $file->fseek($offset) !== 0) {
+            throw UnableToReadFile::fromLocation($path);
+        }
+
+        return (string) $file->fread($bytes);
     }
 
     /**

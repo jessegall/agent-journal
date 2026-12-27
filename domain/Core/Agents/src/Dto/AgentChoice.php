@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\Exceptions\AgentChoiceRefused;
 
 /**
@@ -56,6 +57,34 @@ final readonly class AgentChoice
     }
 
     /**
+     * The selected settings for a child agent with this role.
+     */
+    public function startOptions(string $role, bool $isWriter): AgentStartOptions
+    {
+        return new AgentStartOptions($this->driver, $this->model, $this->effort, $role, $isWriter);
+    }
+
+    /**
+     * The selected settings for an agent in a separate copy on a connected machine.
+     *
+     * @param  string  $name
+     * @param  RunOrigin  $origin
+     * @param  string  $role
+     * @param  Option<string>  $commit
+     * @param  Option<string>  $project
+     * @return MachineAgentStart
+     */
+    public function onMachine(
+        string $name,
+        RunOrigin $origin,
+        string $role,
+        Option $commit = new None(),
+        Option $project = new None(),
+    ): MachineAgentStart {
+        return new MachineAgentStart($name, $origin, $this->startOptions($role, true), $commit, $project);
+    }
+
+    /**
      * The provider that was named, or else the one that runs the chosen model: that of this choice when it does, and
      * never a guess between others. That of this choice when neither was chosen.
      *
@@ -77,7 +106,7 @@ final readonly class AgentChoice
         }
 
         return $model
-            ->map(fn (string $modelKey): AccountProvider => $this->runnerOf($modelKey, $providers))
+            ->map($this->runnerOf(?, $providers))
             ->getOrElse($this->driver);
     }
 

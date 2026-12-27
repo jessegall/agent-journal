@@ -1,3 +1,8 @@
+import OfferMachineController from './OfferMachineController'
+import ShowMachineLineController from './ShowMachineLineController'
+import ConnectMachineController from './ConnectMachineController'
+import ReportMachineController from './ReportMachineController'
+import CheckMachineNetworkController from './CheckMachineNetworkController'
 import StartTerminalSessionController from './StartTerminalSessionController'
 import RequestTerminalChatContinuationController from './RequestTerminalChatContinuationController'
 import ReconnectTerminalChatController from './ReconnectTerminalChatController'
@@ -14,6 +19,7 @@ import ChooseTransferMenuController from './ChooseTransferMenuController'
 import ShowProfileMenuController from './ShowProfileMenuController'
 import WakeTerminalDriverController from './WakeTerminalDriverController'
 import TakeTerminalProcessWorkController from './TakeTerminalProcessWorkController'
+import OpenMachineSnapshotController from './OpenMachineSnapshotController'
 import TakeWaitingAgentsController from './TakeWaitingAgentsController'
 import SweepTerminalCommandsController from './SweepTerminalCommandsController'
 import TakeAgentLoginController from './TakeAgentLoginController'
@@ -24,6 +30,11 @@ import ChooseSettingsMenuController from './ChooseSettingsMenuController'
 import EndTerminalChatController from './EndTerminalChatController'
 
 const Controllers = {
+    OfferMachineController: Object.assign(OfferMachineController, OfferMachineController),
+    ShowMachineLineController: Object.assign(ShowMachineLineController, ShowMachineLineController),
+    ConnectMachineController: Object.assign(ConnectMachineController, ConnectMachineController),
+    ReportMachineController: Object.assign(ReportMachineController, ReportMachineController),
+    CheckMachineNetworkController: Object.assign(CheckMachineNetworkController, CheckMachineNetworkController),
     StartTerminalSessionController: Object.assign(StartTerminalSessionController, StartTerminalSessionController),
     RequestTerminalChatContinuationController: Object.assign(RequestTerminalChatContinuationController, RequestTerminalChatContinuationController),
     ReconnectTerminalChatController: Object.assign(ReconnectTerminalChatController, ReconnectTerminalChatController),
@@ -40,6 +51,7 @@ const Controllers = {
     ShowProfileMenuController: Object.assign(ShowProfileMenuController, ShowProfileMenuController),
     WakeTerminalDriverController: Object.assign(WakeTerminalDriverController, WakeTerminalDriverController),
     TakeTerminalProcessWorkController: Object.assign(TakeTerminalProcessWorkController, TakeTerminalProcessWorkController),
+    OpenMachineSnapshotController: Object.assign(OpenMachineSnapshotController, OpenMachineSnapshotController),
     TakeWaitingAgentsController: Object.assign(TakeWaitingAgentsController, TakeWaitingAgentsController),
     SweepTerminalCommandsController: Object.assign(SweepTerminalCommandsController, SweepTerminalCommandsController),
     TakeAgentLoginController: Object.assign(TakeAgentLoginController, TakeAgentLoginController),

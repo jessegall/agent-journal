@@ -7,6 +7,7 @@ namespace Domain\Delegation\Support;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AgentStarter;
+use Domain\Core\Agents\Contracts\MachineAgentStarter;
 
 /**
  * Finds where the child agents of an agent run when that is not in the journal's containers.
@@ -31,5 +32,17 @@ final readonly class AgentStarterResolver
         );
 
         return Option::fromValue($claiming);
+    }
+
+    /**
+     * The provider of named machine starts, when that feature is on.
+     *
+     * @return Option<MachineAgentStarter>
+     */
+    public function machineStarter(): Option
+    {
+        $starters = $this->journal->extensions()->implementing(MachineAgentStarter::class)->make();
+
+        return Option::fromArraysValue($starters, 0);
     }
 }

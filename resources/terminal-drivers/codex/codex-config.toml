@@ -6,8 +6,7 @@ tool_output_token_limit = 125000
 hooks = true
 
 [mcp_servers.journal]
-url = __MCP_URL__
-bearer_token_env_var = "JOURNAL_TOKEN"
+__MCP_TRANSPORT__
 
 [projects.__PROJECT_ROOT__]
 trust_level = "trusted"

@@ -50,6 +50,9 @@ final class DispatchAgentTool extends CommandTool
             'workspaceMode' => $schema->string()->enum($modes)->description(__('delegation.mcp.tools.dispatch.mode')),
             'requestKey' => $schema->string()->description(__('delegation.mcp.tools.dispatch.key')),
             'task' => $schema->string()->description(__('delegation.mcp.tools.dispatch.task')),
+            'machine' => $schema->string()->description(__('delegation.mcp.tools.dispatch.machine')),
+            'commit' => $schema->string()->description(__('delegation.mcp.tools.dispatch.commit')),
+            'project' => $schema->string()->description(__('delegation.mcp.tools.dispatch.project')),
         ];
     }
 

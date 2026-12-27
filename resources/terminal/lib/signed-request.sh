@@ -18,11 +18,12 @@ print_key_line() {
     printf 'header = "Authorization: Bearer %s"\n' "$1"
 }
 
-# The key reaches curl on its standard input, so no list of programs shows it. -q skips every .curlrc, and no redirect is
-# followed, which would take the key elsewhere. A journal at localhost listens on 127.0.0.1 alone. Trying the other
-# address of localhost first goes wrong now and then: a connection may get the journal's port as its own, and then reaches
-# itself.
+# The key reaches curl on standard input and stays out of the process list.
+# Ignore .curlrc and leave redirects off. The Journal's localhost listener uses IPv4.
 ask_curl() {
+    if [ -n "${JOURNAL_TLS_PIN:-}" ]; then
+        set -- --noproxy '*' --proto '=https' --insecure --pinnedpubkey "$JOURNAL_TLS_PIN" "$@"
+    fi
     curl -q --config - --silent --max-redirs 0 --connect-to localhost::127.0.0.1: "$@"
 }
 

@@ -3,6 +3,35 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Copy ]----------
+
+    'copy.save' => 'Save',
+    'copy.user_only' => 'Only a user can change these copy settings.',
+
+    // ----------[ Frontend ]----------
+
+    'frontend.copy.prepare' => 'Prepare',
+    'frontend.copy.also_send' => 'Also send',
+    'frontend.copy.paths' => 'One ignored file path per line',
+    'frontend.copy.folders' => 'Linked folders',
+    'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'No changes since last commit',
+    'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
+    'frontend.docker.project_docker_dialog.title' => 'Docker',
+    'frontend.form.folder_field.choose_a_folder' => 'Choose a folder',
+    'frontend.form.folder_field.no_folder_chosen' => 'No folder chosen',
+    'frontend.form.folder_field.no_folders_here' => 'No folders here',
+    'frontend.form.folder_field.reading_folders' => 'Loading folders',
+    'frontend.form.folder_field.search_folders' => 'Search folders',
+    'frontend.form.folder_field.select' => 'Select',
+    'frontend.reader.pages' => 'Pages of the project',
+    'frontend.reader.project_tab' => 'Project',
+    'frontend.transfer.transfer_dialog.unsupported' => 'Cannot be moved',
+    'frontend.unused_files.more' => ':count more',
+
+    // ----------[ Bundle ]----------
+
+    'bundle.owner' => 'Only the project’s owner can send its files.',
+
     // ----------[ Access ]----------
 
     'access.checking' => 'Access granted · Checking folder…',
@@ -220,22 +249,6 @@ return [
     // ----------[ From Project ]----------
 
     'from_project.with_meta' => 'Project :number',
-
-    // ----------[ Frontend ]----------
-
-    'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'No changes since last commit',
-    'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
-    'frontend.docker.project_docker_dialog.title' => 'Docker',
-    'frontend.form.folder_field.choose_a_folder' => 'Choose a folder',
-    'frontend.form.folder_field.no_folder_chosen' => 'No folder chosen',
-    'frontend.form.folder_field.no_folders_here' => 'No folders here',
-    'frontend.form.folder_field.reading_folders' => 'Loading folders',
-    'frontend.form.folder_field.search_folders' => 'Search folders',
-    'frontend.form.folder_field.select' => 'Select',
-    'frontend.reader.pages' => 'Pages of the project',
-    'frontend.reader.project_tab' => 'Project',
-    'frontend.transfer.transfer_dialog.unsupported' => 'Cannot be moved',
-    'frontend.unused_files.more' => ':count more',
 
     // ----------[ Get Files Dialog ]----------
 

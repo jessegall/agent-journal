@@ -74,7 +74,8 @@ final readonly class LinkedFolderThrottleMiddleware
      */
     private function findProject(Request $request): ProjectContract
     {
-        $filters = ProjectFilters::holdingFolderOf((string) $request->bearerToken())->withConnection();
+        $key = (string) $request->bearerToken();
+        $filters = ProjectFilters::holdingFolderOf($key)->withConnectionFor($key);
 
         foreach ($this->projects->findMany($filters) as $project) {
             return $project;

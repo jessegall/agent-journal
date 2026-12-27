@@ -59,11 +59,14 @@ use Domain\JournalLinks\States\OutsiderTurnState;
 use Domain\JournalLinks\Support\InviteLifetime;
 use Domain\JournalLinks\Support\LinkedJournalSender;
 use Domain\JournalLinks\Support\LinkedMessageListener;
+use Domain\JournalLinks\Support\MachineTunnel;
 use Domain\JournalLinks\Support\RemoteActorReader;
+use Domain\JournalLinks\Support\TunnelMachineAddress;
 use Domain\JournalLinks\Tunnels\Ngrok;
 use Domain\JournalLinks\Tunnels\Tunler;
 use Domain\JournalLinks\Tunnels\TunnelKeeper;
 use Domain\Notifications\NotificationsDomain;
+use Domain\Terminals\TerminalsDomain;
 use Override;
 
 /**
@@ -116,6 +119,7 @@ use Override;
         TunnelServiceSource::class,
         SharedChatsBlock::class,
         TunnelKeeper::class,
+        TunnelMachineAddress::class,
         LinkedJournalSender::class,
         Tunler::class,
         Ngrok::class,
@@ -147,7 +151,7 @@ final readonly class JournalLinksDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class],
-            optional: [ChatDomain::class, NotificationsDomain::class],
+            optional: [ChatDomain::class, NotificationsDomain::class, TerminalsDomain::class],
         );
     }
 
@@ -173,6 +177,7 @@ final readonly class JournalLinksDomain implements Domain
     public function settings(): array
     {
         return [
+            MachineTunnel::declaration(),
             SettingDeclaration::number(
                 InviteLifetime::HOURS,
                 __('journal-links.settings.invite_hours.label'),

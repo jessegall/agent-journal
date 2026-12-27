@@ -5,6 +5,8 @@
 set -eu
 
 . "$(dirname "$0")/private-paths.sh"
+. "$(dirname "$0")/lib/branch-bundle.sh"
+. "$(dirname "$0")/lib/private-bundle.sh"
 
 # Where a push goes from a clone agents may not push from: nowhere, and the refusal of Git names it.
 NO_PUSH_ADDRESS=ask-your-user-before-a-push
@@ -15,8 +17,26 @@ main() {
         clone) clone_remote ;;
         branches) list_branches ;;
         history) fetch_history ;;
+        pack-branch) pack_project_branch ;;
+        pack-private) pack_private_files "$SOURCE" "$PRIVATE_PATHS" "$BUNDLE" ;;
+        check-branch) check_project_branch ;;
+        accept-branch) accept_branch_bundle "$BUNDLE" "$BRANCH" "$TARGET" "${PRIVATE_FILES:-}" ;;
         *) apply_files ;;
     esac
+}
+
+pack_project_branch() {
+    local commit
+    commit=$(pack_branch_bundle "$SOURCE" "${COMMIT:-}" "$BRANCH" "$BUNDLE" "${PRIVATE_FILES:-}") || return 1
+    store_branch_bundle "$BUNDLE" "$BRANCH" "$STORE" "$commit" || return 1
+    printf '%s\n' "$commit"
+}
+
+check_project_branch() {
+    local commit
+    commit=$(inspect_branch_bundle "$BUNDLE" "$BRANCH" "${PRIVATE_FILES:-}" "$STORE") || return 1
+    store_branch_bundle "$BUNDLE" "$BRANCH" "$STORE" "$commit" || return 1
+    pack_branch_bundle "$STORE" "$commit" "$BRANCH" "$OUTPUT" "${PRIVATE_FILES:-}"
 }
 
 apply_files() {

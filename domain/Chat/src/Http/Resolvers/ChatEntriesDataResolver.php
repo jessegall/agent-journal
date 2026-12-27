@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Contracts\ConversationChat;
@@ -34,7 +32,6 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         private ChatEntryReader $reader,
         private ShownMessageOpener $opener,
         private InboxesApi $inboxes,
-        private CurrentActor $current,
     ) {}
 
     /**
@@ -88,28 +85,8 @@ final readonly class ChatEntriesDataResolver implements PageResolver
      */
     private function firstPageOf(InboxContract $inbox): ChatEntryListData
     {
-        foreach ($this->current->acting() as $viewer) {
-            $this->readAllButReplies($inbox, $viewer);
-        }
+        $this->opener->openNewest($inbox);
 
         return $this->shownPage($inbox, $this->pager->newest($inbox));
-    }
-
-    /**
-     * Takes every unread message of the chat as read, but for the replies to the viewer.
-     */
-    private function readAllButReplies(InboxContract $inbox, Actor $viewer): void
-    {
-        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($viewer);
-        $unread = $this->inboxes->findMessages($filters, new MessageHeaders());
-
-        if ($unread->isEmpty()) {
-            return;
-        }
-
-        $replies = $this->inboxes->findMessages($filters->replyingTo($viewer), new MessageHeaders());
-        $versions = $unread->diffKeys($replies)->pluck('version', 'id')->all();
-
-        $this->inboxes->read([$inbox->id], $versions);
     }
 }

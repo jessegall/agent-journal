@@ -171,7 +171,8 @@
                 },
                 "effort": {
                     "type": "string"
-                }
+                },
+                "placement": []
             },
             "required": [
                 "agentId",

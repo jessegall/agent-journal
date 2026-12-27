@@ -214,6 +214,8 @@ Steps, commands and log lines come in all day, without a user who asks for each.
 
 The agent keeps its identity and work when it changes drivers. Only name a driver where a user chooses one or signs in. Ask the driver for capabilities. Never branch on its name.
 
+Pass the chosen machine from Chat and Delegation to the placement contract. Terminals checks who owns the machine and the files, and Projects sends and returns the branch within the selected project.
+
 An agent another agent started is an agent with a parent, and nothing else. Never write a rule, state, class or setting that asks whether an agent has one. In code the agents it started are its children, what they do for it is work, and one its driver runs by itself is native. The word subagent is for the screens and for agents, and in code for the drivers alone: `app/Drivers` and the folders `Subagents`.
 
 **Choice for each decision**

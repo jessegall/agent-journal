@@ -17,7 +17,9 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
 use Domain\Terminals\Data\TerminalUpdateData;
+use Domain\Terminals\Dto\MachineChatStatus;
 use Domain\Terminals\Enums\UpdateFailure;
+use Domain\Terminals\Events\MachineRunChanged;
 use Domain\Terminals\Events\TerminalWaitEvent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\ContinuationApproval;
@@ -37,6 +39,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
         private TerminalUpdateOffer $offers,
         private DriverRunStore $runs,
         private ContinuationApproval $approval,
+        private MachineChatNotice $machines,
     ) {}
 
     /**
@@ -49,8 +52,25 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
 
         // A terminal may ask to go on with a chat whose own only went quiet, so this comes before what that one says.
         return TerminalChat::query()->forAgent($agentActorId)->inInbox($terminalInboxId)->option()
-            ->flatMap($this->requestNoticeOf(...))
+            ->flatMap($this->connectionNoticeOf(...))
             ->orElse($this->terminalNoticeOf($agentActorId, $terminalInboxId));
+    }
+
+    /**
+     * The status of a connected machine or an outstanding request to open the chat.
+     *
+     * @param  TerminalChat  $chat
+     * @return Option<ChatNotice>
+     */
+    private function connectionNoticeOf(TerminalChat $chat): Option
+    {
+        return $this->machines->forChat($chat)
+            ->map(static fn (MachineChatStatus $status): ChatNotice => new ChatNotice(
+                $status->text,
+                detail: $status->detail,
+                action: $status->stop,
+            ))
+            ->orElse($this->requestNoticeOf($chat));
     }
 
     /**
@@ -121,7 +141,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             ->values()
             ->all();
 
-        return DataResolver::broadcastNamesAt([TerminalWaitEvent::class], $terminals);
+        return DataResolver::broadcastNamesAt([TerminalWaitEvent::class, MachineRunChanged::class], $terminals);
     }
 
     /**

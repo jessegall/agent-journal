@@ -9,13 +9,17 @@ machine_memory() {
     if total=$(sysctl -n hw.memsize 2> /dev/null) && [ -n "$total" ]; then
         level=$(sysctl -n kern.memorystatus_vm_pressure_level 2> /dev/null) || level=1
         free=$(sysctl -n kern.memorystatus_level 2> /dev/null) || free=0
+        if [ "${1:-}" = values ]; then
+            printf '%s %s\n' "$total" "$((total * free / 100))"
+            return 0
+        fi
         if [ "$level" -ge 4 ] || { [ "$level" -ge 2 ] && [ "${free:-0}" -lt 30 ]; }; then
             printf 'total=%s,short=yes\n' "$total"
         else
             printf 'total=%s,short=no\n' "$total"
         fi
     elif [ -r /proc/meminfo ]; then
-        linux_memory < /proc/meminfo
+        linux_memory "${1:-}" < /proc/meminfo
     fi
 }
 
@@ -29,6 +33,10 @@ linux_memory() {
         esac
     done
     [ "$total" -gt 0 ] || return 0
+    if [ "${1:-}" = values ]; then
+        printf '%s %s\n' "$total" "$available"
+        return 0
+    fi
     [ "$((available * 12))" -gt "$total" ] || short=yes
     printf 'total=%s,short=%s\n' "$total" "$short"
 }

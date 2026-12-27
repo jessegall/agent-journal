@@ -12,6 +12,7 @@ import { useNewChat } from "../../composables/useNewChat";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import NewChatEntries from "./partials/NewChatEntries.vue";
 import NewChatLine from "./partials/NewChatLine.vue";
+import NewChatMachine from "./partials/NewChatMachine.vue";
 import NewChatRepository from "./partials/NewChatRepository.vue";
 
 /**
@@ -109,6 +110,12 @@ function addAccount(): void {
                             @choose-effort="chat.chooseEffort"
                             @choose-option="chat.chooseOption"
                             @add-account="addAccount"
+                        />
+                        <NewChatMachine
+                            v-if="form.machines.length && values.project && values.isRepositoryOpened && isSendable"
+                            v-model="values.machine"
+                            :machines="form.machines"
+                            :disabled="values.processing"
                         />
                     </NewChatComposer>
                 </template>

@@ -42,7 +42,9 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $items = $response->json('sections.1.items');
         $actions = array_column($items, 'onSelect', 'key');
 
-        $this->assertSame(['driver', 'account', 'model', 'effort'], array_slice(array_keys($actions), 0, 4));
+        $settings = ['journal-connect', 'driver', 'account', 'model', 'effort'];
+
+        $this->assertSame($settings, array_slice(array_keys($actions), 0, 5));
         $this->assertContains('folder', array_keys($actions));
         $this->assertSame('continue_conversation', $actions['chats']['type']);
         $this->assertSame('name', $response->json('sections.2.field.name'));

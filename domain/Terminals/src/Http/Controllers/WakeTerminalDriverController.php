@@ -11,6 +11,7 @@ use Domain\Terminals\Enums\WaiterAction;
 use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Requests\TerminalWakeRequest;
 use Domain\Terminals\Http\Requests\WakeTerminalDriverOnceRequest;
+use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Support\TurnInterrupts;
 use Domain\Terminals\Support\WaiterReportRecorder;
 use Domain\Terminals\Support\WaiterRunReader;
@@ -62,12 +63,17 @@ final readonly class WakeTerminalDriverController
                 );
             }
 
+            if ($this->isMoving($run->id)) {
+                return self::noLine();
+            }
+
             foreach ($this->lines->takeFor($run) as $line) {
                 return self::lineReply($line);
             }
 
             if ($second < self::WAIT_SECONDS) {
                 Sleep::for(1)->second();
+
                 $run = $this->runs->read($run->id);
             }
         }
@@ -91,11 +97,19 @@ final readonly class WakeTerminalDriverController
             return self::interruptReply();
         }
 
-        if ($run->isWorkingOnTurn()) {
+        if ($run->isWorkingOnTurn() || $this->isMoving($run->id)) {
             return self::noLine();
         }
 
         return $this->lines->takeFor($run)->map(self::lineReply(...))->getOrElse(self::noLine());
+    }
+
+    /**
+     * Whether the current launcher has to finish a move before receiving another turn.
+     */
+    private function isMoving(string $runId): bool
+    {
+        return MachineAgent::query()->forRun($runId)->whereNotNull('move')->exists();
     }
 
     /**

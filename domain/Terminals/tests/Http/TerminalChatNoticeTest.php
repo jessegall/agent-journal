@@ -23,6 +23,7 @@ use Domain\Terminals\Commands\RefuseTerminalChatContinuation\RefuseTerminalChatC
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\RefuseTerminalChatContinuationData;
 use Domain\Terminals\Enums\UpdateFailure;
+use Domain\Terminals\Events\MachineRunChanged;
 use Domain\Terminals\Events\TerminalWaitEvent;
 use Domain\Terminals\Http\Extensions\TerminalChatNotice;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
@@ -152,13 +153,15 @@ final class TerminalChatNoticeTest extends EngineTestCase
         $chat = $this->waitingChat();
         $talk = $this->openInbox('Talk', [$this->actor()]);
         $notices = $this->app->make(TerminalChatNotice::class);
-        $event = DataResolver::broadcastNameAt(
-            TerminalWaitEvent::class,
-            RecordReference::to(Inbox::class, $chat->inbox_id),
-        );
+        $place = RecordReference::to(Inbox::class, $chat->inbox_id);
+
+        $events = [
+            DataResolver::broadcastNameAt(TerminalWaitEvent::class, $place),
+            DataResolver::broadcastNameAt(MachineRunChanged::class, $place),
+        ];
 
         $this->assertSame([$chat->inbox_id], $notices->waitingAmong([$chat->inbox_id, $talk->id]));
-        $this->assertSame([$event], $notices->reloadEventsOf([$chat->inbox_id, $talk->id]));
+        $this->assertSame($events, $notices->reloadEventsOf([$chat->inbox_id, $talk->id]));
     }
 
     public function test_the_page_of_a_chat_shows_the_line_and_marks_its_tab_and_docks_nothing(): void

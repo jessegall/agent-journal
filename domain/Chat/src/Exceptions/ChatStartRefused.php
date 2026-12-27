@@ -39,6 +39,22 @@ final class ChatStartRefused extends DomainRefusal
     }
 
     /**
+     * The journal has no provider that can prepare a chat on a machine.
+     */
+    public static function machinesUnavailable(): self
+    {
+        return new self('chat_start.machines_unavailable', __('chat.chat_start_refused.machines_unavailable'), 'machine');
+    }
+
+    /**
+     * A machine needs a project repository to make its copy.
+     */
+    public static function machineNeedsProject(): self
+    {
+        return new self('chat_start.machine_needs_project', __('chat.chat_start_refused.machine_needs_project'), 'machine');
+    }
+
+    /**
      * The refusal for a choice nobody offers, as its part of the journal is off.
      */
     public static function unknownChoice(string $key): self

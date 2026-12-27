@@ -23,7 +23,9 @@ use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectLinkRelationApi;
 use Domain\Projects\Resources\ProjectLinkResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -52,6 +54,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForMachine()
  *
  * @mixin \Eloquent
  */
@@ -155,9 +158,13 @@ final class ProjectLink extends ChildModel
      * Links the folder the script reported, once the code it came with holds: the user who got the code chose the folder
      * in their terminal. Gives the folder its key and raises the event for it.
      */
-    public function updateWith(Project $project, LinkProjectFolderData $data): void
+    public function updateWith(Project $project, self $pending, LinkProjectFolderData $data): void
     {
-        $this->assertAcceptsCode($data->code);
+        $pending->assertAcceptsCode($data->code);
+
+        if ($pending->id !== $this->id) {
+            $pending->delete();
+        }
 
         $this->status = ProjectLinkStatus::Linked;
         $this->folder = $data->folder;
@@ -440,5 +447,18 @@ final class ProjectLink extends ChildModel
         $source = "{$this->id}|{$timestamp}|{$purpose}";
 
         return hash_hmac('sha256', $source, (string) config('app.key'));
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The links with a code waiting to be used.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function waitingForMachine(Builder $query): void
+    {
+        $query->where('status', ProjectLinkStatus::Waiting);
     }
 }

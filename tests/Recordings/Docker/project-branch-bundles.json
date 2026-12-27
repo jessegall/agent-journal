@@ -1,0 +1,22 @@
+{
+    "pack-branch": {
+        "target": "/staged",
+        "readOnly": false,
+        "exit": 0,
+        "output": "1111111111111111111111111111111111111111\n",
+        "file": "bundle from the selected branch"
+    },
+    "check-branch": {
+        "target": "/staged/history.bundle",
+        "readOnly": true,
+        "exit": 0,
+        "output": "1111111111111111111111111111111111111111\n",
+        "file": "bundle from the selected branch"
+    },
+    "accept-branch": {
+        "target": "/staged/history.bundle",
+        "readOnly": true,
+        "exit": 0,
+        "output": "1111111111111111111111111111111111111111\n"
+    }
+}

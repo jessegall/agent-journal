@@ -407,7 +407,7 @@ show_screen_plainly() {
     local screen=$1 values=${2:-} shown status=0
     shown=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     if [ -n "$values" ]; then
-        jq --argjson state "$(cat "$values")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$screen" > "$shown" || status=1
+        jq --argjson state "$(print_screen_values "$values")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$screen" > "$shown" || status=1
     else
         cp "$screen" "$shown" || status=1
     fi

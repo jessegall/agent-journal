@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Support;
+
+use App\Engine\Actors\ActorUserReader;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Terminals\Data\MoveMachineAgentData;
+use Domain\Terminals\Enums\MachineStatus;
+use Domain\Terminals\Exceptions\MachineRefused;
+use Domain\Terminals\Resources\MachineResource;
+use Domain\Terminals\Resources\TerminalChatResource;
+
+/**
+ * Requires a private chat and an instruction from the user who owns the machines.
+ */
+final readonly class MachineMoveAccess
+{
+    public function __construct(
+        private InboxesApi $inboxes,
+        private UserActorType $users,
+        private ActorUserReader $owners,
+    ) {}
+
+    /**
+     * Refuses a move without permission from the machine's owner.
+     */
+    public function authorize(Actor $actor, TerminalChatResource $chat, MachineResource $source, MoveMachineAgentData $data): void
+    {
+        $members = $this->owners->idsUnder($chat->ownerId);
+        $filters = InboxFilters::all()->only($chat->inboxId)->withNobodyBut($members);
+
+        if (! $this->inboxes->exists($filters)) {
+            throw MachineRefused::sharedChat();
+        }
+
+        if ($this->users->includes($actor) && $actor->actorId() === $chat->ownerId) {
+            $this->requireSavedConfirmation($source, $data);
+
+            return;
+        }
+
+        $message = $data->message->flatMap($this->inboxes->findMessageById(...))
+            ->getOrThrow(MachineRefused::moveNeedsUser());
+
+        if (! $this->agrees($message, $chat, $data)) {
+            throw MachineRefused::moveNeedsUser();
+        }
+
+        $this->requireSavedConfirmation($source, $data);
+    }
+
+    /**
+     * Whether the owner explicitly named this destination and accepted the saved copy if requested.
+     */
+    private function agrees(MessageContract $message, TerminalChatResource $chat, MoveMachineAgentData $data): bool
+    {
+        if ($message->actorId !== $chat->ownerId || $message->inboxId !== $chat->inboxId) {
+            return false;
+        }
+
+        $words = ['machine' => $data->machine];
+        $body = rtrim(trim($message->body), '.');
+
+        if ($data->useSavedSnapshot) {
+            return strcasecmp($body, __('terminals.machines.move_words.saved', $words)) === 0;
+        }
+
+        $lines = [
+            __('terminals.machines.move_words.move', $words),
+            __('terminals.machines.move_words.continue', $words),
+            __('terminals.machines.move_words.back', $words),
+        ];
+
+        foreach ($lines as $line) {
+            if (strcasecmp($body, $line) === 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Refuses an offline move unless the owner chose the last saved work.
+     */
+    private function requireSavedConfirmation(MachineResource $source, MoveMachineAgentData $data): void
+    {
+        if ($source->status->isNot(MachineStatus::Online) && ! $data->useSavedSnapshot) {
+            throw MachineRefused::sourceOffline();
+        }
+    }
+}

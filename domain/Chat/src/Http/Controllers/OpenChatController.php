@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use Domain\Chat\Http\Requests\ChatOpenRequest;
+use Domain\Chat\Support\ShownMessageOpener;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\Response;
 
@@ -14,14 +15,15 @@ use Illuminate\Http\Response;
  */
 final readonly class OpenChatController
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes, private ShownMessageOpener $opener) {}
 
     /**
-     * Opens the chat and answers with no content.
+     * Opens the chat, whose messages count as read from then on, and answers with no content.
      */
     public function __invoke(ChatOpenRequest $request): Response
     {
         $this->inboxes->open($request->recordId());
+        $this->opener->openNewest($request->record());
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

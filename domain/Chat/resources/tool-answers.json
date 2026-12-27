@@ -121,7 +121,8 @@
                         "isArchived",
                         "labelRevision"
                     ]
-                }
+                },
+                "placement": []
             },
             "required": [
                 "agentActorId",

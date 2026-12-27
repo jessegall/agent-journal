@@ -27,6 +27,7 @@ use Domain\Projects\Commands\AllowFolderAgents\AllowFolderAgentsCommand;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Commands\BreakOffStorageOperation\BreakOffStorageOperationCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
+use Domain\Projects\Commands\ChangeProjectCopy\ChangeProjectCopyCommand;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Commands\ChooseProjectCheckout\ChooseProjectCheckoutCommand;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
@@ -48,12 +49,17 @@ use Domain\Projects\Commands\DeleteUnusedVolume\DeleteUnusedVolumeCommand;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
+use Domain\Projects\Commands\FinishBundleUpload\FinishBundleUploadCommand;
 use Domain\Projects\Commands\GiveProjectToChat\GiveProjectToChatCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\KeepLinkedFiles\KeepLinkedFilesCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
+use Domain\Projects\Commands\OpenProjectBundle\OpenProjectBundleCommand;
+use Domain\Projects\Commands\PublishProjectBundle\PublishProjectBundleCommand;
+use Domain\Projects\Commands\ReceiveBundlePart\ReceiveBundlePartCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
+use Domain\Projects\Commands\RecordProjectBundle\RecordProjectBundleCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
 use Domain\Projects\Commands\RecordVolumeSizes\RecordVolumeSizesCommand;
@@ -142,6 +148,7 @@ use Domain\Projects\Menus\TransferComparingMenu;
 use Domain\Projects\Menus\TransferMovingMenu;
 use Domain\Projects\Menus\UnknownFolderMenu;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectBundle;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Overview\ProjectOverviewSection;
 use Domain\Projects\States\ProjectsRootState;
@@ -161,6 +168,7 @@ use Override;
 #[Registers(
     models: [
         'project' => Project::class,
+        'project_bundle' => ProjectBundle::class,
         'checkout' => ProjectCheckout::class,
     ],
     commands: [
@@ -177,6 +185,12 @@ use Override;
         CleanProjectLeftoverCommand::class,
         CreateProjectLinkCommand::class,
         LinkProjectFolderCommand::class,
+        ChangeProjectCopyCommand::class,
+        OpenProjectBundleCommand::class,
+        ReceiveBundlePartCommand::class,
+        FinishBundleUploadCommand::class,
+        PublishProjectBundleCommand::class,
+        RecordProjectBundleCommand::class,
         AddProjectFolderAgentCommand::class,
         GiveProjectToChatCommand::class,
         AllowFolderAgentsCommand::class,

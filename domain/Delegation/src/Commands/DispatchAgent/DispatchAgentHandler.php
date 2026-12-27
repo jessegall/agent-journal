@@ -10,6 +10,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\AccountFilters;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\None;
@@ -31,7 +32,6 @@ use Domain\Core\Agents\Contracts\AgentStarter;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentChoice;
-use Domain\Core\Agents\Dto\AgentStartOptions;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Delegation\Contracts\DispatchExtension;
 use Domain\Delegation\Data\DispatchAgentData;
@@ -96,7 +96,14 @@ final readonly class DispatchAgentHandler extends CommandHandler
             return $this->receiptOf($assignment, $parent);
         }
 
-        return $this->dispatchNew($data, $profile, $parent, $origin, $request);
+        return $this->dispatchNew(
+            $data,
+            $profile,
+            $parent,
+            $origin,
+            $request,
+            $actor,
+        );
     }
 
     /**
@@ -109,6 +116,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         AgentContract $parent,
         RunOrigin $origin,
         DispatchRequest $request,
+        Actor $actor,
     ): DispatchedAgentData {
         $extensions = $this->journal->extensions()->implementing(DispatchExtension::class)->make();
         $texts = self::textsOf($extensions, $data, $parent);
@@ -120,21 +128,22 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $data->modelChoice(),
             $data->effortChoice(),
         );
-        $mode = $data->modeFor($profile->writesFiles() && $this->worksInProject($origin));
-        $place = $this->placeOf($origin);
-        $runner = $this->runnerFor($data, $place);
 
-        $conversation = $runner
-            ->map(static fn (AgentStarter $runner): StartedConversationData => $runner->start(
-                $place->actorId,
-                new AgentStartOptions(
-                    $choice->driver,
-                    $choice->model,
-                    $choice->effort,
-                    $data->role,
-                    $mode->is(WorkspaceMode::Worktree),
-                ),
-            ))
+        $place = $this->placeOf($origin);
+        $machine = $data->machineChoice();
+
+        $mode = $machine->isDefined() ? WorkspaceMode::Worktree : $data->modeFor(
+            $profile->writesFiles() && $this->worksInProject($origin),
+        );
+
+        $runner = $machine->isDefined() ? new None() : $this->runnerFor($data, $place);
+        $options = $choice->startOptions($data->role, $mode->is(WorkspaceMode::Worktree));
+
+        $conversation = $machine
+            ->map($this->startOnMachine($actor, ?, $origin, $choice, $data))
+            ->orElse($runner->map(static fn (AgentStarter $runner): StartedConversationData => (
+                $runner->start($place->actorId, $options)
+            )))
             ->getOrCall(fn (): StartedConversationData => $this->start($choice, $data, $parent));
 
         $this->profiles->addAgent($profile->id, $conversation->agentActorId);
@@ -153,7 +162,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $extension->handOver($data, $child);
         }
 
-        if ($runner->isDefined()) {
+        if ($runner->isDefined() || $machine->isDefined()) {
             $checkout = new None();
         } else {
             $checkout = $this->projects->startCheckout(
@@ -171,7 +180,24 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $mode,
             $conversation->inbox->id,
             $choice,
+            $conversation->placement,
         );
+    }
+
+    /**
+     * Starts on the named machine or refuses the request before creating a conversation.
+     */
+    private function startOnMachine(
+        Actor $actor,
+        string $name,
+        RunOrigin $origin,
+        AgentChoice $choice,
+        DispatchAgentData $data,
+    ): StartedConversationData {
+        $starter = $this->runners->machineStarter()->getOrThrow(DelegationRefused::machinesUnavailable());
+        $start = $data->startForMachine($choice, $name, $origin);
+
+        return $starter->startOnMachine($actor, $start);
     }
 
     /**
@@ -223,19 +249,19 @@ final readonly class DispatchAgentHandler extends CommandHandler
     ): StartedConversationData {
         $userId = $this->users->userIdOf($parent->actorId);
 
-        $offered = AccountFilters::offeredTo($choice->driver, $userId, new Some($parent->accountId));
-        $account = $this->accounts->findFirst($offered)->getOrThrow(DelegationRefused::noAccount());
-
+        $filters = AccountFilters::offeredTo($choice->driver, $userId, new Some($parent->accountId));
         $role = Option::fromValue($data->role);
 
-        return $this->agents->startConversation(
-            $account->id,
-            label: $data->role,
-            driver: $choice->driver->agentDriver(),
-            model: $choice->model,
-            effort: $choice->effort,
-            role: $role,
-        );
+        return $this->accounts->findFirst($filters)
+            ->map(fn (AccountContract $account): StartedConversationData => $this->agents->startConversation(
+                $account->id,
+                label: $data->role,
+                driver: $choice->driver->agentDriver(),
+                model: $choice->model,
+                effort: $choice->effort,
+                role: $role,
+            ))
+            ->getOrThrow(DelegationRefused::noAccount());
     }
 
     /**

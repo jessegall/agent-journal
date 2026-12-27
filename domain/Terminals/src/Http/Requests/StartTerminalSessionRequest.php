@@ -14,6 +14,7 @@ use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Enums\PermissionSkip;
 use Domain\Terminals\Enums\StartFolder;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
+use Domain\Terminals\Models\Machine;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\Rule;
 
@@ -105,5 +106,31 @@ final class StartTerminalSessionRequest extends TerminalRequest
     public function tokenHash(): string
     {
         return $this->string('token_digest')->toString();
+    }
+
+    /**
+     * The terminal's execution host, when it supplies a connected machine's key for the same owner.
+     *
+     * @return Option<string>
+     */
+    public function executionHost(): Option
+    {
+        $key = Option::fromValue($this->header('Journal-Machine'));
+
+        return $key->filter(static fn (string $key): bool => preg_match('/\A[a-f0-9]{64}\z/', $key) === 1)
+            ->flatMap($this->machineFor(...))->map(static fn (Machine $machine): string => $machine->id);
+    }
+
+    /**
+     * The connected machine of this project's owner that has the given key.
+     *
+     * @param  string  $key
+     * @return Option<Machine>
+     */
+    private function machineFor(#[\SensitiveParameter] string $key): Option
+    {
+        $digest = hash('sha256', $key);
+
+        return Machine::query()->connected()->forActorId($this->ownerId())->where('key_digest', $digest)->option();
     }
 }

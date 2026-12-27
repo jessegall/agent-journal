@@ -18,6 +18,7 @@ final readonly class ChatStartedInProject implements ChatStartEvent
      * @param  string  $project  the project by the value of its choice
      * @param  Option<string>  $folder  the folder by its value, as the project offered it; none for its usual one
      * @param  bool  $isRepositoryOpened  whether the agents may use the repository of the project
+     * @param  bool  $hasSeparatePreparation  whether the conversation already arranged its project copy
      */
     public function __construct(
         public string $inboxId,
@@ -25,5 +26,6 @@ final readonly class ChatStartedInProject implements ChatStartEvent
         public string $project,
         public Option $folder = new None(),
         public bool $isRepositoryOpened = true,
+        public bool $hasSeparatePreparation = false,
     ) {}
 }

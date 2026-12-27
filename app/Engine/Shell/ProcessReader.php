@@ -9,7 +9,6 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\ProcessProgress;
-use App\Engine\Shell\Dto\QueueSlotHolder;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Models\Process;
@@ -201,6 +200,8 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     private function seenAs(Process $process, ProcessResource $resource): ProcessObservation
     {
         $queuePosition = $process->queuePosition();
+        $slotHolders = $queuePosition === 0 ? [] : $this->slots->holders($process->execution_host);
+        $shortSlots = $this->queue->shortSlotHolderIds($process->execution_host);
         $stopperName = $process->stopper_actor_id->map($this->names->nameOf(...));
         $memories = $this->memory->memoriesOf(new Collection([$process]));
 
@@ -208,12 +209,12 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             $this->withoutSequences($resource),
             $process->tool_call_id,
             $queuePosition,
-            $this->holdersBefore($queuePosition),
+            $slotHolders,
             $stopperName,
             $this->waits->reasonFor($process),
             $process->origin(),
             $this->progressOfOutput($resource),
-            $process->laneBeside($this->queue->shortSlotHolderIds()),
+            $process->laneBeside($shortSlots),
             Option::fromArraysValue($memories, $process->id),
         );
     }
@@ -237,21 +238,6 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     private function withoutSequences(ProcessResource $process): ProcessResource
     {
         return $process->withOutput($process->output->map($this->progress->withoutSequences(...)));
-    }
-
-    /**
-     * What runs while a process waits at the place in the line; nothing for one that left it.
-     *
-     * @param  int  $queuePosition
-     * @return list<QueueSlotHolder>
-     */
-    private function holdersBefore(int $queuePosition): array
-    {
-        if ($queuePosition === 0) {
-            return [];
-        }
-
-        return $this->slots->holders();
     }
 
     /**

@@ -9,6 +9,9 @@ readonly requestKey?: string,
 readonly task?: string,
 readonly image?: string,
 readonly provider?: string,
+readonly machine?: string,
+readonly commit?: string,
+readonly project?: string,
 };
 export type DispatchRequest = {
 readonly subject: string,
@@ -26,6 +29,7 @@ readonly checkout: undefined | null,
 readonly provider: string | null,
 readonly model: string | null,
 readonly effort: string | null,
+readonly placement: string | null,
 };
 export type StartAgentData = {
 readonly parent: string,
@@ -41,5 +45,7 @@ export const dispatchAgentLimits = {
     "requestKey": 120,
     "task": 120,
     "image": 120,
-    "provider": 32
+    "provider": 32,
+    "machine": 60,
+    "project": 26
 }

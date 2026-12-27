@@ -28,7 +28,7 @@ function sectionsOf(hasWatchedComputer: boolean): ProjectPageData {
 
 function readerOf(hasWatchedComputer: boolean) {
     return shallowMount(ProjectReader, {
-        props: { reader, sections: sectionsOf(hasWatchedComputer), isMachineOnline: true },
+        props: { reader, sections: sectionsOf(hasWatchedComputer), isMachineOnline: true, copySettings: null },
     });
 }
 

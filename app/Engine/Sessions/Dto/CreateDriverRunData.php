@@ -7,6 +7,7 @@ namespace App\Engine\Sessions\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Enums\DriverRunType;
 
@@ -24,6 +25,7 @@ final class CreateDriverRunData extends JournalDto
      * @param  Option<DriverImageData>  $driverImage  the image the run's container runs on
      * @param  Option<string>  $folderKey  what the source of the working folder calls it
      * @param  list<string>  $addedSubjects  what the turn counts for beside its subject, from its start
+     * @param  Option<string>  $executionHost
      */
     public function __construct(
         public readonly string $subject,
@@ -34,5 +36,6 @@ final class CreateDriverRunData extends JournalDto
         public readonly Option $driverImage,
         public readonly Option $folderKey,
         public readonly array $addedSubjects = [],
+        public readonly Option $executionHost = new None(),
     ) {}
 }

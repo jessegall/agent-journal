@@ -6,12 +6,18 @@ set +x
 set -u
 
 main() {
-    local project requested= server origin key
+    local project requested= server origin key machine
     PATH="${JOURNAL_BUNDLE%/*}/bin:$PATH"
     JOURNAL_TEXTS="$JOURNAL_BUNDLE/texts.tsv"
     export PATH JOURNAL_TEXTS
     load_libraries
-    project=$(find_linked_folder "$JOURNAL_START_FOLDER") || stop_not_connected
+    if ! project=$(find_linked_folder "$JOURNAL_START_FOLDER"); then
+        machine="${XDG_CONFIG_HOME:-$HOME/.config}/journal/connect"
+        if [ "$#" -eq 0 ] && [ -f "$machine/connect-window.sh" ]; then
+            exec sh "$machine/connect-window.sh" "$machine/machine.json" --home
+        fi
+        stop_not_connected
+    fi
     if [ "${1:-}" = --server ]; then
         [ "$#" -ge 2 ] || { print_text stub.server_name >&2; exit 2; }
         requested=$2

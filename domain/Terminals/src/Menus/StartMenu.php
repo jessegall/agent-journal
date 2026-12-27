@@ -8,7 +8,9 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Enums\CreationFieldType;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\TerminalKey;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Domain\Terminals\Dto\StartSettings;
@@ -62,10 +64,16 @@ final class StartMenu extends TerminalMenu
     #[Override]
     protected function sections(): array
     {
+        $machine = TerminalMenuItemData::of('journal-connect', __('terminals.machines.window.title'))
+            ->withDetail('{state.machine_status}')->onSelect(MenuAction::item('open_machine_window'))
+            ->shownWith('machine_status');
+
+        $choices = [$machine, ...$this->settings->choiceItems];
+
         return [
             Menu::header($this->settings->journalName, $this->settings->projectName),
             ...$this->settings->notices,
-            Menu::list('settings', $this->settings->choiceItems),
+            Menu::list('settings', $choices),
             Menu::field($this->nameField()),
             Menu::button('start', __('terminals.menus.start.start')),
             Menu::keys($this->settings->keys),

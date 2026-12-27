@@ -12,6 +12,7 @@ use App\Engine\Drivers\AgentContainer;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
@@ -55,8 +56,10 @@ abstract class AgentContainerTestCase extends EngineTestCase
     /**
      * Signs in an agent whose turn runs in its container, behind what follows as a request of its driver, and gives
      * the agent's id.
+     *
+     * @param  Option<string>  $executionHost
      */
-    protected function workingAgent(): string
+    protected function workingAgent(Option $executionHost = new None()): string
     {
         $actorId = $this->actor()->actorId();
 
@@ -64,9 +67,10 @@ abstract class AgentContainerTestCase extends EngineTestCase
             new CreateDriverRunCommand(
                 $actorId,
                 'chat',
-                DriverRun::hashOf('run-token'),
+                DriverRun::hashOf($executionHost->getOrElse('run-token')),
                 StreamJsonDriver::class,
                 workingFolder: None::create(),
+                executionHost: $executionHost,
             ),
         )->id;
 

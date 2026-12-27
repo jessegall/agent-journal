@@ -21,6 +21,7 @@ final class StartChatData extends CommandData
      * @param  string|Optional  $effort
      * @param  string|Optional  $project  the id of the project the new agent works in; none when left out
      * @param  string|Optional  $profile  the id of the profile the new agent works by; none when left out
+     * @param  string|Optional  $machine
      */
     public function __construct(
         #[Trimmed]
@@ -36,5 +37,8 @@ final class StartChatData extends CommandData
         public readonly string|Optional $project = new Optional(),
         #[Max(26)]
         public readonly string|Optional $profile = new Optional(),
+        #[Trimmed]
+        #[Max(60)]
+        public readonly string|Optional $machine = new Optional(),
     ) {}
 }

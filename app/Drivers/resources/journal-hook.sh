@@ -96,6 +96,11 @@ main() {
         exit 0
     fi
     origin=$(read_origin) || fail "the journal's address is not set" "$failure"
+    if [ "$hook_type" = PreToolUse ] && [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
+        . "$JOURNAL_BUNDLE/lib/machine-process.sh"
+        await_machine_report "$JOURNAL_SERVER_FOLDER" "$JOURNAL_MACHINE_RUN" "$HOOK_SECONDS" ||
+            fail "the machine is waiting for the journal" "$failure"
+    fi
     load_driver_facts
     add_context_usage "$folder/payload"
     add_driver_facts "$folder/payload"

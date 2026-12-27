@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Support\MachineRoute;
 use App\Http\Support\SensitiveRoute;
 use Domain\JournalLinks\Http\Controllers\AcceptJournalInviteController;
+use Domain\JournalLinks\Http\Controllers\CheckMachineTunnelController;
 use Domain\JournalLinks\Http\Controllers\CreateJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ExchangeController;
 use Domain\JournalLinks\Http\Controllers\GiveLinkFileController;
@@ -51,6 +52,10 @@ Route::withoutMiddleware([
     ...MachineRoute::BROWSER_MIDDLEWARE,
 ])
     ->group(function (): void {
+        Route::get('/machine-tunnel/check', CheckMachineTunnelController::class)
+            ->middleware('cache.headers:no_store')
+            ->name('machine-tunnel.check');
+
         Route::get('/journal-tunnels/line/{code}', ShowTunnelLineController::class)
             ->where('code', '[0-9a-f]{12}')
             ->middleware(['throttle:30,1,journal-tunnel-line', ActForTunnelLineMiddleware::class])

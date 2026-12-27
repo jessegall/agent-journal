@@ -15,6 +15,12 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$(dirname "$0")/lib/signed-request.sh"
 . "$(dirname "$0")/lib/left-ends.sh"
 . "$(dirname "$0")/lib/journal-updates.sh"
+if [ -f "$JOURNAL_BUNDLE/lib/bundle-work.sh" ]; then
+    . "$JOURNAL_BUNDLE/lib/private-paths.sh"
+    . "$JOURNAL_BUNDLE/lib/branch-bundle.sh"
+    . "$JOURNAL_BUNDLE/lib/bundle-parts.sh"
+    . "$JOURNAL_BUNDLE/lib/bundle-work.sh"
+fi
 
 STOPPED_CODE=143
 # The seconds between two readings of the processor time that the agent's programs use.
@@ -90,6 +96,9 @@ wait_for_work() {
             last_times=$now
             report_left_ends "$origin" "$folder"
             check_commands "$origin" "$folder"
+            if command -v exchange_branch_bundles > /dev/null 2>&1; then
+                exchange_branch_bundles "$origin" "$folder" "$root" &
+            fi
         fi
         times=$(take_times "$folder")
         memory=

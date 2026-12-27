@@ -7,6 +7,7 @@ namespace Domain\Terminals\Commands\DisconnectChatOfEndedRun;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
 
@@ -22,6 +23,10 @@ final readonly class DisconnectChatOfEndedRunHandler extends CommandHandler
      */
     public function handle(DisconnectChatOfEndedRunCommand $command, TerminalChat $terminalChat): Generator
     {
+        foreach (MachineAgent::query()->forRun($command->endedRunId)->option() as $run) {
+            $run->markEnded();
+        }
+
         if ($terminalChat->isConnectedOn($command->endedRunId)) {
             yield new DisconnectTerminalChatCommand($command->terminalChatId);
         }

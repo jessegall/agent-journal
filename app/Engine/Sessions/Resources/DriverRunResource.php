@@ -59,6 +59,7 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
      * @param  bool  $isInTurn
      * @param  list<string>  $addedSubjects
      * @param  Option<int>  $contextWindow
+     * @param  Option<string>  $executionHost
      * @param  Option<Collection<int, DriverRunHookCallResource>>  $awaitingNativeRequests
      * @param  Option<Collection<int, DriverRunFileChangeResource>>  $fileChanges
      * @param  Option<Collection<int, DriverRunFileChangeResource>>  $fileChangesInOrder
@@ -93,6 +94,7 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
         public readonly bool $isInTurn,
         public readonly array $addedSubjects,
         public readonly Option $contextWindow,
+        public readonly Option $executionHost,
         #[RelatedResourceOf(DriverRunHookCall::class)]
         public readonly Option $awaitingNativeRequests,
         #[RelatedResourceOf(DriverRunFileChange::class)]

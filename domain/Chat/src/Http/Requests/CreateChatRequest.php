@@ -39,6 +39,7 @@ final class CreateChatRequest extends ChatRequest
             'effort' => ['required', 'string', 'max:16'],
             'folder' => ['nullable', 'string', 'max:32'],
             'project' => ['nullable', 'string', $this->offeredProject(...)],
+            'machine' => ['nullable', 'string', 'max:60'],
             'isRepositoryOpened' => ['boolean'],
             'choices' => ['array'],
             'choices.*' => ['nullable', 'string'],
@@ -103,6 +104,16 @@ final class CreateChatRequest extends ChatRequest
     public function project(): Option
     {
         return $this->optionalString('project');
+    }
+
+    /**
+     * The machine selected for the new conversation.
+     *
+     * @return Option<string>
+     */
+    public function machine(): Option
+    {
+        return $this->optionalString('machine');
     }
 
     /**

@@ -68,6 +68,7 @@ final readonly class StartLocalAgentHandler extends CommandHandler
         $isInCopy = $options->isWriter || $hostChat->is_in_copy;
         $sessionId = strtolower((string) Str::ulid());
         $copyBranch = $this->copyBranchFor($options, $conversation->agentActorId)->getOrElse(null);
+        $executionHost = $hostChat->getDriverRun()->execution_host;
 
         $start = $this->launcher->openRun(
             $conversation->agentActorId,
@@ -75,6 +76,7 @@ final readonly class StartLocalAgentHandler extends CommandHandler
             $project,
             $options->provider,
             $isInCopy,
+            $executionHost,
         );
 
         $data = CreateTerminalChatData::new(

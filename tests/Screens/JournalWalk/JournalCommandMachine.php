@@ -35,7 +35,9 @@ final class JournalCommandMachine implements TouredMachine
     /**
      * The machine's own tools the command uses beside those every script's world has.
      */
-    private const array TOOLS = ['find', 'git', 'mkfifo', 'paste', 'readlink', 'sha256sum', 'sort', 'tar', 'tty', 'wc'];
+    private const array TOOLS = [
+        'find', 'git', 'mkfifo', 'paste', 'readlink', 'sha256sum', 'sort', 'tar', 'tty', 'wc',
+    ];
 
     public readonly RecordedDocker $world;
 
@@ -131,6 +133,48 @@ final class JournalCommandMachine implements TouredMachine
         );
 
         $this->files->put($this->world->home.'/.local/share/journal/linked-folders', implode('', $lines));
+
+        return $this;
+    }
+
+    /**
+     * Adds the files of a machine with a worker that reports one active agent.
+     *
+     * @param  array<string, string>  $menuFiles
+     * @return self
+     */
+    public function connectMachine(array $menuFiles): self
+    {
+        $folder = $this->world->home.'/.config/journal/connect';
+
+        foreach ($menuFiles as $name => $contents) {
+            $file = "{$folder}/menu/{$name}";
+
+            $this->files->ensureDirectoryExists(dirname($file));
+            $this->files->put($file, $contents);
+        }
+
+        $worker = <<<'SH'
+            #!/bin/sh
+            folder=${1%/*}
+            . "$folder/menu/lib/machine-process.sh"
+            mkdir "$folder/worker" || exit 1
+            note_machine_process "$folder/worker/pid" "$$"
+            trap 'rm -f -- "$folder/worker/pid"; rmdir "$folder/worker"' 0
+            trap 'exit 0' TERM INT
+            printf '%s\n' '{"name":"Laptop 2","label":"Online","active":1,"limit":2,"projects":1,"agents":[{"runId":"01234567890123456789012345","name":"Ada","project":"Atlas","driver":"Codex","status":"Running"}]}' > "$folder/state/dashboard.json"
+            while kill -0 "$3" 2> /dev/null || [ -f "$folder/state/background" ]; do
+                sleep 0.1 &
+                wait "$!"
+            done
+            SH;
+
+        $this->files->put("{$folder}/machine.json", '{"name":"Laptop 2"}');
+        $this->files->put("{$folder}/connect-worker.sh", $worker);
+        $this->files->copy(
+            self::root().'/domain/Terminals/resources/terminal/connect-window.sh',
+            "{$folder}/connect-window.sh",
+        );
 
         return $this;
     }

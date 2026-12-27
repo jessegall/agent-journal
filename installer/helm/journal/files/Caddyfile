@@ -82,6 +82,9 @@
 :54708 {
 	import visitors
 
+	@connect_line path /connect/* /settings/machines/line /machines/connect
+	log_skip @connect_line
+
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
 	log_skip @terminal_work
 
@@ -176,11 +179,24 @@
 	respond 404
 }
 
-# What another journal reaches through the tunnel its owner switched on, and nothing else of the journal: no page to sign
-# in on, and nobody is signed in here, whatever a visitor sends along. Its addresses carry secrets, so none is logged.
+(machine_tunnel) {
+	forward_auth app:54706 {
+		import forwarded
+		uri /machine-tunnel/check
+	}
+	request_body {
+		max_size 8MiB
+	}
+	reverse_proxy 127.0.0.1:54708 {
+		import forwarded
+	}
+}
+
+# The tunnel carries journal exchanges and, when enabled, signed requests from connected machines.
 :54707 {
 	log_skip
 	request_header -Cookie
+	header -Set-Cookie
 	import visitors
 
 	@shared path /journal-invites/* /journal-links/*
@@ -189,5 +205,21 @@
 			import canonical
 		}
 	}
-	respond 404
+	@machine_read {
+		method GET
+		path /connect/* /hooks/journal/client-files /projects/bundles/work /projects/bundles/*/parts/*
+	}
+	@machine_write {
+		method POST
+		path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/wake /hooks/journal/processes /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /agent/mcp/v1 /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/parts/* /projects/bundles/*/finish /projects/bundles/*/published
+	}
+	handle @machine_read {
+		import machine_tunnel
+	}
+	handle @machine_write {
+		import machine_tunnel
+	}
+	handle {
+		respond 404
+	}
 }

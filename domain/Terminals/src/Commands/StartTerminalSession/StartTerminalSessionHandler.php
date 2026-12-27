@@ -76,6 +76,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         string $accountId,
     ): Generator {
         $subject = RecordReference::to(Project::class, $command->projectId);
+
         $chat = CreateChatData::new(
             $command->data->name,
             $command->data->model,
@@ -94,6 +95,8 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             $command->data->driver,
             $project,
             $command->chat->isInCopy,
+            $command->executionHost,
+            $command->linkedFolder,
         );
 
         $agent = $this->actors->actorOf($agentActorId);
@@ -127,9 +130,9 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      */
     private function usableAccount(StartTerminalSessionCommand $command, string $id): AccountContract
     {
-        $usable = AccountFilters::usableBy($command->authenticatedActorId, $command->provider);
+        $filters = AccountFilters::usableBy($command->authenticatedActorId, $command->provider)->only($id);
 
-        return $this->accounts->findFirst($usable->only($id))
+        return $this->accounts->findFirst($filters)
             ->getOrThrow(TerminalAccountRefused::notUsable());
     }
 }

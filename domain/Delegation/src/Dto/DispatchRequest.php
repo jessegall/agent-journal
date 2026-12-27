@@ -47,7 +47,11 @@ final class DispatchRequest extends JournalDto
             ...$data->providerChoice()->map(static fn (string $provider): array => ['provider' => $provider]),
             ...$data->modelChoice()->map(static fn (string $model): array => ['model' => $model]),
             ...$data->effortChoice()->map(static fn (string $effort): array => ['effort' => $effort]),
+            ...$data->machineChoice()->map(static fn (string $machine): array => ['machine' => $machine]),
+            ...$data->commitChoice()->map(static fn (string $commit): array => ['commit' => $commit]),
+            ...$data->projectChoice()->map(static fn (string $project): array => ['project' => $project]),
         ]);
+
         $token = self::tokenOf($data->key(), $inputDigest);
 
         return new self($origin->subject, self::digestOf([$origin->subject, $token]), $inputDigest);

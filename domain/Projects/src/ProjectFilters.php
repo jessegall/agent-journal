@@ -6,10 +6,12 @@ namespace Domain\Projects;
 
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectTransfer;
 use Domain\Projects\Models\StorageOperation;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
@@ -60,11 +62,34 @@ final readonly class ProjectFilters extends ResourceFilters
     }
 
     /**
+     * The project of the ready checkout mounted by a run.
+     */
+    public static function mountedBy(DriverRunContract $run): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->whereHas(
+            'checkouts',
+            static fn (Builder $checkouts): Builder => $checkouts->forRun($run),
+        ));
+    }
+
+    /**
      * Gives each project with the folder it is linked to and the state of its newest copy.
      */
     public function withConnection(): self
     {
         return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with(Project::CONNECTION));
+    }
+
+    /**
+     * Gives the folder of the particular link used by the caller when it belongs to this project.
+     */
+    public function withConnectionFor(#[\SensitiveParameter] string $key): self
+    {
+        $digest = ProjectLink::digestOf($key);
+
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query
+            ->with(Project::CONNECTION)
+            ->with(['link' => static fn ($link) => $link->where('key_digest', $digest)]));
     }
 
     /**

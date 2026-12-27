@@ -16,13 +16,14 @@ use Illuminate\Container\Attributes\Bind;
 interface JournalFilesystem
 {
     /**
-     * The first bytes of the file; fewer when it is shorter.
+     * The bytes from the given offset; fewer when the file ends earlier.
      *
      * @param  string  $path
      * @param  int  $bytes
+     * @param  int  $offset
      * @return string
      */
-    public function startOf(string $path, int $bytes): string;
+    public function startOf(string $path, int $bytes, int $offset = 0): string;
 
     /**
      * Writes the file with nothing in it, emptying the one that is there.

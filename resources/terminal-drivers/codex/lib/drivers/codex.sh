@@ -35,16 +35,16 @@ ONCE_FLAGS="$ONCE_FLAGS --approve-for-me --dangerously-bypass-hook-trust"
 OWN_SETTINGS='model model_reasoning_effort approval_policy sandbox_mode model_auto_compact_token_limit'
 
 prepare_driver() {
-    local config=$1 origin=$2 mcp_url authentication
+    local config=$1 origin=$2 transport authentication
     link_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$config/skills" || return 1
     link_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$config/skills" || return 1
     write_project_tool_skills "$config/skills" || return 1
     write_project_commands "$config/prompts" || return 1
     # Codex knows only its own slash commands, so /prompts:journal sends /journal, which the hook answers.
     cp "$JOURNAL_BUNDLE/codex-journal-prompt.md" "$config/prompts/journal.md" || return 1
-    mcp_url="$origin/agent/mcp/v1"
-    jq -Rr --arg url "$mcp_url" --arg project "$JOURNAL_PROJECT_ROOT" '
-        sub("__MCP_URL__"; ($url | @json)) | sub("__PROJECT_ROOT__"; ($project | @json))
+    transport=$(print_mcp_transport "$origin") || return 1
+    jq -Rr --arg transport "$transport" --arg project "$JOURNAL_PROJECT_ROOT" '
+        sub("__MCP_TRANSPORT__"; $transport) | sub("__PROJECT_ROOT__"; ($project | @json))
     ' "$JOURNAL_BUNDLE/codex-config.toml" > "$config/journal.toml" || return 1
     jq --arg hook "$(print_script_command journal-hook.sh)" '
         walk(if type == "object" and has("command")
@@ -54,6 +54,17 @@ prepare_driver() {
     authentication=$(print_own_sign_in) || return 1
     # Codex reads and renews the sign-in through the link.
     [ ! -f "$authentication" ] || ln -s "$authentication" "$config/auth.json" || return 1
+}
+
+# Codex reaches a pinned journal through the same local relay as its hooks.
+print_mcp_transport() {
+    if [ -n "${JOURNAL_TLS_PIN:-}" ]; then
+        jq -nr --arg relay "$JOURNAL_BUNDLE/mcp-relay.sh" '
+            "command = \"sh\"\nargs = \([ $relay ] | @json)\n"
+            + "env_vars = [\"JOURNAL_TOKEN\", \"JOURNAL_TLS_PIN\", \"JOURNAL_ORIGIN_FILE\"]"'
+    else
+        jq -nr --arg url "$1/agent/mcp/v1" '"url = \($url | @json)\nbearer_token_env_var = \"JOURNAL_TOKEN\""'
+    fi
 }
 
 # Writes the settings Codex starts with in the chat folder: those of this run, then those of every chat, as a setting

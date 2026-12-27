@@ -1,0 +1,48 @@
+{
+	admin off
+	auto_https disable_redirects
+}
+
+(machine_routes) {
+	forward_auth web:54700 {
+		uri /machines/network/check
+	}
+	reverse_proxy web:54700
+}
+
+https://:54719 {
+	tls /connect/certificate.pem /connect/key.pem
+	request_header -Cookie
+	header -Set-Cookie
+	request_body {
+		max_size 8MiB
+	}
+
+	@bootstrap {
+		remote_ip private_ranges
+		method GET
+		path /connect/*
+	}
+	@worker {
+		remote_ip private_ranges
+		method POST
+		path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/wake /agent/mcp/v1 /hooks/journal/processes /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/parts/* /projects/bundles/*/finish /projects/bundles/*/published
+	}
+	@client {
+		remote_ip private_ranges
+		method GET
+		path /hooks/journal/client-files /projects/bundles/work /projects/bundles/*/parts/*
+	}
+	handle @bootstrap {
+		import machine_routes
+	}
+	handle @worker {
+		import machine_routes
+	}
+	handle @client {
+		import machine_routes
+	}
+	handle {
+		respond 404
+	}
+}

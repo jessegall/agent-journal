@@ -92,6 +92,7 @@ use Override;
  * @property bool $is_in_turn
  * @property list<string> $added_subjects
  * @property ClearableOption<int> $context_window
+ * @property ClearableOption<string> $execution_host
  * @property-read Collection<int, DriverRunHookCall> $awaitingNativeRequests
  * @property-read int|null $awaiting_native_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
@@ -215,6 +216,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             'native_key' => ClearableOption::class,
             'context_percent' => ClearableOption::class,
             'context_window' => ClearableOption::class,
+            'execution_host' => ClearableOption::class,
         ];
     }
 

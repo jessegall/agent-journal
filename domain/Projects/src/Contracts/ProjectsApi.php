@@ -4,13 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Contracts;
 
+use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
+use App\Engine\Domains\Contracts\ResultFormat;
+use App\Engine\Domains\Paginated;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects;
+use Domain\Projects\Enums\BundleSource;
 use Domain\Projects\Enums\WorkspaceMode;
+use Domain\Projects\ProjectBundleFilters;
 use Domain\Projects\ProjectFilters;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 /**
  * The projects as other domains reach them.
@@ -52,4 +60,38 @@ interface ProjectsApi extends ResourceApi
      * Creates a project named after the repository at the remote, on the branch, with the work of filling it.
      */
     public function startImport(string $remote, string $branch): ImportOperation;
+
+    /**
+     * Reserves a bundle for an owner, including the runs allowed to pack and read it.
+     *
+     * @param  string  $projectId
+     * @param  string  $sourceRunId
+     * @param  string  $readerRunId
+     * @param  string  $branch
+     * @param  BundleSource  $source
+     * @param  Option<string>  $requestedCommit
+     * @return ProjectBundleContract
+     */
+    public function openBundle(
+        string $projectId,
+        string $sourceRunId,
+        string $readerRunId,
+        string $branch,
+        BundleSource $source,
+        Option $requestedCommit = new None(),
+    ): ProjectBundleContract;
+
+    /**
+     * Finds branch bundles for a bounded selection, in the requested format.
+     *
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     *
+     * @param  ProjectBundleFilters  $filters
+     * @param  ResultFormat<TResult>  $format
+     * @return ($format is ById ? Collection<string, covariant ProjectBundleContract> : ($format is Paginated ? LengthAwarePaginator<int, covariant ProjectBundleContract> : TResult))
+     */
+    public function findBundles(
+        ProjectBundleFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array;
 }

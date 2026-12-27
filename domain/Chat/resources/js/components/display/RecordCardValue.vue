@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import ProcessMemory from "@components/feedback/ProcessMemory.vue";
 import ProcessProgressBar from "@components/feedback/ProcessProgressBar.vue";
-import { useTimeLeft } from "@/composables/useTimeLeft";
 import { runTime } from "@shared/format";
 import { useProcessProgress } from "@shared/processProgress";
 import { translate } from "@shared/translate";
@@ -44,18 +43,12 @@ const progress = useProcessProgress(
     () => props.value.progress ?? null,
 );
 
-const { minutesLeft } = useTimeLeft(() => progress.value, elapsedMs);
-
 // ----------[ Computed ]----------
 
 const shown = computed(() => props.value.text ?? wordedTime(runTime(elapsedMs())));
 const shownNarrow = computed(() => props.value.text ?? wordedTime(runTime(elapsedMs(), false)));
 
 const progressNote = computed(() => {
-    if (minutesLeft.value !== null) {
-        return translate("core.frontend.process.time_left", { minutes: minutesLeft.value });
-    }
-
     const step = progress.value?.step ?? 1;
     const time = runTime(elapsedMs());
 

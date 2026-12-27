@@ -16,6 +16,22 @@ use Throwable;
  */
 final class ProjectRefused extends DomainRefusal
 {
+    /**
+     * The choice of executable preparation and private files belongs to the user.
+     */
+    public static function copySettingsUserOnly(): self
+    {
+        return new self('project.copy_settings_user_only', __('projects.copy.user_only'));
+    }
+
+    /**
+     * A project bundle may only be made by its own user or their agents.
+     */
+    public static function bundleOwner(): self
+    {
+        return new self('project.bundle_owner', __('projects.bundle.owner'));
+    }
+
     private const string FOLDER_LOCKED = 'project.folder_locked';
 
     /**
@@ -85,6 +101,9 @@ final class ProjectRefused extends DomainRefusal
         return new self('project.files_not_brought', $reason);
     }
 
+    /**
+     * Refuses a request to retry an import that has not failed.
+     */
     public static function importNotFailed(): self
     {
         return new self('project.import_not_failed', __('projects.refused.import_not_failed'));

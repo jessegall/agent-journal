@@ -95,7 +95,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRunOrFolder(\App\Engine\Sessions\Contracts\DriverRunContract $run)
- * @method static \App\Engine\Domains\ModelQuery<static> goneAt(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> goneAt(\Carbon\CarbonInterface $time, bool $checkMachines)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInboxes(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> inLinkedFolder()
@@ -131,6 +131,8 @@ final class TerminalChat extends RootModel
      * before it counts as gone.
      */
     public const int RETURN_MINUTES = 10;
+
+    public const int MACHINE_RETURN_DAYS = 7;
 
     /**
      * How long a terminal waits for the owner to allow it to take up the chat.
@@ -567,7 +569,21 @@ final class TerminalChat extends RootModel
      */
     public function isGoneAt(CarbonInterface $time): bool
     {
-        return $this->is_connected && $this->connected_until->lessThan(self::latestReturnAt($time));
+        if (! $this->is_connected) {
+            return false;
+        }
+
+        $deadline = $this->worksOnMachine() ? $time->copy()->subDays(self::MACHINE_RETURN_DAYS) : self::latestReturnAt($time);
+
+        return $this->connected_until->lessThan($deadline);
+    }
+
+    /**
+     * Whether a connected machine has this chat's current run.
+     */
+    public function worksOnMachine(): bool
+    {
+        return MachineAgent::query()->forRun($this->driver_run_id)->exists();
     }
 
     /**
@@ -882,12 +898,30 @@ final class TerminalChat extends RootModel
      *
      * @param  Builder<self>  $query
      * @param  CarbonInterface  $time
+     * @param  bool  $checkMachines
      * @return void
      */
     #[Scope]
-    protected function goneAt(Builder $query, CarbonInterface $time): void
+    protected function goneAt(Builder $query, CarbonInterface $time, bool $checkMachines = true): void
     {
-        $query->connected()->where('connected_until', '<', self::latestReturnAt($time));
+        $machineRuns = MachineAgent::query()->select('run_id');
+        $terminalDeadline = self::latestReturnAt($time);
+
+        $query->connected();
+
+        if (! $checkMachines) {
+            $query->where('connected_until', '<', $terminalDeadline)->whereNotIn('driver_run_id', $machineRuns);
+
+            return;
+        }
+
+        $machineDeadline = $time->copy()->subDays(self::MACHINE_RETURN_DAYS);
+
+        $query->where(static function (Builder $waiting) use ($machineRuns, $machineDeadline, $terminalDeadline): void {
+            $waiting->where('connected_until', '<', $machineDeadline)
+                ->orWhere(static fn (Builder $ordinary): Builder => $ordinary
+                    ->where('connected_until', '<', $terminalDeadline)->whereNotIn('driver_run_id', $machineRuns));
+        });
     }
 
     /**

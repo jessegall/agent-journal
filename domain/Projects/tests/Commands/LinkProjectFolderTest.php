@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -78,6 +80,28 @@ final class LinkProjectFolderTest extends EngineTestCase
         $this->expectExceptionObject(ProjectRefused::linkCodeRefused());
 
         $this->sendReport($project, $code, '/Users/someone/other');
+    }
+
+    public function test_two_machines_keep_their_own_keys_and_folders_for_the_same_project(): void
+    {
+        [$project, $firstCode] = $this->waitingProject($this->actor());
+        $this->sendReport($project, $firstCode);
+        $firstKey = $this->linkOf($project)->key()->get();
+
+        $this->dispatch(new CreateProjectLinkCommand($project->id));
+        $secondCode = $project->links()->latest('id')->reorder('id', 'desc')->firstOrFail()->oneTimeCode()->get();
+        $data = LinkProjectFolderData::new($secondCode, 'second-laptop', '/home/reader/copy');
+        $secondKey = $this->dispatch(new LinkProjectFolderCommand($project->id, $data));
+
+        $this->assertSame(2, $project->links()->count());
+        $this->assertNotSame($firstKey, $secondKey);
+
+        $projects = $this->domain(ProjectsApi::class);
+        $first = ProjectFilters::holdingFolderOf($firstKey)->withConnectionFor($firstKey);
+        $second = ProjectFilters::holdingFolderOf($secondKey)->withConnectionFor($secondKey);
+
+        $this->assertSame('/Users/someone/journal', $projects->findMany($first)->sole()->linkedFolder()->get());
+        $this->assertSame('/home/reader/copy', $projects->findMany($second)->sole()->linkedFolder()->get());
     }
 
     public function test_a_wrong_code_is_refused(): void

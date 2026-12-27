@@ -1,11 +1,14 @@
-import { TerminalMenuItemData, MenuNoticeData, TerminalProcessWorkData } from '../core';
-import { TransferChangeData, TransferDirection, TransferStep } from '../projects';
+import { PageActionData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData, TerminalMenuItemData, MenuNoticeData, TerminalProcessWorkData } from '../core';
+import { BundleSource, TransferChangeData, TransferDirection, TransferStep } from '../projects';
 export type AgentLoginData = {
 readonly refusal: string,
 readonly token: string | null,
 };
 export type AllowTerminalChatContinuationData = {
 readonly continueCode: string,
+};
+export type ChangeMachineLimitData = {
+readonly agentsAtOnce: number,
 };
 export type ClientCommitData = {
 readonly commit: string | null,
@@ -14,6 +17,10 @@ readonly digest: string | null,
 export type ComposeProject = {
 readonly branch: string,
 readonly name: string,
+};
+export type ConnectMachineData = {
+readonly name: string,
+readonly keyDigest: string,
 };
 export type ContinuationProofData = {
 readonly secretDigest: string,
@@ -47,6 +54,179 @@ readonly deliveryMethod: string | null,
 };
 export type FinishedChatType = 'cleaned-up-subagent' | 'deleted-agent' | 'deleted-chat';
 export type LineRoom = 'free' | 'full' | 'elsewhere';
+export type MachineAgentResource = {
+readonly id: string,
+readonly machineId: string,
+readonly terminalChatId: string,
+readonly projectId: string,
+readonly runId: string,
+readonly sourceRunId: string,
+readonly outboundBundleId: string | null,
+readonly returnBundleId: string | null,
+readonly startCommit: string | null,
+readonly state: MachineAgentState,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly endedAt: string | null,
+readonly waitReportedAt: string | null,
+readonly preparation: MachinePreparationData | null,
+readonly move: MachineMoveData | null,
+};
+export type MachineAgentRowData = {
+readonly runId: string,
+readonly name: string,
+readonly status: string,
+readonly project: string,
+readonly driver: string,
+};
+export type MachineAgentState = 'preparing' | 'ready' | 'running' | 'moving' | 'stopping' | 'stopped' | 'ready_to_merge' | 'refused';
+export type MachineAgentWork = {
+readonly runId: string,
+readonly sourceRunId: string,
+readonly start: TerminalAgentStartData,
+readonly outboundBundleId: string,
+readonly returnBundleId: string,
+readonly commit: string | null,
+};
+export type MachineChatStatus = {
+readonly text: string,
+readonly detail: string | null,
+readonly stop: PageActionData | null,
+};
+export type MachineCopyStart = {
+readonly provider: string,
+readonly role: string,
+readonly source: BundleSource,
+readonly returnToProject: boolean,
+readonly parent: undefined | null,
+readonly commit: string | null,
+};
+export type MachineLine = {
+readonly code: string,
+readonly expiresAt: string,
+};
+export type MachineListFilter = 'all' | 'online';
+export type MachineMoveData = {
+readonly destinationId: string,
+readonly requestedAt: string,
+readonly useSavedSnapshot: boolean,
+readonly snapshot: string | null,
+};
+export type MachinePreparationData = {
+readonly runId: string,
+readonly result: MachinePreparationResult,
+readonly output: string | null,
+};
+export type MachinePreparationResult = 'success' | 'failed';
+export type MachinePrivateFilesData = {
+readonly bundleId: string,
+readonly bytes: number,
+readonly digest: string,
+readonly paths: string[],
+};
+export type MachineProjectData = {
+readonly projectId: string,
+readonly bundleId: string,
+readonly returnId: string,
+readonly branch: string,
+readonly commit: string,
+readonly bytes: number,
+readonly digest: string,
+readonly extras: MachinePrivateFilesData | null,
+readonly prepareCommand: string | null,
+readonly snapshot: boolean,
+};
+export type MachineReadingData = {
+readonly workerId: string,
+readonly drivers: string[],
+readonly memoryMegabytes: number,
+readonly freeMemoryMegabytes: number,
+readonly freeDiskMegabytes: number,
+readonly started: string[],
+readonly running: string[],
+readonly stopped: string[],
+readonly wantsUpdate: boolean,
+readonly preparations: MachinePreparationData[],
+readonly agentsAtOnce: number | null,
+readonly workerDigest: string | null,
+};
+export type MachineReplyData = {
+readonly status: MachineStatus,
+readonly label: string,
+readonly name: string,
+readonly start: TerminalAgentStartData | null,
+readonly clientDigest: string | null,
+readonly project: MachineProjectData | null,
+readonly agents: MachineAgentRowData[],
+readonly stops: string[],
+readonly stopped: string[],
+readonly room: MachineRoomData,
+readonly prepared: string[],
+readonly workerUpdate: MachineWorkerUpdateData | null,
+readonly snapshotRuns: string[],
+};
+export type MachineResource = {
+readonly id: string,
+readonly actorId: string,
+readonly name: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly drivers: string[],
+readonly isOnline: boolean,
+readonly status: MachineStatus,
+readonly room: MachineRoomData,
+};
+export type MachineRoomData = {
+readonly agents: number,
+readonly agentsAtOnce: number,
+readonly freeMemoryMegabytes: number,
+readonly waitingProcesses: number,
+};
+export type MachineRowData = {
+readonly id: string,
+readonly name: string,
+readonly status: string,
+readonly remove: PageActionData,
+readonly room: MachineRoomData,
+readonly changeLimit: PageActionData | null,
+};
+export type MachineRunNotice = object;
+export type MachineSite = {
+readonly origin: string,
+readonly fallback: string | null,
+readonly pin: string | null,
+};
+export type MachineStatus = 'online' | 'offline' | 'duplicate';
+export type MachineWorkerUpdateData = {
+readonly digest: string,
+readonly script: string | null,
+};
+export type MachinesPage = {
+machines: MachineRowData[],
+connectMachine: PageActionData,
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent: PageComponentData | null,
+sectionBlockComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type MoveMachineAgentData = {
+readonly machine: string,
+readonly useSavedSnapshot: boolean,
+readonly message: string | null,
+};
 export type OpenedLocalRun = {
 readonly run: undefined,
 readonly token: string,
@@ -107,9 +287,9 @@ readonly driver: string,
 readonly driverLabel: string,
 readonly model: string,
 readonly effort: string,
-readonly skipFlag: string,
-readonly branch: string,
-readonly startBranch: string,
+readonly skipFlag: string | null,
+readonly branch: string | null,
+readonly startBranch: string | null,
 readonly previousRun: string,
 readonly loginKey: string | null,
 readonly webFlag: string | null,
@@ -175,9 +355,28 @@ readonly line: string | null,
 export const allowTerminalChatContinuationLimits = {
     "continueCode": 16
 }
+export const changeMachineLimitLimits = {
+    "agentsAtOnce": 100
+}
+export const connectMachineLimits = {
+    "name": 60
+}
 export const createTerminalChatLimits = {
     "startCode": 64,
     "copyBranch": 100
+}
+export const machinePreparationLimits = {
+    "output": 4096
+}
+export const machineReadingLimits = {
+    "drivers": 16,
+    "memoryMegabytes": 2147483647,
+    "freeMemoryMegabytes": 2147483647,
+    "freeDiskMegabytes": 2147483647,
+    "preparations": 20
+}
+export const moveMachineAgentLimits = {
+    "machine": 60
 }
 export const refuseTerminalChatContinuationLimits = {
     "continueCode": 16

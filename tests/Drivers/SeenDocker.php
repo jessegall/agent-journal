@@ -28,6 +28,7 @@ use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\ExecOutput;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -45,6 +46,11 @@ use Override;
  */
 final class SeenDocker implements DockerService
 {
+    /**
+     * @param  Option<Closure(ContainerStart): void>  $onStart
+     */
+    public function __construct(private readonly Option $onStart = new None()) {}
+
     /**
      * What Docker answers when it is asked to mount a folder it does not reach.
      */
@@ -300,6 +306,10 @@ final class SeenDocker implements DockerService
     public function startContainer(ContainerStart $start): Container
     {
         $this->startedContainers[] = $start;
+
+        foreach ($this->onStart as $observe) {
+            $observe($start);
+        }
 
         $id = 'container-'.count($this->startedContainers);
 

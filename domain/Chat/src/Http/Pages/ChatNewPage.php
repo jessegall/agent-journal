@@ -30,6 +30,7 @@ use Domain\Chat\Data\ProjectLocationData;
 use Domain\Chat\Data\StartRepositoryData;
 use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\ChatMachineChoices;
 use Domain\Chat\Support\ChatTabReader;
 use Domain\Chat\Support\NewAgentChoices;
 use Domain\Chat\Support\ProjectChoiceReader;
@@ -55,6 +56,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(NewChatRequest::class)]
 final class ChatNewPage extends PageObject implements Screen
 {
+    #[Hidden, FromContainer(ChatMachineChoices::class)]
+    public ChatMachineChoices $machines;
+
     #[Hidden, FromContainer(NewAgentChoices::class)]
     public NewAgentChoices $choices;
 
@@ -230,6 +234,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->entries($this->entries())
             ->accountDialog(DialogReferenceData::to(AddAccountDialog::class))
             ->sendHref(route('chats.store'))
+            ->machines($this->machines->offers())
             ->build();
     }
 

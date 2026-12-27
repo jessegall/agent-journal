@@ -707,7 +707,6 @@ return [
     'frontend.panel.content.failed' => 'Couldn\'t load',
     'frontend.process.progress' => 'Progress',
     'frontend.process.step' => 'Step :step',
-    'frontend.process.time_left' => 'about :minutes min left',
     'frontend.publishing.publication_review_dialog.title' => 'Review changes',
     'frontend.reader.fact_row.details' => 'Details',
     'frontend.reader.image_preview.zoom' => 'Zoom',

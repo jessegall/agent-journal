@@ -505,6 +505,46 @@ store.head = (args: { domain: string | number } | [domain: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/machines'
+*/
+export const machines = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: machines.url(options),
+    method: 'get',
+})
+
+machines.definition = {
+    methods: ["get","head"],
+    url: '/settings/machines',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/machines'
+*/
+machines.url = (options?: RouteQueryOptions) => {
+    return machines.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/machines'
+*/
+machines.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: machines.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/machines'
+*/
+machines.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: machines.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/tunnels'
 */
 export const tunnels = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -553,6 +593,7 @@ const settings = {
     health: Object.assign(health, healthC4695b),
     domains: Object.assign(domains, domains),
     store: Object.assign(store, store),
+    machines: Object.assign(machines, machines),
     tunnels: Object.assign(tunnels, tunnels),
 }
 

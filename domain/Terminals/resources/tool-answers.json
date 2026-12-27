@@ -1,0 +1,178 @@
+{
+    "answers": {
+        "agents_move": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "machineId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "terminalChatId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "projectId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "runId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "sourceRunId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "outboundBundleId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "returnBundleId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "startCommit": {
+                    "type": "string"
+                },
+                "state": {
+                    "type": "string",
+                    "enum": [
+                        "preparing",
+                        "ready",
+                        "running",
+                        "moving",
+                        "stopping",
+                        "stopped",
+                        "ready_to_merge",
+                        "refused"
+                    ]
+                },
+                "move": {
+                    "type": "object",
+                    "properties": {
+                        "destinationId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "requestedAt": {
+                            "type": "string"
+                        },
+                        "useSavedSnapshot": {
+                            "type": "boolean"
+                        },
+                        "snapshot": []
+                    },
+                    "required": [
+                        "destinationId",
+                        "requestedAt",
+                        "useSavedSnapshot"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "machineId",
+                "terminalChatId",
+                "projectId",
+                "runId",
+                "sourceRunId",
+                "outboundBundleId",
+                "returnBundleId",
+                "startCommit",
+                "state",
+                "move"
+            ]
+        },
+        "machines_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string"
+                            },
+                            "drivers": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "room": {
+                                "type": "object",
+                                "properties": {
+                                    "agents": {
+                                        "type": "integer"
+                                    },
+                                    "agentsAtOnce": {
+                                        "type": "integer"
+                                    },
+                                    "freeMemoryMegabytes": {
+                                        "type": "integer"
+                                    },
+                                    "waitingProcesses": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "agents",
+                                    "agentsAtOnce",
+                                    "freeMemoryMegabytes",
+                                    "waitingProcesses"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "status",
+                            "drivers",
+                            "room"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        }
+    }
+}

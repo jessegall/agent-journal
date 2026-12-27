@@ -179,6 +179,8 @@ return [
     'settings.invite_hours.description' => '168 hours at most',
     'settings.invite_hours.label' => 'Invites expire after',
     'settings.invite_hours.unit' => 'hours',
+    'settings.machine_tunnel.label' => 'Public address for connected machines',
+    'settings.machine_tunnel.description' => 'Let your machines reach this journal through its tunnel.',
 
     // ----------[ Shared ]----------
 

@@ -26,9 +26,9 @@ final class TerminalAgentStartData extends JournalData
      * @param  string  $driverLabel
      * @param  string  $model
      * @param  string  $effort
-     * @param  string  $skipFlag  the driver's own flag to skip its permission questions; blank when it keeps them
-     * @param  string  $branch  the branch of its own copy of the project; blank to work in the folder of its parent
-     * @param  string  $startBranch  the branch its parent works on, from which a new copy starts; blank when nobody knows it
+     * @param  Option<string>  $skipFlag  present when the driver skips its permission questions
+     * @param  Option<string>  $branch  the branch of its own copy, or none when it works in the parent's folder
+     * @param  Option<string>  $startBranch  the branch a new copy starts from when the parent reports it
      * @param  string  $previousRun  the run whose session it goes on with; blank for a new one
      * @param  Option<string>  $loginKey  the key with which its launcher alone gets the login of its account
      * @param  Option<string>  $webFlag  the driver's own flag to go without its web tools; none when it opens web pages
@@ -40,9 +40,9 @@ final class TerminalAgentStartData extends JournalData
         public readonly string $driverLabel,
         public readonly string $model,
         public readonly string $effort,
-        public readonly string $skipFlag,
-        public readonly string $branch,
-        public readonly string $startBranch,
+        public readonly Option $skipFlag,
+        public readonly Option $branch,
+        public readonly Option $startBranch,
         public readonly string $previousRun,
         #[SensitiveParameter]
         public readonly Option $loginKey,

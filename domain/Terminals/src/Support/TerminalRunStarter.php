@@ -6,6 +6,8 @@ namespace Domain\Terminals\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
@@ -28,6 +30,8 @@ final readonly class TerminalRunStarter
      * @param  class-string<Driver>  $driver
      * @param  ProjectContract  $project
      * @param  bool  $isInCopy
+     * @param  Option<string>  $executionHost
+     * @param  Option<string>  $linkedFolder
      * @return DriverRun
      */
     public function start(
@@ -37,8 +41,10 @@ final readonly class TerminalRunStarter
         string $driver,
         ProjectContract $project,
         bool $isInCopy,
+        Option $executionHost = new None(),
+        Option $linkedFolder = new None(),
     ): DriverRun {
-        $workingFolder = $project->folderLocation->filterNot(static fn (): bool => $isInCopy);
+        $workingFolder = $linkedFolder->orElse($project->folderLocation)->filterNot(static fn (): bool => $isInCopy);
 
         $created = $this->commands->dispatch(new CreateDriverRunCommand(
             $agentActorId,
@@ -47,6 +53,7 @@ final readonly class TerminalRunStarter
             $driver,
             DriverRunType::Terminal,
             workingFolder: $workingFolder,
+            executionHost: $executionHost,
         ));
 
         return DriverRun::query()->whereKey($created->id)->firstOrFail();

@@ -8538,6 +8538,46 @@ RenderPageController7eb6f5af800a82aa690229532fed99da.head = (args: { domain: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/machines'
+*/
+const RenderPageController2e2ff4dac3af8be133e02fef0d8c727b = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController2e2ff4dac3af8be133e02fef0d8c727b.url(options),
+    method: 'get',
+})
+
+RenderPageController2e2ff4dac3af8be133e02fef0d8c727b.definition = {
+    methods: ["get","head"],
+    url: '/settings/machines',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/machines'
+*/
+RenderPageController2e2ff4dac3af8be133e02fef0d8c727b.url = (options?: RouteQueryOptions) => {
+    return RenderPageController2e2ff4dac3af8be133e02fef0d8c727b.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/machines'
+*/
+RenderPageController2e2ff4dac3af8be133e02fef0d8c727b.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController2e2ff4dac3af8be133e02fef0d8c727b.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/machines'
+*/
+RenderPageController2e2ff4dac3af8be133e02fef0d8c727b.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController2e2ff4dac3af8be133e02fef0d8c727b.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/plugins'
 */
 const RenderPageController36573318fa21aac390e04b5d69fba0db = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -9412,6 +9452,7 @@ const RenderPageController = {
     '/agents/{agent}/store': RenderPageControllerb39b72642ba3a6fc0287ae4b9b81b155,
     '/profiles/{profile}/scripts': RenderPageControllera19a27787125f6aa19005362e1aa5f8b,
     '/settings/domains/{domain}/store': RenderPageController7eb6f5af800a82aa690229532fed99da,
+    '/settings/machines': RenderPageController2e2ff4dac3af8be133e02fef0d8c727b,
     '/plugins': RenderPageController36573318fa21aac390e04b5d69fba0db,
     '/plugins/add': RenderPageController304ba3da157323063c8007b5c36f454f,
     '/plugins/add/git': RenderPageController40518b166dfbd79f7d01a48b90020df4,

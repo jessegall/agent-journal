@@ -1,5 +1,5 @@
 import { PageActionData, DriverMarkData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, IconStatus, DialogHeight, PageNoticeData, ProcessListData, PanelListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, PageLinkData, CreationOptionData, StateTone, ProcessMemoryData, ProcessProgressData, ChildScreenTabData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderPillData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, DriverTextType } from '../core';
-import { AgentStartStatus, StartStepStatus, WorkStatus, WorkMessageContent, WorkMessageType } from '../agents';
+import { AgentStartStatus, StartStepStatus, StartedConversationData, WorkStatus, WorkMessageContent, WorkMessageType } from '../agents';
 export type AgentAccessLineData = {
 readonly title: string,
 readonly line: string,
@@ -475,6 +475,14 @@ connection: ChatConnectionData | null,
 conversation: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type ChatMachineStart = {
+readonly machine: string,
+readonly project: string,
+readonly conversation: StartedConversationData,
+readonly provider: string,
+readonly label: string,
+readonly sourceInbox: string | null,
 };
 export type ChatMarkDetailData = {
 readonly label: string,
@@ -1263,6 +1271,7 @@ readonly startSection: NewChatStartSectionData | null,
 readonly entries: NewChatEntryData[],
 readonly accountDialog: DialogReferenceData,
 readonly sendHref: string,
+readonly machines: string[],
 };
 export type NewChatStartData = {
 readonly account: string | null,
@@ -1438,6 +1447,7 @@ readonly model?: string,
 readonly effort?: string,
 readonly project?: string,
 readonly profile?: string,
+readonly machine?: string,
 };
 export type StartRepositoryData = {
 readonly project: string,
@@ -1949,7 +1959,8 @@ export const startChatLimits = {
     "message": 20000,
     "model": 64,
     "effort": 16,
-    "profile": 26
+    "profile": 26,
+    "machine": 60
 }
 export const updateChatMarkLimits = {
     "label": 60,

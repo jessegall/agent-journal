@@ -20,6 +20,7 @@ export function useNewChat(form: () => NewChatFormData) {
         effort: start.effort ?? "",
         choices: Object.fromEntries(form().choices.map((choice) => [choice.key, choice.start ?? ""])),
         project: start.project ?? "",
+        machine: "",
         folder: "",
         isRepositoryOpened: true,
     });
@@ -39,6 +40,9 @@ export function useNewChat(form: () => NewChatFormData) {
     watch(() => form().projects.map((choice) => choice.option.value), takeNewProject);
     watch(() => form().accounts, takeAccount);
     watch(project, chooseOfferedFolder, { immediate: true });
+    watch([() => values.project, () => values.isRepositoryOpened], () => {
+        values.machine = "";
+    });
     watch(() => repository.value?.project, openOfferedRepository, { immediate: true });
 
     for (const [key, value] of Object.entries(values.choices)) takeWhatItBrings(key, value);

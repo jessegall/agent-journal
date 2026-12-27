@@ -34,6 +34,7 @@ final readonly class StartLocalAgentAgainHandler extends CommandHandler
         $provider = $this->chatAgents->providerOf($terminalChat->asResource());
         $project = $this->projects->findOrFailById($terminalChat->project_id);
         $previousRunId = $terminalChat->driver_run_id;
+        $executionHost = $terminalChat->getDriverRun()->execution_host;
 
         $start = $this->launcher->openRun(
             $terminalChat->agent_actor_id,
@@ -41,6 +42,7 @@ final readonly class StartLocalAgentAgainHandler extends CommandHandler
             $project,
             $provider,
             $terminalChat->is_in_copy,
+            $executionHost,
         );
 
         $terminalChat->startAgain($start->run);
