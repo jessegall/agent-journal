@@ -30,7 +30,7 @@ final readonly class CloseText implements MentionMatch
     /**
      * From how many characters on a text is long.
      */
-    private const int LONG_TEXT_LENGTH = 600;
+    private const int LONG_TEXT_LENGTH = 150;
 
     /**
      * How close a name has to be when nothing beside it says what it names.

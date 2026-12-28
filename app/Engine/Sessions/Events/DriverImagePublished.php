@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Events;
 
 use App\Engine\Drivers\Contracts\StartPreparationEvent;
+use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Override;
 
 /**
  * An image became the one of its key, which new starts take.
@@ -14,4 +18,22 @@ final readonly class DriverImagePublished implements DriverImageEvent, StartPrep
     public function __construct(
         public string $imageId,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function preparedStep(): StartStep
+    {
+        return StartStep::BuildImage;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function preparedFor(): Option
+    {
+        return new None();
+    }
 }

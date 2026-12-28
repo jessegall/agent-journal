@@ -90,7 +90,6 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> addressedTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> answering(string $messageId)
- * @method static \App\Engine\Domains\ModelQuery<static> awaitedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> causedAndReadSince(\App\Engine\Actors\Contracts\Actor $actor, \Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> closingMessageOf(string $column)
@@ -1132,19 +1131,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     }
 
     /**
-     * Limits the query to the messages that wait for the actor: unread, and written since it joined their inbox.
-     *
-     * @param  Builder<self>  $query
-     * @param  Actor  $actor
-     */
-    #[Scope]
-    protected function awaitedBy(Builder $query, Actor $actor): void
-    {
-        $query->whereIn('id', new AwaitedReader()->newQuery()->forActor($actor)->select('message_id'));
-    }
-
-    /**
-     * Limits the query to the messages another actor wrote that the actor has not read.
+     * Limits the query to the messages the actor has not read: those others wrote since it joined their inbox.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
@@ -1152,9 +1139,6 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     #[Scope]
     protected function unreadBy(Builder $query, Actor $actor): void
     {
-        $actorId = $actor->actorId();
-
-        $query->where('actor_id', '!=', $actorId)
-            ->whereDoesntHave('readers', static fn (Builder $readers) => $readers->where('actor_id', $actorId));
+        $query->whereIn('id', new AwaitedReader()->newQuery()->forActor($actor)->select('message_id'));
     }
 }

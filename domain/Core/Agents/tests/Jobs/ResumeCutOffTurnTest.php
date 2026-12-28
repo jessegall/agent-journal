@@ -88,7 +88,7 @@ final class ResumeCutOffTurnTest extends EngineTestCase
             'handle',
         ]);
 
-        $waiting = MessageFilters::inInbox($this->inboxId)->waitingFor($this->agent);
+        $waiting = MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent);
 
         $this->assertSame(['apple'], $this->replies());
         $this->assertCount(0, $this->domain(InboxesApi::class)->findMessages($waiting));

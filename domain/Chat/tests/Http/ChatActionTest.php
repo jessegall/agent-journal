@@ -288,7 +288,7 @@ final class ChatActionTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $this->openInbox('Talk', [$this->actor(), $agent]);
         $sent = $inboxes->send($chat->id, 'Helo');
-        $waiting = MessageFilters::inInbox($chat->id)->waitingFor($agent);
+        $waiting = MessageFilters::inInbox($chat->id)->unreadBy($agent);
 
         $this->asActor($agent, static fn () => $inboxes->read([$chat->id], [$sent->id => $sent->version]));
         $this->assertCount(0, $inboxes->findMessages($waiting, new MessageHeaders()));

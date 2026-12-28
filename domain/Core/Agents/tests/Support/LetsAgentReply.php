@@ -101,7 +101,7 @@ trait LetsAgentReply
         Closure $recordingOf,
         Closure $work = static function (): void {},
     ): void {
-        $filters = MessageFilters::inInbox($this->inboxId)->waitingFor($this->agent);
+        $filters = MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent);
         $prompts = [];
 
         foreach ($this->domain(InboxesApi::class)->findMessages($filters) as $message) {

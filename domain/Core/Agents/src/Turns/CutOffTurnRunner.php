@@ -128,7 +128,7 @@ final readonly class CutOffTurnRunner
      */
     private function waitingIds(string $inboxId, string $actorId): array
     {
-        $filters = MessageFilters::inInbox($inboxId)->waitingFor($this->actors->actorOf($actorId));
+        $filters = MessageFilters::inInbox($inboxId)->unreadBy($this->actors->actorOf($actorId));
 
         return $this->inboxes->findMessages($filters, new Ids());
     }

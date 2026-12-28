@@ -30,7 +30,7 @@ final readonly class WaitingStartFailer
     public function fail(AgentStart $start, StartFailureData $failure): void
     {
         $agent = $this->actors->actorOf($start->actor_id);
-        $filters = MessageFilters::inInbox($start->inbox_id)->waitingFor($agent);
+        $filters = MessageFilters::inInbox($start->inbox_id)->unreadBy($agent);
         $waitingIds = $this->inboxes->findMessages($filters, new Ids());
 
         $this->current->actingAs($start->actor_id, function () use ($start, $waitingIds, $failure): void {

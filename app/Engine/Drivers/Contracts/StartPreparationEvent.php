@@ -5,8 +5,23 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\Option;
 
 /**
  * Something the start of an agent may wait for is ready, moved on or failed, such as its image or its folder.
  */
-interface StartPreparationEvent extends BusMessage {}
+interface StartPreparationEvent extends BusMessage
+{
+    /**
+     * The step of a start that waits for it.
+     */
+    public function preparedStep(): StartStep;
+
+    /**
+     * The actor whose start alone waits for it; none for what the starts of several can wait for.
+     *
+     * @return Option<string>
+     */
+    public function preparedFor(): Option;
+}

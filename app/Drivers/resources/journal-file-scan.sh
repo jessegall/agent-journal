@@ -354,9 +354,16 @@ runs_tool() {
 
 # Compares the files with those of the last look and copies the changed ones into the folder new: look <folder> <state>.
 # It leaves the files now (all), had and has (the changed ones, before and now), changed (their paths) and moved (those
-# that changed while copied). It fails when there are too many files, or when Git cannot say what the project ignores.
+# that changed while copied). It fails when there are too many files, or when Git cannot say what the project ignores, and
+# when nothing changed since the last look, as nearly always: then nothing is left to do.
 look() {
     list_files "$1" "$2" > "$2/now" || return 1
+    if [ -f "$2/seen" ] && cmp -s "$2/seen" "$2/now"; then
+        : > "$2/changed"
+        : > "$2/touched"
+        : > "$2/left"
+        return 1
+    fi
     [ "$(wc -l < "$2/now")" -le "$FILES_MOST" ] || return 1
     if [ -f "$2/seen" ]; then
         comm -23 "$2/seen" "$2/now" | sort -t "$TAB" -k 3,3 > "$2/had"

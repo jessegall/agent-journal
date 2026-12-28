@@ -45,7 +45,7 @@ final class MessageFiltersTest extends EngineTestCase
         );
 
         $this->assertThrows(
-            fn () => $inboxes->findMessages(MessageFilters::all()->waitingFor($this->newActor()), new MessageHeaders()),
+            fn () => $inboxes->findMessages(MessageFilters::all()->unreadBy($this->newActor()), new MessageHeaders()),
             InvalidSelection::class,
         );
 
@@ -267,7 +267,7 @@ final class MessageFiltersTest extends EngineTestCase
 
         $first = $inboxes->send($inbox->id, 'First');
         $second = $inboxes->send($inbox->id, 'Second');
-        $filters = MessageFilters::inInbox($inbox->id)->waitingFor($agent);
+        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($agent);
 
         $foundIds = $inboxes->findMessages($filters, new MessageHeaders())->keys()->all();
 
@@ -284,7 +284,7 @@ final class MessageFiltersTest extends EngineTestCase
         $agent = $this->newActor();
         $inbox = $this->inboxWith($this->actor(), $agent);
         $message = $inboxes->send($inbox->id, 'First');
-        $filters = MessageFilters::inInbox($inbox->id)->waitingFor($agent);
+        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($agent);
         $read = fn (int $version) => $this->asActor(
             $agent,
             static fn () => $inboxes->read($inbox->id, [$message->id => $version]),

@@ -229,7 +229,7 @@ final class ProjectCheckout extends RootModel
             $this->lookAgainElsewhere();
         }
 
-        $this->raise(new ProjectCheckoutConfirmed($project->id, $project->number, $this->id));
+        $this->raise(new ProjectCheckoutConfirmed($project->id, $project->number, $this->id, $this->actor_id));
     }
 
     /**
@@ -267,7 +267,7 @@ final class ProjectCheckout extends RootModel
 
         $this->save();
 
-        $this->raise(new ProjectCheckoutFailed($project->id, $project->number, $this->id));
+        $this->raise(new ProjectCheckoutFailed($project->id, $project->number, $this->id, $this->actor_id));
     }
 
     /**

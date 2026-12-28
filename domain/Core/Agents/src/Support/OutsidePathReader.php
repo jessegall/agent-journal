@@ -92,9 +92,21 @@ final readonly class OutsidePathReader
      */
     public function foldersNamedTo(string $actorId, FolderReach $reach): array
     {
+        return $this->foldersNamedIn($this->textsTo($actorId), $reach);
+    }
+
+    /**
+     * The full paths outside the folder that the texts name, each once, without one that holds the whole home folder.
+     *
+     * @param  list<string>  $texts
+     * @param  FolderReach  $reach
+     * @return list<string>
+     */
+    public function foldersNamedIn(array $texts, FolderReach $reach): array
+    {
         $folders = [];
 
-        foreach ($this->textsTo($actorId) as $text) {
+        foreach ($texts as $text) {
             preg_match_all(self::NAMED_PATH, $text, $found);
 
             array_push($folders, ...array_map($reach->wholeOf(...), $found[0]));

@@ -108,7 +108,7 @@ final class ElsewhereMessagesStateTest extends EngineTestCase
      */
     private function isWaiting(string $messageId): bool
     {
-        $waiting = MessageFilters::inInbox($this->inboxId)->waitingFor($this->agent)->only($messageId);
+        $waiting = MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent)->only($messageId);
 
         return $this->inboxes()->findMessages($waiting, new MessageHeaders())->isNotEmpty();
     }

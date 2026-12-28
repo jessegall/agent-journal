@@ -40,7 +40,7 @@ final class AwaitedReadersMigrationTest extends EngineTestCase
 
         $migration->up();
 
-        $waiting = $inboxes->findMessages(MessageFilters::inInbox($inboxId)->waitingFor($agent));
+        $waiting = $inboxes->findMessages(MessageFilters::inInbox($inboxId)->unreadBy($agent));
 
         $this->assertSame([$unread->id], $waiting->pluck('id')->values()->all());
         $this->assertSame(1, new AwaitedReader()->newQuery()->count());

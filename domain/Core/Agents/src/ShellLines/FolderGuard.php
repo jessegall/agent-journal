@@ -82,6 +82,25 @@ final readonly class FolderGuard
     }
 
     /**
+     * The paths outside its folder that one new text names to the agent; empty for an agent that may go anywhere.
+     *
+     * @param  string  $actorId
+     * @param  string  $text
+     * @return list<string>
+     */
+    public function foldersNamedIn(string $actorId, string $text): array
+    {
+        // A path has a slash, so most texts need no look at the agent.
+        if (! str_contains($text, '/')) {
+            return [];
+        }
+
+        return $this->ownReachOf($actorId)
+            ->map($this->outsidePaths->foldersNamedIn([$text], ?))
+            ->getOrElse([]);
+    }
+
+    /**
      * What the agent may reach from the folder it started in.
      *
      * @param  string  $actorId

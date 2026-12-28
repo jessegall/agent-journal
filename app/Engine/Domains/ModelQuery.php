@@ -27,7 +27,7 @@ final class ModelQuery extends Builder
     /**
      * Which part of the words of a record has to stand in a long text as they are.
      */
-    private const float SHARED_WORDS = 0.6;
+    private const float SHARED_WORDS = 0.5;
 
     /**
      * The first record the query finds; none when it finds none.

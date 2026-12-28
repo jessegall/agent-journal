@@ -33,7 +33,7 @@ final readonly class AnswerWaitingMessagesHandler extends CommandHandler
     public function handle(InboxContract $inbox): Generator
     {
         foreach ($this->agents->actorIdsIn($inbox->id) as $actorId) {
-            $waiting = MessageFilters::inInbox($inbox->id)->waitingFor($this->actors->actorOf($actorId))->last(1);
+            $waiting = MessageFilters::inInbox($inbox->id)->unreadBy($this->actors->actorOf($actorId))->last(1);
 
             foreach ($this->inboxes->findMessages($waiting, new MessageHeaders()) as $message) {
                 yield new ReplyToMessage($actorId, $inbox->id, $message->id);

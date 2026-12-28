@@ -551,6 +551,36 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame([$text], $received['journal_texts']);
     }
 
+    #[TestWith([[], true], 'in a window')]
+    #[TestWith([['JOURNAL_HEADLESS' => 'yes'], false], 'without a window')]
+    public function test_only_a_tool_of_an_agent_in_a_window_waits_for_the_transcript(array $environment, bool $waits): void
+    {
+        $folder = sys_get_temp_dir().'/journal-transcript-'.Str::random(8);
+        $transcript = "{$folder}/transcript.jsonl";
+
+        File::ensureDirectoryExists("{$folder}/bin");
+        File::put($transcript, '');
+        File::put("{$folder}/bin/sleep", "#!/bin/sh\necho rested >> '{$folder}/rested'\n");
+        File::chmod("{$folder}/bin/sleep", 0755);
+
+        $payload = json_encode([
+            'hook_event_name' => 'PreToolUse',
+            'tool_use_id' => 'toolu_1',
+            'transcript_path' => $transcript,
+        ], JSON_THROW_ON_ERROR);
+
+        $this->relay(['exitCode' => 0], 'PreToolUse', $payload, environment: [
+            'PATH' => "{$folder}/bin:".getenv('PATH'),
+            ...$environment,
+        ]);
+
+        $hasRested = File::exists("{$folder}/rested");
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame($waits, $hasRested);
+    }
+
     #[TestWith([null, 'session.jsonl'])]
     #[TestWith(['a1b2', 'session/subagents/agent-a1b2.jsonl'])]
     public function test_the_end_of_a_background_command_in_the_agents_own_transcript_is_sent_along(string|null $agentId, string $file): void

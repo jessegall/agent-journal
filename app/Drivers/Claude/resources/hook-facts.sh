@@ -15,7 +15,8 @@ FAILED_CALL='"is_error":true'
 # it, so that line has to be there, or what the agent wrote would be missed. A subagent writes in a transcript of its own.
 is_transcript_ready() {
     find_marks "$1"
-    [ "$HOOK_MOMENT" = PreToolUse ] && [ -z "$HOOK_AGENT" ] || return 0
+    # An agent without a window gives its words with its next hook, so none of its tools waits for that line.
+    [ "$HOOK_MOMENT" = PreToolUse ] && [ -z "$HOOK_AGENT" ] && [ "${JOURNAL_HEADLESS:-}" != yes ] || return 0
     case "$HOOK_CALL" in toolu_*) has_mark "$1" "$HOOK_CALL" ;; esac
 }
 

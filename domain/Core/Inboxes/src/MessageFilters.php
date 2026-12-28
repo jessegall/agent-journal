@@ -53,7 +53,7 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
-     * Keeps the messages another actor wrote that the actor has not read.
+     * Keeps the messages the actor has not read: those others wrote since it joined their inbox.
      */
     public function unreadBy(Actor $actor): self
     {
@@ -66,14 +66,6 @@ final readonly class MessageFilters extends ResourceFilters
     public function replyingTo(Actor $actor): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->replyingTo($actor));
-    }
-
-    /**
-     * Keeps the messages that wait for the actor: unread, and written since it joined their inbox.
-     */
-    public function waitingFor(Actor $actor): self
-    {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->awaitedBy($actor));
     }
 
     /**

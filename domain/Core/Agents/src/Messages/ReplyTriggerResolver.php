@@ -117,7 +117,7 @@ final readonly class ReplyTriggerResolver
     public function heldFor(Actor $actor, string $inboxId): Option
     {
         $waiting = $this->inboxes->findMessages(
-            MessageFilters::inInbox($inboxId)->waitingFor($actor)->last(self::PAGE_SIZE),
+            MessageFilters::inInbox($inboxId)->unreadBy($actor)->last(self::PAGE_SIZE),
             new MessageHeaders(),
         );
 
@@ -139,7 +139,7 @@ final readonly class ReplyTriggerResolver
      */
     private function waitingPagesFor(Actor $actor): Generator
     {
-        $filters = MessageFilters::all()->waitingFor($actor)->first(self::PAGE_SIZE);
+        $filters = MessageFilters::all()->unreadBy($actor)->first(self::PAGE_SIZE);
         $page = $this->inboxes->findMessages($filters, new MessageHeaders());
 
         while ($page->isNotEmpty()) {

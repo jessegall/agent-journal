@@ -78,6 +78,30 @@ final class RecordWorkMessageTest extends EngineTestCase
         $this->assertSame([], $toolReads);
     }
 
+    public function test_only_the_end_of_work_asks_whether_it_is_finished(): void
+    {
+        $host = $this->host();
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+
+        $asked = WorkWords::message('Look at the routes too.', isByAssignee: false);
+        $said = WorkWords::message('I am halfway.', isByAssignee: true);
+
+        $this->assertFalse($this->asksWhetherFinished($child->id, $asked));
+        $this->assertFalse($this->asksWhetherFinished($child->id, $said));
+        $this->assertTrue($this->asksWhetherFinished($child->id, WorkWords::ending(new Some('Ten routes.'))));
+    }
+
+    /**
+     * Whether the work of the agent is looked up to close it once the words are recorded.
+     */
+    private function asksWhetherFinished(string $agentId, WorkWords $words): bool
+    {
+        $command = new RecordWorkMessageCommand($agentId, $words, 'inbox:7');
+        $queries = $this->queriesOn('agent_assignments', fn (): mixed => $this->dispatch($command));
+
+        return preg_grep('/^select \\* from "agent_assignments" where "child_id" in/', $queries) !== [];
+    }
+
     public function test_a_child_that_wrote_no_report_has_an_end(): void
     {
         $host = $this->host();

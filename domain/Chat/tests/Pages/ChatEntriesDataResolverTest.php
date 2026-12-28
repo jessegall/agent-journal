@@ -414,7 +414,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
     /**
      * Puts messages of the acting actor in the chat with a number behind the word, all at once and without telling
-     * anyone.
+     * anyone, unread by its other members.
      */
     #[WritesRecords('a history of more than a page, which is only read and takes seconds to send message by message')]
     private function writeHistory(string $chatId, int $count, string $word = 'Message'): void
@@ -435,7 +435,21 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
             ];
         }
 
+        $readerIds = DB::table('inbox_members')
+            ->where('inbox_id', $chatId)
+            ->where('actor_id', '!=', $writerId)
+            ->pluck('actor_id');
+
+        $awaited = $readerIds->crossJoin(array_column($records, 'id'))->map(static fn (array $pair): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'message_id' => $pair[1],
+            'inbox_id' => $chatId,
+            'actor_id' => $pair[0],
+            'created_at' => now(),
+        ]);
+
         DB::table('messages')->insert($records);
+        DB::table('awaited_readers')->insert($awaited->all());
     }
 
     /**
@@ -493,7 +507,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $event = new HookEvent($id, $run->id, $payload, HookResponse::neutral());
 
         $this->app->make(HookEventLog::class)->add($run->actorId, $event);
-        $this->app->make(HookEventRunner::class)->finishAll($run->actorId);
+        $this->app->make(HookEventRunner::class)->run($run->actorId);
     }
 
     /**

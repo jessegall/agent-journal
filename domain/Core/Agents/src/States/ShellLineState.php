@@ -166,7 +166,9 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     public function onMessageCreated(MessageCreated $event): array
     {
         if ($event->writerId !== $this->actorId) {
-            $this->keepNamedFolders();
+            $named = $this->folderGuard->foldersNamedIn($this->actorId, $event->originalBody);
+
+            $this->namedFolders = array_values(array_unique([...$this->namedFolders, ...$named]));
         }
 
         return [];
