@@ -73,7 +73,7 @@ final readonly class ProfilePageReader
                 $this->current->actor(),
                 $profile->allWaitingAddressRequests(),
             ),
-            'choices' => $this->choices(),
+            'choices' => $this->choices($profile->access),
             'requirements' => $profile->requirements->items(),
             'isEditable' => ! $profile->isShipped(),
             'updateHref' => route('profiles.update', $profile->id),
@@ -94,7 +94,7 @@ final readonly class ProfilePageReader
             'agent' => $this->agentOfNew(),
             'image' => $this->imageOf(),
             'access' => ProfileAccessData::from(),
-            'choices' => $this->choices(),
+            'choices' => $this->choices(ProfileAccessData::from()),
             'placeholders' => $this->placeholders(),
             'createHref' => route('profiles.store'),
         ]);
@@ -301,9 +301,9 @@ final readonly class ProfilePageReader
     }
 
     /**
-     * Everything a profile can allow.
+     * Everything a profile with this access can allow.
      */
-    private function choices(): ProfileAccessChoicesData
+    private function choices(ProfileAccessData $access): ProfileAccessChoicesData
     {
         $tools = [];
 
@@ -331,16 +331,17 @@ final readonly class ProfilePageReader
         return ProfileAccessChoicesData::from([
             'tools' => $tools,
             'journalTools' => $journalTools,
-            'grants' => $this->grantChoices(),
+            'grants' => $this->grantChoices($access),
         ]);
     }
 
     /**
      * Each grant with what can be chosen of it.
      *
+     * @param  ProfileAccessData  $access
      * @return list<ProfileGrantChoicesData>
      */
-    private function grantChoices(): array
+    private function grantChoices(ProfileAccessData $access): array
     {
         $grants = [];
 
@@ -353,7 +354,7 @@ final readonly class ProfilePageReader
                         'value' => $option->value,
                         'label' => $option->label,
                     ]),
-                    $grant->options(),
+                    $grant->options($access->chosenOf($key)),
                 ),
             ]);
         }

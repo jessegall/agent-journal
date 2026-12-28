@@ -93,7 +93,9 @@ final readonly class CommentPanelBuilder
     private function itemsOf(array $talks): array
     {
         $comments = collect($talks)->flatten();
-        $names = $this->names->namesOfOwners($comments);
+        $receipts = $this->receiptsOf($talks);
+        $names = $this->names->namesOfOwners($comments->concat($receipts));
+        $awayIds = $this->awayIdsAmong($receipts);
         $texts = $this->numbers->textsOf($comments->pluck('text', 'id')->all());
         $items = [];
 
@@ -104,41 +106,71 @@ final readonly class CommentPanelBuilder
 
             $last = array_key_last($items);
 
-            $items[$last] = $items[$last]->withDelivery($this->deliveryOf($comment));
+            $delivery = Option::fromArraysValue($receipts, $comment->id)
+                ->map(static fn (CommentReceipt $receipt): CommentDeliveryData => self::deliveryTo(
+                    $receipt,
+                    $names[$receipt->actor_id],
+                    in_array($receipt->actor_id, $awayIds, true),
+                ));
+
+            $items[$last] = $items[$last]->withDelivery($delivery);
         }
 
         return $items;
     }
 
     /**
-     * How far the comment has come at the agent that was told of it, the one that read it before any other; none for a
-     * comment another wrote or that no agent was told of.
+     * The receipt that says how far the last comment of each talk has come, by the id of the comment: of the agent that
+     * read it before any other, or else of the first that was told of it. A comment another wrote has none.
      *
-     * @param  Comment  $comment
-     * @return Option<CommentDeliveryData>
+     * @param  list<non-empty-list<Comment>>  $talks
+     * @return array<string, CommentReceipt>
      */
-    private function deliveryOf(Comment $comment): Option
+    private function receiptsOf(array $talks): array
     {
-        if ($comment->actor_id !== $this->current->actor()->actorId()) {
-            return Option::fromValue(null);
+        $viewerId = $this->current->actor()->actorId();
+        $receipts = [];
+
+        foreach (array_map(array_last(...), $talks) as $comment) {
+            if ($comment->actor_id !== $viewerId) {
+                continue;
+            }
+
+            $read = $comment->receipts->first(static fn (CommentReceipt $receipt): bool => $receipt->isRead());
+
+            foreach (Option::fromValue($read ?? $comment->receipts->first()) as $receipt) {
+                $receipts[$comment->id] = $receipt;
+            }
         }
 
-        $receipts = $comment->receipts;
-        $read = $receipts->first(static fn (CommentReceipt $receipt): bool => $receipt->isRead());
+        return $receipts;
+    }
 
-        return Option::fromValue($read ?? $receipts->first())->map($this->deliveryTo(...));
+    /**
+     * The actor ids of the receipts whose agent is away.
+     *
+     * @param  array<string, CommentReceipt>  $receipts
+     * @return list<string>
+     */
+    private function awayIdsAmong(array $receipts): array
+    {
+        if ($receipts === []) {
+            return [];
+        }
+
+        $actorIds = array_values(array_unique(array_column($receipts, 'actor_id')));
+
+        return $this->agents->findMany(AgentFilters::forActors($actorIds), $this->away);
     }
 
     /**
      * How far the comment has come at the agent of the receipt.
      */
-    private function deliveryTo(CommentReceipt $receipt): CommentDeliveryData
+    private static function deliveryTo(CommentReceipt $receipt, string $agentName, bool $isAway): CommentDeliveryData
     {
-        $isAway = $this->agents->findMany(AgentFilters::forActors($receipt->actor_id), $this->away) !== [];
-
         return CommentDeliveryData::from([
             'state' => CommentDelivery::of($receipt->asResource(), $isAway),
-            'agentName' => $this->names->nameOf($receipt->actor_id),
+            'agentName' => $agentName,
             'readAt' => $receipt->first_read_at,
         ]);
     }

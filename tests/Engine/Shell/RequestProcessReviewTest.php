@@ -43,6 +43,7 @@ final class RequestProcessReviewTest extends AgentContainerTestCase
             ProcessReviewRequested::class,
             static fn (ProcessReviewRequested $event): bool => $event->processId === $process->id
                 && $event->stopsAfterMinutes === 60
+                && ! $event->isRepeated
                 && $event->activity->minutesRunning === 5
                 && $event->activity->isOutputKnown
                 && $event->activity->minutesSilent->isEmpty()
@@ -92,7 +93,7 @@ final class RequestProcessReviewTest extends AgentContainerTestCase
 
         $this->assertRaised(
             ProcessReviewRequested::class,
-            static fn (ProcessReviewRequested $event): bool => $event->stopsAfterMinutes === 40,
+            static fn (ProcessReviewRequested $event): bool => $event->stopsAfterMinutes === 40 && $event->isRepeated,
         );
     }
 

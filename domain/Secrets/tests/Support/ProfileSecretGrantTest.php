@@ -17,16 +17,19 @@ use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Secrets\Instructions\SharedSecretsPlaceholder;
+use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Support\ProfileSecretGrant;
 use Domain\Secrets\Support\SharedSecretReader;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 #[TestSubject(ProfileSecretGrant::class)]
 final class ProfileSecretGrantTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use OpensSecrets;
     use SeedsAccounts;
     use SeedsProfiles;
@@ -95,6 +98,27 @@ final class ProfileSecretGrantTest extends EngineTestCase
         $access = Profile::query()->findOrFail($profile->id)->access;
 
         $this->assertSame([$secret->id], $access->chosenOf(ProfileSecretGrant::KEY));
+    }
+
+    public function test_the_choice_is_the_first_secrets_by_name_with_the_chosen_ones(): void
+    {
+        $this->fakeSecrets();
+        $this->actor();
+        $this->fullChoiceOfSecrets();
+
+        $last = $this->savedSecret('made-up-value', 'Zoo server');
+        $grant = $this->domain(ProfileSecretGrant::class);
+        $shown = [];
+
+        $queries = $this->queriesOn('secrets', function () use ($grant, &$shown): void {
+            $shown = array_column($grant->options(), 'value');
+        });
+
+        $this->assertCount(1, $queries);
+        $this->assertCount(Secret::CHOICE_LIMIT, $shown);
+        $this->assertNotContains($last->id, $shown);
+        $this->assertSame([...$shown, $last->id], array_column($grant->options([$last->id]), 'value'));
+        $this->assertSame([$last->id], $grant->offeredAmong([$last->id, 'unknown']));
     }
 
     public function test_an_agent_puts_no_secret_on_a_profile_and_no_working_agent_on_one_with_a_secret(): void

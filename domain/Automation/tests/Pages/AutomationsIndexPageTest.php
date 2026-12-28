@@ -29,6 +29,7 @@ use Domain\Automation\Jobs\PerformCheck;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Tests\Support\MakesAutomations;
+use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -38,13 +39,16 @@ use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(AutomationsIndexPage::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class AutomationsIndexPageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use MakesAutomations;
+    use MakesDrafts;
     use SeedsInbox;
 
     public function test_it_groups_the_visible_automations_and_filters_by_chat_state_and_maker(): void
@@ -96,6 +100,19 @@ final class AutomationsIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $paused->id));
     }
 
+    public function test_the_makers_to_filter_by_are_read_once_for_the_first_page(): void
+    {
+        $viewer = $this->actor();
+        $home = $this->openInbox('Release', $viewer);
+
+        $this->automationIn($home->id);
+
+        $queries = $this->queriesOn('automations', fn () => $this->get('/automations')->assertOk());
+        $makerReads = preg_grep('/^select distinct "actor_id"/', $queries);
+
+        $this->assertCount(1, $makerReads);
+    }
+
     public function test_reading_more_automations_and_chats_uses_the_same_number_of_queries(): void
     {
         $viewer = $this->actor();
@@ -123,6 +140,21 @@ final class AutomationsIndexPageTest extends EngineTestCase
 
         $this->assertGreaterThan(0, $one);
         $this->assertSame($one, $this->queriesForIndex(10));
+    }
+
+    public function test_the_list_reads_the_drafts_on_top_in_one_query(): void
+    {
+        $home = $this->openInbox('Draft home', $this->actor());
+
+        $this->draftIn("inbox:{$home->id}", self::completeFields('Draft 1'));
+        $this->draftIn("inbox:{$home->id}", self::completeFields('Draft 2'));
+
+        $queries = $this->queriesOn('automation_drafts', fn () => $this->get('/automations')
+            ->assertInertia(static fn (AssertableInertia $page) => $page->has('results.items', 2)));
+
+        $draftReads = array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'select *'));
+
+        $this->assertCount(1, $draftReads);
     }
 
     public function test_search_matches_visible_definitions_and_does_not_reveal_a_private_definition(): void

@@ -34,7 +34,7 @@ final class BookCardData extends RecordCardData
     /**
      * How many pages the card shows at most.
      */
-    private const int SHOWN_PAGES = 3;
+    public const int SHOWN_PAGES = 3;
 
     /**
      * @param  string  $label

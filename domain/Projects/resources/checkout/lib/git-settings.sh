@@ -34,23 +34,28 @@ find_shared_repository() {
 }
 
 # What the containers see in place of the repository's own settings, hooks and attributes. Without a container, Git finds
-# those where they always were.
+# those where they always were. Several copies are laid out at the same moment, so each works in a file of its own.
 write_shared_settings() {
-    copy_plain_settings "$1/config" "$2/config.new"
-    overwrite_file "$2/config.new" "$2/config"
+    local new
+    new=$(mktemp "$2/config.XXXXXX")
+    copy_plain_settings "$1/config" "$new"
+    overwrite_file "$new" "$2/config"
     copy_exclude "$1" "$2"
-    printf 'journal\n' > "$2/commondir"
-    printf '../../journal\n' > "$2/commondir-worktree"
+    printf 'journal\n' > "$new"
+    overwrite_file "$new" "$2/commondir"
+    printf '../../journal\n' > "$new"
+    overwrite_file "$new" "$2/commondir-worktree"
     [ "$(cat "$1/commondir" 2> /dev/null)" = . ] || { rm -rf "$1/commondir" && printf '.\n' > "$1/commondir"; }
     : > "$2/config.worktree"
     [ -f "$1/config" ] || : > "$1/config"
     [ -f "$1/config.worktree" ] || : > "$1/config.worktree"
 }
 
-# A container that runs holds the file itself, so a new one in its place would not reach it.
+# A container that runs holds the file itself, so a new one in its place would not reach it. One that is the same already
+# is left alone, as Git may read it just then.
 overwrite_file() {
-    [ ! -L "$2" ] || rm "$2"
-    cat "$1" > "$2"
+    [ ! -L "$2" ] || rm -f "$2"
+    cmp -s "$1" "$2" || cat "$1" > "$2"
     rm "$1"
 }
 
@@ -63,30 +68,37 @@ copy_exclude() {
 # The settings an agent starts with, which it changes as it likes. IS_NEW=yes puts away what stands there, as it was not
 # written by the journal. A repository inside this one is not looked into, as Git would start the programs it names.
 write_agent_settings() {
+    local new
     [ "${IS_NEW:-}" != yes ] || rm -rf "$2"
     [ ! -f "$2/config" ] || return 0
     mkdir -p "$2/hooks" "$2/info" "$2/objects" "$2/worktrees"
     copy_exclude "$1" "$2"
-    cp "$1/journal/shared/config" "$2/config"
-    git config --file "$2/config" diff.ignoreSubmodules dirty
-    git config --file "$2/config" fetch.recurseSubmodules false
+    new=$(mktemp "$2/config.XXXXXX")
+    cat "$1/journal/shared/config" > "$new"
+    git config --file "$new" diff.ignoreSubmodules dirty
+    git config --file "$new" fetch.recurseSubmodules false
+    chmod 0644 "$new"
+    mv "$new" "$2/config"
 }
 
 # Git takes the link shallow away once a repository has its whole history. Where an agent cut the history off after that,
 # the others need to know it too, as the commits before it are not there.
 link_shared_names() {
-    local name
+    local name new
     if [ -f "$2/shallow" ] && [ ! -L "$2/shallow" ]; then
-        cat "$2/shallow" "$1/shallow" 2> /dev/null | sort -u > "$1/shallow.new"
-        mv "$1/shallow.new" "$1/shallow"
+        new=$(mktemp "$1/shallow.XXXXXX")
+        cat "$2/shallow" "$1/shallow" 2> /dev/null | sort -u > "$new"
+        chmod 0644 "$new"
+        mv "$new" "$1/shallow"
     fi
     for name in $LINKED_NAMES; do replace_link "$2/$name" "../$name"; done
 }
 
+# Another copy that is laid out at the same moment may make the same link just before.
 replace_link() {
     [ "$(readlink "$1")" != "$2" ] || return 0
     rm -rf "$1"
-    ln -s "$2" "$1"
+    ln -sn "$2" "$1" 2> /dev/null || [ "$(readlink "$1")" = "$2" ]
 }
 
 # CHECKOUTS names those that work here, one to a line.

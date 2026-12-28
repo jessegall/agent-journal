@@ -36,6 +36,16 @@ final class ProjectFolderInstallerTest extends EngineTestCase
         $this->get("/install/{$code}")->assertOk()->assertSee($code, false);
     }
 
+    public function test_the_script_names_its_connection_folder_from_the_journal_address_set_in_the_config(): void
+    {
+        config(['app.url' => 'https://journal.example.com']);
+
+        $code = $this->waitingCode();
+
+        // The script is shown on the local machine, and a project folder finds the folder by the same name.
+        $this->get("/install/{$code}")->assertSee('journal.example.com', false);
+    }
+
     public function test_only_an_address_that_says_so_gives_a_script_that_opens_the_journal(): void
     {
         $code = $this->waitingCode();

@@ -32,8 +32,20 @@ final readonly class ReadActionsGrant implements ProfileGrant
     }
 
     #[Override]
-    public function options(): array
+    public function options(array $chosen = []): array
     {
         return $this->actions->options(static fn (IntegrationActionData $action): bool => $action->isRead);
+    }
+
+    #[Override]
+    public function offeredAmong(array $values): array
+    {
+        if ($values === []) {
+            return [];
+        }
+
+        $offered = array_column($this->options(), 'value');
+
+        return array_values(array_intersect($values, $offered));
     }
 }

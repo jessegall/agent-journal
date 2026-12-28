@@ -6,17 +6,21 @@ namespace Domain\Books\Tests\Http;
 
 use Domain\Books\Commands\MarkBookPageRead\MarkBookPageReadCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
+use Domain\Books\Data\BookCardData;
 use Domain\Books\Data\BookPageNewsData;
 use Domain\Books\Data\UpdateBookPageData;
 use Domain\Books\Http\Support\BookNewsReader;
 use Domain\Books\Models\Book;
+use Domain\Books\Models\BookPage;
 use Domain\Books\Tests\Support\SeedsBooks;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(BookNewsReader::class)]
 final class BookNewsReaderTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsBooks;
 
     public function test_nothing_is_new_to_somebody_who_never_opened_the_book(): void
@@ -85,6 +89,68 @@ final class BookNewsReaderTest extends EngineTestCase
 
         $this->assertArrayNotHasKey($unread->id, $news);
         $this->assertSame(__('books.news.new'), $news[$later->id]->label);
+    }
+
+    public function test_the_card_of_a_book_reads_only_the_pages_that_changed_last(): void
+    {
+        $this->actor();
+
+        $book = $this->book();
+
+        foreach (range(1, 12) as $number) {
+            $this->page($book, 'Bookings', "Page {$number}");
+        }
+
+        $pages = [];
+
+        $read = $this->recordsReadFrom('book_pages', function () use ($book, &$pages): void {
+            $pages = $this->livePagesOf($book);
+        });
+
+        $this->assertSame(['Page 12', 'Page 11', 'Page 10'], $this->titlesOf($pages));
+        $this->assertSame(BookCardData::SHOWN_PAGES, $read);
+    }
+
+    public function test_the_card_shows_what_is_new_to_its_reader_and_not_what_changed_last(): void
+    {
+        $this->actor();
+
+        $book = $this->book();
+        $first = $this->page($book, 'Bookings', 'Page 1');
+
+        $this->dispatch(new MarkBookPageReadCommand($first->id));
+        $this->travel(1)->minutes();
+        $this->page($book, 'Bookings', 'Page 2');
+        $this->travel(1)->minutes();
+
+        foreach (range(1, BookCardData::SHOWN_PAGES) as $number) {
+            $page = $this->page($book, 'Bookings', "Read {$number}");
+
+            $this->dispatch(new MarkBookPageReadCommand($page->id));
+        }
+
+        $this->assertSame(['Page 2'], $this->titlesOf($this->livePagesOf($book)));
+    }
+
+    /**
+     * The pages of the book its card shows to the actor.
+     *
+     * @return list<BookPage>
+     */
+    private function livePagesOf(Book $book): array
+    {
+        return $this->app->make(BookNewsReader::class)->livePagesOf($book, BookCardData::SHOWN_PAGES);
+    }
+
+    /**
+     * The titles of the pages, in the order given.
+     *
+     * @param  list<BookPage>  $pages
+     * @return list<string>
+     */
+    private function titlesOf(array $pages): array
+    {
+        return array_map(static fn (BookPage $page): string => $page->title, $pages);
     }
 
     /**

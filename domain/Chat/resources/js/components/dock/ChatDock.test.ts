@@ -104,6 +104,17 @@ describe("ChatDock", () => {
         expect(shown.find("[data-dock-waiting]").exists()).toBe(false);
     });
 
+    it("keeps the line under the top line as a border in both states, so opening the dock moves nothing", async () => {
+        const shown = mount(hosted(ChatDock), { props: { dock: dock([item("1"), item("2")], "chat-5") } });
+        const topLine = () => shown.get("[data-dock-fold]").classes();
+
+        expect(topLine()).toEqual(expect.arrayContaining(["border-b", "border-line"]));
+
+        await shown.get("[data-dock-fold]").trigger("click");
+
+        expect(topLine()).toEqual(expect.arrayContaining(["border-b", "border-transparent"]));
+    });
+
     it("shows nothing when nothing is docked", () => {
         const shown = mount(hosted(ChatDock), { props: { dock: dock([]) } });
 

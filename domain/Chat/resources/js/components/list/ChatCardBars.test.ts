@@ -64,6 +64,20 @@ describe("ChatCardBars", () => {
         expect(shown.findAll("[data-card-place]")).toHaveLength(3);
     });
 
+    it("keeps the same border on a card in every state, transparent once it is done and closed", () => {
+        const shown = mount(menuHosted(ChatCardBars), {
+            props: {
+                entries: [entryOf("a"), entryOf("b", "ended"), entryOf("c", "ended")],
+                places: places({ openIds: new Set(["c"]) }),
+            },
+        });
+        const [running, done, opened] = shown.findAll("[data-card-place]").map((place) => place.classes());
+
+        expect(running).toEqual(expect.arrayContaining(["border", "border-border-2"]));
+        expect(done).toEqual(expect.arrayContaining(["border", "border-transparent"]));
+        expect(opened).toEqual(expect.arrayContaining(["border", "border-border-2"]));
+    });
+
     it("says which card is opened by its line", async () => {
         const shown = mount(menuHosted(ChatCardBars), { props: { entries: [entryOf("a")], places: places() } });
 

@@ -27,12 +27,14 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(AutomationsCard::class)]
 final class AutomationsCardTest extends EngineTestCase
 {
     use AutomatesChats;
+    use CountsDatabaseQueries;
     use MakesDrafts;
     use ReadsAutomationsCard;
     use SeedsAccounts;
@@ -234,6 +236,24 @@ final class AutomationsCardTest extends EngineTestCase
 
         $this->assertSame([], $this->draftsIn($chat->id)['items']);
         $this->assertCount(1, $this->reachCardIn($chat->id)['items']);
+    }
+
+    public function test_the_card_reads_its_drafts_once_for_the_list_and_for_their_fields(): void
+    {
+        $chat = $this->inboxWith($this->actor(), $this->newActor());
+
+        $this->draftIn("inbox:{$chat->id}", self::completeFields('Draft 1'));
+        $this->draftIn("inbox:{$chat->id}", self::completeFields('Draft 2'));
+
+        $drafts = [];
+
+        $queries = $this->queriesOn('automation_drafts', function () use ($chat, &$drafts): void {
+            $drafts = $this->draftsIn($chat->id);
+        });
+
+        $this->assertCount(2, $drafts['items']);
+        $this->assertCount(2, $drafts['drafts']);
+        $this->assertCount(1, $queries);
     }
 
     /**

@@ -36,7 +36,10 @@ final readonly class RunningCommandReader
      */
     public function causes(): array
     {
-        return $this->oldest(self::NAMED_LIMIT)->map($this->causeOf(...))->values()->all();
+        $processes = $this->oldest(self::NAMED_LIMIT);
+        $names = $this->names->namesOfOwners($processes);
+
+        return $processes->map($this->causeOf(?, $names))->values()->all();
     }
 
     /**
@@ -68,12 +71,16 @@ final readonly class RunningCommandReader
     }
 
     /**
-     * The command as what others wait for.
+     * The command as what others wait for, with the name of its actor.
+     *
+     * @param  Process  $process
+     * @param  array<string, string>  $names  by the id of the actor
+     * @return HealthCauseData
      */
-    private function causeOf(Process $process): HealthCauseData
+    private function causeOf(Process $process, array $names): HealthCauseData
     {
         $runsFor = HealthUnit::Seconds->write($process->minutesRunning() * 60);
-        $facts = [__('core.engine.health.fact.agent') => $this->names->nameOf($process->actor_id)];
+        $facts = [__('core.engine.health.fact.agent') => $names[$process->actor_id]];
 
         return HealthCauseData::of(self::nameOf($process), $runsFor, $facts, new Some(route('settings.processes')));
     }

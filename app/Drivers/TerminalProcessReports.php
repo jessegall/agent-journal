@@ -95,6 +95,7 @@ final readonly class TerminalProcessReports implements Contracts\TerminalProcess
      * @param  string  $processId
      * @return Option<string>
      */
+    #[Override]
     public function outputOf(string $processId): Option
     {
         return Option::fromValue($this->cache->get($this->outputKey($processId)))

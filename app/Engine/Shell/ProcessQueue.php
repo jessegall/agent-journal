@@ -115,12 +115,13 @@ final readonly class ProcessQueue
      * How many slots of the limit are used; a short process uses one only when those for short ones are taken.
      *
      * @param  Option<string>  $host
+     * @param  Option<list<string>>  $shortSlotHolderIds  those already read; none when they still have to be
      * @return int
      */
-    public function usedSlotCount(Option $host = new None()): int
+    public function usedSlotCount(Option $host = new None(), Option $shortSlotHolderIds = new None()): int
     {
         return Process::query()->usingQueueSlot()->onExecutionHost($host)->count()
-            - count($this->shortSlotHolderIds($host));
+            - $shortSlotHolderIds->map(count(...))->getOrCall(fn (): int => count($this->shortSlotHolderIds($host)));
     }
 
     /**

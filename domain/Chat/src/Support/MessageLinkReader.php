@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Updates\NetworkAddress;
 use Domain\Chat\Data\CreateChatPinData;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
@@ -37,6 +38,7 @@ final readonly class MessageLinkReader
     public function __construct(
         #[Config('app.url')]
         private string $journalAddress,
+        private NetworkAddress $network,
     ) {}
 
     /**
@@ -72,7 +74,19 @@ final readonly class MessageLinkReader
         $host = self::hostOf($address);
 
         return Str::isUrl($address, ['http', 'https'])
-            && ! in_array($host, [...self::LOCAL_HOSTS, self::hostOf($this->journalAddress)], true);
+            && ! in_array($host, $this->ownHosts(), true);
+    }
+
+    /**
+     * The hosts the journal is reached at: the machine itself, the address it is set to and the one on the home network.
+     *
+     * @return list<string>
+     */
+    private function ownHosts(): array
+    {
+        $addresses = [$this->journalAddress, ...$this->network->opened()];
+
+        return [...self::LOCAL_HOSTS, ...array_map(self::hostOf(...), $addresses)];
     }
 
     /**

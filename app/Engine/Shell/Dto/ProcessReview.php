@@ -42,6 +42,14 @@ final class ProcessReview extends JournalDto
     }
 
     /**
+     * Whether a review was requested since the process started, answered or not.
+     */
+    public function isRequested(): bool
+    {
+        return $this->requestedAt->isDefined();
+    }
+
+    /**
      * Whether the process ran for the minutes since it started, or since its agent last replied to a review.
      */
     public function hasRunFor(int $minutes): bool

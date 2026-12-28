@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Resolvers;
 
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Data\ScriptStoreItemData;
 use Domain\Scripts\Data\ScriptStorePanelData;
+use Domain\Scripts\Events\ScriptEvent;
+use Domain\Scripts\Events\ScriptStoreValueEvent;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Override;
@@ -26,14 +30,43 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
     #[Override]
     final public function resolve(): ScriptStorePanelData
     {
-        $values = ScriptStoreValue::query()->keptForActor($this->actorId())->get()->values()->all();
+        $kept = ScriptStoreValue::query()->keptForActor($this->actorId());
+        $count = $kept->count();
+        $values = $kept->lastChanged(Script::SHOWN_STORE_VALUES)->get()->values()->all();
 
         return ScriptStorePanelData::from([
             'title' => $this->title(),
             'emptyLine' => $this->emptyLine(),
+            'moreLine' => ScriptStorePanelData::moreLineOf($count - count($values)),
             'clear' => $this->clearAction(),
             'items' => self::itemsOf($values),
         ]);
+    }
+
+    /**
+     * The broadcasts that change values on the panel: only scripts whose names appear and this actor's values.
+     *
+     * @return list<string>
+     */
+    final public function reloadEvents(): array
+    {
+        $scriptIds = ScriptStoreValue::query()
+            ->keptForActor($this->actorId())
+            ->lastChanged(Script::SHOWN_STORE_VALUES)
+            ->toBase()
+            ->pluck('script_id')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $scripts = array_map(RecordReference::to(Script::class, ?), $scriptIds);
+        $actor = RecordReference::toActor($this->actorId());
+
+        return [
+            ...DataResolver::broadcastNamesAt([ScriptEvent::class], $scripts),
+            ...DataResolver::broadcastNamesAt([ScriptStoreValueEvent::class], [$actor]),
+        ];
     }
 
     /**

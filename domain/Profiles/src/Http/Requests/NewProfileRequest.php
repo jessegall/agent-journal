@@ -40,7 +40,7 @@ final class NewProfileRequest extends ProfileRequest
             'driver' => ['required', 'string', Rule::in($providers->keys())],
             'model' => ['required', 'string', 'max:64'],
             'effort' => ['sometimes', 'required', 'string', 'max:32'],
-            ...self::settingRules($tools, $grants, ProfileAccessData::from()),
+            ...$this->settingRules($tools, $grants, ProfileAccessData::from()),
         ];
     }
 

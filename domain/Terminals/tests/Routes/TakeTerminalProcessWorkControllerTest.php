@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Drivers\Contracts\TerminalProcessReports;
 use App\Drivers\TerminalProcessLauncher;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Drivers\Enums\ToolType;
@@ -108,6 +109,27 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
 
         $this->assertNotSame(ProcessStatus::Running, Process::query()->findOrFail($lost->id)->status);
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($live->id)->status);
+    }
+
+    public function test_a_lost_process_ends_with_what_it_printed_and_no_invented_code(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
+        $lost = $this->asActor($run->actorId, fn (): mixed => $this->dispatch(
+            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('lost', 'sleep 60')),
+        ));
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveProcesses->value, "ids={$lost->id}")
+            ->post(route('terminals.processes'));
+        $this->domain(TerminalProcessReports::class)->keepOutput($lost->id, 'built the image');
+
+        $this->travel(1)->minutes();
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveProcesses->value, 'ids=')
+            ->post(route('terminals.processes'));
+
+        $process = Process::query()->findOrFail($lost->id);
+        $this->assertSame(ProcessStatus::Finished, $process->status);
+        $this->assertFalse($process->exit_code->isDefined());
+        $this->assertSame('built the image', $process->output->getOrElse(''));
     }
 
     public function test_a_process_that_waited_long_stays_while_its_start_is_on_its_way_to_the_terminal(): void

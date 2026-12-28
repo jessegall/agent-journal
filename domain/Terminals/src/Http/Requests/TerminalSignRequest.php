@@ -4,13 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Enums\UpdateAnswer;
 use Domain\Terminals\Enums\UpdateFailure;
-use Domain\Terminals\Files\TerminalBundle;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -58,23 +54,24 @@ final class TerminalSignRequest extends TerminalRequest
     }
 
     /**
-     * How the terminal stands with the files of the journal; none from one that no release installed.
-     *
-     * @param  TerminalBundle  $bundle
-     * @return Option<TerminalUpdateData>
+     * Whether a release installed the terminal, which then names the files it has.
      */
-    public function updateState(TerminalBundle $bundle): Option
+    public function namesFiles(): bool
     {
-        if (! $this->hasHeader(self::DIGEST_HEADER)) {
-            return new None();
-        }
+        return $this->hasHeader(self::DIGEST_HEADER);
+    }
 
-        return new Some(TerminalUpdateData::from([
-            'needsUpdate' => $this->header(self::DIGEST_HEADER) !== $bundle->digest(),
+    /**
+     * How a terminal that names its files stands with those of the journal, by their digest.
+     */
+    public function updateState(string $digest): TerminalUpdateData
+    {
+        return TerminalUpdateData::from([
+            'needsUpdate' => $this->header(self::DIGEST_HEADER) !== $digest,
             'needsRestart' => $this->hasHeader(self::RESTART_HEADER),
             'canAsk' => $this->hasHeader(self::QUESTION_HEADER),
             'answer' => UpdateAnswer::tryFrom((string) $this->header(self::ANSWER_HEADER)),
             'failure' => UpdateFailure::tryFrom((string) $this->header(self::FAILURE_HEADER)),
-        ]));
+        ]);
     }
 }

@@ -38,6 +38,18 @@ final readonly class EntryAuthorReader
      */
     public function authorsOf(array $actorIds, string $viewerId): EntryAuthorList
     {
+        return $this->authorsFor($actorIds, [$viewerId])[$viewerId];
+    }
+
+    /**
+     * The same authors as seen by each viewer.
+     *
+     * @param  list<string>  $actorIds
+     * @param  non-empty-list<string>  $viewerIds
+     * @return array<string, EntryAuthorList>
+     */
+    public function authorsFor(array $actorIds, array $viewerIds): array
+    {
         $authors = [];
 
         $origins = $this->origins->originsOf($actorIds);
@@ -56,7 +68,13 @@ final readonly class EntryAuthorReader
             $authors[$agent->actorId] = ChatAuthorData::ofAgent($agent->name, $this->drivers->markOf($agent->driver));
         }
 
-        return new EntryAuthorList($authors, $viewerId);
+        $lists = [];
+
+        foreach ($viewerIds as $viewerId) {
+            $lists[$viewerId] = new EntryAuthorList($authors, $viewerId);
+        }
+
+        return $lists;
     }
 
     /**

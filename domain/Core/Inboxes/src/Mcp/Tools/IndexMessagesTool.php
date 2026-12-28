@@ -112,6 +112,26 @@ final class IndexMessagesTool extends IndexTool
     }
 
     /**
+     * What says of each message that someone of another journal wrote it; nothing for one of this journal.
+     *
+     * @param  Collection<int, Message>  $records
+     * @return array<string, array{outside?: string}>
+     */
+    #[Override]
+    protected function pageFactsOf(Collection $records): array
+    {
+        $writerIds = $records->pluck('actor_id')->unique()->values()->all();
+        $labels = $this->outsiders->labelsOf($writerIds);
+        $data = [];
+
+        foreach ($records as $record) {
+            $data[$record->id] = isset($labels[$record->actor_id]) ? ['outside' => $labels[$record->actor_id]] : [];
+        }
+
+        return $data;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -120,9 +140,6 @@ final class IndexMessagesTool extends IndexTool
         return [
             'inbox' => $record->inbox_id,
             'from' => $record->actor_id,
-            ...$this->outsiders->labelOf($record->actor_id)
-                ->map(static fn (string $label): array => ['outside' => $label])
-                ->getOrElse([]),
             'body' => Str::limit($record->body, self::BODY_LENGTH),
             'written' => $record->created_at?->toIso8601String(),
         ];

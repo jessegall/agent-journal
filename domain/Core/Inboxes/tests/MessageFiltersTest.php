@@ -29,11 +29,13 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(MessageFilters::class)]
 final class MessageFiltersTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsInbox;
 
     public function test_a_read_without_a_bound_and_a_limit_below_one_are_refused(): void
@@ -357,6 +359,24 @@ final class MessageFiltersTest extends EngineTestCase
         $this->assertDatabaseCount('awaited_readers', 0);
     }
 
+    public function test_the_unread_question_of_a_chat_of_many_messages_reads_only_the_unread_ones(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $writer = $this->newActor();
+        $reader = $this->actor();
+        $inbox = $this->inboxWith($writer, $reader);
+        $unread = $this->fillInboxReadBy($inbox->id, $writer, $reader, 2000, 2);
+        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($reader);
+        $found = null;
+
+        $read = $this->recordsReadFrom('messages', static function () use ($inboxes, $filters, &$found): void {
+            $found = $inboxes->findMessages($filters, new MessageHeaders());
+        });
+
+        $this->assertEqualsCanonicalizing($unread, $found->keys()->all());
+        $this->assertLessThanOrEqual(2, $read);
+    }
+
     public function test_the_newest_message_an_actor_has_seen_comes_once_for_each_inbox_it_is_in(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
@@ -380,6 +400,22 @@ final class MessageFiltersTest extends EngineTestCase
         $found = $inboxes->findMessages($filters)->keys()->all();
 
         $this->assertEqualsCanonicalizing([$newest->id, $written->id], $found);
+    }
+
+    public function test_a_message_from_before_an_actor_joined_is_not_seen(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $this->inboxWith($this->actor());
+        $message = $inboxes->send($inbox->id, 'Before joining');
+        $reader = $this->newActor();
+
+        $this->travel(1)->seconds();
+        $inboxes->addMember($inbox->id, $reader->actorId());
+
+        $newestSeen = MessageFilters::inInbox($inbox->id)->newestSeenPerInboxOf($reader)->last(1);
+
+        $this->assertFalse($inboxes->messageExists($newestSeen->only($message->id)));
+        $this->assertCount(0, $inboxes->findMessages($newestSeen));
     }
 
     public function test_a_reply_to_a_message_of_another_inbox_is_refused_and_null_starts_a_new_thread(): void

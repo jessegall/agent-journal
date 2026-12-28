@@ -21,7 +21,13 @@ final readonly class TaskBriefSource implements WorkTextSource
     {
         $briefs = [];
 
-        foreach (Task::query()->notEnded()->heldBy($actorId)->get() as $task) {
+        $tasks = Task::query()
+            ->notEnded()
+            ->heldBy($actorId)
+            ->select(['id', 'actor_id', 'brief_actor_id', 'brief'])
+            ->inPartsById();
+
+        foreach ($tasks as $task) {
             if (! $task->isBriefedBy($actorId)) {
                 array_push($briefs, ...$task->brief);
             }

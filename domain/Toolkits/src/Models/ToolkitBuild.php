@@ -70,6 +70,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOfEachSelection()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> problems()
@@ -864,6 +865,17 @@ final class ToolkitBuild extends RootModel
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * Keeps only the newest build of each set of toolkits.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestOfEachSelection(Builder $query): void
+    {
+        $query->distinct('selection_digest')->orderBy('selection_digest')->newestFirst();
     }
 
     /**

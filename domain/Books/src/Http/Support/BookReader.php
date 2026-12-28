@@ -44,6 +44,7 @@ final readonly class BookReader
     public function __construct(
         private BookFactsReader $facts,
         private BookNewsReader $news,
+        private BookChaptersReader $chapters,
         private Journal $journal,
         private DeletedEntryReader $deleted,
         private Router $routes,
@@ -76,7 +77,7 @@ final readonly class BookReader
     {
         $news = $this->news->newsIn($book);
 
-        return self::chaptersOf($book)->toBase()
+        return $this->chapters->chaptersIn($book)->toBase()
             ->map(BookCoverChapterData::ofChapter(?, $news))
             ->values()
             ->all();
@@ -90,11 +91,11 @@ final readonly class BookReader
      */
     public function outlineOf(Book $book): array
     {
-        if (! ReadingContentsData::isLong(count(self::pagesOf($book)))) {
+        if (! ReadingContentsData::isLong(count($this->pagesOf($book)))) {
             return [];
         }
 
-        return self::chaptersOf($book)->toBase()
+        return $this->chapters->chaptersIn($book)->toBase()
             ->map(self::outlineEntryOf(...))
             ->values()
             ->all();
@@ -122,7 +123,7 @@ final readonly class BookReader
      */
     private function newPagesOf(Book $book): array
     {
-        $pages = array_column(self::pagesOf($book), null, 'id');
+        $pages = array_column($this->pagesOf($book), null, 'id');
 
         return array_values(array_intersect_key($pages, $this->news->newsIn($book)));
     }
@@ -155,7 +156,7 @@ final readonly class BookReader
      */
     private function nextNewAfter(BookPage $page): Option
     {
-        $pages = self::pagesOf($page->book);
+        $pages = $this->pagesOf($page->book);
         $at = (int) array_search($page->id, array_column($pages, 'id'), true);
         $news = $this->news->newsIn($page->book);
 
@@ -221,7 +222,7 @@ final readonly class BookReader
      */
     public function contentsOf(Book $book): ReadingContentsData
     {
-        $chapters = array_map($this->entryOf(...), self::chaptersOf($book)->values()->all());
+        $chapters = array_map($this->entryOf(...), $this->chapters->chaptersIn($book)->values()->all());
 
         return ReadingContentsData::ofChapters($chapters);
     }
@@ -232,7 +233,7 @@ final readonly class BookReader
     public function articleOf(Book $book, BookPage $page): ReadingArticleData
     {
         $text = ReadingText::of($page->writtenBody(), static fn (string $address): string => $address);
-        $pages = self::pagesOf($book);
+        $pages = $this->pagesOf($book);
         $at = self::countBefore($page, $pages);
         $next = $page->deleted_at->isDefined() ? $at : $at + 1;
 
@@ -272,7 +273,7 @@ final readonly class BookReader
     private function deletionOf(BookPage $page): Option
     {
         return $page->deleted_at->map(function () use ($page): BookPageDeletionData {
-            $pages = self::pagesOf($page->book);
+            $pages = $this->pagesOf($page->book);
             $near = array_slice($pages, max(0, self::countBefore($page, $pages) - 1), self::NEAR_PAGES);
 
             return BookPageDeletionData::from([
@@ -314,31 +315,14 @@ final readonly class BookReader
     }
 
     /**
-     * The chapters of the book with their pages, each of which has the book at hand.
-     *
-     * @param  Book  $book
-     * @return Collection<int, BookChapter>
-     */
-    private static function chaptersOf(Book $book): Collection
-    {
-        $chapters = $book->allChaptersWithPages();
-
-        foreach ($chapters as $chapter) {
-            $chapter->pagesInOrder->each->setRelation('book', $book);
-        }
-
-        return $chapters;
-    }
-
-    /**
      * Every page of the book in the order they are read.
      *
      * @param  Book  $book
      * @return list<BookPage>
      */
-    private static function pagesOf(Book $book): array
+    private function pagesOf(Book $book): array
     {
-        return self::chaptersOf($book)->toBase()
+        return $this->chapters->chaptersIn($book)->toBase()
             ->flatMap(static fn (BookChapter $chapter): Collection => $chapter->pagesInOrder)
             ->values()
             ->all();

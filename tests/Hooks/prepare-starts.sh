@@ -6,18 +6,24 @@ set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 
 main() {
-    local context tag real
+    local context tag real id
     context=$1/storage/played-image
     write_agents "$3" "$context/agents"
     cp "$HERE/played-driver.mjs" "$context/"
     cp "$HERE/Played.Dockerfile" "$context/Dockerfile"
-    # The real image keeps a name of its own, so each play starts from it.
+    # An agent plays in the image it ran on; those under it stay as they are. The real image keeps a name of its own, so
+    # each play starts from it.
     in_agent_docker "$2" docker images --format '{{.Repository}}:{{.Tag}}' journal-image | while read -r tag; do
         real=journal-real:${tag#journal-image:}
         in_agent_docker "$2" docker image inspect "$real" > /dev/null 2>&1 < /dev/null ||
             in_agent_docker "$2" docker tag "$tag" "$real" < /dev/null
-        tar -C "$context" -cf - . | in_agent_docker "$2" docker build --quiet --build-arg "REAL=$real" --tag "$tag" - > /dev/null
-        echo "$tag $(in_agent_docker "$2" docker image inspect --format '{{.Id}}' "$tag" < /dev/null)"
+        id=$(in_agent_docker "$2" docker image inspect --format '{{.Id}}' "$real" < /dev/null)
+        ! jq --exit-status --arg id "$id" '.starts.images | index($id)' "$3" > /dev/null || {
+            tar -C "$context" -cf - . |
+                in_agent_docker "$2" docker build --quiet --build-arg "REAL=$real" --tag "$tag" - > /dev/null
+            id=$(in_agent_docker "$2" docker image inspect --format '{{.Id}}' "$tag" < /dev/null)
+        }
+        echo "$tag $id"
     done > "$1/storage/played-images"
     # What the real journal keeps of the images for its own small jobs, as none can be built here without a network.
     [ ! -f "$HERE/image-notes.json" ] || cp "$HERE/image-notes.json" "$1/storage/"
@@ -33,7 +39,7 @@ write_agents() {
     for actor in $(jq -r '.starts.agents[] | select(.isInContainer).actor' "$1"); do
         jq --compact-output --arg actor "$actor" '{
             hooks: (.agents[] | select(.actor == $actor).hooks | map({event, payload})),
-            words: (.starts.agents[] | select(.actor == $actor).words // [])
+            words: [.starts.agents[] | select(.actor == $actor).words[]?]
         }' "$1" > "$2/$actor.json"
     done
 }

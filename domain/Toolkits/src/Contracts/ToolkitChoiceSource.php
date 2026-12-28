@@ -21,12 +21,13 @@ interface ToolkitChoiceSource
     public function imageOfActor(string $actorId): Option;
 
     /**
-     * The names of the records that picked the image, by name.
+     * The names of the records that picked each of the images, in their order, by the id of the image; an empty list
+     * for an image nobody picked.
      *
-     * @param  string  $imageId
-     * @return list<string>
+     * @param  list<string>  $imageIds
+     * @return array<string, list<string>>
      */
-    public function usersOfImage(string $imageId): array;
+    public function usersOfImages(array $imageIds): array;
 
     /**
      * The keys of the drivers the records that picked the image run on.

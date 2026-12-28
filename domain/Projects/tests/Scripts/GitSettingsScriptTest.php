@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Scripts;
 
+use Illuminate\Process\Pool;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -55,6 +56,28 @@ final class GitSettingsScriptTest extends EngineTestCase
         $this->assertStringNotContainsString('named', $settings);
         $this->assertSame($before, File::get("{$this->folder}/.git/config"));
         $this->assertSame("{$this->folder}/.git", trim($this->sh('git rev-parse --git-common-dir')));
+    }
+
+    public function test_copies_that_are_laid_out_at_the_same_moment_leave_each_others_files_alone(): void
+    {
+        $this->layOut('c1');
+
+        // What Git leaves beside a file for as long as it writes in it, here for two other copies.
+        File::put("{$this->folder}/.git/journal/shared/config.new.lock", '');
+        File::put("{$this->folder}/.git/journal/agents/c1/config.lock", '');
+
+        $laidOut = Process::pool(function (Pool $pool): void {
+            foreach (['c2', 'c3', 'c4', 'c5'] as $checkoutId) {
+                $pool->as($checkoutId)->env($this->environmentOf($checkoutId))->command($this->script());
+            }
+        })->start()->wait();
+
+        foreach (['c2', 'c3', 'c4', 'c5'] as $checkoutId) {
+            $this->assertStringContainsString('settings-ready', $laidOut[$checkoutId]->output(), $laidOut[$checkoutId]->errorOutput());
+            $this->assertStringContainsString("user.name=Ada\n", $this->settingsOf($checkoutId));
+        }
+
+        $this->assertSame([], File::glob("{$this->folder}/.git/journal/{shared,agents/*}/config.??????", GLOB_BRACE));
     }
 
     public function test_git_starts_nothing_another_agent_named_and_both_see_each_commit(): void
@@ -142,14 +165,37 @@ final class GitSettingsScriptTest extends EngineTestCase
      */
     private function layOut(string $checkoutId, bool $isNew = true, array $others = []): string
     {
-        return Process::env([
+        return Process::env($this->environmentOf($checkoutId, $isNew, $others))->run($this->script())->throw()->output();
+    }
+
+    /**
+     * What the script is given for the settings of the checkout.
+     *
+     * @param  string  $checkoutId
+     * @param  bool  $isNew
+     * @param  list<string>  $others
+     * @return array<string, string>
+     */
+    private function environmentOf(string $checkoutId, bool $isNew = true, array $others = []): array
+    {
+        return [
             'MODE' => 'settings',
             'SOURCE' => $this->folder,
             'CHECKOUT' => $checkoutId,
             'CHECKOUTS' => implode("\n", [$checkoutId, ...$others]),
             'IS_NEW' => $isNew ? 'yes' : 'no',
             'AGENT_OWNER' => posix_getuid().':'.posix_getgid(),
-        ])->run(['sh', base_path('domain/Projects/resources/checkout/prepare.sh')])->throw()->output();
+        ];
+    }
+
+    /**
+     * The command that runs the script.
+     *
+     * @return list<string>
+     */
+    private function script(): array
+    {
+        return ['sh', base_path('domain/Projects/resources/checkout/prepare.sh')];
     }
 
     /**

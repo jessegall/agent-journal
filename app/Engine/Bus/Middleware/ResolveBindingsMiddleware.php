@@ -56,13 +56,14 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
      */
     private function argumentsFor(CommandCall $call): array
     {
-        $values = $this->valuesOf($call);
+        $properties = $this->publicPropertiesOf($call->command);
+        $values = $this->valuesOf($call, $properties);
         $handler = $this->reflectors->make($call->handler);
         $parameters = $handler->method('handle')->parameters();
         $arguments = [];
 
         foreach ($parameters as $parameter) {
-            $arguments[] = $this->argumentFor($parameter, $call, $values);
+            $arguments[] = $this->argumentFor($parameter, $call, $values, $properties);
         }
 
         return $arguments;
@@ -72,18 +73,19 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
      * Every bound value of the command by the handle() parameter name it fills.
      *
      * @param  CommandCall  $call
+     * @param  list<ReflectedProperty>  $properties
      * @return array<string, mixed>
      */
-    private function valuesOf(CommandCall $call): array
+    private function valuesOf(CommandCall $call, array $properties): array
     {
         $command = $call->command;
         $values = [];
         $children = [];
         $targets = [];
         $root = new None();
-        $roots = RootRegistry::of($this->rootIdsOf($command));
+        $roots = RootRegistry::of($this->rootIdsOf($command, $properties));
 
-        foreach ($this->publicPropertiesOf($command) as $property) {
+        foreach ($properties as $property) {
             foreach ($property->findAttribute(AuthenticatedActor::class) as $authenticated) {
                 $values['actor'] = $call->actor->getOrCall(
                     fn (): Actor => $authenticated->actorIn($command, $this->actors),
@@ -120,13 +122,14 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
      * The ids of every root the command works on, by their class.
      *
      * @param  Command  $command
+     * @param  list<ReflectedProperty>  $properties
      * @return array<class-string<RootModel>, list<string>>
      */
-    private function rootIdsOf(Command $command): array
+    private function rootIdsOf(Command $command, array $properties): array
     {
         $ids = [$command->furtherRootIds()];
 
-        foreach ($this->publicPropertiesOf($command) as $property) {
+        foreach ($properties as $property) {
             foreach ($property->findAttribute(Target::class) as $target) {
                 $ids[] = $target->rootIdsIn($command);
             }
@@ -141,10 +144,15 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
      * @param  ReflectedParameter  $parameter
      * @param  CommandCall  $call
      * @param  array<string, mixed>  $values
+     * @param  list<ReflectedProperty>  $properties
      * @return mixed
      */
-    private function argumentFor(ReflectedParameter $parameter, CommandCall $call, array $values): mixed
-    {
+    private function argumentFor(
+        ReflectedParameter $parameter,
+        CommandCall $call,
+        array $values,
+        array $properties,
+    ): mixed {
         $name = $parameter->name();
 
         if (array_key_exists($name, $values)) {
@@ -160,7 +168,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
             return $call->command;
         }
 
-        foreach ($this->publicPropertiesOf($call->command) as $property) {
+        foreach ($properties as $property) {
             $value = $property->readFrom($call->command);
 
             if ($value instanceof $class) {

@@ -6,6 +6,7 @@ namespace Domain\Tasks\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\QueryLimit;
 use Domain\Core\Agents\Contracts\WorkTextSource;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -15,11 +16,14 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskBriefSource;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(TaskBriefSource::class)]
 final class TaskBriefSourceTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+
     private const string BRIEF = 'Build it as in /Users/ada/plans.';
 
     public function test_the_brief_somebody_else_wrote_counts_until_the_task_is_done(): void
@@ -53,6 +57,27 @@ final class TaskBriefSourceTest extends EngineTestCase
 
         $this->asActor($holder, fn (): TaskResource => $this->taskOf($holder));
         $this->assertSame(['Read /Users/ada/notes.'], $this->briefsFor($holder));
+    }
+
+    public function test_briefs_are_read_in_bounded_parts_with_only_the_needed_columns(): void
+    {
+        $holder = $this->newActor();
+        $this->actor();
+        $this->taskOf($holder);
+        $source = $this->app->make(TaskBriefSource::class);
+
+        $briefs = [];
+        $queries = $this->queriesOn('tasks', function () use ($holder, $source, &$briefs): void {
+            $briefs = $source->workTextsFor($holder->actorId());
+        });
+
+        $this->assertSame([self::BRIEF], $briefs);
+        $this->assertCount(1, $queries);
+        $this->assertStringContainsString(
+            'select "id", "actor_id", "brief_actor_id", "brief" from "tasks"',
+            $queries[0],
+        );
+        $this->assertStringContainsString('limit '.QueryLimit::MOST_RECORDS, $queries[0]);
     }
 
     /**

@@ -34,8 +34,8 @@ COPY texts.sh signed-request.sh journal-programs.sh /usr/local/share/journal/lib
 COPY texts.tsv /usr/local/share/journal/texts.tsv
 RUN chmod 0755 /usr/local/bin/journal-hook
 # After each finished tool the hook starts this scan, which reports the files the working folder changed.
-COPY journal-file-scan.sh /usr/local/bin/journal-file-scan
-RUN chmod 0755 /usr/local/bin/journal-file-scan
+COPY journal-file-report.sh /usr/local/bin/journal-file-report
+RUN chmod 0755 /usr/local/bin/journal-file-report
 
 # Git reaches GitHub through the journal, also at an address of SSH. The journal adds the login of the connected account
 # itself; the container never holds it.

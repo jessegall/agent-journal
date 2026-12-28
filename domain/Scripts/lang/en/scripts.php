@@ -331,6 +331,7 @@ return [
     'store_panel.clear_shared_question' => 'Clear :name for every script that uses it? It is shared with :scripts, and starts at its first value again in each.',
     'store_panel.cleared' => 'Stored values cleared',
     'store_panel.empty_line' => 'No stored values yet',
+    'store_panel.more_values' => '{1}:count more stored value|[2,*]:count more stored values',
     'store_panel.owner_script' => 'This script',
     'store_panel.owner_shared' => 'Every script',
     'store_panel.shared_cleared' => 'Shared value cleared',

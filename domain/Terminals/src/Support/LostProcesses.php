@@ -33,8 +33,6 @@ final readonly class LostProcesses
      */
     private const int START_SECONDS = 30;
 
-    private const int ENDED_UNSEEN = 137;
-
     /**
      * The seconds the journal remembers that the waiter named a command.
      */
@@ -213,11 +211,12 @@ final readonly class LostProcesses
     }
 
     /**
-     * Ends the process as one whose end nobody saw.
+     * Ends the process as one whose end nobody saw: with what it printed and no exit code, as the journal does not know
+     * the code it ended with.
      */
     private function end(string $processId): void
     {
-        $data = FinishProcessData::new(self::ENDED_UNSEEN, __('terminals.lost_process_ended'));
+        $data = FinishProcessData::new(output: $this->reports->outputOf($processId));
 
         $this->commands->dispatch(new FinishProcessCommand($processId, $data));
     }

@@ -74,4 +74,30 @@ trait SeedsInbox
             ], $messages));
         }
     }
+
+    /**
+     * Fills an empty inbox with messages of the writer that the reader read, but for the newest ones.
+     *
+     * @param  string  $inboxId
+     * @param  Actor  $writer
+     * @param  Actor  $reader
+     * @param  int  $count
+     * @param  int  $unreadCount
+     * @return list<string> the ids of those the reader did not read
+     */
+    #[WritesRecords('Sending and reading many messages one by one passes the time limit of a test.')]
+    protected function fillInboxReadBy(string $inboxId, Actor $writer, Actor $reader, int $count, int $unreadCount): array
+    {
+        $this->fillInbox($inboxId, $writer, $count);
+
+        $messages = DB::table('messages')->where('inbox_id', $inboxId);
+        $unreadIds = $messages->orderByDesc('number')->limit($unreadCount)->pluck('id')->all();
+
+        DB::table('awaited_readers')
+            ->where('actor_id', $reader->actorId())
+            ->whereNotIn('message_id', $unreadIds)
+            ->delete();
+
+        return $unreadIds;
+    }
 }

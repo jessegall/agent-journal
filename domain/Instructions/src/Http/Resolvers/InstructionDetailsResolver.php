@@ -78,7 +78,9 @@ final readonly class InstructionDetailsResolver implements PageResolver
         $previous = self::FIRST;
         $choices = [self::FIRST => __('instructions.editor.built_in')];
 
-        foreach (UserInstruction::offeredQuery()->inReadingOrder()->whereKeyNot($instruction->id)->get() as $other) {
+        $others = UserInstruction::offeredQuery()->withTitleOnly()->inReadingOrder()->whereKeyNot($instruction->id);
+
+        foreach ($others->get() as $other) {
             $choices[$other->id] = $other->shownTitle();
 
             if ($other->position < $instruction->position) {

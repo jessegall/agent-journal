@@ -28,6 +28,7 @@ defineOptions({
         <template v-else>
             <p class="flex-1 p-4 text-small text-text-2" data-script-store-empty>{{ store.emptyLine }}</p>
         </template>
+        <p v-if="store.moreLine" class="px-4 pb-3 text-small text-text-3" data-script-store-more>{{ store.moreLine }}</p>
         <CaptionBar caption="" edge="bottom">
             <PageActionButton :action="store.clear" data-script-store-clear />
         </CaptionBar>

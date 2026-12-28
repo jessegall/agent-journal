@@ -13,6 +13,7 @@ use Domain\Integrations\Data\SignInCredentialData;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\RemoteMcpRefused;
 use Domain\Integrations\Support\InstallationAddress;
+use Illuminate\Http\Client\ConnectionException;
 use Laravel\Mcp\Client\OAuth\AuthServerMetadata;
 use Laravel\Mcp\Client\OAuth\OAuthClient;
 use Laravel\Mcp\Client\OAuth\OAuthConfig;
@@ -84,7 +85,7 @@ final readonly class RemoteSignIn
     public function pageFor(string $url, Option $givenClient = new None()): string
     {
         try {
-            $page = $this->clientOf($url, $givenClient)->redirect()->getTargetUrl();
+            $page = $this->clientOf($url, givenClient: $givenClient)->redirect()->getTargetUrl();
         } catch (ClientException $failed) {
             throw RemoteMcpRefused::signInFailed($failed);
         }
@@ -120,22 +121,27 @@ final readonly class RemoteSignIn
      * @param  SavedSignInData  $signIn
      * @return SavedSignInData
      *
-     * @throws ActionRefused when the server no longer renews it
+     * @throws ActionRefused when the server no longer renews it, or does not answer
      */
     public function renew(string $url, SavedSignInData $signIn): SavedSignInData
     {
         $grant = $signIn->grant->getOrThrow(ActionRefused::signedOut());
         $refreshToken = $grant->refreshToken->getOrThrow(ActionRefused::signedOut());
+        $discovery = new SignInDiscovery();
 
         try {
-            $tokens = $this->clientOf($url)->refreshCredentials(
+            $tokens = $this->clientOf($url, $discovery)->refreshCredentials(
                 $refreshToken,
                 $grant->clientId,
                 $grant->clientSecret->getOrElse(null),
                 $grant->authMethod,
             );
-        } catch (ClientException $failed) {
-            throw ActionRefused::signedOut($failed);
+        } catch (ClientException|ConnectionException $failed) {
+            if ($discovery->isTokenRefused()) {
+                throw ActionRefused::signedOut($failed);
+            }
+
+            throw ActionRefused::unreachable($failed);
         }
 
         $tokens->refreshToken ??= $refreshToken;
@@ -147,11 +153,15 @@ final readonly class RemoteSignIn
      * The client that signs in at the server.
      *
      * @param  string  $url
+     * @param  SignInDiscovery  $discovery
      * @param  Option<GivenClientData>  $givenClient
      * @return OAuthClient
      */
-    private function clientOf(string $url, Option $givenClient = new None()): OAuthClient
-    {
+    private function clientOf(
+        string $url,
+        SignInDiscovery $discovery = new SignInDiscovery(),
+        Option $givenClient = new None(),
+    ): OAuthClient {
         $name = $givenClient->map(static fn (GivenClientData $client): string => $client->name);
         $secret = $givenClient->flatMap(static fn (GivenClientData $client): Option => $client->secret);
         $scopes = $givenClient->flatMap(static fn (GivenClientData $client): Option => $client->scopes);
@@ -163,6 +173,6 @@ final readonly class RemoteSignIn
             redirectUri: $this->returnAddress(),
         );
 
-        return new OAuthClient($config, $url, discovery: new SignInDiscovery());
+        return new OAuthClient($config, $url, discovery: $discovery);
     }
 }

@@ -62,6 +62,7 @@ use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\OverviewLineWriter;
 use Domain\Core\Agents\Support\CopyLagPrompt;
+use Domain\Core\Agents\Support\LongProcessNoticeReader;
 use Domain\Core\Agents\Support\ManifestCommandReader;
 use Domain\Core\Agents\Support\ProcessEndPrompt;
 use Domain\Core\Agents\Support\ProcessReviewPrompt;
@@ -92,6 +93,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         private readonly ManifestCommandReader $manifestCommands,
         private readonly WalkedAgentReader $agents,
         private readonly ProcessEndPrompt $processEnds,
+        private readonly LongProcessNoticeReader $longProcesses,
         private readonly OutsiderReader $outsiders,
         private readonly CopyLagPrompt $lagPrompt,
         private readonly CurrentRun $currentRun,
@@ -405,7 +407,8 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Sends the agent the request to review a running background command, and starts it for that when it is idle.
+     * Sends the agent the request to review a running background command, and starts it for that when it is idle. The
+     * agent above it gets a notice of one that runs long.
      *
      * @param  ProcessReviewRequested  $event
      * @return Generator<mixed, DeliverNotice>
@@ -418,6 +421,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         }
 
         yield from $this->noticesIn($event->subject, ProcessReviewPrompt::promptOf($event));
+        yield from $this->longProcesses->noticeOf($event);
     }
 
     /**

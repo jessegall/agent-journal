@@ -75,6 +75,28 @@ final class RequestLiveImageBuildsTest extends EngineTestCase
         Queue::assertNotPushed(ObserveToolkitTarget::class);
     }
 
+    public function test_each_live_image_is_requested_for_every_driver_with_a_changed_image(): void
+    {
+        $image = $this->createImage('Search', ['search']);
+        $this->buildImage($image);
+        $this->passBuild($this->buildsOfImage($image)->first());
+
+        Cache::forget('toolkits.target.claude');
+        Cache::forget('toolkits.target.codex');
+
+        $this->requestBuilds();
+
+        Queue::assertPushed(ObserveToolkitTarget::class, 2);
+        Queue::assertPushed(
+            ObserveToolkitTarget::class,
+            static fn (ObserveToolkitTarget $job): bool => $job->pins === ['search@1'] && $job->providerKey === 'claude',
+        );
+        Queue::assertPushed(
+            ObserveToolkitTarget::class,
+            static fn (ObserveToolkitTarget $job): bool => $job->pins === ['search@1'] && $job->providerKey === 'codex',
+        );
+    }
+
     private function requestBuilds(): void
     {
         $this->app->call([new RequestLiveImageBuilds(), 'handle']);

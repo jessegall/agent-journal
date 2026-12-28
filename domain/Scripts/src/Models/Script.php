@@ -89,6 +89,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> global()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> namingStores(list<string> $names)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -107,6 +108,11 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     use ScriptRelationApi;
 
     protected const string WORDS_COLUMN = 'name';
+
+    /**
+     * How many stored values a Store panel shows at most.
+     */
+    public const int SHOWN_STORE_VALUES = 100;
 
     /**
      * @var array<string, mixed>
@@ -388,14 +394,22 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Getters ]----------
 
     /**
-     * The values the script keeps that the viewer may see.
+     * The values the script keeps that the viewer may see, those that changed last, and no more than a panel shows.
      *
      * @param  Actor  $viewer
      * @return Collection<int, ScriptStoreValue>
      */
-    public function storeValuesFor(Actor $viewer): Collection
+    public function newestStoreValuesFor(Actor $viewer): Collection
     {
-        return $this->storeValues()->visibleTo($viewer)->get();
+        return $this->storeValues()->visibleTo($viewer)->lastChanged(self::SHOWN_STORE_VALUES)->get();
+    }
+
+    /**
+     * The number of values the viewer may see for the script.
+     */
+    public function storeValueCountFor(Actor $viewer): int
+    {
+        return $this->storeValues()->visibleTo($viewer)->count();
     }
 
     /**
@@ -592,6 +606,24 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the scripts of which some version declares a store by one of these names.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $names
+     */
+    #[Scope]
+    protected function namingStores(Builder $query, array $names): void
+    {
+        $query->whereHas('revisions', static fn (Builder $revisions): Builder => $revisions->where(
+            static function (Builder $either) use ($names): void {
+                foreach ($names as $name) {
+                    $either->orWhereJsonContains('compiled->stores', [['name' => $name]]);
+                }
+            },
+        ));
+    }
 
     /**
      * Keeps the scripts of everybody, those that belong to no record.

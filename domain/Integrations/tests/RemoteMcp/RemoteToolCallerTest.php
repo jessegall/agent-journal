@@ -83,6 +83,71 @@ final class RemoteToolCallerTest extends EngineTestCase
         $this->assertCount(1, $renewals);
     }
 
+    public function test_a_temporarily_unavailable_token_endpoint_does_not_mark_the_sign_in_refused(): void
+    {
+        [$agent, $account] = $this->reader();
+
+        $this->travel(2)->hours();
+        $this->refreshStatus = 503;
+
+        $this->forecastFor($agent, $account)
+            ->assertHasErrors([ActionRefused::unreachable()->getMessage()]);
+
+        $this->assertTrue($account->fresh()->sign_in_refused_at->isEmpty());
+    }
+
+    public function test_an_auth_server_discovery_failure_does_not_mark_the_sign_in_refused(): void
+    {
+        [$agent, $account] = $this->reader();
+
+        $this->travel(2)->hours();
+        $this->discoveryStatus = 401;
+
+        $this->forecastFor($agent, $account)
+            ->assertHasErrors([ActionRefused::unreachable()->getMessage()]);
+
+        $this->assertTrue($account->fresh()->sign_in_refused_at->isEmpty());
+    }
+
+    public function test_an_unreachable_token_endpoint_does_not_mark_the_sign_in_refused(): void
+    {
+        [$agent, $account] = $this->reader();
+
+        $this->travel(2)->hours();
+        $this->refreshConnectionFails = true;
+
+        $this->forecastFor($agent, $account)
+            ->assertHasErrors([ActionRefused::unreachable()->getMessage()]);
+
+        $this->assertTrue($account->fresh()->sign_in_refused_at->isEmpty());
+    }
+
+    public function test_a_refused_refresh_token_marks_the_sign_in_refused(): void
+    {
+        [$agent, $account] = $this->reader();
+
+        $this->travel(2)->hours();
+        $this->refreshStatus = 400;
+
+        $this->forecastFor($agent, $account)
+            ->assertHasErrors([ActionRefused::signedOut()->getMessage()]);
+
+        $this->assertTrue($account->fresh()->sign_in_refused_at->isDefined());
+    }
+
+    public function test_an_unauthorized_refresh_token_marks_the_sign_in_refused(): void
+    {
+        [$agent, $account] = $this->reader();
+
+        $this->travel(2)->hours();
+        $this->refreshStatus = 401;
+
+        $this->forecastFor($agent, $account)
+            ->assertHasErrors([ActionRefused::signedOut()->getMessage()]);
+
+        $this->assertTrue($account->fresh()->sign_in_refused_at->isDefined());
+    }
+
     public function test_a_service_saved_without_a_sign_in_says_it_wants_one(): void
     {
         $this->fakeSecrets();

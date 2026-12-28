@@ -32,8 +32,9 @@ final readonly class MoveAgentsToAccountHandler extends CommandHandler
     public function handle(MoveAgentsToAccountCommand $command, Account $account): Collection
     {
         $agents = $this->agents->query()
+            ->mayFitAccount($account)
             ->get()
-            ->filter(fn (Agent $agent): bool => $agent->runsOn($account) && $this->isAllowed($agent, $account));
+            ->filter($this->isAllowed(?, $account));
 
         foreach ($agents->pluck('account_id')->unique() as $previousId) {
             $this->logins->copySessions($previousId, $command->accountId);
@@ -51,8 +52,12 @@ final readonly class MoveAgentsToAccountHandler extends CommandHandler
      */
     private function isAllowed(Agent $agent, Account $account): bool
     {
+        if ($account->is_for_everyone) {
+            return true;
+        }
+
         $userIds = $this->access->userIdsOf($agent);
 
-        return $account->is_for_everyone || ($userIds !== [] && array_all($userIds, $account->isAllowedFor(...)));
+        return $userIds !== [] && array_all($userIds, $account->isAllowedFor(...));
     }
 }

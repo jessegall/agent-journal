@@ -17,6 +17,7 @@ use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Support\MessageLinkReader;
 use Domain\Chat\Support\PinSpaceReader;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\MessageCreated;
@@ -60,9 +61,15 @@ final readonly class PinMessageLinks
             $candidates = new LazyCollection($this->links->pinsOf($message->body));
             $pins = $candidates->filter($isNew)->take(self::MESSAGE_LINK_LIMIT)->all();
 
+            if ($pins === []) {
+                continue;
+            }
+
+            $inbox = $this->inboxes->findOrFailById($created->inboxId);
+
             // The pin made last stands first, so the first link of the message is pinned last.
             foreach (array_reverse($pins) as $pin) {
-                $this->current->actingAs($created->writerId, fn () => $this->pin($created->inboxId, $writer, $pin));
+                $this->current->actingAs($created->writerId, fn () => $this->pin($inbox, $writer, $pin));
             }
         }
     }
@@ -94,9 +101,8 @@ final readonly class PinMessageLinks
      * Pins the link; when the agents have no room left, it takes the place of the link its writer pinned longest ago,
      * and is left out when none of the writer's pins is a link.
      */
-    private function pin(string $inboxId, Actor $writer, CreateChatPinData $pin): void
+    private function pin(InboxContract $inbox, Actor $writer, CreateChatPinData $pin): void
     {
-        $inbox = $this->inboxes->findOrFailById($inboxId);
         $space = $this->spaces->spaceFor($writer, $inbox, $pin->destination);
 
         if ($space->isFilledByAgents()) {
@@ -106,11 +112,11 @@ final readonly class PinMessageLinks
                 return;
             }
 
-            $old = ChatPin::query()->opening($inboxId, $replaced->get())->sole();
+            $old = ChatPin::query()->opening($inbox->id, $replaced->get())->sole();
 
-            $this->commands->dispatch(new DeleteChatPinCommand($inboxId, $old->id));
+            $this->commands->dispatch(new DeleteChatPinCommand($inbox->id, $old->id));
         }
 
-        $this->commands->dispatch(new CreateChatPinCommand($inboxId, $pin));
+        $this->commands->dispatch(new CreateChatPinCommand($inbox->id, $pin));
     }
 }

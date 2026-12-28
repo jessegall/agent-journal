@@ -17,11 +17,6 @@ use Override;
  */
 final readonly class SecretChoicesResolver implements PageResolver
 {
-    /**
-     * The most secrets the list shows.
-     */
-    private const int SHOWN_LIMIT = 100;
-
     public function __construct(private CurrentActor $current) {}
 
     /**
@@ -30,7 +25,7 @@ final readonly class SecretChoicesResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $secrets = Secret::query()->forActor($this->current->actor())->byName()->limit(self::SHOWN_LIMIT)->get();
+        $secrets = Secret::query()->forActor($this->current->actor())->byName()->limit(Secret::CHOICE_LIMIT)->get();
 
         return array_values(SecretChoiceData::collect($secrets->all()));
     }

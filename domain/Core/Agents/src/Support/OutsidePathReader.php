@@ -129,9 +129,7 @@ final readonly class OutsidePathReader
      */
     private function textsTo(string $actorId): array
     {
-        $briefIds = AgentAssignment::query()->forChildActor($actorId)->get()
-            ->map(static fn (AgentAssignment $work): string => $work->message_id)
-            ->values()->all();
+        $briefIds = AgentAssignment::query()->forChildActor($actorId)->textsOf('message_id');
 
         $briefFilters = MessageFilters::all()->only($briefIds);
 

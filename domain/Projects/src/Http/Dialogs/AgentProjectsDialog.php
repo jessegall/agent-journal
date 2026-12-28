@@ -57,7 +57,7 @@ final readonly class AgentProjectsDialog implements PageDialog
      */
     private function projectsOf(AgentContract $agent): AgentProjectsData
     {
-        $checkouts = ProjectCheckout::query()->activeOf($agent->actorId)->get()->values()->all();
+        $checkouts = ProjectCheckout::query()->activeOf($agent->actorId)->with('project')->get()->values()->all();
 
         return AgentProjectsData::from([
             'title' => __('projects.agent_projects.title', ['agent' => $agent->name]),

@@ -29,7 +29,6 @@ export function useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox }
     });
     const dialog = useDialog();
 
-    watch(() => props.newestEntries, readOpenMark);
     watch(() => props.dock, readOpenMark);
     // The broadcast of a step changes its line alone, without a read of the entries.
     watch(openedMark, (changed, before) => {

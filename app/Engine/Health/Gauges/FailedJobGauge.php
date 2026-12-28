@@ -75,7 +75,9 @@ final readonly class FailedJobGauge implements HealthGauge
         $jobs = $this->recent()
             ->latest('id')
             ->limit(self::SAMPLE_LIMIT)
-            ->get(['payload', 'queue', 'exception']);
+            ->select(['payload', 'queue'])
+            ->selectRaw('left(exception, 255) as exception')
+            ->get();
 
         return $jobs->groupBy(self::classOf(...))
             ->sortByDesc(static fn (Collection $ofClass): int => $ofClass->count())
@@ -100,6 +102,7 @@ final readonly class FailedJobGauge implements HealthGauge
      *
      * @param  Collection<int, stdClass>  $jobs  the newest first
      * @param  string  $class
+     * @return HealthCauseData
      */
     private function causeOf(Collection $jobs, string $class): HealthCauseData
     {

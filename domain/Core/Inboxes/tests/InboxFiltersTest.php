@@ -95,6 +95,24 @@ final class InboxFiltersTest extends EngineTestCase
         $this->assertSame(0, $read);
     }
 
+    public function test_the_unread_count_of_a_chat_of_many_messages_reads_no_message_of_it(): void
+    {
+        $writer = $this->newActor();
+        $reader = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $this->inboxWith($writer, $reader);
+        $this->fillInboxReadBy($inbox->id, $writer, $reader, 2000, 2);
+        $filters = InboxFilters::all()->only($inbox->id)->withUnreadCount($reader);
+        $unreadCount = null;
+
+        $read = $this->recordsReadFrom('messages', static function () use ($inboxes, $filters, &$unreadCount): void {
+            $unreadCount = $inboxes->findMany($filters)->sole()->unreadCount();
+        });
+
+        $this->assertSame(2, $unreadCount);
+        $this->assertSame(0, $read);
+    }
+
     public function test_a_hidden_inbox_is_left_out_of_those_shown(): void
     {
         $actor = $this->actor();

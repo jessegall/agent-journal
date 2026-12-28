@@ -21,9 +21,9 @@ pub struct Reply {
     #[serde(skip_serializing_if = "Option::is_none")]
     stderr: Option<String>,
     exit_code: u8,
-    /// Whether the tool leaves every file as it is, so the script looks for no changed ones.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    is_read_only: bool,
+    /// The files the tool may change, which the script keeps as they are now and compares afterwards.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    follows: Vec<String>,
 }
 
 impl Reply {
@@ -63,9 +63,9 @@ impl Reply {
         }
     }
 
-    /// The same reply for a tool that leaves every file as it is.
-    pub fn of_read_only(self) -> Self {
-        Self { is_read_only: true, ..self }
+    /// The same reply for a tool that may change these files.
+    pub fn following(self, follows: Vec<String>) -> Self {
+        Self { follows, ..self }
     }
 
     fn printing(value: &Value) -> Self {

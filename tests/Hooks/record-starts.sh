@@ -32,6 +32,9 @@ with played as (
         and h.created_at < :'begin'::timestamptz + make_interval(secs => :seconds)
 )
 select json_build_object(
+    -- The images the agents ran on, by the id Docker gave each.
+    'images', (select json_agg(distinct r.driver_image ->> 'imageDigest') from driver_runs r
+        join played p on p.actor_id = r.actor_id where r.driver_image is not null),
     'dispatches', (select json_agg(json_build_object('actor', actor_id, 'at', at, 'input', input) order by at) from dispatches),
     'agents', (select json_agg(json_build_object(
         'actor', p.actor_id, 'role', p.role, 'isInContainer', p.is_in_container, 'words', w.words,

@@ -21,6 +21,7 @@ final readonly class ProcessReviewRequested implements ProcessEvent
      * @param  ProcessActivityData  $activity
      * @param  int  $stopsAfterMinutes  without a reply
      * @param  bool  $isOfNative  whether a native child of the agent runs it
+     * @param  bool  $isRepeated  whether a review of it was requested before
      * @param  Option<int>  $number
      */
     public function __construct(
@@ -31,6 +32,7 @@ final readonly class ProcessReviewRequested implements ProcessEvent
         public ProcessActivityData $activity,
         public int $stopsAfterMinutes,
         public bool $isOfNative,
+        public bool $isRepeated,
         public Option $number = new None(),
     ) {}
 }

@@ -54,7 +54,12 @@ final readonly class NavigationDataResolver implements PageResolver
      */
     public function currentKeys(): array
     {
-        return $this->currentKeysOf($this->navigationOf()->items, $this->request);
+        $path = '/'.trim($this->request->path(), '/');
+
+        return $this->currentKeysIn($this->entries(), $path, [], [
+            'length' => -1,
+            'keys' => [],
+        ])['keys'];
     }
 
     /**
@@ -62,16 +67,6 @@ final readonly class NavigationDataResolver implements PageResolver
      */
     private function navigationOf(): NavigationData
     {
-        $entries = [];
-
-        foreach ($this->domains->domains() as $domain) {
-            $entries = [...$entries, ...$domain->navigation()->entries];
-        }
-
-        usort($entries, self::compareEntries(...));
-
-        $help = new NavigationItem('help', __('core.http.help.title'), Icon::Help, isAtBottom: true);
-
         $items = [];
 
         $groups = [NavigationGroupData::from([
@@ -79,7 +74,7 @@ final readonly class NavigationDataResolver implements PageResolver
             'label' => __('core.navigation.journal'),
         ])];
 
-        foreach ([...$entries, $help, ...$this->pages->all()] as $entry) {
+        foreach ($this->entries() as $entry) {
             if ($entry instanceof NavigationGroup) {
                 $groups[] = NavigationGroupData::from([
                     'key' => $entry->key,
@@ -100,6 +95,28 @@ final readonly class NavigationDataResolver implements PageResolver
             'items' => $items,
             'groups' => $groups,
         ]);
+    }
+
+    /**
+     * The sorted navigation entries of each enabled domain, then the app's own pages.
+     *
+     * @return list<NavigationEntry>
+     */
+    private function entries(): array
+    {
+        $entries = [];
+
+        foreach ($this->domains->domains() as $domain) {
+            $entries = [...$entries, ...$domain->navigation()->entries];
+        }
+
+        usort($entries, self::compareEntries(...));
+
+        return [
+            ...$entries,
+            new NavigationItem('help', __('core.http.help.title'), Icon::Help, isAtBottom: true),
+            ...$this->pages->all(),
+        ];
     }
 
     /**
@@ -171,39 +188,37 @@ final readonly class NavigationDataResolver implements PageResolver
     }
 
     /**
-     * The keys of the item whose address is the longest prefix of the request's path, with the keys of its parents.
-     *
-     * @param  list<NavigationItemData>  $items
-     * @param  Request  $request
-     * @return list<string>
-     */
-    private function currentKeysOf(array $items, Request $request): array
-    {
-        $path = '/'.trim($request->path(), '/');
-
-        return $this->longestPrefixKeys($items, $path, [], [
-            'length' => -1,
-            'keys' => [],
-        ])['keys'];
-    }
-
-    /**
      * The best match so far after walking the items and their children: its address length and its keys.
      *
-     * @param  list<NavigationItemData>  $items
+     * @param  list<NavigationEntry>  $entries
      * @param  string  $path
      * @param  list<string>  $parents
      * @param  array{length: int, keys: list<string>}  $best
      * @return array{length: int, keys: list<string>}
      */
-    private function longestPrefixKeys(array $items, string $path, array $parents, array $best): array
+    private function currentKeysIn(array $entries, string $path, array $parents, array $best): array
     {
         $longest = $best;
 
-        foreach ($items as $item) {
-            $keys = [...$parents, $item->key];
+        foreach ($entries as $entry) {
+            if ($entry instanceof NavigationGroup) {
+                $longest = $this->currentKeysIn($entry->items, $path, $parents, $longest);
 
-            foreach ($item->addresses as $written) {
+                continue;
+            }
+
+            if ($this->isUnroutedPage($entry)) {
+                continue;
+            }
+
+            $keys = [...$parents, $entry->routeName];
+
+            $addresses = [
+                $this->urls->route($entry->routeName, absolute: false),
+                ...array_map($this->urls->route(?, absolute: false), $entry->tabRoutes),
+            ];
+
+            foreach ($addresses as $written) {
                 $address = rtrim($written, '/');
 
                 if ($this->isUnder($path, $address) && strlen($address) >= $longest['length']) {
@@ -214,7 +229,7 @@ final readonly class NavigationDataResolver implements PageResolver
                 }
             }
 
-            $longest = $this->longestPrefixKeys($item->children, $path, $keys, $longest);
+            $longest = $this->currentKeysIn($entry->children, $path, $keys, $longest);
         }
 
         return $longest;

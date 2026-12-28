@@ -13,11 +13,13 @@ use Domain\Plugins\Jobs\WholeRunStarter;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Support\RunsPluginChecks;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(StartWholeRunCommand::class)]
 final class StartWholeRunTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use RunsPluginChecks;
 
     public function test_the_clock_starts_one_check_of_the_whole_project_at_night(): void
@@ -39,8 +41,9 @@ final class StartWholeRunTest extends EngineTestCase
 
         $round();
 
-        $round();
+        $queries = $this->queriesOn('plugin_check_runs', $round);
 
+        $this->assertCount(1, $queries);
         $run = $runs->sole();
 
         $this->assertTrue($run->reach->is(RunReach::Project));

@@ -96,17 +96,7 @@ final readonly class HookController
             ->map($this->responseIn($request, ?, $call))
             ->getOrCall(fn (): HookResponse => $this->responseToUnknown($run, $call));
 
-        $reply = $this->shownReplyOf($hooks, $run, HookReply::of($hooks, $call, $response));
-
-        if (! $response->isReadOnly) {
-            return $reply;
-        }
-
-        // The hook script then looks for no changed files.
-        return [
-            ...$reply,
-            'isReadOnly' => true,
-        ];
+        return $this->shownReplyOf($hooks, $run, HookReply::of($hooks, $call, $response));
     }
 
     /**

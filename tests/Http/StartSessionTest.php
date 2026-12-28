@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Http\Middleware\StartSession;
+use Illuminate\Cache\Events\RetrievingKey;
+use Illuminate\Session\CacheBasedSessionHandler;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
 use Inertia\Inertia;
 use Override;
@@ -148,6 +152,23 @@ final class StartSessionTest extends EngineTestCase
         $this->travel($minutes)->minutes();
 
         $this->assertNotSame('', $this->stored());
+    }
+
+    public function test_a_read_gets_a_session_that_stands_in_a_cache_once(): void
+    {
+        $opened = $this->stored();
+
+        session()->setHandler(new CacheBasedSessionHandler(Cache::store('array'), config('session.lifetime')));
+        $this->store($opened);
+
+        $reads = 0;
+        Event::listen(static function (RetrievingKey $event) use (&$reads): void {
+            $reads += (int) ($event->key === self::ID);
+        });
+
+        $this->readErrors()->assertOk();
+
+        $this->assertSame(1, $reads);
     }
 
     /**

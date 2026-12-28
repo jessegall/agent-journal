@@ -31,9 +31,16 @@ final readonly class ProfileToolkitChoiceSource implements ToolkitChoiceSource
      * {@inheritDoc}
      */
     #[Override]
-    public function usersOfImage(string $imageId): array
+    public function usersOfImages(array $imageIds): array
     {
-        return Profile::query()->offered()->pickingImage($imageId)->orderedByName()->textsOf('name');
+        $users = array_fill_keys($imageIds, []);
+        $picking = Profile::query()->offered()->pickingImages($imageIds)->orderedByName();
+
+        foreach ($picking->get(['id', 'name', 'toolkit_image_id']) as $profile) {
+            $users[$profile->toolkit_image_id->get()][] = $profile->name;
+        }
+
+        return $users;
     }
 
     /**

@@ -36,7 +36,9 @@ final readonly class BookCard extends RecordCard
         $cards = [];
 
         foreach ($books as $book) {
-            $cards[$book->id] = BookCardData::ofBook($book, $this->news->livePagesOf($book));
+            $livePages = $this->news->livePagesOf($book, BookCardData::SHOWN_PAGES);
+
+            $cards[$book->id] = BookCardData::ofBook($book, $livePages);
         }
 
         return $cards;

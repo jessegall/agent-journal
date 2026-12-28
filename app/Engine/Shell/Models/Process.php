@@ -634,6 +634,7 @@ final class Process extends RootModel implements
             $activity,
             $review->minutesLeftOf($replyMinutes),
             $this->isOfNative(),
+            $review->isRequested(),
             $this->number,
         );
 
@@ -1210,35 +1211,35 @@ final class Process extends RootModel implements
     }
 
     /**
-     * The place in the shared queue of every process that waits in it, by its id, read at once.
+     * The place in the shared queue of each of the processes that waits in it, by its id. A short one only counts the short
+     * ones, as in queuePosition().
      *
+     * @param  list<string>  $processIds
      * @return array<string, int>
      */
-    public static function queuePositions(): array
+    public static function queuePositions(array $processIds): array
     {
-        $waiting = self::query()->queuedInBackground()->oldest('queue_order')->get([
-            'id',
-            'is_short',
-            'execution_host',
-        ]);
-
-        $positions = [];
-        $counts = [];
-        $shortCounts = [];
-
-        foreach ($waiting as $process) {
-            $host = $process->execution_host->getOrElse('journal');
-
-            $counts[$host] = isset($counts[$host]) ? $counts[$host] + 1 : 1;
-
-            if ($process->is_short) {
-                $shortCounts[$host] = isset($shortCounts[$host]) ? $shortCounts[$host] + 1 : 1;
-            }
-
-            $positions[$process->id] = $process->is_short ? $shortCounts[$host] : $counts[$host];
+        if ($processIds === []) {
+            return [];
         }
 
-        return $positions;
+        $waiting = self::query()->queuedInBackground()
+            ->select('id')
+            ->selectRaw(<<<'SQL'
+                case when is_short
+                    then row_number() over (partition by execution_host, is_short order by queue_order, id)
+                    else row_number() over (partition by execution_host order by queue_order, id)
+                end as position
+                SQL)
+            ->toBase();
+
+        return self::query()
+            ->fromSub($waiting, 'waiting')
+            ->whereIn('id', $processIds)
+            ->toBase()
+            ->pluck('position', 'id')
+            ->map(static fn (mixed $position): int => (int) $position)
+            ->all();
     }
 
     // ----------[ Asserts ]----------

@@ -1,5 +1,6 @@
 {
     "skipDangerousModePermissionPrompt": true,
+    "bashEditDiffEnabled": true,
     "statusLine": {
         "type": "command",
         "command": "sh __STATUS__"

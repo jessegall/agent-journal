@@ -10,8 +10,8 @@ import QuoteCardButton from "../conversation/QuoteCardButton.vue";
 
 /**
  * The place of a card in the chat, which holds the card as one bar that opens to its body. While the card shows
- * elsewhere the place is an empty frame of the same height, so nothing around it moves. A card that is done has no
- * frame.
+ * elsewhere the place is an empty frame of the same height, so nothing around it moves. A card that is done keeps its
+ * border as a transparent one, so its size does not change when it ends.
  */
 
 // ----------[ Setup ]----------

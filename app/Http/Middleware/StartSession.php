@@ -7,10 +7,14 @@ namespace App\Http\Middleware;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Closure;
+use Illuminate\Cache\MemoizedStore;
+use Illuminate\Cache\Repository;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Http\Request;
 use Illuminate\Session\CacheBasedSessionHandler;
 use Illuminate\Session\Middleware;
+use Illuminate\Session\Store;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Override;
@@ -32,8 +36,14 @@ final class StartSession extends Middleware\StartSession
     #[Override]
     protected function startSession(Request $request, $session)
     {
-        $isRead = $this->isStoredRead($request, $session);
-        $started = parent::startSession($request, $session);
+        if (! $this->isPageRead($request)) {
+            return parent::startSession($request, $session);
+        }
+
+        [$isRead, $started] = $this->readOnce($session, fn (): array => [
+            $this->isStoredRead($request, $session),
+            parent::startSession($request, $session),
+        ]);
 
         if (! $isRead) {
             return $started;
@@ -79,6 +89,35 @@ final class StartSession extends Middleware\StartSession
     private function isStoredRead(Request $request, Session $session): bool
     {
         return $this->isPageRead($request) && $this->storedContentOf($session)->isDefined();
+    }
+
+    /**
+     * What the work gives, while the session comes only once from a store that is a cache.
+     *
+     * @template T
+     *
+     * @param  Session  $session
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    private function readOnce(Session $session, Closure $work): mixed
+    {
+        $handler = $session->getHandler();
+        $cache = $handler instanceof CacheBasedSessionHandler ? $handler->getCache() : null;
+
+        if (! $session instanceof Store || ! $cache instanceof Repository) {
+            return $work();
+        }
+
+        $memo = new Repository(new MemoizedStore('session', $cache));
+
+        $session->setHandler(new CacheBasedSessionHandler($memo, config('session.lifetime')));
+
+        try {
+            return $work();
+        } finally {
+            $session->setHandler($handler);
+        }
     }
 
     /**

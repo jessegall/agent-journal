@@ -6,14 +6,17 @@ namespace Domain\JournalLinks\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use Domain\JournalLinks\Support\HostExchanger;
-use Illuminate\Cache\CacheManager;
+use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 
 /**
  * Exchanges with the host of a link until neither side has more, one worker at a time for each link.
  */
-final readonly class ExchangeWithHost implements BusMessage, ShouldQueue
+final class ExchangeWithHost implements BusMessage, ShouldQueue
 {
+    use Queueable;
+
     /**
      * How many exchanges one worker does at most; what is left goes with the next.
      */
@@ -29,38 +32,29 @@ final readonly class ExchangeWithHost implements BusMessage, ShouldQueue
      */
     private const int LOCK_SECONDS = 180;
 
-    public string $connection;
+    public int $timeout = 150;
 
-    public int $timeout;
-
-    public function __construct(public string $linkId)
+    public function __construct(public readonly string $linkId)
     {
-        $this->connection = 'long';
-        $this->timeout = 150;
+        $this->onConnection('long');
     }
 
     /**
-     * Exchanges, unless another worker does so now.
+     * Leaves the work out while another worker exchanges with the host.
+     *
+     * @return list<WithoutOverlapping>
      */
-    public function handle(HostExchanger $exchanger, CacheManager $cache): void
+    public function middleware(): array
     {
-        $lock = $cache->lock("journal-link:{$this->linkId}:exchange", self::LOCK_SECONDS);
+        $lock = new WithoutOverlapping($this->linkId);
 
-        if (! $lock->get()) {
-            return;
-        }
-
-        try {
-            $this->exchangeAll($exchanger);
-        } finally {
-            $lock->release();
-        }
+        return [$lock->dontRelease()->expireAfter(self::LOCK_SECONDS)];
     }
 
     /**
      * Exchanges until neither side has more, or this worker did its share.
      */
-    private function exchangeAll(HostExchanger $exchanger): void
+    public function handle(HostExchanger $exchanger): void
     {
         $endsAt = hrtime(true) + self::WORK_SECONDS * 1_000_000_000;
 

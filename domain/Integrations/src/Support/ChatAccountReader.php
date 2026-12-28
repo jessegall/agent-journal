@@ -181,6 +181,22 @@ final readonly class ChatAccountReader
     }
 
     /**
+     * Those of the choices of the user that count: the user may write in the chat they were made in.
+     *
+     * @param  Collection<int, ChatAccount>  $choices
+     * @param  string  $userId
+     * @return Collection<int, ChatAccount>
+     */
+    public function countingAmong(Collection $choices, string $userId): Collection
+    {
+        $user = $this->actors->actorOf($userId);
+        $chatIds = $choices->map(static fn (ChatAccount $choice): string => $choice->inbox_id)->values()->all();
+        $writableIds = $this->inboxes->findMany(InboxFilters::writableBy($user)->only($chatIds), new Ids());
+
+        return $choices->whereIn('inbox_id', $writableIds);
+    }
+
+    /**
      * Whether the agents of every one of the chats may use the account for the repository. It is on for every repository
      * there, or this one is on the list of the chat and its user put it there or gave it.
      *

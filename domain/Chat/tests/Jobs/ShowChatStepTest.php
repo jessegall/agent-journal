@@ -14,19 +14,24 @@ use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Data\ChatSearchData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
+use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Jobs\ShowChatStep;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ShowChatStep::class)]
 final class ShowChatStepTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use RecordsNativeChildren;
     use SeedsInbox;
     use SeedsToolCalls;
@@ -134,6 +139,18 @@ final class ShowChatStepTest extends EngineTestCase
 
         $this->asActor($agent, fn (): mixed => $this->dispatch($update));
 
+        $filters = InboxFilters::all()->only($chatId)->withMembers();
+        $inbox = $this->domain(InboxesApi::class)->findMany($filters)->sole();
+        $reader = $this->app->make(ChatEntryReader::class);
+        $singleViewerQueries = $this->queriesOn(
+            'agents',
+            fn () => $reader->stepsFor($inbox, $mark->id, [$viewer->actorId()]),
+        );
+        $manyViewerQueries = $this->queriesOn(
+            'agents',
+            fn () => $reader->stepsFor($inbox, $mark->id, [$viewer->actorId(), $other->actorId()]),
+        );
+
         $titles = [];
 
         foreach (Event::dispatched(ChatStepShown::class)->slice(-2) as [$sent]) {
@@ -143,6 +160,7 @@ final class ShowChatStepTest extends EngineTestCase
         }
 
         $this->assertEquals([$viewer->actorId() => false, $other->actorId() => true], $titles);
+        $this->assertLessThan(2 * count($singleViewerQueries), count($manyViewerQueries));
     }
 
     /**

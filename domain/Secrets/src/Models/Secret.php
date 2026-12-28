@@ -59,6 +59,11 @@ final class Secret extends RootModel implements ActionableRecord, ListedRecord, 
     use BelongsToOneActor;
 
     /**
+     * The most secrets shown in a choice list.
+     */
+    public const int CHOICE_LIMIT = 100;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

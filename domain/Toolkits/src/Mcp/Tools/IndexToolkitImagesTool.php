@@ -9,6 +9,7 @@ use Domain\Toolkits\Http\Filters\ImageListFilter;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Support\ToolkitChoiceReader;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -35,21 +36,31 @@ final class IndexToolkitImagesTool extends IndexTool
     #[Override]
     protected function itemOf(Model $record): array
     {
-        $item = [
+        return [
             'image' => $record->id,
             'name' => $record->name,
             'toolkits' => $record->toolkits,
             'state' => $record->status->value,
             'isChanged' => $record->isChanged(),
-            'usedBy' => $this->choices->usersOfImage($record->id),
         ];
+    }
 
-        foreach ($record->failedBuild() as $build) {
-            $item['build'] = $build->id;
-            $item['failure'] = $build->problemText();
+    #[Override]
+    protected function pageFactsOf(Collection $records): array
+    {
+        $imageIds = $records->map(static fn (ToolkitImage $image): string => $image->id)->values()->all();
+        $facts = [];
+
+        foreach ($this->choices->usersOfImages($imageIds) as $imageId => $users) {
+            $facts[$imageId]['usedBy'] = $users;
         }
 
-        return $item;
+        foreach (ToolkitImage::failedBuildsOf($records) as $imageId => $build) {
+            $facts[$imageId]['build'] = $build->id;
+            $facts[$imageId]['failure'] = $build->problemText();
+        }
+
+        return $facts;
     }
 
     #[Override]

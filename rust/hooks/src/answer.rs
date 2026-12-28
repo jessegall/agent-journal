@@ -74,7 +74,7 @@ struct StoredResponse {
     shell_command: Option<String>,
     context: Option<String>,
     #[serde(default)]
-    is_read_only: bool,
+    follows: Vec<String>,
 }
 
 /// Why PHP answers a hook.
@@ -202,6 +202,8 @@ async fn line_of(hook: &Hook) -> laravel::Result<Option<LineAnswer>> {
 
     let running = Running {
         takes_rewritten_lines: hook.program == Program::Claude,
+        // Claude answers a line with the files it changed.
+        follows_in: hook.payload.get("cwd").and_then(Value::as_str).filter(|_| hook.program != Program::Claude),
         is_unrestricted: hook.payload.get("permission_mode").and_then(Value::as_str) == Some(UNRESTRICTED_MODE),
     };
 
@@ -296,7 +298,7 @@ impl Sending<'_> {
         let reply = Reply::to(&hook, &response, line.and_then(|line| line.source.as_deref()));
         let reply = if card.shows_lines { reply.shown_to_user(&hook, &response) } else { reply };
 
-        Ok(Ok(if line.is_some_and(|line| line.leaves_files) { reply.of_read_only() } else { reply }))
+        Ok(Ok(reply.following(line.map(|line| line.follows.clone()).unwrap_or_default())))
     }
 
     /// The paths outside the folder of the agent for which the tool is refused, empty for one that may run; none when it
@@ -351,7 +353,7 @@ impl Sending<'_> {
         let reply = Reply::to(hook, &response, stored.shell_command.as_deref());
         let reply = if card.shows_lines { reply.shown_to_user(hook, &response) } else { reply };
 
-        Ok(Some(Ok(if stored.is_read_only { reply.of_read_only() } else { reply })))
+        Ok(Some(Ok(reply.following(stored.follows))))
     }
 
     /// Writes down the hook with its response for PHP to handle, and the response for when the hook is sent again; all in
@@ -432,7 +434,7 @@ impl StoredResponse {
             reason: response.reason.clone(),
             shell_command: line.and_then(|line| line.source.clone()),
             context: (!response.lines.is_empty()).then(|| response.lines.join("\n")),
-            is_read_only: line.is_some_and(|line| line.leaves_files),
+            follows: line.map(|line| line.follows.clone()).unwrap_or_default(),
         }
     }
 }

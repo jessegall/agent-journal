@@ -40,6 +40,12 @@ final readonly class PublishProjectBundleHandler extends CommandHandler
             return $received;
         }
 
-        return $bundle->publish($receipt);
+        $published = $bundle->publish($receipt);
+
+        if ($published) {
+            yield new ForgetBundleFiles($bundle->project_id, $bundle->id);
+        }
+
+        return $published;
     }
 }

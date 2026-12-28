@@ -1065,7 +1065,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     }
 
     /**
-     * Keeps of each inbox the actor is in the newest message it wrote or has read.
+     * Keeps of each inbox the actor is in the newest message it wrote or has read since it joined.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor

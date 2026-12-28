@@ -307,9 +307,24 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 
         $source = $this->app->make(ProfileToolkitChoiceSource::class);
 
-        $this->assertSame(['Another', $this->profile->name], $source->usersOfImage($image->id));
+        $this->assertSame(['Another', $this->profile->name], $source->usersOfImages([$image->id])[$image->id]);
         $this->assertSame(['claude'], $source->driversOfImage($image->id));
         $this->assertSame($image->id, $source->imageOfActor($this->agent->actorId())->get());
+    }
+
+    public function test_the_source_names_the_profiles_of_many_images_at_once_and_leaves_an_unpicked_image_empty(): void
+    {
+        $picked = $this->createImage('Picked');
+        $unpicked = $this->createImage('Unpicked');
+
+        $this->pick($this->profile, $picked);
+
+        $source = $this->app->make(ProfileToolkitChoiceSource::class);
+
+        $this->assertSame(
+            [$picked->id => [$this->profile->name], $unpicked->id => []],
+            $source->usersOfImages([$picked->id, $unpicked->id]),
+        );
     }
 
     public function test_the_applied_toolkits_of_a_profile_become_a_ready_image_named_after_it_which_it_picks(): void

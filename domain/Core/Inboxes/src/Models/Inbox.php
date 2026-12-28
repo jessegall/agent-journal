@@ -592,11 +592,12 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Whether the actor has read a message of somebody else that is newer than the given one.
+     * Whether the actor has read a message of somebody else that is newer than the given one, since it joined.
      */
     public function hasNewerReadBy(Actor $actor, Message $message): bool
     {
         return $this->newestMessages()
+            ->where('messages.created_at', '>=', $this->membershipsOf($actor)->onlyJoinedSecond()->toBase())
             ->writtenByOthersThan($actor)
             ->readBy($actor)
             ->option()
@@ -1061,7 +1062,8 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Reads of each inbox the actor is in only the newest message it wrote or has read, looked up inbox by inbox.
+     * Reads of each inbox the actor is in only the newest message it wrote or has read since it joined, looked up inbox by
+     * inbox.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
@@ -1069,8 +1071,14 @@ final class Inbox extends RootModel implements
     #[Scope]
     protected function onlyNewestSeenMessages(Builder $query, Actor $actor): void
     {
+        $joinedAt = Relation::noConstraints($this->members(...))->getQuery()
+            ->whereColumn('inbox_members.inbox_id', 'inboxes.id')
+            ->forActor($actor)
+            ->onlyJoinedSecond();
+
         $newestSeen = Relation::noConstraints($this->messages(...))->getQuery()
             ->whereColumn('messages.inbox_id', 'inboxes.id')
+            ->where('messages.created_at', '>=', $joinedAt)
             ->readBy($actor)
             ->lastUpTo(1);
 

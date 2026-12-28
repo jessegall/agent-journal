@@ -16,3 +16,5 @@ function searchAfterTyping() {
 
 usePoll(1000, { only: ["notes"] });
 usePoll(1000, { only: ["services"] });
+usePoll(1000, { only: ["services", "serviceLog"] });
+usePoll(1000, { only: ["services", "notes"] });

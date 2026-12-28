@@ -12,6 +12,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Events\ScriptStoreValueDeleted;
@@ -40,6 +41,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> keptForActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastChanged(int $most)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> of(string $name, \App\Engine\Options\Option<string> $scriptId, \App\Engine\Options\Option<string> $actorId)
@@ -102,7 +104,7 @@ final class ScriptStoreValue extends RootModel
 
         $storeValue->save();
 
-        $storeValue->raise(new ScriptStoreValueSet($storeValue->id));
+        $storeValue->raise($storeValue->setEvent());
 
         return $storeValue;
     }
@@ -117,7 +119,7 @@ final class ScriptStoreValue extends RootModel
         $this->fillFromData($data);
 
         $this->save();
-        $this->raise(new ScriptStoreValueSet($this->id));
+        $this->raise($this->setEvent());
     }
 
     /**
@@ -128,7 +130,7 @@ final class ScriptStoreValue extends RootModel
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new ScriptStoreValueDeleted($this->id));
+        $this->raise(new ScriptStoreValueDeleted($this->id, $this->script_id, $this->actor_id, $this->sharedStoreName()));
 
         return $deleted;
     }
@@ -192,6 +194,18 @@ final class ScriptStoreValue extends RootModel
     }
 
     /**
+     * Limits the values to those that changed last, the newest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $most
+     */
+    #[Scope]
+    protected function lastChanged(Builder $query, int $most): void
+    {
+        $query->latest('updated_at')->latest('id')->limit($most);
+    }
+
+    /**
      * Keeps the shared values, those of no script and no actor, kept under one of the names.
      *
      * @param  Builder<self>  $query
@@ -222,5 +236,29 @@ final class ScriptStoreValue extends RootModel
         $actorIdValue = $actorId->getOrElse(null);
 
         $query->where('script_id', $scriptIdValue)->where('actor_id', $actorIdValue)->where('name', $name);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The event that the value changed.
+     */
+    private function setEvent(): ScriptStoreValueSet
+    {
+        return new ScriptStoreValueSet($this->id, $this->script_id, $this->actor_id, $this->sharedStoreName());
+    }
+
+    /**
+     * The name of a value every script shares; none for one of a script or an actor.
+     *
+     * @return Option<string>
+     */
+    private function sharedStoreName(): Option
+    {
+        if ($this->script_id->isDefined() || $this->actor_id->isDefined()) {
+            return new None();
+        }
+
+        return new Some($this->name);
     }
 }

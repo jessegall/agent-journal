@@ -12,12 +12,13 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Attributes\SettingsOf;
 use Domain\Scripts\Data\ScriptStorePanelData;
-use Domain\Scripts\Events\ScriptEvent;
-use Domain\Scripts\Events\ScriptStoreValueEvent;
 use Domain\Scripts\Http\Requests\SettingStoreRequest;
 use Domain\Scripts\Http\Resolvers\UserStorePanelDataResolver;
 use Domain\Scripts\ScriptsDomain;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -30,12 +31,17 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(SettingStoreRequest::class)]
 final class UserStorePage extends DomainSettingsPanelPageLayout
 {
+    #[Hidden, FromContainer(UserStorePanelDataResolver::class)]
+    public UserStorePanelDataResolver $storePanel;
+
     /**
-     * @var LiveProp|ScriptStorePanelData
+     * What scripts keep for this user, reloaded for their own values and listed scripts.
      */
-    #[DataResolver(UserStorePanelDataResolver::class, reloadSignals: [
-        ScriptEvent::class,
-        ScriptStoreValueEvent::class,
-    ])]
-    public LiveProp|ScriptStorePanelData $store;
+    #[Computed]
+    public LiveProp|ScriptStorePanelData $store {
+        get => DataResolver::liveReadWithLateEvents(
+            $this->storePanel->resolve(...),
+            $this->storePanel->reloadEvents(...),
+        );
+    }
 }

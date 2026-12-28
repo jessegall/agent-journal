@@ -46,9 +46,10 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 | Change a record or table | 7. Writes · 8. Migrations |
 | Change an agent, its state or where it runs | 9. Agents |
 | Add an endpoint or change what a page loads | 10. Requests · 11. Pages |
-| Change a setting, menu, component or text | 12. Screens · 13. Words |
+| Change a setting, menu or text | 12. Screens · 13. Words |
+| Build or change a piece drawn on a screen: code, a path, output, a bar, a status, a count or a button, or write Vue | 12a. Screen pieces · 17. Code style |
 | Fix a finding, apply a repeated change or run a command | 14. Rules and tools · 15. Commands |
-| Write or change PHP or Vue | 17. Code style |
+| Write or change PHP | 17. Code style |
 | Add or change what runs at a tool, a message, a page, an event or a clock | 18. Performance, down its ladder |
 | Choose tests, verify behaviour or commit | 16. Proof and finish |
 
@@ -366,7 +367,7 @@ The browser may keep a shared `LiveProp`, `ScrollProp` or `OnceProp` only while 
 
 **Do all of these for a web screen**
 
-1. Read the `inertia` skill for pages and Vue. Use `search-docs` for the installed Inertia version when available. Use `inertia-vue-development` for gaps when available. Reuse `resources/js/components`. Fix shared appearance in the library. Keep page-only parts beside the page and use another domain’s components through its `exports`. Give every message from a person a bubble, as in `ChatBubble`.
+1. Read the `inertia` skill for pages. Use `search-docs` for the installed Inertia version when available. Use `inertia-vue-development` for gaps when available. Every piece drawn on the page follows section 12a, first.
 2. Use Inertia with `<Link>` and generated routes. Share a record’s actions between its menu and reader. Supply actions through `PageActionHost`. Keep Delete last and confirm it. A form for one command posts to it. When a controller is needed, use `PageActionResponder` to return to the page.
 3. Preserve open state on posts with `preserveState`. Give a post no `only`: `LimitActionResponse` answers it with the live values that listen for the events it raised, and with every ordinary value. So a value an action can change is a `LiveProp`, or stays small. Name values in `only` when the post must bring less or something it does not change, and keep errors. Put work for every visit in `useRouterMiddleware`. Reload just an open dialog through `useDialog().reload(...)`. A setting is edited in place, never in a dialog. Keep its controls where its value appears. Managing a list, such as the people of a chat, is no setting and may use a dialog.
    A switch that stays with one record, such as Docker of a project, is a setting of that record: it stands on the record’s own page. Giving something its first name during setup is no setting.
@@ -375,7 +376,7 @@ The browser may keep a shared `LiveProp`, `ScrollProp` or `OnceProp` only while 
 |---|---|
 | An editor or setup | Use `EditorPageLayout` for text. For setup, use `SetupStepPageLayout` and let `SetupRegistry` order the stages. |
 | A dialog | Use `#[Dialog]` on the model or layout and `#[DialogComponent]` on the dialog. Keep it out of the URL. Give each step one `StepDialog` with `StepButtons` and a `NextStepData`. |
-| A shared control | Use an existing button such as `PrimaryButton` or `DangerButton`. In the header of a page the dots follow the title. In the header of a chat or a panel the actions stand at the right, then the dots, and last the button that opens or closes the panel. Use container queries. |
+| A header with actions | In the header of a page the dots follow the title. In the header of a chat or a panel the actions stand at the right, then the dots, and last the button that opens or closes the panel. Use container queries. |
 
 **Choice of setting owner.** Trace the code that reads the value. After choosing, read through `Settings` and show the control in place. See `SettingsPageLayout`.
 
@@ -396,6 +397,53 @@ For web menus, a selection or text field gets `TextMenu`. A marked target gets i
 2. Show steps, the current step and percent complete or time elapsed. Check colour and plain output.
 3. Regenerate screens needed offline with `php artisan terminal:files`.
 4. Add a path to `InstallerWorld` or `JournalCommandWorld`, then follow section 16.
+
+## 12a. Screen pieces
+
+A screen piece is one component that draws something the reader looks at or uses: code, a path, the output of a command, a bar, a status, a count, a button. Shared pieces live in `resources/js/components`. A domain's own pieces live in `domain/<Domain>/resources/js/components`, and another domain reaches them through its `exports`. A piece used by one page stands beside that page.
+
+**Say what it does first.** In one sentence, without its looks: “shows how many items you have not seen”, “shows code as it is written”, “shows a path so that its last folder always shows”. Search for that sentence and its words in `resources/js/components` and `domain/*/resources/js`, then read the first doc comment of each candidate. Most pieces say in that comment what they do. Never search for classes such as `font-mono` or `bg-bar-track`: the same job is drawn with other classes in other places.
+
+**Choice of how to build it.** The first yes counts.
+
+1. **Does one piece already do this job as it stands?** Use it, and let the caller give its values. `UnreadBadge` gives `CountBadge` its count and draws nothing itself.
+2. **Does one piece do the job, but not in this place?** Widen it with a prop, an event or a slot. `StateBadge` takes `pulses`, `isStill` and `isQuiet`; `ProcessProgressBar` takes a slot for the words beside its bar. A new look for every place is a prop, never a copy. A look shared by all pieces is changed in the library.
+3. **Do two places already draw it by themselves?** Write one piece beside its subject, and move every one of those places onto it in the same change. Leave no copy behind. The table below names the jobs that are drawn in several places today.
+4. **Only then is it new.** Put it in `resources/js/components/<group>` when two domains use it, in `domain/<Domain>/resources/js/components/<subject>` when one domain uses it, and beside the page when one page uses it. Give it a test beside it, such as `resources/js/components/display/CountBadge.test.ts`, that checks what it shows: its words and numbers, not its classes.
+
+**Buttons.** Use an existing button such as `PrimaryButton`, `DangerButton` or `SecondaryButton` in `resources/js/components/button`. A new one is built on one of these or on `BaseButton.vue`, never from classes alone.
+
+**Messages.** Give every message from a person a bubble, as `ChatBubble` does in `domain/Chat/resources/js/components/display/ChatBubble.vue`.
+
+**The one piece of each job.** Use the piece in this table. A job marked “several” is drawn in more than one place today: rung 3 applies when you touch it.
+
+| Job | The piece | Path | Status |
+|---|---|---|---|
+| Code as it is written, coloured by its language | `ColoredCode` | `resources/js/components/text/ColoredCode.vue` | One piece |
+| A code block of a text, with its language, colours and Copy | `CodeBlock` | `resources/js/components/reader/CodeBlock.vue` | One piece, built on `ColoredCode` |
+| Codes to keep, two to a row | `CodeGrid` | `resources/js/components/display/CodeGrid.vue` | One piece |
+| The output of a command, following its newest line | none yet | `domain/Chat/resources/js/components/display/CommandOutput.vue`, `domain/Chat/resources/js/components/display/PrintedCommand.vue`, `resources/js/pages/settings/partials/ProcessOutputPanel.vue`, `domain/Automation/resources/js/components/history/CheckOutput.vue` | Several: each draws its own `<pre>` |
+| A path on one line, its last folder always shown | `PathText` | `resources/js/components/text/PathText.vue` | One piece; `DashboardValueText` in `domain/Plugins` draws the same split by itself |
+| A running process: its percentage, its words and a bar | `ProcessProgressBar` | `resources/js/components/feedback/ProcessProgressBar.vue` | One piece |
+| A limit used up, with the time it starts again | `UsageBar` | `resources/js/components/feedback/UsageBar.vue` | One piece |
+| The progress of a plan | `PlanProgressBar` | `domain/Plans/resources/js/components/progress/PlanProgressBar.vue` | Its own bar |
+| A bar with a percentage in a dashboard or a finding | none yet | `DashboardProgress` in `domain/Plugins/resources/js/components/dashboard/DashboardProgress.vue`, `FindingBusyState` in `domain/Plugins/resources/js/components/findings/FindingBusyState.vue` | Several: each draws its own bar |
+| The thin bar of a part that loads again | `LoadingBar` | `resources/js/components/feedback/LoadingBar.vue` | One piece |
+| A state beside a record, such as Working or Blocked | `StateBadge` | `resources/js/components/feedback/StateBadge.vue` | One piece |
+| How many items are not seen | `CountBadge` | `resources/js/components/display/CountBadge.vue` | One piece; `UnreadBadge` in `domain/Chat` wraps it |
+| The number beside a tab's label | `TabCount` | `resources/js/components/tabs/TabCount.vue` | One piece |
+| Where a guided flow stands: Step 2 of 3 | `StepBars` | `resources/js/components/feedback/StepBars.vue` | One piece |
+| An empty list: a title and a text | `EmptyState` | `resources/js/components/feedback/EmptyState.vue` | One piece |
+| A driver's logo | `DriverIcon` | `resources/js/components/icon/DriverIcon.vue` | One piece |
+| A person's picture or initials | `ActorAvatar` | `resources/js/components/icon/ActorAvatar.vue` | One piece |
+| Confirming a delete | `DeleteDialog` | `resources/js/components/deletion/DeleteDialog.vue` | One piece |
+
+**Vue rules for every piece**
+
+- The type of a page says what is there on its first load. Only an `OptionalProp` and a `DeferProp` may be missing. Use every other value as it is, without `??`, `!`, `Required` or a `v-if`.
+- A component is small: props for what varies, events for what happens and slots for what it holds. A prop never carries what the component can work out itself.
+- The script stands in sections under their dividers: Types, Setup, State, Composables, Computed, Watchers, Lifecycle, Methods. `php tools/refactor component-sections --apply` sorts it.
+- A template nests at most six levels. Three or more conditions on one value are drawn by `SwitchCase`.
 
 ## 13. Choose words
 
@@ -552,13 +600,6 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 - Every HTTP request goes through Laravel's client, the Docker API on its socket included. Never write a request as text.
 - A container's environment is an `EnvironmentVariableBag`, never an array.
 - Octane keeps the app running: no state of a request in a singleton or a static property.
-
-### Vue
-
-- The type of a page says what is there on its first load. Only an `OptionalProp` and a `DeferProp` may be missing. Use every other value as it is, without `??`, `!`, `Required` or a `v-if`.
-- A component is small: props for what varies, events for what happens and slots for what it holds. A prop never carries what the component can work out itself.
-- The script stands in sections under their dividers: Types, Setup, State, Composables, Computed, Watchers, Lifecycle, Methods. `php tools/refactor component-sections --apply` sorts it.
-- A template nests at most six levels. Three or more conditions on one value are drawn by `SwitchCase`.
 
 ## 18. Keep the journal quick
 

@@ -17,14 +17,12 @@ final class HookResponseData extends JournalData
 {
     /**
      * @param  HookDecision  $decision
-     * @param  bool  $isReadOnly  whether the requested shell line is proven to leave every file as it is
      * @param  Option<string>  $reason
      * @param  Option<string>  $shellCommand  the line that runs in place of the requested one
      * @param  Option<string>  $context  the lines the driver read with it
      */
     public function __construct(
         public readonly HookDecision $decision,
-        public readonly bool $isReadOnly = false,
         public readonly Option $reason = new None(),
         public readonly Option $shellCommand = new None(),
         public readonly Option $context = new None(),
@@ -37,7 +35,6 @@ final class HookResponseData extends JournalData
     {
         return self::from([
             'decision' => $response->decision,
-            'isReadOnly' => $response->isReadOnly,
             'reason' => $response->reason,
             'shellCommand' => $response->shellCommand,
             'context' => $response->context,
@@ -55,7 +52,6 @@ final class HookResponseData extends JournalData
             $this->shellCommand,
             $this->context,
             $isRepeated,
-            $this->isReadOnly,
         );
     }
 }

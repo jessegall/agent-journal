@@ -72,8 +72,15 @@ final readonly class AccountChatsResolver implements PageResolver
             return new None();
         }
 
-        $sets = ChatAccount::query()->forAccount($account->id)->chosenByUser()->turnedOn()->latest('updated_at')->get();
-        $on = $sets->filter(fn (ChatAccount $set): bool => $this->chatAccounts->isOnIn([$set->inbox_id], $account));
+        $sets = ChatAccount::query()
+            ->forAccount($account->id)
+            ->chosenByUser()
+            ->turnedOn()
+            ->latest('updated_at')
+            ->with('account')
+            ->get();
+
+        $on = $this->chatAccounts->countingAmong($sets, $account->owner_actor_id);
         $older = $this->chatAccounts->olderAccesses($account->id);
         $followingIds = $this->chatAccounts->followingIds($account);
 

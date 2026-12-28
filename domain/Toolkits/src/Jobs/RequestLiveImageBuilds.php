@@ -29,13 +29,23 @@ final class RequestLiveImageBuilds implements BusMessage, ShouldQueue
         BuildTargetResolver $targets,
         Dispatcher $jobs,
     ): void {
+        $providerKeys = [];
+
         foreach ($providers->all() as $provider) {
             if ($images->existingProviderImage($provider)->isEmpty() || $targets->currentTarget($provider)->isDefined()) {
                 continue;
             }
 
-            foreach (ToolkitImage::query()->live()->inPartsById() as $image) {
-                $jobs->dispatch(new ObserveToolkitTarget($image->live_pins, $provider->key()));
+            $providerKeys[] = $provider->key();
+        }
+
+        if ($providerKeys === []) {
+            return;
+        }
+
+        foreach (ToolkitImage::query()->live()->inPartsById() as $image) {
+            foreach ($providerKeys as $providerKey) {
+                $jobs->dispatch(new ObserveToolkitTarget($image->live_pins, $providerKey));
             }
         }
     }

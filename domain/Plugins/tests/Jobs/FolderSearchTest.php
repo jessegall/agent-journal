@@ -26,11 +26,13 @@ use Illuminate\Support\Collection;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(FolderSearchStarter::class)]
 final class FolderSearchTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use RunsPluginChecks;
     use SeedsImportedReleases;
 
@@ -98,7 +100,12 @@ final class FolderSearchTest extends EngineTestCase
 
         $this->travel(2)->days();
 
-        $this->app->call([new FolderSearchStarter(), 'handle']);
+        $queries = $this->queriesOn(
+            'plugin_check_runs',
+            fn () => $this->app->call([new FolderSearchStarter(), 'handle']),
+        );
+
+        $this->assertCount(1, $queries);
 
         $this->assertCount(1, $this->searches($choice));
         $this->assertSame(['web'], $choice->refresh()->eligible_paths);

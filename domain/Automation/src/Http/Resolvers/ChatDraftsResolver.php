@@ -18,6 +18,7 @@ use Domain\Automation\Http\Support\DraftListItemReader;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Illuminate\Database\Eloquent\Collection;
 use Override;
 
 /**
@@ -48,10 +49,12 @@ final readonly class ChatDraftsResolver implements PageResolver, PlacedResolver
     public function resolve(): ChatDraftsData
     {
         $place = $this->place()->toText();
+        $viewer = $this->current->actor();
+        $drafts = $this->items->draftsFor($viewer, new Some($place));
 
         return ChatDraftsData::from([
-            'items' => $this->items->of($this->current->actor(), new Some($place)),
-            'drafts' => $this->draftsOfChat(),
+            'items' => $this->items->itemsOf($viewer, $drafts),
+            'drafts' => $this->fieldsOf($drafts),
             'place' => $place,
             'createHref' => ReaderActionAddress::withoutRecord(
                 CreateAutomationDraftCommand::class,
@@ -74,16 +77,17 @@ final readonly class ChatDraftsResolver implements PageResolver, PlacedResolver
     /**
      * Each draft with its fields.
      *
+     * @param  Collection<int, AutomationDraft>  $drafts
      * @return list<AutomationDraftData>
      */
-    private function draftsOfChat(): array
+    private function fieldsOf(Collection $drafts): array
     {
-        $drafts = [];
+        $fields = [];
 
-        foreach (AutomationDraft::query()->in($this->place())->lastChangedFirst()->get() as $draft) {
-            $drafts[] = $this->drafts->dataOf($draft)->inChat();
+        foreach ($drafts as $draft) {
+            $fields[] = $this->drafts->dataOf($draft)->inChat();
         }
 
-        return $drafts;
+        return $fields;
     }
 }

@@ -40,7 +40,7 @@ REPLY_FACTS='if length == 1 then .[0] else empty end
     | select((.stdout // "" | type) == "string" and (.stderr // "" | type) == "string")
     | select(.exitCode == 0 or .exitCode == 1 or .exitCode == 2)
     | @sh "REPLY_CODE=\(.exitCode)",
-      @sh "REPLY_IS_READ_ONLY=\(.isReadOnly == true)",
+      @sh "REPLY_FOLLOWS=\(.follows // [] | length > 0)",
       @sh "REPLY_PRINTS=\((.stdout // "") != "")",
       @sh "REPLY_WARNS=\((.stderr // "") != "")"'
 
@@ -71,7 +71,7 @@ main() {
     local protocol hook_type failure=1 blocking limit=$HOOK_SECONDS folder
     HOOK_MOMENT='' HOOK_AGENT='' HOOK_SESSION='' HOOK_TRANSCRIPT='' HOOK_FOLDER='' HOOK_TOOL='' HOOK_CALL=''
     HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false SENT_FOLDER=''
-    REPLY_CODE='' REPLY_IS_READ_ONLY=false REPLY_PRINTS=false REPLY_WARNS=false
+    REPLY_CODE='' REPLY_FOLLOWS=false REPLY_PRINTS=false REPLY_WARNS=false
     protocol=$1
     hook_type=$2
     # Drivers run a tool unless its hook ends 2; elsewhere 2 would block a stop, so other moments fail with 1. A tool waits
@@ -144,7 +144,7 @@ answer_hook() {
     verify_status "$status" "$failure"
     keep_driver_facts "$folder/received"
     read_reply "$folder/reply" || fail "the journal's reply was unreadable" "$failure"
-    follow_files "$hook_type" "$folder/payload"
+    [ "$REPLY_CODE" != 0 ] || follow_files "$hook_type" "$folder/reply"
     play_reply "$folder/reply"
 }
 
@@ -448,113 +448,60 @@ keep_session() {
     printf '%s\n' "$HOOK_SESSION" > "$JOURNAL_SESSION_FILE"
 }
 
-# Has the files a tool changes found by a script of its own (journal-file-scan.sh), which goes on beside the hook: no hook
-# and no tool waits for it. In a terminal the driver itself reports what its edit tools wrote, so there the script only
-# follows shell commands: follow_files <moment> <payload file>
+# Follows the files a shell line may change, for a driver that does not list them itself: their texts are kept before the
+# line runs, and a script of its own (journal-file-report.sh) reports what differs once it ended. No tool waits for that
+# script: follow_files <moment> <the journal's reply>
 follow_files() {
-    local FILE_SCAN OWN_COPY=''
-    [ "$REPLY_CODE" = 0 ] || return 0
-    FILE_SCAN=/usr/local/bin/journal-file-scan
-    [ -z "${JOURNAL_SERVER_FOLDER:-}" ] || FILE_SCAN=${JOURNAL_BUNDLE:-}/journal-file-scan.sh
-    [ -f "$FILE_SCAN" ] || return 0
-    ! works_in_own_copy || OWN_COPY=copy-
-    case "$1:$HOOK_TOOL" in
-        SessionStart:*) [ -n "$HOOK_AGENT" ] || scan_beside renew "$HOOK_FOLDER" ;;
-        PreToolUse:Bash)
-            [ "$REPLY_IS_READ_ONLY" = true ] || ! keep_call call "$2" || [ -n "$OWN_COPY" ] ||
-                scan_beside before "$(name_mark)"
-            ;;
-        PostToolUse*:Bash) ! end_call || scan_beside after "$(name_mark)" "$HOOK_FOLDER" ;;
-        PostToolUse*:Edit | PostToolUse*:Write | PostToolUse*:NotebookEdit | PostToolUse*:apply_patch)
-            if [ -n "${JOURNAL_SERVER_FOLDER:-}" ]; then
-                # Only a command that runs meanwhile would report the file as its own; the next one takes it as it is.
-                ! has_open_call || ! keep_call edit "$2" || scan_beside edited "$(name_mark)"
-            else
-                scan_beside after "$(name_mark)" "$HOOK_FOLDER"
-            fi
-            ;;
-        SubagentStop:*) forget_calls ;;
-        UserPromptSubmit:*)
-            forget_calls
-            # What the user changed since the last turn is not of the first command of this one.
-            [ -z "${JOURNAL_SERVER_FOLDER:-}" ] || scan_beside renew "$HOOK_FOLDER"
-            ;;
-        Stop:*)
-            forget_calls
-            # In a container, what a command in the background wrote since the last tool.
-            if [ -n "${JOURNAL_SERVER_FOLDER:-}" ]; then scan_beside send; else scan_beside after '' "$HOOK_FOLDER"; fi
-            ;;
+    case "$1" in
+        PreToolUse) [ "$REPLY_FOLLOWS" != true ] || keep_files "$2" || : ;;
+        PostToolUse*) report_files ;;
+        UserPromptSubmit | Stop | SubagentStop) forget_files ;;
     esac
 }
 
-# Whether the agent works in a copy the journal made for it, where nobody else changes files: what a command changed there
-# is found by the look after it alone.
-works_in_own_copy() {
-    local COPIES
-    [ -n "${JOURNAL_SERVER_FOLDER:-}" ] && [ -f "${JOURNAL_BUNDLE:-}/lib/copies-folder.sh" ] || return 1
-    . "$JOURNAL_BUNDLE/lib/copies-folder.sh"
-    case "${JOURNAL_PROJECT_ROOT:-}" in "$COPIES"/?*) return 0 ;; esac
-    return 1
-}
-
-# A tool the user refused or interrupted never ends, so what is left of the calls of this agent goes with its turn. That
-# of a tool that did end stays until the script has looked what it changed.
-forget_calls() {
-    local left call
-    left=$(name_call call)
-    for call in "${left%.*}".*; do
-        [ -f "$call" ] || continue
-        [ -f "${call%/*}/ended-${call##*/call-}" ] || rm -f "$call"
-    done
-}
-
-# Whether a shell command still has to be looked at that can change the files this agent works on: its own in a copy it
-# has alone, and any outside such copies.
-has_open_call() {
-    local call
-    for call in "$JOURNAL_SERVER_FOLDER"/file-scan/call-*; do
-        [ -f "$call" ] || continue
-        case "${call##*/}" in
-            "call-copy-$HOOK_SESSION".*) return 0 ;;
-            call-copy-*) ;;
-            *) [ -n "$OWN_COPY" ] || return 0 ;;
-        esac
-    done
-    return 1
-}
-
-# Notes that the tool of the call ended, and fails for one that left no call as it only reads.
-end_call() {
-    [ -f "$(name_call call)" ] && : > "$(name_call ended)"
-}
-
-# Leaves the call where the script finds it, and fails when it cannot. As "call" before a command runs, as what changes
-# from here on may be of that command; as "edit" after a tool whose changes the driver reports:
-# keep_call <what> <payload file>
-keep_call() {
-    local file
-    file=$(name_call "$1")
-    case "$HOOK_CALL" in '' | *[!0-9A-Za-z_-]*) return 1 ;; esac
-    case "$HOOK_SESSION$HOOK_AGENT" in *[!0-9A-Za-z_-]*) return 1 ;; esac
-    [ -d "${file%/*}" ] || (umask 077 && mkdir -p "${file%/*}") || return 1
-    (umask 077 && cp "$2" "$file") 2> /dev/null
-}
-
-name_call() {
-    local folder="$HOME/.journal-scan"
-    [ -z "${JOURNAL_SERVER_FOLDER:-}" ] || folder="$JOURNAL_SERVER_FOLDER/file-scan"
-    printf '%s/%s-%s\n' "$folder" "$1" "$(name_mark)"
-}
-
-# An agent the driver runs by itself has the session of the agent that started it, so its own id stands in the mark too.
-name_mark() {
-    printf '%s%s.%s.%s\n' "$OWN_COPY" "$HOOK_SESSION" "${HOOK_AGENT:-main}" "$HOOK_CALL"
+# Keeps the named files as they are now, one byte more than can be shown of a large one, so that is seen: keep_files <reply>
+keep_files() {
+    local kept path number=0
+    kept=$(name_kept) && (umask 077 && mkdir -p "$kept") || return 1
+    jq -r '.follows[]' "$1" > "$kept/names"
+    while IFS= read -r path; do
+        number=$((number + 1))
+        [ ! -f "$path" ] || [ -L "$path" ] || head -c 1048577 < "$path" > "$kept/$number" 2> /dev/null || :
+    done < "$kept/names"
 }
 
 # In the background goes the command alone: a whole line there would keep the hook's output open until it ends, and a
-# driver throws an answer away whose output does not close.
-scan_beside() {
-    nohup sh "$FILE_SCAN" "$@" > /dev/null 2>&1 &
+# driver throws an answer away whose output does not close. The name of the folder changes, so it stays when the turn ends.
+report_files() {
+    local kept script=/usr/local/bin/journal-file-report
+    [ -d "$(print_kept_folder)" ] && kept=$(name_kept) && [ -d "$kept" ] || return 0
+    [ -z "${JOURNAL_SERVER_FOLDER:-}" ] || script=${JOURNAL_BUNDLE:-}/journal-file-report.sh
+    [ -f "$script" ] && mv "$kept" "${kept%/*}/ended-${kept##*/}" || return 0
+    nohup sh "$script" "${kept%/*}/ended-${kept##*/}" "$HOOK_CALL" "$HOOK_FOLDER" > /dev/null 2>&1 &
+}
+
+# A tool the user refused or interrupted never ends, so what was kept for it goes with the turn of its agent.
+forget_files() {
+    local kept
+    for kept in "$(print_kept_folder)/$HOOK_SESSION.${HOOK_AGENT:-main}".*; do
+        [ ! -d "$kept" ] || rm -rf -- "${kept:?}"
+    done
+}
+
+# The folder of the call. An agent the driver runs by itself has the session of the agent that started it, so its own id
+# stands in the name too. It fails for a call without a name of its own.
+name_kept() {
+    case "$HOOK_CALL" in '' | *[!0-9A-Za-z_-]*) return 1 ;; esac
+    case "$HOOK_SESSION$HOOK_AGENT" in *[!0-9A-Za-z_-]*) return 1 ;; esac
+    printf '%s/%s.%s.%s\n' "$(print_kept_folder)" "$HOOK_SESSION" "${HOOK_AGENT:-main}" "$HOOK_CALL"
+}
+
+print_kept_folder() {
+    if [ -n "${JOURNAL_SERVER_FOLDER:-}" ]; then
+        printf '%s\n' "$JOURNAL_SERVER_FOLDER/kept-files"
+    else
+        printf '%s\n' "$HOME/.journal-kept-files"
+    fi
 }
 
 # The call's own folder names it, the same each time it is sent again, so the journal answers it once. The front door
@@ -618,7 +565,6 @@ read_reply() {
     IFS= read -r reply < "$1" || :
     case "$reply" in
         '{"exitCode":0}') REPLY_CODE=0 ;;
-        '{"exitCode":0,"isReadOnly":true}') REPLY_CODE=0 REPLY_IS_READ_ONLY=true ;;
         *) eval "$(jq -r --slurp "$REPLY_FACTS" "$1" 2> /dev/null)" ;;
     esac
     [ -n "$REPLY_CODE" ]

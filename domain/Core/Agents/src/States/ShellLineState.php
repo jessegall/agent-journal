@@ -30,7 +30,6 @@ use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
-use App\Engine\States\ShellLineProof;
 use App\Engine\States\ShellLineRewrite;
 use App\Engine\States\StartWithHook;
 use App\Engine\States\StateResponse;
@@ -131,7 +130,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
      * wrapper.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ShellLineRewrite|ShellLineProof|OnDelivery|StartWithHook|StateResponse>
+     * @return Generator<mixed, ShellLineRewrite|OnDelivery|StartWithHook|StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
@@ -228,7 +227,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
      *
      * @param  HookCall  $call
      * @param  ShellCall  $shell
-     * @return Generator<mixed, ShellLineRewrite|ShellLineProof|OnDelivery|StartWithHook|StateResponse>
+     * @return Generator<mixed, ShellLineRewrite|OnDelivery|StartWithHook|StateResponse>
      */
     private function reviewShell(HookCall $call, ShellCall $shell): Generator
     {
@@ -242,10 +241,6 @@ final class ShellLineState extends ActorState implements ToolRuleSource
             yield StateResponse::deny($reason);
 
             return;
-        }
-
-        if ($line->isReadOnly) {
-            yield new ShellLineProof();
         }
 
         yield from $this->rewriter->rewrite($this->actorId, $call, $shell, $line);

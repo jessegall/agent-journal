@@ -63,6 +63,11 @@ final readonly class ProcessSupervisor
     public const int STOP_AFTER_MINUTES_DEFAULT = 60;
 
     /**
+     * The minutes after which a process runs long: also one that is at work gets a review then.
+     */
+    public const int LONG_MINUTES = 15;
+
+    /**
      * The setting for the minutes a process may use no processor time and print nothing before it is stopped; zero
      * leaves it to its agent.
      */
@@ -322,9 +327,21 @@ final readonly class ProcessSupervisor
             $idleStop->isDefined() => $idleStop,
             $process->review()->isUnansweredFor($stopAfter) => $this->unansweredStopFor($process),
             $process->review()->isDue($stopAfter) => new Some(new RequestProcessReviewCommand($process->id)),
+            $this->isLongWithoutReview($process) => new Some(new RequestProcessReviewCommand($process->id)),
             $process->review()->isDue($reviewEvery) => $this->quietReviewFor($process, $reviewEvery),
             default => new None(),
         };
+    }
+
+    /**
+     * Whether the process runs long and nobody was requested to look at it yet, as one that prints or computes goes on
+     * without a review.
+     */
+    private function isLongWithoutReview(Process $process): bool
+    {
+        $review = $process->review();
+
+        return ! $review->isRequested() && $review->isDue(self::LONG_MINUTES);
     }
 
     /**

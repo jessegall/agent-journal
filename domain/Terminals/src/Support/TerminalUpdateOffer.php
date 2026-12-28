@@ -6,7 +6,6 @@ namespace Domain\Terminals\Support;
 
 use App\Engine\Settings\Contracts\Settings;
 use Domain\Terminals\Data\TerminalUpdateData;
-use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
 
@@ -33,7 +32,6 @@ final readonly class TerminalUpdateOffer
 
     public function __construct(
         private Settings $settings,
-        private TerminalBundle $bundle,
         private TerminalUpdateLog $terminals,
         private RestartCodeStore $codes,
         private IdleAgentReader $idleAgents,
@@ -52,15 +50,16 @@ final readonly class TerminalUpdateOffer
      *
      * @param  TerminalChat  $chat
      * @param  TerminalUpdateData  $state
+     * @param  string  $digest
      * @return array<string, string>
      */
-    public function headersFor(TerminalChat $chat, TerminalUpdateData $state): array
+    public function headersFor(TerminalChat $chat, TerminalUpdateData $state, string $digest): array
     {
         if (! $this->isOn()) {
             return [];
         }
 
-        $headers = [TerminalSignRequest::DIGEST_HEADER => $this->bundle->digest()];
+        $headers = [TerminalSignRequest::DIGEST_HEADER => $digest];
 
         if ($state->canAsk && $this->isAsked($chat)) {
             $headers[self::QUESTION_HEADER] = 'yes';

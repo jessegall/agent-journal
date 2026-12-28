@@ -73,6 +73,35 @@ final readonly class Search
     }
 
     /**
+     * How many records hold the words where the query looks, up to its limit. What is searched beside the records is
+     * not counted.
+     */
+    public function countRecords(SearchQuery $query): int
+    {
+        if (Option::fromValue(trim($query->words))->isEmpty()) {
+            return 0;
+        }
+
+        $searches = $this->searches();
+
+        $requested = $query->type
+            ->map(static fn (string $type): array => array_intersect_key($searches, [$type => true]))
+            ->getOrElse($searches);
+
+        $count = 0;
+
+        foreach ($requested as $search) {
+            $count += $search->count($query);
+
+            if ($count >= $query->limit) {
+                return $query->limit;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
      * The records the searches find: those that are found before all else, then those whose name holds the words, each sort
      * of record in turn, so that many of one sort leave room for the others.
      *

@@ -35,6 +35,8 @@ final readonly class ProjectFolderInstaller implements Installer
         private string $repository,
         #[Config('journal.release.branch')]
         private string $branch,
+        #[Config('app.url')]
+        private string $journalAddress,
     ) {}
 
     /**
@@ -59,7 +61,7 @@ final readonly class ProjectFolderInstaller implements Installer
             'linkAddress' => route('projects.link-folder'),
             'journalAddress' => url('/'),
             'code' => $code->code,
-            'serverName' => ConnectionFolderResolver::nameOf(url('/')),
+            'serverName' => ConnectionFolderResolver::nameOf($this->journalAddress),
             'journalCommand' => $this->files->get(base_path(self::COMMAND_PATH)),
             'repository' => $this->repository,
             'branch' => $this->branch,

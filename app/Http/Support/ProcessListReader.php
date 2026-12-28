@@ -7,6 +7,7 @@ namespace App\Http\Support;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\MemoryWaits;
 use App\Engine\Shell\Models\Process;
@@ -58,10 +59,11 @@ final readonly class ProcessListReader
         $pending = $listed->clone()->withMachineRuns()->pendingInBackground()->inTurnOrder()->limit(self::PENDING_LIMIT)->get();
         $ended = $listed->clone()->endedLastFirst()->limit($endedLimit + 1)->get();
         $shown = $pending->concat($ended->take($endedLimit));
+        $shortSlotHolderIds = $this->queue->shortSlotHolderIds();
 
         return ProcessListData::from([
-            'items' => $this->itemsOf($shown, $addressOf),
-            'slots' => $this->slots(),
+            'items' => $this->itemsOf($shown, $addressOf, $shortSlotHolderIds),
+            'slots' => $this->slots($shortSlotHolderIds),
             'hasOlder' => $ended->count() > $endedLimit,
             'emptyText' => __('core.process.empty'),
         ]);
@@ -72,16 +74,16 @@ final readonly class ProcessListReader
      *
      * @param  Collection<int, Process>  $processes
      * @param  Closure(string): string  $addressOf
+     * @param  list<string>  $shortSlotHolderIds
      * @return list<ProcessItemData>
      */
-    private function itemsOf(Collection $processes, Closure $addressOf): array
+    private function itemsOf(Collection $processes, Closure $addressOf, array $shortSlotHolderIds): array
     {
-        $positions = array_fill_keys($processes->pluck('id')->all(), 0);
-        $positions = [...$positions, ...Process::queuePositions()];
+        $ids = $processes->pluck('id')->values()->all();
+        $positions = [...array_fill_keys($ids, 0), ...Process::queuePositions($ids)];
         $names = $this->namesIn($processes);
         $progress = $this->progress->progressOf($processes);
         $memories = $this->memory->memoriesOf($processes);
-        $shortSlotHolderIds = $this->queue->shortSlotHolderIds();
         $items = [];
 
         foreach ($processes as $process) {
@@ -130,13 +132,16 @@ final readonly class ProcessListReader
 
     /**
      * How many slots of each lane are used, over all agents.
+     *
+     * @param  list<string>  $shortSlotHolderIds
+     * @return string
      */
-    private function slots(): string
+    private function slots(array $shortSlotHolderIds): string
     {
         return __('core.process.slots', [
-            'used' => $this->queue->usedSlotCount(),
+            'used' => $this->queue->usedSlotCount(shortSlotHolderIds: new Some($shortSlotHolderIds)),
             'limit' => $this->queue->slotCount(),
-            'short' => count($this->queue->shortSlotHolderIds()),
+            'short' => count($shortSlotHolderIds),
             'shortLimit' => $this->queue->shortSlotCount(),
         ]);
     }

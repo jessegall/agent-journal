@@ -105,6 +105,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Instructions\Enums\InstructionStatus ...$statuses)
+ * @method static \App\Engine\Domains\ModelQuery<static> withTitleOnly()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
  * @method static \App\Engine\Domains\ModelQuery<static> written()
  *
@@ -148,6 +149,11 @@ final class UserInstruction extends RootModel implements
      * The most characters of the text that stand for a title.
      */
     private const int TITLE_LENGTH = 60;
+
+    /**
+     * The most characters of the text that are read to find the line that stands for a title.
+     */
+    private const int BODY_START = 1_000;
 
     /**
      * What the key of each instruction starts with.
@@ -644,6 +650,19 @@ final class UserInstruction extends RootModel implements
     protected function inReadingOrder(Builder $query): void
     {
         $query->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * The instructions with only their title: of the text the start alone, and only where a name is missing.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withTitleOnly(Builder $query): void
+    {
+        $query
+            ->select(['id', 'position', 'name'])
+            ->selectRaw("case when name = '' then left(body, ?) else '' end as body", [self::BODY_START]);
     }
 
     /**

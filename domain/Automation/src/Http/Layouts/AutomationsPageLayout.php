@@ -220,15 +220,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
     #[Override]
     final protected function itemsOnTop(): array
     {
-        $chosen = [];
-
-        foreach ($this->filterGroups() as $group) {
-            $value = $group->chosenIn($this->address);
-
-            if ($value !== $group->firstValue()) {
-                $chosen[$group->name] = $value;
-            }
-        }
+        $chosen = $this->chosenFilterValues();
 
         if ($this->searchWords() !== '' || array_diff_key($chosen, ['chat' => true]) !== []) {
             return [];

@@ -62,11 +62,6 @@ final class WalkResult
     public Option $shellCommand;
 
     /**
-     * Whether a state proved that the requested shell line leaves every file as it is.
-     */
-    public bool $isReadOnly = false;
-
-    /**
      * The messages the states sent, and the batches of commands they run in the walk's own transaction.
      *
      * @var list<BusMessage|AtomicCommandBatch>
@@ -238,7 +233,7 @@ final class WalkResult
         $shellCommand = $this->shellCommand->filterNot(static fn (): bool => $decision->isRefusal());
         $context = Option::fromValue($this->context)->map(self::joinedLines(...));
 
-        return new HookResponse($decision, $reason, $shellCommand, $context, isReadOnly: $this->isReadOnly);
+        return new HookResponse($decision, $reason, $shellCommand, $context);
     }
 
     /**
@@ -306,14 +301,6 @@ final class WalkResult
     public function rewriteShellLine(string $command): void
     {
         $this->shellCommand = new Some($command);
-    }
-
-    /**
-     * Notes that the requested shell line leaves every file as it is.
-     */
-    public function noteReadOnly(): void
-    {
-        $this->isReadOnly = true;
     }
 
     /**

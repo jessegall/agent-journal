@@ -189,6 +189,23 @@ final class SettingsPageTest extends EngineTestCase
             ->where('dialog.log', $printed));
     }
 
+    public function test_a_running_update_log_shows_its_last_two_hundred_lines(): void
+    {
+        $this->writeStatus('installed='.self::INSTALLED."\nrunning=yes\nbeat=".time()."\n");
+
+        $folder = (string) config('journal.updates.folder');
+        $lines = array_map(static fn (int $line): string => "Update line {$line}", range(1, 205));
+
+        file_put_contents("{$folder}/last.log", implode(PHP_EOL, $lines));
+
+        $this->actor();
+
+        $dialog = DialogReferenceData::to(UpdateLogDialog::class);
+
+        $this->assertDialog('/settings', $dialog, static fn (AssertableInertia $page) => $page
+            ->where('dialog.log', implode(PHP_EOL, array_slice($lines, -200))));
+    }
+
     public function test_the_system_section_offers_no_log_before_the_first_update(): void
     {
         $this->writeStatus('installed='.self::INSTALLED."\nrunning=no\n");

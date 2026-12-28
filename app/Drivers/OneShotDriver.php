@@ -74,7 +74,7 @@ abstract readonly class OneShotDriver implements LaunchableDriver
     #[Override]
     public function fileWatcher(): FileWatcher
     {
-        return new FolderScanWatcher();
+        return new NoFileWatcher();
     }
 
     /**

@@ -44,14 +44,20 @@ final readonly class SignTerminalChatController
                 $this->commands->dispatch(new EndTerminalQuestionCommand($chat->id));
             }
 
-            foreach ($request->updateState($this->bundle) as $state) {
-                // The offer reads what was asked since the last sign, which this one then replaces.
-                $headers = $this->offers->headersFor($chat, $state);
+            if (! $request->namesFiles()) {
+                continue;
+            }
 
-                // One that stands as at its last sign changes nothing, so no command runs for it.
-                if (! $this->terminals->hasRenewed($chat->driver_run_id, $state)) {
-                    $this->commands->dispatch(new RecordTerminalUpdateCommand($chat->id, $state));
-                }
+            // Every file of the bundle is read for it, so it is worked out once.
+            $digest = $this->bundle->digest();
+            $state = $request->updateState($digest);
+
+            // The offer reads what was asked since the last sign, which this one then replaces.
+            $headers = $this->offers->headersFor($chat, $state, $digest);
+
+            // One that stands as at its last sign changes nothing, so no command runs for it.
+            if (! $this->terminals->hasRenewed($chat->driver_run_id, $state)) {
+                $this->commands->dispatch(new RecordTerminalUpdateCommand($chat->id, $state));
             }
         }
 

@@ -21,12 +21,14 @@ use Domain\Projects\Support\ProjectLineReader;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ProjectsRootState::class)]
 final class ProjectsRootStateTest extends EngineTestCase
 {
     use AllowsFolderAgents;
+    use CountsDatabaseQueries;
     use SeedsAgentProjects;
 
     public function test_the_overview_holds_each_project_with_its_folder(): void
@@ -41,6 +43,26 @@ final class ProjectsRootStateTest extends EngineTestCase
             [self::currentLine($hermes), self::besideLine($atlas)],
             $this->app->make(ProjectLineReader::class)->linesFor($agent->actorId),
         );
+    }
+
+    public function test_the_projects_of_the_lines_are_read_in_one_query(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentWithProjects(
+            $this->readyProject('/projects/one'),
+            $this->readyProject('/projects/two'),
+            $this->readyProject('/projects/three'),
+        );
+
+        $lines = [];
+
+        $queries = $this->queriesOn('projects', function () use ($agent, &$lines): void {
+            $lines = $this->app->make(ProjectLineReader::class)->linesFor($agent->actorId);
+        });
+
+        $this->assertCount(3, $lines);
+        $this->assertCount(1, $queries);
     }
 
     public function test_an_agent_in_a_linked_folder_reads_which_project_it_works_in(): void

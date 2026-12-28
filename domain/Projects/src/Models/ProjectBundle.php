@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -52,6 +53,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withFilesToRead()
  *
  * @mixin \Eloquent
  */
@@ -391,6 +393,43 @@ final class ProjectBundle extends ChildModel
         $query->whereNotNull('commit')
             ->where('source', '!=', BundleSource::Snapshot)
             ->whereIn('status', [BundleStatus::Ready, BundleStatus::Published]);
+    }
+
+    /**
+     * Keeps the bundles whose files somebody still sends, checks or gets. The branch of a snapshot stands in the project's
+     * Git store once it is checked, so of a snapshot only the private files stay.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withFilesToRead(Builder $query): void
+    {
+        $query->where(static fn (Builder $bundles): Builder => $bundles
+            ->whereIn('status', [BundleStatus::Waiting, BundleStatus::Checking])
+            ->orWhere(static fn (Builder $ready): Builder => $ready
+                ->where('status', BundleStatus::Ready)
+                ->where(static fn (Builder $either): Builder => $either
+                    ->where('source', '!=', BundleSource::Snapshot)
+                    ->orWhereExists(self::snapshotsThatNeedPrivateFiles(...)))));
+    }
+
+    /**
+     * The snapshots a move can still take the private files of the bundle from: the newest of its run, and one that is
+     * being moved.
+     */
+    private static function snapshotsThatNeedPrivateFiles(Query\Builder $snapshots): void
+    {
+        $snapshots->from('project_bundles as snapshots')
+            ->whereColumn('snapshots.extras_bundle_id', 'project_bundles.id')
+            ->where(static fn (Query\Builder $either): Query\Builder => $either
+                ->where('snapshots.source', BundleSource::SnapshotDepot)
+                ->orWhereNotExists(static fn (Query\Builder $newer): Query\Builder => $newer
+                    ->from('project_bundles as newer')
+                    ->whereColumn('newer.source_run_id', 'snapshots.source_run_id')
+                    ->whereColumn('newer.id', '>', 'snapshots.id')
+                    ->where('newer.source', BundleSource::Snapshot)
+                    ->where('newer.status', BundleStatus::Ready)
+                    ->whereNotNull('newer.commit')));
     }
 
     /**

@@ -163,6 +163,7 @@ final class AgentImageBuilderTest extends EngineTestCase
         $settings = File::json(app_path('Drivers/Claude/resources/managed-settings.json'));
 
         $this->assertFalse($settings['autoMemoryEnabled']);
+        $this->assertTrue($settings['bashEditDiffEnabled']);
     }
 
     #[TestWith(['Bash', 'block'])]

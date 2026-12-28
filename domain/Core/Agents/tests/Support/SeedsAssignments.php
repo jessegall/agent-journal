@@ -41,9 +41,10 @@ trait SeedsAssignments
      * inbox: the parent, the child, the inbox's id and the brief's id.
      *
      * @param  Option<AgentResource>  $child  one on Codex when left out
+     * @param  string  $brief  what the parent first writes to the child
      * @return array{AgentResource, AgentResource, string, string}
      */
-    private function assignedFamily(Option $child = new None()): array
+    private function assignedFamily(Option $child = new None(), string $brief = 'Read the routes.'): array
     {
         $accountId = $this->codexAccount('Agents');
         $parent = $this->agentOn($accountId);
@@ -53,10 +54,10 @@ trait SeedsAssignments
         $data = AssignmentReceiptData::new(
             InboxSubject::of('7'),
             hash('sha256', 'request'),
-            hash('sha256', 'Read the routes.'),
+            hash('sha256', $brief),
         );
 
-        $command = new AssignAgentCommand($parent->id, $child->id, $inbox->id, 'Read the routes.', $data);
+        $command = new AssignAgentCommand($parent->id, $child->id, $inbox->id, $brief, $data);
         $messageId = $this->asActor($parent, fn (): string => $this->dispatch($command)->messageId);
 
         return [$parent, $child, $inbox->id, $messageId];

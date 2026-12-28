@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { usePoll } from "@inertiajs/vue3";
+import { usePage, usePoll } from "@inertiajs/vue3";
+import { computed, onMounted, watch } from "vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import type { UpdateLogData } from "@/generated/types/core";
+import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
 
 /**
- * What the last update printed, read again every few seconds while it is open.
+ * What the last update printed, read again while the update works and once more when it is over.
  */
 
 // ----------[ Setup ]----------
@@ -17,9 +19,40 @@ defineProps<{
 
 const POLL_INTERVAL = 2000;
 
+// ----------[ Composables ]----------
+
+const page = usePage();
+
+const { start, stop } = usePoll(
+    POLL_INTERVAL,
+    { only: ["dialog"], preserveUrl: true },
+    { autoStart: false, background: "pause" },
+);
+
+// ----------[ Computed ]----------
+
+const isWorking = computed(() => page.props.updateBar?.status === "working");
+
+// ----------[ Watchers ]----------
+
+watch(isWorking, followUpdate);
+
 // ----------[ Lifecycle ]----------
 
-usePoll(POLL_INTERVAL, { only: ["dialog"], preserveUrl: true }, { background: "pause" });
+onMounted(() => {
+    if (isWorking.value) start();
+});
+
+// ----------[ Methods ]----------
+
+function followUpdate(): void {
+    if (isWorking.value) {
+        start();
+    } else {
+        stop();
+        reloadProps({ only: ["dialog"], preserveUrl: true });
+    }
+}
 </script>
 
 <template>

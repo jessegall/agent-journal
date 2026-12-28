@@ -961,6 +961,16 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
+     * What is chosen in each group of filters that stands on another choice than its first, by the name of the group.
+     *
+     * @return array<string, string>
+     */
+    final protected function chosenFilterValues(): array
+    {
+        return $this->listFilters()->chosenValues();
+    }
+
+    /**
      * The query narrowed to the records this page is about, by the scopes it declares: every read of the listed records
      * beside the list, such as a count on the landing page, goes through it.
      *

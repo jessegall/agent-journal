@@ -271,7 +271,7 @@ final class MinutePlayer
 
     /**
      * Stays until each agent the journal started did all its recorded one did, and notes how long its start took: from the
-     * moment it was made to its first hook.
+     * moment it was made to its first hook. One whose start failed is counted as refused, with the reason.
      *
      * @param  list<array{role: string, actor: string}>  $agents
      */
@@ -282,6 +282,12 @@ final class MinutePlayer
         Sleep::for(self::LOOK_MILLISECONDS)->milliseconds()->while(function () use (&$left): bool {
             foreach ($left === [] ? [] : $this->endedAmong($left) as $role => $took) {
                 $this->waits['start    '.Str::before($role, ',')][] = $took;
+
+                $left = array_values(array_diff($left, [$role]));
+            }
+
+            foreach ($left === [] ? [] : $this->failedAmong($left) as $role => $reason) {
+                $this->countRefusal('start    '.Str::before($role, ','), $reason);
 
                 $left = array_values(array_diff($left, [$role]));
             }
@@ -315,6 +321,29 @@ final class MinutePlayer
             SQL, [floor($this->startedAt), ...$roles]);
 
         return array_column($rows, 'took', 'role');
+    }
+
+    /**
+     * The played agents of the roles that never came to work, each with what the journal says of it.
+     *
+     * @param  list<string>  $roles
+     * @return array<string, string>
+     */
+    private function failedAmong(array $roles): array
+    {
+        $places = implode(', ', array_fill(0, count($roles), '?'));
+
+        $rows = DB::select(<<<SQL
+            select a.role, coalesce((
+                select left(m.body, 120) from messages m where m.actor_id = a.actor_id order by m.id desc limit 1
+            ), 'started nothing') as reason
+            from agents a
+            join agent_starts s on s.actor_id = a.actor_id and s.status = 'finished'
+            where a.created_at >= to_timestamp(?) and a.role in ({$places})
+                and not exists (select 1 from driver_runs r where r.actor_id = a.actor_id)
+            SQL, [floor($this->startedAt), ...$roles]);
+
+        return array_column($rows, 'reason', 'role');
     }
 
     /**

@@ -17,16 +17,23 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Events\ScriptEvent;
+use Domain\Scripts\Events\ScriptStoreValueEvent;
 use Domain\Scripts\Http\Pages\ScriptStorePage;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ScriptStorePage::class)]
 final class ScriptStorePageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+
     public function test_the_values_a_script_keeps_show_with_a_shared_one_last(): void
     {
         $actor = $this->actor();
@@ -136,8 +143,73 @@ final class ScriptStorePageTest extends EngineTestCase
         $this->assertNotContains($everyScript, $this->storeEventsOf($plain));
 
         $itself = DataResolver::broadcastNamesAt([ScriptEvent::class], [RecordReference::to(Script::class, $plain->id)]);
+        $ownValue = DataResolver::broadcastNameAt(
+            ScriptStoreValueEvent::class,
+            RecordReference::to(Script::class, $plain->id),
+        );
+        $otherValue = DataResolver::broadcastNameAt(
+            ScriptStoreValueEvent::class,
+            RecordReference::to(Script::class, $sharing->id),
+        );
+        $sharedValue = DataResolver::broadcastNameAt(
+            ScriptStoreValueEvent::class,
+            new RecordReference('sharedStore', 'reviews'),
+        );
 
         $this->assertSame($itself, array_values(array_intersect($this->storeEventsOf($plain), $itself)));
+        $this->assertContains($ownValue, $this->storeEventsOf($plain));
+        $this->assertNotContains($otherValue, $this->storeEventsOf($plain));
+        $this->assertContains($sharedValue, $this->storeEventsOf($sharing));
+        $this->assertNotContains($sharedValue, $this->storeEventsOf($plain));
+    }
+
+    public function test_a_script_store_shows_the_newest_hundred_values_and_counts_the_rest(): void
+    {
+        $this->actingOwner();
+        $source = "ACTOR STORE stops = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
+        $script = $this->scriptOf('Counting', $source);
+        $this->fillWithActorValues($script->id, 501);
+
+        $this->get(route('scripts.store', ['script' => $script->id]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('store.items', 100)
+            ->where('store.moreLine', '401 more stored values')
+            ->etc());
+    }
+
+    public function test_the_scripts_that_share_a_store_are_found_with_as_many_queries_however_many_there_are(): void
+    {
+        $this->actor();
+        $source = "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
+        $address = route('scripts.store', ['script' => $this->scriptOf('Shared 1', $source)->id]);
+        $open = fn () => $this->get($address)->assertOk();
+
+        $this->scriptOf('Shared 2', $source);
+        $few = $this->queriesOn('script_revisions', $open);
+
+        foreach (range(3, 20) as $number) {
+            $this->scriptOf("Shared {$number}", $source);
+        }
+
+        $this->assertCount(count($few), $this->queriesOn('script_revisions', $open));
+    }
+
+    /**
+     * Keeps a value of the script for that many actors.
+     */
+    #[WritesRecords('more kept values than commands make in the time of a test')]
+    private function fillWithActorValues(string $scriptId, int $count): void
+    {
+        $values = array_map(static fn (): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'script_id' => $scriptId,
+            'actor_id' => strtolower((string) Str::ulid()),
+            'name' => 'stops',
+            'value' => '{"value":1}',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], range(1, $count));
+
+        DB::table('script_store_values')->insert($values);
     }
 
     public function test_the_clear_of_a_shared_value_runs_through_the_action_address_and_clears_it(): void

@@ -127,7 +127,7 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
-     * Keeps of each inbox the actor is in the newest message it wrote or has read.
+     * Keeps of each inbox the actor is in the newest message it wrote or has read since it joined.
      */
     public function newestSeenPerInboxOf(Actor $actor): self
     {

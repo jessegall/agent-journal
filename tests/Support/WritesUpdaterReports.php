@@ -63,4 +63,15 @@ trait WritesUpdaterReports
 
         return $folder;
     }
+
+    /**
+     * Opens the pages of the journal at the address on the home network, as its host reports it.
+     */
+    protected function openHomeNetworkAt(string $address): void
+    {
+        $folder = $this->reportFolder().'/network';
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/address", $address);
+    }
 }

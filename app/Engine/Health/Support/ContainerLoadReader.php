@@ -95,26 +95,36 @@ final readonly class ContainerLoadReader
     {
         arsort($amounts);
 
+        $heaviest = array_filter(
+            array_slice($amounts, 0, self::NAMED_LIMIT, preserve_keys: true),
+            static fn (float $amount): bool => $amount >= $least,
+        );
+
+        $holdsAgents = array_any($heaviest, static fn (float $amount, int $index): bool => $loads[$index]->holdsAgents);
+        $commandFacts = $holdsAgents ? $this->commands->factsOfOldest() : [];
         $causes = [];
 
-        foreach (array_slice($amounts, 0, self::NAMED_LIMIT, preserve_keys: true) as $index => $amount) {
-            if ($amount >= $least) {
-                $causes[] = $this->causeOf($loads[$index], $unit->write($amount));
-            }
+        foreach ($heaviest as $index => $amount) {
+            $causes[] = $this->causeOf($loads[$index], $unit->write($amount), $commandFacts);
         }
 
         return $causes;
     }
 
     /**
-     * The container as a cause; the one of the agents with the command that runs there.
+     * The container as a cause; one of the agents with the command that runs there.
+     *
+     * @param  ContainerLoad  $load
+     * @param  string  $value
+     * @param  array<string, string>  $commandFacts  what runs in the containers of the agents
+     * @return HealthCauseData
      */
-    private function causeOf(ContainerLoad $load, string $value): HealthCauseData
+    private function causeOf(ContainerLoad $load, string $value, array $commandFacts): HealthCauseData
     {
         $facts = [__('core.engine.health.fact.container') => $load->container];
 
         if ($load->holdsAgents) {
-            $facts = [...$facts, ...$this->commands->factsOfOldest()];
+            $facts = [...$facts, ...$commandFacts];
         }
 
         $href = Option::when($load->isOfJournal, static fn (): string => route('settings.services'));

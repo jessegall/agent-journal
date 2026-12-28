@@ -60,27 +60,58 @@ final readonly class ChatEntryFactoryReader
         bool $isAgentAway,
         array $missedIds = [],
     ): ChatEntryFactory {
+        $factories = $this->factoriesFor($inbox, $page, $messages, [$viewerId], $isAgentAway, $missedIds);
+
+        return $factories[$viewerId];
+    }
+
+    /**
+     * The factories for these viewers, with the shared reads of the entries made once.
+     *
+     * @param  InboxContract  $inbox
+     * @param  ChatEntryPage  $page
+     * @param  Collection<string, covariant MessageContract>  $messages
+     * @param  non-empty-list<string>  $viewerIds
+     * @param  bool  $isAgentAway
+     * @param  list<string>  $missedIds
+     * @return array<string, ChatEntryFactory>
+     */
+    public function factoriesFor(
+        InboxContract $inbox,
+        ChatEntryPage $page,
+        Collection $messages,
+        array $viewerIds,
+        bool $isAgentAway,
+        array $missedIds = [],
+    ): array {
         $boxes = $this->boxes->boxesOf($page->marks());
         $talks = $this->talks->talksOf($page->marks());
 
         $shownRecords = $page->shownRecords();
         $shownTexts = $this->textsOf($messages, $talks);
-        $authors = $this->authors->authorsOf(self::actorIdsOf($page, $messages, $boxes, $talks), $viewerId);
+        $authors = $this->authors->authorsFor(self::actorIdsOf($page, $messages, $boxes, $talks), $viewerIds);
         $records = $this->records->recordsOf($inbox, $shownRecords, array_keys($messages->all()));
-        $isMember = in_array($viewerId, $inbox->memberActorIds(), true);
+        $memberIds = $inbox->memberActorIds();
         $moments = $this->moments->momentsOf($shownRecords);
-        $searches = $this->searches->searchesOf($page->marks(), $viewerId);
+        $factories = [];
 
-        return new ChatEntryFactory(
-            new MessageEntryFactory($authors, $records, $shownTexts, $isAgentAway, $missedIds),
-            new AgentMessageEntryFactory($authors, $boxes),
-            new WorkMessageEntryFactory($authors, $talks, $shownTexts),
-            new AgentChangeEntryFactory($authors),
-            new MomentEntryFactory($authors, $records, $moments),
-            new CardEntryFactory($authors, $records),
-            new LineEntryFactory($authors, $records, $this->summaries, $this->marks, $searches),
-            $isMember,
-        );
+        foreach ($viewerIds as $viewerId) {
+            $searches = $this->searches->searchesOf($page->marks(), $viewerId);
+            $isMember = in_array($viewerId, $memberIds, true);
+
+            $factories[$viewerId] = new ChatEntryFactory(
+                new MessageEntryFactory($authors[$viewerId], $records, $shownTexts, $isAgentAway, $missedIds),
+                new AgentMessageEntryFactory($authors[$viewerId], $boxes),
+                new WorkMessageEntryFactory($authors[$viewerId], $talks, $shownTexts),
+                new AgentChangeEntryFactory($authors[$viewerId]),
+                new MomentEntryFactory($authors[$viewerId], $records, $moments),
+                new CardEntryFactory($authors[$viewerId], $records),
+                new LineEntryFactory($authors[$viewerId], $records, $this->summaries, $this->marks, $searches),
+                $isMember,
+            );
+        }
+
+        return $factories;
     }
 
     /**

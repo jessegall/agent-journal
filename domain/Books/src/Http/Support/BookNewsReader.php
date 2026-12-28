@@ -52,23 +52,29 @@ final class BookNewsReader
     }
 
     /**
-     * The pages of the book that are being written, then those that are new to its viewer. To somebody who never opened the
-     * book, the pages written last are new.
+     * The pages of the book that are being written, then those that are new to its viewer, each the last changed first.
+     * To somebody who never opened the book, the pages written last are new.
      *
      * @param  Book  $book
+     * @param  int  $limit  the most pages of each of the two
      * @return list<BookPage>
      */
-    public function livePagesOf(Book $book): array
+    public function livePagesOf(Book $book, int $limit): array
     {
-        $writing = $book->pages()->withBodyStart()->beingWritten()->with('chapter:id,position')->get();
-        $written = $book->pages()->withBodyStart()->finished()->with('chapter:id,position')->latest('updated_at')->get();
-        $news = $this->newsIn($book);
+        $newest = $book->pages()
+            ->withBodyStart()
+            ->with('chapter:id,position')
+            ->latest('updated_at')
+            ->latest('id')
+            ->limit($limit);
+
+        $written = $newest->clone()->finished();
 
         if ($this->lastReadIn($book)->isDefined()) {
-            $written = $written->only(array_keys($news));
+            $written->whereKey(array_keys($this->newsIn($book)));
         }
 
-        return [...$writing, ...$written];
+        return [...$newest->beingWritten()->get(), ...$written->get()];
     }
 
     /**

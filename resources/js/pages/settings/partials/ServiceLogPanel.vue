@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { usePoll } from "@inertiajs/vue3";
 import IconButton from "@components/button/IconButton.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
@@ -25,8 +24,6 @@ defineOptions({
     inheritAttrs: false,
 });
 
-const POLL_INTERVAL = 10000;
-
 // ----------[ Composables ]----------
 
 const { copy } = useCopy();
@@ -34,10 +31,6 @@ const { copy } = useCopy();
 // ----------[ Computed ]----------
 
 const text = computed(() => props.serviceLog.lines.map(lineText).join("\n"));
-
-// ----------[ Lifecycle ]----------
-
-usePoll(POLL_INTERVAL, { only: ["serviceLog"] }, { background: "pause" });
 
 // ----------[ Methods ]----------
 

@@ -63,6 +63,23 @@ trait MakesChatEvents
     }
 
     /**
+     * The first message the agent of the chat writes to another agent, which is at work in the inbox of the two.
+     *
+     * @return Generator<int, string>
+     */
+    private function messageBoxEvents(PageEvent $event): Generator
+    {
+        $agent = $this->agentIn($this->chatOf($event));
+        $other = $this->agentActor();
+        $agentsId = $this->openInbox('Between agents', [$agent, $other])->id;
+
+        $this->startChatRun($other, $agentsId, Str::random());
+        $this->asActor($agent, fn () => $this->inboxes()->send($agentsId, 'Look at the socket.'));
+
+        yield 'an agent writes to another one';
+    }
+
+    /**
      * Messages written by the user and the agent, answered and read.
      *
      * @return Generator<int, string>

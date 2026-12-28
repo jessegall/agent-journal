@@ -120,6 +120,26 @@ final class ListFilters
     }
 
     /**
+     * What is chosen in each group that stands on another choice than its first, by the name of the group.
+     *
+     * @return array<string, string>
+     */
+    public function chosenValues(): array
+    {
+        $chosen = [];
+
+        foreach ($this->groups() as $group) {
+            $value = $group->chosenIn($this->address);
+
+            if ($value !== $group->firstValue()) {
+                $chosen[$group->name] = $value;
+            }
+        }
+
+        return $chosen;
+    }
+
+    /**
      * What is chosen, searched and paged now, as the query of an address; empty for the list as it starts.
      */
     public function state(): string
@@ -251,10 +271,7 @@ final class ListFilters
      */
     private function hasChosenGroup(): bool
     {
-        return array_any(
-            $this->groups(),
-            fn (ListFilterGroup $group): bool => $group->chosenIn($this->address) !== $group->firstValue(),
-        );
+        return $this->chosenValues() !== [];
     }
 
     /**

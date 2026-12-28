@@ -91,7 +91,8 @@ async function passFocusOn(leaving: Element): Promise<void> {
                 <DockFold :is-shown="hasTopLine">
                     <div>
                         <DockTopLine
-                            :class="isOpen && 'border-b border-line'"
+                            class="border-b"
+                            :class="isOpen ? 'border-line' : 'border-transparent'"
                             :count="dockedItems.length"
                             :waiting-count="waitingCount"
                             :is-open="isOpen"
@@ -103,7 +104,8 @@ async function passFocusOn(leaving: Element): Promise<void> {
                     <div ref="list" class="max-h-[50vh] overflow-x-hidden overflow-y-auto" data-dock-list>
                         <DockFold :is-shown="hasFinishedLine" @leaving="passFocusOn">
                             <FinishedCardsLine
-                                :class="shownItems.length > 0 && 'border-b border-line'"
+                                class="border-b"
+                                :class="shownItems.length > 0 ? 'border-line' : 'border-transparent'"
                                 :items="finishedItems"
                                 :close-all="dock.closeFinished"
                                 @opened="revealOpened"

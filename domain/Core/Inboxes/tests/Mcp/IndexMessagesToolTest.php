@@ -133,11 +133,25 @@ final class IndexMessagesToolTest extends EngineTestCase
         $inboxes->send($inbox->id, 'Mine');
 
         $this->asActor($outsider, static fn () => $inboxes->send($inbox->id, 'Theirs'));
+        $this->asActor($outsider, static fn () => $inboxes->send($inbox->id, 'Theirs again'));
 
         $items = $this->itemsOf(['inbox' => $inbox->id]);
+        $fromOutsider = array_values(array_filter(
+            $items,
+            fn (array $item): bool => $item['from'] === $outsider->actorId(),
+        ));
+        $fromUser = array_values(array_filter(
+            $items,
+            fn (array $item): bool => $item['from'] === $user->actorId(),
+        ));
 
-        $this->assertStringContainsString('Bolt of Journal of Ada', $items[0]['outside']);
-        $this->assertArrayNotHasKey('outside', $items[1]);
+        $this->assertCount(2, $fromOutsider);
+
+        foreach ($fromOutsider as $item) {
+            $this->assertStringContainsString('Bolt of Journal of Ada', $item['outside']);
+        }
+
+        $this->assertArrayNotHasKey('outside', $fromUser[0]);
     }
 
     /**

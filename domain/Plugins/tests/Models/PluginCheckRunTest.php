@@ -144,14 +144,15 @@ final class PluginCheckRunTest extends EngineTestCase
     public function test_the_whole_project_is_checked_again_once_its_days_are_over(): void
     {
         $run = $this->queuedRun();
-        $choice = Plugin::query()->findOrFail($run->plugin_id)->projectPlugins()->firstOrFail();
+        $choices = Plugin::query()->findOrFail($run->plugin_id)->projectPlugins();
+        $now = CarbonImmutable::now();
 
-        $this->assertFalse($choice->isWholeRunDue(CarbonImmutable::now()->addDays(6)));
-        $this->assertTrue($choice->isWholeRunDue(CarbonImmutable::now()->addDays(8)));
+        $this->assertFalse($choices->clone()->withWholeRunDue($now->addDays(6))->exists());
+        $this->assertTrue($choices->clone()->withWholeRunDue($now->addDays(8))->exists());
 
-        $choice->whole_runs = RunSchedule::Never;
+        $choices->clone()->update(['whole_runs' => RunSchedule::Never]);
 
-        $this->assertFalse($choice->isWholeRunDue(CarbonImmutable::now()->addDays(8)));
+        $this->assertFalse($choices->clone()->withWholeRunDue($now->addDays(8))->exists());
     }
 
     public function test_work_whose_release_was_revoked_cannot_publish_findings(): void

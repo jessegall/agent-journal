@@ -26,11 +26,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(SearchTool::class)]
 final class SearchToolTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsInbox;
     use SeedsNotifications;
@@ -62,6 +64,25 @@ final class SearchToolTest extends EngineTestCase
                 ->assertHasNoErrors()
                 ->assertDontSee('owner');
         });
+    }
+
+    public function test_a_search_counts_the_records_of_others_without_reading_them(): void
+    {
+        $this->asActor($this->agentActor(), fn () => $this->dispatch(new CreateDocumentCommand(
+            CreateDocumentData::new(title: 'Rust plan', body: 'The hooks.'),
+        )));
+
+        $queries = $this->queriesOn('documents', function (): void {
+            $this->asActor($this->agentActor(), function (): void {
+                JournalServer::tool(SearchTool::class, ['words' => 'Rust plan'])
+                    ->assertHasNoErrors()
+                    ->assertSee(trans_choice('core.mcp.tools.search.found_elsewhere', 1));
+            });
+        });
+
+        $reads = preg_grep('/^select \* from "documents"/', $queries);
+
+        $this->assertCount(1, $reads);
     }
 
     public function test_a_named_type_gives_records_of_that_type_only(): void
@@ -108,6 +129,12 @@ final class SearchToolTest extends EngineTestCase
         ])
             ->assertSee("task:{$briefed->id}")
             ->assertDontSee("task:{$named->id}");
+
+        $count = $this->app->make(Search::class)->countRecords(
+            new SearchQuery('socket', 20, new Some('task'), new Some('brief')),
+        );
+
+        $this->assertSame(1, $count);
     }
 
     public function test_the_messages_inside_a_chat_are_searched(): void
@@ -200,6 +227,10 @@ final class SearchToolTest extends EngineTestCase
         $hits = $this->app->make(Search::class)->find(new SearchQuery('socket', 20));
 
         $this->assertSame([$named->id, $holding->id], array_map(static fn (SearchHit $hit) => $hit->record->id, $hits));
+
+        $count = $this->app->make(Search::class)->countRecords(new SearchQuery('socket', 1, new Some('task')));
+
+        $this->assertSame(1, $count);
     }
 
     public function test_what_is_not_searched_is_refused_with_what_is(): void

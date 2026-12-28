@@ -128,7 +128,8 @@ final class SearchTool extends JournalTool
     }
 
     /**
-     * How many records of everybody hold the words of a search that looked at the records of some.
+     * How many records of everybody hold the words of a search that found nothing among the records of some. The help
+     * belongs to nobody, so that search looked there already.
      */
     private function countAmongAll(SearchQuery $query): int
     {
@@ -138,7 +139,7 @@ final class SearchTool extends JournalTool
             return 0;
         }
 
-        return count($this->search->findEverywhere($query->amongAll(self::LIMIT_MAXIMUM)));
+        return $this->search->countRecords($query->amongAll(self::LIMIT_MAXIMUM));
     }
 
     /**

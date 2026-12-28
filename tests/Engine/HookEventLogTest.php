@@ -129,7 +129,7 @@ final class HookEventLogTest extends EngineTestCase
                 'hook_event_name' => 'PreToolUse',
                 'tool_input' => ['command' => $command],
             ],
-            new HookResponse(HookDecision::Deny, new Some('Start it as a process.'), isReadOnly: true),
+            new HookResponse(HookDecision::Deny, new Some('Start it as a process.')),
             ['message:1@2'],
         );
     }

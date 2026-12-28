@@ -39,14 +39,36 @@ final readonly class ProfileSecretGrant implements ProfileGrant, SecretShare
     }
 
     /**
-     * The secrets of the viewer, since only its owner shares a secret.
+     * The first secrets of the viewer by name and the chosen ones, since only its owner shares a secret.
+     *
+     * @param  list<string>  $chosen
+     * @return list<CreationOptionData>
      */
     #[Override]
-    public function options(): array
+    public function options(array $chosen = []): array
     {
-        $secrets = Secret::query()->forActor($this->current->actor())->byName()->get();
+        $actor = $this->current->actor();
+        $secrets = Secret::query()->forActor($actor)->byName()->limit(Secret::CHOICE_LIMIT)->get();
+        $leftOutIds = array_values(array_diff($chosen, $secrets->modelKeys()));
+
+        if ($leftOutIds !== []) {
+            $secrets->push(...Secret::query()->forActor($actor)->whereKey($leftOutIds)->byName()->get());
+        }
 
         return $secrets->map(self::optionOf(...))->values()->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function offeredAmong(array $values): array
+    {
+        if ($values === []) {
+            return [];
+        }
+
+        return Secret::query()->forActor($this->current->actor())->whereKey($values)->textsOf('id');
     }
 
     /**

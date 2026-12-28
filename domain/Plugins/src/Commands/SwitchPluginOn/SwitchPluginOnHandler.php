@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
-use Carbon\CarbonImmutable;
 use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
@@ -50,7 +49,7 @@ final readonly class SwitchPluginOnHandler extends CommandHandler
 
         $choice = $plugin->switchOnFor($release, $workingFolder, $command->seenRevision);
 
-        if ($choice->isFolderSearchDue(CarbonImmutable::now())) {
+        if ($choice->needsFolderSearch()) {
             yield $this->line->stepFor($choice->searchFolders());
         }
 

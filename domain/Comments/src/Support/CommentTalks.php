@@ -54,7 +54,7 @@ final readonly class CommentTalks
      */
     public static function awaitsAnswer(Comment $comment): bool
     {
-        $talk = self::completeTalkOf($comment);
+        $talk = Comment::query()->inTalkOf($comment)->oldestNumberFirst()->get()->all();
 
         if ($talk[0]->is_resolved) {
             return false;
@@ -67,50 +67,18 @@ final readonly class CommentTalks
     }
 
     /**
-     * The talk the comment stands in, the one that starts it first; the comment alone when its talk is too long ago.
+     * The whole talk the comment stands in, the comment that starts it first, with the receipts of each; the comment
+     * alone once it is deleted.
      *
      * @param  Comment  $comment
      * @return non-empty-list<Comment>
      */
     public static function talkOf(Comment $comment): array
     {
-        $record = RecordReference::fromText($comment->record);
+        $talk = Comment::query()->inTalkOf($comment)->with('receipts')->oldestNumberFirst()->get()->values()->all();
 
-        foreach (self::onRecord($record)->talks as $talk) {
-            if (in_array($comment->id, array_column($talk, 'id'), true)) {
-                return $talk;
-            }
-        }
-
-        return [$comment];
-    }
-
-    /**
-     * The complete talk the comment stands in, including its start and every reply below it.
-     *
-     * @param  Comment  $comment
-     * @return non-empty-list<Comment>
-     */
-    private static function completeTalkOf(Comment $comment): array
-    {
-        $start = $comment;
-
-        while ($start->parent_comment_id->isDefined()) {
-            $start = $start->parentComment()->firstOrFail();
-        }
-
-        $talk = [$start];
-        $parentIds = [$start->id];
-
-        while ($parentIds !== []) {
-            $replies = Comment::query()
-                ->where('record', $start->record)
-                ->whereIn('parent_comment_id', $parentIds)
-                ->oldest('number')
-                ->get();
-
-            $talk = [...$talk, ...$replies];
-            $parentIds = $replies->modelKeys();
+        if ($talk === []) {
+            return [$comment];
         }
 
         return $talk;

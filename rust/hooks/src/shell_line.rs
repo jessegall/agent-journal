@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use laravel::{db, str};
 use shell::{Action, Actions, Dialect, LearnedShapes, LineClassification, Rules, ShellLine, WrappedSegment, Wrapping};
 
-use crate::changes::Changes;
+use crate::changes::{Changes, named_files};
 use crate::databases::SHELL;
 use crate::endings::ends_unnamed_programs;
 use crate::lint::is_file_lint;
@@ -59,21 +59,23 @@ pub struct RunningLine {
     pub segments: Vec<WrappedSegment>,
     /// Whether it is proven that it leaves every file as it is.
     pub is_read_only: bool,
-    /// Whether it changes no file that stays, so nobody has to look for changed files behind it.
-    pub leaves_files: bool,
+    /// The files it names as what it changes, for a program that does not say itself what a line changed.
+    pub follows: Vec<String>,
 }
 
 /// How the program of an agent runs its lines.
 #[derive(Clone, Copy, Debug)]
-pub struct Running {
+pub struct Running<'folder> {
     /// Whether it takes a line in place of the one that was written.
     pub takes_rewritten_lines: bool,
     /// Whether its agent may do everything, so a line that starts programs outside the wrapper gets an id as a whole.
     pub is_unrestricted: bool,
+    /// The folder its lines run in; none for a program that says itself which files a line changed.
+    pub follows_in: Option<&'folder str>,
 }
 
 /// What becomes of the line; none when PHP has to look at it.
-pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running) -> Option<LineAnswer> {
+pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running<'_>) -> Option<LineAnswer> {
     let rules = RULES.as_ref()?;
     let line = ShellLine::read(command, Dialect::Bash);
     let wrapping = Wrapping { token_types: &TOKEN_TYPES, fills_tokens: true, marks_line: running.is_unrestricted };
@@ -87,7 +89,11 @@ pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running) -> Op
 
     let is_read_only = rules.proves_reading(&line, &does, Dialect::Bash);
     let changes = Changes::of(rules, &line, &does, learned);
-    let mut answer = RunningLine { is_read_only, leaves_files: changes == Changes::None, ..RunningLine::default() };
+    let follows = running
+        .follows_in
+        .filter(|_| changes != Changes::None)
+        .map_or_else(Vec::new, |folder| named_files(&line, &does, folder));
+    let mut answer = RunningLine { is_read_only, follows, ..RunningLine::default() };
 
     if running.takes_rewritten_lines {
         let wrapped = wrapping.wrap(&line, || str::ulid().to_string());

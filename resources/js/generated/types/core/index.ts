@@ -1338,7 +1338,6 @@ readonly isShorterThanWork: boolean,
 };
 export type HookResponseData = {
 readonly decision: HookDecision,
-readonly isReadOnly: boolean,
 readonly reason: string | null,
 readonly shellCommand: string | null,
 readonly context: string | null,

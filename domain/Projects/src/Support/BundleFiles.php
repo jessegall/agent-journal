@@ -103,6 +103,62 @@ final readonly class BundleFiles
     }
 
     /**
+     * Removes the parts that were sent and the file made of them, and leaves the bundle its reader gets.
+     */
+    public function forgetReceived(string $projectId, string $bundleId): void
+    {
+        $folder = $this->folderOf($projectId, $bundleId);
+
+        $this->files->delete(["{$folder}/received.bundle", ...$this->files->glob("{$folder}/part-*")]);
+    }
+
+    /**
+     * The projects that have a folder here.
+     *
+     * @return list<string>
+     */
+    public function projectIds(): array
+    {
+        return $this->idsIn($this->root);
+    }
+
+    /**
+     * The bundles of the project that have a folder here.
+     *
+     * @param  string  $projectId
+     * @return list<string>
+     */
+    public function bundleIds(string $projectId): array
+    {
+        return $this->idsIn("{$this->root}/{$projectId}");
+    }
+
+    /**
+     * Removes every bundle of the project and its Git store.
+     */
+    public function forgetProject(string $projectId): void
+    {
+        $this->files->deleteDirectory("{$this->root}/{$projectId}");
+    }
+
+    /**
+     * The folders in this one that are named by the id of a record.
+     *
+     * @param  string  $folder
+     * @return list<string>
+     */
+    private function idsIn(string $folder): array
+    {
+        if (! $this->files->isDirectory($folder)) {
+            return [];
+        }
+
+        $names = array_map($this->files->basename(...), $this->files->directories($folder));
+
+        return array_values(array_filter($names, Str::isUlid(...)));
+    }
+
+    /**
      * The isolated Git object store shared by bundles of this project.
      */
     public function openStore(string $projectId): string

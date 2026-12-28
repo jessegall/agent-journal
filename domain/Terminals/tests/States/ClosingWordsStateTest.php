@@ -27,6 +27,7 @@ use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
+use Domain\Core\Inboxes\Contracts\AnsweredMessageReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -864,6 +865,60 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->stopWith($chat, TurnReply::NOTHING_NEW);
 
         $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_nothing_new_after_a_report_keeps_text_only_for_a_user(bool $hasUser): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $chat = $this->chat();
+        $inboxes = $this->domain(InboxesApi::class);
+        $questioner = $chat->owner_id;
+
+        if (! $hasUser) {
+            $starter = $this->agentActor();
+
+            $this->asActor($chat->owner_id, function () use ($chat, $inboxes, $starter): void {
+                $inboxes->addMember($chat->inbox_id, $starter->actorId());
+                $inboxes->removeMember($chat->inbox_id, $chat->owner_id);
+            });
+
+            $questioner = $starter;
+        }
+
+        $question = $this->asActor($questioner, fn () => $inboxes->send($chat->inbox_id, 'Check the folder.'));
+
+        $run = DriverRun::query()->findOrFail($chat->driver_run_id);
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', [
+            'prompt' => JournalPrompt::of(
+                "[inbox={$chat->inbox_id}, message={$question->id}, from=Ada]\n\nCheck the folder.",
+            ),
+        ]);
+
+        $this->asActor($chat->agent_actor_id, fn () => $inboxes->send(
+            $chat->inbox_id,
+            'A report.',
+            new Some($question->id),
+        ));
+
+        $answered = $this->mock(AnsweredMessageReader::class);
+        $answered->shouldReceive('answeredBy')->andReturn(new Some($question->id));
+        $this->app->instance(AnsweredMessageReader::class, $answered);
+
+        $origin = $run->origin();
+        $texts = $this->app->make(RunTextLog::class);
+        $texts->add($origin, RunTextPieceData::new('first', 0, 'I checked the folder.'));
+        $texts->add($origin, RunTextPieceData::new('middle', 0, 'The names are consistent.'));
+        $texts->add($origin, RunTextPieceData::new('last', 0, 'The links work.'));
+
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => TurnReply::NOTHING_NEW]);
+
+        $shown = implode("\n\n", ['I checked the folder.', 'The names are consistent.', 'The links work.']);
+        $expected = $hasUser ? ['A report.', $shown] : ['A report.'];
+
+        $this->assertSame($expected, $this->bodiesOfAgentIn($chat));
     }
 
     /**

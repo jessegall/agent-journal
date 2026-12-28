@@ -405,14 +405,16 @@ trait MakesAgentEvents
     }
 
     /**
-     * An agent the one of the chat starts.
+     * An agent the one of the chat starts, beside those that work already: another run of its own would end them.
      *
      * @return Generator<int, string>
      */
     private function addedAgentEvents(PageEvent $event): Generator
     {
         $chatId = $this->chatOf($event);
-        $runId = $this->runIn($chatId, $this->agentIn($chatId), Str::random());
+        $agent = $this->agentIn($chatId);
+        $openRunIds = $this->openRunsIn($chatId, $agent)->pluck('id');
+        $runId = $openRunIds->first() ?? $this->runIn($chatId, $agent, Str::random());
 
         $this->play($runId, 'claude', 'subagent start', Str::random());
 

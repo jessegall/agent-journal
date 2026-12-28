@@ -135,12 +135,6 @@ final readonly class ProjectDeletionReader
             'label' => __('projects.project_delete_dialog.no_project'),
         ]);
 
-        $others = Project::query()->listable()
-            ->whereKeyNot($project->id)
-            ->orderBy('name')
-            ->get()
-            ->map(self::optionOf(...));
-
         $questions = [];
 
         foreach ($this->journal->extensions()->implementing(ProjectRecords::class)->make() as $records) {
@@ -150,6 +144,12 @@ final readonly class ProjectDeletionReader
         if ($questions === []) {
             return new None();
         }
+
+        $others = Project::query()->listable()
+            ->whereKeyNot($project->id)
+            ->orderBy('name')
+            ->get()
+            ->map(self::optionOf(...));
 
         $question = implode(' · ', $questions);
         $options = [$none, ...$others->values()->all()];

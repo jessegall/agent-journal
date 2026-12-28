@@ -34,7 +34,7 @@ give-way.sh	domain/Terminals/resources/terminal/give-way.sh
 host/file-list.sh	domain/Projects/resources/file-list/list.sh
 journal-channel.sh	resources/terminal-drivers/claude/journal-channel.sh
 journal-command.sh	domain/Projects/resources/terminal/journal-command.sh
-journal-file-scan.sh	app/Drivers/resources/journal-file-scan.sh
+journal-file-report.sh	app/Drivers/resources/journal-file-report.sh
 journal-hook.sh	app/Drivers/resources/journal-hook.sh
 launcher.sh	domain/Terminals/resources/terminal/launcher.sh
 lib/agent-folders.sh	domain/Projects/resources/terminal/lib/agent-folders.sh

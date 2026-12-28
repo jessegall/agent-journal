@@ -11,6 +11,7 @@ use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\Dto\SearchQuery;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The search of one model, in every attribute the model says is searched, those of the parts inside its records included.
@@ -59,10 +60,7 @@ final readonly class ModelSearch
      */
     public function find(SearchQuery $query): array
     {
-        $attributes = $query->attribute
-            ->map(static fn (string $attribute): array => [$attribute])
-            ->getOrElse($this->attributes);
-
+        $attributes = $this->attributesIn($query);
         $matches = new SearchMatchReader($query->words, $attributes);
 
         return $this->recordsOf($query, $attributes, $matches)
@@ -75,6 +73,30 @@ final readonly class ModelSearch
     }
 
     /**
+     * How many records hold the words where the query looks, up to its limit.
+     */
+    public function count(SearchQuery $query): int
+    {
+        $keyName = new $this->model()->getKeyName();
+        $found = $this->queryOf($query, $this->attributesIn($query))->reorder()->select($keyName)->limit($query->limit);
+
+        return DB::query()->fromSub($found->toBase(), 'found')->count();
+    }
+
+    /**
+     * The attributes the query looks in: the one it names, or every one that is searched.
+     *
+     * @param  SearchQuery  $query
+     * @return list<string>
+     */
+    private function attributesIn(SearchQuery $query): array
+    {
+        return $query->attribute
+            ->map(static fn (string $attribute): array => [$attribute])
+            ->getOrElse($this->attributes);
+    }
+
+    /**
      * The records that hold the words in one of the attributes, those whose name holds them first, with the parts that
      * hold them loaded.
      *
@@ -84,6 +106,22 @@ final readonly class ModelSearch
      * @return Collection<int, TModel>
      */
     private function recordsOf(SearchQuery $query, array $attributes, SearchMatchReader $matches): Collection
+    {
+        $records = $this->queryOf($query, $attributes)->limit($query->limit)->get();
+        $sections = $matches->loadedSections($records->count());
+
+        return $records->load($sections)->loadCount($sections);
+    }
+
+    /**
+     * Asks for the records that hold the words in one of the attributes and that the viewer may see, the ones named by
+     * the words first.
+     *
+     * @param  SearchQuery  $query
+     * @param  list<string>  $attributes
+     * @return ModelQuery<TModel>
+     */
+    private function queryOf(SearchQuery $query, array $attributes): ModelQuery
     {
         /**
          * @var ModelQuery<TModel> $found
@@ -112,9 +150,6 @@ final readonly class ModelSearch
             }
         }
 
-        $records = $found->limit($query->limit)->get();
-        $sections = $matches->loadedSections($records->count());
-
-        return $records->load($sections)->loadCount($sections);
+        return $found;
     }
 }

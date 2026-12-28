@@ -94,14 +94,15 @@ final readonly class MessageBoxReader
         $preview = $filters->last(2)->withQuoteAndFiles();
         $held = $this->inboxes->findMessages($preview)->values();
 
-        $newest = Option::fromValue($held->last())
-            ->filter(
-                static fn (MessageContract $message): bool => ChatEntryPage::positionOf($message)->toText() >= $first,
-            );
+        $inBox = $held->filter(
+            static fn (MessageContract $message): bool => ChatEntryPage::positionOf($message)->toText() >= $first,
+        );
 
-        $count = 0;
+        $newest = Option::fromValue($inBox->last());
+        $count = $inBox->count();
 
-        if ($newest->isDefined()) {
+        // A box with one message is counted by what was read.
+        if ($count > 1) {
             $counted = $filters->last(self::COUNT_LIMIT);
 
             $count = $this->inboxes->findMessages($counted, new MessageHeaders())

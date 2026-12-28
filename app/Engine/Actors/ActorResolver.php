@@ -44,6 +44,13 @@ final class ActorResolver implements Contracts\ActorResolver
     #[Override]
     public function findActor(string $id): Option
     {
-        return Models\Actor::findById($id);
+        if (! array_key_exists($id, $this->actors)) {
+            // An actor that is not there may still be made in this request, so only one that is found is kept.
+            foreach (Models\Actor::findById($id) as $found) {
+                $this->actors[$id] = $found;
+            }
+        }
+
+        return Option::fromArraysValue($this->actors, $id);
     }
 }

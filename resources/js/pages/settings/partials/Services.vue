@@ -48,7 +48,7 @@ const chosenName = computed(() => props.serviceLog?.container ?? null);
 
 // ----------[ Lifecycle ]----------
 
-usePoll(POLL_INTERVAL, { only: ["services"] }, { background: "pause" });
+usePoll(POLL_INTERVAL, { only: ["services", "serviceLog"] }, { background: "pause" });
 
 // ----------[ Methods ]----------
 

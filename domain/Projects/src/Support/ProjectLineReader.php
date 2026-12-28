@@ -63,7 +63,7 @@ final readonly class ProjectLineReader
         }
 
         $held = ProjectCheckout::query()->activeOf($actorId);
-        $shown = $held->clone()->limit(ShortList::LIMIT)->get();
+        $shown = $held->clone()->with('project')->limit(ShortList::LIMIT)->get();
 
         foreach ($shown as $checkout) {
             $lines[] = self::lineOf($checkout, $lines === []);

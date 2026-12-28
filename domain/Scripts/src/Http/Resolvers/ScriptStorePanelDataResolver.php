@@ -35,12 +35,15 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
     public function resolve(): ScriptStorePanelData
     {
         $script = $this->request->record();
+        $values = $script->newestStoreValuesFor($this->current->actor());
+        $count = $script->storeValueCountFor($this->current->actor());
 
         return ScriptStorePanelData::from([
             'title' => __('scripts.store_panel.title'),
             'emptyLine' => __('scripts.store_panel.empty_line'),
+            'moreLine' => ScriptStorePanelData::moreLineOf($count - $values->count()),
             'clear' => $this->clearActionOf($script),
-            'items' => $this->itemsOf($script),
+            'items' => [...$this->itemsOf($values->values()->all()), ...$this->sharedItemsOf($script)],
         ]);
     }
 
@@ -62,27 +65,26 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
     }
 
     /**
-     * The values of the script for each actor the viewer may see, then the shared values it names.
+     * The values of the script, each with the actor it is kept for.
      *
-     * @param  Script  $script
+     * @param  list<ScriptStoreValue>  $values
      * @return list<ScriptStoreItemData>
      */
-    private function itemsOf(Script $script): array
+    private function itemsOf(array $values): array
     {
-        $scriptValues = $script->storeValuesFor($this->current->actor())->all();
-        $actorIds = array_merge(...array_map(self::actorIdsOf(...), $scriptValues));
+        $actorIds = array_merge(...array_map(self::actorIdsOf(...), $values));
         $actorNames = $this->names->namesOf($actorIds);
 
         $forAll = __('scripts.store_panel.owner_script');
         $items = [];
 
-        foreach ($scriptValues as $value) {
+        foreach ($values as $value) {
             $owner = $value->actor_id->flatMap(Option::fromArraysValue($actorNames, ?))->getOrElse($forAll);
 
             $items[] = ScriptStoreItemData::ofValue($value, $owner);
         }
 
-        return [...$items, ...$this->sharedItemsOf($script)];
+        return $items;
     }
 
     /**
@@ -111,7 +113,7 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
         }
 
         $values = ScriptStoreValue::query()->sharedNamed($storeNames)->get()->keyBy('name');
-        $scriptNamesByStore = $this->scriptNamesByStore();
+        $scriptNamesByStore = $this->scriptNamesByStore($storeNames);
         $items = [];
 
         foreach ($storeNames as $storeName) {
@@ -124,13 +126,14 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
     }
 
     /**
-     * The names of the scripts that declare each shared store, read for every script at once.
+     * The names of the scripts that declare each shared store, read only of those that name one of these.
      *
+     * @param  list<string>  $storeNames
      * @return array<string, list<string>>
      */
-    private function scriptNamesByStore(): array
+    private function scriptNamesByStore(array $storeNames): array
     {
-        $scripts = Script::query()->with(['newestRevision', 'approvedRevision'])->inPartsById();
+        $scripts = Script::query()->namingStores($storeNames)->with(['newestRevision', 'approvedRevision'])->inPartsById();
         $namesByStore = [];
 
         foreach ($scripts as $saved) {

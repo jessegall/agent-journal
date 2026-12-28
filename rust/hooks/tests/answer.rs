@@ -286,7 +286,6 @@ async fn a_shell_line_runs_in_the_wrapper_with_ids_php_can_read(app: Application
     let event = agent.waiting().await.remove(0);
     let segments = event["segments"].as_array().unwrap();
 
-    assert_eq!(reply["isReadOnly"], true);
     assert_eq!(printed["hookSpecificOutput"]["updatedInput"]["timeout"], 30000);
     assert_eq!(event["response"]["shellCommand"], line.as_str());
     assert_eq!(segments.len(), 2);
@@ -377,6 +376,31 @@ async fn a_short_pause_a_lint_of_one_file_and_an_unknown_command_run(app: Applic
 }
 
 /// The rule for the shell of an agent that may go where it wants.
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_program_that_does_not_name_what_a_line_changed_hears_which_files_it_names(
+    app: Application,
+) -> laravel::Result<()> {
+    let agent = Agent::open().await;
+
+    agent.prepare(shell_rule(), false).await;
+
+    let line = "cd src && sed -i 's/a/b/' a.php && cat a.php > ../notes.md 2> /dev/null; rm $OLD /tmp/b.md";
+    let input = json!({ "command": line });
+    let first = agent.hook("PreToolUse", "Bash", &input);
+    let reply = agent.post(&app, "codex", "one", &first).await.assert_ok().json().clone();
+    let again = agent.post(&app, "codex", "one", &first).await.assert_ok().json().clone();
+    let reads = agent.hook("PreToolUse", "Bash", &json!({ "command": "cat src/a.php | head -5" }));
+    let of_reading = agent.post(&app, "codex", "two", &reads).await.assert_ok().json().clone();
+
+    assert_eq!(reply["follows"], json!(["/work/app/notes.md", "/work/app/src/a.php", "/work/app/src/s/a/b"]));
+    assert_eq!(again["follows"], reply["follows"]);
+    assert_eq!(of_reading.get("follows"), None);
+    assert_eq!(agent.run(&app, "three", line).await.get("follows"), None, "Claude names them itself");
+
+    Ok(())
+}
+
 fn shell_rule() -> Value {
     let mut rules = rule("shell_line", None);
 

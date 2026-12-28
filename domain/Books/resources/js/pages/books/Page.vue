@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useHttp } from "@inertiajs/vue3";
-import { computed, onMounted, watch } from "vue";
+import { computed, onMounted, onUnmounted, watch } from "vue";
 import TextChanges from "@components/editor/TextChanges.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import ReadingArticle from "@components/reading/ReadingArticle.vue";
@@ -61,8 +61,13 @@ useShortcuts(translate("core.frontend.shared.shortcuts.this_page"), [
 ]);
 
 onMounted(keepAsRead);
+onUnmounted(forgetAsSeen);
 
 // ----------[ Methods ]----------
+
+function forgetAsSeen(): void {
+    seenPage.value = null;
+}
 
 function keepAsRead(): void {
     if (props.pageState.deletion !== null) return;

@@ -23,7 +23,7 @@ trait ValidatesProfileSettings
      * @param  ProfileAccessData  $access  what the profile allows before the change
      * @return array<string, mixed>
      */
-    private static function settingRules(
+    private function settingRules(
         ToolIndex $tools,
         ProfileGrantRegistry $grants,
         ProfileAccessData $access,
@@ -44,7 +44,7 @@ trait ValidatesProfileSettings
             'access.addresses.*.address' => ['required', 'string'],
             'access.addresses.*.port' => ['required', 'integer'],
             'access.grants' => ['array'],
-            ...self::grantRules($grants, $access),
+            ...$this->grantRules($grants, $access),
             'requirements' => ['sometimes', 'array'],
             'requirements.*.name' => ['required', 'string', 'max:60'],
             'requirements.*.command' => ['required', 'string', 'max:500'],
@@ -53,18 +53,19 @@ trait ValidatesProfileSettings
     }
 
     /**
-     * What can be chosen of each grant: what is offered now, and what the profile has already.
+     * What can be chosen of each grant: what is offered now of what was sent, and what the profile has already.
      *
      * @param  ProfileGrantRegistry  $grants
      * @param  ProfileAccessData  $access
      * @return array<string, mixed>
      */
-    private static function grantRules(ProfileGrantRegistry $grants, ProfileAccessData $access): array
+    private function grantRules(ProfileGrantRegistry $grants, ProfileAccessData $access): array
     {
         $rules = [];
 
         foreach ($grants->all() as $key => $grant) {
-            $allowed = [...array_column($grant->options(), 'value'), ...$access->chosenOf($key)];
+            $sent = array_values(array_filter($this->array("access.grants.{$key}"), is_string(...)));
+            $allowed = [...$grant->offeredAmong($sent), ...$access->chosenOf($key)];
 
             $rules["access.grants.{$key}"] = ['array'];
             $rules["access.grants.{$key}.*"] = [Rule::in($allowed)];

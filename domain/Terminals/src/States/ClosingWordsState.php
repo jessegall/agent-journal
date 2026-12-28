@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\States;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
@@ -23,6 +24,7 @@ use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Contracts\TurnQuestionReader;
+use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\AnsweredMessageReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -66,12 +68,14 @@ final class ClosingWordsState extends ActorState
     public function __construct(
         private readonly CurrentRun $run,
         private readonly RunTextLog $texts,
+        private readonly ActorResolver $actors,
         private readonly InboxesApi $inboxes,
         private readonly TurnQuestionReader $questions,
         private readonly DriverRunStore $runs,
         private readonly AnsweredMessageReader $answered,
         private readonly RunDeliveries $deliveries,
         private readonly OutsiderReader $outsiders,
+        private readonly UserChats $userChats,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -386,7 +390,7 @@ final class ClosingWordsState extends ActorState
 
     /**
      * What the turn leaves in the inbox: every text of it, or only the closing words where someone of another journal
-     * reads along; nothing when the agent just answered there.
+     * reads along; nothing when the agent just answered there, or handed in its work and adds nothing.
      *
      * @param  string  $inboxId
      * @param  TerminalChat  $chat
@@ -397,6 +401,11 @@ final class ClosingWordsState extends ActorState
     private function textsIn(string $inboxId, TerminalChat $chat, string $closingWords, bool $hasJustAnswered): array
     {
         if (! $this->outsiders->isIn($inboxId)) {
+            // What an agent says on its way to a report is of its own work, not a second answer to who gave it.
+            if (Option::fromValue($closingWords)->isEmpty() && $this->hasHandedInWork($inboxId)) {
+                return [];
+            }
+
             return $this->textsOf($chat, $closingWords, $hasJustAnswered);
         }
 
@@ -405,6 +414,23 @@ final class ClosingWordsState extends ActorState
         }
 
         return [...Option::fromValue($closingWords)];
+    }
+
+    /**
+     * Whether the agent answered the work it was given in the inbox, such as with a report, and no user reads along there.
+     */
+    private function hasHandedInWork(string $inboxId): bool
+    {
+        if ($this->userChats->userIn($inboxId)->isDefined()) {
+            return false;
+        }
+
+        $filters = MessageFilters::inInbox($inboxId)->writtenBy($this->actors->actorOf($this->actorId));
+
+        return $this->answered->answeredBy($inboxId, $this->actorId)
+            ->map($filters->answering(...))
+            ->filter($this->inboxes->messageExists(...))
+            ->isDefined();
     }
 
     /**

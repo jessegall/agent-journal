@@ -105,30 +105,19 @@ final readonly class ChatEntryReader
 
         foreach (ChatMark::findById($markId) as $mark) {
             $groups = $mark->foundSearch()->isDefined() ? array_chunk($viewerIds, 1) : [$viewerIds];
+            $firstIds = array_column($groups, 0);
+            $page = new ChatEntryPage(new Collection([$mark]), new None(), hasNewer: false);
+
+            $factories = $this->factories->factoriesFor($inbox, $page, new Collection(), $firstIds, isAgentAway: false);
 
             foreach ($groups as $groupIds) {
-                foreach ($this->entryOf($inbox, $mark, $groupIds[0]) as $entry) {
+                foreach ($factories[$groupIds[0]]->entryOf($mark) as $entry) {
                     $steps[] = new ShownStep($groupIds, $entry);
                 }
             }
         }
 
         return $steps;
-    }
-
-    /**
-     * One mark as the viewer sees it, read without the entries around it.
-     *
-     * @param  InboxContract  $inbox
-     * @param  ChatMark  $mark
-     * @param  string  $viewerId
-     * @return Option<ChatEntryData>
-     */
-    private function entryOf(InboxContract $inbox, ChatMark $mark, string $viewerId): Option
-    {
-        $page = new ChatEntryPage(new Collection([$mark]), new None(), hasNewer: false);
-
-        return $this->factories->factoryFor($inbox, $page, new Collection(), $viewerId, isAgentAway: false)->entryOf($mark);
     }
 
     /**

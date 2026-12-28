@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Runs;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Domain\Scripts\Nodes\StoreNode;
@@ -36,14 +35,29 @@ final class StoreChangeRecorder
      * @param  StoreNode  $store
      * @param  string  $scriptId
      * @param  Actor  $actor
-     * @param  Option<ScriptStoreValue>  $saved
      * @return KeptValue
      */
-    public function keptFor(StoreNode $store, string $scriptId, Actor $actor, Option $saved = new None()): KeptValue
+    public function keptFor(StoreNode $store, string $scriptId, Actor $actor): KeptValue
     {
         $key = self::keyOf($store, $scriptId, $actor);
 
-        return $this->kept[$key] ??= new KeptValue($store, $saved);
+        return $this->kept[$key] ??= new KeptValue($store, self::savedValueOf($store, $scriptId, $actor));
+    }
+
+    /**
+     * The value that is saved for the store; none when it holds only its start value.
+     *
+     * @param  StoreNode  $store
+     * @param  string  $scriptId
+     * @param  Actor  $actor
+     * @return Option<ScriptStoreValue>
+     */
+    private static function savedValueOf(StoreNode $store, string $scriptId, Actor $actor): Option
+    {
+        $storeScriptId = $store->scriptIdFor($scriptId);
+        $actorId = $store->actorIdFor($actor);
+
+        return ScriptStoreValue::query()->of($store->name, $storeScriptId, $actorId)->option();
     }
 
     /**

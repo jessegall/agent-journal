@@ -14,6 +14,7 @@ use Domain\Projects\Dto\PackedBundle;
 use Domain\Projects\Enums\BundleStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBundle;
+use Domain\Projects\Support\BundleFiles;
 use Domain\Projects\Support\BundleGitRunner;
 use Domain\Projects\Support\PrivateBundleFiles;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -39,8 +40,12 @@ final readonly class CheckProjectBundle implements BusMessage, ShouldQueue
     /**
      * Publishes the branch's availability after the uploaded file passes verification.
      */
-    public function handle(BundleGitRunner $git, PrivateBundleFiles $privateFiles, CommandBus $commands): void
-    {
+    public function handle(
+        BundleGitRunner $git,
+        BundleFiles $files,
+        PrivateBundleFiles $privateFiles,
+        CommandBus $commands,
+    ): void {
         $projects = Project::query()->whereKey($this->projectId);
         $bundles = ProjectBundle::queryUnder($projects)->whereKey($this->bundleId)->option();
 
@@ -53,6 +58,8 @@ final readonly class CheckProjectBundle implements BusMessage, ShouldQueue
                     : $this->checked($git, $resource);
 
                 $commands->dispatch(new RecordProjectBundleCommand($this->projectId, $bundle->id, $packed));
+
+                $files->forgetReceived($this->projectId, $bundle->id);
             }
         }
     }

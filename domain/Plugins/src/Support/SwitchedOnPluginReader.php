@@ -22,9 +22,10 @@ final readonly class SwitchedOnPluginReader
     {
         return ProjectPlugin::queryUnder(Plugin::query())
             ->switchedOn()
-            ->with(['release', 'root'])
+            ->distinct('plugin_id')
+            ->orderBy('plugin_id')
             ->latest('updated_at')
-            ->get()
-            ->unique('plugin_id');
+            ->with(['release', 'root'])
+            ->get();
     }
 }

@@ -150,6 +150,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> largestCopyFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> listed()
  * @method static \App\Engine\Domains\ModelQuery<static> main()
+ * @method static \App\Engine\Domains\ModelQuery<static> mayFitAccount(\App\Engine\Drivers\Accounts\Models\Account $account)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> native()
  * @method static \App\Engine\Domains\ModelQuery<static> nativeGiversOf(string $actorId)
@@ -742,14 +743,6 @@ final class Agent extends RootModel implements
     public function isOnBranch(string $branch): bool
     {
         return $this->branch->isSameAs(Option::fromValue($branch));
-    }
-
-    /**
-     * Whether the agent's driver signs in with a login of the account's provider.
-     */
-    public function runsOn(Account $account): bool
-    {
-        return $this->provider()->equals($account->provider);
     }
 
     /**
@@ -1429,6 +1422,29 @@ final class Agent extends RootModel implements
     protected function ownedBy(Builder $query, string $ownerActorId): void
     {
         $query->where('owner_actor_id', $ownerActorId);
+    }
+
+    /**
+     * Limits the query to the agents that run on a driver of the account and may use it by their owner. One without an
+     * owner is given too, as the agent that started it says who it works for.
+     *
+     * @param  Builder<self>  $query
+     * @param  Account  $account
+     */
+    #[Scope]
+    protected function mayFitAccount(Builder $query, Account $account): void
+    {
+        $drivers = array_map(static fn (string $driver): string => $driver::key(), $account->provider->drivers());
+
+        $query->whereIn('driver', $drivers);
+
+        if (! $account->is_for_everyone) {
+            $ownerIds = [$account->owner_actor_id, ...$account->user_ids];
+
+            $query->where(static fn (Builder $agents): Builder => $agents
+                ->whereIn('owner_actor_id', $ownerIds)
+                ->orWhereNull('owner_actor_id'));
+        }
     }
 
     /**

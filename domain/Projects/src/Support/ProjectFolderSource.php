@@ -33,7 +33,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
-use Illuminate\Contracts\Routing\UrlGenerator;
+use Illuminate\Container\Attributes\Config;
 use Override;
 
 /**
@@ -51,7 +51,8 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         private FolderSourceResolver $folderSources,
         private CommandBus $commands,
         private DockerService $docker,
-        private UrlGenerator $urls,
+        #[Config('app.url')]
+        private string $journalAddress,
         private FolderAgentReader $folderAgents,
         private WorkingProjectReader $projects,
     ) {}
@@ -300,7 +301,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
             return [];
         }
 
-        $name = ConnectionFolderResolver::nameOf($this->urls->to('/'));
+        $name = ConnectionFolderResolver::nameOf($this->journalAddress);
 
         return [Mount::mask("{$path}/.journal/{$name}")];
     }

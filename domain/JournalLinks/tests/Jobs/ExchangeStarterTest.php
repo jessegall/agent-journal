@@ -6,7 +6,6 @@ namespace Domain\JournalLinks\Tests\Jobs;
 
 use Domain\JournalLinks\Data\JoinJournalData;
 use Domain\JournalLinks\Jobs\ExchangeStarter;
-use Domain\JournalLinks\Jobs\ExchangeWithHost;
 use Domain\JournalLinks\Support\JournalJoiner;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Domain\JournalLinks\Support\LinkSecret;
@@ -33,12 +32,22 @@ final class ExchangeStarterTest extends EngineTestCase
         $link = $this->app->make(JournalJoiner::class)->join($data);
 
         $queue = Mockery::mock(Queue::class);
-        $queue->shouldReceive('later')->atLeast()->once()->withArgs(
-            fn (int $seconds, ExchangeWithHost $job): bool => $job->linkId === $link->id,
-        );
+        $queue->shouldReceive('bulk')->once()->withArgs(static function (array $jobs) use ($link): bool {
+            if (count($jobs) !== 6) {
+                return false;
+            }
+
+            foreach ($jobs as $index => $job) {
+                if ($job->linkId !== $link->id || $job->delay !== $index * 10) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
 
         $queues = Mockery::mock(Factory::class);
-        $queues->shouldReceive('connection')->atLeast()->once()->with('long')->andReturn($queue);
+        $queues->shouldReceive('connection')->once()->with('long')->andReturn($queue);
 
         $links = $this->app->make(LinkedJournalsCache::class);
         new ExchangeStarter()->handle($links, $queues);

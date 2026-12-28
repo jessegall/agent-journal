@@ -109,7 +109,7 @@ final readonly class ShowStartedAgentWork
         }
 
         return InboxSubject::inboxIdOf($event->subject)->flatMap(fn (string $inboxId): Option => Option::fromValue(
-            $this->agents->findMany(AgentFilters::givenWorkIn($inboxId))->firstWhere('actorId', $event->actorId),
+            $this->agents->findMany(AgentFilters::givenWorkIn($inboxId)->forActors($event->actorId))->first(),
         ));
     }
 

@@ -119,6 +119,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> offered()
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByName()
  * @method static \App\Engine\Domains\ModelQuery<static> pickingImage(string $imageId)
+ * @method static \App\Engine\Domains\ModelQuery<static> pickingImages(list<string> $imageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> selectAgentActorIds()
  * @method static \App\Engine\Domains\ModelQuery<static> shippedAs(string $key)
@@ -924,6 +925,18 @@ final class Profile extends RootModel implements
     protected function pickingImage(Builder $query, string $imageId): void
     {
         $query->where('toolkit_image_id', $imageId);
+    }
+
+    /**
+     * Limits the profiles to those whose agents start on one of the images.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $imageIds
+     */
+    #[Scope]
+    protected function pickingImages(Builder $query, array $imageIds): void
+    {
+        $query->whereIn('toolkit_image_id', $imageIds);
     }
 
     /**

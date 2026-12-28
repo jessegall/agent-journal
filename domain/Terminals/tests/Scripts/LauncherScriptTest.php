@@ -512,6 +512,7 @@ final class LauncherScriptTest extends EngineTestCase
 
         $this->assertSame(['light', true], [$settings['theme'], $settings['verbose']]);
         $this->assertSame(600_000, $settings['modelSettings']['opus']['autoCompactWindow']);
+        $this->assertTrue($settings['bashEditDiffEnabled'], 'Claude lists the files a shell line changed.');
         $this->assertNotSame([], $settings['hooks']);
         $this->assertSame([], array_intersect(['disableAllHooks', 'apiKeyHelper'], array_keys($settings)));
     }

@@ -1,6 +1,8 @@
 //! Which files a line changes, as far as that can be told before it runs. What it writes in a temporary folder does not
 //! count.
 
+use std::collections::BTreeSet;
+
 use shell::{
     Action, Actions, Dialect, LearnedShapes, LineClassification, Outcome, Rules, Segment, SegmentClassification,
     ShellLine, Unresolved,
@@ -34,6 +36,9 @@ const COPIES: &str = "cp";
 
 /// The program that makes a temporary file without being told where.
 const MAKES_TEMPORARY: &str = "mktemp";
+
+/// The most files of one line that are followed, as many as one report holds.
+const NAMED_MOST: usize = 32;
 
 /// What a line does to the files that stay.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -80,6 +85,33 @@ impl Changes {
     }
 }
 
+/// The files the line names as what it changes and that stay, each by its whole path. A name that is only known once the
+/// line runs is left out, and so is one below a home folder the line writes the short way.
+pub fn named_files(line: &ShellLine<'_>, does: &LineClassification<'_>, folder: &str) -> Vec<String> {
+    let commands = commands_knowing(line, folder, &[TEMPORARY_VARIABLE]);
+    let (of_segments, of_groups) = commands.split_at(line.segments.len());
+    let writes_behind_group = line.compound_redirects.iter().any(shell::Redirect::writes_file);
+    let mut named = BTreeSet::new();
+    let mut follow = |word: &Option<String>, command: &Command| {
+        let path = word.as_deref().map(|word| from_folder(word, &command.folder));
+
+        named.extend(path.filter(|path| path.starts_with('/') && !is_temporary(path)));
+    };
+
+    for ((segment, does), command) in line.segments.iter().zip(&does.segments).zip(of_segments) {
+        let redirects = segment.redirects.iter().zip(&command.targets);
+
+        redirects.filter(|(redirect, _)| redirect.writes_file()).for_each(|(_, target)| follow(target, command));
+        changed_words(does, command).into_iter().for_each(|word| follow(word, command));
+    }
+
+    for group in of_groups.iter().filter(|_| writes_behind_group) {
+        group.targets.iter().for_each(|target| follow(target, group));
+    }
+
+    named.into_iter().take(NAMED_MOST).collect()
+}
+
 /// Whether the path lies in a folder for temporary files.
 pub fn is_temporary(path: &str) -> bool {
     TEMPORARY_FOLDERS.iter().any(|folder| is_in(folder, path)) || path.contains(JOURNAL_TEMPORARY)
@@ -109,24 +141,42 @@ fn writes_lasting_file(segment: &Segment<'_>, command: &Command) -> bool {
 
 /// Whether the command itself changes a file that stays, or files it does not name.
 fn changes_lasting_file(does: &SegmentClassification<'_>, command: &Command) -> bool {
-    let is_any_of = |actions: &[Action]| actions.iter().any(|action| does.actions.has(*action));
-
-    if !is_any_of(&CHANGES) || command.program.as_deref() == Some(MAKES_TEMPORARY) {
+    if !changes_files(does, command) {
         return false;
     }
 
-    if is_any_of(&NAMES_NONE) {
-        return true;
+    let changed = changed_words(does, command);
+
+    changed.is_empty() || changed.into_iter().any(|word| stays(word.as_deref(), command))
+}
+
+/// Whether the command itself changes files, other than one it makes for a moment.
+fn changes_files(does: &SegmentClassification<'_>, command: &Command) -> bool {
+    is_any_of(does, &CHANGES) && command.program.as_deref() != Some(MAKES_TEMPORARY)
+}
+
+/// The words of the command that name what it changes; none for one that changes nothing, or files it does not name.
+fn changed_words<'command>(
+    does: &SegmentClassification<'_>,
+    command: &'command Command,
+) -> Vec<&'command Option<String>> {
+    if !changes_files(does, command) || is_any_of(does, &NAMES_NONE) {
+        return Vec::new();
     }
 
     let is_option = |word: &Option<String>| word.as_deref().is_some_and(|word| word.starts_with('-'));
-    let words: Vec<_> = command.arguments.iter().filter(|word| !is_option(word)).collect();
-    let changed = match command.program.as_deref() {
-        Some(COPIES) => words.split_at(words.len().saturating_sub(1)).1,
-        _ => &words,
-    };
+    let mut words: Vec<_> = command.arguments.iter().filter(|word| !is_option(word)).collect();
 
-    changed.is_empty() || changed.iter().any(|word| stays(word.as_deref(), command))
+    if command.program.as_deref() == Some(COPIES) {
+        words.drain(..words.len().saturating_sub(1));
+    }
+
+    words
+}
+
+/// Whether the command does any of these.
+fn is_any_of(does: &SegmentClassification<'_>, actions: &[Action]) -> bool {
+    actions.iter().any(|action| does.actions.has(*action))
 }
 
 /// Whether what the word names stays; also for a word that is only known once the line runs.

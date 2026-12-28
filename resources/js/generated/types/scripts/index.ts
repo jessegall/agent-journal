@@ -544,6 +544,7 @@ hasTopBar: boolean,
 export type ScriptStorePanelData = {
 readonly title: string,
 readonly emptyLine: string,
+readonly moreLine: string | null,
 readonly clear: PageActionData,
 readonly items: ScriptStoreItemData[],
 };

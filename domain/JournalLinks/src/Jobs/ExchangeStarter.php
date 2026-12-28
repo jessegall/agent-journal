@@ -27,12 +27,16 @@ final class ExchangeStarter implements BusMessage, ShouldQueue
             return;
         }
 
+        $jobs = [];
+
         foreach (JournalLink::query()->withHostToReach()->get() as $link) {
             foreach ($link->triesIn(now()) as $seconds) {
-                $job = new ExchangeWithHost($link->id);
-
-                $queues->connection($job->connection)->later($seconds, $job);
+                $jobs[] = new ExchangeWithHost($link->id)->delay($seconds);
             }
+        }
+
+        if ($jobs !== []) {
+            $queues->connection($jobs[0]->connection)->bulk($jobs);
         }
     }
 }

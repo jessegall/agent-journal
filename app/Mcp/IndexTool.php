@@ -15,6 +15,7 @@ use App\Http\Filters\Contracts\ListFilter;
 use BackedEnum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Laravel\Mcp\Request;
@@ -92,10 +93,11 @@ abstract class IndexTool extends JournalTool
 
         $records = $this->pageOf($query, $page, self::pageSizeOf($request));
         $ownerNames = $this->namesOwner ? $names->namesOfOwners($records->getCollection()) : [];
+        $facts = $this->pageFactsOf($records->getCollection());
         $items = [];
 
         foreach ($records->items() as $record) {
-            $items[] = [...$itemOf($record), ...self::ownerOf($record, $ownerNames)];
+            $items[] = [...$itemOf($record), ...self::factsOf($record, $facts), ...self::ownerOf($record, $ownerNames)];
         }
 
         return Response::json([
@@ -104,6 +106,18 @@ abstract class IndexTool extends JournalTool
             'pageSize' => $records->perPage(),
             'total' => $records->total(),
         ]);
+    }
+
+    /**
+     * What the page read for the record beside its item; nothing for a record it has none of.
+     *
+     * @param  Model  $record
+     * @param  array<int|string, array<string, mixed>>  $facts
+     * @return array<string, mixed>
+     */
+    private static function factsOf(Model $record, array $facts): array
+    {
+        return Option::fromArraysValue($facts, $record->getKey())->getOrElse([]);
     }
 
     /**
@@ -185,6 +199,18 @@ abstract class IndexTool extends JournalTool
     protected function pageOf(Builder $query, int $page, int $size): LengthAwarePaginator
     {
         return $query->paginate($size, ['*'], 'page', $page);
+    }
+
+    /**
+     * What the items show from elsewhere, by the id of the record. It is read here at once for the whole page, as each
+     * item would ask for its own.
+     *
+     * @param  Collection<int, TModel>  $records
+     * @return array<int|string, array<string, mixed>>
+     */
+    protected function pageFactsOf(Collection $records): array
+    {
+        return [];
     }
 
     /**

@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Engine\Options\Option;
-use App\Engine\Shell\Contracts\ShellLineReader;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -32,12 +30,6 @@ final class JournalHookScriptTest extends EngineTestCase
         if (getenv('STARTS') !== false && ! is_file(getenv('STARTS'))) {
             touch(getenv('STARTS'));
             http_response_code((int) getenv('START_STATUS'));
-
-            return;
-        }
-
-        if ($_SERVER['REQUEST_URI'] === '/file-edits') {
-            file_put_contents(getenv('CHANGES'), file_get_contents('php://input'));
 
             return;
         }
@@ -966,51 +958,103 @@ final class JournalHookScriptTest extends EngineTestCase
         return $received;
     }
 
-    #[TestWith(['PreToolUse'])]
-    #[TestWith(['PostToolUse'])]
-    public function test_the_answer_around_a_shell_command_closes_its_output_while_files_are_still_looked_at(string $moment): void
+    public function test_the_answer_to_a_finished_line_closes_its_output_while_its_files_are_still_reported(): void
     {
-        File::copyDirectory(resource_path('terminal/lib'), "{$this->checkout}/lib");
-        File::put("{$this->checkout}/journal-file-scan.sh", "sleep 1\n: > \"{$this->checkout}/looked\"\n");
-        File::ensureDirectoryExists("{$this->checkout}/file-scan");
-        File::put("{$this->checkout}/file-scan/call-.main.toolu_1", '{}');
-        File::put("{$this->checkout}/router.php", self::ROUTER);
-        File::put("{$this->checkout}/payload", json_encode(['tool_name' => 'Bash', 'tool_use_id' => 'toolu_1'], JSON_THROW_ON_ERROR));
-
-        $reply = json_encode(['stdout' => 'A message.', 'exitCode' => 0], JSON_THROW_ON_ERROR);
-        $journal = MockServer::start("{$this->checkout}/router.php", ['REPLY' => $reply]);
-
-        File::put("{$this->checkout}/origin", $journal->address()."\n");
+        File::ensureDirectoryExists("{$this->checkout}/kept-files/session-1.main.toolu_1");
+        File::put("{$this->checkout}/journal-file-report.sh", "sleep 1\n: > \"{$this->checkout}/reported\"\n");
 
         // A driver reads until the output closes, as cat does. The sh of a Mac is bash, which keeps it open where others do not.
-        $read = 'bash --posix "$HOOK" claude "$MOMENT" < "$FOLDER/payload" | cat; [ ! -e "$FOLDER/looked" ] || echo " Too late."';
+        $read = 'bash --posix "$HOOK" codex PostToolUse < "$FOLDER/payload" | cat; [ ! -e "$FOLDER/reported" ] || echo " Too late."';
 
-        $result = Process::env([
-            'HOOK' => base_path('app/Drivers/resources/journal-hook.sh'),
-            'MOMENT' => $moment,
-            'FOLDER' => $this->checkout,
-            'JOURNAL_PROJECT_ROOT' => $this->checkout,
-            'JOURNAL_ORIGIN_FILE' => "{$this->checkout}/origin",
-            'JOURNAL_TOKEN' => 'token',
-            'JOURNAL_BUNDLE' => $this->checkout,
-            'JOURNAL_SERVER_FOLDER' => $this->checkout,
-        ])->run(['sh', '-c', $read]);
-
-        $journal->stop();
-
-        $this->assertSame('A message.', $result->output());
+        $this->assertSame('A message.', $this->runOnFiles($read, ['stdout' => 'A message.', 'exitCode' => 0])->output());
     }
 
-    public function test_a_command_the_journal_refuses_keeps_no_state_of_the_files(): void
+    #[TestWith([['stderr' => 'Not now.', 'exitCode' => 2, 'follows' => ['notes.md']], 'PreToolUse', 2])]
+    #[TestWith([['exitCode' => 0], 'PreToolUse', 0])]
+    #[TestWith([['exitCode' => 0], 'PostToolUse', 0])]
+    public function test_a_refused_line_and_one_that_names_no_files_keep_nothing_and_report_nothing(array $reply, string $moment, int $exitCode): void
+    {
+        File::ensureDirectoryExists($this->checkout);
+        File::put("{$this->checkout}/journal-file-report.sh", ": > \"{$this->checkout}/reported\"\n");
+
+        $result = $this->runOnFiles("sh \"\$HOOK\" codex {$moment} < \"\$FOLDER/payload\"", $reply);
+
+        $this->assertSame($exitCode, $result->exitCode());
+        $this->assertDirectoryDoesNotExist("{$this->checkout}/kept-files");
+        $this->assertFileDoesNotExist("{$this->checkout}/reported");
+    }
+
+    public function test_the_files_a_line_names_are_kept_before_it_runs_and_reported_once_it_ended(): void
+    {
+        File::ensureDirectoryExists($this->checkout);
+        posix_mkfifo("{$this->checkout}/steps", 0600);
+
+        File::put("{$this->checkout}/notes.md", "one\n");
+        File::put("{$this->checkout}/outside.md", "secret\n");
+        File::link("{$this->checkout}/outside.md", "{$this->checkout}/link.md");
+
+        File::put("{$this->checkout}/journal-file-report.sh", <<<SH
+            cd "\$1" && { echo "\${1##*/} \$2 \$3"; head -n 9 names 1 2 3 2> /dev/null; ls; } > "{$this->checkout}/steps"
+            SH);
+
+        $follows = ["{$this->checkout}/notes.md", "{$this->checkout}/new.md", "{$this->checkout}/link.md"];
+
+        $run = 'sh "$HOOK" codex PreToolUse < "$FOLDER/payload"; echo two > "$FOLDER/notes.md"; '
+            .'sh "$HOOK" codex PostToolUse < "$FOLDER/payload"; cat "$FOLDER/steps"';
+
+        $printed = $this->runOnFiles($run, ['exitCode' => 0, 'follows' => $follows])->output();
+
+        $this->assertSame(implode("\n", [
+            "ended-session-1.main.toolu_1 toolu_1 {$this->checkout}",
+            '==> names <==',
+            ...$follows,
+            '',
+            '==> 1 <==',
+            'one',
+            '1',
+            'names',
+            '',
+        ]), $printed);
+    }
+
+    public function test_only_what_was_kept_for_the_agent_itself_goes_with_its_turn(): void
+    {
+        $names = ['session-1.main.a', 'ended-session-1.main.b', 'session-1.helper.c', 'session-2.main.d'];
+
+        foreach ($names as $name) {
+            File::ensureDirectoryExists("{$this->checkout}/kept-files/{$name}");
+        }
+
+        $this->runOnFiles('sh "$HOOK" codex Stop < "$FOLDER/payload"', ['exitCode' => 0])->throw();
+
+        $this->assertSame(
+            ['ended-session-1.main.b', 'session-1.helper.c', 'session-2.main.d'],
+            array_map(basename(...), File::directories("{$this->checkout}/kept-files")),
+        );
+    }
+
+    /**
+     * Runs a line with the hook of a shell tool on the user's machine, against a journal that gives the reply.
+     *
+     * @param  string  $line
+     * @param  array<string, mixed>  $reply
+     * @return ProcessResult
+     */
+    private function runOnFiles(string $line, array $reply): ProcessResult
     {
         File::copyDirectory(resource_path('terminal/lib'), "{$this->checkout}/lib");
-
-        File::put("{$this->checkout}/journal-file-scan.sh", ": > \"{$this->checkout}/looks\"\n");
         File::put("{$this->checkout}/router.php", self::ROUTER);
-        File::put("{$this->checkout}/payload", json_encode(['tool_name' => 'Bash', 'tool_use_id' => 'toolu_1'], JSON_THROW_ON_ERROR));
+        File::put("{$this->checkout}/payload", json_encode([
+            'session_id' => 'session-1',
+            'cwd' => $this->checkout,
+            'tool_name' => 'Bash',
+            'tool_use_id' => 'toolu_1',
+        ], JSON_THROW_ON_ERROR));
 
-        $reply = json_encode(['stderr' => 'Not now.', 'exitCode' => 2], JSON_THROW_ON_ERROR);
-        $journal = MockServer::start("{$this->checkout}/router.php", ['REPLY' => $reply]);
+        $journal = MockServer::start(
+            "{$this->checkout}/router.php",
+            ['REPLY' => json_encode($reply, JSON_THROW_ON_ERROR)],
+        );
 
         File::put("{$this->checkout}/origin", $journal->address()."\n");
 
@@ -1022,262 +1066,11 @@ final class JournalHookScriptTest extends EngineTestCase
             'JOURNAL_TOKEN' => 'token',
             'JOURNAL_BUNDLE' => $this->checkout,
             'JOURNAL_SERVER_FOLDER' => $this->checkout,
-        ])->run(['sh', '-c', 'sh "$HOOK" claude PreToolUse < "$FOLDER/payload"']);
+        ])->run(['sh', '-c', $line]);
 
         $journal->stop();
 
-        $this->assertSame(2, $result->exitCode());
-        $this->assertSame('Not now.', $result->errorOutput());
-        $this->assertFileDoesNotExist("{$this->checkout}/looks");
-        $this->assertDirectoryDoesNotExist("{$this->checkout}/file-scan");
-    }
-
-    public function test_after_an_edit_in_a_terminal_the_scan_hears_which_files_the_driver_reported(): void
-    {
-        $payload = json_encode([
-            'session_id' => 'session-1',
-            'tool_name' => 'Edit',
-            'tool_use_id' => 'toolu_1',
-            'tool_input' => ['file_path' => "{$this->checkout}/notes.md"],
-        ], JSON_THROW_ON_ERROR);
-
-        posix_mkfifo("{$this->checkout}/steps", 0600);
-
-        File::copyDirectory(resource_path('terminal/lib'), "{$this->checkout}/lib");
-        File::put("{$this->checkout}/journal-file-scan.sh", "echo \"$*\" > \"{$this->checkout}/steps\"\n");
-        File::put("{$this->checkout}/router.php", self::ROUTER);
-        File::put("{$this->checkout}/payload", $payload);
-
-        // A command of another agent that runs meanwhile.
-        File::ensureDirectoryExists("{$this->checkout}/file-scan");
-        File::put("{$this->checkout}/file-scan/call-session-2.main.toolu_9", '{}');
-
-        $reply = json_encode(['exitCode' => 0], JSON_THROW_ON_ERROR);
-        $journal = MockServer::start("{$this->checkout}/router.php", ['REPLY' => $reply]);
-
-        File::put("{$this->checkout}/origin", $journal->address()."\n");
-
-        $result = Process::env([
-            'HOOK' => base_path('app/Drivers/resources/journal-hook.sh'),
-            'FOLDER' => $this->checkout,
-            'JOURNAL_PROJECT_ROOT' => $this->checkout,
-            'JOURNAL_ORIGIN_FILE' => "{$this->checkout}/origin",
-            'JOURNAL_TOKEN' => 'token',
-            'JOURNAL_BUNDLE' => $this->checkout,
-            'JOURNAL_SERVER_FOLDER' => $this->checkout,
-        ])->run(['sh', '-c', 'sh "$HOOK" claude PostToolUse < "$FOLDER/payload"; cat "$FOLDER/steps"']);
-
-        $journal->stop();
-
-        $this->assertSame("edited session-1.main.toolu_1\n", $result->output());
-        $this->assertJsonStringEqualsJsonFile("{$this->checkout}/file-scan/edit-session-1.main.toolu_1", $payload);
-    }
-
-    public function test_a_command_in_a_copy_of_the_agent_alone_has_one_look_at_the_files_after_it(): void
-    {
-        $copy = "{$this->checkout}/.local/share/journal/worktrees/ada/shop";
-
-        $payload = json_encode([
-            'session_id' => 'session-1',
-            'cwd' => $copy,
-            'tool_name' => 'Bash',
-            'tool_use_id' => 'toolu_1',
-            'tool_input' => ['command' => 'make'],
-        ], JSON_THROW_ON_ERROR);
-
-        posix_mkfifo("{$this->checkout}/steps", 0600);
-
-        File::ensureDirectoryExists($copy);
-        File::copyDirectory(resource_path('terminal/lib'), "{$this->checkout}/lib");
-        File::put("{$this->checkout}/journal-file-scan.sh", "echo \"$*\" > \"{$this->checkout}/steps\"\n");
-        File::put("{$this->checkout}/router.php", self::ROUTER);
-        File::put("{$this->checkout}/payload", $payload);
-
-        $journal = MockServer::start(
-            "{$this->checkout}/router.php",
-            ['REPLY' => json_encode(['exitCode' => 0], JSON_THROW_ON_ERROR)],
-        );
-
-        File::put("{$this->checkout}/origin", $journal->address()."\n");
-
-        $run = 'for moment in PreToolUse PostToolUse; do sh "$HOOK" claude "$moment" < "$FOLDER/payload"; done; '
-            .'cat "$FOLDER/steps"';
-
-        $result = Process::env([
-            'HOME' => $this->checkout,
-            'HOOK' => base_path('app/Drivers/resources/journal-hook.sh'),
-            'FOLDER' => $this->checkout,
-            'JOURNAL_PROJECT_ROOT' => $copy,
-            'JOURNAL_ORIGIN_FILE' => "{$this->checkout}/origin",
-            'JOURNAL_TOKEN' => 'token',
-            'JOURNAL_BUNDLE' => $this->checkout,
-            'JOURNAL_SERVER_FOLDER' => $this->checkout,
-        ])->run(['sh', '-c', $run]);
-
-        $journal->stop();
-
-        $this->assertSame("after copy-session-1.main.toolu_1 {$copy}\n", $result->output());
-    }
-
-    public function test_an_edit_while_a_command_runs_in_the_copy_of_another_agent_needs_no_scan(): void
-    {
-        $payload = json_encode([
-            'session_id' => 'session-1',
-            'tool_name' => 'Edit',
-            'tool_use_id' => 'toolu_1',
-            'tool_input' => ['file_path' => "{$this->checkout}/notes.md"],
-        ], JSON_THROW_ON_ERROR);
-
-        File::ensureDirectoryExists("{$this->checkout}/file-scan");
-        File::put("{$this->checkout}/file-scan/call-copy-session-2.main.toolu_9", '{}');
-
-        $this->relay(['exitCode' => 0], 'PostToolUse', $payload, checkout: $this->checkout, environment: [
-            'JOURNAL_SERVER_FOLDER' => $this->checkout,
-        ]);
-
-        $this->assertFileDoesNotExist("{$this->checkout}/file-scan/edit-session-1.main.toolu_1");
-    }
-
-    public function test_an_edit_while_no_command_runs_needs_no_scan(): void
-    {
-        $payload = json_encode([
-            'session_id' => 'session-1',
-            'tool_name' => 'Edit',
-            'tool_use_id' => 'toolu_1',
-            'tool_input' => ['file_path' => "{$this->checkout}/notes.md"],
-        ], JSON_THROW_ON_ERROR);
-
-        $this->relay(['exitCode' => 0], 'PostToolUse', $payload, checkout: $this->checkout, environment: [
-            'JOURNAL_SERVER_FOLDER' => $this->checkout,
-        ]);
-
-        $this->assertFileDoesNotExist("{$this->checkout}/file-scan/edit-session-1.main.toolu_1");
-    }
-
-    public function test_only_the_calls_of_the_agent_itself_that_never_ended_go_with_its_turn(): void
-    {
-        $payload = json_encode(['session_id' => 'session-1', 'prompt' => 'Go on.'], JSON_THROW_ON_ERROR);
-
-        File::copyDirectory(resource_path('terminal/lib'), "{$this->checkout}/lib");
-        File::put("{$this->checkout}/journal-file-scan.sh", '');
-        File::put("{$this->checkout}/router.php", self::ROUTER);
-        File::put("{$this->checkout}/payload", $payload);
-        File::ensureDirectoryExists("{$this->checkout}/file-scan");
-
-        foreach (['call-session-1.main.a', 'call-session-1.main.b', 'ended-session-1.main.b'] as $mark) {
-            File::put("{$this->checkout}/file-scan/{$mark}", '{}');
-        }
-
-        File::put("{$this->checkout}/file-scan/call-session-1.helper.c", '{}');
-        File::put("{$this->checkout}/file-scan/call-session-2.main.d", '{}');
-
-        $reply = json_encode(['exitCode' => 0], JSON_THROW_ON_ERROR);
-        $journal = MockServer::start("{$this->checkout}/router.php", ['REPLY' => $reply]);
-
-        File::put("{$this->checkout}/origin", $journal->address()."\n");
-
-        Process::env([
-            'HOOK' => base_path('app/Drivers/resources/journal-hook.sh'),
-            'FOLDER' => $this->checkout,
-            'JOURNAL_PROJECT_ROOT' => $this->checkout,
-            'JOURNAL_ORIGIN_FILE' => "{$this->checkout}/origin",
-            'JOURNAL_TOKEN' => 'token',
-            'JOURNAL_BUNDLE' => $this->checkout,
-            'JOURNAL_SERVER_FOLDER' => $this->checkout,
-        ])->run(['sh', '-c', 'sh "$HOOK" claude UserPromptSubmit < "$FOLDER/payload"'])->throw();
-
-        $journal->stop();
-
-        $this->assertSame(
-            ['call-session-1.helper.c', 'call-session-1.main.b', 'call-session-2.main.d'],
-            array_map(basename(...), File::glob("{$this->checkout}/file-scan/call-*")),
-        );
-    }
-
-    /**
-     * Shell lines, with the files they change in a repository that holds notes.md and move.sh.
-     *
-     * @return array<string, array{string, list<string>}>
-     */
-    public static function linesInARepository(): array
-    {
-        return [
-            'a reading line' => ['cat notes.md | grep one; git status --short', []],
-            'a redirect' => ['cat notes.md > copy.md', ['copy.md']],
-            'tee behind a reader' => ['cat notes.md | tee copy.md', ['copy.md']],
-            'sed in place' => ["sed -i.log 's/one/three/' notes.md", ['notes.md']],
-            'sed that writes' => ["sed -n 'w copy.md' notes.md", ['copy.md']],
-            'a script' => ['sh move.sh', ['copy.md', 'notes.md']],
-            'a subshell' => ['(ls; echo two >> notes.md)', ['notes.md']],
-            'a substitution' => ['echo "$(touch copy.md)"', ['copy.md']],
-        ];
-    }
-
-    /**
-     * The line goes through the whole way: the journal's answer, the hook before it, the line itself, the hook after it.
-     *
-     * @param  string  $line
-     * @param  list<string>  $changed
-     */
-    #[DataProvider('linesInARepository')]
-    public function test_only_a_line_proven_to_read_leaves_no_call_and_every_other_one_reports_its_files(string $line, array $changed): void
-    {
-        $project = "{$this->checkout}/project";
-
-        File::ensureDirectoryExists($project);
-        File::put("{$project}/notes.md", "one\n");
-        File::put("{$project}/move.sh", "mv notes.md copy.md\n");
-        File::put("{$project}/.gitignore", "*.log\n");
-        File::copyDirectory(resource_path('terminal/lib'), "{$this->checkout}/lib");
-        File::copy(base_path('app/Drivers/resources/journal-file-scan.sh'), "{$this->checkout}/journal-file-scan.sh");
-        File::put("{$this->checkout}/router.php", self::ROUTER);
-        File::put("{$this->checkout}/payload", json_encode([
-            'tool_name' => 'Bash',
-            'tool_use_id' => 'toolu_1',
-            'cwd' => $project,
-            'tool_input' => ['command' => $line],
-        ], JSON_THROW_ON_ERROR));
-
-        posix_mkfifo("{$this->checkout}/changes", 0600);
-
-        $read = $this->app->make(ShellLineReader::class)->read($line);
-        $isReading = $read->isReadOnly;
-        $journal = MockServer::start("{$this->checkout}/router.php", [
-            'REPLY' => json_encode(['exitCode' => 0, ...($isReading ? ['isReadOnly' => true] : [])], JSON_THROW_ON_ERROR),
-            'CHANGES' => "{$this->checkout}/changes",
-        ]);
-
-        File::put("{$this->checkout}/origin", $journal->address()."\n");
-
-        $in = Process::path($project)->env([
-            'HOOK' => base_path('app/Drivers/resources/journal-hook.sh'),
-            'PAYLOAD' => "{$this->checkout}/payload",
-            'JOURNAL_PROJECT_ROOT' => $project,
-            'JOURNAL_ORIGIN_FILE' => "{$this->checkout}/origin",
-            'JOURNAL_TOKEN' => 'token',
-            'JOURNAL_BUNDLE' => $this->checkout,
-            'JOURNAL_SERVER_FOLDER' => $this->checkout,
-        ]);
-
-        $commit = 'git init -q . && git add -A && git -c user.name=Test -c user.email=test@journal.test commit -qm first';
-
-        $in->run(['bash', '-c', $commit])->throw();
-        $in->run(['bash', '-c', 'sh "$JOURNAL_BUNDLE/journal-file-scan.sh" renew "$JOURNAL_PROJECT_ROOT"'])->throw();
-        $in->run(['bash', '-c', 'sh "$HOOK" claude PreToolUse < "$PAYLOAD"'])->throw();
-
-        $keptCalls = File::glob("{$this->checkout}/file-scan/call-*");
-
-        $in->run(['bash', '-c', $line])->throw();
-        $in->run(['bash', '-c', 'sh "$HOOK" claude PostToolUse < "$PAYLOAD"'])->throw();
-
-        $reported = $changed === []
-            ? []
-            : json_decode((string) file_get_contents("{$this->checkout}/changes"), true, flags: JSON_THROW_ON_ERROR)['files'];
-
-        $journal->stop();
-
-        $this->assertSame($changed, array_column($reported, 'path'));
-        $this->assertCount($changed === [] ? 0 : 1, $keptCalls);
+        return $result;
     }
 
     /**

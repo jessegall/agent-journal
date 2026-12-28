@@ -35,25 +35,36 @@ final readonly class TemporaryVolumeCleaner
      */
     public function __invoke(): void
     {
+        $volumesByActor = [];
+
         foreach ($this->docker->volumes($this->installation->value()) as $volume) {
             if (! $volume->hasPurpose(VolumePurpose::Temporary->value)) {
                 continue;
             }
 
-            foreach ($volume->storageId()->filter(self::isLeft(...)) as $actorId) {
+            foreach ($volume->storageId() as $actorId) {
+                $volumesByActor[$actorId][] = $volume;
+            }
+        }
+
+        if ($volumesByActor === []) {
+            return;
+        }
+
+        $oldest = CarbonImmutable::now()->subHours(self::KEPT_HOURS);
+
+        $workingIds = DriverRun::query()
+            ->forActors(array_keys($volumesByActor))
+            ->changedSince($oldest)
+            ->distinct()
+            ->pluck('actor_id')
+            ->all();
+
+        foreach (array_diff(array_keys($volumesByActor), $workingIds) as $actorId) {
+            foreach ($volumesByActor[$actorId] as $volume) {
                 rescue(fn () => $this->idleAgents->run($actorId, fn () => $this->remove($volume)));
             }
         }
-    }
-
-    /**
-     * Whether no run of the agent changed for that long.
-     */
-    private static function isLeft(string $actorId): bool
-    {
-        $oldest = CarbonImmutable::now()->subHours(self::KEPT_HOURS);
-
-        return DriverRun::query()->forActors([$actorId])->changedSince($oldest)->doesntExist();
     }
 
     /**

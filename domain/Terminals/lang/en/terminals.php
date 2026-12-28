@@ -175,10 +175,6 @@ return [
     'domain.description' => 'Work with agents in your own terminal, with the same chats and records as in the browser.',
     'domain.title' => 'Terminals',
 
-    // ----------[ Lost Process Ended ]----------
-
-    'lost_process_ended' => 'Ended · Result unknown',
-
     // ----------[ Lost Schedules ]----------
 
     'lost_schedules.text' => "Your terminal started again, and what you scheduled in it may be gone. Look which of these still run, such as with CronList, and set again what you still need:\n:prompts",

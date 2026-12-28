@@ -12,8 +12,8 @@ use App\Engine\States\Enums\HookType;
 use Override;
 
 /**
- * The file watcher of Codex running on the user's own machine: the files an apply_patch call changed, read from the
- * patch text it was given, as Codex has no hook for file changes.
+ * The file watcher of Codex: the files an apply_patch call changed, read from the patch text it was given, as Codex has
+ * no hook for file changes. The hook script reports what a shell line changed (journal-file-report.sh).
  */
 final readonly class CodexPatchWatcher implements FileWatcher
 {

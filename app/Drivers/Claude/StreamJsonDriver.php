@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\Concerns\CleansUpContainer;
-use App\Drivers\FolderScanWatcher;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
@@ -143,7 +142,7 @@ final readonly class StreamJsonDriver implements LaunchableDriver
     #[Override]
     public function fileWatcher(): FileWatcher
     {
-        return new FolderScanWatcher();
+        return new ClaudeHookWatcher();
     }
 
     /**

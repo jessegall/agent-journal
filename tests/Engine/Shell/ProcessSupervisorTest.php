@@ -510,7 +510,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->assertSame([$process->id], $this->requestedInRound());
     }
 
-    public function test_the_agent_is_asked_about_a_process_that_prints_or_computes_only_every_hour(): void
+    public function test_the_agent_is_asked_about_a_process_that_prints_or_computes_once_it_runs_long_and_every_hour(): void
     {
         $this->workingAgent();
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 3));
@@ -520,13 +520,25 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $waiting = $this->runningProcess();
 
         $this->dispatch(new UpdateProcessCommand($waiting->id, UpdateProcessData::new(ProcessType::Monitor)));
-        $this->superviseMinutes(1, 59, [$computing->id => 10, $waiting->id => 0], $printing);
+        $this->superviseMinutes(1, 14, [$computing->id => 10, $waiting->id => 0], $printing);
 
         $this->assertSame([$waiting->id], array_keys($this->requestTimes()));
 
+        $this->superviseMinutes(15, 15, [$computing->id => 10, $waiting->id => 0], $printing);
+
+        $timesOnceLong = $this->requestTimes();
+
+        $this->assertSame([$computing->id, $printing->id, $waiting->id], array_keys($timesOnceLong));
+
+        $this->superviseMinutes(16, 59, [$computing->id => 10, $waiting->id => 0], $printing);
+
+        $this->assertSame($timesOnceLong[$computing->id], $this->requestTimes()[$computing->id]);
+        $this->assertSame($timesOnceLong[$printing->id], $this->requestTimes()[$printing->id]);
+
         $this->superviseMinutes(60, 60, [$computing->id => 10], $printing);
 
-        $this->assertSame([$computing->id, $printing->id, $waiting->id], array_keys($this->requestTimes()));
+        $this->assertNotSame($timesOnceLong[$computing->id], $this->requestTimes()[$computing->id]);
+        $this->assertNotSame($timesOnceLong[$printing->id], $this->requestTimes()[$printing->id]);
     }
 
     public function test_a_command_the_driver_moved_to_the_background_is_asked_about_as_well(): void

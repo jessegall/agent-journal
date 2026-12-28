@@ -14,8 +14,8 @@ use App\Engine\States\Enums\HookType;
 use Override;
 
 /**
- * The file watcher of Claude running on the user's own machine: the file an edit tool changed, read from the patch
- * its finished hook call answers with.
+ * The file watcher of Claude: the file an edit tool changed and the files a shell line changed, read from what the
+ * finished hook call answers with.
  */
 final readonly class ClaudeHookWatcher implements FileWatcher
 {
@@ -25,13 +25,15 @@ final readonly class ClaudeHookWatcher implements FileWatcher
     #[Override]
     public function changesOf(HookCall $call): array
     {
-        $isFinishedEdit = $call->isOf(HookType::ToolFinished) && $call->toolType->is(ToolType::Write);
-
-        if (! $isFinishedEdit) {
+        if (! $call->isOf(HookType::ToolFinished)) {
             return [];
         }
 
-        return self::changesOfEdit(ClaudeEdit::of($call->payload));
+        return match ($call->toolType) {
+            ToolType::Write => self::changesOfEdit(ClaudeEdit::of($call->payload)),
+            ToolType::Shell => ClaudeLineEdits::of($call->payload)->changes(),
+            default => [],
+        };
     }
 
     /**

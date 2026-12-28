@@ -87,6 +87,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> inTalkOf(self $comment)
  * @method static \App\Engine\Domains\ModelQuery<static> lastNumbers(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -565,6 +566,32 @@ final class Comment extends RootModel implements
     protected function startingThreads(Builder $query): void
     {
         $query->whereNull('parent_comment_id');
+    }
+
+    /**
+     * Limits the comments to the talk the comment stands in: the one that starts it, and every answer below that one.
+     *
+     * @param  Builder<self>  $query
+     * @param  self  $comment
+     */
+    #[Scope]
+    protected function inTalkOf(Builder $query, self $comment): void
+    {
+        $query->whereRaw(<<<'SQL'
+            comments.id in (
+                with recursive above (id, parent_id) as (
+                    select id, parent_comment_id from comments where id = ?
+                    union
+                    select comments.id, comments.parent_comment_id
+                    from comments join above on comments.id = above.parent_id
+                ), talk (id) as (
+                    select id from above where parent_id is null
+                    union
+                    select comments.id from comments join talk on comments.parent_comment_id = talk.id
+                )
+                select id from talk
+            )
+            SQL, [$comment->id]);
     }
 
     /**

@@ -14,11 +14,12 @@ use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Core\Agents\Http\Layouts\AgentPanelPageLayout;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Scripts\Data\ScriptStorePanelData;
-use Domain\Scripts\Events\ScriptEvent;
-use Domain\Scripts\Events\ScriptStoreValueEvent;
 use Domain\Scripts\Http\Requests\AgentStoreRequest;
 use Domain\Scripts\Http\Resolvers\AgentStorePanelDataResolver;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -31,12 +32,17 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Policy(Agent::class, Authorize::Read)]
 final class AgentStorePage extends AgentPanelPageLayout
 {
+    #[Hidden, FromContainer(AgentStorePanelDataResolver::class)]
+    public AgentStorePanelDataResolver $storePanel;
+
     /**
-     * @var LiveProp|ScriptStorePanelData
+     * What scripts keep for this agent, reloaded for its own values and listed scripts.
      */
-    #[DataResolver(AgentStorePanelDataResolver::class, reloadSignals: [
-        ScriptEvent::class,
-        ScriptStoreValueEvent::class,
-    ])]
-    public LiveProp|ScriptStorePanelData $store;
+    #[Computed]
+    public LiveProp|ScriptStorePanelData $store {
+        get => DataResolver::liveReadWithLateEvents(
+            $this->storePanel->resolve(...),
+            $this->storePanel->reloadEvents(...),
+        );
+    }
 }

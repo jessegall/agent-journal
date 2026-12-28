@@ -17,6 +17,7 @@ use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\Http\Requests\ScriptStoreRequest;
 use Domain\Scripts\Http\Resolvers\ScriptStorePanelDataResolver;
 use Domain\Scripts\Models\Script;
+use Domain\Scripts\Nodes\StoreNode;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -50,13 +51,21 @@ final class ScriptStorePage extends ScriptPanelPageLayout
      */
     private function storeEvents(): array
     {
-        $groups = [ScriptEvent::class, ScriptStoreValueEvent::class];
         $script = $this->request->record();
+        $place = RecordReference::to(Script::class, $script->id);
 
-        if ($script->sharedStores() === []) {
-            return DataResolver::broadcastNamesAt($groups, [RecordReference::to(Script::class, $script->id)]);
+        $sharedPlaces = array_map(
+            static fn (StoreNode $store): RecordReference => new RecordReference('sharedStore', $store->name),
+            $script->sharedStores(),
+        );
+
+        if ($sharedPlaces === []) {
+            return DataResolver::broadcastNamesAt([ScriptEvent::class, ScriptStoreValueEvent::class], [$place]);
         }
 
-        return array_map(DataResolver::broadcastNameOf(...), $groups);
+        return [
+            DataResolver::broadcastNameOf(ScriptEvent::class),
+            ...DataResolver::broadcastNamesAt([ScriptStoreValueEvent::class], [$place, ...$sharedPlaces]),
+        ];
     }
 }

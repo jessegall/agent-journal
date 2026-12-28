@@ -50,6 +50,23 @@ final class BundleFilesTest extends EngineTestCase
         $this->assertFileDoesNotExist($folder.'/history.bundle');
     }
 
+    public function test_received_parts_and_the_assembled_upload_can_be_removed_separately(): void
+    {
+        $files = $this->bundleFiles();
+        $projectId = (string) Str::ulid();
+        $bundleId = (string) Str::ulid();
+        $folder = $files->openFolder($projectId, $bundleId);
+        File::put("{$folder}/received.bundle", 'verified');
+        File::put("{$folder}/part-0", 'verified');
+        File::put("{$folder}/history.bundle", 'ready for its reader');
+
+        $files->forgetReceived($projectId, $bundleId);
+
+        $this->assertFileDoesNotExist("{$folder}/received.bundle");
+        $this->assertFileDoesNotExist("{$folder}/part-0");
+        $this->assertFileExists("{$folder}/history.bundle");
+    }
+
     /**
      * The bundle store in an empty folder for this test.
      */

@@ -13,7 +13,7 @@ const COMMANDS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/Engine/
 const VERDICTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/Fixtures/ToolCards/lines.json");
 
 /// An agent of Claude Code that may do everything.
-const RUNNING: Running = Running { takes_rewritten_lines: true, is_unrestricted: true };
+const RUNNING: Running<'_> = Running { takes_rewritten_lines: true, is_unrestricted: true, follows_in: None };
 
 #[test]
 fn a_kept_command_that_is_answered_here_gets_the_verdict_of_php() {

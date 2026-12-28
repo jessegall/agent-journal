@@ -11,12 +11,14 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(OutsidePathReader::class)]
 final class OutsidePathReaderTest extends EngineTestCase
 {
-    use SeedsAccounts;
+    use CountsDatabaseQueries;
+    use SeedsAssignments;
 
     /**
      * The folder the agent works in.
@@ -64,6 +66,27 @@ final class OutsidePathReaderTest extends EngineTestCase
         );
 
         $this->assertFalse($this->isOpenTo($agent->actorId(), '/Users/ada/plans'));
+    }
+
+    public function test_the_folders_of_briefs_and_messages_are_named_from_the_ids_of_the_briefs_alone(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily(brief: 'Read /Users/ada/plans.');
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->asActor($parent, fn () => $inboxes->send($inboxId, 'Also read /Users/ada/new-work.'));
+
+        $folders = [];
+        $queries = $this->queriesOn('agent_assignments', function () use ($child, &$folders): void {
+            $reach = FolderReach::from(self::FOLDER);
+            $reader = $this->app->make(OutsidePathReader::class);
+
+            $folders = $reader->foldersNamedTo($child->actorId, $reach);
+        });
+
+        $this->assertContains('/Users/ada/plans', $folders);
+        $this->assertContains('/Users/ada/new-work', $folders);
+        $this->assertCount(1, $queries);
+        $this->assertStringStartsWith('select "message_id" from "agent_assignments"', $queries[0]);
     }
 
     /**

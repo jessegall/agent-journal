@@ -149,6 +149,21 @@ final class PinMessageLinksTest extends EngineTestCase
         $this->assertCount(4, $searches);
     }
 
+    public function test_the_listener_reads_the_inbox_once_for_all_links_in_a_message(): void
+    {
+        $queries = $this->queriesOn('inboxes', fn () => $this->write(
+            $this->agent,
+            'https://one.example https://two.example https://three.example',
+        ));
+        $reads = array_filter(
+            $queries,
+            static fn (string $query): bool => str_ends_with($query, '"inboxes"."id" = ? limit 1'),
+        );
+
+        // The other one is of the command that writes the message.
+        $this->assertCount(2, $reads);
+    }
+
     /**
      * What the pins of the chat open with their words, the first first.
      *

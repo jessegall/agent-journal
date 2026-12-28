@@ -112,6 +112,7 @@ return [
     'process_check.idle' => 'not in use',
     'process_check.minutes_ago' => ':minutes min ago',
     'process_check.nothing' => 'none yet',
+    'process_check.of_child' => ':agent still runs ":name" (process :process), for :minutes min now. Last output: :output. Processor: :processor. Look with processes_read whether it moves. Stuck: processes_stop, or write to :agent. Fine: go on.',
     'process_check.started_agent' => 'Check your subagent’s command ":name" (process :process). It has run for :minutes min. Last output: :output. Processor: :processor. Is it still doing useful work that will end, or is it stuck? Look with processes_read.',
     'process_check.unknown' => 'unknown',
     'process_check.working' => 'in use',

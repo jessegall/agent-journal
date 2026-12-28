@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\EngineTestCase;
@@ -24,6 +25,12 @@ trait PlaysRemoteServer
      * @var list<string>
      */
     private array $turnedDownTokens = [];
+
+    private int $refreshStatus = 200;
+
+    private int $discoveryStatus = 200;
+
+    private bool $refreshConnectionFails = false;
 
     use SeedsServices;
 
@@ -83,26 +90,44 @@ trait PlaysRemoteServer
                 ])
                 : Http::response('', 404),
             'tools.weather.example/.well-known/*' => Http::response('', 404),
-            'login.weather.example/.well-known/*' => Http::response([
-                'issuer' => $login,
-                'authorization_endpoint' => "{$login}/authorize",
-                'token_endpoint' => "{$login}/token",
-                'registration_endpoint' => "{$login}/register",
-                'response_types_supported' => ['code'],
-                'code_challenge_methods_supported' => ['S256'],
-                'token_endpoint_auth_methods_supported' => ['none'],
-                ...$openSignIn->getOrElse([]),
-            ]),
+            'login.weather.example/.well-known/*' => function () use ($login, $openSignIn): PromiseInterface {
+                if ($this->discoveryStatus !== 200) {
+                    return Http::response('', $this->discoveryStatus);
+                }
+
+                return Http::response([
+                    'issuer' => $login,
+                    'authorization_endpoint' => "{$login}/authorize",
+                    'token_endpoint' => "{$login}/token",
+                    'registration_endpoint' => "{$login}/register",
+                    'response_types_supported' => ['code'],
+                    'code_challenge_methods_supported' => ['S256'],
+                    'token_endpoint_auth_methods_supported' => ['none'],
+                    ...$openSignIn->getOrElse([]),
+                ]);
+            },
             'login.weather.example/register' => Http::response([
                 'client_id' => 'journal-of-the-tests',
                 'token_endpoint_auth_method' => 'none',
             ], 201),
-            'login.weather.example/token' => static fn (Request $request): PromiseInterface => Http::response([
-                'access_token' => $request['grant_type'] === 'refresh_token' ? self::NEXT_TOKEN : self::FIRST_TOKEN,
-                'token_type' => 'Bearer',
-                'refresh_token' => 'fake-refresh-token-for-tests',
-                'expires_in' => 36_000,
-            ]),
+            'login.weather.example/token' => function (Request $request): PromiseInterface {
+                if ($request['grant_type'] === 'refresh_token' && $this->refreshConnectionFails) {
+                    throw new ConnectionException('The token service did not answer.');
+                }
+
+                if ($request['grant_type'] === 'refresh_token' && $this->refreshStatus !== 200) {
+                    return Http::response('', $this->refreshStatus);
+                }
+
+                $accessToken = $request['grant_type'] === 'refresh_token' ? self::NEXT_TOKEN : self::FIRST_TOKEN;
+
+                return Http::response([
+                    'access_token' => $accessToken,
+                    'token_type' => 'Bearer',
+                    'refresh_token' => 'fake-refresh-token-for-tests',
+                    'expires_in' => 36_000,
+                ]);
+            },
         ]);
     }
 

@@ -18,9 +18,18 @@ interface ProfileGrant
     public function label(): string;
 
     /**
-     * Everything that can be chosen now.
+     * What a page offers for the grant. Of many only the first by name, with those that are chosen already.
      *
+     * @param  list<string>  $chosen
      * @return list<CreationOptionData>
      */
-    public function options(): array;
+    public function options(array $chosen = []): array;
+
+    /**
+     * Those of the values that can be chosen now, also when the page does not show them.
+     *
+     * @param  list<string>  $values
+     * @return list<string>
+     */
+    public function offeredAmong(array $values): array;
 }

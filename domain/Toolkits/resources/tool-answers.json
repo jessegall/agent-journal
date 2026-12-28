@@ -409,7 +409,10 @@
                                 "type": "boolean"
                             },
                             "usedBy": {
-                                "type": "array"
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
                             },
                             "build": {
                                 "type": "string",

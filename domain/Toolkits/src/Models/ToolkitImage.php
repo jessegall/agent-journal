@@ -355,6 +355,49 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     }
 
     /**
+     * The failed build of each of the images that failed, by the id of the image, with its attempts and its checks.
+     *
+     * @param  Collection<int, self>  $images
+     * @return array<string, ToolkitBuild>
+     */
+    public static function failedBuildsOf(Collection $images): array
+    {
+        $digests = [];
+
+        foreach ($images as $image) {
+            if ($image->status->isNot(ImageStatus::Failed)) {
+                continue;
+            }
+
+            foreach ($image->build_digest as $digest) {
+                $digests[$image->id] = $digest;
+            }
+        }
+
+        if ($digests === []) {
+            return [];
+        }
+
+        $builds = ToolkitBuild::query()
+            ->forSelections(array_values(array_unique($digests)))
+            ->problems()
+            ->newestOfEachSelection()
+            ->with(['attempts', 'probes'])
+            ->get()
+            ->keyBy('selection_digest');
+
+        $failed = [];
+
+        foreach ($digests as $imageId => $digest) {
+            foreach (Option::fromValue($builds->get($digest)) as $build) {
+                $failed[$imageId] = $build;
+            }
+        }
+
+        return $failed;
+    }
+
+    /**
      * The keys of the image's toolkits with the toolkit last, or in its place when the image holds it.
      *
      * @param  ToolkitEntry  $toolkit

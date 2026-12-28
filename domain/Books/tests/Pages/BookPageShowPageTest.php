@@ -65,6 +65,22 @@ final class BookPageShowPageTest extends EngineTestCase
         $this->assertSame($open(2), $open(9));
     }
 
+    public function test_a_reading_page_reads_the_chapters_of_its_book_once_for_all_its_parts(): void
+    {
+        $this->actor();
+
+        $book = $this->book();
+
+        $this->page($book, 'Bookings', 'Slots');
+
+        $address = $this->page($book, 'Workbench', 'Board')->address();
+        $queries = $this->queriesOn('book_chapters', fn (): TestResponse => $this->get($address)->assertOk());
+
+        $chapterReads = array_filter($queries, static fn (string $sql): bool => str_contains($sql, '"book_id" = ?'));
+
+        $this->assertCount(1, $chapterReads);
+    }
+
     public function test_the_only_page_of_a_book_stands_under_its_project(): void
     {
         $this->actor();
@@ -148,7 +164,7 @@ final class BookPageShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $book = $this->book(['Bookings', 'Workbench']);
+        $book = $this->book();
         $page = $this->page($book, 'Bookings', 'Slots');
         $gonePage = $this->page($book, 'Bookings', 'Repairs');
         $goneChapterId = $this->chapterId($book, 'Workbench');

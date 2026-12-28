@@ -37,6 +37,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> joinedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> onlyJoinedSecond()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withFullAccess()
  *
@@ -194,5 +195,16 @@ final class InboxMember extends ChildModel
     protected function withFullAccess(Builder $query): void
     {
         $query->where('access', InboxAccess::Full);
+    }
+
+    /**
+     * Reads of each membership only the second it began, as a message keeps no part of its second.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onlyJoinedSecond(Builder $query): void
+    {
+        $query->selectRaw("date_trunc('second', inbox_members.created_at)");
     }
 }

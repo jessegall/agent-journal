@@ -115,10 +115,23 @@ final readonly class ToolkitChoiceReader
      */
     public function usersOfImage(string $imageId): array
     {
-        $names = [];
+        return $this->usersOfImages([$imageId])[$imageId];
+    }
+
+    /**
+     * The names of the records that picked each of the images, by the id of the image.
+     *
+     * @param  list<string>  $imageIds
+     * @return array<string, list<string>>
+     */
+    public function usersOfImages(array $imageIds): array
+    {
+        $names = array_fill_keys($imageIds, []);
 
         foreach ($this->sources() as $source) {
-            $names = [...$names, ...$source->usersOfImage($imageId)];
+            foreach ($source->usersOfImages($imageIds) as $imageId => $users) {
+                $names[$imageId] = [...$names[$imageId], ...$users];
+            }
         }
 
         return $names;

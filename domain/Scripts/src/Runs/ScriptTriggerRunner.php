@@ -28,7 +28,6 @@ use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Language\ScriptRunner;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
-use Domain\Scripts\Nodes\StoreNode;
 use Domain\Scripts\Runs\Contracts\StoreValueChange;
 use Generator;
 
@@ -283,28 +282,10 @@ final readonly class ScriptTriggerRunner
         $kept = [];
 
         foreach ($cached->stores as $store) {
-            $saved = self::savedValueOf($store, $cached, $actor);
-
-            $kept[$store->nameInScript()] = $changes->keptFor($store, $cached->scriptId, $actor, $saved);
+            $kept[$store->nameInScript()] = $changes->keptFor($store, $cached->scriptId, $actor);
         }
 
         return $kept;
-    }
-
-    /**
-     * The value the store keeps for the actor.
-     *
-     * @param  StoreNode  $store
-     * @param  CachedBlock  $cached
-     * @param  Contracts\Actor  $actor
-     * @return Option<ScriptStoreValue>
-     */
-    private static function savedValueOf(StoreNode $store, CachedBlock $cached, Contracts\Actor $actor): Option
-    {
-        $scriptId = $store->scriptIdFor($cached->scriptId);
-        $actorId = $store->actorIdFor($actor);
-
-        return ScriptStoreValue::query()->of($store->name, $scriptId, $actorId)->option();
     }
 
     /**

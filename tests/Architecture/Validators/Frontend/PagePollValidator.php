@@ -23,9 +23,9 @@ final readonly class PagePollValidator extends CodeValidator
     private const string POLL = '/\busePoll\s*\(|\brouter\s*\.\s*poll\b/';
 
     /**
-     * A poll of one named value.
+     * A poll of named values, which it holds as they are written.
      */
-    private const string POLL_OF_VALUE = '/^usePoll\(\w+, \{ only: \["(\w+)"\](?:, preserveUrl: true)? \}/';
+    private const string POLL_OF_VALUES = '/^usePoll\(\w+, \{ only: \[("\w+"(?:, "\w+")*)\](?:, preserveUrl: true)? \}/';
 
     /**
      * The page values no event announces, each with what writes it outside the journal.
@@ -55,7 +55,7 @@ final readonly class PagePollValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'page-polls:4';
+        return 'page-polls:5';
     }
 
     /**
@@ -185,11 +185,20 @@ final readonly class PagePollValidator extends CodeValidator
     }
 
     /**
-     * Whether the call polls a value that no event announces.
+     * Whether the call polls only values that no event announces.
      */
     private static function pollsUnannounced(string $call): bool
     {
-        return self::regexMatch(self::POLL_OF_VALUE, $call, $value) === 1 && isset(self::UNANNOUNCED_VALUES[$value[1]]);
+        if (self::regexMatch(self::POLL_OF_VALUES, $call, $found) !== 1) {
+            return false;
+        }
+
+        $values = explode(', ', $found[1]);
+
+        return array_all(
+            $values,
+            static fn (string $value): bool => isset(self::UNANNOUNCED_VALUES[trim($value, '"')]),
+        );
     }
 
     /**
@@ -324,7 +333,7 @@ final readonly class PagePollValidator extends CodeValidator
                     new FixtureCase(
                         'polls and timed page reads are found in core and domains',
                         ['tests/Fixtures/PagePolls'],
-                        ['3', '7', '17', '5', '10'],
+                        ['3', '7', '17', '20', '5', '10'],
                     ),
                     new FixtureCase(
                         'listeners that reload the page outside its live props are found',
@@ -353,6 +362,7 @@ final readonly class PagePollValidator extends CodeValidator
                         'domain/Notes/resources/js/Notes.vue:7',
                         'resources/js/Refresh.ts:10',
                         'resources/js/Refresh.ts:17',
+                        'resources/js/Refresh.ts:20',
                         'resources/js/Refresh.ts:5',
                     ],
                     $this->findingsIn($root, [$root]),

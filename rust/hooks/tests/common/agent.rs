@@ -70,7 +70,17 @@ impl Agent {
     }
 
     pub async fn send_tool(&self, app: &Application, event: &str, key: &str, tool: &str, input: Value) -> TestResponse {
-        let hook = json!({
+        self.post(app, "claude", key, &self.hook(event, tool, &input)).await
+    }
+
+    /// Sends the hook of the program under the name.
+    pub async fn post(&self, app: &Application, program: &str, key: &str, hook: &Value) -> TestResponse {
+        app.post(format!("/hooks/{program}")).token(&self.token).header("Journal-Hook-Key", key).json(hook).await
+    }
+
+    /// The hook about a tool of the agent.
+    pub fn hook(&self, event: &str, tool: &str, input: &Value) -> Value {
+        json!({
             "hook_event_name": event,
             "session_id": "session-1",
             "cwd": "/work/app",
@@ -78,9 +88,7 @@ impl Agent {
             "tool_name": tool,
             "tool_input": input,
             "tool_use_id": "toolu_1",
-        });
-
-        app.post("/hooks/claude").token(&self.token).header("Journal-Hook-Key", key).json(hook).await
+        })
     }
 
     /// Handles what waits, as PHP does.

@@ -602,6 +602,21 @@ it("opens the dialog of the mark that is chosen", async () => {
     useDialog().close();
 });
 
+it("reads an open mark once when its line changes", async () => {
+    const page = shallowMount(ChatConversation, {
+        props: { ...chat, entries: list([entry("x1", "mark")]) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    await page.findComponent(ChatTurn).vm.$emit("openMark", "x1");
+    reload.mockClear();
+
+    await page.setProps({ newestEntries: changes([entry("x1", "mark", { text: "Updated" })]) });
+
+    expect(reload).toHaveBeenCalledOnce();
+    useDialog().close();
+});
+
 it("folds every mark between two messages into one turn", () => {
     const entries = [
         entry("m1", "message"),

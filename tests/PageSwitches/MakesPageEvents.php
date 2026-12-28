@@ -44,6 +44,7 @@ trait MakesPageEvents
             'IntegrationAccountEvent' => $this->integrationAccountEvents(),
             'LinkEvent' => $this->linkEvents($event),
             'MemoryEvent' => $this->memoryEvents($event),
+            'MessageBoxEvent' => $this->messageBoxEvents($event),
             'MessageContentEvent' => $this->messageContentEvents($event),
             'MessageCountEvent', 'MessageEvent', 'MessageListEvent' => $this->messageEvents($event),
             'MessageReactionEvent' => $this->reactionEvents($event),

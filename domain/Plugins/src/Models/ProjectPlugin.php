@@ -87,7 +87,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onWithoutRelease(string $releaseId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> switchedOn()
+ * @method static \App\Engine\Domains\ModelQuery<static> withFolderSearchDue(\Carbon\CarbonImmutable $lastTry)
  * @method static \App\Engine\Domains\ModelQuery<static> withGrant(int $revision)
+ * @method static \App\Engine\Domains\ModelQuery<static> withWholeRunDue(\Carbon\CarbonImmutable $time)
  *
  * @mixin \Eloquent
  */
@@ -477,20 +479,11 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
-     * Whether the plugin still has to look for the folders of the project: it can, nobody set them, and it did not try
-     * since the time.
+     * Whether nobody set the folders of the project yet, and the plugin can look for them.
      */
-    public function isFolderSearchDue(CarbonImmutable $lastTry): bool
+    public function needsFolderSearch(): bool
     {
-        if ($this->folders_set_at->isDefined() || ! $this->canSearchFolders()) {
-            return false;
-        }
-
-        return ! $this->root->checkRuns()
-            ->forProject($this->project_id)
-            ->forFolderSearch()
-            ->where('created_at', '>', $lastTry)
-            ->exists();
+        return $this->folders_set_at->isEmpty() && $this->canSearchFolders();
     }
 
     /**
@@ -527,23 +520,6 @@ final class ProjectPlugin extends ChildModel
                 ->map(static fn (CarbonImmutable $tried): bool => $tried <= $now->subMinutes($minutes))
                 ->getOrElse(true))
             ->isDefined();
-    }
-
-    /**
-     * Whether the check of the whole project had to start before the time: its days are over since the last one that
-     * was queued, whatever came of it.
-     */
-    public function isWholeRunDue(CarbonImmutable $time): bool
-    {
-        foreach ($this->whole_runs->days() as $days) {
-            return ! $this->root->checkRuns()
-                ->forWorkingFolder($this->workingFolder())
-                ->forWholeProject()
-                ->where('created_at', '>', $time->subDays($days))
-                ->exists();
-        }
-
-        return false;
     }
 
     // ----------[ Getters ]----------
@@ -786,6 +762,56 @@ final class ProjectPlugin extends ChildModel
     protected function switchedOn(Builder $query): void
     {
         $query->where('state', ProjectPluginState::On);
+    }
+
+    /**
+     * Keeps the choices nobody set the folders of, and whose plugin did not look for them since the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonImmutable  $lastTry
+     */
+    #[Scope]
+    protected function withFolderSearchDue(Builder $query, CarbonImmutable $lastTry): void
+    {
+        $query->whereNull('folders_set_at')->whereDoesntHave('root.checkRuns', static fn (Builder $runs): Builder => $runs
+            ->forFolderSearch()
+            ->whereColumn('plugin_check_runs.project_id', 'project_plugins.project_id')
+            ->where('plugin_check_runs.created_at', '>', $lastTry));
+    }
+
+    /**
+     * Keeps the choices whose check of the whole project had to start before the time: their days are over since the last
+     * one that was queued, whatever came of it.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonImmutable  $time
+     */
+    #[Scope]
+    protected function withWholeRunDue(Builder $query, CarbonImmutable $time): void
+    {
+        $query->where(static function (Builder $choices) use ($time): void {
+            foreach (RunSchedule::cases() as $schedule) {
+                foreach ($schedule->days() as $days) {
+                    $choices->orWhere(static fn (Builder $choice): Builder => $choice
+                        ->where('whole_runs', $schedule)
+                        ->whereDoesntHave('root.checkRuns', self::wholeRunsSince(?, $time->subDays($days))));
+                }
+            }
+        });
+    }
+
+    /**
+     * Limits the runs to those of the whole project in the folder of the choice around them, queued after the time.
+     *
+     * @param  Builder<PluginCheckRun>  $runs
+     * @param  CarbonImmutable  $time
+     */
+    private static function wholeRunsSince(Builder $runs, CarbonImmutable $time): void
+    {
+        $runs->forWholeProject()
+            ->whereColumn('plugin_check_runs.project_id', 'project_plugins.project_id')
+            ->whereRaw('plugin_check_runs.checkout_id is not distinct from project_plugins.checkout_id')
+            ->where('plugin_check_runs.created_at', '>', $time);
     }
 
     /**

@@ -126,10 +126,12 @@ wait_for_end() {
 # Draws the progress spinner in front of the chosen item, and on a held screen keeps it turning until the next screen;
 # nothing turns for a choice made by a key on another item, or on a screen without items.
 spin_chosen() {
-    local pending spin tick=$6
+    # The name pause is left out here: the trap that ends the spinner does not see it as a local.
+    local pending spin tick=$6 wide
     pending=$(printf '%s\n' "$1" | jq -c 'select(.result.key == .focus and .focus != null) | . + {pending: true}') || return 0
     [ -n "$pending" ] || return 0
-    draw_changed_lines "$pending" "$2" "$3" "$4" "$5" "$tick" || return 0
+    wide=$(has_details "$pending") || return 0
+    draw_changed_lines "$pending" "$2" "$3" "$4" "$5" "$tick" "$wide" || return 0
     is_menu_held || return 0
     spin=$(mktemp -d "${TMPDIR:-/tmp}/journal-spin.XXXXXXXX") || return 0
     cp "$5/drawn" "$spin/drawn"
@@ -144,7 +146,7 @@ spin_chosen() {
         # A script that ended without stopping its spinner takes it along.
         while kill -0 "$JOURNAL_MENU_OWNER" 2> /dev/null; do
             tick=$((tick + 1))
-            draw_changed_lines "$pending" "$2" "$3" "$4" "$spin" "$tick" || exit 0
+            draw_changed_lines "$pending" "$2" "$3" "$4" "$spin" "$tick" "$wide" || exit 0
             sleep 0.1 &
             pause=$!
             wait "$pause"
@@ -314,7 +316,7 @@ print_spinner_turning() {
 }
 
 run_screen_loop() {
-    local screen=$1 scratch=$2 values=$3 state key size drawn_size= dirty=yes colors theme result tick=0 turning glyphs
+    local screen=$1 scratch=$2 values=$3 state key size drawn_size= dirty=yes colors theme result tick=0 turning glyphs wide
     local filled= seen= quiet=0
     colors=$(print_colours)
     glyphs=$(print_glyphs)
@@ -328,6 +330,7 @@ run_screen_loop() {
         state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$screen") || return 1
     fi
     turning=$(print_spinner_turning "$state")
+    wide=$(has_details "$state") || return 1
     printf '\033[?2004h' > /dev/tty
     while :; do
         size=$(stty size < /dev/tty) || return 130
@@ -335,7 +338,7 @@ run_screen_loop() {
             : > "$scratch/drawn"
         fi
         if [ "$dirty" = yes ] || [ "$size" != "$drawn_size" ]; then
-            draw_changed_lines "$state" "$size" "$colors" "$theme" "$scratch" "$tick" || return 1
+            draw_changed_lines "$state" "$size" "$colors" "$theme" "$scratch" "$tick" "$wide" || return 1
             drawn_size=$size
             dirty=no
         fi
@@ -359,6 +362,7 @@ run_screen_loop() {
                     state=$(printf '%s\n' "$state" | jq -c --arg key reload --argjson screen "$(cat "$filled")" \
                         -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
                     turning=$(print_spinner_turning "$state")
+                    wide=$(has_details "$state") || return 1
                     dirty=yes
                     quiet=0
                     wait_for_key 1
@@ -371,6 +375,7 @@ run_screen_loop() {
         quiet=0
         dirty=yes
         state=$(printf '%s\n' "$state" | jq -c --arg key "$key" -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
+        wide=$(has_details "$state") || return 1
         result=$(printf '%s\n' "$state" | jq -c '.result // empty')
         if [ -n "$result" ] && is_quitting_screen "$result"; then
             printf '%s\n' "$result"
@@ -526,7 +531,7 @@ has_details() {
 # Each row of the screen is a line of the drawing; only the lines that differ from the last drawing are written.
 draw_changed_lines() {
     printf '%s\n' "$1" | jq -r --argjson height "${2% *}" --argjson width "${2#* }" --arg colors "$3" --arg theme "$4" \
-        --arg glyphs "${glyphs:-unicode}" --argjson tick "$6" --argjson now "$(date +%s)" --argjson wide "$(has_details "$1")" \
+        --arg glyphs "${glyphs:-unicode}" --argjson tick "$6" --argjson now "$(date +%s)" --argjson wide "$7" \
         -f "$JOURNAL_BUNDLE/screen-draw.jq" > "$5/drawing" || return 1
     print_changed_lines "$5/drawn" < "$5/drawing" > /dev/tty
     mv "$5/drawing" "$5/drawn"

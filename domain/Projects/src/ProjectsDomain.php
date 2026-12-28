@@ -118,6 +118,7 @@ use Domain\Projects\Jobs\AbandonedWorktreeCleanup;
 use Domain\Projects\Jobs\EmptyAgentFolderCleanup;
 use Domain\Projects\Jobs\EndedTransferCleanup;
 use Domain\Projects\Jobs\InspectInstallationStorage;
+use Domain\Projects\Jobs\ProjectBundleFilesCleanup;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\RemakeableVolumeCleanup;
 use Domain\Projects\Jobs\ResumeStorageWork;
@@ -312,6 +313,7 @@ use Override;
         WorktreeMeasurement::class,
         WorktreeCopySource::class,
         EndedTransferCleanup::class,
+        ProjectBundleFilesCleanup::class,
         EmptyAgentFolderCleanup::class,
         LinkedFolderSender::class,
     ],

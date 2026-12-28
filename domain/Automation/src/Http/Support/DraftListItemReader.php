@@ -6,6 +6,7 @@ namespace Domain\Automation\Http\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -23,6 +24,7 @@ use Domain\Automation\Support\DraftAccess;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\TriggerRegistry;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads the drafts a viewer may see, as the group on top of the list of automations.
@@ -53,13 +55,40 @@ final readonly class DraftListItemReader
      */
     public function of(Actor $viewer, Option $chosen = new None()): array
     {
-        $places = AutomationDraft::query()->distinct()->pluck('place')->map(strval(...))->values()->all();
+        return $this->itemsOf($viewer, $this->draftsFor($viewer, $chosen));
+    }
+
+    /**
+     * The drafts themselves in the chats the viewer may read, or in the chosen one of them, the last changed first.
+     *
+     * @param  Actor  $viewer
+     * @param  Option<string>  $chosen  the one place to give the drafts of
+     * @return Collection<int, AutomationDraft>
+     */
+    public function draftsFor(Actor $viewer, Option $chosen = new None()): Collection
+    {
+        $places = $chosen
+            ->map(static fn (string $place): array => [$place])
+            ->getOrCall(static fn (): array => AutomationDraft::query()->distinct()->textsOf('place'));
+
         $visible = array_keys($this->homes->visiblePlaces($viewer, $places));
-        $shown = $chosen->map(static fn (string $place): array => array_values(array_intersect($visible, [$place])))
-            ->getOrElse($visible);
 
-        $drafts = AutomationDraft::query()->inAnyOf($shown)->lastChangedFirst()->get();
+        return AutomationDraft::query()
+            ->inAnyOf($visible)
+            ->lastChangedFirst()
+            ->limit(QueryLimit::MOST_RECORDS)
+            ->get();
+    }
 
+    /**
+     * Each of the drafts as it stands in the list.
+     *
+     * @param  Actor  $viewer
+     * @param  Collection<int, AutomationDraft>  $drafts
+     * @return list<AutomationListItemData>
+     */
+    public function itemsOf(Actor $viewer, Collection $drafts): array
+    {
         return $drafts->map($this->itemOf($viewer, ?))->values()->all();
     }
 
