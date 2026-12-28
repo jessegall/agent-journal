@@ -15,15 +15,17 @@ final readonly class CommentResolved extends CommentUpdated
     /**
      * @param  string  $commentId
      * @param  int  $number
+     * @param  string  $record
      * @param  Option<string>  $parentCommentId
      * @param  list<string>  $waitingActorIds
      */
     public function __construct(
         string $commentId,
         int $number,
+        string $record,
         Option $parentCommentId = new None(),
         public array $waitingActorIds = [],
     ) {
-        parent::__construct($commentId, $number, $parentCommentId);
+        parent::__construct($commentId, $number, $record, $parentCommentId);
     }
 }

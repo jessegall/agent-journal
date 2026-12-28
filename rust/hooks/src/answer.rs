@@ -90,8 +90,20 @@ enum LeftToPhp {
     ReusedKey,
     /// A state has to see the tool itself, or its shell line is not wholly clear.
     ForStates,
-    /// PHP is not done with the tools before it, so the hook waits for that first.
+    /// PHP may not be done with the tools before it, so a refusal waits for that first.
     Behind,
+}
+
+/// What a refusal does while PHP may still be busy with what the agent did before, which can change it. A tool that may
+/// go on never asks for it.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Refusal {
+    /// It is looked at once more, after asking whether PHP is done.
+    Unsure,
+    /// It holds when PHP is done.
+    WhenHandled,
+    /// It holds: PHP took too long.
+    Final,
 }
 
 /// The reply that lay ready, or why PHP gives it.
@@ -146,10 +158,10 @@ async fn ready_answer(request: &Request, provider: &str, body: &[u8]) -> laravel
         came_at: came_at(request),
     };
 
-    let mut waits_for_php = true;
+    let mut refusal = Refusal::Unsure;
 
     loop {
-        let ready = db::transaction(async |_| sending.answer_for(&run, waits_for_php).await).await?;
+        let ready = db::transaction(async |_| sending.answer_for(&run, refusal).await).await?;
 
         if !matches!(ready, Err(LeftToPhp::Behind)) {
             return Ok(ready);
@@ -157,7 +169,11 @@ async fn ready_answer(request: &Request, provider: &str, body: &[u8]) -> laravel
 
         // While PHP handles what the agent did before, a refusal may still change. When that takes too long the rules as
         // they stand decide: PHP has too much to do then, and gets nothing more.
-        waits_for_php = until_handled(&run.actor_id).await;
+        refusal = if refusal == Refusal::Unsure || until_handled(&run.actor_id).await {
+            Refusal::WhenHandled
+        } else {
+            Refusal::Final
+        };
     }
 }
 
@@ -211,9 +227,13 @@ async fn run_of(token_hash: &str) -> laravel::Result<Option<Run>> {
 impl Sending<'_> {
     /// Answers for the run, and writes down what PHP has to handle; in one transaction, and without a lock: the card is
     /// only read, and PHP writes it together with letting go of the tools it handled.
-    async fn answer_for(&self, run: &Run, waits_for_php: bool) -> laravel::Result<Ready> {
+    async fn answer_for(&self, run: &Run, refusal: Refusal) -> laravel::Result<Ready> {
         // Asked before the card is read, so a card read after it holds all PHP was done with.
-        let is_behind = waits_for_php && is_behind(run).await?;
+        let may_change = match refusal {
+            Refusal::Unsure => true,
+            Refusal::WhenHandled => is_behind(run).await?,
+            Refusal::Final => false,
+        };
         let Some((card, digest)) = card_of(run).await? else {
             return Ok(Err(LeftToPhp::NoCard));
         };
@@ -232,14 +252,17 @@ impl Sending<'_> {
 
         let refused_paths = self.refused_paths(run, &hook, &card).await?;
         let findings = Findings { line: self.line.as_ref(), refused_paths: refused_paths.as_deref() };
-        let Some(response) = card.response_to(&hook.tool, hook.event, findings) else {
+        // After a tool nobody waits for a word of the journal: what its states say comes with the next tool.
+        let response = match hook.event {
+            Event::ToolFinished => Some(Response::default()),
+            _ => card.response_to(&hook.tool, hook.event, findings),
+        };
+        let Some(response) = response else {
             return Ok(Err(LeftToPhp::ForStates));
         };
-        // After a tool nobody waits for a word of the journal: what its states say comes with the next tool.
-        let response = if hook.event == Event::ToolFinished { Response::default() } else { response };
 
         // A tool the card lets through goes on at once: only a refusal may still change.
-        if hook.event == Event::ToolRequested && is_behind && response.decision >= Decision::Deny {
+        if hook.event == Event::ToolRequested && may_change && response.decision >= Decision::Deny {
             return Ok(Err(LeftToPhp::Behind));
         }
 

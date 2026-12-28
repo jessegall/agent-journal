@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\PageActionData;
@@ -54,6 +55,7 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageContentEvent;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Routing\Route;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
@@ -138,7 +140,11 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     #[DataCollectionOf(MessageExtensionData::class)]
     #[TypeScriptType('list<'.MessageExtensionData::class.'>')]
     public LiveProp|array $messageExtensions {
-        get => DataResolver::liveReadOf($this->messageExtensionsOfChat(...), $this->messageExtensionSignals());
+        get => DataResolver::liveReadInRecord(
+            $this->messageExtensionsOfChat(...),
+            $this->messageExtensionSignals(),
+            RecordReference::to(Inbox::class, $this->chatRequest->recordId()),
+        );
     }
 
     /**

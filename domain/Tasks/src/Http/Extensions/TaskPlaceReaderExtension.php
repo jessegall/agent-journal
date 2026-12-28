@@ -5,21 +5,23 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Extensions;
 
 use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
-use App\Http\Pages\Contracts\ReaderExtension;
+use App\Http\Pages\Contracts\PlacedReaderExtension;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AwayActorIds;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Projects\Dto\ProjectName;
 use Domain\Projects\Events\ProjectEvent;
+use Domain\Projects\Models\Project;
 use Domain\Tasks\Models\Task;
 use Override;
 
 /**
  * Shows on a task who has it and which project it is for, each a link to its page.
  */
-final readonly class TaskPlaceReaderExtension implements ReaderExtension
+final readonly class TaskPlaceReaderExtension implements PlacedReaderExtension
 {
     public function __construct(private AgentsApi $agents, private AwayActorIds $away) {}
 
@@ -46,11 +48,32 @@ final readonly class TaskPlaceReaderExtension implements ReaderExtension
     #[Override]
     public function reloadSignals(RecordReference $record): array
     {
-        if ($record->isOf(Task::class)) {
-            return [AgentEvent::class, ProjectEvent::class];
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reloadEvents(RecordReference $record): array
+    {
+        if (! $record->isOf(Task::class)) {
+            return [];
         }
 
-        return [];
+        $events = [];
+
+        foreach (Task::findById($record->id) as $task) {
+            $holders = [...$task->holder_actor_id->map(RecordReference::toActor(...))];
+            $projects = [...$task->project_id->map(RecordReference::to(Project::class, ?))];
+
+            $events = [
+                ...DataResolver::broadcastNamesAt([AgentEvent::class], $holders),
+                ...DataResolver::broadcastNamesAt([ProjectEvent::class], $projects),
+            ];
+        }
+
+        return $events;
     }
 
     /**

@@ -75,7 +75,8 @@ impl Event {
     fn named(name: &str) -> Option<Self> {
         match name {
             "PreToolUse" => Some(Self::ToolRequested),
-            "PostToolUse" => Some(Self::ToolFinished),
+            // Claude names a tool that failed apart; PHP reads in the payload that it did.
+            "PostToolUse" | "PostToolUseFailure" => Some(Self::ToolFinished),
             _ => None,
         }
     }

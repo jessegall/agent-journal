@@ -120,8 +120,9 @@ async fn a_refusal_waits_until_php_is_done_with_the_tool_before(app: Application
 
         assert_eq!(agent.waiting().await.len(), 2);
 
-        agent.handle().await;
+        // PHP writes the card and lets go of the tools in one transaction, so nobody sees the one without the other.
         agent.prepare(json!([]), false).await;
+        agent.handle().await;
     };
     let (next, ()) = tokio::join!(next, handled);
 
@@ -167,6 +168,27 @@ async fn php_answers_without_a_card_that_holds(app: Application) -> laravel::Res
     }
 
     php.assert_sent_count(3);
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_tool_that_is_done_or_failed_is_always_answered_here(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+
+    agent.prepare(rule("leave_to_states", None), false).await;
+
+    for (event, key) in [("PostToolUse", "one"), ("PostToolUseFailure", "two")] {
+        agent.send(&app, event, key).await.assert_ok();
+    }
+
+    let waiting = agent.waiting().await;
+
+    assert_eq!(waiting.len(), 2);
+    assert_eq!(waiting[1]["call"]["hook_event_name"], "PostToolUseFailure");
+    php.assert_nothing_sent();
 
     Ok(())
 }

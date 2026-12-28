@@ -6,6 +6,7 @@ namespace Domain\Plans\Http\Pages;
 
 use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
@@ -19,8 +20,10 @@ use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Http\Requests\PlanShowRequest;
 use Domain\Plans\Http\Resolvers\PlanPhasesResolver;
 use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Models\Task;
 use Inertia\LiveProp;
 use Override;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -30,8 +33,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * nothing.
  */
 #[TypeScript]
-#[Route('/plans/{plan}', 'plans.show')]
 #[PageRequest(PlanShowRequest::class)]
+#[Route('/plans/{plan}', 'plans.show')]
 final class PlanShowPage extends PlansPageLayout
 {
     use HasRecordReader;
@@ -43,10 +46,15 @@ final class PlanShowPage extends PlansPageLayout
     public LiveProp|RecordReaderData $reader;
 
     /**
-     * The plan's phases with their tasks, read again after each event of a plan or a task.
+     * The plan's phases with their tasks, read again as the plan or one of its tasks changes.
      */
-    #[DataResolver(PlanPhasesResolver::class, reloadSignals: [PlanEvent::class, TaskEvent::class])]
-    public LiveProp|PlanPhasesData $phases;
+    #[Computed]
+    public LiveProp|PlanPhasesData $phases {
+        get => DataResolver::liveReadWithLateEvents($this->planPhases->resolve(...), $this->phaseEvents(...));
+    }
+
+    #[Hidden, FromContainer(PlanPhasesResolver::class)]
+    public PlanPhasesResolver $planPhases;
 
     /**
      * The plan's own reader, with its phases in the main column.
@@ -57,5 +65,21 @@ final class PlanShowPage extends PlansPageLayout
     protected function slotComponent(): Option
     {
         return self::relativeComponent('components/reader/PlanReader');
+    }
+
+    /**
+     * The broadcasts of the plan and of each task it holds.
+     *
+     * @return list<string>
+     */
+    private function phaseEvents(): array
+    {
+        $taskIds = $this->request->record()->taskIds();
+        $tasks = array_map(RecordReference::to(Task::class, ?), $taskIds);
+
+        return [
+            DataResolver::broadcastNameAt(PlanEvent::class, $this->planPhases->place()),
+            ...DataResolver::broadcastNamesAt([TaskEvent::class], $tasks),
+        ];
     }
 }

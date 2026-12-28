@@ -23,13 +23,14 @@ trait HasComments
     public CommentPanelBuilder $commentPanels;
 
     /**
-     * The comments on the record, read again after each change of a comment.
+     * The comments on the record, read again after each change of one of them.
      */
     #[Computed]
     public LiveProp|CommentPanelData $comments {
-        get => DataResolver::liveReadOf(
+        get => DataResolver::liveReadInRecord(
             fn (): CommentPanelData => $this->commentPanels->panelOf($this->commentedRecord()),
             [CommentEvent::class],
+            $this->commentedRecord(),
         );
     }
 

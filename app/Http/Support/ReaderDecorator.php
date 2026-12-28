@@ -14,6 +14,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Menus\Contracts\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
+use App\Http\Pages\Contracts\PlacedReaderExtension;
 use App\Http\Pages\Contracts\ReaderExtension;
 
 /**
@@ -71,6 +72,26 @@ final readonly class ReaderDecorator
         $unique = array_unique($groups);
 
         return array_values($unique);
+    }
+
+    /**
+     * The broadcasts of other records that change what the domains add to the record.
+     *
+     * @param  RootModel  $record
+     * @return list<string>
+     */
+    public function reloadEvents(RootModel $record): array
+    {
+        $reference = RecordReference::of($record);
+        $events = [];
+
+        foreach ($this->extensions() as $extension) {
+            if ($extension instanceof PlacedReaderExtension) {
+                array_push($events, ...$extension->reloadEvents($reference));
+            }
+        }
+
+        return $events;
     }
 
     /**

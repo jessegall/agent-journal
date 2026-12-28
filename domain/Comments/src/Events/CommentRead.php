@@ -9,5 +9,10 @@ namespace Domain\Comments\Events;
  */
 final readonly class CommentRead implements CommentEvent
 {
-    public function __construct(public string $commentId, public int $number, public string $actorId) {}
+    public function __construct(
+        public string $commentId,
+        public int $number,
+        public string $record,
+        public string $actorId,
+    ) {}
 }

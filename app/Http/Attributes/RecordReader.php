@@ -69,7 +69,7 @@ final readonly class RecordReader implements InjectsPropertyValue
 
     /**
      * The broadcasts that change the reader: a group placed in records of this type only as it happens in this record,
-     * so a change of another task never loads the page of this one again.
+     * so a change of another task never loads the page of this one again, and those of the other records it shows.
      *
      * @param  RootModel  $record
      * @return list<string>
@@ -78,7 +78,10 @@ final readonly class RecordReader implements InjectsPropertyValue
     {
         $reference = RecordReference::of($record);
 
-        return array_map(DataResolver::broadcastNameAt(?, $reference), self::reloadSignalsOf($record));
+        $names = array_map(DataResolver::broadcastNameAt(?, $reference), self::reloadSignalsOf($record));
+        $others = Container::getInstance()->make(ReaderDecorator::class)->reloadEvents($record);
+
+        return array_values(array_unique([...$names, ...$others]));
     }
 
     /**

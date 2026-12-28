@@ -11,6 +11,8 @@ use Domain\Comments\Models\Comment;
 /**
  * Something happened to a comment.
  */
+#[PlacedIn(property: 'record')]
+#[PlacedIn(property: 'previousRecord')]
 #[PlacedIn(Comment::class, 'commentId')]
 #[PlacedIn(Comment::class, 'parentCommentId')]
 interface CommentEvent extends BusMessage
@@ -24,4 +26,9 @@ interface CommentEvent extends BusMessage
      * The number the record goes by.
      */
     public int $number { get; }
+
+    /**
+     * The record the comment is on, as a reference.
+     */
+    public string $record { get; }
 }

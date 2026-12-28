@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -307,22 +306,32 @@ final class JournalFileScanScriptTest extends EngineTestCase
         ));
     }
 
-    /**
-     * @return array<string, array{string}>
-     */
-    public static function endedHolders(): array
+    public function test_many_new_looks_at_a_folder_at_once_wait_as_one_and_run_nothing_meanwhile(): void
     {
-        return [
-            'one that is gone' => ['holder 999999 12'],
-            'one whose id a later program has' => ['holder 1 none'],
-        ];
+        $this->scan('renew', $this->project);
+
+        File::put("{$this->home}/bin/sleep", "#!/bin/sh\necho slept >> '{$this->home}/slept'\n");
+
+        $holder = $this->holdTurn();
+        $eight = 'for scan in 1 2 3 4 5 6 7 8; do { sh "$@"; echo ended; } & done; wait';
+        $scans = $this->startShell($this->terminal(), ['-c', $eight, 'sh', self::script(), 'renew', $this->project]);
+
+        // All but the one that waits are done, though nobody had a turn yet.
+        $scans->waitUntil(static fn (): bool => substr_count($scans->output(), 'ended') === 7);
+
+        $this->assertSame('1', trim(File::get("{$this->home}/server/file-scan/looks")));
+
+        $holder->signal(SIGTERM);
+
+        $this->assertSame(0, $scans->wait()->exitCode());
+
+        $this->assertSame('2', trim(File::get("{$this->home}/server/file-scan/looks")));
+        $this->assertFileDoesNotExist("{$this->home}/slept");
     }
 
-    #[DataProvider('endedHolders')]
-    public function test_the_turn_of_a_scan_that_was_ended_is_free(string $holder): void
+    public function test_the_turn_of_a_scan_that_was_ended_is_free(): void
     {
-        File::ensureDirectoryExists("{$this->home}/server/file-scan");
-        symlink($holder, "{$this->home}/server/file-scan/look.7");
+        $this->holdTurn()->signal(SIGKILL);
 
         $this->startCommand('call-1');
         File::append("{$this->project}/kept.txt", "three\n");
@@ -697,8 +706,25 @@ final class JournalFileScanScriptTest extends EngineTestCase
      */
     private function startScript(array $environment, array $arguments): InvokedProcess
     {
-        $script = base_path('app/Drivers/resources/journal-file-scan.sh');
+        return $this->startShell($environment, [self::script(), ...$arguments]);
+    }
 
+    /**
+     * Where the script stands.
+     */
+    private static function script(): string
+    {
+        return base_path('app/Drivers/resources/journal-file-scan.sh');
+    }
+
+    /**
+     * Starts a shell with what every run of the script gets.
+     *
+     * @param  array<string, string>  $environment
+     * @param  array<array-key, string>  $arguments
+     */
+    private function startShell(array $environment, array $arguments): InvokedProcess
+    {
         return Process::env([
             'HOME' => $this->home,
             'PATH' => "{$this->home}/bin:".getenv('PATH'),
@@ -708,7 +734,23 @@ final class JournalFileScanScriptTest extends EngineTestCase
             'JOURNAL_BUNDLE' => resource_path('terminal'),
             'JOURNAL_TOKEN' => 'token',
             ...$environment,
-        ])->start(['sh', $script, ...$arguments]);
+        ])->start(['sh', ...$arguments]);
+    }
+
+    /**
+     * A program that has the turn to look from here on, until it is ended.
+     */
+    private function holdTurn(): InvokedProcess
+    {
+        $folder = "{$this->home}/server/file-scan";
+
+        File::ensureDirectoryExists($folder);
+
+        $holder = Process::start("exec 9> '{$folder}/look.turn' && flock 9 && echo held && exec /bin/sleep 60");
+
+        $holder->waitUntil(static fn (string $type, string $output): bool => str_contains($output, 'held'));
+
+        return $holder;
     }
 
     /**

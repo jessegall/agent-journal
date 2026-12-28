@@ -71,6 +71,14 @@ final class TaskShowPageTest extends EngineTestCase
             $this->assertContains(".TaskEvent@task:{$task->id}", $events);
             $this->assertNotContains('.TaskEvent', $events);
         }
+
+        $events = $live['reader']['listeners'][0]['events'];
+
+        $this->assertContains(".AgentEvent@actor:{$task->holderActorId->get()}", $events);
+
+        foreach (['.CommentEvent', '.AgentEvent', '.ProjectEvent'] as $anyRecord) {
+            $this->assertNotContains($anyRecord, $events);
+        }
     }
 
     public function test_the_task_shows_beside_the_list_with_its_log(): void

@@ -173,7 +173,13 @@ final class Comment extends RootModel implements
         $waitingActorIds = $repliesTo->map(self::waitingActorIds(...))->getOrElse([]);
 
         $comment->raise(
-            new CommentCreated($comment->id, $comment->number, $comment->parent_comment_id, $waitingActorIds),
+            new CommentCreated(
+                $comment->id,
+                $comment->number,
+                $comment->record,
+                $comment->parent_comment_id,
+                $waitingActorIds,
+            ),
         );
 
         return $comment;
@@ -187,12 +193,22 @@ final class Comment extends RootModel implements
     public function updateWith(UpdateCommentData $data): void
     {
         $wasResolved = $this->is_resolved;
+        $recordBefore = $this->record;
 
         $this->fillFromData($data, $this->allowedValueOf(...));
 
         $this->save();
         $this->moveRepliesToRecord();
-        $this->raise(new CommentUpdated($this->id, $this->number, $this->parent_comment_id));
+
+        $isMoved = $recordBefore !== $this->record;
+
+        $this->raise(new CommentUpdated(
+            $this->id,
+            $this->number,
+            $this->record,
+            $this->parent_comment_id,
+            Option::when($isMoved, $recordBefore),
+        ));
 
         if ($this->is_resolved && ! $wasResolved) {
             $this->resolve();
@@ -214,7 +230,7 @@ final class Comment extends RootModel implements
 
         $waitingActorIds = self::waitingActorIds($this);
 
-        $this->raise(new CommentResolved($this->id, $this->number, waitingActorIds: $waitingActorIds));
+        $this->raise(new CommentResolved($this->id, $this->number, $this->record, waitingActorIds: $waitingActorIds));
     }
 
     /**
@@ -226,7 +242,7 @@ final class Comment extends RootModel implements
 
         $this->save();
 
-        $this->raise(new CommentReopened($this->id, $this->number));
+        $this->raise(new CommentReopened($this->id, $this->number, $this->record));
     }
 
     /**
@@ -240,7 +256,7 @@ final class Comment extends RootModel implements
 
         $this->createReceipt($actor);
 
-        $this->raise(new CommentTold($this->id, $this->number, $actor->actorId(), $this->actor_id));
+        $this->raise(new CommentTold($this->id, $this->number, $this->record, $actor->actorId(), $this->actor_id));
     }
 
     /**
@@ -251,7 +267,7 @@ final class Comment extends RootModel implements
         foreach ($this->firstReceiptsOf($actor) as $receipt) {
             $receipt->markRead();
 
-            $this->raise(new CommentRead($this->id, $this->number, $actor->actorId()));
+            $this->raise(new CommentRead($this->id, $this->number, $this->record, $actor->actorId()));
         }
     }
 
@@ -264,7 +280,9 @@ final class Comment extends RootModel implements
         $waitingActorIds = self::waitingActorIds($this);
         $deleted = (bool) parent::delete();
 
-        $this->raise(new CommentDeleted($this->id, $this->number, $this->parent_comment_id, $waitingActorIds));
+        $this->raise(
+            new CommentDeleted($this->id, $this->number, $this->record, $this->parent_comment_id, $waitingActorIds),
+        );
 
         return $deleted;
     }
@@ -464,7 +482,10 @@ final class Comment extends RootModel implements
             $reply->record = $this->record;
 
             $reply->save();
-            $reply->raise(new CommentRepliesMoved($reply->id, $reply->number, $reply->parent_comment_id));
+
+            $moved = new CommentRepliesMoved($reply->id, $reply->number, $reply->record, $reply->parent_comment_id);
+
+            $reply->raise($moved);
             $reply->moveRepliesToRecord();
         }
     }

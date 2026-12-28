@@ -36,7 +36,7 @@ final class MessageCommentExtensionTest extends EngineTestCase
 
         $extensions = $page->viewData('page')['liveProps']['messageExtensions'];
 
-        $this->assertContains('.CommentEvent', $extensions['listeners'][0]['events']);
+        $this->assertContains(".CommentEvent@inbox:{$chat->id}", $extensions['listeners'][0]['events']);
 
         $page->assertInertia(static fn (AssertableInertia $props) => $props
             ->where('wordsOffers.0.component.path', 'components/chat/CommentOffer')

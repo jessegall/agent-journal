@@ -22,6 +22,10 @@ LEFT_MINUTES=60
 EDIT_MINUTES=3
 UNUSED_MINUTES=10080
 OUTBOX_MINUTES=1440
+CLEAR_MINUTES=60
+# How long a scan waits for its turn, and after how many minutes one that waited is taken for gone.
+TURN_SECONDS=120
+RENEW_MINUTES=3
 # How long Git or a list of files may take, as either can hang.
 SECONDS_MOST=60
 OUTBOX_KILOBYTES_MOST=32768
@@ -43,42 +47,60 @@ main() {
     # Reports go with the key of the run that made them, so each run has an outbox of its own.
     SENDER=$(printf '%s' "${JOURNAL_TOKEN:-}" | cksum | cut -d ' ' -f 1)
     OUTBOX="$ROOT/outbox-$SENDER"
-    HOLDER="holder $$ $(print_start $$)"
-    FACTS=$(print_facts_option)
-    export FACTS
     mkdir -p "$OUTBOX"
-    trap 'exit 1' HUP INT TERM
-    trap 'end_turns' EXIT
+    case "$1" in
+        before | edited) in_turn look looking "$@" ;;
+        after)
+            in_turn look looking "$@"
+            send_reports
+            ;;
+        renew)
+            claim_renewal "$2" || return 0
+            in_turn look looking "$@"
+            send_reports
+            ;;
+        # Sends what still waits.
+        send) send_reports ;;
+        # What a scan does while it has its turn.
+        looking)
+            FACTS=$(print_facts_option)
+            LOOK=$(count_look)
+            MARK=$(find_mark_for "$2" "$3") || MARK=''
+            CALL=${3##*.}
+            export FACTS
+            look_for "$2" "$3" "${4:-}"
+            ;;
+        sending) send_waiting "$2" ;;
+    esac
+}
+
+# One look at the files, with the arguments the hook gave: look_for before|after|edited|renew ...
+look_for() {
     case "$1" in
         # Keeps the texts as they are when a tool starts.
         before)
-            MARK=$(find_mark "call-$2") || return 0
-            follow_each keep_texts < "$MARK"
+            [ -z "$MARK" ] || follow_each keep_texts < "$MARK"
             ;;
         # Reports what changed, also without a call.
         after)
-            CALL=${2##*.}
-            if MARK=$(find_mark "call-$2"); then
+            if [ -n "$MARK" ]; then
                 follow_each report_changes < "$MARK"
                 rm -f "${MARK:?}" "${ROOT:?}/ended-$2"
             else
                 jq -n --arg cwd "$3" '{cwd: $cwd}' | follow_each report_changes
             fi
-            send_reports
             ;;
         # Keeps the texts the driver reported itself.
         edited)
-            MARK=$(find_mark "edit-$2") || return 0
+            [ -n "$MARK" ] || return 0
             follow_each renew_texts < "$MARK"
             rm -f "${MARK:?}"
             ;;
-        # Sends what still waits.
-        send) send_reports ;;
         # Keeps the texts as they are now, and reports nothing.
         renew)
+            leave_renewal "$2"
             clear_old_states
             jq -n --arg cwd "$2" '{cwd: $cwd}' | follow_each renew_texts
-            send_reports
             ;;
     esac
 }
@@ -91,12 +113,20 @@ find_mark() {
     [ -f "$ROOT/$1" ] && printf '%s\n' "$ROOT/$1"
 }
 
-# Runs a step for each folder the tool may have changed, one look at a time: follow_each <step> < call
+# The file of the call a look is for, and fails for one without: find_mark_for <step> <mark of the call>
+find_mark_for() {
+    case "$1" in
+        before | after) find_mark "call-$2" ;;
+        edited) find_mark "edit-$2" ;;
+        *) return 1 ;;
+    esac
+}
+
+# Runs a step for each folder the tool may have changed: follow_each <step> < call
 follow_each() {
     local folders folder state
     folders=$(list_folders)
     [ -n "$folders" ] || return 0
-    take_turn look || return 0
     printf '%s\n' "$folders" > "$ROOT/folders"
     while IFS= read -r folder; do
         state="$ROOT/folder-$(printf '%s' "$folder" | cksum | cut -d ' ' -f 1)"
@@ -104,82 +134,46 @@ follow_each() {
         printf '%s\n' "$folder" > "$state/folder"
         "$1" "$folder" "$state" < /dev/null
     done < "$ROOT/folders"
-    end_turns
 }
 
 # ----------[ Turns ]----------
 
-# Waits for the turn with the name, at most two minutes: take_turn <name>. Each turn is a link with a number of its own
-# that names its holder, so none is ever there without one. The next number is free once the holder is done or gone. Two
-# that take a number at once see it by the highest one, and only that one holds.
-take_turn() {
-    local tries=0 number
-    while [ "$tries" -lt 600 ]; do
-        number=$(find_last_turn "$1")
-        if is_turn_over "$1.$number" && ln -s "$HOLDER" "$ROOT/$1.$((number + 1))" 2> /dev/null; then
-            number=$((number + 1))
-            if [ "$(find_last_turn "$1")" -eq "$number" ]; then
-                drop_turns_before "$1" "$number"
-                return 0
-            fi
-            rm -f "${ROOT:?}/${1:?}.${number:?}"
-        fi
-        tries=$((tries + 1))
-        sleep 0.2
-    done
-    return 1
-}
-
-# Marks every turn this script holds as done.
-end_turns() {
-    local turn
-    for turn in "$ROOT"/look.* "$ROOT"/send-*.*; do
-        case "$turn" in *.done) continue ;; esac
-        [ "$(readlink "$turn")" != "$HOLDER" ] || ln -s done "$turn.done" 2> /dev/null || :
-    done
-}
-
-find_last_turn() {
-    local entry number last=0
-    for entry in "$ROOT/$1".*; do
-        number=${entry##*/"$1".}
-        number=${number%.done}
-        case "$number" in '' | *[!0-9]*) continue ;; esac
-        [ "$number" -le "$last" ] || last=$number
-    done
-    printf '%s\n' "$last"
-}
-
-is_turn_over() {
-    local holder
-    [ ! -L "$ROOT/$1.done" ] || return 0
-    holder=$(readlink "$ROOT/$1") || return 0
-    # shellcheck disable=SC2086
-    set -- $holder
-    [ "$(print_start "$2")" != "${3:-}" ]
-}
-
-drop_turns_before() {
-    local entry number
-    for entry in "$ROOT/$1".*; do
-        number=${entry##*/"$1".}
-        number=${number%.done}
-        case "$number" in '' | *[!0-9]*) continue ;; esac
-        [ "$number" -ge "$2" ] || rm -f "${entry:?}"
-    done
-}
-
-# When the program with the id started, which a later one with the same id does not share; nothing when it ended.
-print_start() {
-    local facts
-    if [ -d /proc/self ]; then
-        facts=$(cat "/proc/$1/stat" 2> /dev/null) || return 0
-        # shellcheck disable=SC2086
-        set -- ${facts##*) }
-        [ "$1" = Z ] || printf '%s\n' "${20}"
+# Runs a step of this script while no other scan has the turn with the name, over all agents and folders of the machine.
+# The system itself keeps the line and frees the turn however its step ends, so nothing runs for one that waits:
+# in_turn <name> <step> [<argument> ...]
+in_turn() {
+    local turn="$ROOT/$1.turn"
+    shift
+    if command -v flock > /dev/null 2>&1; then
+        flock -w "$TURN_SECONDS" "$turn" sh "$0" "$@" || :
     else
-        TZ=UTC ps -o lstart= -p "$1" 2> /dev/null | tr -s ' ' '-' || :
+        lockf -k -s -t "$TURN_SECONDS" "$turn" sh "$0" "$@" || :
     fi
+}
+
+# Takes the one place to wait for a new look at the folder, and fails when somebody waits there: the look of that one is
+# still to come, so it sees all this one would.
+claim_renewal() {
+    local place
+    place=$(name_renewal "$1")
+    find "$place" -maxdepth 0 -mmin "+$RENEW_MINUTES" -exec rmdir {} + 2> /dev/null || :
+    mkdir "$place" 2> /dev/null
+}
+
+# Frees that place as the look begins, as what changes from here on needs a look of its own.
+leave_renewal() {
+    rmdir "$(name_renewal "$1")" 2> /dev/null || :
+}
+
+name_renewal() {
+    printf '%s/renew-%s\n' "$ROOT" "$(printf '%s' "$1" | cksum | cut -d ' ' -f 1)"
+}
+
+# Counts the look and prints its number, by which reports go out in the order they were made.
+count_look() {
+    local last=0
+    [ ! -f "$ROOT/looks" ] || IFS= read -r last < "$ROOT/looks" || :
+    printf '%s\n' "$((last + 1))" | tee "$ROOT/looks"
 }
 
 # ----------[ Folders ]----------
@@ -241,21 +235,21 @@ list_worktrees() {
 }
 
 # Forgets a folder that is gone or that no tool worked in for long, the calls whose end never came, and the reports of
-# runs that ended long ago.
+# runs that ended long ago; once an hour.
 clear_old_states() {
-    local state
-    take_turn look || return 0
+    local state folder
+    [ -z "$(find "$ROOT/cleared" -mmin "-$CLEAR_MINUTES" 2> /dev/null)" ] || return 0
+    : > "$ROOT/cleared"
     find "${ROOT:?}" -mindepth 1 -maxdepth 1 \( -name 'call-*' -o -name 'ended-*' -o -name 'edit-*' \) \
         -mmin "+$LEFT_MINUTES" -exec rm -f {} +
     find "${ROOT:?}" -mindepth 2 -maxdepth 3 -type f -path "$ROOT/outbox-*" -mmin "+$OUTBOX_MINUTES" -exec rm -f {} +
+    find "${ROOT:?}" -mindepth 2 -maxdepth 2 -path "$ROOT/folder-*/folder" -mmin "+$UNUSED_MINUTES" -exec rm -f {} +
     for state in "$ROOT"/folder-*; do
         [ -d "$state" ] || continue
-        if [ ! -d "$(cat "$state/folder" 2> /dev/null)" ] ||
-            [ -n "$(find "$state/folder" -mmin "+$UNUSED_MINUTES" 2> /dev/null)" ]; then
+        if [ ! -f "$state/folder" ] || ! IFS= read -r folder < "$state/folder" || [ ! -d "$folder" ]; then
             remove_state "$state"
         fi
     done
-    end_turns
 }
 
 # Removes a folder of the script's own, also one whose copied folders may not be written in; never one outside its root.
@@ -454,21 +448,31 @@ ask_composed() {
         join -t "$TAB" -1 1 -2 1 -o 1.2 - "$2/composed-ignores"
 }
 
-# Runs a program for a minute at most: limit <command...>. A Mac has no timeout, so there the script looks itself.
+# Runs a program for a minute at most: limit <command...>. A Mac has no timeout, so there a second program sleeps beside
+# it that ends it.
 limit() {
-    local program tries=0
+    local program guard code=0
     if command -v timeout > /dev/null 2>&1; then
         timeout "$SECONDS_MOST" "$@"
         return
     fi
     { "$@" <&3 3<&- & } 3<&0
     program=$!
-    while kill -0 "$program" 2> /dev/null; do
-        [ "$tries" -lt $((SECONDS_MOST * 50)) ] || kill "$program" 2> /dev/null || :
-        tries=$((tries + 1))
-        sleep 0.02
-    done
-    wait "$program"
+    end_after "$SECONDS_MOST" "$program" > /dev/null 2>&1 &
+    guard=$!
+    wait "$program" || code=$?
+    kill "$guard" 2> /dev/null || :
+    wait "$guard" 2> /dev/null || :
+    return "$code"
+}
+
+# Ends the program with the id after so many seconds, unless this is ended first: end_after <seconds> <id>
+end_after() {
+    local nap
+    trap 'kill "$nap" 2> /dev/null || :' TERM
+    sleep "$1" &
+    nap=$!
+    wait "$nap" && kill "$2"
 }
 
 # Whether there is a Git to ask. On a Mac without the tools of its maker the one in /usr/bin only opens a window that
@@ -689,19 +693,24 @@ write_report() {
         --arg shown "$(print_shown_folder "$1")" --slurpfile files "$2/files" \
         '{id: $id, folder: $folder, files: [$files[] | .path = $shown + .path]}
             + if $call == "" then {} else {call: $call} end' > "$2/report"
-    mv "$2/report" "$OUTBOX/$(printf '%09d-%s-%03d' "$(find_last_turn look)" "${2##*-}" "$3")"
+    mv "$2/report" "$OUTBOX/$(printf '%09d-%s-%03d' "$LOOK" "${2##*-}" "$3")"
     : > "$2/files"
 }
 
 # Sends the reports of this run, the oldest first, one at a time, with those that come in meanwhile. What is left when
 # the journal stays away goes with the next look, as far as there is room for it.
 send_reports() {
-    local origin report
-    has_reports && origin=$(read_origin) && take_turn "send-$SENDER" || return 0
+    local origin
+    has_reports && origin=$(read_origin) || return 0
+    in_turn "send-$SENDER" sending "$origin"
+}
+
+# Sends them to the address: send_waiting <origin>
+send_waiting() {
+    local report
     for report in "$OUTBOX"/held/*; do [ ! -f "$report" ] || mv "$report" "$OUTBOX/"; done
-    while report=$(find_oldest_report) && settle_report "$origin" "$report"; do :; done
+    while report=$(find_oldest_report) && settle_report "$1" "$report"; do :; done
     drop_oldest_reports
-    end_turns
 }
 
 # Sends a report until the journal answers, and fails when it is away for two minutes, as for an update. A report the

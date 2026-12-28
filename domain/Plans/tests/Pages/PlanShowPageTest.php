@@ -171,6 +171,22 @@ final class PlanShowPageTest extends EngineTestCase
         });
     }
 
+    public function test_the_phases_are_read_again_for_the_tasks_of_the_plan_alone(): void
+    {
+        $plan = $this->plan();
+        $phase = $this->phaseOf($plan);
+        $task = $this->task();
+        $other = $this->task();
+
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
+
+        $page = $this->get(route('plans.show', $plan->id))->viewData('page');
+        $events = $page['liveProps']['phases']['listeners'][0]['events'];
+
+        $this->assertEqualsCanonicalizing([".PlanEvent@plan:{$plan->id}", ".TaskEvent@task:{$task->id}"], $events);
+        $this->assertNotContains(".TaskEvent@task:{$other->id}", $events);
+    }
+
     public function test_the_plan_offers_its_tasks_in_the_tasks_list(): void
     {
         $plan = $this->plan();

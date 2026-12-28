@@ -57,6 +57,7 @@ final class CommentsRootStateTest extends EngineTestCase
         $told = new CommentTold(
             $this->comment->id,
             $this->comment->number,
+            $this->comment->record,
             $this->agentActor()->actorId(),
             $this->user->actorId(),
         );
@@ -102,6 +103,7 @@ final class CommentsRootStateTest extends EngineTestCase
         $told = new CommentTold(
             $this->comment->id,
             $this->comment->number,
+            $this->comment->record,
             $this->agent->actorId(),
             $this->user->actorId(),
         );
