@@ -56,6 +56,8 @@ final readonly class LocalAgentQueue
      */
     private const int TRIES_LIMIT = 3;
 
+    private const int CLAIM_LIMIT = 100;
+
     public function __construct(
         private ConnectionInterface $database,
         private Encrypter $encrypter,
@@ -118,24 +120,39 @@ final readonly class LocalAgentQueue
         $taken = new Collection();
 
         do {
-            $waiting = $this->untakenFor($parentActorId)->get();
-            $taken = $taken->concat($waiting->filter($this->hasTaken(...)));
-        } while ($waiting->isNotEmpty());
+            $claimed = $this->claim($parentActorId);
+            $awaited = $this->awaitedAmong($claimed);
+            $taken = $taken->concat($this->handedOver($awaited));
+        } while ($claimed->isNotEmpty());
 
-        return $this->handedOver($this->awaitedAmong($taken));
+        return $taken->values()->all();
     }
 
     /**
-     * Takes the start for this terminal, unless another took it since it was read: only one of them changes the row.
+     * Takes the oldest starts still unclaimed when this terminal writes, in the order they joined the queue.
+     *
+     * @param  string  $parentActorId
+     * @return Collection<int, stdClass>
      */
-    private function hasTaken(stdClass $row): bool
+    private function claim(string $parentActorId): Collection
     {
-        $taken = $this->table()->where('id', $row->id)->where('is_taken', false)->update([
-            'is_taken' => true,
-            'told_at' => CarbonImmutable::now(),
-        ]);
+        $waiting = $this->untakenFor($parentActorId)->select('id')->limit(self::CLAIM_LIMIT);
+        $candidates = $waiting->toSql();
+        $table = self::TABLE;
 
-        return $taken === 1;
+        $query = <<<SQL
+            update "{$table}" set is_taken = true, told_at = ?
+            where id in ({$candidates}) and not is_taken
+            returning id, run_id, payload
+            SQL;
+
+        $bindings = [CarbonImmutable::now(), ...$waiting->getBindings()];
+        /**
+         * @var list<stdClass> $claimed
+         */
+        $claimed = $this->database->select($query, $bindings, useReadPdo: false);
+
+        return collect($claimed)->sortBy('id')->values();
     }
 
     /**

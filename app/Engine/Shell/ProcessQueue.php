@@ -8,11 +8,13 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Shell\Dto\ProcessMemoryNeed;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use Generator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use stdClass;
 
 /**
  * Gives running slots to waiting processes in the order they were added. Some slots beside those of the limit are only for
@@ -53,6 +55,8 @@ final readonly class ProcessQueue
      */
     public const int WARN_AFTER_MINUTES_DEFAULT = 15;
 
+    private const string SHARED_HOST = 'shared';
+
     public function __construct(
         private Settings $settings,
         private FreeMemoryReader $memory,
@@ -73,12 +77,33 @@ final readonly class ProcessQueue
 
         $hosts = Process::query()->queuedInBackground()->distinct()->toBase()->pluck('execution_host');
 
+        if ($hosts->isEmpty()) {
+            return;
+        }
+
+        $usedSlots = Process::query()->usingQueueSlot()->toBase()
+            ->selectRaw('coalesce(execution_host, ?) as host', [self::SHARED_HOST])
+            ->selectRaw('count(*) as used, count(*) filter (where is_short) as short')
+            ->groupBy('execution_host')
+            ->get()
+            ->keyBy('host');
+
+        $shortLimit = $this->shortSlotCount();
+        $longLimit = $this->slotCount();
+        $starting = $this->memory->startingCommands();
+
         foreach ($hosts as $id) {
             $host = Option::fromValue($id);
+            $key = $host->getOrElse(self::SHARED_HOST);
+            $slots = Option::fromValue($usedSlots->get($key));
+            $shortCount = $slots->map(static fn (stdClass $row): int => (int) $row->short)->getOrElse(0);
+            $usedShort = min($shortLimit, $shortCount);
+            $usedLong = $slots->map(static fn (stdClass $row): int => (int) $row->used)->getOrElse(0) - $usedShort;
+            $waiting = Process::query()->queuedInBackground()->onExecutionHost($host);
+            $short = $waiting->clone()->short();
 
-            yield from $this->fillShortSlots($host);
-
-            yield from $this->fillFreeSlots($host);
+            yield from $this->startWithin($short, $usedShort, $shortLimit, $starting);
+            yield from $this->startWithin($waiting, $usedLong, $longLimit, $starting);
         }
     }
 
@@ -133,53 +158,29 @@ final readonly class ProcessQueue
     }
 
     /**
-     * Starts the short processes that wait longest, as many as there are free slots for them and as fit in the free memory.
-     *
-     * @param  Option<string>  $host
-     * @return Generator<int, StartProcess>
-     */
-    private function fillShortSlots(Option $host = new None()): Generator
-    {
-        $used = count($this->shortSlotHolderIds($host));
-        $waiting = Process::query()->queuedInBackground()->onExecutionHost($host)->short();
-
-        yield from $this->startWithin($waiting, $used, $this->shortSlotCount());
-    }
-
-    /**
-     * Starts the processes that wait longest, as many as there are free slots and as fit in the free memory.
-     *
-     * @param  Option<string>  $host
-     * @return Generator<int, StartProcess>
-     */
-    private function fillFreeSlots(Option $host = new None()): Generator
-    {
-        $waiting = Process::query()->queuedInBackground()->onExecutionHost($host);
-
-        yield from $this->startWithin($waiting, $this->usedSlotCount($host), $this->slotCount());
-    }
-
-    /**
      * Starts the oldest of the waiting processes until the slots are used or the memory is. The first always starts when
      * none of the slots is used, so the line never stands still.
      *
      * @param  Builder<Process>  $waiting
      * @param  int  $used  how many of the slots are used now
      * @param  int  $slotCount
+     * @param  StartingCommands  $starting
      * @return Generator<int, StartProcess>
      */
-    private function startWithin(Builder $waiting, int $used, int $slotCount): Generator
+    private function startWithin(Builder $waiting, int $used, int $slotCount, StartingCommands $starting): Generator
     {
         if ($used >= $slotCount) {
             return;
         }
 
         foreach ($waiting->oldest('queue_order')->limit($slotCount - $used)->get() as $place => $process) {
-            if ($used + $place > 0 && $this->isHeldForMemory($process)) {
+            if ($used + $place > 0 && $this->isHeldForMemory($process, $starting)) {
                 return;
             }
 
             yield from $this->start($process);
+
+            $starting->recordReservation($process->expectedBytes(), $process->repeat_key);
 
             $this->waits->clear($process);
         }
@@ -189,13 +190,16 @@ final readonly class ProcessQueue
      * Whether the process has to wait for free memory; one that does is kept, so its agent reads why and the line is
      * tried again.
      */
-    private function isHeldForMemory(Process $process): bool
+    private function isHeldForMemory(Process $process, StartingCommands $starting): bool
     {
         if (! $this->settings->isOn(self::WAITS_FOR_MEMORY)) {
             return false;
         }
 
-        foreach ($this->memory->shortageFor($process) as $shortage) {
+        $terminalActorId = Option::when(!$process->isJournalWork(), static fn() => $process->machineActorId());
+        $need = new ProcessMemoryNeed($process->expectedBytes(), $process->repeat_key, $terminalActorId, $process->worksInAgentContainer());
+
+        foreach ($this->memory->shortageFor($need, $starting) as $shortage) {
             $this->waits->hold($process, $shortage);
 
             return true;

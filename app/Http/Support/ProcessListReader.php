@@ -6,6 +6,7 @@ namespace App\Http\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Dto\ProcessObservation;
@@ -16,7 +17,6 @@ use App\Engine\Shell\ProcessQueue;
 use App\Http\Data\ProcessItemData;
 use App\Http\Data\ProcessListData;
 use App\Http\Requests\PanelListRequest;
-use Closure;
 use Illuminate\Support\Collection;
 
 /**
@@ -45,13 +45,13 @@ final readonly class ProcessListReader
     ) {}
 
     /**
-     * The list of the processes the query finds.
+     * The list of the processes the query finds, with the opened one also when it ended before the others shown.
      *
      * @param  ModelQuery<Process>  $processes
-     * @param  Closure(string): string  $addressOf  the address that opens the process with the id
+     * @param  Option<string>  $openedId  the process the address names
      * @return ProcessListData
      */
-    public function listOf(ModelQuery $processes, Closure $addressOf): ProcessListData
+    public function listOf(ModelQuery $processes, Option $openedId = new None()): ProcessListData
     {
         $endedLimit = self::PAGE_SIZE * $this->request->pageCountOf(ProcessListData::ENDED);
         $listed = $processes->startedByTool()->withoutOutput();
@@ -59,25 +59,31 @@ final readonly class ProcessListReader
         $pending = $listed->clone()->withMachineRuns()->pendingInBackground()->inTurnOrder()->limit(self::PENDING_LIMIT)->get();
         $ended = $listed->clone()->endedLastFirst()->limit($endedLimit + 1)->get();
         $shown = $pending->concat($ended->take($endedLimit));
+        $missing = $openedId->filterNot(static fn (string $id): bool => $shown->contains('id', $id));
+
+        foreach ($missing as $id) {
+            $shown = $shown->concat($listed->clone()->withMachineRuns()->whereKey($id)->get());
+        }
+
         $shortSlotHolderIds = $this->queue->shortSlotHolderIds();
 
         return ProcessListData::from([
-            'items' => $this->itemsOf($shown, $addressOf, $shortSlotHolderIds),
+            'items' => $this->itemsOf($shown, $shortSlotHolderIds),
             'slots' => $this->slots($shortSlotHolderIds),
             'hasOlder' => $ended->count() > $endedLimit,
             'emptyText' => __('core.process.empty'),
+            'openedId' => $openedId,
         ]);
     }
 
     /**
-     * The processes as lines, with the names, the places in the line and the lanes read for all of them at once.
+     * The processes as rows, with the names, the places in the line and the lanes read for all of them at once.
      *
      * @param  Collection<int, Process>  $processes
-     * @param  Closure(string): string  $addressOf
      * @param  list<string>  $shortSlotHolderIds
      * @return list<ProcessItemData>
      */
-    private function itemsOf(Collection $processes, Closure $addressOf, array $shortSlotHolderIds): array
+    private function itemsOf(Collection $processes, array $shortSlotHolderIds): array
     {
         $ids = $processes->pluck('id')->values()->all();
         $positions = [...array_fill_keys($ids, 0), ...Process::queuePositions($ids)];
@@ -103,7 +109,7 @@ final readonly class ProcessListReader
 
             $agentName = $names[$process->actor_id] ?? $process->actor_id;
 
-            $items[] = ProcessItemData::ofObservation($observation, $agentName, $addressOf($process->id));
+            $items[] = ProcessItemData::ofObservation($observation, $agentName);
         }
 
         return $items;

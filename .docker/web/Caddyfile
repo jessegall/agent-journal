@@ -176,7 +176,7 @@
 # What agents call from their containers, and nothing else of the journal: their network sends them here from the usual
 # port (.docker/agent/dockerd.sh).
 :54701 {
-	@other not path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-edits /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /terminal/sessions/sign /terminal/menus/v1/settings /up
+	@other not path /hooks/* /shell-segments/* /run-texts /projects/docker /secret-values/* /line-tokens/* /file-edits /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /terminal/sessions/sign /terminal/menus/v1/settings /up
 	respond @other 404
 	@git path /git/github/* /git/server/*
 	request_body @git {
@@ -227,7 +227,7 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 	}
 	@machine_write {
 		method POST
-		path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/wake /hooks/journal/processes /hooks/journal/terminal-commands /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /agent/mcp/v1 /file-edits /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/*/parts/* /projects/bundles/*/*/finish /projects/bundles/*/*/published
+		path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/processes /hooks/journal/terminal-commands /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /agent/mcp/v1 /file-edits /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/*/parts/* /projects/bundles/*/*/finish /projects/bundles/*/*/published
 	}
 	handle @machine_read {
 		import machine_tunnel

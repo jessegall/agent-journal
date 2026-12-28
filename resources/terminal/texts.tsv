@@ -36,7 +36,7 @@ agents.not_stopped	Agents could not be stopped. Try again.
 agents.profile_failed	The rule for agents' Docker could not be added: nothing was installed.
 agents.profile_password	Agents work in a Docker of their own. This system only lets it start once a rule for it is added, which needs your password once.
 agents.profile_refused	Nothing was installed: the Docker that agents work in does not start without that rule.
-agents.profile_rights	This system needs a rule for the Docker that agents work in, which takes administrator rights: run the install line in a terminal, or as root.
+agents.profile_rights	Setting up Docker for agents needs administrator permissions: run the install line in a terminal, or as root.
 agents.project_profile_skipped	Projects will not get a Docker of their own: this system limits user namespaces, and the rule that allows it could not be added. Everything else works.
 agents.refused	The journal did not allow this. Link the folder again from its project page.
 agents.stopped	Agents no longer work in :folder.
@@ -68,7 +68,7 @@ docker.guide_title	Install Docker yourself
 docker.guide_wsl	Install Docker Desktop on Windows, then switch this Linux on under Settings, Resources, WSL integration.
 docker.installing	Installing
 docker.mac_password	Your Mac asks for your password to copy Docker Desktop into Applications.
-docker.no_sudo	This step needs administrator rights and this machine has no sudo: run the install line as root.
+docker.no_sudo	This step needs administrator permissions and sudo is unavailable. Run the install line as root.
 docker.not_installed_yet	Docker is not installed yet.
 docker.not_running	Docker is installed but not running.
 docker.password_refused	The password was not accepted, so nothing was changed: run the install line again to try once more.
@@ -202,7 +202,7 @@ launcher.screen_unsent	the journal did not send its screen
 launcher.session_missing	journal: the earlier session is no longer in this folder on this machine. The driver was not started.
 launcher.settings_elsewhere	:key cannot open the settings in this terminal. Open them with journal settings in another terminal.
 launcher.starts_again	journal: starting again on the newest files
-launcher.turn_failed	The program ended with an error and did not say why.
+launcher.turn_failed	The program stopped with an unknown error.
 launcher.unconfigured	journal: the chat configuration could not be written. No driver was started.
 launcher.unlinked	this folder is no longer linked to the journal; link it again from its project page
 launcher.unreached	journal: the journal at :address could not be reached (:reason); nothing was started.
@@ -321,7 +321,7 @@ update.cluster_not_started	The new version did not start in the cluster.
 update.cluster_silent	The cluster :context does not answer, or kubectl uses another one now.
 update.compose_rejected	Compose does not accept the new release's compose.yaml.
 update.database_back	The database is as it was before the update again.
-update.database_not_back	The database could not be put back. Update again to retry. Its backup is :file.
+update.database_not_back	Couldn’t restore the database. Try again with Update. Backup: :file.
 update.database_silent	The database does not answer, so it is started again first.
 update.database_still_silent	The database still does not answer, so nothing else changed. See why with: kubectl -n :namespace logs postgres-0
 update.docker_needed	Docker is needed: install Docker Desktop or Docker Engine first.
@@ -348,8 +348,8 @@ update.stray_container_removed	Removed container :name, which is no service of t
 update.tool_needed	:tool is needed to update the journal: install it first.
 update.updated	Updated to :tip
 update.updating	Updating :installed to :tip
-update.work_runs	Work still runs, so nothing changed: :answer. Run the update again once it has ended.
-update.work_started	Work still runs after the new version was built, so the old one is back. Run the update again once it has ended.
+update.work_runs	Nothing changed: work still runs (:answer). Update again once it is done.
+update.work_started	Work started before the update could switch versions. The old version is back. Try again once the work is done.
 update.work_unknown	The journal could not say whether work runs, so nothing changed: :answer. Start it with docker compose up -d, then run the update again.
 updates.no_terminal	journal: journal updates needs a terminal to ask you in.
 updates.open_address	journal: :address is not a safe address, so its files are not taken by themselves. Use https.

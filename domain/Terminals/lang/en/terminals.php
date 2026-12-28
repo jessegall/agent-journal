@@ -58,9 +58,9 @@ return [
     'machines.cannot_move' => 'This agent cannot move while its run ends or another move is pending.',
     'machines.move_needs_user' => 'Use the owner’s message asking to move this agent.',
     'machines.move_notice' => 'You are moving to :machine. Save what you need in your memories before you end this turn.',
-    'machines.move_ended' => 'The move to :machine ended, as it was not possible for 30 minutes.',
-    'machines.move_ended_removed' => 'The move ended, as the machine it was going to was removed.',
-    'machines.move_ended_title' => 'Move ended',
+    'machines.move_ended' => 'The move to :machine stopped after 30 minutes of trying.',
+    'machines.move_ended_removed' => 'The move stopped because the destination machine was removed.',
+    'machines.move_ended_title' => 'Move stopped',
     'machines.move' => 'Move to…',
     'machines.move_confirm' => 'Move',
     'machines.move_saved' => 'Move with the saved snapshot?',
@@ -118,7 +118,7 @@ return [
     'mcp.move.agent' => 'The agent to move. Leave it out to move yourself.',
     'mcp.move.machine' => 'The name of one of your user’s connected machines.',
     'mcp.move.message' => 'The id of the user’s message that asks for this move.',
-    'mcp.move.saved' => 'Use the last saved work when the old machine is away, if the user agreed.',
+    'mcp.move.saved' => 'Use the last saved work when the old machine is offline, if the user agreed.',
     'mcp.move.description' => 'Move an existing agent and its project copy to another machine when the owner asks.',
     'mcp.move.done' => 'Requested a move',
     'mcp.machines.description' => 'List the machines your user connected, their connection state and drivers.',
@@ -212,7 +212,7 @@ return [
     'menus.connection.label' => 'Connection',
     'menus.connection.machine_sign_in' => 'Uses the sign-in of this machine',
     'menus.connection.signed_in' => 'Signed in',
-    'menus.disconnected.ended' => 'Chat ended · The agent may have been deleted',
+    'menus.disconnected.ended' => 'Chat disconnected · The agent may have been deleted',
     'menus.disconnected.reconnect' => 'Reconnect',
     'menus.disconnected.title' => 'Disconnected from {state.journal}',
     'menus.disconnected.without_journal' => 'Continue without the journal',
@@ -319,10 +319,15 @@ return [
     'project_agents.folder' => 'In the folder',
     'project_agents.place' => 'In a terminal',
 
+    // ----------[ Registration ]----------
+
+    'registration.already_used' => 'This start already made a chat · Start again for a new one',
+
     // ----------[ Refused ]----------
 
     'refused.account_missing' => 'Connect a :driver account first. The journal cannot use your machine\'s sign-in.',
     'refused.not_connected' => 'Terminal not connected · Nothing can start in it',
+    'refused.changed' => 'This chat changed · Open it again',
     'refused.still_open' => 'Still open in a terminal · Close it there first',
 
     // ----------[ Run Without ]----------
@@ -341,7 +346,7 @@ return [
     'started_agent.account_gone' => 'its account was deleted. Choose another one.',
     'started_agent.account_not_allowed' => ':account is not shared with you. Choose another account.',
     'started_agent.cut_off' => 'The terminal of your main agent closed and cut off your turn. It is open again. Your last step may not have run: check that first, then go on.',
-    'started_agent.never_started' => 'the terminal of its parent never said it started it, after three tries.',
+    'started_agent.never_started' => 'its main agent’s terminal did not confirm the start after three tries.',
     'started_agent.signed_out' => ':account is signed out. Sign in again.',
     'started_agent.stopped' => 'I had to stop: :reason',
     'started_agent.terminal_too_old' => 'the journal command on this machine is older than the journal. Run journal in a new terminal and choose Update.',
@@ -397,7 +402,7 @@ return [
     'terminal_texts.launcher.session_missing' => 'journal: the earlier session is no longer in this folder on this machine. The driver was not started.',
     'terminal_texts.launcher.settings_elsewhere' => ':key cannot open the settings in this terminal. Open them with journal settings in another terminal.',
     'terminal_texts.launcher.starts_again' => 'journal: starting again on the newest files',
-    'terminal_texts.launcher.turn_failed' => 'The program ended with an error and did not say why.',
+    'terminal_texts.launcher.turn_failed' => 'The program stopped with an unknown error.',
     'terminal_texts.launcher.unconfigured' => 'journal: the chat configuration could not be written. No driver was started.',
     'terminal_texts.launcher.unlinked' => 'this folder is no longer linked to the journal; link it again from its project page',
     'terminal_texts.launcher.unreached' => 'journal: the journal at :address could not be reached (:reason); nothing was started.',

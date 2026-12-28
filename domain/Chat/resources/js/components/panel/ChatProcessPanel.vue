@@ -3,10 +3,10 @@ import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
+import PrintedCommand from "@components/terminal/PrintedCommand.vue";
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { useProcessLines } from "@shared/processProgress";
 import type { ChatProcessData } from "@generated/types/chat";
-import PrintedCommand from "../display/PrintedCommand.vue";
 import RecordCardValue from "../display/RecordCardValue.vue";
 
 /**
@@ -52,7 +52,7 @@ function runningId(): string | null {
                 </template>
                 <div class="relative mt-4 min-h-80 flex-1" data-process-output>
                     <TerminalScreen class="absolute inset-0" :content="card.output">
-                        <PrintedCommand :card="card" />
+                        <PrintedCommand :command="card.command" :output="card.output" :empty-text="card.emptyText" />
                     </TerminalScreen>
                 </div>
             </template>

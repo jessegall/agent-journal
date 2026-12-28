@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
-use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\InboxSubject;
@@ -93,11 +92,33 @@ final class ReconnectTerminalChatTest extends EngineTestCase
         $data = AllowTerminalChatContinuationData::new($chat->fresh()->continue_code->get());
 
         $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
-        $this->dispatch(self::reconnectOf($chat, 1));
+        $run = $this->dispatch(self::reconnectOf($chat, 1));
 
-        $this->expectException(TerminalChatContinuationRefused::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(self::reconnectOf($chat, 1, 'a-second-token')),
+            TerminalChatContinuationRefused::class,
+        );
 
-        $this->dispatch(self::reconnectOf($chat, 1, 'a-second-token'));
+        $kept = $chat->fresh();
+
+        $this->assertSame([$run->id, 2], [$kept->driver_run_id, $kept->version]);
+        $this->assertFalse(DriverRun::query()->findOrFail($run->id)->is_ended);
+        $this->assertDatabaseCount('driver_runs', 2);
+    }
+
+    public function test_the_terminal_that_went_on_gets_the_same_run_when_the_answer_got_lost(): void
+    {
+        $chat = $this->requestedChat();
+        $data = AllowTerminalChatContinuationData::new($chat->fresh()->continue_code->get());
+
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
+
+        $first = $this->dispatch(self::reconnectOf($chat, 1));
+        $again = $this->dispatch(self::reconnectOf($chat, 1));
+
+        $this->assertSame($first->id, $again->id);
+        $this->assertSame(2, $chat->fresh()->version);
+        $this->assertDatabaseCount('driver_runs', 2);
     }
 
     /**
@@ -128,12 +149,6 @@ final class ReconnectTerminalChatTest extends EngineTestCase
     ): ReconnectTerminalChatCommand {
         $proof = ContinuationProofData::new(hash('sha256', self::SECRET), $version);
 
-        return new ReconnectTerminalChatCommand(
-            $chat->id,
-            $chat->project_id,
-            DriverRun::hashOf($token),
-            TerminalDriver::class,
-            $proof,
-        );
+        return new ReconnectTerminalChatCommand($chat->id, $chat->project_id, DriverRun::hashOf($token), $proof);
     }
 }

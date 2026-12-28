@@ -225,7 +225,9 @@ trait MakesAgentEvents
 
         $origin = new RunOrigin($runId, $agent->actorId(), InboxSubject::of($chatId));
 
-        $this->app->make(AgentTextFeed::class)->receive($origin, new TurnTextPiece(DriverTextType::Reply, 1, 0, 'So far'));
+        $piece = new TurnTextPiece(DriverTextType::Reply, 1, 1, 'So far', now()->toImmutable());
+
+        $this->app->make(AgentTextFeed::class)->receive($origin, $piece);
 
         yield 'an agent writes some words';
 

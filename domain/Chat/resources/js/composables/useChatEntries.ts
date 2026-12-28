@@ -16,7 +16,7 @@ import { isBeingDeleted } from "@shared/askedActions";
 import { reloadAutomatically, requestedNames } from "@shared/automaticRequests";
 import { liveReloads } from "@shared/liveReloadQueue";
 import { useViewerEvent } from "@shared/useViewerEvent";
-import { joinChanges, joinEntries, joinStep, joinSteps, lackedIds, type ChatEntry } from "../chatEntries";
+import { joinChanges, joinEntries, joinStep, joinSteps, lackedIds, type SavedEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
 import type { ChatEntryChangesData, ChatEntryListData, ChatMessageEntryData } from "@generated/types/chat";
 
@@ -35,18 +35,14 @@ export const CHANGE_CURSOR_HEADER = "Journal-Chat-Change-Cursor";
 const STEP_SHOWN = ".ChatStepShown";
 
 /** A step an agent took, with its line; none when it was too big to send. */
-type StepShown = { inboxId: string; entry?: ChatEntry };
+type StepShown = { inboxId: string; entry?: SavedEntry };
 
 /**
  * The entries of one chat: the pages the reader scrolled to, joined with what changed since among the newest ones. The
  * generation goes up when a page replaced the others, the arrived ids are what others added since the chat was opened.
- * While words stand below them without a message yet, the mark that ends their turn waits for that message.
  */
-export function useChatEntries(
-    props: ChatEntryProps,
-    hasLiveWords: () => boolean,
-): {
-    shownEntries: ComputedRef<ChatEntry[]>;
+export function useChatEntries(props: ChatEntryProps): {
+    shownEntries: ComputedRef<SavedEntry[]>;
     generation: Ref<number>;
     arrivedIds: ShallowRef<ReadonlySet<string>>;
     isAtEnd: Ref<boolean>;
@@ -54,7 +50,7 @@ export function useChatEntries(
 } {
     const { isWindow, nameOf } = useConversationHost();
     const newestName = nameOf("newestEntries");
-    const entries = shallowRef<ChatEntry[]>([]);
+    const entries = shallowRef<SavedEntry[]>([]);
     const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
     const generation = ref(0);
     const arrivedIds = shallowRef<ReadonlySet<string>>(new Set());
@@ -62,15 +58,15 @@ export function useChatEntries(
     let chatKey: string | null = null;
     const isAtEnd = ref(false);
     let isWaiting = false;
-    let readItems: ReadonlySet<ChatEntry> = new Set();
+    let readItems: ReadonlySet<SavedEntry> = new Set();
     // How far the entries shown hold the chat; a page joined later never moves it on, as it holds only its own part.
     let changeCursor: string | null = null;
     // The steps that came by themselves since the newest entries were last asked for, which that read may not know.
-    let newSteps: ChatEntry[] = [];
+    let newSteps: SavedEntry[] = [];
     // One that a whole read did not bring either has nothing to show, so it is never asked for again.
     const askedIds = new Set<string>();
 
-    function startWith(items: readonly ChatEntry[], reachesEnd: boolean, cursor: string): void {
+    function startWith(items: readonly SavedEntry[], reachesEnd: boolean, cursor: string): void {
         arrivedIds.value = new Set();
         entries.value = [...items];
         isAtEnd.value = reachesEnd;
@@ -118,7 +114,7 @@ export function useChatEntries(
         startWith(joinSteps(changes.items, newSteps, changes.previousPosition), true, changes.changeCursor);
     }
 
-    function showWithArrivals(joined: ChatEntry[]): void {
+    function showWithArrivals(joined: SavedEntry[]): void {
         const arrivals = arrivalsIn(joined);
 
         if (arrivals.length > 0) arrivedIds.value = new Set([...arrivedIds.value, ...arrivals]);
@@ -136,12 +132,7 @@ export function useChatEntries(
         }
 
         newSteps = joinStep(newSteps, entry);
-
-        if (entry.type === "mark" && entry.isBoundary && hasLiveWords()) {
-            liveReloads.gather([newestName]);
-        } else {
-            showWithArrivals(joinStep(entries.value, entry));
-        }
+        showWithArrivals(joinStep(entries.value, entry));
     }
 
     // Without a cursor the server sends the whole newest page.
@@ -192,7 +183,7 @@ export function useChatEntries(
     }
 
     // What others added below the newest entry shown; your own message replaces the one shown while it was sent.
-    function arrivalsIn(joined: ChatEntry[]): string[] {
+    function arrivalsIn(joined: SavedEntry[]): string[] {
         const newestShown = entries.value.at(-1);
 
         if (!isOpen || newestShown === undefined) return [];

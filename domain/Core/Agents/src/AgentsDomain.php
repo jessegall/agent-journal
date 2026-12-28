@@ -62,6 +62,7 @@ use Domain\Core\Agents\Commands\RecordWorkMessage\RecordWorkMessageCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\RetireAgent\RetireAgentCommand;
+use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\StopAgentProcesses\StopAgentProcessesCommand;
@@ -102,6 +103,7 @@ use Domain\Core\Agents\Listeners\ForgetRetiredAgent;
 use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Listeners\KeepRefusedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
+use Domain\Core\Agents\Listeners\KeepTextBeforeMessage;
 use Domain\Core\Agents\Listeners\KeepTextBeforePrompt;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\NoticeHealthAlert;
@@ -165,6 +167,7 @@ use Domain\Core\Agents\Support\AgentUsers;
 use Domain\Core\Agents\Support\CopySizeGauge;
 use Domain\Core\Agents\Support\NativeAgentRunner;
 use Domain\Core\Agents\Support\NativeParticipantSource;
+use Domain\Core\Agents\Support\ServerStartDriver;
 use Domain\Core\Agents\Turns\FirstWordsReceiver;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageRead;
@@ -189,6 +192,7 @@ use Override;
         RecordCopySizeCommand::class,
         CleanUpFreeAgentsCommand::class,
         CreateAgentCommand::class,
+        StartAgentCommand::class,
         StartConversationCommand::class,
         UpdateAgentCommand::class,
         DeleteAgentCommand::class,
@@ -287,6 +291,7 @@ use Override;
         AgentPresence::class,
         AgentLine::class,
         NativeAgentRunner::class,
+        ServerStartDriver::class,
         AgentUsers::class,
         AgentCommandGuard::class,
         AgentReceiverSource::class,
@@ -358,7 +363,7 @@ final readonly class AgentsDomain implements Domain
             ],
             MessageRead::class => [RecordReceivedInstruction::class, AddReadChatToRun::class],
             MessageReopened::class => [AddReadChatToRun::class],
-            MessageCreated::class => [RecordAssignmentMessage::class],
+            MessageCreated::class => [RecordAssignmentMessage::class, KeepTextBeforeMessage::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
             DriverRunCutOff::class => [FollowCutOffTurn::class],
             HealthAlertShown::class => [NoticeHealthAlert::class],

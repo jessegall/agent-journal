@@ -2,7 +2,8 @@
 # a worktree of it there.
 FROM alpine:3.21
 
-RUN apk add --no-cache git setpriv && git config --system --add safe.directory '*'
+# The cp of coreutils lets the copies of a project share the blocks of their files, which that of Alpine cannot.
+RUN apk add --no-cache coreutils git setpriv && git config --system --add safe.directory '*'
 
 COPY prepare.sh fetch.sh /opt/checkout/
 COPY lib /opt/checkout/lib

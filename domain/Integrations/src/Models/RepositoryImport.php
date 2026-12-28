@@ -11,6 +11,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use Domain\Integrations\Data\RenewRepositoryImportData;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Data\StartCloneAttemptData;
 use Domain\Integrations\Events\RepositoryImportCreated;
@@ -39,7 +40,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string $branch
- * @property string $commit
+ * @property ClearableOption<string> $commit
  * @property int $attempt
  * @property ClearableOption<string> $token_digest
  * @property ClearableOption<string> $fill_operation_id
@@ -77,9 +78,7 @@ final class RepositoryImport extends RootModel
     /**
      * {@inheritDoc}
      */
-    protected $attributes = [
-        'attempt' => 0,
-    ];
+    protected $attributes = ['attempt' => 0];
 
     /**
      * What the import works for is internal to the domain.
@@ -98,6 +97,7 @@ final class RepositoryImport extends RootModel
     {
         return [
             'project_id' => ClearableOption::class,
+            'commit' => ClearableOption::class,
             'token_digest' => ClearableOption::class,
             'fill_operation_id' => ClearableOption::class,
             'work_subjects' => 'array',
@@ -115,47 +115,60 @@ final class RepositoryImport extends RootModel
         ImportOperation $fill,
         RepositoryPreviewData $preview,
     ): self {
-        return self::newFor($account, $actor, $fill->projectId, $fill->id, $preview);
+        $import = self::madeBy($account, $actor);
+
+        $import->fillFromData($preview);
+
+        $import->project_id = $fill->projectId;
+        $import->fill_operation_id = $fill->id;
+
+        return $import->start($account);
     }
 
     /**
      * The import of the same project for new work that fills it, with the account the project uses now.
      */
     public function renewFor(
-        string $fillId,
         IntegrationAccount $account,
         Actor $actor,
         RepositoryPreviewData $preview,
+        RenewRepositoryImportData $data,
     ): self {
-        return self::newFor($account, $actor, $this->project_id->get(), $fillId, $preview);
+        $import = self::madeBy($account, $actor);
+
+        $import->fillFromData($preview);
+
+        $import->project_id = $this->project_id->get();
+        $import->fill_operation_id = $data->fillId;
+
+        return $import->start($account);
     }
 
     /**
-     * An import of the repository for a connected account, with the next import number.
+     * An import by the actor with the connected account, which is not saved yet.
      */
-    private static function newFor(
-        IntegrationAccount $account,
-        Actor $actor,
-        string $projectId,
-        string $fillId,
-        RepositoryPreviewData $preview,
-    ): self {
+    private static function madeBy(IntegrationAccount $account, Actor $actor): self
+    {
         $account->assertConnected();
 
         $import = new self();
 
         $import->setActor($actor);
         $import->setAccount($account);
-        $import->fillFromData($preview);
-
-        $import->project_id = $projectId;
-        $import->fill_operation_id = $fillId;
-
-        $import->save();
-
-        $import->raise(new RepositoryImportCreated($import->id, $import->number, $account->id));
 
         return $import;
+    }
+
+    /**
+     * Saves the new import, which gets the next number, and raises its event.
+     */
+    private function start(IntegrationAccount $account): self
+    {
+        $this->save();
+
+        $this->raise(new RepositoryImportCreated($this->id, $this->number, $account->id));
+
+        return $this;
     }
 
     // ----------[ Mutations ]----------
@@ -238,11 +251,13 @@ final class RepositoryImport extends RootModel
     // ----------[ Getters ]----------
 
     /**
-     * The first characters of the commit, as Git shows it.
+     * The first characters of the commit, as Git shows it; none for a repository that was empty.
+     *
+     * @return Option<string>
      */
-    public function shortCommit(): string
+    public function shortCommit(): Option
     {
-        return substr($this->commit, 0, self::SHORT_COMMIT_LENGTH);
+        return $this->commit->map(substr(?, 0, self::SHORT_COMMIT_LENGTH));
     }
 
     /**
@@ -304,7 +319,7 @@ final class RepositoryImport extends RootModel
         $query->where('account_id', $accountId)
             ->where('repository', $preview->repository)
             ->where('branch', $preview->branch)
-            ->where('commit', $preview->commit);
+            ->where('commit', $preview->commit->getOrElse(null));
     }
 
     /**

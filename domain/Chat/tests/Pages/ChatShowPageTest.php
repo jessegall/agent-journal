@@ -732,10 +732,10 @@ final class ChatShowPageTest extends EngineTestCase
         $origin = new RunOrigin($runId, $agent->actorId(), InboxSubject::of($chat->id));
 
         $this->app->make(AgentTextFeed::class)
-            ->receive($origin, new TurnTextPiece(DriverTextType::Reply, 1, 1, 'It works'));
+            ->receive($origin, new TurnTextPiece(DriverTextType::Reply, 1, 1, 'It works', now()->toImmutable()));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentText.blocks.0.html', static fn (string $html): bool => trim($html) === '<p>It works</p>')
+            ->where('agentText.replies.0.blocks.0.html', static fn (string $html): bool => trim($html) === '<p>It works</p>')
             ->where('agentText.thought', null));
 
         $this->dispatch(new EndDriverRunCommand($runId));

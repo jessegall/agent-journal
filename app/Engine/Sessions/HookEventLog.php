@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Domains\QueryLimit;
-use App\Engine\Drivers\Data\HookResponseData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Data\HookEventData;
@@ -43,30 +42,6 @@ final readonly class HookEventLog
     private const int KEPT_DAYS = 7;
 
     public function __construct(private ConnectionInterface $database, private StringEncrypter $encrypter) {}
-
-    /**
-     * Adds the hook behind those of the actor that wait already.
-     */
-    public function add(string $actorId, HookEvent $event): void
-    {
-        $stored = HookEventData::from([
-            'call' => $event->payload,
-            'response' => HookResponseData::of($event->response),
-            'textKeys' => $event->textKeys,
-            'segments' => $event->segments,
-            'cameAt' => $event->wait->map(static fn (HookWait $wait): int => $wait->cameAt),
-            'waitedMs' => $event->wait->map(static fn (HookWait $wait): int => $wait->milliseconds),
-            'line' => $event->line,
-        ]);
-
-        $this->database->table(self::TABLE)->insert([
-            'hook_id' => $event->hookId,
-            'run_id' => $event->runId,
-            'actor_id' => $actorId,
-            'payload' => $this->encrypter->encryptString($stored->toJson()),
-            'created_at' => CarbonImmutable::now(),
-        ]);
-    }
 
     /**
      * The hooks of the first run of the actor that waits, the first that came on top. One that failed before comes alone,

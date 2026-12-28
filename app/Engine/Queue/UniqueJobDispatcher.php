@@ -11,15 +11,13 @@ use Illuminate\Contracts;
 use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Foundation\Bus\PendingDispatch;
 use Illuminate\Log\Context;
-use Illuminate\Queue\Events\UniqueJobSkipped;
 use Illuminate\Queue\SyncQueue;
 use Override;
-use Throwable;
 
 /**
- * Sends every job of the journal, and queues a job marked unique once until it ended. Laravel itself looks at that mark
- * only when a job is sent by its static dispatch.
+ * Gives queued unique jobs sent through the dispatcher the same uniqueness checks as Laravel's static dispatch.
  */
 final class UniqueJobDispatcher extends Dispatcher
 {
@@ -63,26 +61,14 @@ final class UniqueJobDispatcher extends Dispatcher
             return parent::pushCommandToQueue($queue, $command);
         }
 
-        $app = Container::getInstance();
-        $locks = new UniqueLock($app->make(Contracts\Cache\Repository::class));
+        // Laravel dispatches when this temporary object is destroyed.
+        new PendingDispatch($command);
 
-        if (! $locks->acquire($command)) {
-            $app->make(Contracts\Events\Dispatcher::class)->dispatch(new UniqueJobSkipped($command));
-
-            return null;
-        }
-
-        try {
-            return parent::pushCommandToQueue($queue, $command);
-        } catch (Throwable $failure) {
-            $locks->release($command);
-
-            throw $failure;
-        }
+        return null;
     }
 
     /**
-     * Whether the static dispatch already took the lock of this job.
+     * Whether Laravel's pending dispatch already took the lock of this job.
      */
     private function isLocked(ShouldBeUnique $job): bool
     {

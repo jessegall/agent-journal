@@ -140,7 +140,7 @@ run_update() {
         serve_page_files >> "$updates/last.log" 2>&1; then
         note_step 'new server' >> "$updates/last.log"
         restart_on "$newest"
-        print_image_change "$installed" "$newest" >> "$updates/last.log" 2>&1
+        report_service_change "$installed" "$newest" "$updates" >> "$updates/last.log" 2>&1 || :
         installed=$newest
     else
         result=failed
@@ -155,15 +155,19 @@ run_update() {
     notify_update
 }
 
-# Names the command that brings a changed image of the app, which this container cannot build: PHP's settings and the
-# programs in the image come with no code. Nothing when the image is the same: print_image_change <before> <after>
-print_image_change() {
+# Reports a changed image and requests a start for services added by the update.
+report_service_change() {
     git cat-file -e "$1^{commit}" 2> /dev/null || return 0
-    git diff --quiet "$1" "$2" -- .docker/app ||
+    if ! git diff --quiet "$1" "$2" -- .docker/app; then
         printf 'The image of the app changed. Run in the project folder: %s\n' 'docker compose build app && docker compose up -d'
+    elif ! git diff --quiet "$1" "$2" -- compose.yaml compose.override.yaml; then
+        printf '%s %s\n' "$1" "$2" > "$3/development-services.new"
+        mv -f "$3/development-services.new" "$3/development-services"
+        printf 'The service definitions changed. Run in the project folder: %s\n' 'docker compose up -d'
+    fi
 }
 
-# Prints the time and the step that starts, so the log of an update tells how long requests waited for each.
+# Prints when each update step starts.
 note_step() {
     printf '%s %s\n' "$(date +%T)" "$1"
 }

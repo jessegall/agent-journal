@@ -1,5 +1,6 @@
 #!/bin/sh
 # Clones REPOSITORY from GIT_HOST into the empty CLONE_FOLDER at COMMIT on BRANCH; Git asks the journal for the login.
+#   Without COMMIT the repository is empty, and the copy starts BRANCH itself.
 #   Exits 3 when COMMIT is gone or not what the folder holds, 4 when the repository needs Git LFS or submodules from elsewhere.
 set -eu
 
@@ -7,8 +8,12 @@ main() {
     export GIT_TERMINAL_PROMPT=0 GIT_COMMITTER_NAME=Journal GIT_COMMITTER_EMAIL=journal@localhost
     require_empty_folder
     clone_repository
-    switch_to_commit
-    confirm_checkout
+    if [ -n "${COMMIT:-}" ]; then
+        switch_to_commit
+        confirm_checkout
+    else
+        start_branch
+    fi
     require_whole_repository
     hand_folder_to_agents
 }
@@ -39,6 +44,20 @@ confirm_checkout() {
         && [ "$(git -C "$CLONE_FOLDER" branch --show-current)" = "$BRANCH" ] && return 0
     echo "The folder does not hold $COMMIT on $BRANCH." >&2
     exit 3
+}
+
+# Agents work from a commit, so the copy of an empty repository gets an empty first one. It stays here until an agent pushes.
+start_branch() {
+    if [ -n "$(git -C "$CLONE_FOLDER" for-each-ref --count=1)" ]; then
+        echo "$REPOSITORY is no longer empty." >&2
+        exit 3
+    fi
+
+    git -C "$CLONE_FOLDER" symbolic-ref HEAD "refs/heads/$BRANCH"
+    git -C "$CLONE_FOLDER" -c user.name=Journal -c user.email=journal@localhost \
+        commit --quiet --allow-empty --message 'First commit'
+    git -C "$CLONE_FOLDER" config "branch.$BRANCH.remote" origin
+    git -C "$CLONE_FOLDER" config "branch.$BRANCH.merge" "refs/heads/$BRANCH"
 }
 
 # A clone that lacks files kept by Git LFS or in submodules elsewhere does not pass for a whole one.

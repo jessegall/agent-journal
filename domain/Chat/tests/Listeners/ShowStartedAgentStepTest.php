@@ -72,6 +72,24 @@ final class ShowStartedAgentStepTest extends EngineTestCase
         $this->assertNotSame([], $this->queriesOn('accounts', fn () => $listener->handle($this->stepOf($child))));
     }
 
+    public function test_only_the_first_step_of_an_agent_looks_whether_another_one_started_it(): void
+    {
+        Event::fake([StartedAgentStepShown::class]);
+
+        $listener = $this->app->make(ShowStartedAgentStep::class);
+
+        [$parent, $child] = $this->assignedFamily();
+
+        foreach ([$parent, $child] as $agent) {
+            $show = fn () => $listener->handle($this->stepOf($agent));
+
+            $this->assertCount(1, $this->queriesOn('agents', $show));
+            $this->assertSame([], $this->queriesOn('agents', $show));
+        }
+
+        Event::assertDispatchedTimes(StartedAgentStepShown::class, 2);
+    }
+
     /**
      * The agent's request to read a file.
      */

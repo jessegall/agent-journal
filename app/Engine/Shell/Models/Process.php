@@ -994,14 +994,6 @@ final class Process extends RootModel implements
     }
 
     /**
-     * What makes the agent that waits for the process one agent: its actor, with the native child that started it.
-     */
-    public function waitingAgentKey(): string
-    {
-        return "{$this->actor_id}:{$this->native_key->getOrElse('')}";
-    }
-
-    /**
      * The words the process is shown by: its name, or its command while it has none.
      */
     public function shownName(): string
@@ -1224,7 +1216,13 @@ final class Process extends RootModel implements
             return [];
         }
 
+        $lastShown = self::query()->queuedInBackground()
+            ->whereIn('id', $processIds)
+            ->selectRaw('max(queue_order)')
+            ->toBase();
+
         $waiting = self::query()->queuedInBackground()
+            ->where('queue_order', '<=', $lastShown)
             ->select('id')
             ->selectRaw(<<<'SQL'
                 case when is_short
@@ -2036,7 +2034,9 @@ final class Process extends RootModel implements
         $query->inHostRun($runId)->runningInBackground()
             ->startedByTool()
             ->whereNotIn('id', $liveIds)
-            ->whereRaw('coalesce(started_at, created_at) <= ?', [$before]);
+            ->where(static fn (Builder $unseen): Builder => $unseen
+                ->whereRaw('coalesce(started_at, created_at) <= ?', [$before])
+                ->orWhereNotNull('stop_requested_at'));
     }
 
     /**
@@ -2092,14 +2092,26 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Gives the processes of agents that wait for a running slot in the order of the line, each with its run.
+     * Gives the oldest waiting process of each agent or native child in the order of the line, each with its run.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function inLineWithRuns(Builder $query): void
     {
-        $query->queuedInBackground()->inRuns()->with('run')->oldest('queue_order');
+        $firstPerAgent = self::query()->queuedInBackground()->inRuns()
+            ->selectRaw("distinct on (actor_id, coalesce(native_key, '')) id")
+            ->orderBy('actor_id')
+            ->orderByRaw("coalesce(native_key, '')")
+            ->oldest('queue_order')
+            ->oldest('id')
+            ->toBase();
+
+        $query->whereIn('id', $firstPerAgent)
+            ->select(['id', 'actor_id', 'run_id', 'native_key', 'work_subject', 'journal_work', 'created_at'])
+            ->with('run:id,subject')
+            ->oldest('queue_order')
+            ->oldest('id');
     }
 
     /**

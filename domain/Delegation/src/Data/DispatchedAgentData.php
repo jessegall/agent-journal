@@ -32,7 +32,7 @@ final class DispatchedAgentData extends JournalData
      * @param  Option<string>  $provider  whose agent it is; none when that is not known
      * @param  Option<string>  $model
      * @param  Option<string>  $effort
-     * @param  Option<string>  $placement
+     * @param  Option<string>  $placement  why it went to the machine it is on; none when it was given no machine
      */
     public function __construct(
         #[Ulid]
@@ -118,6 +118,7 @@ final class DispatchedAgentData extends JournalData
             $assignment->provider,
             $assignment->model,
             $assignment->effort,
+            $assignment->placement,
         );
     }
 

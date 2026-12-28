@@ -13,7 +13,10 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\VolumeRemoval;
+use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Machine\MachineShares;
+use App\Engine\Options\Option;
+use SensitiveParameter;
 
 /**
  * Starts and stops the rootless Docker daemon of one project folder, which answers on the socket in the folder's socket
@@ -45,11 +48,61 @@ final readonly class ProjectDockerDaemonLauncher
         .'docker image prune --force; docker builder prune --force --max-used-space 5GB';
 
     /**
+     * Opens the door at the socket in the writer's container (journal-docker-door.sh). An image made before that has
+     * none.
+     */
+    private const string OPENING = '! command -v journal-docker-door > /dev/null || exec journal-docker-door open';
+
+    /**
      * The label that names the container whose network the daemon shares.
      */
     private const string WRITER_LABEL = 'journal.project-docker.writer';
 
     public function __construct(private DockerService $docker, private MachineShares $shares) {}
+
+    /**
+     * The actor's container that names itself so, by the id Docker gave it; none for a container of someone else.
+     *
+     * @param  string  $actorId
+     * @param  string  $container
+     * @return Option<string>
+     */
+    public function writerOf(string $actorId, string $container): Option
+    {
+        $label = ContainerStart::ACTOR_LABEL;
+
+        return $this->docker->inspectNamed($container)
+            ->filter(static fn (ContainerInspection $found): bool => $found->hasLabel($label, $actorId))
+            ->map(static fn (ContainerInspection $found): string => $found->id);
+    }
+
+    /**
+     * Has the first connection in the writer's container start the daemon, which asks for it with the token of the
+     * writer's run; one that serves the writer stays, and one of an earlier writer stops.
+     */
+    public function startOnFirstUse(
+        ProjectDockerFolder $folder,
+        string $writerId,
+        #[SensitiveParameter]
+        string $token,
+    ): void {
+        $daemon = $this->docker->inspectNamed($folder->daemonName());
+
+        if ($daemon->filter($this->serves(?, $writerId))->isDefined()) {
+            return;
+        }
+
+        if ($daemon->isDefined()) {
+            $this->stop($folder);
+        }
+
+        $environment = new EnvironmentVariableBag()->with(DriverStartOptions::TOKEN_VARIABLE, $token);
+        $opening = new ExecStart(['sh', '-c', self::OPENING], $environment);
+
+        $execId = $this->docker->createExec($writerId, $opening);
+
+        $this->docker->runDetachedExec($execId);
+    }
 
     /**
      * Starts the daemon on the network of the writer's container with the writer's project folder mounted where the

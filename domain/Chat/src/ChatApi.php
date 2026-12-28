@@ -19,6 +19,7 @@ use Domain\Chat\Commands\UndockRecord\UndockRecordCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
@@ -98,17 +99,22 @@ final readonly class ChatApi implements Contracts\ChatApi
     #[Override]
     public function createChat(
         string $accountId,
-        CreateChatData $chat,
+        string $label,
+        string $model,
+        string $effort,
+        array $files = [],
         Option $subject = new None(),
         Option $setup = new None(),
         Option $message = new None(),
+        Option $place = new None(),
     ): StartedConversationData {
         return $this->commands->dispatch(new CreateChatCommand(
             $accountId,
-            $chat,
+            CreateChatData::new($label, $model, $effort),
             subject: $subject,
             setup: $setup,
-            message: $message,
+            message: $message->map(FirstMessageData::new(?, $files)),
+            place: $place,
         ));
     }
 

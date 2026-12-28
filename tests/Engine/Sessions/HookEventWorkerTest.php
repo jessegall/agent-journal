@@ -9,7 +9,6 @@ use App\Engine\Bus\MessagesSent;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Dto\HookEvent;
-use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookEventWorker;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
@@ -239,7 +238,7 @@ final class HookEventWorkerTest extends EngineTestCase
         for ($number = 1; $number <= $count; $number++) {
             $event = new HookEvent((string) Str::ulid(), $run->id, $agent->nextHook(), HookResponse::neutral());
 
-            $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+            $this->seedHookEvent($run->actor_id, $event);
         }
     }
 

@@ -21,6 +21,7 @@ import { watchBrowserErrors } from "@/framework/browserErrors";
 import { historyClaimRegistry } from "@/framework/historyClaims";
 import { pressedControlRegistry } from "@/framework/pressedControls";
 import { MaintenanceWaitMiddleware } from "@/framework/maintenanceWait";
+import { PagelessAnswerMiddleware } from "@/framework/pagelessAnswers";
 import { versionReloader } from "@/framework/versionReloader";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 
@@ -62,6 +63,7 @@ useRouterMiddleware([
     new OpenCardMiddleware(),
     new MissingReloadMiddleware(() => versionReloader.holdsUnsaved()),
     new MaintenanceWaitMiddleware(),
+    new PagelessAnswerMiddleware(),
     new FailedPressMiddleware(),
     versionReloader,
     pressedControlRegistry,

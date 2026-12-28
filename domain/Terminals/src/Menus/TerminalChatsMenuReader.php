@@ -43,7 +43,7 @@ final readonly class TerminalChatsMenuReader
         $chats = TerminalChat::query()
             ->forProject($project->id)
             ->forOwner($project->actorId)
-            ->startedByUsers()
+            ->withTerminalWindow()
             ->latestUsed(self::SHOWN_CHAT_LIMIT)
             ->get()
             ->values()

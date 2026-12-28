@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -16,6 +17,7 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
+use Domain\Projects\Support\MeasuredCopies;
 use Domain\Projects\Support\ProjectLineReader;
 use Domain\Projects\Support\WorktreeLayout;
 use Domain\Projects\Tests\Support\PreparesCheckouts;
@@ -72,9 +74,12 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $checkout = $this->createCheckoutFor($project, FolderMode::Worktree);
         $storage = $project->getStorage($checkout->storage_id);
         $branch = "journal/{$project->number}/{$storage->id}";
-        $docker = $this->printing('commit '.self::COMMIT."\nbranch {$branch}\n");
+        $docker = $this->printing('commit '.self::COMMIT."\nbranch {$branch}\nsize 4096\n");
 
         $this->runJob($project, $checkout);
+
+        // The room it takes is known from its making, so nothing measures it today.
+        $this->assertFalse($this->app->make(MeasuredCopies::class)->isDue($checkout->actor_id));
 
         [$read, $added] = $docker->startedContainers;
         $folder = WorktreeLayout::folderOf($storage->id);
@@ -97,10 +102,10 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
             false,
         );
 
-        $this->assertEquals(
-            $expected,
-            $added->mounts,
-        );
+        $cleanCopies = $this->installation()->cleanCopiesOf($checkout->source_id)->name();
+
+        $this->assertEquals([...$expected, Mount::writable($cleanCopies, '/clean')], $added->mounts);
+        $this->assertSame('/clean', $added->environment->valueOf('CLEAN')->get());
 
         $this->assertCount(2, $docker->startedContainers);
         $this->assertSame($checkout->fresh()->settingsId(), $added->environment->valueOf('CHECKOUT')->get());
@@ -152,6 +157,33 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertSame('version-6', $second->fresh()->branch->get());
     }
 
+    public function test_agents_that_start_together_read_the_remote_once_and_each_start_one_container_for_a_copy(): void
+    {
+        $docker = $this->agentsDocker();
+        $project = $this->clonedProject();
+
+        Bus::fake([PrepareProjectCheckout::class]);
+
+        $checkouts = [
+            $this->createCheckoutFor($project, FolderMode::Worktree),
+            $this->createCheckoutFor($project, FolderMode::Worktree),
+            $this->createCheckoutFor($project, FolderMode::Worktree),
+        ];
+
+        $before = count($docker->startedContainers);
+
+        $docker->output = 'commit '.self::COMMIT."\nbranch version-6\n";
+
+        foreach ($checkouts as $checkout) {
+            $this->runJob($project, $checkout);
+        }
+
+        $this->assertSame(
+            ['read', 'fetch', 'newest', 'worktree', 'worktree', 'worktree'],
+            self::modesOf(array_slice($docker->startedContainers, $before)),
+        );
+    }
+
     public function test_an_agent_waits_for_the_move_another_is_busy_with(): void
     {
         $docker = $this->agentsDocker();
@@ -162,12 +194,17 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $checkout = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
         $key = "projects.moved-to-newest:{$checkout->storage_id}:writers";
 
-        Cache::put("{$key}:moving", true, 60);
+        Cache::put("{$key}:reading", true, 60);
         Sleep::fake();
 
         Sleep::whenFakingSleep(static function () use ($key): void {
-            Cache::put($key, [self::COMMIT, 'version-6', false], 60);
-            Cache::forget("{$key}:moving");
+            Cache::put($key, [
+                'commit' => self::COMMIT,
+                'branch' => 'version-6',
+                'isRemoteUnread' => false,
+                'hasSettings' => false,
+            ], 60);
+            Cache::forget("{$key}:reading");
         });
 
         $before = count($docker->startedContainers);
@@ -182,7 +219,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
     public function test_the_job_of_a_reader_runs_where_its_turn_does_and_a_copy_in_a_line_of_its_own(): void
     {
         $this->assertSame(TurnQueue::CONNECTION, PrepareProjectCheckout::forReader('project', 'operation')->connection);
-        $this->assertSame('copies', (new PrepareProjectCheckout('project', 'operation'))->connection);
+        $this->assertSame('copies', new PrepareProjectCheckout('project', 'operation')->connection);
     }
 
     #[TestWith([FolderMode::Worktree])]
@@ -254,6 +291,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $log->shouldHaveReceived('warning')->once()->withArgs(
             static fn (string $message, array $data): bool => $data['mode'] === 'worktree'
+                && $data['agent'] === $checkout->actor_id
                 && $data['exitCode'] === 128
                 && str_contains($data['printed'], 'could not lock'),
         );

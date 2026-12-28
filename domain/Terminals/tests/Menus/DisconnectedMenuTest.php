@@ -30,6 +30,13 @@ final class DisconnectedMenuTest extends EngineTestCase
         $this->assertSame('work_without_journal', $list->items[1]->onSelect['type']);
     }
 
+    public function test_the_notice_describes_the_disconnection(): void
+    {
+        $screen = $this->app->make(DisconnectedMenu::class)->toMenuResponse();
+
+        $this->assertStringStartsWith('Chat disconnected', $screen->sections[1]->notice->title);
+    }
+
     public function test_the_keys_go_on_without_the_journal_and_quit(): void
     {
         $keys = $this->app->make(DisconnectedMenu::class)->toMenuResponse()->sections[3];

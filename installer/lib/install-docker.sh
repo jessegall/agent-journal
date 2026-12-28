@@ -405,10 +405,9 @@ start_docker() {
     esac
 }
 
-# OrbStack, another Docker app for a Mac, starts its engine with its own command.
+# Opens OrbStack from the desktop so it runs at the user's priority.
 start_orbstack() {
-    open -a OrbStack || return 1
-    env PATH="$PATH:$HOME/.orbstack/bin" orbctl start > /dev/null 2>&1 &
+    open -a OrbStack
 }
 
 # The waiting screen goes on by itself once Docker answers; Esc stops waiting.

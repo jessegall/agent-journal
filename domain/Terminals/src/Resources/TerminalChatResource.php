@@ -41,6 +41,7 @@ final class TerminalChatResource extends JournalResource
      * @param  bool  $canType
      * @param  Option<string>  $copyBranch
      * @param  bool  $isInCopy
+     * @param  bool  $hasTerminalWindow
      */
     public function __construct(
         public readonly string $id,
@@ -65,5 +66,6 @@ final class TerminalChatResource extends JournalResource
         public readonly bool $canType,
         public readonly Option $copyBranch,
         public readonly bool $isInCopy,
+        public readonly bool $hasTerminalWindow,
     ) {}
 }

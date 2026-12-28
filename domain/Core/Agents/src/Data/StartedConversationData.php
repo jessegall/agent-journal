@@ -20,12 +20,14 @@ final class StartedConversationData extends JournalData
      * @param  string  $agentActorId
      * @param  InboxContract  $inbox
      * @param  Option<string>  $placement
+     * @param  Option<string>  $runId  the run the program of the agent reports to; none while it has none
      */
     public function __construct(
         #[Ulid]
         public readonly string $agentActorId,
         public readonly InboxContract $inbox,
         public readonly Option $placement = new None(),
+        public readonly Option $runId = new None(),
     ) {}
 
     /**
@@ -34,5 +36,13 @@ final class StartedConversationData extends JournalData
     public function withPlacement(string $placement): self
     {
         return clone ($this, ['placement' => new Some($placement)]);
+    }
+
+    /**
+     * A receipt with the run the program of the agent reports to.
+     */
+    public function withRun(string $runId): self
+    {
+        return clone ($this, ['runId' => new Some($runId)]);
     }
 }

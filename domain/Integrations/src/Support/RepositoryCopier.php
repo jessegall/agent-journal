@@ -64,8 +64,11 @@ final readonly class RepositoryCopier
         $environment = $login
             ->with('MODE', 'clone')
             ->with('REPOSITORY', $attempt->repository)
-            ->with('BRANCH', $attempt->branch)
-            ->with('COMMIT', $attempt->commit);
+            ->with('BRANCH', $attempt->branch);
+
+        foreach ($attempt->commit as $commit) {
+            $environment = $environment->with('COMMIT', $commit);
+        }
 
         $mount = Mount::writable($attempt->volume, self::CONTAINER_CLONE_FOLDER);
 

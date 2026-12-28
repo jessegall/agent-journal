@@ -31,6 +31,16 @@ final readonly class ConnectionLock
     }
 
     /**
+     * Whether another connection holds the lock now, looked at in one go; it is not kept.
+     */
+    public function isTaken(): bool
+    {
+        $isFree = 'case when pg_try_advisory_lock(hashtextextended(?, 0)) then pg_advisory_unlock(hashtextextended(?, 0)) else false end';
+
+        return ! $this->database->selectOne("select {$isFree} as is_free", [$this->name, $this->name])->is_free;
+    }
+
+    /**
      * Lets go of the lock.
      */
     public function release(): void

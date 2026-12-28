@@ -62,7 +62,7 @@ final class ProjectRepositoryPartTest extends EngineTestCase
         $fill = $this->dispatch(new RetryProjectImportCommand($failed->projectId->get()));
 
         $again = RepositoryImport::query()->forFill($fill->id)->firstOrFail();
-        $commit = $again->shortCommit();
+        $commit = $again->shortCommit()->get();
 
         $this->completeImport($again->asResource());
 

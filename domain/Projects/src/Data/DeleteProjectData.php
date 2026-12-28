@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\CommandData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -25,11 +26,11 @@ final class DeleteProjectData extends CommandData
     /**
      * The values, checked by their rules.
      *
-     * @param  string|Option<string>|null  $agreedDigest
-     * @param  string|Option<string>|null  $destination
+     * @param  string|Option<string>  $agreedDigest
+     * @param  string|Option<string>  $destination
      * @return static
      */
-    public static function new(string|Option|null $agreedDigest = null, string|Option|null $destination = null): static
+    public static function new(string|Option $agreedDigest = new None(), string|Option $destination = new None()): static
     {
         return self::validateAndCreate(get_defined_vars());
     }

@@ -39,7 +39,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Hear about what needs you, such as a question from an agent or work that finished.',
+    'domain.description' => 'Hear when work is done or an agent needs you.',
     'domain.title' => 'Notifications',
 
     // ----------[ Empty Notice ]----------

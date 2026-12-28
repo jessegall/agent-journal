@@ -15,8 +15,8 @@ use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Attributes\WritesMessage;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\SharedInboxResolver;
 use Domain\Core\Inboxes\Support\AnsweredMessageReader;
-use Domain\Core\Inboxes\Support\InboxPreparer;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -37,7 +37,7 @@ final class CreateMessageTool extends CommandTool
     public function __construct(
         private readonly AnsweredMessageReader $answered,
         private readonly CurrentActor $current,
-        private readonly InboxPreparer $preparer,
+        private readonly SharedInboxResolver $recipients,
         private readonly RunDeliveries $deliveries,
     ) {}
 
@@ -71,7 +71,7 @@ final class CreateMessageTool extends CommandTool
     {
         CreateMessageData::from($request);
 
-        $inboxId = $this->preparer->inboxIdFor($request->string('to')->toString());
+        $inboxId = $this->recipients->inboxIdOf($request->string('to')->toString());
 
         $arguments = [
             ...$request->all(),

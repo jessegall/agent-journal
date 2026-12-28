@@ -85,14 +85,13 @@ final readonly class HookEventRunner
      */
     public function handleWaiting(string $actorId): void
     {
-        if (! $this->lock->hasTaken($actorId)) {
+        // Nearly every request finds nothing that waits, so that is looked at before the actor is taken.
+        if (! $this->events->isWaitingFor($actorId) || ! $this->lock->hasTaken($actorId)) {
             return;
         }
 
         try {
-            if ($this->events->isWaitingFor($actorId)) {
-                $this->run($actorId);
-            }
+            $this->run($actorId);
         } finally {
             $this->lock->release($actorId);
         }

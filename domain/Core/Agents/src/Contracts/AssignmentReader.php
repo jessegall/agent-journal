@@ -23,4 +23,12 @@ interface AssignmentReader
      * @return Option<AgentAssignmentContract>
      */
     public function standingWorkOf(string $inboxId, string $childActorId): Option;
+
+    /**
+     * The inbox of each child actor whose assignment still stands.
+     *
+     * @param  list<string>  $childActorIds
+     * @return array<string, string>
+     */
+    public function standingInboxesOf(array $childActorIds): array;
 }

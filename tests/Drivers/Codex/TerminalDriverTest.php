@@ -200,7 +200,7 @@ final class TerminalDriverTest extends EngineTestCase
 
         $texts = json_decode($usage, associative: true, flags: JSON_THROW_ON_ERROR)['texts'];
 
-        $this->assertEqualsWithDelta(90, $texts[0]['secondsAgo'], 5);
+        $this->assertEqualsWithDelta(90_000, $texts[0]['millisecondsAgo'], 5_000);
         $this->assertSame(['id' => 'm2', 'text' => 'I look.'], $texts[1]);
     }
 

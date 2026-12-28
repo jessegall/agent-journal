@@ -6,6 +6,8 @@ namespace Domain\Terminals\Tests\Support;
 
 use Domain\Terminals\Support\LocalAgentQueue;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -34,7 +36,23 @@ final class LocalAgentQueueTest extends EngineTestCase
 
         $this->assertSame(1, $forOne);
         $this->assertSame($forOne, $queriesOf());
-        $this->assertCount(3, $queue->take($parent->agent_actor_id));
+        $competed = false;
+        $second = [];
+        DB::listen(static function (QueryExecuted $query) use ($queue, $parent, &$competed, &$second): void {
+            if ($competed || ! str_starts_with($query->sql, 'update "waiting_agents"')) {
+                return;
+            }
+
+            $competed = true;
+            $second = $queue->take($parent->agent_actor_id);
+        });
+
+        $take = fn () => $this->assertCount(3, $queue->take($parent->agent_actor_id));
+        $claims = $this->queriesOn('waiting_agents', $take);
+
+        $this->assertCount(3, $claims, implode("\n", $claims));
+        $this->assertTrue($competed);
+        $this->assertSame([], $second);
     }
 
     public function test_agents_that_start_together_take_one_command_of_the_terminal(): void

@@ -15,7 +15,6 @@ use App\Engine\Sessions\Dto\HookWait;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\HookEventLock;
-use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
@@ -81,7 +80,7 @@ final class HookEventRunnerTest extends EngineTestCase
 
         $event = new HookEvent((string) Str::ulid(), $run->id, $payload, HookResponse::neutral(), wait: new Some($wait));
 
-        $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+        $this->seedHookEvent($run->actor_id, $event);
         $this->app->make(HookEventRunner::class)->run($run->actor_id);
 
         $this->assertDatabaseHas('hook_hours', [
@@ -206,7 +205,7 @@ final class HookEventRunnerTest extends EngineTestCase
                 segments: $segments,
             );
 
-            $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+            $this->seedHookEvent($run->actor_id, $event);
         }
     }
 

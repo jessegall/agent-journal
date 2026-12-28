@@ -425,7 +425,8 @@ A screen piece is one component that draws something the reader looks at or uses
 | Code as it is written, coloured by its language | `ColoredCode` | `resources/js/components/text/ColoredCode.vue` | One piece |
 | A code block of a text, with its language, colours and Copy | `CodeBlock` | `resources/js/components/reader/CodeBlock.vue` | One piece, built on `ColoredCode` |
 | Codes to keep, two to a row | `CodeGrid` | `resources/js/components/display/CodeGrid.vue` | One piece |
-| The output of a command, following its newest line | none yet | `domain/Chat/resources/js/components/display/CommandOutput.vue`, `domain/Chat/resources/js/components/display/PrintedCommand.vue`, `resources/js/pages/settings/partials/ProcessOutputPanel.vue`, `domain/Automation/resources/js/components/history/CheckOutput.vue` | Several: each draws its own `<pre>` |
+| A card that folds to one line, with slots for what a place adds to it | `FoldingCard` | `resources/js/components/display/FoldingCard.vue` | One piece; `CollapsibleRecordCard` in `domain/Chat` and `ProcessPanelCard` wrap it |
+| A command and what it printed, in a terminal | `PrintedCommand` | `resources/js/components/terminal/PrintedCommand.vue` | One piece, but for `domain/Chat/resources/js/components/display/CommandOutput.vue` and `domain/Automation/resources/js/components/history/CheckOutput.vue`, which draw their own `<pre>` |
 | A path on one line, its last folder always shown | `PathText` | `resources/js/components/text/PathText.vue` | One piece; `DashboardValueText` in `domain/Plugins` draws the same split by itself |
 | A running process: its percentage, its words and a bar | `ProcessProgressBar` | `resources/js/components/feedback/ProcessProgressBar.vue` | One piece |
 | A limit used up, with the time it starts again | `UsageBar` | `resources/js/components/feedback/UsageBar.vue` | One piece |
@@ -445,7 +446,9 @@ A screen piece is one component that draws something the reader looks at or uses
 
 - The type of a page says what is there on its first load. Only an `OptionalProp` and a `DeferProp` may be missing. Use every other value as it is, without `??`, `!`, `Required` or a `v-if`.
 - A component is small: props for what varies, events for what happens and slots for what it holds. A prop never carries what the component can work out itself.
-- The script stands in sections under their dividers: Types, Setup, State, Composables, Computed, Watchers, Lifecycle, Methods. `php tools/refactor component-sections --apply` sorts it.
+- The script stands in sections under their dividers: Types, Setup, State, Composables, Computed, Watchers, Lifecycle, Methods, Exports.
+  Setup holds props, options and slots, emits, models and constants, in that order. Exports holds `defineExpose`.
+  `php tools/refactor component-sections --apply` sorts it.
 - A template nests at most six levels. Three or more conditions on one value are drawn by `SwitchCase`.
 
 ## 13. Choose words
@@ -619,6 +622,8 @@ Forty agents can work at the same moment, and each sends a hook for every tool. 
 3. **Does it take a lock, or make somebody wait?**
    - Never: `lockForUpdate()`, `Cache::lock()`, an advisory lock or `sleep()`; an HTTP request, Git or Docker inside a transaction or a web request.
    - Do: just write. Postgres locks the record during that one write, and the bus does a command again that met another. What waits for something outside is a queued job, sent after the commit.
+   - A machine or terminal asking for work gets the work already available and an immediate reply. Count the reply in
+     terminal request times, including machine reports whose contents stay out of the request log.
 4. **Does an open page show it?**
    - Never: an event that makes the page fetch a value the server just worked out.
    - Do: send the value itself along: a class that extends `LiveValueShown`, or one row as `StartedAgentRowShown`. The page fetches only when a record was added or removed, or when the value is over `BYTES_LIMIT`.

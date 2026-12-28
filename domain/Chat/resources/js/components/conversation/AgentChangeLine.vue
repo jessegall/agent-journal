@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import Spinner from "@components/feedback/Spinner.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
-import Icon from "@components/icon/Icon.vue";
 import TextLink from "@components/text/TextLink.vue";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
 import type { AgentChangeData } from "@generated/types/chat";
+import AgentChangeIcon from "./AgentChangeIcon.vue";
 
 /**
  * A line across the whole chat where its agent goes on with another account, model or effort. The words stay in the
@@ -48,21 +47,7 @@ const { choose } = useHostedActions();
                     class="-ml-1 inline-flex items-center gap-1.25 @max-[480px]:ml-1 @max-[480px]:h-4 @max-[480px]:align-top"
                     :class="{ 'text-danger-text': change.state === 'failed' }"
                 >
-                    <template v-if="change.state === 'queued'">
-                        <span
-                            class="size-2.75 flex-none rounded-full border-[1.5px] border-current/45"
-                            aria-hidden="true"
-                        ></span>
-                    </template>
-                    <template v-else-if="change.state === 'starting'">
-                        <Spinner class="text-text-2" />
-                    </template>
-                    <template v-else-if="change.state === 'ready'">
-                        <Icon name="tick" :size="12" class="text-tone-good" />
-                    </template>
-                    <template v-else>
-                        <Icon name="close" :size="11" />
-                    </template>
+                    <AgentChangeIcon :state="change.state" />
                     <template v-if="change.label">
                         <span>{{ change.label }}</span>
                     </template>

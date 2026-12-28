@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use Domain\Integrations\Commands\EndCloneAttempt\EndCloneAttemptCommand;
 use Domain\Integrations\Commands\RenewRepositoryImport\RenewRepositoryImportCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
+use Domain\Integrations\Data\RenewRepositoryImportData;
 use Domain\Integrations\Data\StartCloneAttemptData;
 use Domain\Integrations\Dto\CloneAttempt;
 use Domain\Integrations\Models\RepositoryImport;
@@ -81,7 +82,9 @@ final readonly class RepositoryImportSource implements ImportSource
     {
         $import = self::importOf($failedFillId);
 
-        $this->commands->dispatch(new RenewRepositoryImportCommand($import->id, $fillId));
+        $data = RenewRepositoryImportData::new($fillId);
+
+        $this->commands->dispatch(new RenewRepositoryImportCommand($import->id, $data));
     }
 
     /**

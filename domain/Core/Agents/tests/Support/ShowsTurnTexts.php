@@ -18,7 +18,6 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\WriteStoppedText;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +45,7 @@ trait ShowsTurnTexts
         $this->runId = $this->dispatch(
             new CreateDriverRunCommand(
                 $agent->actorId,
-                InboxSubject::of($inbox->id),
+                $inbox->id,
                 DriverRun::hashOf('token'),
                 TerminalDriver::class,
                 DriverRunType::Terminal,
@@ -110,6 +109,6 @@ trait ShowsTurnTexts
      */
     private function bodies(): array
     {
-        return DB::table('messages')->orderBy('id')->pluck('body')->all();
+        return DB::table('messages')->orderBy('created_at')->orderBy('id')->pluck('body')->all();
     }
 }

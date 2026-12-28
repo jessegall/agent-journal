@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
-use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RefuseTerminalChatContinuation\RefuseTerminalChatContinuationCommand;
@@ -39,7 +38,6 @@ final class RefuseTerminalChatContinuationTest extends EngineTestCase
             $chat->id,
             $chat->project_id,
             DriverRun::hashOf('a-new-token'),
-            TerminalDriver::class,
             self::proofOf('ABC123'),
         ));
     }

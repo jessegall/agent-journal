@@ -48,6 +48,11 @@ final readonly class FinishedWorkCloser
      */
     private function isFinished(AgentAssignment $work): bool
     {
+        // Only a report ends the work, so how far a child without one is does not have to be worked out.
+        if ($work->result()->isEmpty()) {
+            return false;
+        }
+
         $children = $work->child()->get();
         $progress = $this->progress->progressOf($children);
 

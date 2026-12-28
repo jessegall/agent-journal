@@ -7,6 +7,8 @@ namespace Domain\Tasks\Tests\Commands;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
@@ -261,9 +263,14 @@ final class MoveTaskTest extends EngineTestCase
     }
 
     /**
+     * Deletes the project as the actor, with where its tasks go when that is given.
+     *
+     * @param  Actor  $actor
+     * @param  Project  $project
+     * @param  string|Option<string>  $destination
      * @return void
      */
-    private function deleteProject(Actor $actor, Project $project, string|null $destination = null): void
+    private function deleteProject(Actor $actor, Project $project, string|Option $destination = new None()): void
     {
         $command = new DeleteProjectCommand($project->id, DeleteProjectData::new(destination: $destination));
 

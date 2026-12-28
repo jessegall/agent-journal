@@ -40,7 +40,7 @@ final readonly class KeepStoppedText
             ->isDefined();
 
         $origin = new RunOrigin($stop->runId, $stop->actorId, $stop->subject);
-        $stoppedAt = CarbonImmutable::now()->subSecond();
+        $stoppedAt = CarbonImmutable::now();
 
         if ($endsWithTurn) {
             $this->texts->noteStop($origin, $stoppedAt);

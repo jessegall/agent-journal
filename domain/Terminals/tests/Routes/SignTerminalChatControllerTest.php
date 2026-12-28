@@ -20,6 +20,7 @@ use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Domain\Terminals\Tests\Concerns\AsksInTerminals;
+use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Domain\Terminals\Tests\Concerns\SignsTerminals;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
@@ -30,6 +31,7 @@ use Tests\Support\EngineTestCase;
 final class SignTerminalChatControllerTest extends EngineTestCase
 {
     use AsksInTerminals;
+    use DispatchesLocalAgents;
     use SignsTerminals;
 
     private const string TOKEN = 'a-token-of-the-driver-in-the-terminal';
@@ -104,6 +106,15 @@ final class SignTerminalChatControllerTest extends EngineTestCase
 
         $this->signWith(self::TOKEN, self::waitsForRestart('ask'))
             ->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
+    }
+
+    public function test_a_run_without_a_terminal_window_does_not_get_a_restart_code(): void
+    {
+        $parent = $this->startedParent();
+        $this->dispatchedBy($parent);
+        $start = $this->startsOf($parent)[0];
+
+        $this->signWith($start->token, self::waitsForRestart())->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
     }
 
     #[WritesRecords('a turn in a terminal, which only its program reports')]

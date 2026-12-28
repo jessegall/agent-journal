@@ -1,12 +1,10 @@
-import type { ChatAgentTextData } from "@generated/types/chat";
-
-type TextBlocks = ChatAgentTextData["blocks"];
+import type { TextBlockData } from "@generated/types/core";
 
 /**
  * The blocks with those of HTML that follow each other made one, as a finished message has them.
  */
-export function joinedHtmlBlocks(blocks: TextBlocks): TextBlocks {
-    const joined: TextBlocks = [];
+export function joinedHtmlBlocks(blocks: readonly TextBlockData[]): TextBlockData[] {
+    const joined: TextBlockData[] = [];
 
     for (const block of blocks) {
         const last = joined.at(-1);

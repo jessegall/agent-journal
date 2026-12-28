@@ -24,7 +24,7 @@ final class HookEventListener extends Command
     /**
      * {@inheritDoc}
      */
-    protected $signature = 'journal:handle-hook-events {--place=0} {--workers=1}';
+    protected $signature = 'journal:handle-hook-events {--place=0} {--workers=1} {--parent=0}';
 
     /**
      * Whether a stop was requested, after which no new round starts.
@@ -61,12 +61,21 @@ final class HookEventListener extends Command
     {
         $share = new WorkerShare((int) $this->option('place'), (int) $this->option('workers'));
         $restart = $cache->get(self::RESTART_KEY);
+        $parent = (int) $this->option('parent');
 
-        while (! $this->isStopping && $cache->get(self::RESTART_KEY) === $restart) {
+        while ($this->canWork($parent) && $cache->get(self::RESTART_KEY) === $restart) {
             if ($worker->handleNext($share) === 0) {
                 $worker->sleep($share);
             }
         }
+    }
+
+    /**
+     * Whether the worker can take another round, including after its supervisor was killed.
+     */
+    private function canWork(int $parent): bool
+    {
+        return ! $this->isStopping && ($parent === 0 || posix_getppid() === $parent);
     }
 
     /**

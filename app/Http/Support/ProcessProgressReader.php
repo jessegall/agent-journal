@@ -36,19 +36,21 @@ final readonly class ProcessProgressReader
     }
 
     /**
-     * What each process printed last, by id; those that wait or ended well are left out, as nothing changes there.
+     * What each process printed last, by id. Those that wait are left out, and so are those that ended well and are not
+     * open, as nothing changes there.
      *
      * @param  Collection<int, Process>  $processes
+     * @param  list<string>  $openIds  those that show what they printed
      * @return array<string, ProcessObservation>
      */
-    public function endsOf(Collection $processes): array
+    public function endsOf(Collection $processes, array $openIds = []): array
     {
         $endedWell = new Some(0);
         $ends = [];
 
         $followed = $processes->reject(
             static fn (Process $process): bool => $process->status->is(ProcessStatus::Queued)
-                || $process->exit_code->isSameAs($endedWell),
+                || ($process->exit_code->isSameAs($endedWell) && ! in_array($process->id, $openIds, true)),
         );
 
         $processIds = $followed->map(static fn (Process $process): string => $process->id)->values()->all();

@@ -10,11 +10,11 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat;
-use Domain\Chat\Data\CreateChatData;
-use Domain\Chat\Data\FirstMessageData;
+use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Http\UploadedFile;
 
 /**
  * What other domains do with a chat: start one, dock their own records in it, and mark what their actions did in the chat
@@ -77,18 +77,26 @@ interface ChatApi extends DomainApi
      * Creates a chat with a new agent on the account, and gives back its inbox and its agent.
      *
      * @param  string  $accountId
-     * @param  CreateChatData  $chat
+     * @param  string  $label
+     * @param  string  $model
+     * @param  string  $effort
+     * @param  list<UploadedFile>  $files  the files given with the first message
      * @param  Option<RecordReference>  $subject  the record the chat is about
      * @param  Option<NewAgentSetup>  $setup  what the calling domain does with the agent before it starts
-     * @param  Option<FirstMessageData>  $message  the first message with its files; none for a chat that starts empty
+     * @param  Option<string>  $message  the first message; none for a chat that starts empty
+     * @param  Option<AgentPlace>  $place  where the agent runs; none for the server of the journal
      * @return StartedConversationData
      */
     public function createChat(
         string $accountId,
-        CreateChatData $chat,
+        string $label,
+        string $model,
+        string $effort,
+        array $files = [],
         Option $subject = new None(),
         Option $setup = new None(),
         Option $message = new None(),
+        Option $place = new None(),
     ): StartedConversationData;
 
     /**

@@ -30,7 +30,7 @@ final class NewChatFormData extends JournalData
      * @param  list<NewChatEntryData>  $entries  other ways to start a chat, of other domains
      * @param  DialogReferenceData  $accountDialog  the dialog that adds an account
      * @param  string  $sendHref
-     * @param  list<string>  $machines
+     * @param  list<ChatMachineData>  $machines  the machines of the user the chat can work on
      */
     public function __construct(
         public readonly Option $name,
@@ -48,6 +48,7 @@ final class NewChatFormData extends JournalData
         public readonly array $entries,
         public readonly DialogReferenceData $accountDialog,
         public readonly string $sendHref,
+        #[DataCollectionOf(ChatMachineData::class)]
         public readonly array $machines = [],
     ) {}
 }

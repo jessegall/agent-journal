@@ -12,7 +12,6 @@ use App\Engine\Sessions\Data\StoppedTextData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Closure;
 use Illuminate\Container\Attributes\Bind;
 
 /**
@@ -109,7 +108,8 @@ interface RunTextLog
     public function stayingSince(RunOrigin $origin): Option;
 
     /**
-     * When the driver wrote the text; none when it did not say.
+     * When the agent began the text, which is where it stands in its chat: the moment of its first words, or when the driver
+     * wrote it for one it only reported. None when nothing says so.
      *
      * @param  RunOrigin  $origin
      * @param  string  $text  one that stands in no message yet
@@ -118,25 +118,14 @@ interface RunTextLog
     public function writtenAtOf(RunOrigin $origin, string $text): Option;
 
     /**
-     * Gives each text of the run that stands in no message yet to the writer, one write at a time for the run while no
-     * new piece comes in, and keeps that it stands in a message once the writer says it wrote it. After a stop the last
-     * of them takes the lines that still come in.
-     *
-     * @param  RunOrigin  $origin
-     * @param  Closure(string, Option<CarbonImmutable>, string): bool  $write  gets the text, when it was written and
-     *                                                                         its key of sendKeyOf()
-     */
-    public function writeUnwritten(RunOrigin $origin, Closure $write): void;
-
-    /**
-     * The key to send a message with these texts under. It stays the same until they are kept as written, also when more was
+     * The key to send a message with the text under. It stays the same until that is kept as written, also when more was
      * written after them, so a write that was cut off halfway is found again instead of done twice.
      *
      * @param  RunOrigin  $origin
-     * @param  list<string>  $texts  what stands in no message yet, the first text first
+     * @param  string  $text  one that stands in no message yet
      * @return string
      */
-    public function sendKeyOf(RunOrigin $origin, array $texts): string;
+    public function sendKeyOf(RunOrigin $origin, string $text): string;
 
     /**
      * Keeps that the texts stand in a message. One the driver only reported is not shown again when it is added later.
@@ -187,17 +176,17 @@ interface RunTextLog
     public function awaitLastLines(RunOrigin $origin, CarbonImmutable $stoppedAt): void;
 
     /**
-     * Keeps that these texts of the stopped turn stand in the message with the key, so lines that still come in belong to
-     * it. Without a stop that awaits them nothing changes.
+     * Keeps that the last text of the stopped turn stands in the message with the key, so lines that still come in belong
+     * to it. Without a stop that awaits them nothing changes.
      *
      * @param  RunOrigin  $origin
-     * @param  list<string>  $texts
+     * @param  string  $text
      * @param  string  $key
      * @param  Option<CarbonImmutable>  $writtenAt
      */
     public function noteStoppedMessage(
         RunOrigin $origin,
-        array $texts,
+        string $text,
         string $key,
         Option $writtenAt = new None(),
     ): void;

@@ -246,6 +246,21 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->assertStringNotContainsString('docker compose', $this->logOfUpdate());
     }
 
+    public function test_an_update_that_adds_a_service_names_the_host_compose_command(): void
+    {
+        [$before] = $this->projectWithACheckout();
+        $project = "{$this->folder}/project";
+        File::put("{$project}/compose.yaml", "services:\n    copies:\n        image: journal-development\n");
+        $after = $this->commitOf($project, 'with another worker');
+
+        $log = $this->logOfUpdate();
+
+        $this->assertStringContainsString('docker compose up -d', $log);
+        $this->assertStringNotContainsString('docker compose build app', $log);
+        $request = File::get("{$this->folder}/checkout/storage/installation/updates/development-services");
+        $this->assertSame("$before $after\n", $request);
+    }
+
     public function test_page_files_that_do_not_build_leave_the_checkout_and_its_requests_alone(): void
     {
         [$first] = $this->projectWithACheckout();

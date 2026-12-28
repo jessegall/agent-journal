@@ -5,12 +5,16 @@
 
 mod common;
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use common::agent::{Agent, php_answers};
 use laravel::testing::MakesHttpRequests;
 use laravel::{Application, db, str};
 use serde_json::{Value, json};
+
+const QUEUED_EVENTS: &str = include_str!("../../../tests/Fixtures/Hooks/queued-events.json");
 
 /// A rule for every tool.
 fn rule(effect: &str, text: Option<&str>) -> Value {
@@ -80,7 +84,8 @@ async fn the_report_of_a_line_stands_behind_the_hooks_of_its_agent(app: Applicat
     let waiting = agent.waiting().await;
 
     assert_eq!(waiting.len(), 2);
-    assert_eq!(waiting[1], json!({ "report": report }));
+    let recorded: Value = serde_json::from_str(QUEUED_EVENTS)?;
+    assert_eq!(waiting[1], recorded["report"]);
     php.assert_nothing_sent();
 
     // PHP says what is wrong with a report of another shape, or of a run that is not open.
@@ -277,8 +282,10 @@ async fn php_never_packs_a_reply_that_is_read_here(app: Application) -> laravel:
 #[laravel::test(app = common::at_postgres)]
 async fn a_shell_line_runs_in_the_wrapper_with_ids_php_can_read(app: Application) -> laravel::Result<()> {
     let agent = Agent::open().await;
+    let mut rules = shell_rule();
+    rules.as_array_mut().unwrap().push(rule("text", Some("A queued reminder."))[0].clone());
 
-    agent.prepare(shell_rule(), false).await;
+    agent.prepare(rules, false).await;
 
     let reply = agent.run(&app, "one", "ls -la src && cat go.mod").await;
     let printed: Value = serde_json::from_str(reply["stdout"].as_str().unwrap()).unwrap();
@@ -296,6 +303,21 @@ async fn a_shell_line_runs_in_the_wrapper_with_ids_php_can_read(app: Application
     for segment in segments {
         assert!(line.contains(segment["id"].as_str().unwrap()));
     }
+
+    let mut recorded = event;
+    recorded["cameAt"] = json!(1000);
+    recorded["waitedMs"] = json!(12);
+    let mut stable_command = line;
+
+    for (number, segment) in recorded["segments"].as_array_mut().unwrap().iter_mut().enumerate() {
+        let label = format!("01MAS{:021}", number + 1);
+        stable_command = stable_command.replace(segment["id"].as_str().unwrap(), &label);
+        segment["id"] = label.into();
+    }
+
+    recorded["response"]["shellCommand"] = stable_command.into();
+    let fixtures: Value = serde_json::from_str(QUEUED_EVENTS)?;
+    assert_eq!(recorded, fixtures["hook"]);
 
     Ok(())
 }
@@ -375,12 +397,9 @@ async fn a_short_pause_a_lint_of_one_file_and_an_unknown_command_run(app: Applic
     Ok(())
 }
 
-/// The rule for the shell of an agent that may go where it wants.
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
-async fn a_program_that_does_not_name_what_a_line_changed_hears_which_files_it_names(
-    app: Application,
-) -> laravel::Result<()> {
+async fn both_programs_receive_the_named_files_of_a_line_that_can_change_them(app: Application) -> laravel::Result<()> {
     let agent = Agent::open().await;
 
     agent.prepare(shell_rule(), false).await;
@@ -396,7 +415,8 @@ async fn a_program_that_does_not_name_what_a_line_changed_hears_which_files_it_n
     assert_eq!(reply["follows"], json!(["/work/app/notes.md", "/work/app/src/a.php", "/work/app/src/s/a/b"]));
     assert_eq!(again["follows"], reply["follows"]);
     assert_eq!(of_reading.get("follows"), None);
-    assert_eq!(agent.run(&app, "three", line).await.get("follows"), None, "Claude names them itself");
+    assert_eq!(agent.run(&app, "three", line).await["follows"], reply["follows"]);
+    assert_eq!(agent.run(&app, "four", "cat src/a.php").await.get("follows"), None);
 
     Ok(())
 }
@@ -461,6 +481,48 @@ async fn an_agent_that_stays_in_its_folder_is_answered_here(app: Application) ->
 
     assert!(outside.contains("Stay in /work/app, not /etc/hosts."), "{outside}");
 
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_refusal_lists_every_foreign_output_and_leaves_out_its_own(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+    let first = Agent::open().await;
+    let second = Agent::open().await;
+
+    agent.prepare(folder_rules(), false).await;
+
+    let queries = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&queries);
+
+    db::listen(move |query| {
+        if query.connection == "postgres" && !query.sql.contains("pg_notify") {
+            count.fetch_add(1, Ordering::Relaxed);
+        }
+    });
+
+    let output = |agent: &Agent| format!("/Users/ada/.journal/local/chats/{}/output/log", agent.run_id);
+    let (own, first, second) = (output(&agent), output(&first), output(&second));
+    let single = agent.run(&app, "one", &format!("cat {own} {first}")).await;
+
+    assert_eq!(single["exitCode"], 2);
+    assert!(single["stderr"].as_str().unwrap().contains(&first));
+    assert!(!single["stderr"].as_str().unwrap().contains(&own));
+    assert_eq!(queries.swap(0, Ordering::Relaxed), 5);
+
+    agent.handle().await;
+
+    let several = agent.run(&app, "two", &format!("cat {first} {own} {second}")).await;
+    let reason = several["stderr"].as_str().unwrap();
+
+    assert_eq!(several["exitCode"], 2);
+    assert!(reason.contains(&first) && reason.contains(&second));
+    assert!(!reason.contains(&own));
+    assert_eq!(queries.load(Ordering::Relaxed), 5);
     php.assert_nothing_sent();
 
     Ok(())

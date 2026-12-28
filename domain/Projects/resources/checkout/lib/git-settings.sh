@@ -77,6 +77,8 @@ write_agent_settings() {
     cat "$1/journal/shared/config" > "$new"
     git config --file "$new" diff.ignoreSubmodules dirty
     git config --file "$new" fetch.recurseSubmodules false
+    # The files may come from a clean copy: their size and time are those Git wrote, their place on the disk is not.
+    git config --file "$new" core.checkStat minimal
     chmod 0644 "$new"
     mv "$new" "$2/config"
 }

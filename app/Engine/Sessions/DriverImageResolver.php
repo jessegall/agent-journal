@@ -10,9 +10,11 @@ use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\ImageInspection;
 use App\Engine\Docker\Dto\ImageMachine;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Domains\ConnectionLock;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -23,16 +25,14 @@ use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Dto\SourceImage;
 use App\Engine\Sessions\Enums\ImageOperation;
-use App\Engine\Sessions\Exceptions\DriverImageInterrupted;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\Resources\DriverImageResource;
 use App\Engine\Settings\Contracts\InstallationId;
 use Carbon\CarbonImmutable;
 use Closure;
-use Illuminate\Cache\CacheManager;
-use Illuminate\Cache\Lock;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 use Override;
 
@@ -53,11 +53,6 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
     private const int BUILD_SECONDS_LIMIT = 1800;
 
     /**
-     * How long a lock of a key outlasts the work it guards.
-     */
-    private const int LOCK_MARGIN_SECONDS = 60;
-
-    /**
      * How long a start holds the image it was given.
      */
     private const int HOLD_MINUTES_LIMIT = 15;
@@ -65,7 +60,7 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
     public function __construct(
         private DockerService $docker,
         private CommandBus $commands,
-        private CacheManager $cache,
+        private ConnectionInterface $database,
         private InstallationId $installation,
         private ProviderImageDescriber $describer,
         private QueueingDispatcher $jobs,
@@ -155,9 +150,9 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
     }
 
     /**
-     * The image of the definition: the published one of its key, held, while Docker still holds its bytes, without waiting for
-     * a lock a lost worker left; else built under a private tag reserved first, its sources checked before and after the
-     * build, then published and held. Losing the key's lock before the end publishes nothing.
+     * The image of the definition: the published one of its key, held, while Docker still holds its bytes; else built under
+     * a private tag reserved first, its sources checked before and after the build, then published and held. Refused at
+     * once while another worker builds it; when that worker dies, the next one that asks builds it anew.
      *
      * @param  ImageDefinition  $definition
      * @param  CarbonImmutable  $deadline
@@ -166,7 +161,7 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
      * @return SourceImage
      *
      * @throws ImageBuildFailed
-     * @throws DriverImageInterrupted
+     * @throws DriverImagePreparing
      */
     #[Override]
     public function obtain(
@@ -182,17 +177,15 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
             return $this->held($definition, $winner);
         }
 
-        $lock = $this->heldKeyLock($wanted, $deadline);
+        $lock = $this->lockOf($wanted);
+
+        // Whoever asks comes back once the other build is done, so no worker is held meanwhile.
+        if (! $lock->tryAcquire()) {
+            throw DriverImagePreparing::refusal();
+        }
 
         try {
-            return $this->obtainHeld(
-                $definition,
-                $machine,
-                $deadline,
-                $prepare,
-                $receive,
-                $lock,
-            );
+            return $this->build($definition, $machine, $deadline, $prepare, $receive);
         } finally {
             $lock->release();
         }
@@ -247,13 +240,19 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
     public function removeUnless(DriverImageResource $image, Closure $isNeeded): void
     {
         $change = ImageChange::removalOf($image);
-        $lock = $this->keyLock($change, self::LOCK_MARGIN_SECONDS);
+        $lock = $this->lockOf($change);
 
-        $lock->get(function () use ($change, $isNeeded): void {
+        if (! $lock->tryAcquire()) {
+            return;
+        }
+
+        try {
             if (! $isNeeded()) {
                 $this->removeTag($change);
             }
-        });
+        } finally {
+            $lock->release();
+        }
     }
 
     /**
@@ -271,26 +270,23 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
     }
 
     /**
-     * The image of the definition while the key's lock is held.
+     * The image of the definition, built unless another worker published it a moment ago. This worker alone builds it.
      *
      * @param  ImageDefinition  $definition
      * @param  ImageMachine  $machine
      * @param  CarbonImmutable  $deadline
      * @param  Closure  $prepare
      * @param  Closure  $receive
-     * @param  Lock  $lock
      * @return SourceImage
      *
      * @throws ImageBuildFailed
-     * @throws DriverImageInterrupted
      */
-    private function obtainHeld(
+    private function build(
         ImageDefinition $definition,
         ImageMachine $machine,
         CarbonImmutable $deadline,
         Closure $prepare,
         Closure $receive,
-        Lock $lock,
     ): SourceImage {
         $wanted = $this->wantedChangeOf($definition, $machine);
 
@@ -318,10 +314,6 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
         $this->assertSources($definition);
 
         $built = $this->docker->inspectImage($name)->getOrThrow(ImageBuildFailed::unfinished($name));
-
-        if (! $lock->isOwnedByCurrentProcess()) {
-            throw DriverImageInterrupted::lockLost($definition->key);
-        }
 
         $publicationChange = $this->changeTo($definition, $machine, ImageOperation::Publish, $deadline)
             ->ownerHash($ownerHash)
@@ -451,31 +443,11 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
     }
 
     /**
-     * The lock of the change's key once this process holds it, which lasts until just after the deadline.
+     * What keeps the change's key to one worker, for as long as its connection to the database lives.
      */
-    private function heldKeyLock(ImageChange $change, CarbonImmutable $deadline): Lock
+    private function lockOf(ImageChange $change): ConnectionLock
     {
-        $seconds = max(1, (int) CarbonImmutable::now()->diffInSeconds($deadline)) + self::LOCK_MARGIN_SECONDS;
-        $lock = $this->keyLock($change, $seconds);
-
-        $lock->block($seconds);
-
-        return $lock;
-    }
-
-    /**
-     * The lock of the change's key, one that can say whether this process still holds it.
-     */
-    private function keyLock(ImageChange $change, int $seconds): Lock
-    {
-        $name = self::lockNameOf($change);
-        $lock = $this->cache->lock($name, $seconds);
-
-        if ($lock instanceof Lock) {
-            return $lock;
-        }
-
-        throw DriverImageInterrupted::lockUnverifiable($name);
+        return ConnectionLock::named($this->database, self::lockNameOf($change));
     }
 
     /**

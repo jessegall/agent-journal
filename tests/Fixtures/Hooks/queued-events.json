@@ -1,0 +1,199 @@
+{
+  "hook": {
+    "call": {
+      "hook_event_name": "PreToolUse",
+      "session_id": "session-1",
+      "cwd": "/work/app",
+      "permission_mode": "bypassPermissions",
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_1",
+      "tool_input": {
+        "command": "ls -la src && cat go.mod",
+        "description": "Try it"
+      }
+    },
+    "textKeys": [
+      "text-1"
+    ],
+    "segments": [
+      {
+        "id": "01MAS000000000000000000001",
+        "text": "ls -la src"
+      },
+      {
+        "id": "01MAS000000000000000000002",
+        "text": "cat go.mod"
+      }
+    ],
+    "line": {
+      "source": "ls -la src && cat go.mod",
+      "outcome": "complete",
+      "segments": [
+        {
+          "span": {
+            "start": 0,
+            "end": 10
+          },
+          "assignments": [],
+          "program": {
+            "span": {
+              "start": 0,
+              "end": 2
+            },
+            "values": [
+              {
+                "type": "literal",
+                "span": {
+                  "start": 0,
+                  "end": 2
+                },
+                "values": [],
+                "text": "ls"
+              }
+            ]
+          },
+          "arguments": [
+            {
+              "span": {
+                "start": 3,
+                "end": 6
+              },
+              "values": [
+                {
+                  "type": "literal",
+                  "span": {
+                    "start": 3,
+                    "end": 6
+                  },
+                  "values": [],
+                  "text": "-la"
+                }
+              ]
+            },
+            {
+              "span": {
+                "start": 7,
+                "end": 10
+              },
+              "values": [
+                {
+                  "type": "literal",
+                  "span": {
+                    "start": 7,
+                    "end": 10
+                  },
+                  "values": [],
+                  "text": "src"
+                }
+              ]
+            }
+          ],
+          "redirects": [],
+          "join": "and",
+          "shape": "ls -la src",
+          "behind": {
+            "start": 0,
+            "isInContainer": false
+          },
+          "does": {
+            "actions": [
+              "read"
+            ],
+            "unresolved": [],
+            "tools": [],
+            "isReadOnly": true
+          }
+        },
+        {
+          "span": {
+            "start": 14,
+            "end": 24
+          },
+          "assignments": [],
+          "program": {
+            "span": {
+              "start": 14,
+              "end": 17
+            },
+            "values": [
+              {
+                "type": "literal",
+                "span": {
+                  "start": 14,
+                  "end": 17
+                },
+                "values": [],
+                "text": "cat"
+              }
+            ]
+          },
+          "arguments": [
+            {
+              "span": {
+                "start": 18,
+                "end": 24
+              },
+              "values": [
+                {
+                  "type": "literal",
+                  "span": {
+                    "start": 18,
+                    "end": 24
+                  },
+                  "values": [],
+                  "text": "go.mod"
+                }
+              ]
+            }
+          ],
+          "redirects": [],
+          "join": "end",
+          "shape": "cat <path>",
+          "behind": {
+            "start": 0,
+            "isInContainer": false
+          },
+          "does": {
+            "actions": [
+              "read"
+            ],
+            "unresolved": [],
+            "tools": [],
+            "isReadOnly": true
+          }
+        }
+      ],
+      "compoundRedirects": [],
+      "actions": [
+        "read"
+      ],
+      "isKnown": true,
+      "isReadOnly": true,
+      "changesFiles": false,
+      "isSingleCommand": false,
+      "hasTokens": false,
+      "unfilledTokens": []
+    },
+    "response": {
+      "decision": "neutral",
+      "reason": null,
+      "shellCommand": "JOURNAL_LINE=01MAS000000000000000000001.$$ journal-command-executor 01MAS000000000000000000001 ls -la src && JOURNAL_LINE=01MAS000000000000000000001.$$ journal-command-executor 01MAS000000000000000000002 cat go.mod",
+      "context": "A queued reminder.",
+      "follows": []
+    },
+    "cameAt": 1000,
+    "waitedMs": 12
+  },
+  "report": {
+    "report": {
+      "runs": [
+        {
+          "segment": "01JSEGMENT",
+          "startedAt": 1.5,
+          "stoppedAt": 2.25,
+          "exitCode": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, Icon, IconStatus, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, StartStep, ToolType } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, Icon, IconStatus, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, JournalDto, StartStep, ToolType } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -145,6 +145,7 @@ readonly provider: string | null,
 readonly model: string | null,
 readonly effort: string | null,
 readonly workspaceMode: string | null,
+readonly placement: string | null,
 readonly child: AgentResource | null,
 readonly parent: AgentResource | null,
 };
@@ -303,6 +304,12 @@ readonly effort: string,
 readonly role: string,
 readonly isWriter: boolean,
 };
+export type AgentStartRequest = {
+readonly actor: undefined,
+readonly place: undefined,
+readonly data: NewAgentData | ResumeAgentData,
+readonly existing: undefined | null,
+};
 export type AgentStartResource = {
 readonly id: string,
 readonly actorId: string,
@@ -363,6 +370,11 @@ readonly provider?: string,
 readonly model?: string,
 readonly effort?: string,
 readonly workspaceMode?: string,
+readonly placement?: string,
+};
+export type BesideRun = {
+readonly origin: undefined,
+readonly isInCopy: boolean,
 };
 export type BulkMessageOutcome = {
 readonly sent: SentMessage[],
@@ -467,13 +479,27 @@ readonly updatedAt: string,
 readonly root: AgentResource | null,
 };
 export type NativeStatus = 'running' | 'finished' | 'interrupted';
+export type NewAgentData = {
+readonly provider: string,
+readonly model: string,
+readonly effort: string,
+readonly label: string,
+readonly accountId: string | null,
+readonly role: string | null,
+};
 export type OccurrenceChange = {
 readonly occurrence: string,
 readonly sequence: number,
 readonly status: NativeStatus,
 readonly sessionDigest: string,
 };
+export type OnServer = object;
 export type OverviewPart = 'overview' | 'journal';
+export type PreparedAgentStart = {
+readonly driver: string,
+readonly accountId: string,
+readonly details: JournalDto | null,
+};
 export type RecordNotice = {
 readonly agentActorId: string,
 readonly record: undefined,
@@ -481,6 +507,10 @@ readonly line: string,
 };
 export type RenameAccountMenuActionData = {
 type: string,
+};
+export type ResumeAgentData = {
+readonly agentId: string,
+readonly inboxId: string,
 };
 export type ScriptsManifest = {
 readonly scripts: any,
@@ -522,10 +552,17 @@ readonly changedAt: string,
 readonly holderName: string | null,
 };
 export type StartStepStatus = 'waiting' | 'running' | 'done' | 'failed';
+export type StartedAgent = {
+readonly agent: undefined,
+readonly mayRunTurn: boolean,
+readonly opened: StartedConversationData | null,
+readonly runId: string | null,
+};
 export type StartedConversationData = {
 readonly agentActorId: string,
 readonly inbox: undefined,
 readonly placement: string | null,
+readonly runId: string | null,
 };
 export type SwitchAgentAccountData = {
 readonly model: string,
@@ -624,6 +661,11 @@ export const createAgentLimits = {
 }
 export const deleteAgentWorkLimits = {
     "agents": 20
+}
+export const newAgentLimits = {
+    "model": 64,
+    "effort": 16,
+    "label": 120
 }
 export const sendMessagesLimits = {
     "body": 20000,

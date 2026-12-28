@@ -11,6 +11,7 @@ use Domain\Automation\Mcp\AutomationListFilter;
 use Domain\Automation\Mcp\AutomationToolAccess;
 use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Support\ActionRegistry;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +29,7 @@ use Override;
 #[Description('automation.mcp.tools.index.description')]
 final class IndexAutomationsTool extends IndexTool
 {
-    public function __construct(private readonly AutomationToolAccess $access) {}
+    public function __construct(private readonly AutomationToolAccess $access, private readonly ActionRegistry $actions) {}
 
     #[Override]
     protected function arguments(JsonSchema $schema): array
@@ -52,7 +53,8 @@ final class IndexAutomationsTool extends IndexTool
     #[Override]
     protected function itemOf(Model $record): array
     {
-        $isReadable = $this->access->mayReadReach($record->reach());
+        $reach = $record->reach($this->actions);
+        $isReadable = $this->access->mayReadReach($reach);
         $title = $record->title;
         $nextAt = $record->next_at->filter(static fn (): bool => $isReadable);
 

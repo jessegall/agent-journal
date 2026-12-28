@@ -93,6 +93,20 @@ final class StartConversationTest extends EngineTestCase
         $this->assertDatabaseCount('agents', 0);
     }
 
+    public function test_an_account_of_another_user_is_refused_and_starts_nothing(): void
+    {
+        $accountId = $this->accountId();
+        $user = $this->actor();
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new StartConversationCommand($accountId, $this->conversationData())),
+            AccountRefused::class,
+        );
+
+        $this->assertCount(0, $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($user)));
+        $this->assertDatabaseCount('agents', 0);
+    }
+
     public function test_a_driver_of_another_provider_than_the_account_starts_nothing(): void
     {
         $user = $this->actor();

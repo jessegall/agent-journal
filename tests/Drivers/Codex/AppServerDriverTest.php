@@ -16,6 +16,7 @@ use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Exceptions\SessionNotResumed;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -328,7 +329,7 @@ final class AppServerDriverTest extends EngineTestCase
             }
 
             #[Override]
-            public function forget(RunOrigin $origin): void {}
+            public function forget(RunOrigin $origin, Option $openSince = new None()): void {}
 
             #[Override]
             public function withdraw(RunOrigin $origin): void {}

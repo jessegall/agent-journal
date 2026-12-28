@@ -75,13 +75,17 @@ final readonly class ServedRequestRecorder
     {
         $startedAt = $request->attributes->get(self::class);
 
-        if (! is_float($startedAt) || self::isLeftOut($request)) {
+        if (! is_float($startedAt) || $request->is(...self::LEFT_OUT_PATHS)) {
             return;
         }
 
         $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
 
         $this->countForTerminal($request, $durationMs);
+
+        if (SensitiveRoute::isSensitive($request)) {
+            return;
+        }
 
         $needsNoRecord = self::isGoodPoll($request, $response) || self::isGoodReload($request, $response);
 
@@ -94,14 +98,6 @@ final readonly class ServedRequestRecorder
         $this->commands->dispatch(
             new RecordServedRequestCommand($data, $request->attributes->get(self::class.'.actor')),
         );
-    }
-
-    /**
-     * Whether no request to the address is kept.
-     */
-    private static function isLeftOut(Request $request): bool
-    {
-        return $request->is(...self::LEFT_OUT_PATHS) || SensitiveRoute::isSensitive($request);
     }
 
     /**

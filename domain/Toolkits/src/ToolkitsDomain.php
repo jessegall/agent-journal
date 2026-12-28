@@ -33,6 +33,7 @@ use Domain\Toolkits\Commands\RepairToolkitBuild\RepairToolkitBuildCommand;
 use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
+use Domain\Toolkits\Commands\ReturnToolkitBuild\ReturnToolkitBuildCommand;
 use Domain\Toolkits\Commands\SaveCustomTool\SaveCustomToolCommand;
 use Domain\Toolkits\Commands\TestCustomTool\TestCustomToolCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
@@ -87,6 +88,7 @@ use Override;
         RecordArchiveFindingsCommand::class,
         RepairToolkitBuildCommand::class,
         ResumeToolkitBuildCommand::class,
+        ReturnToolkitBuildCommand::class,
         RetryToolkitBuildCommand::class,
         RequestToolkitBuildCommand::class,
         ClaimToolkitBuildCommand::class,

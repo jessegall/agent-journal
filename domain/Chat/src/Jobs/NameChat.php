@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Drivers\Contracts\DisposableAgent;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Jobs\Middleware\ReturnWhileImageIsBuilt;
 use Domain\Chat\Dto\ChatNameReply;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
@@ -68,6 +69,16 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
     public function uniqueId(): string
     {
         return $this->inboxId;
+    }
+
+    /**
+     * Another worker may build the image of the agent at this moment.
+     *
+     * @return list<class-string>
+     */
+    public function middleware(): array
+    {
+        return [ReturnWhileImageIsBuilt::class];
     }
 
     /**

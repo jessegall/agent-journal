@@ -18,6 +18,8 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Contracts\KnownFrameReader;
+use App\Engine\States\Contracts\StateBuilder;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -40,11 +42,13 @@ use Illuminate\Support\Facades\Queue;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(GivenWorkState::class)]
 final class GivenWorkStateTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAssignments;
 
     /**
@@ -67,6 +71,42 @@ final class GivenWorkStateTest extends EngineTestCase
         $this->openRun($child, $inboxId);
 
         $this->assertStringContainsString($brief, $this->workOf($child));
+    }
+
+    public function test_the_overview_reads_the_messages_of_several_assignments_together(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $frames = $this->app->make(KnownFrameReader::class);
+        $first = $frames->statesLike($child, GivenWorkState::class);
+        $single = $this->queriesOn('messages', fn () => $this->workOf($child));
+
+        $other = $this->openInbox('Tests', [$parent, $child]);
+        $opening = $this->asActor($parent, fn (): string => $this->write($other->id, 'Read the tests.'));
+        $latest = $this->asActor($parent, fn (): string => $this->write($other->id, 'Start with the command tests.'));
+        $builder = $this->app->make(StateBuilder::class);
+        $second = $builder->build(GivenWorkState::class, [
+            'inboxId' => $other->id,
+            'parentActorId' => $parent->actorId(),
+            'briefId' => $opening,
+            'owedMessageId' => $latest,
+        ], $child->actorId());
+
+        $reader = $this->createStub(KnownFrameReader::class);
+        $reader->method('statesLike')->willReturn([$second, ...$first]);
+        $this->app->instance(KnownFrameReader::class, $reader);
+
+        $section = $this->app->make(AssignedWorkSection::class);
+        $expected = [
+            self::briefPrompt($other->id, $latest)."\n",
+            'Read the tests.',
+            'Start with the command tests.',
+            self::briefPrompt($inboxId, $briefId)."\n",
+            'Read the routes.',
+        ];
+        $many = $this->queriesOn('messages', fn () => $this->assertSame($expected, $section->linesFor($child)));
+
+        $this->assertCount(1, $single);
+        $this->assertCount(count($single), $many);
     }
 
     public function test_a_child_that_stops_without_a_report_is_told_to_report_first(): void
@@ -329,7 +369,7 @@ final class GivenWorkStateTest extends EngineTestCase
     {
         $data = CreateMessageData::new('Done.');
 
-        return $this->dispatch(new CreateMessageCommand($inboxId, $data, Some::create($messageId)));
+        return $this->dispatch(new CreateMessageCommand($inboxId, $data, repliesToMessageId: Some::create($messageId)));
     }
 
     /**
@@ -339,7 +379,7 @@ final class GivenWorkStateTest extends EngineTestCase
     {
         $data = CreateMessageData::validateAndCreate(['body' => 'Which animal?', 'requestsAnswer' => true]);
 
-        return $this->dispatch(new CreateMessageCommand($inboxId, $data, Some::create($messageId)));
+        return $this->dispatch(new CreateMessageCommand($inboxId, $data, repliesToMessageId: Some::create($messageId)));
     }
 
     /**

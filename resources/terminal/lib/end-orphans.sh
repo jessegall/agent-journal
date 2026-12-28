@@ -17,9 +17,10 @@ GIVEN_NAMES=
 LATE_SECONDS=$(($(date +%s) - ${ASKED_AT:-$(date +%s)}))
 [ "$LATE_SECONDS" -ge 0 ] && [ "$LATE_SECONDS" -le 30 ] || LATE_SECONDS=0
 
-# What keeps the services of a container, or the containers of a Docker in it, what opens a shell in a container, and
-# databases.
+# What keeps the services of a container, or the containers of a Docker in it, what opens a shell in a container,
+# databases and what stands at the socket of a project's Docker.
 SERVING='(^|[ /])(containerd[^ ]*|dockerd[^ ]*|docker-proxy|rootlesskit|slirp4netns|vpnkit|fuse-overlayfs)( |$)'
+SERVING="$SERVING|(^|[ /])journal-docker-door( |\$)"
 SERVING="$SERVING|(^|[ /])(runc|crun|conmon|podman)[ :]"
 SERVING="$SERVING|(^|[ /])(s6-[a-z-]+|runsv(dir)?|svlogd|supervisord|systemd[a-z-]*|dbus-daemon|crond?|r?syslogd)( |\$)"
 SERVING="$SERVING|(^|[ /])(postgres|mysqld|mariadbd|mongod|redis-server|valkey-server|memcached)[ :]"

@@ -14,13 +14,14 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\ChatMark;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Generator;
 
 #[Handles(MarkAndDockRecordCommand::class)]
 final readonly class MarkAndDockRecordHandler extends CommandHandler
 {
-    public function __construct(private CurrentRun $run) {}
+    public function __construct(private CurrentRun $run, private AgentActorType $agents) {}
 
     /**
      * Creates the record's mark, and offers its card once the mark is committed.
@@ -33,9 +34,9 @@ final readonly class MarkAndDockRecordHandler extends CommandHandler
     public function handle(MarkAndDockRecordCommand $command, Actor $actor, InboxContract $inbox): Generator
     {
         $data = CreateChatMarkData::fromDockable($command->dockable);
-        $writer = new MarkWriter($this->run->subject());
+        $writer = new MarkWriter($actor, $this->agents, $this->run->subject());
 
-        $mark = ChatMark::create($actor, $inbox, $writer, None::create(), $data);
+        $mark = ChatMark::create($inbox, $writer, None::create(), $data);
 
         yield new DockRecordWhenReady($command->inboxId, $command->dockable);
 

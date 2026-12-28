@@ -442,7 +442,7 @@ final class TerminalBundleTest extends EngineTestCase
     }
 
     /**
-     * The paths one script calls: those on the journal's origin, and those on its first argument that follow a sender.
+     * The paths a script calls on its journal's origin or its first argument after a sender.
      *
      * @param  string  $script
      * @return list<string>
@@ -451,13 +451,14 @@ final class TerminalBundleTest extends EngineTestCase
     {
         $addresses = [];
         $lastSender = -self::SENDER_REACH - 1;
+        $quotedAddress = '~"\$\{?(origin|1)\}?/([a-z][a-z0-9/$_{}%:*-]*)(?:\?[^"\r\n]*)?"~';
 
         foreach (explode("\n", $script) as $index => $line) {
             if (Str::contains($line, self::SENDERS)) {
                 $lastSender = $index;
             }
 
-            preg_match_all('~"\$\{?(origin|1)\}?/([a-z][a-z0-9/$_{}%:*-]*)"~', $line, $found, PREG_SET_ORDER);
+            preg_match_all($quotedAddress, $line, $found, PREG_SET_ORDER);
 
             foreach ($found as [, $variable, $path]) {
                 if ($variable === 'origin' || $index - $lastSender <= self::SENDER_REACH) {

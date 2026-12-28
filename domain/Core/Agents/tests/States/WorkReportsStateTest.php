@@ -75,7 +75,8 @@ final class WorkReportsStateTest extends EngineTestCase
         ]);
 
         [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
-        $answer = new CreateMessageCommand($inboxId, CreateMessageData::new(self::REPLY), new Some($briefId));
+        $data = CreateMessageData::new(self::REPLY);
+        $answer = new CreateMessageCommand($inboxId, $data, repliesToMessageId: new Some($briefId));
 
         $this->openRun($parent, self::INBOX_ID, DriverRunType::Turn);
         $progressId = $this->asActor($child, fn (): string => $this->write($inboxId, 'I read the routes first.'));
@@ -289,7 +290,9 @@ final class WorkReportsStateTest extends EngineTestCase
      */
     private function answer(string $inboxId, string $messageId, string $body): void
     {
-        $this->dispatch(new CreateMessageCommand($inboxId, CreateMessageData::new($body), new Some($messageId)));
+        $data = CreateMessageData::new($body);
+
+        $this->dispatch(new CreateMessageCommand($inboxId, $data, repliesToMessageId: new Some($messageId)));
     }
 
     /**

@@ -97,14 +97,6 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a start for a profile whose driver has no account.
-     */
-    public static function noAccount(): self
-    {
-        return new self('delegation.account', __('delegation.refused.account'));
-    }
-
-    /**
      * Refuses a repeated request whose child agent was deleted.
      */
     public static function assignmentGone(): self

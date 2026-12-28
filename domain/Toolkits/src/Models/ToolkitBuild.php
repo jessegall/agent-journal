@@ -264,6 +264,20 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
+     * Puts the build back in the queue, as another worker builds an image the attempt needs. That counts as no recovery.
+     */
+    public function returnFrom(ToolkitAttempt $attempt): void
+    {
+        $attempt->interrupt();
+
+        $this->active_attempt->clear();
+
+        $this->queued_at = now();
+
+        $this->changeStatus(BuildStatus::Queued);
+    }
+
+    /**
      * Ends the attempt with the outcome its checks prove, and publishes its image when starts may use it.
      */
     public function finish(ToolkitAttempt $attempt, AttemptEnd $end): void

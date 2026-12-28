@@ -18,7 +18,7 @@ const props = defineProps<{
 }>();
 
 defineSlots<{
-    default(props: { option: CreationOptionData; choose: () => void }): unknown;
+    default(props: { option?: CreationOptionData; choose: () => void }): unknown;
     notice(): unknown;
 }>();
 
@@ -69,7 +69,7 @@ function readAgain(): void {
 </script>
 
 <template>
-    <slot :option="section.option" :choose="connect" />
+    <slot :option="section.option ?? undefined" :choose="connect" />
     <template v-if="showsPanel">
         <div class="flex flex-col gap-4" data-new-chat-connecting>
             <h2 class="m-0 text-body font-medium text-text">{{ section.words.title }}</h2>

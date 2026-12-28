@@ -12,13 +12,15 @@ COPY resources/shell/classification-rules.json /journal/resources/shell/
 COPY resources/hooks/tools.json /journal/resources/hooks/
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked --mount=type=cache,target=/target,sharing=locked \
     CARGO_TARGET_DIR=/target cargo build --release --locked --package hooks --package file-edits \
-    && mkdir -p /out && cp /target/release/hooks /target/release/file-edits /out/
+    && mkdir -p /out && cp /target/release/hooks /target/release/file-edits /out/ \
+    && cc -O2 -Wall -Wextra -Werror hooks/watch-terminal-work.c -o /out/watch-terminal-work
 
 FROM debian:bookworm-slim
 
 # The HTTP client that asks the program for its health starts only with a list of certificates.
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /out/hooks /out/file-edits /usr/local/bin/
+COPY --from=build /out/watch-terminal-work /usr/local/bin/watch-terminal-work
 
 # A user of its own without a home: the programs write no file.
 USER 65534:65534

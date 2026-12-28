@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { joinChanges, joinEntries, type ChatEntry } from "./chatEntries";
+import { joinChanges, joinEntries, joinWriting, type SavedEntry } from "./chatEntries";
 
-function entry(number: number, text = `Entry ${number}`): ChatEntry {
-    return { id: `e${number}`, position: `p${number}`, text } as ChatEntry;
+function entry(number: number, text = `Entry ${number}`): SavedEntry {
+    return { id: `e${number}`, position: `p${number}`, text } as SavedEntry;
 }
 
 const entries = [entry(2), entry(3), entry(4)];
@@ -48,5 +48,25 @@ describe("joinChanges", () => {
         const changes = { items: [entry(9)], keptIds: ["e9"], chatKey: "c1", previousPosition: "p8", changeCursor: "" };
 
         expect(joinChanges(entries, changes)).toBeNull();
+    });
+});
+
+describe("joinWriting", () => {
+    const written = { position: "p2,", actorId: "agent", blocks: [] };
+
+    it("puts a text the agent writes where its message will be, above what came in after it began", () => {
+        const live = joinWriting(entries, [written]).map(({ id }) => id);
+        const saved = joinEntries(entries, {
+            items: [{ ...entry(2), id: "saved", position: "p2,saved" }, entry(3), entry(4)],
+            previousPosition: "p2",
+            isAtEnd: true,
+        });
+
+        expect(live).toEqual(["e2", "writing-p2,", "e3", "e4"]);
+        expect(saved?.map(({ id }) => id)).toEqual(["e2", "saved", "e3", "e4"]);
+    });
+
+    it("leaves out a text without anything after it, which stands under the chat", () => {
+        expect(joinWriting(entries, [{ ...written, position: "p5" }])).toEqual(entries);
     });
 });

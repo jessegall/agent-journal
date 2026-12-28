@@ -137,7 +137,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
     /**
      * The builder with the machines set.
      *
-     * @param  list<string>  $machines
+     * @param  array<mixed>  $machines
      * @return self
      */
     public function machines(array $machines): self

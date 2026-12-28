@@ -5,29 +5,33 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
- * The request of the page about the output of one process.
+ * The request of the list of processes with one of them open.
  */
 #[Scoped]
-final class SettingProcessShowRequest extends SettingRequest
+final class SettingProcessShowRequest extends SettingProcessesRequest
 {
     /**
-     * The process the address names; not found when it is gone, stood in no line, or the viewer may not see it.
+     * {@inheritDoc}
      */
-    public function record(): Process
+    #[Override]
+    public function openedId(): Option
     {
-        return once($this->findProcess(...));
+        return new Some($this->record()->id);
     }
 
     /**
-     * The id of the process the address names.
+     * The process the address names; not found when it is gone, stood in no line, or the viewer may not see it.
      */
-    public function processId(): string
+    private function record(): Process
     {
-        return (string) $this->route('process');
+        return once($this->findProcess(...));
     }
 
     /**
@@ -39,6 +43,6 @@ final class SettingProcessShowRequest extends SettingRequest
 
         Process::limitToViewer($processes, $this->container->make(CurrentActor::class)->actor());
 
-        return $processes->findOrFail($this->processId());
+        return $processes->findOrFail((string) $this->route('process'));
     }
 }

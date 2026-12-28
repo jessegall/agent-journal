@@ -1,7 +1,6 @@
 #!/bin/sh
-# Works on the repository SOURCE as MODE says: read or newest (commit and branch), forward (to its newest), copy (to COPY),
-# worktree, verify, unregister, unmerged (SOURCE of COMMON on BRANCH), status (changes), contents (lost with it), size,
-# settings (of CHECKOUT) or fetch (of REMOTE, by fetch.sh). Exits 3 no Git, 4 no commit, 5 refused worktree.
+# Works on the repository SOURCE as MODE says; main below names each mode with what it reads from the environment. Exits
+# 3 without Git, 4 without a commit, 5 for a refused worktree and 6 when it holds something else than AGREED.
 set -eu
 
 # The ref that marks the commit a separate copy was made at.
@@ -14,6 +13,7 @@ export GIT_COMMITTER_NAME=Journal GIT_COMMITTER_EMAIL=journal@localhost
 COMMON=${COMMON:-/projects/common/.git}
 
 . "$(dirname "$0")/lib/agent-guides.sh"
+. "$(dirname "$0")/lib/clean-copy.sh"
 . "$(dirname "$0")/lib/contents.sh"
 . "$(dirname "$0")/lib/copy-state.sh"
 . "$(dirname "$0")/lib/git-settings.sh"
@@ -35,7 +35,14 @@ main() {
             ;;
         contents)
             print_contents "$SOURCE"
-            echo "fingerprint $(print_identity "$SOURCE" | sha256sum | cut -d ' ' -f 1)"
+            echo "fingerprint $(print_fingerprint "$SOURCE")"
+            return 0
+            ;;
+        left)
+            verify_worktree
+            print_worktree_state
+            print_contents "$SOURCE"
+            echo "fingerprint $(print_fingerprint "$SOURCE")"
             return 0
             ;;
         size)
@@ -63,6 +70,7 @@ main() {
         worktree)
             add_worktree
             in_turn lay_out_git_settings
+            echo "size $(print_copy_size "$SOURCE")"
             folder=$SOURCE
             ;;
         verify)
@@ -95,7 +103,10 @@ in_turn() {
 go_on_as_agent() {
     case "${MODE:-read}" in
         copy) chown "$AGENT_OWNER" "$COPY" ;;
-        worktree) [ -f "$SOURCE/.git" ] || chown "$AGENT_OWNER" "$SOURCE" ;;
+        worktree)
+            [ -z "${CLEAN:-}" ] || chown "$AGENT_OWNER" "$CLEAN"
+            [ -f "$SOURCE/.git" ] || chown "$AGENT_OWNER" "$SOURCE"
+            ;;
     esac
     HOME=/tmp exec setpriv --reuid="${AGENT_OWNER%:*}" --regid="${AGENT_OWNER#*:}" --clear-groups "$0"
 }
@@ -109,6 +120,9 @@ turn_off_repository_commands() {
     set_git_option core.alternateRefsCommand true
     set_git_option gc.auto 0
     set_git_option maintenance.auto false
+    # The files of a worktree may come from a clean copy: their size and time are those Git wrote, their place on disk
+    # not.
+    set_git_option core.checkStat minimal
     repository=$(find_shared_repository) || return 0
     names=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
     git --git-dir="$repository" config --includes --name-only --null --list 2> /dev/null | tr '\0' '\n' |

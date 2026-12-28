@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Http;
 
-use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -30,6 +29,7 @@ use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Domain\Terminals\Tests\Concerns\AsksInTerminals;
+use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Domain\Terminals\Tests\Concerns\SignsTerminals;
 use Domain\Terminals\Tests\Concerns\WaitsForOwner;
 use Inertia\Testing\AssertableInertia;
@@ -40,6 +40,7 @@ use Tests\Support\EngineTestCase;
 final class TerminalChatNoticeTest extends EngineTestCase
 {
     use AsksInTerminals;
+    use DispatchesLocalAgents;
     use SeedsInbox;
     use SignsTerminals;
     use WaitsForOwner;
@@ -115,7 +116,6 @@ final class TerminalChatNoticeTest extends EngineTestCase
             $chat->id,
             $chat->project_id,
             DriverRun::hashOf('a-new-token'),
-            TerminalDriver::class,
             self::proofOf('ABC123'),
         ));
 
@@ -209,6 +209,18 @@ final class TerminalChatNoticeTest extends EngineTestCase
         $this->assertTrue($notice->action->isEmpty());
 
         $this->signWith(self::TOKEN);
+        $this->assertTrue($this->noticeOf($chat)->isEmpty());
+    }
+
+    public function test_a_run_without_a_terminal_window_has_no_terminal_update_notice(): void
+    {
+        $parent = $this->startedParent();
+        $assignment = $this->dispatchedBy($parent);
+        $start = $this->startsOf($parent)[0];
+
+        $this->signWith($start->token, self::olderFiles('always'));
+
+        $chat = TerminalChat::query()->inInbox($assignment->inboxId)->sole();
         $this->assertTrue($this->noticeOf($chat)->isEmpty());
     }
 

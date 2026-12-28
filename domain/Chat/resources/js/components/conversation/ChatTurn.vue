@@ -3,6 +3,8 @@ import IconText from "@components/text/IconText.vue";
 import TypeCase from "@components/tabs/TypeCase.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { translate } from "@shared/translate";
+import TextBlocks from "@components/reader/TextBlocks.vue";
+import ChatBubble from "../display/ChatBubble.vue";
 import RecordCard from "../display/RecordCard.vue";
 import AgentChangeLine from "./AgentChangeLine.vue";
 import ChatBoundary from "./ChatBoundary.vue";
@@ -27,8 +29,9 @@ import type { CardPlaces } from "../../cardPlaces";
 
 /**
  * What one turn of a conversation shows: a card, cards that stand in the chat as bars, records drawn by their own
- * domain, boxes of messages with agents or children, marks, a compaction as a line across the chat, or a message, of
- * the viewer with what it waits for under it, or of somebody else. A pressed mark is named by its id.
+ * domain, boxes of messages with agents or children, marks, a compaction as a line across the chat, a text the agent is
+ * still writing, or a message, of the viewer with what it waits for under it, or of somebody else. A pressed mark is
+ * named by its id.
  */
 
 // ----------[ Setup ]----------
@@ -131,6 +134,11 @@ function momentsOf(entries: ChatMomentEntryData[]) {
             <template v-else>
                 <ChatMarkLine :mark="item" @open="emit('openMark', item.id)" />
             </template>
+        </template>
+        <template #writing="{ item }">
+            <ChatBubble :is-own="false" data-chat-reply>
+                <TextBlocks :blocks="item.blocks" is-growing />
+            </ChatBubble>
         </template>
         <template #message="{ item }">
             <template v-if="item.isByViewer">

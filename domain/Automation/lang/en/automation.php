@@ -62,6 +62,7 @@ return [
     'check.status.passing' => 'Passed',
     'check.status.running' => 'Running',
     'check.status.waiting' => 'Waiting for your machine',
+    'check.reason.already_running' => 'This check is already running.',
 
     // ----------[ Domain ]----------
 

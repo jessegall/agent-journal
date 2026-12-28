@@ -5,6 +5,8 @@ x-journal-environment: &journal-environment
     REVERB_PORT: "54705"
     # Every service writes the journal's log to its own output too, so its Log on the Services page shows it.
     LOG_STACK: daily,stderr,journal
+    APP_MAINTENANCE_DRIVER: cache
+    APP_MAINTENANCE_STORE: redis
 
 x-worker-environment: &worker-environment
     <<: *journal-environment
@@ -33,6 +35,11 @@ x-goes-at-once: &goes-at-once 500
 # What is done behind an answer that was given already gives way to those, and still goes before the rest.
 x-goes-second: &goes-second 2048
 
+# Installation and update size these amounts from Docker's available memory. Direct Compose runs use the defaults.
+x-memory-small: &memory-small ${JOURNAL_MEMORY_SMALL:-64m}
+x-memory-medium: &memory-medium ${JOURNAL_MEMORY_MEDIUM:-256m}
+x-memory-large: &memory-large ${JOURNAL_MEMORY_LARGE:-512m}
+
 # The networks of what the programs in Rust talk with: the one all services share, and the one those programs are alone
 # on, which leads nowhere else.
 x-with-hooks: &with-hooks
@@ -44,6 +51,7 @@ services:
     app:
         cpu_shares: *goes-first
         oom_score_adj: *stays
+        mem_reservation: ${JOURNAL_APP_MEMORY_RESERVATION:-${JOURNAL_APP_MEMORY:-${JOURNAL_MEMORY_LARGE:-512m}}}
         mem_limit: ${JOURNAL_APP_MEMORY:-3g}
         memswap_limit: ${JOURNAL_APP_MEMORY:-3g}
         labels:
@@ -90,6 +98,7 @@ services:
             - ./project-exports:/app/project-exports
             # Every run's committed output bytes, one private volume the web and the workers share.
             - process-output-data:/app/storage/app/process-output
+            - terminal-work-data:/app/storage/app/process-output/terminal-work
             # The agent daemon's socket: the journal starts and stops agents' containers on it (journal.docker.socket).
             - agent-docker-socket:/run/agent-docker
             # The folders shared with the agents' containers, where the output of their processes is read.
@@ -117,6 +126,7 @@ services:
     web:
         cpu_shares: *goes-first
         oom_score_adj: *stays
+        mem_reservation: *memory-small
         mem_limit: 512m
         memswap_limit: 512m
         labels:
@@ -199,6 +209,7 @@ services:
     hooks:
         cpu_shares: *goes-first
         oom_score_adj: *stays
+        mem_reservation: *memory-small
         mem_limit: 512m
         memswap_limit: 512m
         labels:
@@ -212,11 +223,14 @@ services:
         cap_drop: [ALL]
         security_opt: ["no-new-privileges:true"]
         networks: [hooks]
+        volumes:
+            - terminal-work-data:/terminal-work:ro
         environment:
             APP_ENV: production
             APP_KEY: ${APP_KEY:-}
             SERVER_HOST: 0.0.0.0
             SERVER_PORT: "54711"
+            JOURNAL_TERMINAL_WORK: /terminal-work
             DB_HOST: ${DB_HOST:-postgres}
             DB_PORT: ${DB_PORT:-5432}
             # It has a user of its own there, which opens only what it needs (app/Engine/Sessions/Models/Support/HookDatabaseUser.php).
@@ -265,6 +279,7 @@ services:
     reverb:
         cpu_shares: *goes-first
         oom_score_adj: *stays
+        mem_reservation: *memory-small
         mem_limit: 1g
         memswap_limit: 1g
         labels:
@@ -293,6 +308,8 @@ services:
     scheduler:
         cpu_shares: *goes-second
         oom_score_adj: *stays
+        mem_limit: *memory-large
+        memswap_limit: *memory-large
         labels:
             journal.role: Scheduler
         restart: unless-stopped
@@ -307,6 +324,7 @@ services:
         volumes:
             - agent-docker-socket:/run/agent-docker
             - process-output-data:/app/storage/app/process-output
+            - terminal-work-data:/app/storage/app/process-output/terminal-work
             # An agent that goes offline has its processes stopped, with their output read from here.
             - driver-stdio-data:/srv/journal/driver-stdio:ro
         healthcheck:
@@ -326,6 +344,7 @@ services:
     queue: &queue
         cpu_shares: *goes-first
         oom_score_adj: *stays
+        mem_reservation: *memory-medium
         mem_limit: 2g
         memswap_limit: 2g
         labels:
@@ -338,13 +357,14 @@ services:
         image: ${COMPOSE_PROJECT_NAME}-app
         networks: *with-hooks
         pull_policy: never
-        command: ["php", "artisan", "queue:work", "--sleep=0", "--tries=3", "--backoff=5"]
+        command: ["php", "artisan", "queue:work", "--sleep=1", "--tries=3", "--backoff=5"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
             # The folders of the machine the owner approved (domain/Projects/config/projects.php).
             - ./project-exports:/app/project-exports
             - ${JOURNAL_BACKUPS_FOLDER:-./backups/projects}:/srv/journal/backups/projects
             - process-output-data:/app/storage/app/process-output
+            - terminal-work-data:/app/storage/app/process-output/terminal-work
             - agent-docker-socket:/run/agent-docker
             - accounts-data:/srv/journal/accounts
             - session-skills-data:/srv/journal/session-skills
@@ -371,6 +391,7 @@ services:
         <<: *queue
         cpu_shares: *goes-first
         oom_score_adj: *stays
+        mem_reservation: *memory-large
         mem_limit: 0
         memswap_limit: 0
         labels:
@@ -399,6 +420,7 @@ services:
             - ./storage/installation:/app/storage/installation:ro
             - signals-key:/run/journal-signals:ro
             - process-output-data:/app/storage/app/process-output
+            - terminal-work-data:/app/storage/app/process-output/terminal-work
             # The end of a command is recorded with what it printed, and starts the next one in line in the container of
             # its agent.
             - agent-docker-socket:/run/agent-docker
@@ -411,8 +433,9 @@ services:
         <<: *queue
         cpu_shares: *goes-second
         oom_score_adj: *stays
-        mem_limit: 0
-        memswap_limit: 0
+        mem_reservation: 0
+        mem_limit: *memory-large
+        memswap_limit: *memory-large
         labels:
             journal.role: Background work
         command: ["php", "artisan", "journal:run-background"]
@@ -424,11 +447,12 @@ services:
         networks: [default]
         cpu_shares: 1024
         oom_score_adj: *goes-soon
-        mem_limit: 0
-        memswap_limit: 0
+        mem_reservation: 0
+        mem_limit: *memory-large
+        memswap_limit: *memory-large
         labels:
             journal.role: Image worker
-        command: ["php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=0"]
+        command: ["php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=1"]
         deploy:
             replicas: 2
         stop_grace_period: 1890s
@@ -446,11 +470,12 @@ services:
         <<: *queue
         cpu_shares: 1024
         oom_score_adj: *goes-soon
-        mem_limit: 0
-        memswap_limit: 0
+        mem_reservation: 0
+        mem_limit: *memory-large
+        memswap_limit: *memory-large
         labels:
             journal.role: Long jobs
-        command: ["php", "artisan", "queue:work", "long", "--tries=1", "--timeout=1830", "--sleep=0"]
+        command: ["php", "artisan", "queue:work", "long", "--tries=1", "--timeout=1830", "--sleep=1"]
         stop_grace_period: 1890s
         healthcheck:
             test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
@@ -465,11 +490,12 @@ services:
         <<: *queue
         cpu_shares: 1024
         oom_score_adj: *goes-soon
-        mem_limit: 0
-        memswap_limit: 0
+        mem_reservation: 0
+        mem_limit: *memory-large
+        memswap_limit: *memory-large
         labels:
             journal.role: Copy worker
-        command: ["php", "artisan", "queue:work", "copies", "--tries=1", "--timeout=1830", "--sleep=0"]
+        command: ["php", "artisan", "queue:work", "copies", "--tries=1", "--timeout=1830", "--sleep=1"]
         deploy:
             replicas: 3
         stop_grace_period: 1890s
@@ -486,11 +512,12 @@ services:
         <<: *queue
         cpu_shares: 1024
         oom_score_adj: *goes-soon
-        mem_limit: 0
-        memswap_limit: 0
+        mem_reservation: 0
+        mem_limit: *memory-large
+        memswap_limit: *memory-large
         labels:
             journal.role: Check worker
-        command: ["php", "artisan", "queue:work", "checks", "--tries=1", "--timeout=1830", "--sleep=0"]
+        command: ["php", "artisan", "queue:work", "checks", "--tries=1", "--timeout=1830", "--sleep=1"]
         deploy:
             replicas: 2
         stop_grace_period: 1890s
@@ -508,11 +535,12 @@ services:
         networks: [default]
         cpu_shares: *goes-first
         oom_score_adj: *goes-soon
-        mem_limit: 0
-        memswap_limit: 0
+        mem_reservation: 0
+        mem_limit: *memory-large
+        memswap_limit: *memory-large
         labels:
             journal.role: Sign-in worker
-        command: ["php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=0"]
+        command: ["php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=1"]
         stop_grace_period: 1890s
         healthcheck:
             test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
@@ -528,8 +556,8 @@ services:
     credentials:
         cpu_shares: *goes-first
         oom_score_adj: *stays
-        mem_limit: 1g
-        memswap_limit: 1g
+        mem_limit: *memory-medium
+        memswap_limit: *memory-medium
         labels:
             journal.role: Credential service
         restart: unless-stopped
@@ -567,6 +595,7 @@ services:
     postgres:
         cpu_shares: *goes-first
         oom_score_adj: *goes-last
+        mem_reservation: ${JOURNAL_POSTGRES_MEMORY_RESERVATION:-${JOURNAL_POSTGRES_MEMORY:-${JOURNAL_MEMORY_LARGE:-512m}}}
         mem_limit: ${JOURNAL_POSTGRES_MEMORY:-4g}
         memswap_limit: ${JOURNAL_POSTGRES_MEMORY:-4g}
         labels:
@@ -608,6 +637,7 @@ services:
     redis:
         cpu_shares: *goes-first
         oom_score_adj: *goes-last
+        mem_reservation: *memory-medium
         mem_limit: 2g
         memswap_limit: 2g
         labels:
@@ -633,6 +663,7 @@ services:
     signals:
         cpu_shares: *goes-first
         oom_score_adj: *stays
+        mem_reservation: *memory-small
         mem_limit: 256m
         memswap_limit: 256m
         labels:
@@ -741,6 +772,7 @@ volumes:
     session-skills-data:
     driver-stdio-data:
     process-output-data:
+    terminal-work-data:
     uploads-data:
     credentials-data:
     credentials-socket:

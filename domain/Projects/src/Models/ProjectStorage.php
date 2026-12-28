@@ -765,13 +765,18 @@ final class ProjectStorage extends ChildModel
      */
     private function copyLabel(): string
     {
-        foreach ($this->allActiveCheckouts() as $checkout) {
-            foreach ($checkout->branch as $branch) {
-                return __('projects.storage.label.copy_on_branch', ['branch' => $branch]);
-            }
-        }
+        return $this->activeCheckouts()->onBranch()->option()
+            ->flatMap(static fn (ProjectCheckout $checkout): Option => $checkout->branch)
+            ->map(self::copyLabelOn(...))
+            ->getOrCall(static fn (): string => __('projects.storage.label.copy'));
+    }
 
-        return __('projects.storage.label.copy');
+    /**
+     * The label of an agent's own copy that is on the branch.
+     */
+    private static function copyLabelOn(string $branch): string
+    {
+        return __('projects.storage.label.copy_on_branch', ['branch' => $branch]);
     }
 
     /**

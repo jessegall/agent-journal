@@ -6,18 +6,16 @@ namespace Tests\Engine\Sessions;
 
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Domains\ConnectionLock;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
-use App\Engine\Options\None;
+use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Sessions\DriverImageResolver;
-use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Enums\DriverImageStatus;
-use App\Engine\Sessions\Enums\ImageOperation;
-use App\Engine\Sessions\Exceptions\DriverImageInterrupted;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Settings\InstallationId;
-use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
@@ -70,29 +68,45 @@ final class DriverImageResolverTest extends EngineTestCase
         $this->assertSame(DriverImageStatus::Retired, DriverImage::query()->withTag($tag)->firstOrFail()->status);
     }
 
-    public function test_a_build_that_lost_its_lock_publishes_nothing(): void
+    public function test_of_two_that_need_an_image_at_once_one_builds_it_and_the_other_is_sent_away_at_once(): void
     {
         $images = $this->app->make(DriverImageResolver::class);
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
-        $definition = $this->app->make(ProviderImageDescriber::class)->definition($claude);
-        $lockName = $this->lockNameOf($definition->key);
+        $build = $this->buildOfAnotherWorker($claude);
 
-        $this->assertThrows(
-            fn () => $images->obtain($definition, CarbonImmutable::now()->addMinutes(5), static fn () => Cache::lock($lockName)->forceRelease(), static function (): void {}),
-            DriverImageInterrupted::class,
-        );
+        $this->assertThrows(static fn () => $images->providerImage($claude), DriverImagePreparing::class);
+        $this->assertSame([], $this->docker->builtImages);
 
-        $this->assertTrue(DriverImage::query()->winnerFor($this->wantedChange($definition->key))->option()->isEmpty());
+        $build->release();
+
+        $images->providerImage($claude);
+
+        $this->assertCount(1, $this->docker->builtImages);
     }
 
-    public function test_a_finished_image_is_used_while_a_lost_worker_still_holds_the_lock_of_its_key(): void
+    public function test_an_image_whose_builder_died_halfway_is_built_by_the_next_that_asks(): void
     {
         $images = $this->app->make(DriverImageResolver::class);
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
-        $definition = $this->app->make(ProviderImageDescriber::class)->definition($claude);
+
+        $this->buildOfAnotherWorker($claude);
+
+        // The connection of a worker ends with the worker.
+        DB::purge('worker');
+
+        $images->providerImage($claude);
+
+        $this->assertCount(1, $this->docker->builtImages);
+    }
+
+    public function test_a_finished_image_is_used_while_another_worker_is_at_its_key(): void
+    {
+        $images = $this->app->make(DriverImageResolver::class);
+        $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
         $first = $images->providerImage($claude);
 
-        $this->assertTrue(Cache::lock($this->lockNameOf($definition->key), 1800)->get());
+        $this->buildOfAnotherWorker($claude);
+
         $this->assertSame($first->reference, $images->providerImage($claude)->reference);
     }
 
@@ -111,6 +125,20 @@ final class DriverImageResolverTest extends EngineTestCase
     }
 
     /**
+     * What another worker, with a connection of its own, holds while it builds the image of the provider.
+     */
+    private function buildOfAnotherWorker(AccountProvider $provider): ConnectionLock
+    {
+        $definition = $this->app->make(ProviderImageDescriber::class)->definition($provider);
+        $connection = DB::connectUsing('worker', config()->array('database.connections.pgsql'), force: true);
+        $build = ConnectionLock::named($connection, $this->lockNameOf($definition->key));
+
+        $this->assertTrue($build->tryAcquire());
+
+        return $build;
+    }
+
+    /**
      * The name of the lock a build of the key holds.
      */
     private function lockNameOf(string $key): string
@@ -119,26 +147,5 @@ final class DriverImageResolverTest extends EngineTestCase
         $installation = $this->app->make(InstallationId::class)->value();
 
         return "driver-image:{$installation}:{$machine->id}:{$machine->platform()}:{$key}";
-    }
-
-    /**
-     * The change that only names the key on this installation and machine.
-     */
-    private function wantedChange(string $key): ImageChange
-    {
-        $machine = $this->docker->imageMachine();
-        $installation = $this->app->make(InstallationId::class)->value();
-
-        return new ImageChange(
-            operation: ImageOperation::Hold,
-            installation: $installation,
-            machine: $machine->id,
-            platform: $machine->platform(),
-            key: $key,
-            generation: 1,
-            expiresAt: CarbonImmutable::now(),
-            imageDigest: new None(),
-            useKey: new None(),
-        );
     }
 }

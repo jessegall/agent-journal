@@ -6,6 +6,37 @@ import checkouts from './checkouts'
 import transfers from './transfers'
 import linkAgents from './link-agents'
 /**
+* @see \Domain\Projects\Http\Controllers\StartProjectDockerController::__invoke
+* @route '/projects/docker'
+*/
+export const docker = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: docker.url(options),
+    method: 'post',
+})
+
+docker.definition = {
+    methods: ["post"],
+    url: '/projects/docker',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Projects\Http\Controllers\StartProjectDockerController::__invoke
+* @route '/projects/docker'
+*/
+docker.url = (options?: RouteQueryOptions) => {
+    return docker.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Projects\Http\Controllers\StartProjectDockerController::__invoke
+* @route '/projects/docker'
+*/
+docker.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: docker.url(options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
 * @route '/projects/{project}/link'
 */
@@ -265,6 +296,7 @@ show.head = (args: { project: string | number } | [project: string | number ] | 
 
 const projects = {
     bundles: Object.assign(bundles, bundles),
+    docker: Object.assign(docker, docker),
     new: Object.assign(newMethod, newMethod),
     link: Object.assign(link, link),
     agents: Object.assign(agents, agents),

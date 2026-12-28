@@ -14,6 +14,7 @@ use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Contracts\NewAgentSetup;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
+use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Data\StartedConversationData;
 
 /**
@@ -35,6 +36,7 @@ final readonly class CreateChatCommand extends ChatCommand
      * @param  array<string, string>  $choices  what was chosen for the agent, by the key of the choice
      * @param  Option<string>  $machine
      * @param  Option<string>  $sourceInbox
+     * @param  Option<AgentPlace>  $place  where the agent runs; none for the server of the journal
      */
     public function __construct(
         #[Target(Account::class)]
@@ -47,5 +49,6 @@ final readonly class CreateChatCommand extends ChatCommand
         public array $choices = [],
         public Option $machine = new None(),
         public Option $sourceInbox = new None(),
+        public Option $place = new None(),
     ) {}
 }

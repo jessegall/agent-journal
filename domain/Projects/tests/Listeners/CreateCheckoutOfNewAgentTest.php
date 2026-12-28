@@ -163,7 +163,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $data = CreateChatData::new('Atlas', 'haiku', 'low', FolderMode::SeparateCopy->value);
 
-        $conversation = $this->dispatch(new CreateChatCommand($this->accountId(), $data, new Some($project->id)));
+        $conversation = $this->dispatch(new CreateChatCommand($this->sharedAccountId(), $data, new Some($project->id)));
 
         $agentActorId = $this->domain(InboxesApi::class)
             ->findMany(InboxFilters::all()->withMembers()->only($conversation->inbox->id))

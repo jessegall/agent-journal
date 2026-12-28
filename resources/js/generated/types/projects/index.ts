@@ -63,6 +63,7 @@ readonly commit: string | null,
 readonly branch: string | null,
 readonly isRemoteUnread: boolean,
 readonly hasSettings: boolean,
+readonly bytes: number | null,
 };
 export type ChooseProjectTransferData = {
 readonly path: string,
@@ -309,6 +310,7 @@ continueLabel: string,
 commandLine: string,
 waitingLabel: string,
 expiresLabel: string,
+cancelHref: string,
 readonly command?: string,
 readonly expiresAt?: string,
 readonly notice?: LinkNoticeData,
@@ -349,7 +351,7 @@ endedTitle: string,
 endedText: string,
 cancel: string,
 },
-readonly option: CreationOptionData,
+readonly option: CreationOptionData | null,
 readonly createHref: string,
 readonly connectingHref: string,
 readonly isConnecting: boolean,
@@ -556,7 +558,7 @@ readonly isReadOnly: boolean,
 export type ProjectCheckoutStatus = 'preparing' | 'ready' | 'failed' | 'ended';
 export type ProjectCommitData = {
 readonly branch: string,
-readonly commit: string,
+readonly commit: string | null,
 };
 export type ProjectCopySettingsData = {
 readonly alsoSend: string[],
@@ -994,7 +996,7 @@ readonly outcome: string | null,
 };
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
 export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'prepare-repository' | 'unlink' | 'fill' | 'backup' | 'restore' | 'delete' | 'copy' | 'transfer' | 'first-transfer';
-export type StoragePurpose = 'repository' | 'separate-copy' | 'worktree' | 'restore-test' | 'restore' | 'move' | 'previous';
+export type StoragePurpose = 'repository' | 'separate-copy' | 'worktree' | 'restore-test' | 'restore' | 'move' | 'previous' | 'clean-copies';
 export type StorageStepResultData = {
 readonly volume: VolumeInspectionData | null,
 readonly writtenBackup: WrittenBackupData | null,
@@ -1125,6 +1127,10 @@ readonly startedAt: undefined | null,
 readonly badge: BadgeData | null,
 };
 export type WorkspaceMode = 'direct' | 'worktree';
+export type WorktreeRemains = {
+readonly state: WorktreeState,
+readonly contents: StorageContentsData,
+};
 export type WorktreeState = {
 readonly files: string[],
 readonly commits: string[],

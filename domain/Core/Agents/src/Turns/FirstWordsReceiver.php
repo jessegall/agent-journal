@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Turns;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
@@ -40,7 +42,7 @@ final class FirstWordsReceiver implements TurnTextReceiver
      * {@inheritDoc}
      */
     #[Override]
-    public function forget(RunOrigin $origin): void {}
+    public function forget(RunOrigin $origin, Option $openSince = new None()): void {}
 
     /**
      * {@inheritDoc}

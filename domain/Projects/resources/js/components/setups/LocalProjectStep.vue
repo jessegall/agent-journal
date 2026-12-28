@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { router } from "@inertiajs/vue3";
+import { onBeforeUnmount } from "vue";
 import type { NextStepData, SetupStepLayoutData } from "@generated/types/core";
 import { goToStep } from "@shared/nextStep";
 import { useHostValues } from "@shared/useHostValues";
@@ -13,12 +15,13 @@ import type { LinkCommandData } from "@generated/types/projects";
 
 /**
  * The step that links the project's folder by a command, in the setup and in the add project dialog: it waits until
- * the command runs, then asks to confirm the folder the machine reported, and moves on by itself once it is linked.
+ * the command runs, then asks to confirm the folder the machine reported, and moves on by itself once it is linked. A step
+ * left before that withdraws its project.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     layout: SetupStepLayoutData;
     linkCommand: LinkCommandData;
     nextStep: NextStepData;
@@ -32,7 +35,17 @@ defineOptions({
 
 const host = useHostValues();
 
+// ----------[ Lifecycle ]----------
+
+onBeforeUnmount(withdraw);
+
 // ----------[ Methods ]----------
+
+function withdraw(): void {
+    if (props.linkCommand.isLinked) return;
+
+    router.delete(props.linkCommand.cancelHref, { async: true, preserveState: true, preserveScroll: true });
+}
 
 function readAgain(): void {
     host.reload({ only: ["linkCommand"] });

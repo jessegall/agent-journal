@@ -905,6 +905,20 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertSame('0600', $this->modeOf($this->folder($docker).'/.credentials.env'));
     }
 
+    public function test_the_installer_sizes_service_memory_from_docker_capacity(): void
+    {
+        $docker = $this->installedDocker();
+        $docker->respondOnceFrom($this->recording('docker-memory-capacity'), 'info --format {{.MemTotal}}');
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $settings = $this->settings($docker);
+        $this->assertSame('128m', $settings['JOURNAL_MEMORY_SMALL']);
+        $this->assertSame('512m', $settings['JOURNAL_MEMORY_MEDIUM']);
+        $this->assertSame('1024m', $settings['JOURNAL_MEMORY_LARGE']);
+    }
+
     public function test_the_backups_folder_is_made_for_the_rootless_agent_daemon_before_the_services_start(): void
     {
         $docker = $this->installedDocker();

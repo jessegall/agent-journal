@@ -1017,6 +1017,44 @@ final class JournalHookScriptTest extends EngineTestCase
         ]), $printed);
     }
 
+    public function test_claude_follows_named_files_only_in_the_nested_worktree(): void
+    {
+        File::ensureDirectoryExists($this->checkout);
+        File::put("{$this->checkout}/.gitignore", "copy/\n");
+        File::put("{$this->checkout}/notes.md", "one\n");
+        Process::path($this->checkout)->run(implode(' && ', [
+            'git init -q . && git config user.email a@b.c && git config user.name Ada',
+            'git add .gitignore notes.md && git commit -q -m First',
+            'git worktree add -q -b nested copy',
+        ]))->throw();
+
+        posix_mkfifo("{$this->checkout}/steps", 0600);
+        File::put("{$this->checkout}/journal-file-report.sh", <<<'SH'
+            { cat "$1/names" "$1/1" "$3/copy/notes.md"; } > "$3/steps"
+            SH);
+
+        $follows = ["{$this->checkout}/notes.md", "{$this->checkout}/copy/notes.md"];
+        $run = 'sh "$HOOK" claude PreToolUse < "$FOLDER/payload" && '
+            .'echo two > "$FOLDER/notes.md" && echo three > "$FOLDER/copy/notes.md" && '
+            .'sh "$HOOK" claude PostToolUse < "$FOLDER/payload" && cat "$FOLDER/steps"';
+        $printed = $this->runOnFiles($run, ['exitCode' => 0, 'follows' => $follows])->throw()->output();
+
+        $this->assertSame("{$this->checkout}/copy/notes.md\none\nthree\n", $printed);
+    }
+
+    public function test_claude_keeps_no_snapshot_for_its_starting_repository(): void
+    {
+        File::ensureDirectoryExists($this->checkout);
+        Process::path($this->checkout)->run(['git', 'init', '-q'])->throw();
+
+        $this->runOnFiles('sh "$HOOK" claude PreToolUse < "$FOLDER/payload"', [
+            'exitCode' => 0,
+            'follows' => ["{$this->checkout}/notes.md"],
+        ])->throw();
+
+        $this->assertDirectoryDoesNotExist("{$this->checkout}/kept-files");
+    }
+
     public function test_only_what_was_kept_for_the_agent_itself_goes_with_its_turn(): void
     {
         $names = ['session-1.main.a', 'ended-session-1.main.b', 'session-1.helper.c', 'session-2.main.d'];

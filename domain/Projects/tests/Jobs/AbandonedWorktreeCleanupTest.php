@@ -8,7 +8,7 @@ use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Jobs\AbandonedWorktreeCleanup;
-use Domain\Projects\Jobs\RemoveAbandonedWorktree;
+use Domain\Projects\Jobs\CleanUpAbandonedAgent;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Bus;
 use Tests\Support\Attributes\TestSubject;
@@ -19,39 +19,30 @@ final class AbandonedWorktreeCleanupTest extends EngineTestCase
 {
     use SeedsNativeHosts;
 
-    public function test_the_worktree_of_a_deleted_agent_is_removed_once_its_work_is_merged(): void
+    public function test_a_round_queues_a_job_for_each_deleted_agent_with_a_worktree_and_starts_no_container(): void
     {
         $this->actor();
 
         $project = $this->readyProject();
         $docker = $this->agentsDocker();
-        [$agent, $checkout] = $this->hostWithCopy($project, $docker, FolderMode::Worktree);
+        $actorIds = [];
 
-        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
+        foreach (range(1, 3) as $ignored) {
+            [$agent] = $this->hostWithCopy($project, $docker, FolderMode::Worktree);
 
-        $docker->output = "unmerged abc123 Work\n";
-        $this->runJob();
-        Bus::assertNotDispatched(RemoveAbandonedWorktree::class);
+            $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
 
-        $docker->output = '';
-        $this->runJob();
+            $actorIds[] = $agent->actorId;
+        }
 
-        Bus::assertDispatched(
-            RemoveAbandonedWorktree::class,
-            static fn (RemoveAbandonedWorktree $job): bool => $job->storageId === $checkout->storage_id,
-        );
-    }
+        $this->hostWithCopy($project, $docker, FolderMode::Worktree);
 
-    public function test_the_worktree_of_an_agent_that_is_still_there_stays(): void
-    {
-        $this->actor();
+        $started = count($docker->startedContainers);
 
-        $project = $this->readyProject();
-
-        $this->hostWithCopy($project, $this->agentsDocker(), FolderMode::Worktree);
         $this->runJob();
 
-        Bus::assertNotDispatched(RemoveAbandonedWorktree::class);
+        $this->assertCount($started, $docker->startedContainers);
+        $this->assertEqualsCanonicalizing($actorIds, $this->cleanedUpActorIds());
     }
 
     public function test_a_separate_copy_of_a_deleted_agent_stays(): void
@@ -64,12 +55,25 @@ final class AbandonedWorktreeCleanupTest extends EngineTestCase
         $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
         $this->runJob();
 
-        Bus::assertNotDispatched(RemoveAbandonedWorktree::class);
+        $this->assertSame([], $this->cleanedUpActorIds());
+    }
+
+    /**
+     * The agents the round queued a clean-up for.
+     *
+     * @return list<string>
+     */
+    private function cleanedUpActorIds(): array
+    {
+        return Bus::dispatched(CleanUpAbandonedAgent::class)
+            ->map(static fn (CleanUpAbandonedAgent $job): string => $job->actorId)
+            ->values()
+            ->all();
     }
 
     private function runJob(): void
     {
-        Bus::fake([RemoveAbandonedWorktree::class]);
+        Bus::fake([CleanUpAbandonedAgent::class]);
 
         $this->app->call(new AbandonedWorktreeCleanup()->handle(...));
     }

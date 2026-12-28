@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
+use App\Engine\Overview\OverviewReader;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
@@ -16,12 +18,15 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Overview\TaskInFocusSection;
 use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Support\TaskFocusReader;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(TaskInFocusSection::class)]
 final class TaskInFocusSectionTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
 
     public function test_the_task_started_last_comes_whole_also_after_a_log_line_on_the_one_before(): void
@@ -62,6 +67,32 @@ final class TaskInFocusSectionTest extends EngineTestCase
 
         $this->assertContains('brief: Brief of Paint the fence', $lines);
         $this->assertStringNotContainsString('Paint the fence', $this->unfocusedTasksOf($agent));
+    }
+
+    public function test_the_next_task_to_do_is_looked_for_only_when_none_is_started(): void
+    {
+        $agent = $this->agentActor();
+        $first = $this->taskOf($agent, 'Paint the fence');
+        $focus = $this->app->make(TaskFocusReader::class);
+        $findFocus = static fn (): Option => $focus->focusOf($agent);
+
+        $this->assertCount(2, $this->queriesOn('tasks', $findFocus));
+
+        $this->start($agent, $first);
+
+        $this->assertCount(1, $this->queriesOn('tasks', $findFocus));
+    }
+
+    public function test_one_overview_reads_the_started_tasks_once(): void
+    {
+        $agent = $this->agentActor();
+
+        $this->start($agent, $this->taskOf($agent, 'Paint the fence'));
+        $this->taskOf($agent, 'Mow the lawn');
+
+        $queries = $this->queriesOn('tasks', fn () => $this->app->make(OverviewReader::class)->textsFor($agent));
+
+        $this->assertCount(1, preg_grep('/started_at desc nulls last/', $queries));
     }
 
     private function log(Actor $agent, TaskResource $task, string $text): void

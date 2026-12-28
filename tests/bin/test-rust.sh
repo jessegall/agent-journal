@@ -1,8 +1,6 @@
 #!/bin/sh
-# Checks the form and the lint of the programs in rust/ and runs their tests, in a container, so nobody needs Rust on
-# their computer. Four files at a time and without debug information, as putting the tests together takes much memory. The
-# tests write in a database whose tables PHP made with the key below:
-#   DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME and DB_PASSWORD say where it is
+# Checks and tests the Rust programs in a container without debug information.
+# DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME and DB_PASSWORD point to a database migrated by PHP.
 #   sh tests/bin/test-rust.sh [the network of the container]
 set -eu
 
@@ -18,6 +16,7 @@ main() {
         --volume "$ROOT:/journal:ro" --volume journal-rust-registry:/usr/local/cargo/registry \
         --volume journal-rust-target:/target --workdir /journal/rust "$IMAGE" sh -euc '
             rustup component add clippy rustfmt
+            cc -O2 -Wall -Wextra -Werror hooks/watch-terminal-work.c -o /usr/local/bin/watch-terminal-work
             echo "== form"; cargo fmt --all --check
             echo "== lint"; cargo clippy --locked --workspace --all-targets -- --deny warnings
             echo "== tests"; cargo test --locked --workspace -- --include-ignored'

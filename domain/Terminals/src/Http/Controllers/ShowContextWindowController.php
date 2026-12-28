@@ -6,9 +6,8 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Sessions\CompactionWindowReader;
-use App\Http\Middleware\ActAsDriverRun;
 use Domain\Core\Agents\Contracts\ContextSizeReader;
-use Illuminate\Http\Request;
+use Domain\Terminals\Http\Requests\ShowContextWindowRequest;
 use Illuminate\Http\Response;
 
 /**
@@ -25,11 +24,12 @@ final readonly class ShowContextWindowController
     /**
      * The number of tokens as text, or no content when the driver chooses it.
      */
-    public function __invoke(Request $request): Response
+    public function __invoke(ShowContextWindowRequest $request): Response
     {
-        $run = ActAsDriverRun::runOf($request);
+        $run = $request->run();
         $provider = $this->providers->ofDriver($run->driver);
-        $window = $this->windows->windowFor($provider, $this->sizes->sizeOfActor($run->actorId));
+        $size = $this->sizes->sizeOfActor($run->actorId);
+        $window = $this->windows->windowFor($provider, $size);
 
         if ($window === 0) {
             return new Response(status: Response::HTTP_NO_CONTENT);

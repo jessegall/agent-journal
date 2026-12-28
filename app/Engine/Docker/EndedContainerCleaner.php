@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\Docker;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\ContainerExtension;
+use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Removes, once a minute, the containers of work that broke off before it removed its own. Such a container holds its
@@ -22,28 +23,48 @@ final readonly class EndedContainerCleaner
      */
     private const int WAITING_MINUTES = 5;
 
-    public function __construct(private DockerService $docker, private Journal $journal) {}
+    /**
+     * Where the containers that are ended stand, with when a round first saw each so.
+     */
+    private const string ENDED_KEY = 'docker.ended-containers';
+
+    private const int KEPT_SECONDS = 3600;
+
+    public function __construct(
+        private DockerService $docker,
+        private Journal $journal,
+        private Repository $cache,
+    ) {}
 
     /**
-     * Removes the temporary containers, those of agents and the steps of image builds that ended longer ago than the
-     * waiting time. One that cannot be removed holds up none of the others.
+     * Removes the temporary containers, those of agents and the steps of image builds whose work is over for longer
+     * than the waiting time. The one list of Docker says how each stands, so the number of containers costs no further
+     * request. One that cannot be removed holds up none of the others.
      */
     public function __invoke(): void
     {
         $time = CarbonImmutable::now()->subMinutes(self::WAITING_MINUTES);
+        $seenBefore = $this->cache->get(self::ENDED_KEY, []);
+        $seen = [];
 
         foreach ($this->docker->containers() as $container) {
-            rescue(fn () => $this->removeLeft($container, $time));
-        }
-    }
+            if (! $container->isOfOneRun()) {
+                continue;
+            }
 
-    /**
-     * Removes the container when its work was over at the time.
-     */
-    private function removeLeft(ContainerSummary $container, CarbonImmutable $time): void
-    {
-        if ($this->isLeftBehind($container, $time)) {
-            $this->remove($container);
+            if ($container->isEnded()) {
+                $seen[$container->id] = $seenBefore[$container->id] ?? CarbonImmutable::now()->getTimestamp();
+            }
+
+            $endedAt = Option::fromArraysValue($seen, $container->id);
+
+            if ($container->isLeftBehind($time, $endedAt)) {
+                rescue(fn () => $this->remove($container));
+            }
+        }
+
+        if ($seen !== $seenBefore) {
+            $this->cache->put(self::ENDED_KEY, $seen, self::KEPT_SECONDS);
         }
     }
 
@@ -59,30 +80,5 @@ final readonly class EndedContainerCleaner
         }
 
         $this->docker->removeContainer($container->id);
-    }
-
-    /**
-     * Whether the work the container was made for is over: it ended before the time, or was made before it and never
-     * started. The next start of an agent makes another container. A check of an image takes seconds, so one made
-     * before the time is over also while it still runs.
-     */
-    private function isLeftBehind(ContainerSummary $container, CarbonImmutable $time): bool
-    {
-        $isCandidate = $container->isOfOneRun() && $container->isMadeBefore($time);
-        $isAtWork = $container->isRunning() && ! $container->isProbe();
-
-        if (! $isCandidate || $isAtWork) {
-            return false;
-        }
-
-        $inspection = $this->docker->inspectNamed($container->name());
-
-        if ($container->isProbe()) {
-            return $inspection->isDefined();
-        }
-
-        return $inspection
-            ->filter(static fn (ContainerInspection $found): bool => $found->state->isOverBefore($time))
-            ->isDefined();
     }
 }

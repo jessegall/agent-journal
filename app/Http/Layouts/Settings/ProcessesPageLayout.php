@@ -19,8 +19,7 @@ use Inertia\LiveProp;
 use Override;
 
 /**
- * The page object of the Processes section of the settings: the processes of every agent, with the output of one in the
- * panel beside them.
+ * The page object of the Processes section of the settings: the processes of every agent, each of which opens in place.
  */
 #[ParentPage(ProcessesSettingsPage::class)]
 abstract class ProcessesPageLayout extends SettingGroupPageLayout
@@ -41,7 +40,7 @@ abstract class ProcessesPageLayout extends SettingGroupPageLayout
     }
 
     /**
-     * The address of the processes alone, whose link the sidebar marks and where the panel closes to.
+     * The address of the processes alone, whose link the sidebar marks.
      */
     #[Override]
     final protected function openHref(): string

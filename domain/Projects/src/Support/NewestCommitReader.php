@@ -6,11 +6,12 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Utils\SharedAnswers;
+use Closure;
 use Domain\Projects\Dto\CheckoutSettings;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\GitFolder;
-use Illuminate\Contracts\Cache\Repository;
-use Illuminate\Support\Sleep;
 
 /**
  * Reads the newest commit of a repository the journal keeps. Agents that start together share one question to its remote.
@@ -29,16 +30,11 @@ final readonly class NewestCommitReader
     private const int MOVED_SECONDS = 60;
 
     /**
-     * How long, in seconds, a move may take before another agent does it.
+     * How long, in seconds, one agent may ask or move before another does it too.
      */
-    private const int MOVING_SECONDS = 120;
+    private const int ASKING_SECONDS = 120;
 
-    /**
-     * How often an agent looks whether the move of another is done, in milliseconds.
-     */
-    private const int LOOK_MILLISECONDS = 250;
-
-    public function __construct(private CheckoutGitRunner $git, private Repository $cache) {}
+    public function __construct(private CheckoutGitRunner $git, private SharedAnswers $answers) {}
 
     /**
      * The newest commit of the branch the repository stands on at its remote, as the agent may read it.
@@ -55,29 +51,16 @@ final readonly class NewestCommitReader
         string $actorId,
         Option $remote = new None(),
     ): CheckoutStart {
-        $key = "projects.newest-commit:{$storageId}";
-
-        foreach (Option::fromValue($this->cache->get($key)) as $commit) {
-            return CheckoutStart::atCommit($commit);
-        }
-
-        $start = $this->git->newestOf($repository, $actorId, $remote);
-
-        if ($start->isRemoteUnread) {
-            return $start;
-        }
-
-        foreach ($start->commit as $commit) {
-            $this->cache->put($key, $commit, self::SHARED_SECONDS);
-        }
-
-        return $start;
+        return $this->startUnder(
+            "projects.newest-commit:{$storageId}",
+            self::SHARED_SECONDS,
+            fn (): CheckoutStart => $this->git->newestOf($repository, $actorId, $remote),
+        );
     }
 
     /**
      * Moves the repository to its newest commit and gives where it stands then, with the Git settings its readers share when
-     * those are given. Agents that start together share one move: while one of them moves it, the others wait in the worker of
-     * their own start.
+     * those are given. Agents that start together share one move.
      *
      * @param  GitFolder  $repository
      * @param  string  $storageId  where the journal keeps the repository
@@ -94,31 +77,75 @@ final readonly class NewestCommitReader
         Option $settings = new None(),
     ): CheckoutStart {
         $use = $settings->isDefined() ? 'readers' : 'writers';
-        $key = "projects.moved-to-newest:{$storageId}:{$use}";
-        $moving = "{$key}:moving";
 
-        if (! $this->cache->has($key) && ! $this->cache->add($moving, true, self::MOVING_SECONDS)) {
-            Sleep::for(self::LOOK_MILLISECONDS)->milliseconds()->while(fn (): bool => $this->cache->has($moving));
-        }
+        return $this->startUnder(
+            "projects.moved-to-newest:{$storageId}:{$use}",
+            self::MOVED_SECONDS,
+            fn (): CheckoutStart => $this->movedStart($repository, $actorId, $remote, $settings),
+        );
+    }
 
-        foreach (Option::fromValue($this->cache->get($key)) as [$commit, $branch, $hasSettings]) {
-            return new CheckoutStart(Option::fromValue($commit), Option::fromValue($branch), hasSettings: $hasSettings);
-        }
+    /**
+     * Where the repository stands after it moved to its newest commit and got the settings.
+     *
+     * @param  GitFolder  $repository
+     * @param  string  $actorId
+     * @param  Option<string>  $remote
+     * @param  Option<CheckoutSettings>  $settings
+     * @return CheckoutStart
+     */
+    private function movedStart(
+        GitFolder $repository,
+        string $actorId,
+        Option $remote = new None(),
+        Option $settings = new None(),
+    ): CheckoutStart {
+        $moved = $this->git->forward($repository, $actorId, $remote);
+        $hasSettings = $settings->map($this->git->layOutSettings($repository, ?))->getOrElse(false);
 
-        try {
-            $moved = $this->git->forward($repository, $actorId, $remote);
-            $hasSettings = $settings->map($this->git->layOutSettings($repository, ?))->getOrElse(false);
-            $start = $moved->withSettings($hasSettings);
+        return $moved->withSettings($hasSettings);
+    }
 
-            if (! $start->isRemoteUnread) {
-                $known = [$start->commit->getOrElse(null), $start->branch->getOrElse(null), $hasSettings];
+    /**
+     * The start the agents that ask together share. One of a remote that was not read counts for nobody else, so the
+     * next agent asks again.
+     *
+     * @param  string  $key
+     * @param  int  $keptSeconds
+     * @param  Closure(): CheckoutStart  $find
+     * @return CheckoutStart
+     */
+    private function startUnder(string $key, int $keptSeconds, Closure $find): CheckoutStart
+    {
+        $values = $this->answers->remember(
+            $key,
+            $keptSeconds,
+            self::ASKING_SECONDS,
+            static fn (): array => self::valuesOf($find()),
+            new Some(static fn (array $values): bool => ! $values['isRemoteUnread']),
+        );
 
-                $this->cache->put($key, $known, self::MOVED_SECONDS);
-            }
+        return new CheckoutStart(
+            Option::fromValue($values['commit']),
+            Option::fromValue($values['branch']),
+            $values['isRemoteUnread'],
+            $values['hasSettings'],
+        );
+    }
 
-            return $start;
-        } finally {
-            $this->cache->forget($moving);
-        }
+    /**
+     * The start as the cache keeps it.
+     *
+     * @param  CheckoutStart  $start
+     * @return array{commit: string|null, branch: string|null, isRemoteUnread: bool, hasSettings: bool}
+     */
+    private static function valuesOf(CheckoutStart $start): array
+    {
+        return [
+            'commit' => $start->commit->getOrElse(null),
+            'branch' => $start->branch->getOrElse(null),
+            'isRemoteUnread' => $start->isRemoteUnread,
+            'hasSettings' => $start->hasSettings,
+        ];
     }
 }

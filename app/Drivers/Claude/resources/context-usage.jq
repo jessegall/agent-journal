@@ -2,10 +2,13 @@
 #   tokens: what the context holds after the last answer since it was compacted: its input, cache-read and cache-written
 #           tokens. At how many it is full the status line tells, or the size a headless one was started with.
 #   scheduled: the ids of prompts Claude Code sent itself on a schedule, such as a cron job, which nobody typed.
-#   texts:  what the last answer says so far, each text with its id and how long ago it was written, as Claude itself reports a text only once the whole
-#           answer ends, which is after its first tools.
+#   texts:  what the last answer says so far, each text with its id and how many milliseconds ago it was written, as Claude
+#           itself reports a text only once the whole answer ends, which is after its first tools.
 #   shownMessages: the ids of the messages of the journal a hook gave the agent: Claude writes the words of a hook down only
 #           when the agent got them.
+def age: .timestamp? // ""
+    | try ((now - (sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601)) * 1000
+        - ((capture("\\.(?<part>[0-9]{3})[0-9]*Z$").part | tonumber) // 0) | ceil) catch null;
 [.[] | select(.type == "assistant" and (.isSidechain | not))] as $answers
 | (map(.type == "system" and .subtype == "compact_boundary") | rindex(true) // -1) as $compacted
 | ([.[$compacted + 1:][] | select(.type == "assistant" and (.isSidechain | not)) | .message.usage? | select(. != null)]
@@ -14,11 +17,11 @@
 | [$answers[]
     | select($id != null and .message.id == $id)
     | .uuid as $uuid
-    | (.timestamp? // "" | sub("\\.[0-9]+Z$"; "Z") | try (now - fromdateiso8601 | ceil) catch null) as $age
+    | age as $age
     | .message.content
     | arrays[]
     | select(.type == "text")
-    | {id: $uuid, text: .text} + (if $age == null then {} else {secondsAgo: $age} end)] as $texts
+    | {id: $uuid, text: .text} + (if $age == null then {} else {millisecondsAgo: $age} end)] as $texts
 | [.[] | select(.type == "user" and .turnOrigin == "scheduled") | .promptId | strings] as $scheduled
 | [.[] | .attachment? | select(.type? == "hook_additional_context") | .content | .. | strings
     | scan("\\[inbox=[0-9a-z]{26}, message=([0-9a-z]{26})")[0]] as $shown

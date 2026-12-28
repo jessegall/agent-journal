@@ -39,7 +39,15 @@ final class ProfileActionsData extends RecordActionsData
             return $actions;
         }
 
-        return $actions->withDelete(
+        return $actions->withDeleteAction(self::deleteOf($profile));
+    }
+
+    /**
+     * The delete of the profile, which asks first, in its menu and at the end of its own page.
+     */
+    public static function deleteOf(Profile $profile): PageActionData
+    {
+        return PageActionData::deleteThrough(
             DeleteProfileCommand::class,
             $profile->id,
             __('profiles.actions.delete_question', ['name' => $profile->name]),

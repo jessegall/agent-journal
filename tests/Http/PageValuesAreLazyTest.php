@@ -11,6 +11,7 @@ use App\Engine\Reflection\ReflectorFactory;
 use App\Http\AppContext\AppContextData;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Http\Controllers\RenderPageController;
+use App\Http\Live\LateOptionalValue;
 use Illuminate\Routing\Router;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
@@ -41,6 +42,7 @@ final class PageValuesAreLazyTest extends EngineTestCase
         AlwaysProp::class,
         OptionalProp::class,
         DeferProp::class,
+        LateOptionalValue::class,
     ];
 
     public function test_every_property_of_every_page_is_in_a_closure(): void

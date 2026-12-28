@@ -11,6 +11,7 @@ write_environment() {
     # A browser shares the cookies of localhost between ports, so each journal of a machine has its own cookie name.
     set_setting SESSION_COOKIE "$(read_setting COMPOSE_PROJECT_NAME)-session"
     set_setting COMPOSE_FILE compose.yaml
+    fit_service_memory
     set_setting APP_KEY "base64:$(random_base64 32)"
     run_as_production
     set_setting APP_NAME "\"${JOURNAL_NAME:-Agent Journal}\""
@@ -41,6 +42,29 @@ write_environment() {
 run_as_production() {
     set_setting APP_ENV production
     set_setting APP_DEBUG false
+}
+
+# Sizes the Compose reservations and worker limits from the memory available to the Docker engine.
+fit_service_memory() {
+    local bytes megabytes
+    bytes=$(docker info --format '{{.MemTotal}}' 2>/dev/null) || return 0
+    case $bytes in ''|*[!0-9]*) return 0 ;; esac
+    megabytes=$((bytes / 1048576))
+    [ "$megabytes" -gt 0 ] || return 0
+    set_setting JOURNAL_MEMORY_SMALL "$(service_megabytes "$((megabytes / 64))" 32 256)m"
+    set_setting JOURNAL_MEMORY_MEDIUM "$(service_megabytes "$((megabytes / 16))" 128 1024)m"
+    set_setting JOURNAL_MEMORY_LARGE "$(service_megabytes "$((megabytes / 8))" 256 2048)m"
+}
+
+# Keeps a share large enough for a service to run and within its useful range on a large machine.
+service_megabytes() {
+    if [ "$1" -lt "$2" ]; then
+        printf '%s\n' "$2"
+    elif [ "$1" -gt "$3" ]; then
+        printf '%s\n' "$3"
+    else
+        printf '%s\n' "$1"
+    fi
 }
 
 # Two journals on one machine never share the addresses of their agents' network.

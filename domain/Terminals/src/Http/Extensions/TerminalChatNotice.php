@@ -89,8 +89,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             return new Some(self::noticeWith($this->offlineTextOf($agentActorId, $inboxId), $inboxId));
         }
 
-        return TerminalChat::query()->forAgent($agentActorId)->inInbox($inboxId)->connected()->option()
-            ->filter(static fn (TerminalChat $chat): bool => $chat->parent_actor_id->isEmpty())
+        return TerminalChat::query()->forAgent($agentActorId)->inInbox($inboxId)->connected()->withTerminalWindow()->option()
             ->flatMap(fn (TerminalChat $chat): Option => $chat->open_question
                 ->map(self::openQuestionNoticeOf(...))
                 ->orElse($this->filesNoticeOf($chat)));

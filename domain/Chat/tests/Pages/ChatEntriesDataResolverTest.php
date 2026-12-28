@@ -6,14 +6,22 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Contracts\RunTextLog;
+use App\Engine\Sessions\Contracts\SessionRunner;
+use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\HookEvent;
-use App\Engine\Sessions\HookEventLog;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Sessions\RunTextKeeper;
+use App\Engine\Sessions\TurnTextStream;
+use Domain\Chat\Broadcasts\ChatAgentWordsWritten;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -22,10 +30,13 @@ use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Chat\Support\AgentTextFeed;
+use Domain\Chat\Tests\Support\PlaysWrittenTurns;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -35,6 +46,7 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -47,6 +59,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ChatEntriesDataResolver::class)]
 final class ChatEntriesDataResolverTest extends EngineTestCase
 {
+    use PlaysWrittenTurns;
     use SeedsAccounts;
     use SeedsInbox;
 
@@ -173,6 +186,74 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $texts = array_column($this->entriesOf($chatId)['items'], 'text');
 
         $this->assertSame($order, array_values(array_intersect($texts, $order)));
+    }
+
+    public function test_a_text_has_one_place_while_the_agent_writes_it_and_once_it_is_saved(): void
+    {
+        Queue::fake([MentionLinker::class, ReplyToMessage::class]);
+
+        $agent = $this->agentActor();
+        $user = $this->actor();
+        $chatId = $this->chatWith($user, $agent);
+        $run = $this->openRunIn($chatId, $agent);
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $texts = $this->app->make(RunTextLog::class);
+
+        $this->freezeSecond();
+        $texts->add($origin, RunTextPieceData::new('story', 0, 'Once upon'));
+        $this->travel(300)->milliseconds();
+        $this->writeMessages($chatId, 2, 'In between');
+        $this->travel(300)->milliseconds();
+        $texts->add($origin, RunTextPieceData::new('story', 1, ' a time.'));
+
+        $live = $this->get(route('chats.show', $chatId));
+        $place = $live->inertiaProps('agentText.replies.0.position');
+        $below = array_column($live->inertiaProps('entries')['items'], 'position');
+
+        $this->assertLessThan(min($below), $place);
+
+        $this->travel(300)->milliseconds();
+        $this->handleToolUse($run, 'It is there.', secondsAgo: 0);
+
+        $entries = array_slice($this->entriesOf($chatId)['items'], 0, 3);
+
+        $this->assertSame(['Once upon a time.', 'In between 1', 'In between 2'], array_column($entries, 'text'));
+        $this->assertStringStartsWith($place, $entries[0]['position']);
+    }
+
+    public function test_each_text_of_a_turn_on_the_server_stands_where_the_agent_wrote_it_live_and_after_a_reload(): void
+    {
+        Queue::fake([MentionLinker::class, ReplyToMessage::class]);
+        Event::fake([ChatAgentWordsWritten::class]);
+
+        $agent = $this->agentActor();
+        $user = $this->actor();
+        $chatId = $this->chatWith($user, $agent);
+        $origin = DriverRun::query()->findOrFail($this->openRunIn($chatId, $agent)->id)->origin();
+        $texts = $this->app->make(RunTextLog::class);
+        $stream = new TurnTextStream($origin, [$this->app->make(AgentTextFeed::class), new RunTextKeeper($texts)]);
+        $sessions = $this->createStub(SessionRunner::class);
+
+        $say = static function (string $words) use ($stream): void {
+            $stream->start(DriverTextType::Reply);
+            $stream->add($words);
+            $stream->finish();
+        };
+
+        $sessions->method('request')->willReturnCallback(function () use ($origin, $chatId, $user, $say, $texts): Option {
+            $this->playTurn($origin, $chatId, $user->actorId(), $say);
+
+            return new Some(new TurnReply($origin, $texts->textsOf($origin), new Some(self::LAST_WORDS)));
+        });
+
+        $this->app->instance(SessionRunner::class, $sessions);
+
+        $runner = $this->app->make(InboxTurnRunner::class);
+        $settings = $runner->settingsOf($agent->actorId(), $chatId);
+
+        $this->asActor($agent, static fn () => $runner->run($agent->actorId(), $chatId, $settings, 'Install it.', []));
+
+        $this->assertStandsInOrder($chatId);
     }
 
     public function test_a_chat_opens_at_its_newest_and_takes_all_but_the_replies_the_viewer_missed_as_read(): void
@@ -422,6 +503,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $writerId = $this->current()->actor()->actorId();
         $last = (int) DB::table('messages')->where('inbox_id', $chatId)->max('number');
         $records = [];
+        $writtenAt = now()->format('Y-m-d H:i:s.u');
 
         foreach (self::messageTexts($count, $word) as $index => $text) {
             $records[] = [
@@ -430,8 +512,8 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
                 'actor_id' => $writerId,
                 'number' => $last + $index + 1,
                 'body' => $text,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'created_at' => $writtenAt,
+                'updated_at' => $writtenAt,
             ];
         }
 
@@ -506,7 +588,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $event = new HookEvent($id, $run->id, $payload, HookResponse::neutral());
 
-        $this->app->make(HookEventLog::class)->add($run->actorId, $event);
+        $this->seedHookEvent($run->actorId, $event);
         $this->app->make(HookEventRunner::class)->run($run->actorId);
     }
 

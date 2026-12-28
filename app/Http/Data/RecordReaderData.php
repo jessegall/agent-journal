@@ -509,7 +509,7 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
             'lines' => $lines,
         ]);
 
-        return $this->withAppended('sections', $section);
+        return $this->withSectionData($section);
     }
 
     /**
@@ -558,7 +558,15 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
      */
     public function withCountedSection(string $title, array $lines): static
     {
-        return $this->withAppended('sections', ReaderSectionData::counted($title, $lines));
+        return $this->withSectionData(ReaderSectionData::counted($title, $lines));
+    }
+
+    /**
+     * The reader with one more section in its main column.
+     */
+    public function withSectionData(ReaderSectionData $section): static
+    {
+        return $this->withAppended('sections', $section);
     }
 
     /**

@@ -25,6 +25,8 @@ use Domain\Automation\Events\AutomationDeleted;
 use Domain\Automation\Events\AutomationRunEnded;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Delegation\Jobs\ChildStartDeadline;
+use Domain\Delegation\Jobs\ExpireChildStart;
 use Domain\Delegation\Jobs\RequestChildStart;
 use Domain\Delegation\Jobs\ResumeChildStart;
 use Domain\Delegation\Jobs\WakeParent;
@@ -45,6 +47,8 @@ final class StartChildState extends ActorState implements ToolRuleSource
      */
     private const int WAKE_MINUTES = 10;
 
+    private const int WAIT_MINUTES = 30;
+
     public string $requestId;
 
     public string $inboxId;
@@ -63,21 +67,15 @@ final class StartChildState extends ActorState implements ToolRuleSource
      */
     public Option $wokeAt;
 
+    /**
+     * @var Option<string>
+     */
+    public Option $expiresAt;
+
     public function __construct(
         private readonly CurrentRun $current,
         private readonly AutomationApi $automations,
     ) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function combine(ActorState $incoming): void
-    {
-        if ($incoming instanceof self && $incoming->version > $this->version) {
-            $this->version = $incoming->version;
-        }
-    }
 
     /**
      * {@inheritDoc}
@@ -91,11 +89,12 @@ final class StartChildState extends ActorState implements ToolRuleSource
     // ----------[ Lifecycle ]----------
 
     /**
-     * @return Generator<int, WakeParent>
+     * @return Generator<int, WakeParent|ChildStartDeadline>
      */
     #[Override]
     public function onEnter(): Generator
     {
+        yield $this->setDeadline();
         yield $this->wakeParent();
     }
 
@@ -105,7 +104,7 @@ final class StartChildState extends ActorState implements ToolRuleSource
      * Starts the action only from a hook of this parent's own live turn in the automation's home.
      *
      * @param  HookCall  $call
-     * @return Generator<int, ResumeChildStart>
+     * @return Generator<int, ResumeChildStart|ExpireChildStart>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
@@ -117,7 +116,7 @@ final class StartChildState extends ActorState implements ToolRuleSource
      * Takes the pending action at the parent's next tool call in the chat.
      *
      * @param  HookCall  $call
-     * @return Generator<int, ResumeChildStart>
+     * @return Generator<int, ResumeChildStart|ExpireChildStart>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
@@ -129,7 +128,7 @@ final class StartChildState extends ActorState implements ToolRuleSource
      * Takes a pending action before a turn that needs no tools closes.
      *
      * @param  HookCall  $call
-     * @return Generator<int, ResumeChildStart>
+     * @return Generator<int, ResumeChildStart|ExpireChildStart>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -143,17 +142,44 @@ final class StartChildState extends ActorState implements ToolRuleSource
      * Signals the parent again when its last notice did not lead to a live turn.
      *
      * @param  RequestChildStart  $event
-     * @return Generator<int, WakeParent>
+     * @return Generator<int, WakeParent|ChildStartDeadline|ExpireChildStart>
      */
     #[ForActor('actorId')]
     public function onRequestChildStart(RequestChildStart $event): Generator
     {
-        if ($event->requestId !== $this->requestId || $this->isSignalledFor($event->version)) {
+        if ($event->requestId !== $this->requestId || $event->version < $this->version) {
             return;
         }
 
-        if ($this->automations->exists(AutomationFilters::waitingOnRun($event->requestId, $event->version))) {
+        if (! $this->automations->exists(AutomationFilters::waitingOnRun($event->requestId, $event->version))) {
+            return;
+        }
+
+        $isNewAttempt = $event->version > $this->version;
+
+        if ($isNewAttempt || $this->expiresAt->isEmpty()) {
+            $this->version = $event->version;
+
+            yield $this->setDeadline();
             yield $this->wakeParent();
+        } elseif ($this->hasExpired()) {
+            yield $this->expire();
+        } elseif (! $this->isSignalledFor($event->version)) {
+            yield $this->wakeParent();
+        }
+    }
+
+    /**
+     * Fails the waiting attempt when its own deadline arrives.
+     *
+     * @param  ChildStartDeadline  $event
+     * @return Generator<int, ExpireChildStart>
+     */
+    #[ForActor('actorId')]
+    public function onChildStartDeadline(ChildStartDeadline $event): Generator
+    {
+        if ($event->requestId === $this->requestId && $event->version === $this->version && $this->hasExpired()) {
+            yield $this->expire();
         }
     }
 
@@ -222,6 +248,42 @@ final class StartChildState extends ActorState implements ToolRuleSource
     }
 
     /**
+     * Records the last moment the actor can take this attempt.
+     */
+    private function setDeadline(): ChildStartDeadline
+    {
+        $at = CarbonImmutable::now()->addMinutes(self::WAIT_MINUTES);
+
+        $this->expiresAt = new Some($at->toIso8601String());
+
+        return new ChildStartDeadline($this->actorId, $this->requestId, $this->version, $at);
+    }
+
+    /**
+     * Whether the time to take this attempt has passed.
+     */
+    private function hasExpired(): bool
+    {
+        foreach ($this->expiresAt as $expiresAt) {
+            $deadline = CarbonImmutable::parse($expiresAt);
+
+            return $deadline->lessThanOrEqualTo(CarbonImmutable::now());
+        }
+
+        return false;
+    }
+
+    /**
+     * Releases the wait and gives its failed attempt to Automation.
+     */
+    private function expire(): ExpireChildStart
+    {
+        $this->hasEnded = true;
+
+        return new ExpireChildStart($this->requestId, $this->version);
+    }
+
+    /**
      * Whether the driver still has time to take the notice.
      */
     private static function wasRecent(string $wokeAt): bool
@@ -235,10 +297,16 @@ final class StartChildState extends ActorState implements ToolRuleSource
      * Continues only in the turn named by the hook.
      *
      * @param  HookCall  $call
-     * @return Generator<int, ResumeChildStart>
+     * @return Generator<int, ResumeChildStart|ExpireChildStart>
      */
     private function startChild(HookCall $call): Generator
     {
+        if ($this->hasExpired()) {
+            yield $this->expire();
+
+            return;
+        }
+
         $subject = InboxSubject::of($this->inboxId);
 
         foreach ($this->current->origin() as $origin) {

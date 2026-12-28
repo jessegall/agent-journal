@@ -9,8 +9,9 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Projects\Models\Project;
 
 /**
- * Who may change a project's settings: the person it belongs to, an agent working for that person, also when
- * another agent of that person made it, or an owner of the journal.
+ * Projects are shared for work. Changing settings or deleting one is reserved for journal owners and actors
+ * who work for the same user as the project owner. The general owned-record policy gives every user those actions
+ * and treats agents of the same user differently for records owned by an agent.
  */
 final readonly class ProjectPolicy
 {

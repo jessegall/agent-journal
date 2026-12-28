@@ -35,7 +35,7 @@ final readonly class WorkAccess
      */
     public function allows(Automation $automation): bool
     {
-        $reach = $automation->reach();
+        $reach = $automation->reach($this->actions);
         $isApproved = $automation->approver_actor_id->isDefined();
 
         if ($isApproved || $reach->leavesHome() || $reach->check->isDefined()) {
@@ -112,7 +112,7 @@ final readonly class WorkAccess
      */
     private function hasAccess(Actor $actor, Automation $automation): bool
     {
-        $reach = $automation->reach();
+        $reach = $automation->reach($this->actions);
 
         if ($reach->leavesHome()) {
             return $reach->isAllowedFor($actor, $this->places);

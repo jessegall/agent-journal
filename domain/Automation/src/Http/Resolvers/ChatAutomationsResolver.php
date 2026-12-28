@@ -6,6 +6,7 @@ namespace Domain\Automation\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
@@ -14,6 +15,7 @@ use Domain\Automation\AutomationFilters;
 use Domain\Automation\Contracts\AutomationApi;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Data\ChatAutomationsData;
+use Domain\Automation\Data\ReachReview;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\ReachReviewReader;
@@ -75,9 +77,7 @@ final readonly class ChatAutomationsResolver implements PageResolver, PlacedReso
         $ids = $attention->keys()->values()->all();
         $reviews = $this->reviews->reviewsFor($viewer, $ids);
 
-        $needsViewer = $attention->contains(
-            static fn (AutomationContract $one): bool => $reviews[$one->id]->mayDecline ?? true,
-        );
+        $needsViewer = $attention->contains(self::needsViewer(?, $reviews));
 
         return ChildCardBadgeData::from([
             'count' => $automations->filter(self::isLeft(...))->count(),
@@ -100,6 +100,20 @@ final readonly class ChatAutomationsResolver implements PageResolver, PlacedReso
     private static function needsSomeone(AutomationContract $automation): bool
     {
         return $automation->status->is(AutomationStatus::NeedsYou);
+    }
+
+    /**
+     * Whether this notice is for the viewer, including a failure that has no reach review.
+     *
+     * @param  AutomationContract  $automation
+     * @param  array<string, ReachReview>  $reviews
+     * @return bool
+     */
+    private static function needsViewer(AutomationContract $automation, array $reviews): bool
+    {
+        $review = Option::fromArraysValue($reviews, $automation->id);
+
+        return $review->map(static fn (ReachReview $one): bool => $one->mayDecline)->getOrElse(true);
     }
 
     /**

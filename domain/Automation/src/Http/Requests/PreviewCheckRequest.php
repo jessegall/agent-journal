@@ -20,6 +20,16 @@ use Illuminate\Foundation\Http\FormRequest;
 final class PreviewCheckRequest extends FormRequest
 {
     /**
+     * The browser's identifier for matching the result to the request that started it.
+     *
+     * @return array<string, string>
+     */
+    public function rules(): array
+    {
+        return ['trial' => 'required|uuid'];
+    }
+
+    /**
      * A preview may run only for a person who can write where the automation would stand.
      */
     public function authorize(CurrentActor $current, UserActorType $users, PlaceAccessRegistry $places): bool

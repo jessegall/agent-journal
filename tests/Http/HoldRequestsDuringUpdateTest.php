@@ -63,7 +63,7 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
     }
 
     #[TestWith(['/hooks/claude'])]
-    #[TestWith(['/hooks/journal/terminal-wake'])]
+    #[TestWith(['/hooks/journal/processes'])]
     #[TestWith(['/shell-segments/01hold'])]
     #[TestWith(['/projects/transfers'])]
     #[TestWith(['/terminal/sessions/sign'])]

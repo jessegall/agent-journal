@@ -44,15 +44,13 @@ use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
 use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
 use Domain\Terminals\Commands\RefuseMachineMove\RefuseMachineMoveCommand;
 use Domain\Terminals\Commands\RefuseTerminalChatContinuation\RefuseTerminalChatContinuationCommand;
+use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use Domain\Terminals\Commands\RemoveMachine\RemoveMachineCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
 use Domain\Terminals\Commands\ReportMachineWait\ReportMachineWaitCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
-use Domain\Terminals\Commands\StartLocalAgent\StartLocalAgentCommand;
-use Domain\Terminals\Commands\StartLocalAgentAgain\StartLocalAgentAgainCommand;
 use Domain\Terminals\Commands\StartMachineAgent\StartMachineAgentCommand;
-use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Commands\StopMachineAgent\StopMachineAgentCommand;
 use Domain\Terminals\Commands\WithdrawTerminalChatContinuation\WithdrawTerminalChatContinuationCommand;
 use Domain\Terminals\Files\ClientFilesFile;
@@ -98,9 +96,10 @@ use Domain\Terminals\Menus\WaitingForOwnerMenu;
 use Domain\Terminals\Models\Machine;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Runners\LocalAgentStarter;
+use Domain\Terminals\Runners\HeadlessStartDriver;
 use Domain\Terminals\Runners\NamedMachineStarter;
 use Domain\Terminals\Runners\TerminalAgentRunner;
+use Domain\Terminals\Runners\TerminalStartDriver;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\States\TerminalChatState;
 use Domain\Terminals\Support\ChatFolderSizeGauge;
@@ -109,7 +108,6 @@ use Domain\Terminals\Support\MachineNetwork;
 use Domain\Terminals\Support\TemporarySizeGauge;
 use Domain\Terminals\Support\TerminalChatMachines;
 use Domain\Terminals\Support\TerminalUpdateOffer;
-use Domain\Terminals\Support\UnsentTextWriter;
 use Override;
 
 /**
@@ -135,9 +133,7 @@ use Override;
         AdvanceMachineMoveCommand::class,
         RefuseMachineMoveCommand::class,
         PrepareMachineChatCommand::class,
-        StartTerminalSessionCommand::class,
-        StartLocalAgentCommand::class,
-        StartLocalAgentAgainCommand::class,
+        RegisterTerminalSessionCommand::class,
         CreateTerminalMessageCommand::class,
         RenewTerminalChatConnectionCommand::class,
         DisconnectTerminalChatCommand::class,
@@ -163,7 +159,8 @@ use Override;
     extensions: [
         MachinesSection::class,
         TerminalAgentRunner::class,
-        LocalAgentStarter::class,
+        TerminalStartDriver::class,
+        HeadlessStartDriver::class,
         NamedMachineStarter::class,
         TerminalAgentMenuExtension::class,
         ContinuationPagePart::class,
@@ -198,7 +195,6 @@ use Override;
         MachineCopySource::class,
         TemporarySizeGauge::class,
         ChatFolderSizeGauge::class,
-        UnsentTextWriter::class,
     ],
 )]
 final readonly class TerminalsDomain implements Domain

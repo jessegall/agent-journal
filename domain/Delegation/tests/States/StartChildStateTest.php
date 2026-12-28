@@ -44,6 +44,7 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Delegation\Automation\StartAgent;
 use Domain\Delegation\Automation\StartAgentData;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
+use Domain\Delegation\Jobs\ChildStartDeadline;
 use Domain\Delegation\States\StartChildState;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Contracts\Validation\Factory;
@@ -72,7 +73,7 @@ final class StartChildStateTest extends EngineTestCase
     {
         parent::setUp();
 
-        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class, ChildStartDeadline::class]);
     }
 
     public function test_only_the_chosen_parent_in_the_home_turn_starts_the_saved_child(): void
@@ -227,14 +228,19 @@ final class StartChildStateTest extends EngineTestCase
         $rule = $this->dispatch(new CreateAutomationCommand($definition));
         $run = $this->dispatch(new RunAutomationNowCommand($rule->id, new RunNowData('expire')));
 
-        $this->travel(31)->minutes();
-        $this->app->call([new PerformAutomationRun($run->id), 'handle']);
+        $deadline = Queue::pushed(ChildStartDeadline::class)->sole();
+        $this->travel(29)->minutes();
+        $this->assertSame(RunStatus::Waiting, $this->runStatus($run->id));
+
+        $this->travel(1)->minute();
+        $this->app->call([$deadline, 'handle']);
 
         $this->assertSame(RunStatus::Failed, $this->runStatus($run->id));
         $this->assertDatabaseCount('agent_assignments', 0);
 
         $retry = new TryAutomationRunAgainCommand($rule->id, $run->id);
         $this->dispatch($retry);
+        $this->app->call([$deadline, 'handle']);
         $this->prompt($parent, $this->workInRun($parent, $home->id));
 
         $this->assertSame(RunStatus::Succeeded, $this->runStatus($run->id));

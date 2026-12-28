@@ -37,6 +37,9 @@ final class ChangeProjectDockerTest extends EngineTestCase
         $agent = $this->dockerWriter();
         $checkout = $this->checkoutOf($agent);
         $docker = $this->startAgent($agent);
+
+        $this->useDocker($agent);
+
         $daemonName = $this->daemonNameOf($docker);
 
         $this->recordEvents();

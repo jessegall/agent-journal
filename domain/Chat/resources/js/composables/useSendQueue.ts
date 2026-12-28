@@ -19,9 +19,7 @@ type SentMessage = {
     isKept?: boolean;
 };
 
-type PendingMessage = Pick<SentMessage, "chat" | "body" | "files" | "replyTo"> & {
-    isUnderReply: boolean;
-};
+type PendingMessage = Pick<SentMessage, "chat" | "body" | "files" | "replyTo">;
 
 type MessageValues = {
     key: string;
@@ -41,7 +39,6 @@ type SendQueueOptions = {
     entries: () => readonly ChatEntry[];
     changeMessage: (id: string, changes: Partial<ChatMessageEntryData>) => void;
     editingKey: () => string | null | undefined;
-    hasReply: () => boolean;
     /** Goes on once a stop that is on its way has arrived, so the journal hears of the stop before the message. */
     afterStop: (goOn: () => void) => void;
     onSend: () => void;
@@ -66,7 +63,6 @@ export function useSendQueue({
     entries,
     changeMessage,
     editingKey,
-    hasReply,
     afterStop,
     onSend,
 }: SendQueueOptions) {
@@ -324,7 +320,6 @@ export function useSendQueue({
             body: sent.body,
             files: sent.files,
             replyTo: sent.replyTo,
-            isUnderReply: hasReply(),
         };
     }
 

@@ -23,16 +23,14 @@ final readonly class CancelLocalProjectSetupController
     ) {}
 
     /**
-     * Deletes the project that still waits on its folder and forgets it.
+     * Deletes the project that still waits on its folder and forgets it; one whose folder is linked by now stays.
      */
     public function __invoke(SetupConnectLocalDestroyRequest $request): RedirectResponse
     {
         $session = $request->session();
 
-        foreach (SetupProjectData::fromSession($session) as $setupProject) {
-            $data = DeleteProjectData::new();
-
-            $this->commands->dispatch(new DeleteProjectCommand($setupProject->projectId, $data));
+        foreach (SetupProjectData::findUnlinked($session) as $project) {
+            $this->commands->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new()));
         }
 
         SetupProjectData::forgetIn($session);

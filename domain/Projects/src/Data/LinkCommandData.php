@@ -54,6 +54,14 @@ final class LinkCommandData extends JournalData
     }
 
     /**
+     * Where the project is cancelled when the step is left before its folder is linked.
+     */
+    #[Computed]
+    public string $cancelHref {
+        get => route('setup.connect.local.destroy');
+    }
+
+    /**
      * @param  string|Optional  $command  the command that links the folder it runs in, while its code waits
      * @param  string|Optional  $expiresAt  when the command stops working, as an ISO 8601 time, while its code waits
      * @param  LinkNoticeData|Optional  $notice  what shows in the command's place once its code is used or gone

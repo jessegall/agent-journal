@@ -152,9 +152,13 @@ final class AgentCrowd
     }
 
     /**
-     * Makes the agents, with a new user whose agents they are.
+     * Makes the agents, with a new user whose agents they are, and gives them.
+     *
+     * @param  int  $count
+     * @param  int  $seed
+     * @return list<PlayedAgent>
      */
-    public function gather(int $count, int $seed): void
+    public function gather(int $count, int $seed): array
     {
         $user = new User();
 
@@ -174,6 +178,8 @@ final class AgentCrowd
         for ($number = 1; $number <= $count; $number++) {
             $this->agents[] = $this->newAgent($user, $accountId, $number, $seed);
         }
+
+        return $this->agents;
     }
 
     /**

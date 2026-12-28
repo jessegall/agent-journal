@@ -86,7 +86,7 @@ final class ForgetChatMembershipTest extends EngineTestCase
     {
         Event::fake([ChatAgentWordsWritten::class]);
 
-        $piece = new TurnTextPiece(DriverTextType::Thinking, 1, ++$this->position, 'I read it. ');
+        $piece = new TurnTextPiece(DriverTextType::Thinking, 1, ++$this->position, 'I read it. ', now()->toImmutable());
 
         $this->app->make(AgentTextFeed::class)->receive($this->origin, $piece);
 

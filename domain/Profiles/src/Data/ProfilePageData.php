@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Profiles\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What the page of a profile shows and changes in place: its top, what its agents run on and start in, what they may
- * use, the checks before they stop, and where each change and the delete are sent. A shipped profile is not editable.
+ * use, the checks before they stop, where each change is sent, and its delete. A shipped profile is not editable.
  */
 #[TypeScript]
 final class ProfilePageData extends JournalData
@@ -25,7 +27,7 @@ final class ProfilePageData extends JournalData
      * @param  list<ProfileRequirementData>  $requirements
      * @param  bool  $isEditable
      * @param  string  $updateHref
-     * @param  string  $deleteHref
+     * @param  Option<PageActionData>  $delete  none for a shipped profile
      */
     public function __construct(
         public readonly ProfileTopData $top,
@@ -39,6 +41,6 @@ final class ProfilePageData extends JournalData
         public readonly array $requirements,
         public readonly bool $isEditable,
         public readonly string $updateHref,
-        public readonly string $deleteHref,
+        public readonly Option $delete,
     ) {}
 }

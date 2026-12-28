@@ -28,13 +28,6 @@ final class ModelQuery extends Builder
     private const float LEAST_SIMILARITY = 0.4;
 
     /**
-     * The letters with an accent, and behind them the same letters without one, as plain words are written.
-     */
-    private const string ACCENTED = 'àáâãäåçèéêëìíîïñòóôõöùúûüýÿ';
-
-    private const string UNACCENTED = 'aaaaaaceeeeiiiinooooouuuuyy';
-
-    /**
      * The first record the query finds; none when it finds none.
      *
      * @return Option<TModel>
@@ -157,8 +150,8 @@ final class ModelQuery extends Builder
     }
 
     /**
-     * Keeps the records of which the column stands in the long text as it is written, the longest first. Comparing every
-     * record with such a text letter by letter, as resemblingWordsOf does, costs more the longer the text is.
+     * Keeps the records of which the column stands in the long text as it is written, the longest first. Only those whose
+     * first word is one of the text are compared with it, which an index on that word finds.
      *
      * @param  literal-string  $column
      * @param  string  $text  in small letters, a space between two words
@@ -167,16 +160,14 @@ final class ModelQuery extends Builder
      */
     public function standingInText(string $column, string $text, int $limit): static
     {
-        $letters = "translate(lower({$column}), ?, ?)";
-        $words = "btrim(regexp_replace({$letters}, '[^a-z0-9]+', ' ', 'g'))";
-        // Most names already differ in how they begin, which is cheaper to see than the name in plain words.
-        $beginning = "substring(lower({$column}) from '[a-z0-9]+ ?[a-z0-9]*')";
         // A number such as 1.5 is one word in a plain text and two in the column.
         $given = strtr($text, '.,', '  ');
+        $words = array_filter(explode(' ', $given), filled(...));
+        $firstWords = implode(' ', array_unique($words));
 
         return $this
-            ->whereRaw("strpos(?, {$beginning}) > 0", [$given])
-            ->whereRaw("strpos(?, ' ' || {$words} || ' ') > 0", [" {$given} ", self::ACCENTED, self::UNACCENTED])
+            ->whereRaw("first_word({$column}) = any(string_to_array(?, ' '))", [$firstWords])
+            ->whereRaw("strpos(?, ' ' || plain_words({$column}) || ' ') > 0", [" {$given} "])
             ->orderByRaw("length({$column}) desc")
             ->limit($limit);
     }

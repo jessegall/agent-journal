@@ -57,6 +57,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  bool  $isFailedTool  whether the call reports a tool that failed
      * @param  Option<string>  $question  what the driver itself asks its user with the tool, in the terminal
      * @param  bool  $followsTool  whether the call before it in the run was about a tool as well
+     * @param  Option<int>  $contextPercent  how full the context of the agent is since the call, in whole percent, when known
      */
     public function __construct(
         public string $runId,
@@ -91,6 +92,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
         public bool $isFailedTool = false,
         public Option $question = new None(),
         public bool $followsTool = false,
+        public Option $contextPercent = new None(),
     ) {}
 
     /**

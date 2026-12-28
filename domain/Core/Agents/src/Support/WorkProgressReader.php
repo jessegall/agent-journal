@@ -232,6 +232,11 @@ final readonly class WorkProgressReader
 
         $starting = $this->startingAmong($assignments, $newestRuns);
 
+        $workingChildren = $this->workingChildrenOf($assignments->filter(
+            static fn (AgentAssignment $work): bool => in_array($work->child_id, $parentIds, true)
+                && self::mayWaitForChild($work, self::runOf($work, $newestRuns)),
+        ));
+
         $progress = [];
         $runIds = [];
 
@@ -240,15 +245,13 @@ final readonly class WorkProgressReader
             $run = self::runOf($assignment, $newestRuns);
             $mayWait = in_array($assignment->child_actor_id, $waiting, true);
 
-            $isParent = in_array($childId, $parentIds, true);
-
             $progress[$childId] = $this->assignmentProgress(
                 $assignment,
                 $byId[$childId],
                 $run,
                 $mayWait,
-                $isParent,
                 in_array($assignment->id, $starting, true),
+                Option::fromArraysValue($workingChildren, $childId),
             );
 
             foreach ($run->filter(static fn (): bool => $progress[$childId]->isRunning()) as $working) {
@@ -315,7 +318,8 @@ final readonly class WorkProgressReader
      */
     private static function runOf(AgentAssignment $assignment, array $newestRuns): Option
     {
-        $messageAt = self::newestMessageAt($assignment);
+        // A run keeps whole seconds and a message the moment within one, so a run of the same second counts as after it.
+        $messageAt = self::newestMessageAt($assignment)->toImmutable()->startOfSecond();
         $run = $newestRuns[$assignment->child_actor_id][InboxSubject::of($assignment->inbox_id)] ?? null;
 
         return Option::fromValue($run)->filter(
@@ -338,8 +342,8 @@ final readonly class WorkProgressReader
      * @param  Agent  $child
      * @param  Option<DriverRunContract>  $run
      * @param  bool  $mayWait  whether the child waits for a process or a user anywhere
-     * @param  bool  $isParent  whether the child started agents itself
      * @param  bool  $isStarting  whether a child without a run and a report still comes
+     * @param  Option<string>  $workingChild  the name of an agent the child started for the work that is still at it
      * @return WorkProgress
      */
     private function assignmentProgress(
@@ -347,12 +351,11 @@ final readonly class WorkProgressReader
         Agent $child,
         Option $run,
         bool $mayWait,
-        bool $isParent,
         bool $isStarting,
+        Option $workingChild = new None(),
     ): WorkProgress {
-        $subject = InboxSubject::of($assignment->inbox_id);
         $messageAt = self::newestMessageAt($assignment);
-        $waitingFor = $this->waitingFor($assignment, $child, $subject, $run, $mayWait, $isParent);
+        $waitingFor = $this->waitingFor($assignment, $child, $run, $mayWait, $workingChild);
         $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined(), $isStarting);
 
         $changedAt = $run->map(static fn (DriverRunContract $run): CarbonImmutable => $run->lastActiveAt())
@@ -452,19 +455,17 @@ final readonly class WorkProgressReader
      *
      * @param  AgentAssignment  $assignment
      * @param  Agent  $child
-     * @param  string  $subject
      * @param  Option<DriverRunContract>  $run
      * @param  bool  $mayWait  whether the child waits for a process or a user anywhere
-     * @param  bool  $isParent  whether the child started agents itself
+     * @param  Option<string>  $workingChild  the name of an agent the child started for the work that is still at it
      * @return Option<WorkWait>
      */
     private function waitingFor(
         AgentAssignment $assignment,
         Agent $child,
-        string $subject,
         Option $run,
         bool $mayWait,
-        bool $isParent,
+        Option $workingChild = new None(),
     ): Option {
         // Nobody starts a child agent of a closed terminal for the news.
         $isClosed = $run
@@ -487,19 +488,54 @@ final readonly class WorkProgressReader
             }
         }
 
-        if (! $isParent || $assignment->result()->isDefined()) {
-            return new None();
+        return $workingChild
+            ->map(static fn (string $name): string => __('agents.work_status.wait.agent', ['name' => $name]))
+            ->map(static fn (string $words): WorkWait => new WorkWait($words));
+    }
+
+    /**
+     * Whether the child can wait for an agent it started: it is in no turn, and did not report yet.
+     *
+     * @param  AgentAssignment  $assignment
+     * @param  Option<DriverRunContract>  $run
+     * @return bool
+     */
+    private static function mayWaitForChild(AgentAssignment $assignment, Option $run = new None()): bool
+    {
+        return $assignment->result()->isEmpty() && $run->filter(self::isInTurn(...))->isEmpty();
+    }
+
+    /**
+     * The name of an agent that is still at work for each of the assignments, by the id of the agent that started it. How
+     * far they are is read for all of them at once.
+     *
+     * @param  Collection<int, AgentAssignment>  $assignments
+     * @return array<string, string>
+     */
+    private function workingChildrenOf(Collection $assignments): array
+    {
+        if ($assignments->isEmpty()) {
+            return [];
         }
 
-        $children = $child->children()->inSubject($subject)->get();
+        $subjects = $assignments->pluck('inbox_id', 'child_id')->map(InboxSubject::of(...));
+
+        $children = Agent::query()->whereIn('parent_id', $subjects->keys()->all())->get()->filter(
+            static fn (Agent $agent): bool => $agent->origin_subject->isSameAs(
+                Option::fromValue($subjects->get($agent->parent_id->get())),
+            ),
+        );
+
         $progress = $this->progressOf($children);
+        $names = [];
 
-        $working = $children->first(static fn (Agent $agent): bool => isset($progress[$agent->id])
-            && ! $progress[$agent->id]->status->isOver());
+        foreach ($children as $child) {
+            if (isset($progress[$child->id]) && ! $progress[$child->id]->status->isOver()) {
+                $names[$child->parent_id->get()] ??= $child->name;
+            }
+        }
 
-        return Option::fromValue($working)
-            ->map(static fn (Agent $agent): string => __('agents.work_status.wait.agent', ['name' => $agent->name]))
-            ->map(static fn (string $words): WorkWait => new WorkWait($words));
+        return $names;
     }
 
     /**

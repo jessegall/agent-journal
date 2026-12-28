@@ -156,12 +156,27 @@ final class ServedRequestRecorderTest extends EngineTestCase
         $this->assertGreaterThan(0.0, $counter->secondsPerReply());
     }
 
+    public function test_machine_report_time_counts_without_recording_its_contents(): void
+    {
+        $this->travelTo('2026-12-24 01:00:10');
+        $request = Request::create('/machines/next', 'POST');
+        $route = Route::getRoutes()->match($request);
+        $request->setRouteResolver(static fn () => $route);
+        $reply = self::slowReply($request);
+
+        $this->app->make(ServedRequestRecorder::class)->terminate($request, $reply);
+
+        $this->travel(1)->minutes();
+        $this->assertGreaterThan(0.0, $this->app->make(TerminalRequestCounter::class)->secondsPerReply());
+        $this->assertDatabaseEmpty('request_log_entries');
+    }
+
     #[TestWith(['/tasks', ServedRequestType::Page])]
     #[TestWith(['/settings', ServedRequestType::Page])]
     #[TestWith(['/run-texts', ServedRequestType::Program])]
     #[TestWith(['/file-changes', ServedRequestType::Program])]
     #[TestWith(['/terminal/sessions', ServedRequestType::Program])]
-    #[TestWith(['/hooks/journal/wake', ServedRequestType::Poll])]
+    #[TestWith(['/hooks/journal/processes', ServedRequestType::Poll])]
     public function test_a_request_is_kept_with_who_it_was_for(string $path, ServedRequestType $type): void
     {
         $this->actingOwner();

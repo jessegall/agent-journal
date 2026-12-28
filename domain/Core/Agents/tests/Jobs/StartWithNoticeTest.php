@@ -113,7 +113,7 @@ final class StartWithNoticeTest extends EngineTestCase
     {
         $user = $this->actor();
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
-        $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $agent = $this->dispatch(new CreateAgentCommand($this->sharedAccountId(), $data));
 
         return [$agent, $this->openInbox('Talk', $user, $agent)->id];
     }

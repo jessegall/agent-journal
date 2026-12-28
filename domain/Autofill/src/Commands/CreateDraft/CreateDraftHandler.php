@@ -13,7 +13,6 @@ use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\Option;
 use Domain\Autofill\Models\Draft;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Chat\Data\CreateChatData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -103,14 +102,15 @@ final readonly class CreateDraftHandler extends CommandHandler
      */
     private function startChat(AccountContract $account): InboxContract
     {
-        $provider = $account->provider;
+        $models = $account->provider->models();
 
-        $chat = CreateChatData::new(
+        $started = $this->chat->createChat(
+            $account->id,
             __('autofill.commands.create_draft.drafter'),
-            $provider->models()->cheapest()->key(),
-            $provider->models()->lowestEffort()->key(),
+            $models->cheapest()->key(),
+            $models->lowestEffort()->key(),
         );
 
-        return $this->chat->createChat($account->id, $chat)->inbox;
+        return $started->inbox;
     }
 }

@@ -80,15 +80,15 @@ final class ToolkitEntryReaderData extends RecordReaderData
     private static function withToolkit(self $reader, ToolkitEntry $toolkit, EntryTree $tree): self
     {
         $frozen = $toolkit->frozen();
-        $images = Container::getInstance()->make(ToolkitChoiceReader::class)->linesOf($toolkit->key);
+        $images = Container::getInstance()->make(ToolkitChoiceReader::class)->imageSectionOf($toolkit->key);
         $tools = self::linesOf(self::entriesNamed($toolkit->linkedKeys(EntryType::Tool)));
         $included = self::linesOf(self::entriesNamed($toolkit->linkedKeys(EntryType::Toolkit)));
 
         $described = $reader->withFilledSection(__('toolkits.reader.tools'), $tools)
             ->withFilledSection(__('toolkits.reader.includes'), $included);
 
-        if ($images !== []) {
-            $held = $described->withCountedSection(__('toolkits.reader.images'), $images);
+        if ($images->hasLines()) {
+            $held = $described->withSectionData($images);
 
             return self::withInstaller($held, $tree->stepKeysUnder($frozen));
         }

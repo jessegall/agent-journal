@@ -51,6 +51,8 @@ trait SeedsIntegrations
 
     protected const string READABLE_BRANCH = 'main';
 
+    protected const string EMPTY_REPOSITORY = 'octo-test/empty';
+
     /**
      * A public address of GitHub's API.
      */
@@ -137,6 +139,26 @@ trait SeedsIntegrations
                 'default_branch' => self::READABLE_BRANCH,
             ]),
             'api.github.com/*' => Http::response(['message' => 'Not Found'], 404),
+        ]);
+    }
+
+    /**
+     * Plays GitHub's API for a repository without a commit, whose Git data it refuses as a conflict.
+     */
+    protected function fakeEmptyRepository(): void
+    {
+        $repository = 'api.github.com/repos/'.self::EMPTY_REPOSITORY;
+
+        Http::fake([
+            'api.github.com/user' => Http::response([
+                'id' => 4242,
+                'login' => self::FAKE_LOGIN,
+            ]),
+            "{$repository}/git/*" => Http::response(['message' => 'Git Repository is empty.'], 409),
+            $repository => Http::response([
+                'full_name' => self::EMPTY_REPOSITORY,
+                'default_branch' => self::READABLE_BRANCH,
+            ]),
         ]);
     }
 

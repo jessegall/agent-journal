@@ -32,7 +32,6 @@ use Domain\Terminals\Http\Controllers\SweepTerminalCommandsController;
 use Domain\Terminals\Http\Controllers\TakeAgentLoginController;
 use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
 use Domain\Terminals\Http\Controllers\TakeWaitingAgentsController;
-use Domain\Terminals\Http\Controllers\WakeTerminalDriverController;
 use Domain\Terminals\Http\Controllers\WithdrawTerminalChatContinuationController;
 use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Domain\Terminals\Http\Middleware\StopWorkOfEndedRunMiddleware;
@@ -130,10 +129,6 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
 // The waiter beside a driver in a terminal asks, with the run's token, whether work waits for the driver's agent. That
 // of a run that ended still gets the stops of what the run left there.
 Route::withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])->middleware([ActAsDriverRun::ALSO_ENDED, StopWorkOfEndedRunMiddleware::class])->group(function (): void {
-    Route::post('/hooks/journal/wake', WakeTerminalDriverController::class)
-        ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL)
-        ->name('terminals.wake');
-
     Route::post('/hooks/journal/processes', TakeTerminalProcessWorkController::class)
         ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL)
         ->name('terminals.processes');
@@ -151,9 +146,6 @@ Route::withoutMiddleware([
     /**
      * @deprecated Older terminal bundles keep using these addresses until their chats close.
      */
-    Route::post('/hooks/journal/terminal-wake', [WakeTerminalDriverController::class, 'once'])
-        ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL);
-
     Route::post('/hooks/journal/terminal-processes', [TakeTerminalProcessWorkController::class, 'legacy'])
         ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL);
 

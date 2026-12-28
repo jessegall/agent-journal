@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Responses;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\Option;
+use App\Http\Requests\DialogRequest;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Redirector;
@@ -36,7 +38,25 @@ final readonly class RefusalResponder
 
         $field = $refusal->field()->getOrElse(self::NO_FIELD);
 
-        return $this->redirect->back()->withErrors([$field => $refusal->getMessage()]);
+        $response = $this->redirect->back()->withErrors([$field => $refusal->getMessage()]);
+
+        foreach (self::dialogReadBy($request) as $dialog) {
+            $response->with(DialogRequest::REFUSED, $dialog);
+        }
+
+        return $response;
+    }
+
+    /**
+     * The dialog the request reads. The browser asks for it again on the way back, where it would be refused once more.
+     *
+     * @param  Request  $request
+     * @return Option<string>
+     */
+    private static function dialogReadBy(Request $request): Option
+    {
+        return Option::fromValue($request->header(DialogRequest::DIALOG))
+            ->filter(static fn (): bool => $request->isMethod(Request::METHOD_GET));
     }
 
     /**

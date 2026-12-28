@@ -6,11 +6,15 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Data\DeleteProjectStorageData;
+use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dto\WorktreeState;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectCheckoutResource;
+use Domain\Projects\Resources\ProjectStorageResource;
 use Domain\Projects\Support\StorageContentsReader;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -22,6 +26,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class RemoveAbandonedWorktree implements BusMessage, ShouldBeUnique, ShouldQueue
 {
     public int $tries = 1;
+
+    /**
+     * Reading a large copy can take minutes: it runs on the worker for long jobs.
+     */
+    public string $connection = 'long';
 
     /**
      * How long, in seconds, the job of a killed worker holds back the next one.
@@ -81,15 +90,29 @@ final class RemoveAbandonedWorktree implements BusMessage, ShouldBeUnique, Shoul
             return;
         }
 
-        $contents = $reader->contentsOf($storage->asResource());
+        foreach ($this->agreedContentsOf($storage->asResource(), $reader) as $contents) {
+            $data = DeleteProjectStorageData::new($contents->fingerprint);
 
-        if (! $this->isForced && $this->holdsSomethingNew($reader->worktreeStateOf($storage->asResource()))) {
-            return;
+            $commands->dispatch(new DeleteProjectStorageCommand($this->projectId, $this->storageId, $data));
+        }
+    }
+
+    /**
+     * What goes with the worktree; none while it holds something new and does not go by force.
+     *
+     * @param  ProjectStorageResource  $worktree
+     * @param  StorageContentsReader  $reader
+     * @return Option<StorageContentsData>
+     */
+    private function agreedContentsOf(ProjectStorageResource $worktree, StorageContentsReader $reader): Option
+    {
+        if ($this->isForced) {
+            return new Some($reader->contentsOf($worktree));
         }
 
-        $data = DeleteProjectStorageData::new($contents->fingerprint);
+        $remains = $reader->worktreeRemainsOf($worktree);
 
-        $commands->dispatch(new DeleteProjectStorageCommand($this->projectId, $this->storageId, $data));
+        return Option::when(! $this->holdsSomethingNew($remains->state), $remains->contents);
     }
 
     /**

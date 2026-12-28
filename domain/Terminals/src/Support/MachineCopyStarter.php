@@ -54,6 +54,7 @@ final readonly class MachineCopyStarter
             parentActorId: $parentId->getOrElse(null),
             copyBranch: $branch,
             isInCopy: true,
+            hasTerminalWindow: false,
         );
 
         $owner = $this->actors->actorOf($ownerId);

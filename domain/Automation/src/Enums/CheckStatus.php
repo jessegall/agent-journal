@@ -27,6 +27,14 @@ enum CheckStatus: string
     }
 
     /**
+     * Whether the check still has to end.
+     */
+    public function isUnfinished(): bool
+    {
+        return $this === self::Waiting || $this === self::Running;
+    }
+
+    /**
      * The status as the dashboard shows it.
      */
     public function label(): string

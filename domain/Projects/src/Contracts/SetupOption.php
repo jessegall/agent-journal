@@ -84,6 +84,14 @@ abstract readonly class SetupOption
     }
 
     /**
+     * Whether a project can be connected this way from where the user has the journal open.
+     */
+    public function isOffered(): bool
+    {
+        return true;
+    }
+
+    /**
      * The choice the way's card stands for.
      */
     abstract protected function choice(): string;

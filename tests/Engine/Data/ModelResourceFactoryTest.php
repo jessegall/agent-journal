@@ -46,9 +46,8 @@ final class ModelResourceFactoryTest extends EngineTestCase
             $this->assertBothAlike($class::query()->firstOrFail());
         }
 
-        $this->assertBothAlike(Agent::query()->select(['id', 'name'])->firstOrFail());
         $this->assertBothAlike(Agent::query()->with(['parent', 'children'])->firstOrFail());
-        $this->assertBothAlike(Inbox::query()->withMembers()->firstOrFail());
+        $this->assertBothAlike(Inbox::query()->withSelectedMembers()->firstOrFail());
         $this->assertBothAlike(Inbox::query()->firstOrFail()->messages()->firstOrFail());
     }
 

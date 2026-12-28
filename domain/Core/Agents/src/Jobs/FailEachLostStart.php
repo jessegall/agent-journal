@@ -42,7 +42,7 @@ final class FailEachLostStart implements BusMessage, ShouldQueue
         $isLineBusy = $turns->isLineBusy();
         $failure = StartFailureData::from(['reason' => __('agents.starts.failure.not_taken')]);
 
-        foreach (AgentStart::query()->withStatus(AgentStartStatus::Running)->get() as $start) {
+        foreach (AgentStart::query()->withStatus(AgentStartStatus::Running)->inPartsById() as $start) {
             if (! self::standsStill($start) || $lock->isTaken($start->actor_id)) {
                 continue;
             }

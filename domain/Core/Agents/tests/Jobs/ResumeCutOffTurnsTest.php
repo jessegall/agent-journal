@@ -18,11 +18,13 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ResumeCutOffTurns::class)]
 final class ResumeCutOffTurnsTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
 
     public function test_each_agent_that_was_cut_off_goes_on_in_the_order_of_their_turns(): void
@@ -67,6 +69,17 @@ final class ResumeCutOffTurnsTest extends EngineTestCase
 
         $this->assertSame([], $whileBusy);
         $this->assertSame([$run->id], $this->resumedRunIds());
+    }
+
+    public function test_whether_an_agent_works_is_one_question_to_the_database(): void
+    {
+        foreach (['first', 'second', 'third'] as $chat) {
+            $this->cutOff($this->workInRun($this->agentActor(), $chat));
+        }
+
+        $asked = $this->tablesAskedBy(fn (): array => $this->resumedRunIds());
+
+        $this->assertCount(3, preg_grep('/advisory/', $asked));
     }
 
     public function test_a_turn_that_waits_for_a_place_stands_in_the_line_once(): void

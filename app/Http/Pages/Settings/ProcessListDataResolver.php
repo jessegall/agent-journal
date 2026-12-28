@@ -8,17 +8,22 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Shell\Models\Process;
 use App\Http\Data\ProcessListData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Requests\SettingProcessesRequest;
 use App\Http\Support\ProcessListReader;
 use Override;
 
 /**
- * The processes of the whole journal that the viewer may see.
+ * The processes of the whole journal that the viewer may see, with the one the address names open.
  *
  * @implements PageResolver<ProcessListData>
  */
 final readonly class ProcessListDataResolver implements PageResolver
 {
-    public function __construct(private CurrentActor $current, private ProcessListReader $lists) {}
+    public function __construct(
+        private SettingProcessesRequest $request,
+        private CurrentActor $current,
+        private ProcessListReader $lists,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -30,14 +35,6 @@ final readonly class ProcessListDataResolver implements PageResolver
 
         Process::limitToViewer($processes, $this->current->actor());
 
-        return $this->lists->listOf($processes, self::addressOf(...));
-    }
-
-    /**
-     * The address of the output of the process.
-     */
-    private static function addressOf(string $processId): string
-    {
-        return route('settings.processes.show', $processId);
+        return $this->lists->listOf($processes, $this->request->openedId());
     }
 }

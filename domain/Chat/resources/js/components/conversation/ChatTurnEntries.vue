@@ -132,7 +132,7 @@ function factsFor({ type }: ChatEntry) {
         <template v-if="agentBar.change && changePlace === 'pending'">
             <AgentChangeLine class="mb-6" :change="agentBar.change" />
         </template>
-        <template v-if="pending && !pending.isUnderReply">
+        <template v-if="pending && reply.length === 0">
             <ChatPendingMessage
                 :text="pending.body"
                 :files="pending.files"
@@ -144,7 +144,7 @@ function factsFor({ type }: ChatEntry) {
         </template>
         <Transition name="turn-writing" @before-leave="fadeWhereItStands">
             <template v-if="thought || reply.length > 0">
-                <div class="flex flex-col" :class="pending?.isUnderReply ? 'mb-2' : 'mb-9'" data-turn-writing>
+                <div class="flex flex-col" :class="pending && reply.length > 0 ? 'mb-2' : 'mb-9'" data-turn-writing>
                     <ChatAgentText :label="agentBar.thinkingLabel" :thought="thought" :reply="reply" />
                 </div>
             </template>
@@ -152,7 +152,7 @@ function factsFor({ type }: ChatEntry) {
         <template v-if="agentBar.change && changePlace === 'end'">
             <AgentChangeLine class="mb-6" :change="agentBar.change" />
         </template>
-        <template v-if="pending?.isUnderReply">
+        <template v-if="pending && reply.length > 0">
             <ChatPendingMessage
                 :text="pending.body"
                 :files="pending.files"

@@ -79,7 +79,7 @@ export function spaceBelowTurn(turns: readonly ChatTurnGroup[], index: number): 
     const next = turns[index + 1];
 
     if (isWorkTurn(turn) || isWorkTurn(next)) return "mb-4";
-    if (turn?.entry.type !== "message") return "mb-6";
+    if (turn?.entry.type !== "message" && turn?.entry.type !== "writing") return "mb-6";
 
     return next?.continuesRun === true ? "mb-0" : "mb-2";
 }
@@ -96,5 +96,9 @@ function isNewSpeaker(previousSpeaker: ChatEntry | undefined, entry: ChatEntry, 
 }
 
 function isSameAuthorMessage(previous: ChatEntry | undefined, entry: ChatEntry): boolean {
-    return previous?.type === "message" && entry.type === "message" && previous.actorId === entry.actorId;
+    return previous !== undefined && hasWords(previous) && hasWords(entry) && previous.actorId === entry.actorId;
+}
+
+function hasWords(entry: ChatEntry): boolean {
+    return entry.type === "message" || entry.type === "writing";
 }

@@ -36,7 +36,7 @@ final readonly class ApprovalAccess
             return false;
         }
 
-        $reach = $automation->reach();
+        $reach = $automation->reach($this->actions);
 
         return $automation->isSetFromElsewhere()
             || $reach->leavesHome()
@@ -76,7 +76,7 @@ final readonly class ApprovalAccess
     public function mayApprove(Actor $actor, Automation $automation): bool
     {
         return $this->mayDecline($actor, $automation)
-            && $automation->reach()->isAllowedFor($actor, $this->places)
+            && $automation->reach($this->actions)->isAllowedFor($actor, $this->places)
             && $this->reach->mayRunCheck($actor, $automation)
             && $this->work->originalActorsHaveAccess($automation);
     }

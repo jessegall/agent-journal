@@ -227,7 +227,8 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     }
 
     /**
-     * The newest tools of the types the runs used.
+     * The newest tools of the types the runs used. The newest run mostly has enough of them, so the others are read only
+     * when it has not, all at once.
      *
      * @param  Collection<string, DriverRun>  $runs
      * @param  list<ToolType>  $types
@@ -236,14 +237,56 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      */
     private static function toolCallsAmong(Collection $runs, array $types, int $limit): array
     {
+        $newest = Option::fromValue($runs->first());
+        $calls = $newest->map(static fn (DriverRun $run): array => $run->toolCallsOfTypes($types, $limit))->getOrElse([]);
+        $earlier = $runs->skip(1);
+
+        if ($earlier->isEmpty() || count($calls) >= $limit) {
+            return $calls;
+        }
+
+        return [...$calls, ...self::toolCallsOfEach($earlier, $types, $limit - count($calls))];
+    }
+
+    /**
+     * The newest tools of the types over all the runs, those of the first run first, in two reads however many runs there
+     * are.
+     *
+     * @param  Collection<string, DriverRun>  $runs
+     * @param  list<ToolType>  $types
+     * @param  int  $limit
+     * @return list<DriverRunToolCall>
+     */
+    private static function toolCallsOfEach(Collection $runs, array $types, int $limit): array
+    {
+        $runIds = $runs->keys()->values()->all();
+        $ofRuns = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runIds));
+
+        $requests = $ofRuns->clone()
+            ->newestToolRequestsOfEachRun($runIds, $types, $limit)
+            ->inOrderOf('driver_run_id', $runIds)
+            ->toolRequestsNewestFirst()
+            ->limit($limit)
+            ->get();
+
+        $driverCallIds = $requests
+            ->flatMap(static fn (DriverRunHookCall $request): array => [...$request->driver_call_id])
+            ->unique()
+            ->values()
+            ->all();
+
+        $sameCalls = $ofRuns
+            ->withDriverCallIds($driverCallIds)
+            ->toolRequestsAndFinishes()
+            ->get()
+            ->groupBy('driver_run_id');
+
         $calls = [];
 
-        foreach ($runs as $run) {
-            $calls = [...$calls, ...$run->toolCallsOfTypes($types, $limit - count($calls))];
+        foreach ($requests->groupBy('driver_run_id') as $runId => $ofRun) {
+            $found = $sameCalls->get($runId, new Collection());
 
-            if (count($calls) >= $limit) {
-                break;
-            }
+            array_push($calls, ...$runs[$runId]->toolCallsIn($ofRun, $found->values()->all()));
         }
 
         return $calls;

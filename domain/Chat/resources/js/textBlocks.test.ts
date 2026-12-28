@@ -1,12 +1,10 @@
 import { expect, test } from "vitest";
 import { joinedHtmlBlocks } from "./textBlocks";
-import type { ChatAgentTextData } from "@generated/types/chat";
+import type { TextBlockData } from "@generated/types/core";
 
-type TextBlock = ChatAgentTextData["blocks"][number];
+const code: TextBlockData = { html: null, code: { key: "text-1#1", code: "run();", language: "", menu: {} as never } };
 
-const code: TextBlock = { html: null, code: { key: "text-1#1", code: "run();", language: "", menu: {} as never } };
-
-function paragraph(text: string): TextBlock {
+function paragraph(text: string): TextBlockData {
     return { html: `<p>${text}</p>`, code: null };
 }
 

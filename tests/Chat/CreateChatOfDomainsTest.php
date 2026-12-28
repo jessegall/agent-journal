@@ -7,6 +7,7 @@ namespace Tests\Chat;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Paginated;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Records\LinkReader;
@@ -17,7 +18,6 @@ use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -181,9 +181,9 @@ final class CreateChatOfDomainsTest extends EngineTestCase
             public array $models = [];
 
             #[Override]
-            public function setUp(string $agentActorId, AgentChoice $choice): void
+            public function setUp(string $agentActorId, AccountProvider $driver, string $model, string $effort): void
             {
-                $this->models[$agentActorId] = $choice->model;
+                $this->models[$agentActorId] = $model;
             }
         };
     }

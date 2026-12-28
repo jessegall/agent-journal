@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -43,18 +45,14 @@ final readonly class AgentTextFeed implements TurnTextReceiver
     {
         foreach (InboxSubject::inboxIdOf($origin->subject) as $inboxId) {
             $before = $this->writtenIn($origin);
-            $written = WrittenTextData::following($origin->runId, $before, $piece);
+            $written = WrittenTextData::following($origin, $before, $piece);
 
-            $this->cache->put(self::keyOf($origin), $written->toArray(), self::KEPT_SECONDS_LIMIT);
+            $this->keep($origin, $written);
 
-            $shown = $before
-                ->map(fn (WrittenTextData $text): array => $this->shownOf($text)->blocks())
-                ->getOrElse([]);
+            $shownBefore = $before->map($this->shownInHandOf(...));
+            $words = ChatAgentTextData::after($this->shownInHandOf($written), $shownBefore);
 
-            $words = ChatAgentTextData::after($this->shownOf($written), $shown);
-            $userIds = $this->viewers->idsOf($inboxId, $origin->actorId);
-
-            $this->events->dispatch(new ChatAgentWordsWritten($userIds, $inboxId, $words));
+            $this->send($origin, $inboxId, $words);
         }
     }
 
@@ -62,9 +60,11 @@ final readonly class AgentTextFeed implements TurnTextReceiver
      * {@inheritDoc}
      */
     #[Override]
-    public function forget(RunOrigin $origin): void
+    public function forget(RunOrigin $origin, Option $openSince = new None()): void
     {
-        $this->cache->forget(self::keyOf($origin));
+        foreach ($this->writtenIn($origin) as $written) {
+            $this->keep($origin, $written->since($openSince->map(ChronologicalPosition::textOfMoment(...))));
+        }
     }
 
     /**
@@ -75,14 +75,13 @@ final readonly class AgentTextFeed implements TurnTextReceiver
     {
         foreach (InboxSubject::inboxIdOf($origin->subject) as $inboxId) {
             foreach ($this->writtenIn($origin) as $written) {
-                $words = ChatAgentTextData::withdrawn($origin->runId, $written->position + 1);
-                $userIds = $this->viewers->idsOf($inboxId, $origin->actorId);
+                $empty = $written->withdrawn();
 
-                $this->events->dispatch(new ChatAgentWordsWritten($userIds, $inboxId, $words));
+                $this->keep($origin, $empty);
+
+                $this->send($origin, $inboxId, ChatAgentTextData::fromWrittenText($empty));
             }
         }
-
-        $this->forget($origin);
     }
 
     /**
@@ -93,7 +92,28 @@ final readonly class AgentTextFeed implements TurnTextReceiver
      */
     public function textOf(RunOrigin $origin): Option
     {
-        return $this->writtenIn($origin)->map($this->shownOf(...))->map(ChatAgentTextData::fromWrittenText(...));
+        return $this->writtenIn($origin)
+            ->filter(static fn (WrittenTextData $written): bool => $written->hasWords())
+            ->map($this->shownOf(...))
+            ->map(ChatAgentTextData::fromWrittenText(...));
+    }
+
+    /**
+     * Sends the words to the open pages of the chat, but not to the agent that wrote them.
+     */
+    private function send(RunOrigin $origin, string $inboxId, ChatAgentTextData $words): void
+    {
+        $userIds = $this->viewers->idsOf($inboxId, $origin->actorId);
+
+        $this->events->dispatch(new ChatAgentWordsWritten($userIds, $inboxId, $words));
+    }
+
+    /**
+     * Keeps what the agent wrote in the run, for the words that follow and for a page that opens halfway.
+     */
+    private function keep(RunOrigin $origin, WrittenTextData $written): void
+    {
+        $this->cache->put(self::keyOf($origin), $written->toArray(), self::KEPT_SECONDS_LIMIT);
     }
 
     /**
@@ -116,10 +136,18 @@ final readonly class AgentTextFeed implements TurnTextReceiver
     }
 
     /**
-     * The cache key of the text a run is writing.
+     * The text the last words belong to, as a user reads it.
+     */
+    private function shownInHandOf(WrittenTextData $written): WrittenTextData
+    {
+        return $this->shownOf($written->inHand());
+    }
+
+    /**
+     * The cache key of the texts a run is writing.
      */
     private static function keyOf(RunOrigin $origin): string
     {
-        return "agent-text:{$origin->subject}:{$origin->actorId}:{$origin->runId}";
+        return "agent-texts:{$origin->subject}:{$origin->actorId}:{$origin->runId}";
     }
 }

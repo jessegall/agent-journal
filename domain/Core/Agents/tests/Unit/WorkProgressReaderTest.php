@@ -52,11 +52,13 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(WorkProgressReader::class)]
 final class WorkProgressReaderTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAssignments;
     use SeedsInbox;
 
@@ -159,6 +161,9 @@ final class WorkProgressReaderTest extends EngineTestCase
     public function test_a_child_stays_starting_until_a_hook_and_stops_once_its_run_ends(): void
     {
         Queue::fake();
+
+        // All of it in one second, of which a message keeps the moment and a run does not.
+        $this->travelTo(now()->startOfSecond()->addMilliseconds(500));
 
         [, $child, $inboxId] = $this->assignedFamily();
         $token = DriverRun::hashOf('child');
@@ -335,20 +340,41 @@ final class WorkProgressReaderTest extends EngineTestCase
         Queue::fake();
 
         [, $child, $inboxId] = $this->assignedFamily();
-        $nested = $this->agentOn($child->accountId);
-        $nestedInbox = $this->openInbox('Routes', [$child, $nested]);
-        $data = AssignmentReceiptData::new(
-            InboxSubject::of($inboxId),
-            hash('sha256', 'nested'),
-            hash('sha256', 'read'),
-        );
-        $command = new AssignAgentCommand($child->id, $nested->id, $nestedInbox->id, 'Read the API routes.', $data);
-        $this->asActor($child, fn () => $this->dispatch($command));
+        $nested = $this->childStartedBy($child, $inboxId);
 
         $progress = $this->progressOf($child);
         $this->assertSame(WorkStatus::Waiting, $progress->status);
         $this->assertSame(__('agents.work_status.wait.agent', ['name' => $nested->name]), $progress->label());
         $this->assertSame(IconStatus::Resting, $progress->iconStatus());
+    }
+
+    public function test_children_that_each_wait_for_a_child_of_their_own_are_read_at_once(): void
+    {
+        Queue::fake();
+
+        $reader = $this->app->make(WorkProgressReader::class);
+        $children = [];
+        $counts = [];
+
+        foreach (range(1, 3) as $number) {
+            [, $child, $inboxId] = $this->assignedFamily();
+
+            $this->childStartedBy($child, $inboxId);
+
+            $children[] = $child->id;
+
+            $agents = Agent::query()->whereKey($children)->get();
+            $progress = [];
+
+            $counts[] = count($this->tablesAskedBy(function () use (&$progress, $reader, $agents): void {
+                $progress = $reader->progressOf($agents);
+            }));
+
+            $this->assertCount($number, $progress);
+            $this->assertSame([WorkStatus::Waiting], array_values(array_unique(array_column($progress, 'status'), SORT_REGULAR)));
+        }
+
+        $this->assertSame($counts[0], $counts[2]);
     }
 
     public function test_children_that_start_together_are_read_at_once(): void
@@ -380,6 +406,21 @@ final class WorkProgressReaderTest extends EngineTestCase
         };
 
         $this->assertSame($queriesOf(1), $queriesOf(4));
+    }
+
+    /**
+     * An agent the child started for its own work in the inbox.
+     */
+    private function childStartedBy(AgentResource $child, string $inboxId): AgentResource
+    {
+        $nested = $this->agentOn($child->accountId);
+        $nestedInbox = $this->openInbox('Routes', [$child, $nested]);
+        $data = AssignmentReceiptData::new(InboxSubject::of($inboxId), hash('sha256', 'nested'), hash('sha256', 'read'));
+        $command = new AssignAgentCommand($child->id, $nested->id, $nestedInbox->id, 'Read the API routes.', $data);
+
+        $this->asActor($child, fn () => $this->dispatch($command));
+
+        return $nested;
     }
 
     public function test_an_agent_that_is_no_child_is_left_out(): void

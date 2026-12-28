@@ -189,7 +189,7 @@ final readonly class ShownTextKeeper
 
         foreach ($lines as $line) {
             $writtenAt = $this->log->writtenAtOf($reply->origin, $line);
-            $key = new Some($this->log->sendKeyOf($reply->origin, [$line]));
+            $key = new Some($this->log->sendKeyOf($reply->origin, $line));
 
             $this->commands->dispatch(
                 new WriteShownTextCommand($reply->origin->actorId, $inboxId, $line, $writtenAt, $key),
@@ -200,7 +200,19 @@ final readonly class ShownTextKeeper
     }
 
     /**
-     * Takes the text of the run off the screen, as the agent said it in a message of its own.
+     * When the agent began the last text of the reply, which places it in the inbox above what came in since; none when
+     * nothing says so.
+     *
+     * @param  TurnReply  $reply
+     * @return Option<CarbonImmutable>
+     */
+    public function writtenAtOf(TurnReply $reply): Option
+    {
+        return $this->log->writtenAtOf($reply->origin, array_last($reply->texts));
+    }
+
+    /**
+     * Takes the text of the run off the screen, as the agent sent it in a message of its own.
      */
     public function withdraw(RunOrigin $origin): void
     {

@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverImageBuildFailed;
+use App\Engine\Sessions\Jobs\Middleware\ReturnWhileImageIsBuilt;
 use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
 use Domain\Toolkits\Images\BuildTargetResolver;
 use Illuminate\Container\Container;
@@ -43,6 +44,16 @@ final class ObserveToolkitTarget implements BusMessage, ShouldBeUnique, ShouldQu
         $pinsDigest = md5(implode(',', $this->pins));
 
         return "{$pinsDigest}:{$this->providerKey}";
+    }
+
+    /**
+     * Another worker may build the same image at this moment.
+     *
+     * @return list<class-string>
+     */
+    public function middleware(): array
+    {
+        return [ReturnWhileImageIsBuilt::class];
     }
 
     /**

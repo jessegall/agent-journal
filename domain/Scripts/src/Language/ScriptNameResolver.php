@@ -265,14 +265,14 @@ final readonly class ScriptNameResolver
 
         $elsewhere = array_find($registered, static fn (RegisteredName $found): bool => $found->key() === $name);
 
-        if ($elsewhere === null) {
-            return __($unknownKey, ['name' => $name]);
+        foreach (Option::fromValue($elsewhere) as $found) {
+            return __('scripts.language.names.add_use', [
+                'name' => $name,
+                'group' => $found->group(),
+            ]);
         }
 
-        return __('scripts.language.names.add_use', [
-            'name' => $name,
-            'group' => $elsewhere->group(),
-        ]);
+        return __($unknownKey, ['name' => $name]);
     }
 
     /**

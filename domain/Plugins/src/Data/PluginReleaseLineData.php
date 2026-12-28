@@ -6,7 +6,7 @@ namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
-use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\PageActionData;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Enums\PluginReleaseStatus;
@@ -28,7 +28,7 @@ final class PluginReleaseLineData extends JournalData
      * @param  CarbonImmutable  $since
      * @param  int  $projects
      * @param  Option<string>  $reviewHref  only for a release that waits for its approval
-     * @param  Option<string>  $revokeHref  only for an approved release
+     * @param  Option<PageActionData>  $revoke  only for an approved release
      */
     public function __construct(
         #[Ulid]
@@ -38,7 +38,7 @@ final class PluginReleaseLineData extends JournalData
         public readonly CarbonImmutable $since,
         public readonly int $projects,
         public readonly Option $reviewHref,
-        public readonly Option $revokeHref,
+        public readonly Option $revoke,
     ) {}
 
     /**
@@ -48,11 +48,6 @@ final class PluginReleaseLineData extends JournalData
     {
         $reviewHref = route('plugins.releases.show', [$release->plugin_id, $release->id]);
 
-        $revokeHref = ReaderActionAddress::of(RevokePluginReleaseCommand::class, $release->plugin_id, [
-            'release' => $release->id,
-            'notice' => __('plugins.states.revoked'),
-        ]);
-
         return self::from([
             'id' => $release->id,
             'version' => $release->version,
@@ -60,7 +55,27 @@ final class PluginReleaseLineData extends JournalData
             'since' => $release->revoked_at ?? $release->approved_at ?? $release->created_at,
             'projects' => $projects,
             'reviewHref' => Option::when($release->isStaged(), $reviewHref),
-            'revokeHref' => Option::when($release->isUsable(), $revokeHref),
+            'revoke' => Option::when(
+                $release->isUsable(),
+                static fn (): PageActionData => self::revokeOf($release, $projects),
+            ),
         ]);
+    }
+
+    /**
+     * The action that takes the approval back, which asks first, as it turns the release off everywhere for good.
+     */
+    private static function revokeOf(PluginRelease $release, int $projects): PageActionData
+    {
+        $label = __('plugins.release_line.revoke');
+
+        $revoke = PageActionData::ofCommand($label, RevokePluginReleaseCommand::class, $release->plugin_id, [
+            'release' => $release->id,
+            'notice' => __('plugins.states.revoked'),
+        ]);
+
+        return $revoke
+            ->withConfirm(__('plugins.release_line.revoke_question', ['version' => $release->version]))
+            ->withConfirmLine(trans_choice('plugins.release_line.revoke_line', $projects));
     }
 }

@@ -184,7 +184,7 @@ readonly choices: ProfileAccessChoicesData,
 readonly requirements: ProfileRequirementData[],
 readonly isEditable: boolean,
 readonly updateHref: string,
-readonly deleteHref: string,
+readonly delete: PageActionData | null,
 };
 export type ProfilePanelPageLayout = {
 reader: RecordReaderData,

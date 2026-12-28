@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Select from "@components/form/Select.vue";
+import type { RepositoryBranchData } from "@generated/types/integrations";
 
 const post = vi.hoisted(() => vi.fn());
 const errors = vi.hoisted(() => ({}) as Record<string, string>);
@@ -14,12 +15,12 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: GithubRepositoryPreviewStep } = await import("./GithubRepositoryPreviewStep.vue");
 
-const branches = [
+const listed: RepositoryBranchData[] = [
     { name: "main", commit: "a".repeat(40), line: "Commit aaaaaaa" },
     { name: "version-6", commit: "b".repeat(40), line: "Commit bbbbbbb" },
 ];
 
-function mountStep() {
+function mountStep(branches = listed) {
     return mount(GithubRepositoryPreviewStep, {
         props: {
             layout: { title: "Clone?", line: "", options: [], primary: { label: "Clone" } } as never,
@@ -64,6 +65,20 @@ describe("GithubRepositoryPreviewStep", () => {
             repository: "octo-test/hello",
             branch: "version-6",
             commit: "b".repeat(40),
+        });
+    });
+
+    it("clones an empty repository without a commit", async () => {
+        const view = mountStep([{ name: "main", commit: null, line: "Empty" }]);
+
+        expect(view.get("[data-select-field]").text()).toContain("Empty");
+
+        await view.get("[data-setup-action]").trigger("click");
+
+        expect(post).toHaveBeenCalledWith("/confirm", {
+            repository: "octo-test/hello",
+            branch: "main",
+            commit: null,
         });
     });
 

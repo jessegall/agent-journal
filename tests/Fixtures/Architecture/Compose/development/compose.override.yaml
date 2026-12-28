@@ -1,0 +1,13 @@
+services:
+    app:
+        image: ${COMPOSE_PROJECT_NAME}-development
+        command: [sh, .docker/dev/restart-on-change.sh, php, artisan, serve]
+        volumes:
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
+    checks:
+        image: ${COMPOSE_PROJECT_NAME}-development
+        command: [php, artisan, queue:work, checks]
+        volumes:
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage

@@ -96,7 +96,7 @@ final class MachineScriptTest extends EngineTestCase
         $run = $this->round();
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
-        $this->assertSame(['set 12288', 'stop', 'start'], $this->appCalls());
+        $this->assertSame(['set 12288', 'stop', 'open -a OrbStack'], $this->appCalls());
         $this->assertStringContainsString("state=applied\nfrom=10240\nto=12288\n", $this->updateFile('docker-resize'));
         $this->assertSame('', $this->updateFile('docker-memory'));
 
@@ -116,8 +116,58 @@ final class MachineScriptTest extends EngineTestCase
         $run = $this->round();
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
-        $this->assertSame(['set 12288', 'stop', 'start', 'set 10240', 'stop', 'start'], $this->appCalls());
+        $calls = ['set 12288', 'stop', 'open -a OrbStack', 'set 10240', 'stop', 'open -a OrbStack'];
+        $this->assertSame($calls, $this->appCalls());
         $this->assertStringContainsString("state=failed\nfrom=10240\nto=12288\n", $this->updateFile('docker-resize'));
+    }
+
+    public function test_a_round_reports_docker_desktop_below_the_normal_priority(): void
+    {
+        $this->openMachine('docker-resized', hasApp: false);
+
+        $this->docker->addExecutable('uname', <<<'SH'
+            #!/bin/sh
+            [ "$#" -gt 0 ] && exec /bin/uname "$@"
+            echo Darwin
+
+            SH);
+
+        $this->docker->addExecutable('ps', <<<'SH'
+            #!/bin/sh
+            printf '%s\n' '30 /Applications/Docker.app/Contents/MacOS/com.docker.virtualization' '31 limactl hostagent'
+
+            SH);
+
+        $this->assertTrue($this->round()->hasSucceeded());
+        $this->assertSame("1\n", $this->updateFile('docker-low-rounds'));
+    }
+
+    public function test_a_development_update_starts_only_the_services_added_by_its_installed_commit(): void
+    {
+        $this->openMachine('development-services-added', hasApp: false);
+
+        $this->docker->addExecutable('git', "#!/bin/sh\nprintf 'services: {}\\n'\n");
+        $files = $this->app->make(Filesystem::class);
+        $home = $this->docker->home;
+        $request = "$home/updates/development-services";
+        $before = str_repeat('a', 40);
+        $after = str_repeat('b', 40);
+        $changed = "$before $after\n";
+        $files->put($request, $changed);
+        $files->put("$home/.installed-commit", "$before\n");
+
+        $this->assertTrue($this->round()->hasSucceeded());
+
+        $command = 'compose --project-directory . -f ./compose.yaml -f ./compose.override.yaml'
+            .' up -d --no-deps --no-recreate --no-build copies';
+        $this->assertNotContains($command, $this->docker->calls());
+
+        $files->put($request, $changed);
+        $files->put("$home/.installed-commit", "$after\n");
+
+        $this->assertTrue($this->round()->hasSucceeded());
+        $this->assertContains($command, $this->docker->calls());
+        $this->assertFileDoesNotExist($request);
     }
 
     /**
@@ -140,6 +190,13 @@ final class MachineScriptTest extends EngineTestCase
                     'config set') printf '%s' "\$4" > memory; printf 'set %s\\n' "\$4" >> app-calls ;;
                     *) printf '%s\\n' "\$1" >> app-calls ;;
                 esac
+
+                SH);
+
+            $this->docker->addExecutable('launchctl', "#!/bin/sh\nexit 1\n");
+            $this->docker->addExecutable('open', <<<SH
+                #!/bin/sh
+                printf 'open %s\n' "\$*" >> {$this->docker->home}/app-calls
 
                 SH);
         }

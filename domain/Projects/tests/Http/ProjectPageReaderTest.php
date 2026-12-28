@@ -281,6 +281,7 @@ final class ProjectPageReaderTest extends EngineTestCase
         $project = Project::query()->findOrFail($this->checkoutOf($agent)->project_id);
 
         $this->startAgent($agent);
+        $this->useDocker($agent);
 
         $this->showsSections($project, fn (AssertableInertia $page) => $page
             ->where('sections.docker.switch.isOn', true)

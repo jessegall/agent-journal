@@ -21,6 +21,8 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Contracts\TurnQuestionReader;
@@ -151,8 +153,9 @@ final class ClosingWordsState extends ActorState
                 return;
             }
 
-            $reply = $this->writeOf($chat->inbox_id, $texts, isTurnReply: true);
-            $message = $this->writeOf($chat->inbox_id, $texts, isTurnReply: false);
+            $writtenAt = $this->beganAtOf(array_last($texts))->orElse($call->writtenAt());
+            $reply = $this->writeOf($chat->inbox_id, $texts, isTurnReply: true, writtenAt: $writtenAt);
+            $message = $this->writeOf($chat->inbox_id, $texts, isTurnReply: false, writtenAt: $writtenAt);
 
             yield new OnDelivery(
                 fn (): array => $this->write($words, $reply),
@@ -511,10 +514,15 @@ final class ClosingWordsState extends ActorState
      * @param  string  $inboxId
      * @param  non-empty-list<string>  $texts
      * @param  bool  $isTurnReply
+     * @param  Option<CarbonInterface>  $writtenAt  when the agent began the last of them; none when unknown
      * @return Generator<int, CreateTerminalMessageCommand>
      */
-    private function writeOf(string $inboxId, array $texts, bool $isTurnReply): Generator
-    {
+    private function writeOf(
+        string $inboxId,
+        array $texts,
+        bool $isTurnReply,
+        Option $writtenAt = new None(),
+    ): Generator {
         $workId = $this->answered->answeredBy($inboxId, $this->actorId);
         $answeredId = $workId->filter(static fn (): bool => $isTurnReply);
         $lines = self::linesIn($texts, $workId);
@@ -532,6 +540,7 @@ final class ClosingWordsState extends ActorState
                 [],
                 $isTurnReply,
                 $answeredId,
+                new Some(MessageCopy::placedAt($writtenAt)),
             );
         }
 
@@ -563,8 +572,8 @@ final class ClosingWordsState extends ActorState
      */
     private function writeLine(string $inboxId, string $line): Generator
     {
-        $writtenAt = $this->run->origin()->flatMap($this->texts->writtenAtOf(?, $line));
-        $copy = new Some(new MessageCopy(writtenAt: $writtenAt));
+        $writtenAt = $this->beganAtOf($line);
+        $copy = new Some(MessageCopy::placedAt($writtenAt));
 
         foreach (self::partsOf($line) as $part) {
             yield new CreateTerminalMessageCommand(
@@ -575,6 +584,17 @@ final class ClosingWordsState extends ActorState
                 copy: $copy,
             );
         }
+    }
+
+    /**
+     * When the agent began the text, which is where it stands in the chat; none when nothing says so.
+     *
+     * @param  string  $text
+     * @return Option<CarbonImmutable>
+     */
+    private function beganAtOf(string $text): Option
+    {
+        return $this->run->origin()->flatMap($this->texts->writtenAtOf(?, $text));
     }
 
     /**

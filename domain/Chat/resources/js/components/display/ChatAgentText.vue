@@ -3,7 +3,7 @@ import { onBeforeUpdate, ref, useTemplateRef, watch } from "vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
 import ChatBubble from "./ChatBubble.vue";
 import RollTransition from "./RollTransition.vue";
-import type { ChatAgentTextData } from "@generated/types/chat";
+import type { TextBlockData } from "@generated/types/core";
 
 /**
  * What the agent is writing under the last message: its reply so far, drawn as its message will be, and under it the line
@@ -16,7 +16,7 @@ import type { ChatAgentTextData } from "@generated/types/chat";
 const props = defineProps<{
     label: string;
     thought: string;
-    reply: ChatAgentTextData["blocks"];
+    reply: TextBlockData[];
 }>();
 
 // ----------[ State ]----------

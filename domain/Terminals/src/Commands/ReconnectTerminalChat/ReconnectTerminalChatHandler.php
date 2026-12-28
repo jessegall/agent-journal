@@ -6,47 +6,52 @@ namespace Domain\Terminals\Commands\ReconnectTerminalChat;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Terminals\Jobs\ResumeAgents;
+use Domain\Terminals\Dto\AtApprovedTerminal;
+use Domain\Terminals\Dto\TerminalRegistration;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\TerminalRunStarter;
-use Generator;
+use LogicException;
 
 #[Handles(ReconnectTerminalChatCommand::class)]
 final readonly class ReconnectTerminalChatHandler extends CommandHandler
 {
-    public function __construct(private TerminalRunStarter $runs) {}
+    public function __construct(private AgentsApi $agents, private DriverRunStore $runs) {}
 
     /**
-     * Makes the new run and binds the chat to it in one transaction, and gives back the run; the agent gets its
-     * instructions as they are now, as an update of the journal may have changed them, and its child agents go on.
-     *
-     * @param  ReconnectTerminalChatCommand  $command
-     * @param  TerminalChat  $terminalChat
-     * @param  ProjectContract  $project
-     * @return Generator<int, PublishAgentFilesCommand|ResumeAgents, mixed, DriverRun>
+     * The run of the terminal: the one it got before by the same registration, or a new one of the agent of the chat.
      */
     public function handle(
         ReconnectTerminalChatCommand $command,
         TerminalChat $terminalChat,
         ProjectContract $project,
-    ): Generator {
-        $run = $this->runs->start(
-            $terminalChat->agent_actor_id,
-            $terminalChat->inbox_id,
-            $command->tokenHash,
-            $command->driver,
-            $project,
-            $terminalChat->is_in_copy,
-        );
+    ): DriverRunContract {
+        $registration = TerminalRegistration::ofReturn($command);
 
-        $terminalChat->reconnect($run, $command->proof);
+        $runId = $terminalChat->isRegisteredBy($registration)
+            ? $terminalChat->driver_run_id
+            : $this->goOn($command, $terminalChat, $project, $registration);
 
-        yield new PublishAgentFilesCommand([$terminalChat->agent_actor_id]);
-        yield new ResumeAgents($terminalChat->agent_actor_id);
+        return $this->runs->findOrFailById($runId);
+    }
 
-        return $run;
+    /**
+     * Lets the agent of the chat go on in the terminal, and gives the run it reports to there.
+     */
+    private function goOn(
+        ReconnectTerminalChatCommand $command,
+        TerminalChat $chat,
+        ProjectContract $project,
+        TerminalRegistration $registration,
+    ): string {
+        $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+        $place = new AtApprovedTerminal($chat->id, $project, $command->tokenHash, $command->proof, $registration);
+
+        return $this->agents->resume($place, $agent->id, $chat->inbox_id)
+            ->runId
+            ->getOrThrow(new LogicException('The agent of a terminal has no run.'));
     }
 }

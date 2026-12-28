@@ -36,4 +36,12 @@ final class TerminalChatRefused extends DomainRefusal
     {
         return new self('terminal_chat.still_open', __('terminals.refused.still_open'));
     }
+
+    /**
+     * The chat went on since the start was asked for, or is not that of this agent, owner, inbox and project.
+     */
+    public static function changed(): self
+    {
+        return new self('terminal_chat.changed', __('terminals.refused.changed'));
+    }
 }

@@ -24,6 +24,7 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ProcessListData;
+use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 use App\Http\Pages\Settings\ProcessesSettingsPage;
 use App\Http\Requests\PanelListRequest;
@@ -86,7 +87,8 @@ final class ProcessesSettingsPageTest extends EngineTestCase
             ->where('processes.items.1.state.words', __('core.engine.shell.process_observation.queued', ['place' => '1st']))
             ->where('processes.items.2.state.words', __('core.engine.shell.process_observation.queued', ['place' => '2nd']))
             ->where('processes.items.1.stop.href', $stop)
-            ->where('processes.items.1.href', route('settings.processes.show', $next))
+            ->where('processes.items.1.iconStatus', IconStatus::Open->value)
+            ->where('processes.openedId', null)
             ->where('processes.hasOlder', false)
             ->etc());
     }
@@ -114,13 +116,10 @@ final class ProcessesSettingsPageTest extends EngineTestCase
         $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('processes.slots', $this->slots(used: 1, short: 1))
             ->where('processes.items', function (Collection $items) use ($lanes): bool {
-                $facts = $items->pluck('facts', 'name')->all();
+                $labels = array_map(self::labelOf(...), $lanes);
 
-                foreach ($lanes as $name => $lane) {
-                    $this->assertStringStartsWith($lane->label(), $facts[$name], $name);
-                }
-
-                return ! Str::startsWith($facts['ended'], array_map(self::labelOf(...), ProcessLane::cases()));
+                return $items->pluck('lane', 'name')->sortKeys()->all()
+                    === new Collection(['ended' => null, ...$labels])->sortKeys()->all();
             })
             ->etc());
     }
@@ -273,6 +272,20 @@ final class ProcessesSettingsPageTest extends EngineTestCase
         $this->assertSame($few, $this->countReads());
     }
 
+    public function test_a_queue_position_reads_no_processes_behind_the_one_shown(): void
+    {
+        $this->start('running');
+        $next = $this->start('next');
+        $last = $this->start('last');
+        $this->addCopies($last, 120);
+
+        $read = function () use ($next): void {
+            $this->assertSame([$next => 1], Process::queuePositions([$next]));
+        };
+
+        $this->assertLessThan(30, $this->recordsReadFrom('processes', $read));
+    }
+
     /**
      * How many queries on processes, their runs and their agents the list does.
      */
@@ -280,7 +293,7 @@ final class ProcessesSettingsPageTest extends EngineTestCase
     {
         $list = $this->app->make(ProcessListReader::class);
 
-        $read = static fn () => $list->listOf(Process::query(), static fn (string $id): string => $id);
+        $read = static fn () => $list->listOf(Process::query());
         $tables = ['processes', 'driver_runs', 'users', 'agents'];
 
         return array_sum(array_map(fn (string $table): int => count($this->queriesOn($table, $read)), $tables));

@@ -11,7 +11,7 @@ main() {
 
 make_folders() {
     local path
-    for path in accounts session-skills driver-stdio uploads projects project-docker backups/projects output exports; do
+    for path in accounts session-skills driver-stdio uploads projects project-docker backups/projects output/terminal-work exports; do
         mkdir -p "/work/$path"
     done
     mkdir -p /installation/reset /installation/resources /installation/github-cli /installation/updates

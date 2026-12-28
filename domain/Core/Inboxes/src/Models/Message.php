@@ -137,6 +137,11 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     use MessageRelationApi;
 
     /**
+     * Keeps the order of messages that are written within one second.
+     */
+    protected $dateFormat = 'Y-m-d H:i:s.u';
+
+    /**
      * @var array<string, bool|int>
      */
     protected $attributes = [
@@ -709,7 +714,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
      */
     private function isWrittenSinceJoinedBy(InboxMember $member): bool
     {
-        // A message keeps whole seconds, so one sent in the second of the joining counts as sent after it.
+        // An older message keeps whole seconds, so one sent in the second of the joining counts as sent after it.
         return $member->created_at->startOfSecond()->lessThanOrEqualTo($this->created_at);
     }
 

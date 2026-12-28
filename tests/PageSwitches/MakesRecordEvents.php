@@ -57,6 +57,7 @@ use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Generator;
 
 /**
@@ -64,6 +65,7 @@ use Generator;
  */
 trait MakesRecordEvents
 {
+    use OffersMachines;
     use SeedsDrafts;
 
     /**
@@ -383,6 +385,18 @@ trait MakesRecordEvents
         $this->dispatch(new CreateStorageLockCommand($projectId, $storage->id, $this->newActor()->actorId(), $data));
 
         yield 'another agent writes in the files of a project';
+    }
+
+    /**
+     * A machine that gets a line and then connects.
+     *
+     * @return Generator<int, string>
+     */
+    private function machineEvents(): Generator
+    {
+        $this->connectedMachine('Laptop');
+
+        yield 'a machine connects';
     }
 
     /**

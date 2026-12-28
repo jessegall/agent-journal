@@ -15,7 +15,7 @@ final class LinkedFolderSenderTest extends EngineTestCase
 
     public function test_the_machine_of_a_linked_folder_is_known_by_its_key(): void
     {
-        $project = $this->linkedProject(null);
+        $project = $this->linkedProject();
         $key = $this->linkOf($project)->key()->get();
 
         $this->signOut();

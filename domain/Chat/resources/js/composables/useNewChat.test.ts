@@ -117,3 +117,18 @@ it("keeps the repository of a project closed when it is offered that way, until 
     await nextTick();
     expect(chat.values.isRepositoryOpened).toBe(true);
 });
+
+it("opens the repository for a machine, and leaves the machine when it is closed again", async () => {
+    const { chat } = chatOn("claude", "sonnet", "low");
+
+    chat.chooseProject("shed");
+    await nextTick();
+    chat.values.machine = "Laptop 2";
+    await nextTick();
+    expect(chat.values.isRepositoryOpened).toBe(true);
+    expect(chat.values.machine).toBe("Laptop 2");
+
+    chat.values.isRepositoryOpened = false;
+    await nextTick();
+    expect(chat.values.machine).toBe("");
+});

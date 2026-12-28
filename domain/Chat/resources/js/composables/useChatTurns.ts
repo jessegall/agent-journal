@@ -1,9 +1,10 @@
 import { computed, nextTick, provide, shallowRef, watch } from "vue";
 import type { ChatShowPage } from "@generated/types/chat";
-import { isMessage, standsInChat, type ChatEntry } from "../chatEntries";
+import { hasEntryAfter, isMessage, joinWriting, standsInChat, type ChatEntry } from "../chatEntries";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { keepSameSet, keepSameTurns, turnsOf, type ChatTurnGroup } from "../components/conversation/chatTurns";
 import { newReplies } from "../newReplies";
+import { joinedHtmlBlocks } from "../textBlocks";
 import type { useAgentText } from "./useAgentText";
 import type { useChatEntries } from "./useChatEntries";
 import { useChatMarks } from "./useChatMarks";
@@ -30,12 +31,21 @@ export type ChatTurnsState = ReturnType<typeof useChatTurns>;
  */
 export function useChatTurns({ props, list, text, writing }: ChatTurnsOptions) {
     const { shownEntries, generation, arrivedIds, isAtEnd } = list;
-    const { thought, reply, writtenIds } = text;
+    const { thought, replies, writtenIds } = text;
     const { pendingHere, refusedHere } = writing;
     const messageLog = shallowRef<HTMLElement | null>(null);
     const entriesBox = shallowRef<HTMLElement | null>(null);
     const startsBlock = shallowRef<HTMLElement | null>(null);
-    const isAnswering = computed(() => thought.value !== "" || reply.value.length > 0);
+    const isAnswering = computed(() => thought.value !== "" || replies.value.length > 0);
+
+    // What the agent writes at the end of the chat; a text something came in after stands among the entries.
+    const reply = computed(() =>
+        joinedHtmlBlocks(
+            replies.value
+                .filter(({ position }) => !hasEntryAfter(shownEntries.value, position))
+                .flatMap(({ blocks }) => blocks),
+        ),
+    );
     const chatKey = () => props.conversation.key;
     const entries = () => shownEntries.value;
 
@@ -66,7 +76,7 @@ export function useChatTurns({ props, list, text, writing }: ChatTurnsOptions) {
     });
 
     const turns = computed<ChatTurnGroup[]>((before) =>
-        keepSameTurns(turnsOf(shownEntries.value, new Date()), before ?? []),
+        keepSameTurns(turnsOf(joinWriting(shownEntries.value, replies.value), new Date()), before ?? []),
     );
 
     const firstUntakenId = computed(() => {
@@ -81,7 +91,7 @@ export function useChatTurns({ props, list, text, writing }: ChatTurnsOptions) {
     const changePlace = computed(() => {
         if (props.agentBar.change === null || firstUntakenId.value !== undefined) return null;
 
-        return pendingHere.value !== null && !pendingHere.value.isUnderReply ? "pending" : "end";
+        return pendingHere.value !== null && reply.value.length === 0 ? "pending" : "end";
     });
 
     const cardGroups = computed(() =>
@@ -120,7 +130,7 @@ export function useChatTurns({ props, list, text, writing }: ChatTurnsOptions) {
             pendingHere.value?.body,
             starts.shown.value?.starts.length,
             thought.value,
-            reply.value.map(({ html, code }) => html ?? code?.code),
+            replies.value.map(({ blocks }) => blocks.map(({ html, code }) => html ?? code?.code)),
         ].join();
     }
 

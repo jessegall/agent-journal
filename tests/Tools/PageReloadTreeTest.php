@@ -36,7 +36,7 @@ final class PageReloadTreeTest extends EngineTestCase
     {
         $this->actingOwner();
 
-        $this->assertMatchesRegularExpression('/results\n.*TaskEvent  everywhere/u', $this->treeOf('TasksIndexPage'));
+        $this->assertMatchesRegularExpression('/results\n.*TaskRecordEvent  everywhere/u', $this->treeOf('TasksIndexPage'));
     }
 
     public function test_a_page_of_a_record_is_read_with_the_newest_one_and_named_when_there_is_none(): void

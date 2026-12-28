@@ -9,11 +9,13 @@ use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueComman
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
+use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ToolkitEntryShowPage::class)]
@@ -24,7 +26,9 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
      */
     private const string WEB_DEVELOPMENT = 'Web development';
 
+    use CountsDatabaseQueries;
     use SeedsToolkitEntries;
+    use SeedsToolkitImages;
     use UsesTestCatalogues;
 
     /**
@@ -52,6 +56,30 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ->where('reader.sections.0.lines.0.href', $this->addressOf('javascript'))
             ->where('reader.sections.0.lines.1.line', 'curl, jq, git')
             ->where('reader.sections.1.lines.0.text', __('toolkits.reader.images_none')));
+    }
+
+    public function test_a_toolkit_shows_twenty_images_and_counts_the_rest(): void
+    {
+        foreach (range(1, 23) as $number) {
+            $name = sprintf('Image %02d', $number);
+            $this->createImage($name, ['web-development']);
+        }
+
+        $address = $this->addressOf('web-development');
+        $show = fn () => $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.1.count', 23)
+            ->has('reader.sections.1.lines', 21)
+            ->where('reader.sections.1.lines.0.text', 'Image 01')
+            ->where('reader.sections.1.lines.19.text', 'Image 20')
+            ->where('reader.sections.1.lines.20.text', trans_choice('toolkits.reader.images_more', 3)));
+        $queries = $this->queriesOn('toolkit_images', $show);
+        $listed = array_filter(
+            $queries,
+            static fn (string $sql): bool => str_contains($sql, 'select "id", "name", "status"'),
+        );
+
+        $this->assertCount(1, $listed);
+        $this->assertStringContainsString('limit 20', (string) reset($listed));
     }
 
     public function test_removing_a_toolkit_from_its_page_ends_at_the_list(): void

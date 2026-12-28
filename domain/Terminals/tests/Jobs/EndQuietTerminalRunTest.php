@@ -12,14 +12,31 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TerminalExpiryClock;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(EndQuietTerminalRun::class)]
 final class EndQuietTerminalRunTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use OffersMachines;
     use StartsTerminalChats;
+
+    public function test_a_round_without_due_chats_uses_one_indexed_lookup(): void
+    {
+        $this->startedChat();
+
+        $run = fn () => $this->app->call([new EndQuietTerminalRun(), 'handle']);
+        $this->assertCount(1, $this->queriesOn('terminal_chats', $run));
+
+        $due = TerminalChat::query()->goneAt(now(), false)->oldest('id')->limit(100)->select('id');
+        DB::statement('set local enable_seqscan = off');
+        $plan = DB::selectOne('explain (format json) '.$due->toSql(), $due->getBindings());
+
+        $this->assertStringContainsString('terminal_chats_connected_until_index', $plan->{'QUERY PLAN'});
+    }
 
     public function test_a_quiet_chat_gets_time_to_come_back_and_goes_offline_once_its_terminal_is_gone(): void
     {

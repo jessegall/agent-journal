@@ -24,11 +24,13 @@ use Domain\Skills\Overview\SkillOverviewSection;
 use Domain\Skills\States\SkillsRootState;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(SkillsRootState::class)]
 final class SkillsRootStateTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use ReadsOverview;
     use SeedsAccounts;
 
@@ -63,6 +65,25 @@ final class SkillsRootStateTest extends EngineTestCase
         ]);
 
         $this->assertSame([$named], $this->app->make(SkillOverviewSection::class)->linesFor($agent));
+    }
+
+    public function test_the_start_of_a_session_and_the_overview_read_no_text_of_a_skill(): void
+    {
+        $this->actor();
+
+        $agent = $this->agent();
+        $data = CreateSkillData::new(name: 'Tasks', description: 'Read first.', body: '# Tasks', isRequired: true);
+
+        $this->dispatch(new CreateSkillCommand($data));
+
+        $start = $this->queriesOn('skills', fn () => $this->beginSession($agent));
+        $section = $this->app->make(SkillOverviewSection::class);
+        $overview = $this->queriesOn('skills', static fn (): array => $section->linesFor($agent));
+
+        // The start reads the required skills once, and which tools need which skill for the card.
+        $this->assertCount(1, preg_grep('/"is_required"/', $start));
+        $this->assertCount(1, $overview);
+        $this->assertSame([], preg_grep('/select \*|"body"/', [...$start, ...$overview]));
     }
 
     public function test_a_required_skill_read_in_one_session_holds_again_in_the_next_and_can_be_read_again(): void

@@ -57,6 +57,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         $origin = new MessageOrigin(
             workSubjects: $run->subjects(),
             chain: $this->causes->causeInRun($actor, $command->runId, self::chainsOf([$repliesToMessage, ...$named])),
+            writtenAt: $command->writtenAt,
         );
 
         $writtenReplies = $this->writtenRepliesTo(

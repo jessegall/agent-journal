@@ -1,44 +1,21 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import GhostButton from "@components/button/GhostButton.vue";
-import PrimaryButton from "@components/button/PrimaryButton.vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import SectionLine from "@components/list/SectionLine.vue";
 import type { ProjectPluginReleaseData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import PluginBand from "./PluginBand.vue";
 import PluginSection from "./PluginSection.vue";
-import { usePluginSend } from "../composables/pluginSend";
 
 /**
- * The release a project has of a plugin, a newer one to update to, and the one before it. Restore asks again in the same
- * place, since the settings go back with it.
+ * The release a project has of a plugin, a newer one to update to, and the one before it with the way back to it.
  */
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     release: ProjectPluginReleaseData;
     isOn: boolean;
 }>();
-
-// ----------[ State ]----------
-
-const isAsked = ref(false);
-
-// ----------[ Composables ]----------
-
-const send = usePluginSend();
-
-// ----------[ Methods ]----------
-
-function restore(): void {
-    isAsked.value = false;
-
-    const previous = props.release.previous;
-
-    if (previous) send(previous.href);
-}
 </script>
 
 <template>
@@ -56,32 +33,13 @@ function restore(): void {
                     </SecondaryButton>
                 </SectionLine>
             </template>
-            <template v-if="release.previous && isAsked">
-                <li class="border-t border-line py-1.5">
-                    <PluginBand
-                        icon="alert"
-                        tone="warn"
-                        :title="
-                            translate('plugins.frontend.plugin_project_release.ask', {
-                                version: release.previous.name,
-                            })
-                        "
-                        :detail="translate('plugins.frontend.plugin_project_release.settings_too')"
-                    >
-                        <GhostButton size="small" @click="isAsked = false">
-                            {{ translate("core.frontend.words.cancel") }}
-                        </GhostButton>
-                        <PrimaryButton size="small" data-plugin-restore-confirm @click="restore">
-                            {{ translate("plugins.frontend.plugin_project_release.restore") }}
-                        </PrimaryButton>
-                    </PluginBand>
-                </li>
-            </template>
-            <template v-else-if="release.previous">
-                <SectionLine icon="layers" :name="release.previous.name" :line="release.previous.line">
-                    <SecondaryButton size="touch" data-plugin-restore @click="isAsked = true">
-                        {{ translate("plugins.frontend.plugin_project_release.restore") }}
-                    </SecondaryButton>
+            <template v-if="release.previous && release.restore">
+                <SectionLine
+                    icon="layers"
+                    :name="release.previous"
+                    :line="translate('plugins.frontend.plugin_project_release.previous')"
+                >
+                    <PageActionButton :action="release.restore" size="touch" data-plugin-restore />
                 </SectionLine>
             </template>
         </ul>

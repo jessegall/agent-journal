@@ -44,11 +44,20 @@
 
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
 	log_skip @terminal_work
+	@held_terminal_work {
+		method GET
+		path /hooks/journal/terminal-work/*
+		query after=*
+	}
 
 	# Compressing the Mercure stream costs memory per subscriber and enables BREACH-style attacks...
 	@compressible not path /.well-known/mercure
 
 	route {
+		handle @held_terminal_work {
+			reverse_proxy hooks:54711
+		}
+
 		handle @terminal_work {
 			route {
 				header Cache-Control "no-store"
@@ -88,7 +97,7 @@
 				file "{$APP_PUBLIC_PATH}/frankenphp-worker.php"
 				name agents
 				num 4
-				match /agent/* /hooks/* /terminal/* /shell-segments/* /run-texts /file-changes /file-edits/* /machines/* /projects/bundles/* /secret-values/* /line-tokens/* /integrations/imports/credentials
+				match /agent/* /hooks/* /terminal/* /shell-segments/* /run-texts /file-changes /file-edits/* /machines/* /projects/bundles/* /projects/docker /secret-values/* /line-tokens/* /integrations/imports/credentials
 			}
 
 			# What passes a large file on, such as a fetch of Git or the files of a plugin check, holds a worker for as long as

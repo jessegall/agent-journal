@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Live;
 
 use App\Engine\Actors\UserReader;
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\DeferredDisplays;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -13,6 +14,7 @@ use Illuminate\Contracts\Events\Dispatcher;
  * Sends one RecordsChanged broadcast for every event group a committed command changed, to the channels of all
  * users, and one for every record a placed group changed in.
  */
+#[DisplayOnly]
 final readonly class RecordChangeBroadcaster
 {
     /**

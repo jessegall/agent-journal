@@ -8,6 +8,7 @@ use App\Drivers\Exceptions\LockedFileMismatch;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
 use App\Engine\Sessions\Dto\SourceImage;
@@ -17,6 +18,7 @@ use Domain\Toolkits\Commands\ClaimToolkitBuild\ClaimToolkitBuildCommand;
 use Domain\Toolkits\Commands\FinishToolkitAttempt\FinishToolkitAttemptCommand;
 use Domain\Toolkits\Commands\RecordBuildStep\RecordBuildStepCommand;
 use Domain\Toolkits\Commands\RecordProgramProbe\RecordProgramProbeCommand;
+use Domain\Toolkits\Commands\ReturnToolkitBuild\ReturnToolkitBuildCommand;
 use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Dto\AttemptEnd;
 use Domain\Toolkits\Dto\BuildWork;
@@ -72,7 +74,8 @@ final readonly class ToolkitImageInstaller
 
     /**
      * Installs the work's steps, assembles the image, checks its programs and reports the end; an install that failed for good, its files not
-     * the reviewed ones included, ends the attempt as failed and anything else that stops it as interrupted.
+     * the reviewed ones included, ends the attempt as failed and anything else that stops it as interrupted. While another
+     * worker builds an image it needs, the build goes back in the queue.
      *
      * @param  BuildWork  $work
      *
@@ -84,6 +87,10 @@ final readonly class ToolkitImageInstaller
 
         try {
             $image = $this->checkedImage($work, $printed);
+        } catch (DriverImagePreparing) {
+            $this->commands->dispatch(new ReturnToolkitBuildCommand($work->buildId, $work->number, $work->worker()));
+
+            return;
         } catch (ArchiveRefused|ImageBuildFailed|ImageContextRefused|LockedFileMismatch|ReleaseFileRefused $failed) {
             $this->finish($work, self::stoppedBy($failed, $printed, hasFailedInstall: true));
 

@@ -16,9 +16,11 @@ use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\ApprovalAccess;
 use Domain\Automation\Support\HistoryLimit;
 use Domain\Automation\Support\ReachAccess;
+use Domain\Automation\Support\RunWaiterReader;
 use Domain\Automation\Support\RunWorker;
 use Domain\Automation\Support\ServiceRegistry;
 use Domain\Automation\Support\TriggerRegistry;
@@ -36,6 +38,8 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         private ApprovalAccess $approvalAccess,
         private TriggerRegistry $triggers,
         private ServiceRegistry $services,
+        private ActionRegistry $actions,
+        private RunWaiterReader $waiters,
     ) {}
 
     /**
@@ -61,7 +65,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         $callerHasAccess = $this->reachAccess->callerHasAccess($automation, $command->callerActorId);
 
         if (! $automation->stillAsksFor($run) || ! $callerHasAccess || ! $this->reaches($automation, $run)) {
-            $automation->cancel($run, $this->history->kept());
+            $automation->cancel($run, $this->history->kept(), $this->waiters);
 
             return $run;
         }
@@ -74,13 +78,15 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
 
             $automation->lostReach($needsDecision);
 
-            $automation->fail($run, $failure, $this->history->kept());
+            $automation->fail($run, $failure, $this->history->kept(), $this->waiters);
 
             return $run;
         }
 
         foreach ($this->services->obstaclesOf($automation->services(), $automation->homeReference()) as $obstacle) {
-            $automation->fail($run, FailureData::because($obstacle), $this->history->kept());
+            $failure = FailureData::because($obstacle);
+
+            $automation->fail($run, $failure, $this->history->kept(), $this->waiters);
 
             return $run;
         }
@@ -94,7 +100,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         }
 
         foreach ($work as $outcome) {
-            $automation->complete($run, $outcome, $this->history->kept());
+            $automation->complete($run, $outcome, $this->history->kept(), $this->waiters);
         }
 
         return $run;
@@ -120,7 +126,8 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
             return true;
         }
 
-        $place = $automation->reach()->listeningPlace();
+        $reach = $automation->reach($this->actions);
+        $place = $reach->listeningPlace();
 
         foreach ($run->event_subject->map(RecordReference::fromText(...)) as $subject) {
             foreach ($automation->event_key as $key) {

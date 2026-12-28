@@ -48,6 +48,17 @@ final class CheckoutScriptTest extends EngineTestCase
      */
     private const array AUTHOR = ['-c', 'user.email=a@example.com', '-c', 'user.name=A'];
 
+    /**
+     * A cp that shares the blocks of files as far as its caller can see, so the test runs on every disk.
+     */
+    private const string SHARING_COPIER = <<<'SH'
+        for word; do
+            shift
+            [ "$word" = --reflink=always ] || set -- "$@" "$word"
+        done
+        exec /bin/cp "$@"
+        SH;
+
     private string $root;
 
     private string $base;
@@ -91,6 +102,133 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertStringContainsString('branch '.self::BRANCH, $result->output());
         $this->assertStringContainsString(self::BRANCH, $branches);
+    }
+
+    public function test_the_third_worktree_of_a_commit_comes_from_a_clean_copy_and_git_reads_no_file_again(): void
+    {
+        $this->commitFile('plan.md', "one\n");
+
+        $path = $this->pathWithCopier(self::SHARING_COPIER);
+
+        $this->addWorktree('first', $path);
+
+        $this->assertDirectoryDoesNotExist("{$this->root}/clean/{$this->base}/files");
+
+        $this->addWorktree('second', $path);
+
+        $clean = "{$this->root}/clean/{$this->base}";
+
+        $this->assertSame("one\n", File::get("{$clean}/files/plan.md"));
+        $this->assertFileDoesNotExist("{$clean}/files/.git");
+
+        // A file no commit has says whose files the third one gets.
+        File::put("{$clean}/files/from-the-clean-copy", '');
+
+        $this->addWorktree('third', $path);
+
+        $this->assertSame("one\n", File::get("{$this->root}/third/plan.md"));
+        $this->assertFileExists("{$this->root}/third/from-the-clean-copy");
+        $this->assertSame("?? from-the-clean-copy\n", $this->gitIn('third', ['status', '--porcelain']));
+        $this->assertSame('', $this->gitIn('third', ['diff-files']));
+
+        File::put("{$this->root}/third/plan.md", "two\n");
+
+        $this->assertSame("one\n", File::get("{$clean}/files/plan.md"));
+        $this->assertStringContainsString('plan.md', $this->gitIn('third', ['diff-files']));
+    }
+
+    public function test_where_the_disk_shares_no_blocks_git_writes_each_worktree_and_no_clean_copy_is_made(): void
+    {
+        $this->commitFile('plan.md', "one\n");
+
+        $path = $this->pathWithCopier('case " $* " in *reflink*) exit 1 ;; esac; exec /bin/cp "$@"');
+
+        foreach (['first', 'second', 'third'] as $name) {
+            $this->addWorktree($name, $path);
+
+            $this->assertSame("one\n", File::get("{$this->root}/{$name}/plan.md"));
+        }
+
+        $this->assertDirectoryDoesNotExist("{$this->root}/clean/{$this->base}/files");
+    }
+
+    public function test_a_worktree_that_broke_off_is_filled_again_and_one_with_work_is_left_alone(): void
+    {
+        $this->commitFile('plan.md', "one\n");
+
+        $this->runScript('worktree', self::LOCK_REASON)->throw();
+
+        $entry = trim($this->gitIn('tree', ['rev-parse', '--absolute-git-dir']));
+
+        File::delete("{$entry}/index");
+        File::put("{$this->root}/tree/plan.md", "work of the agent\n");
+
+        $this->runScript('worktree', self::LOCK_REASON)->throw();
+
+        $this->assertSame("work of the agent\n", File::get("{$this->root}/tree/plan.md"));
+
+        File::put("{$entry}/journal-filling", '');
+
+        $this->runScript('worktree', self::LOCK_REASON)->throw();
+
+        $this->assertSame("one\n", File::get("{$this->root}/tree/plan.md"));
+        $this->assertFileExists("{$entry}/index");
+        $this->assertFileDoesNotExist("{$entry}/journal-filling");
+    }
+
+    /**
+     * Commits a file, which is what a worktree starts from after that.
+     */
+    private function commitFile(string $name, string $text): void
+    {
+        File::put("{$this->root}/project/{$name}", $text);
+
+        $this->git(['add', $name]);
+        $this->commit($name);
+
+        $this->base = trim($this->git(['rev-parse', 'HEAD'])->output());
+    }
+
+    /**
+     * The path of a script whose cp runs these lines, as only some disks can share the blocks of a file.
+     */
+    private function pathWithCopier(string $lines): string
+    {
+        File::ensureDirectoryExists("{$this->root}/bin");
+        File::ensureDirectoryExists("{$this->root}/clean");
+        File::put("{$this->root}/bin/cp", "#!/bin/sh\n{$lines}\n");
+        File::chmod("{$this->root}/bin/cp", 0755);
+
+        return "{$this->root}/bin:".getenv('PATH');
+    }
+
+    /**
+     * Adds a worktree of that name on a branch of its own, with the clean copies beside it.
+     */
+    private function addWorktree(string $name, string $path): void
+    {
+        File::ensureDirectoryExists("{$this->root}/{$name}");
+
+        $this->scriptProcess('worktree', self::LOCK_REASON, [
+            'PATH' => $path,
+            'SOURCE' => "{$this->root}/{$name}",
+            'BRANCH' => "journal/7/{$name}",
+            'CLEAN' => "{$this->root}/clean",
+        ])->throw();
+    }
+
+    /**
+     * What Git prints in the worktree with the settings an agent has there.
+     *
+     * @param  string  $name
+     * @param  list<string>  $arguments
+     * @return string
+     */
+    private function gitIn(string $name, array $arguments): string
+    {
+        $command = ['git', '-c', 'core.checkStat=minimal', ...$arguments];
+
+        return Process::path("{$this->root}/{$name}")->run($command)->throw()->output();
     }
 
     public function test_git_never_looks_up_the_machine_to_write_down_who_made_the_branch(): void
@@ -283,6 +421,23 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertGreaterThan(2 * 1024 ** 2, (int) substr($result->output(), strlen('size ')));
     }
 
+    public function test_a_worktree_that_changed_since_its_owner_agreed_is_not_removed(): void
+    {
+        $this->runScript('worktree', self::LOCK_REASON)->throw();
+
+        $agreed = $this->fingerprintOfTree();
+
+        File::put("{$this->root}/tree/new.txt", 'work');
+
+        $left = $this->runScript('left', self::LOCK_REASON)->throw()->output();
+        $removed = $this->scriptProcess('unregister', self::LOCK_REASON, ['AGREED' => $agreed]);
+
+        $this->assertStringStartsWith("loose new.txt\n", $left);
+        $this->assertStringContainsString("\nfingerprint ".$this->fingerprintOfTree(), $left);
+        $this->assertSame(6, $removed->exitCode());
+        $this->assertStringContainsString(self::BRANCH, $this->git(['worktree', 'list'])->output());
+    }
+
     public function test_a_worktree_locked_for_something_else_is_not_removed(): void
     {
         $this->runScript('worktree', self::LOCK_REASON);
@@ -303,6 +458,30 @@ final class CheckoutScriptTest extends EngineTestCase
      */
     private function runScript(string $mode, string $lockReason, int $userId = 0): ProcessResult
     {
+        $agreed = $mode === 'unregister' ? ['AGREED' => $this->fingerprintOfTree()] : [];
+
+        return $this->scriptProcess($mode, $lockReason, $agreed, $userId);
+    }
+
+    /**
+     * The fingerprint of all the worktree holds now.
+     */
+    private function fingerprintOfTree(): string
+    {
+        return trim(Str::after($this->scriptProcess('contents', self::LOCK_REASON, [])->output(), 'fingerprint '));
+    }
+
+    /**
+     * The same, with these values in place of the usual ones.
+     *
+     * @param  string  $mode
+     * @param  string  $lockReason
+     * @param  array<string, string>  $values
+     * @param  int  $userId
+     * @return ProcessResult
+     */
+    private function scriptProcess(string $mode, string $lockReason, array $values, int $userId = 0): ProcessResult
+    {
         $guides = [];
 
         foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
@@ -321,6 +500,7 @@ final class CheckoutScriptTest extends EngineTestCase
             'CHECKOUT' => 's1',
             'CHECKOUTS' => 's1',
             'IS_NEW' => 'yes',
+            ...$values,
         ])->run(['setpriv', "--reuid={$userId}", '--clear-groups', 'sh', base_path(self::SCRIPT)]);
     }
 

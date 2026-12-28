@@ -30,6 +30,7 @@ final class LinkProjectFolderControllerTest extends EngineTestCase
 
         $response->assertOk()->assertSeeText("key={$key}");
         $this->assertSame('/Users/someone/journal', $link->folder->get());
+        $this->assertTrue($link->remote->isEmpty());
     }
 
     public function test_a_wrong_code_is_refused(): void

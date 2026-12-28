@@ -18,7 +18,7 @@ You choose where it works: on the server, or in a terminal on your own machine. 
 
 - **Write on.** Your message reaches the agent while it works. You do not have to wait for its answer.
 - **Stop** ends what it does now, with every process it has running or in the line. What it wrote so far stays, and it goes on with your next message.
-- **What it does** stands in the chat: the files it changes, the commands it runs and the subagents it starts.
+- **What it does** stands in the chat: the files it changes, the processes it runs and the subagents it starts.
 
 ## Files
 

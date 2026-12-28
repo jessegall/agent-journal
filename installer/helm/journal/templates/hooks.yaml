@@ -14,6 +14,8 @@ spec:
       annotations: {journal-commit: {{ .Values.commit | quote }}}
     spec:
       {{- include "journal.pod" . | nindent 6 }}
+      volumes:
+        - {name: work-data, persistentVolumeClaim: {claimName: work-data-journal-0, readOnly: true}}
       securityContext:
         {{- with .Values.appArmor }}
         appArmorProfile: {type: {{ . }}}
@@ -32,6 +34,7 @@ spec:
             - {name: APP_ENV, value: production}
             - {name: SERVER_HOST, value: 0.0.0.0}
             - {name: SERVER_PORT, value: "54711"}
+            - {name: JOURNAL_TERMINAL_WORK, value: /terminal-work}
             - {name: DB_HOST, value: postgres}
             - {name: DB_PORT, value: "5432"}
             - {name: DB_DATABASE, value: journal}
@@ -40,6 +43,8 @@ spec:
               valueFrom:
                 secretKeyRef: {name: journal-app, key: APP_KEY}
           ports: [{containerPort: 54711}]
+          volumeMounts:
+            - {name: work-data, subPath: output/terminal-work, mountPath: /terminal-work, readOnly: true}
           lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
           readinessProbe: {httpGet: {path: /up, port: 54711}, periodSeconds: 5, timeoutSeconds: 5}
           livenessProbe: {httpGet: {path: /up, port: 54711}, periodSeconds: 30, timeoutSeconds: 10, failureThreshold: 6}

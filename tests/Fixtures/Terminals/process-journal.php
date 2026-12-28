@@ -16,6 +16,7 @@ declare(strict_types=1);
 $path = parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $line = [
     'path' => $path,
+    'query' => $_SERVER['QUERY_STRING'] ?? '',
     'authorization' => $_SERVER['HTTP_AUTHORIZATION'] ?? '',
     'body' => file_get_contents('php://input'),
     'questionEnded' => $_SERVER['HTTP_JOURNAL_QUESTION_ENDED'] ?? '',
@@ -121,20 +122,6 @@ if ($path === '/hooks/journal/terminal-subagents') {
     echo json_encode(['subagents' => [['session' => getenv('SUBAGENT_SESSION')]]]);
 
     return;
-}
-
-if ($path === '/hooks/journal/wake') {
-    $isStartWaiting = getenv('PROCESS_COMMAND') !== false && ! file_exists($given);
-
-    if ($isStartWaiting || $isQueuedWaiting) {
-        header('Journal-Poll-Processes: yes');
-    } elseif (getenv('WAKE_STATUS') !== false) {
-        http_response_code((int) getenv('WAKE_STATUS'));
-
-        return;
-    } else {
-        usleep(250_000);
-    }
 }
 
 $isFirstReport = getenv('IS_BUSY') !== false && ! file_exists("{$given}-report");

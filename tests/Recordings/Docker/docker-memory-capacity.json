@@ -1,0 +1,8 @@
+[
+    {
+        "arguments": ["info", "--format", "{{.MemTotal}}"],
+        "output": "8589934592\n",
+        "error": "",
+        "exit": 0
+    }
+]

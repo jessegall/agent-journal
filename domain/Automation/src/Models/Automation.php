@@ -40,7 +40,6 @@ use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Dto\DraftedAutomation;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CatchUp;
-use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Enums\RunCause;
@@ -57,14 +56,14 @@ use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Concerns\Api\AutomationRelationApi;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\ActionRegistry;
+use Domain\Automation\Support\AutomationObserver;
 use Domain\Automation\Support\EditorAccess;
 use Domain\Automation\Support\Reach;
 use Domain\Automation\Support\RunWaiterReader;
-use Domain\Automation\Support\SaidWordsCache;
 use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Support\SpokenWords;
 use Domain\Automation\Support\Timetable;
-use Illuminate\Container\Container;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -111,6 +110,7 @@ use Override;
  * @property ClearableOption<CheckStateData> $check_state
  * @property ClearableOption<string> $set_from
  * @property array<string, array<string, mixed>> $integrations
+ * @property bool $check_started
  * @property-read Collection<int, AutomationRun> $runs
  * @property-read int|null $runs_count
  * @property-read Collection<int, AutomationRun> $runsWaiting
@@ -141,6 +141,7 @@ use Override;
 #[Table('automations')]
 #[SequenceNumber('number')]
 #[ReloadSignal(AutomationEvent::class)]
+#[ObservedBy(AutomationObserver::class)]
 final class Automation extends RootModel implements ApiRecordProvider
 {
     use AutomationRelationApi;
@@ -170,6 +171,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         'history_version' => 0,
         'decision' => ReachDecision::None,
         'integrations' => '{}',
+        'check_started' => false,
     ];
 
     /**
@@ -185,6 +187,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         'set_from',
         'check_at',
         'check_attempt',
+        'check_started',
         'check_state',
         'said_actor_id',
         'said_word',
@@ -241,20 +244,10 @@ final class Automation extends RootModel implements ApiRecordProvider
             'set_from' => ClearableOption::class,
             'check_at' => ClearableOption::class,
             'check_attempt' => ClearableOption::class,
+            'check_started' => 'boolean',
             'check_state' => ClearableOption::asCast(CheckStateData::class),
             'integrations' => 'array',
         ];
-    }
-
-    /**
-     * Has the next message look again whether an automation waits for words, after each change that is stored.
-     */
-    #[Override]
-    protected static function booted(): void
-    {
-        self::saved(self::forgetWaitingWords(...));
-
-        self::deleted(self::forgetWaitingWords(...));
     }
 
     // ----------[ Constructors ]----------
@@ -594,15 +587,19 @@ final class Automation extends RootModel implements ApiRecordProvider
 
     /**
      * Counts the reservation from now, as the job of the attempt begins; the time it stood in the line is no time of the
-     * check. Nothing changes for an attempt that was replaced.
-     *
-     * @param  string  $attempt
+     * check. Nothing changes once the attempt began.
      */
-    public function beginCheck(string $attempt): void
+    public function beginCheck(): bool
     {
-        if ($this->check_attempt->select($attempt)->isDefined()) {
-            $this->reserveCheck();
+        if ($this->check_attempt->isEmpty() || $this->check_started) {
+            return false;
         }
+
+        $this->check_started = true;
+
+        $this->reserveCheck();
+
+        return true;
     }
 
     /**
@@ -627,32 +624,13 @@ final class Automation extends RootModel implements ApiRecordProvider
             ->getOrElse(false);
 
         $now = CarbonImmutable::now();
-        $waiting = $result->status === CheckStatus::Waiting;
+        $waiting = $result->status->isUnfinished();
         $failed = $result->status->isFailure();
 
         $isCurrent = $this->edited_version === $version;
 
-        if ($isCurrent && ! $waiting) {
-            $this->check_state = CheckStateData::from([
-                'result' => $result,
-                'at' => $now->toIso8601String(),
-                'wasFailing' => $failed,
-            ]);
-        } elseif ($isCurrent) {
-            $output = $this->check_state->map(static fn (CheckStateData $state): string => $state->result->output);
-
-            $waitingResult = CheckResultData::from([
-                'status' => CheckStatus::Waiting,
-                'output' => $output->getOrElse(''),
-            ]);
-
-            $at = $this->check_state->map(static fn (CheckStateData $state): string => $state->at)->getOrElse('');
-
-            $this->check_state = CheckStateData::from([
-                'result' => $waitingResult,
-                'at' => $at,
-                'wasFailing' => $hadFailed,
-            ]);
+        if ($isCurrent) {
+            $this->check_state = $this->checkStateAfter($result, $now);
         }
 
         $this->scheduleCheck($waiting && $isCurrent);
@@ -729,14 +707,16 @@ final class Automation extends RootModel implements ApiRecordProvider
      * Ends the run with the receipt of its work, after which an automation that is on without a next time is done. Of the
      * runs that ended it keeps so many of the newest ones.
      */
-    public function complete(AutomationRun $run, OutcomeData $outcome, int $kept): void
+    public function complete(AutomationRun $run, OutcomeData $outcome, int $kept, RunWaiterReader $waiters): void
     {
         $run->succeed($outcome);
 
+        $waitingActorIds = $waiters->actorIdsFor([$run->id]);
+
         if ($this->status->is(AutomationStatus::On) && $this->isFinishedAfterRun()) {
-            $this->settle($run, AutomationStatus::Done);
+            $this->settle($run, AutomationStatus::Done, $waitingActorIds);
         } else {
-            $this->raiseEndOf($run);
+            $this->raiseEndOf($run, $waitingActorIds);
         }
 
         $this->keepNewestRuns($kept);
@@ -746,14 +726,16 @@ final class Automation extends RootModel implements ApiRecordProvider
      * Ends the run as failed, after which the automation needs someone to look at it, unless it is off. Of the runs that
      * ended it keeps so many of the newest ones.
      */
-    public function fail(AutomationRun $run, FailureData $failure, int $kept): void
+    public function fail(AutomationRun $run, FailureData $failure, int $kept, RunWaiterReader $waiters): void
     {
         $run->fail($failure);
 
+        $waitingActorIds = $waiters->actorIdsFor([$run->id]);
+
         if ($this->stillAsksFor($run) && $this->status->isNotOneOf(AutomationStatus::Off, AutomationStatus::Trial)) {
-            $this->settle($run, AutomationStatus::NeedsYou);
+            $this->settle($run, AutomationStatus::NeedsYou, $waitingActorIds);
         } else {
-            $this->raiseEndOf($run);
+            $this->raiseEndOf($run, $waitingActorIds);
         }
 
         $this->keepNewestRuns($kept);
@@ -762,28 +744,28 @@ final class Automation extends RootModel implements ApiRecordProvider
     /**
      * Ends a run the automation no longer calls for. Of the runs that ended it keeps so many of the newest ones.
      */
-    public function cancel(AutomationRun $run, int $kept): void
+    public function cancel(AutomationRun $run, int $kept, RunWaiterReader $waiters): void
     {
         $run->cancel();
 
-        $this->raiseEndOf($run);
+        $waitingActorIds = $waiters->actorIdsFor([$run->id]);
+
+        $this->raiseEndOf($run, $waitingActorIds);
 
         $this->keepNewestRuns($kept);
     }
 
     /**
-     * {@inheritDoc}
+     * Removes the automation and releases the actors waiting for its runs.
      */
-    #[Override]
-    public function delete(): bool
+    public function remove(RunWaiterReader $waiters): void
     {
         $runIds = $this->runsWaiting()->pluck('id')->map(strval(...))->values()->all();
-        $waitingActorIds = app(RunWaiterReader::class)->actorIdsFor($runIds);
-        $deleted = (bool) parent::delete();
+        $waitingActorIds = $waiters->actorIdsFor($runIds);
+
+        $this->delete();
 
         $this->raise(new AutomationDeleted($this->id, $this->place, $waitingActorIds));
-
-        return $deleted;
     }
 
     // ----------[ Relations ]----------
@@ -895,6 +877,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $id = (string) Str::ulid();
 
         $this->check_attempt = $id;
+        $this->check_started = false;
 
         $this->reserveCheck();
 
@@ -915,9 +898,8 @@ final class Automation extends RootModel implements ApiRecordProvider
     /**
      * Where the current definition reads and writes.
      */
-    public function reach(): Reach
+    public function reach(ActionRegistry $actions): Reach
     {
-        $actions = Container::getInstance()->make(ActionRegistry::class);
         $chatId = $actions->chatReachedBy($this->action->key, $this->action->input);
 
         return Reach::of($this->trigger, $this->homeReference(), $chatId);
@@ -1097,11 +1079,29 @@ final class Automation extends RootModel implements ApiRecordProvider
     // ----------[ Internals ]----------
 
     /**
+     * The state of the check with the result: that of the last one goes on while the check still has to end.
+     */
+    private function checkStateAfter(CheckResultData $result, CarbonImmutable $moment): CheckStateData
+    {
+        $ended = CheckStateData::endedAt($moment, $result);
+
+        if (! $result->status->isUnfinished()) {
+            return $ended;
+        }
+
+        return $this->check_state
+            ->map(static fn (CheckStateData $last): CheckStateData => $last->whileWaiting($result))
+            ->getOrElse($ended);
+    }
+
+    /**
      * The refusal of a stale change, without the name of a definition that reaches another inbox.
      */
     private function changedMeanwhile(): AutomationRefused
     {
-        if ($this->reach()->leavesHome()) {
+        $triggerReach = Reach::of($this->trigger, $this->homeReference());
+
+        if ($triggerReach->leavesHome() || $this->destination->isDefined()) {
             return AutomationRefused::changedMeanwhile(__('automation.restricted'));
         }
 
@@ -1152,9 +1152,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private function keepReach(Actor $editor, EditorAccess $access): void
     {
-        $reach = $this->reach();
-
-        $access->assertMaySet($editor, $reach);
+        $reach = $access->reachToSet($editor, $this->trigger, $this->action, $this->homeReference());
 
         $this->editor_actor_id = $editor->actorId();
         $this->said_place = $reach->source->map(static fn (RecordReference $place): string => $place->toText());
@@ -1480,20 +1478,29 @@ final class Automation extends RootModel implements ApiRecordProvider
 
     /**
      * Takes the status the end of the run leaves it in.
+     *
+     * @param  AutomationRun  $run
+     * @param  AutomationStatus  $status
+     * @param  list<string>  $waitingActorIds
+     * @return void
      */
-    private function settle(AutomationRun $run, AutomationStatus $status): void
+    private function settle(AutomationRun $run, AutomationStatus $status, array $waitingActorIds): void
     {
         $this->status = $status;
 
         $this->saveNextVersion();
 
-        $this->raiseEndOf($run);
+        $this->raiseEndOf($run, $waitingActorIds);
     }
 
     /**
      * Raises that the run ended.
+     *
+     * @param  AutomationRun  $run
+     * @param  list<string>  $waitingActorIds
+     * @return void
      */
-    private function raiseEndOf(AutomationRun $run): void
+    private function raiseEndOf(AutomationRun $run, array $waitingActorIds = []): void
     {
         $this->advanceHistory();
 
@@ -1504,7 +1511,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $run->status,
             $run->version,
             $run->receipt,
-            app(RunWaiterReader::class)->actorIdsFor([$run->id]),
+            $waitingActorIds,
         );
 
         $this->raise($event);
@@ -1518,17 +1525,6 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->history_version++;
 
         $this->save();
-    }
-
-    /**
-     * Forgets whether an automation waits for words once the change is saved, as an answer read before that is the old
-     * one.
-     */
-    private static function forgetWaitingWords(self $automation): void
-    {
-        $waiting = app(SaidWordsCache::class);
-
-        $automation->getConnection()->afterCommit($waiting->forget(...));
     }
 
     /**

@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Commands\DispatchAgent;
 
-use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Contracts\Journal;
-use App\Engine\Drivers\Accounts\AccountFilters;
-use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -27,11 +23,13 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AssignmentFilters;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Contracts\AgentStarter;
-use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Contracts\HostStartDriver;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentChoice;
+use Domain\Core\Agents\Dto\BesideRun;
+use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Delegation\Contracts\DispatchExtension;
 use Domain\Delegation\Data\DispatchAgentData;
@@ -55,7 +53,6 @@ final readonly class DispatchAgentHandler extends CommandHandler
     public function __construct(
         private CurrentRun $current,
         private AgentsApi $agents,
-        private ActorUserReader $users,
         private ProfilesApi $profiles,
         private ProjectsApi $projects,
         private ToolkitsApi $toolkits,
@@ -64,11 +61,10 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private Journal $journal,
         private AccountProviderRegistry $providers,
         private DispatchPermission $permission,
-        private AccountsApi $accounts,
     ) {}
 
     /**
-     * The receipt of the new child agent, or the first receipt of the same request; a child agent that changes files
+     * The receipt of the new child agent, or the first receipt of the same request, also when both came at once; a child agent that changes files
      * gets a separate copy of the project on its own branch. Refused when the parent's own profile allows no child
      * agent.
      */
@@ -142,15 +138,11 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $profile->writesFiles() && self::worksInProject($run),
         );
 
-        $runner = $machine->isDefined() ? new None() : $this->runnerFor($data, $place, $host);
-        $options = $choice->startOptions($data->role, $mode->is(WorkspaceMode::Worktree));
+        $agentPlace = $machine->isDefined() ? new OnServer() : $this->agentPlaceFor($data, $place, $mode, $host);
 
         $conversation = $machine
             ->map($this->startOnMachine($actor, ?, $origin, $choice, $data))
-            ->orElse($runner->map(static fn (AgentStarter $runner): StartedConversationData => (
-                $runner->start($place->actorId, $options)
-            )))
-            ->getOrCall(fn (): StartedConversationData => $this->start($choice, $data, $parent));
+            ->getOrCall(fn (): StartedConversationData => $this->startAt($agentPlace, $choice, $data->role));
 
         $this->profiles->addAgent($profile->id, $conversation->agentActorId);
 
@@ -160,15 +152,26 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $child = $this->agents->findFirst(AgentFilters::forActors($conversation->agentActorId))->get();
 
-        $work = implode("\n\n", [$data->work, ...$texts]);
-
-        $this->assign($child, $conversation->inbox->id, $work, $parent, $request, $choice, $mode);
+        $this->agents->assign(
+            $parent->id,
+            $child->id,
+            $conversation->inbox->id,
+            implode("\n\n", [$data->work, ...$texts]),
+            $request->subject,
+            $request->requestDigest,
+            $request->inputDigest,
+            $choice->driver->key(),
+            $choice->model,
+            $choice->effort,
+            $mode->value,
+            $conversation->placement,
+        );
 
         foreach ($extensions as $extension) {
             $extension->handOver($data, $child);
         }
 
-        if ($runner->isDefined() || $machine->isDefined()) {
+        if ($machine->isDefined() || ! $agentPlace instanceof OnServer) {
             $checkout = new None();
         } else {
             $checkout = $this->projects->startCheckout(
@@ -207,82 +210,57 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * What runs the child agent outside the journal's containers; none for one with an image, which only a container
-     * has. An agent on the user's machine whose terminal is away gets no child agent in a container instead.
+     * Where the child agent runs: beside the run when a terminal there offers that, or else in the journal's containers.
+     * One with an image only runs in a container, and one of an agent whose terminal is away waits for that terminal.
      *
      * @param  DispatchAgentData  $data
      * @param  RunOrigin  $place
+     * @param  WorkspaceMode  $mode
      * @param  Option<DriverRunContract>  $host  the active run at that place
-     * @return Option<AgentStarter>
+     * @return AgentPlace
      */
-    private function runnerFor(DispatchAgentData $data, RunOrigin $place, Option $host = new None()): Option
-    {
+    private function agentPlaceFor(
+        DispatchAgentData $data,
+        RunOrigin $place,
+        WorkspaceMode $mode,
+        Option $host = new None(),
+    ): AgentPlace {
         if ($data->imageChoice()->isDefined()) {
-            return new None();
+            return new OnServer();
         }
 
-        $runner = $this->runners->runnerForChildrenOf($place->actorId);
+        $hosts = $this->journal->extensions()->implementing(HostStartDriver::class)->make();
+
+        if (array_any($hosts, static fn (HostStartDriver $driver): bool => $driver->offersHost($place))) {
+            return new BesideRun($place, $mode->is(WorkspaceMode::Worktree));
+        }
 
         $isAtTerminal = $host
             ->filter(static fn (DriverRunContract $run): bool => $run->type->is(DriverRunType::Terminal))
             ->isDefined();
 
-        if ($runner->isEmpty() && $isAtTerminal) {
+        if ($isAtTerminal) {
             throw DelegationRefused::terminalAway();
         }
 
-        return $runner;
+        return new OnServer();
     }
 
     /**
-     * Creates the child agent in the journal's containers, on the newest account of the chosen driver that the parent
-     * may use.
+     * Starts the child agent at the place, on an account that place may choose.
      */
-    private function start(
-        AgentChoice $choice,
-        DispatchAgentData $data,
-        AgentContract $parent,
-    ): StartedConversationData {
-        $userId = $this->users->userIdOf($parent->actorId);
-
-        $filters = AccountFilters::offeredTo($choice->driver, $userId, new Some($parent->accountId));
-        $role = Option::fromValue($data->role);
-
-        return $this->accounts->findFirst($filters)
-            ->map(fn (AccountContract $account): StartedConversationData => $this->agents->startConversation(
-                $account->id,
-                label: $data->role,
-                driver: $choice->driver->agentDriver(),
-                model: $choice->model,
-                effort: $choice->effort,
-                role: $role,
-            ))
-            ->getOrThrow(DelegationRefused::noAccount());
-    }
-
-    /**
-     * Writes the work to the child agent and records the assignment under the request.
-     */
-    private function assign(
-        AgentContract $child,
-        string $inboxId,
-        string $work,
-        AgentContract $parent,
-        DispatchRequest $request,
-        AgentChoice $choice,
-        WorkspaceMode $mode,
-    ): void {
-        $receipt = AssignmentReceiptData::new(
-            $request->subject,
-            $request->requestDigest,
-            $request->inputDigest,
-            $choice->driver->key(),
+    private function startAt(AgentPlace $place, AgentChoice $choice, string $role): StartedConversationData
+    {
+        $started = $this->agents->start(
+            $place,
+            $choice->driver,
             $choice->model,
             $choice->effort,
-            $mode->value,
+            $role,
+            role: new Some($role),
         );
 
-        $this->agents->assign($parent->id, $child->id, $inboxId, $work, $receipt);
+        return $started->conversation();
     }
 
     /**

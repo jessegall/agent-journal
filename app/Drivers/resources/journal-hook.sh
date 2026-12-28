@@ -40,7 +40,7 @@ REPLY_FACTS='if length == 1 then .[0] else empty end
     | select((.stdout // "" | type) == "string" and (.stderr // "" | type) == "string")
     | select(.exitCode == 0 or .exitCode == 1 or .exitCode == 2)
     | @sh "REPLY_CODE=\(.exitCode)",
-      @sh "REPLY_FOLLOWS=\(.follows // [] | length > 0)",
+      @sh "REPLY_FOLLOWS=\(.follows // [] | map(strings | select(startswith("/") and (contains("\n") | not))) | join("\n"))",
       @sh "REPLY_PRINTS=\((.stdout // "") != "")",
       @sh "REPLY_WARNS=\((.stderr // "") != "")"'
 
@@ -70,8 +70,8 @@ LAG_FILES=20
 main() {
     local protocol hook_type failure=1 blocking limit=$HOOK_SECONDS folder
     HOOK_MOMENT='' HOOK_AGENT='' HOOK_SESSION='' HOOK_TRANSCRIPT='' HOOK_FOLDER='' HOOK_TOOL='' HOOK_CALL=''
-    HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false SENT_FOLDER=''
-    REPLY_CODE='' REPLY_FOLLOWS=false REPLY_PRINTS=false REPLY_WARNS=false
+    HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false
+    REPLY_CODE='' REPLY_FOLLOWS='' REPLY_PRINTS=false REPLY_WARNS=false
     protocol=$1
     hook_type=$2
     # Drivers run a tool unless its hook ends 2; elsewhere 2 would block a stop, so other moments fail with 1. A tool waits
@@ -96,6 +96,7 @@ main() {
         limit=$PANIC_SECONDS
     fi
     if [ "$IN_PANIC" = yes ] && [ "$hook_type" != PreToolUse ]; then
+        SENT_FOLDER=$folder
         trap - EXIT
         relay_afterwards "$protocol" "$hook_type" "$folder" < /dev/null > /dev/null 2>&1 &
         exit 0
@@ -106,9 +107,8 @@ main() {
 # Sends a hook that nobody waits for, in half a minute at most, and removes its folder:
 #   relay_afterwards <protocol> <type> <folder>
 relay_afterwards() {
-    SENT_FOLDER=$3
     trap 'rm -rf -- "$SENT_FOLDER"' EXIT
-    answer_hook "$1" "$2" "$SENT_FOLDER" 30 0 0
+    answer_hook "$1" "$2" "$3" 30 0 0
 }
 
 # Has the journal answer the hook, and gives its answer to the driver:
@@ -144,7 +144,7 @@ answer_hook() {
     verify_status "$status" "$failure"
     keep_driver_facts "$folder/received"
     read_reply "$folder/reply" || fail "the journal's reply was unreadable" "$failure"
-    [ "$REPLY_CODE" != 0 ] || follow_files "$hook_type" "$folder/reply"
+    [ "$REPLY_CODE" != 0 ] || follow_files "$hook_type" "$protocol"
     play_reply "$folder/reply"
 }
 
@@ -448,26 +448,55 @@ keep_session() {
     printf '%s\n' "$HOOK_SESSION" > "$JOURNAL_SESSION_FILE"
 }
 
-# Follows the files a shell line may change, for a driver that does not list them itself: their texts are kept before the
-# line runs, and a script of its own (journal-file-report.sh) reports what differs once it ended. No tool waits for that
-# script: follow_files <moment> <the journal's reply>
+# Keeps the edits the driver may not report. A separate script reports what differs once the line ends:
+#   follow_files <moment> <protocol>
 follow_files() {
     case "$1" in
-        PreToolUse) [ "$REPLY_FOLLOWS" != true ] || keep_files "$2" || : ;;
+        PreToolUse) [ -z "$REPLY_FOLLOWS" ] || keep_files "$2" || : ;;
         PostToolUse*) report_files ;;
         UserPromptSubmit | Stop | SubagentStop) forget_files ;;
     esac
 }
 
-# Keeps the named files as they are now, one byte more than can be shown of a large one, so that is seen: keep_files <reply>
+# Keeps the named files up to one byte more than can be shown. Claude already reports files in its starting repository:
+#   keep_files <protocol>
 keep_files() {
-    local kept path number=0
-    kept=$(name_kept) && (umask 077 && mkdir -p "$kept") || return 1
-    jq -r '.follows[]' "$1" > "$kept/names"
+    local kept='' path number=0
     while IFS= read -r path; do
+        if [ "$1" = claude ]; then
+            crosses_repository "$HOOK_FOLDER" "${path%/*}" || continue
+        fi
+
+        if [ -z "$kept" ]; then
+            kept=$(name_kept) && (umask 077 && mkdir -p "$kept") || return 1
+            : > "$kept/names"
+        fi
+
+        printf '%s\n' "$path" >> "$kept/names"
         number=$((number + 1))
         [ ! -f "$path" ] || [ -L "$path" ] || head -c 1048577 < "$path" > "$kept/$number" 2> /dev/null || :
-    done < "$kept/names"
+    done <<EOF
+$REPLY_FOLLOWS
+EOF
+}
+
+# Whether a named destination is in a repository distinct from where the line started.
+crosses_repository() {
+    local folder repository='' start=''
+    [ "${1%/}" != "${2%/}" ] || return 1
+    for folder in "${1%/}" "${2%/}"; do
+        start=$repository
+        repository=''
+        case "$folder" in /*) ;; *) continue ;; esac
+        while [ -n "$folder" ]; do
+            if [ -e "$folder/.git" ]; then
+                repository=$folder
+                break
+            fi
+            folder=${folder%/*}
+        done
+    done
+    [ -n "$repository" ] && [ "$repository" != "$start" ]
 }
 
 # In the background goes the command alone: a whole line there would keep the hook's output open until it ends, and a

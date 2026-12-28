@@ -25,7 +25,7 @@ final class FrontDoorTest extends EngineTestCase
     private const string MACHINES = '.docker/web/ConnectCaddyfile';
 
     /**
-     * What programs and agents call with a key of their own, which no page needs.
+     * What programs and agents call with a key of their own, which no page needs, and the first setup, open to anyone.
      *
      * @var list<string>
      */
@@ -36,9 +36,14 @@ final class FrontDoorTest extends EngineTestCase
         '/line-tokens/*',
         '/machines/connect',
         '/machines/next',
+        '/projects/docker',
         '/secret-values/*',
         '/setup',
-        '/setup/*',
+        '/setup/code',
+        '/setup/email',
+        '/setup/name',
+        '/setup/open/*',
+        '/setup/password',
         '/shell-segments/*',
         '/terminal/*',
     ];

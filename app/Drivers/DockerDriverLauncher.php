@@ -83,6 +83,11 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     private const int KEEPING_OPEN = 2;
 
     /**
+     * The program that stands at the socket of the project's Docker while that does not run (journal-docker-door.sh).
+     */
+    private const string DOCKER_DOOR = 'journal-docker-door';
+
+    /**
      * The same, with the driver in a pseudo-terminal of its own session, so it runs as it does for a user.
      */
     private const array TERMINAL_COMMAND = [
@@ -155,8 +160,16 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     {
         return $this->docker->inspectNamed(new AgentContainer($actorId)->name())
             ->filter(static fn (ContainerInspection $found): bool => $found->isRunning())
-            ->filter(fn (ContainerInspection $found): bool => $this->docker->programCountOf($found->id) > self::KEEPING_OPEN)
+            ->filter(fn (ContainerInspection $found): bool => $this->programCountIn($found) > self::KEEPING_OPEN)
             ->isDefined();
+    }
+
+    /**
+     * How many programs run in the container, without the one that waits for the first use of the project's Docker.
+     */
+    private function programCountIn(ContainerInspection $container): int
+    {
+        return $this->docker->programCountOf($container->id, self::DOCKER_DOOR);
     }
 
     /**

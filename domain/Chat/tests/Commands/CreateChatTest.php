@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Commands;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\Model;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Domains\Paginated;
 use App\Engine\Options\Some;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
@@ -105,6 +106,39 @@ final class CreateChatTest extends EngineTestCase
         $this->dispatch(new CreateChatCommand($accountId, $data));
 
         $this->assertNotRaised(ChatStartedInProject::class);
+    }
+
+    public function test_a_chat_that_starts_empty_opens_no_run_and_writes_no_message(): void
+    {
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
+
+        $this->dispatch(new CreateChatCommand($this->codexAccount('Work'), $data));
+
+        $this->assertDatabaseCount('agents', 1);
+        $this->assertDatabaseCount('driver_runs', 0);
+        $this->assertDatabaseCount('messages', 0);
+        $this->assertDatabaseCount('agent_assignments', 0);
+    }
+
+    public function test_a_machine_is_refused_where_no_part_of_the_journal_has_machines(): void
+    {
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
+        $projectId = (string) Str::ulid();
+
+        $command = new CreateChatCommand(
+            $this->codexAccount('Work'),
+            $data,
+            new Some($projectId),
+            machine: new Some('Atlas'),
+        );
+
+        $this->assertThrows(
+            fn () => $this->dispatch($command),
+            static fn (DomainRefusal $refused): bool => $refused->field()->isSameAs(new Some('machine')),
+        );
+
+        $this->assertDatabaseCount('agents', 0);
+        $this->assertDatabaseCount('inboxes', 0);
     }
 
     public function test_a_chat_on_an_unknown_account_is_refused_and_creates_nothing(): void

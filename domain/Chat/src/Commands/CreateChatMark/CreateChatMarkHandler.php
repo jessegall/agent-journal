@@ -15,13 +15,14 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Jobs\ShowChatStep;
 use Domain\Chat\Models\ChatMark;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Generator;
 
 #[Handles(CreateChatMarkCommand::class)]
 final readonly class CreateChatMarkHandler extends CommandHandler
 {
-    public function __construct(private CurrentRun $run) {}
+    public function __construct(private CurrentRun $run, private AgentActorType $agents) {}
 
     /**
      * Creates the chat mark for the actor, and sends the line of a step to the open pages.
@@ -38,9 +39,9 @@ final readonly class CreateChatMarkHandler extends CommandHandler
         Option $toolCall,
         CreateChatMarkData $data,
     ): Generator {
-        $writer = new MarkWriter($this->run->subject());
+        $writer = new MarkWriter($actor, $this->agents, $this->run->subject());
 
-        $mark = ChatMark::create($actor, $inbox, $writer, $toolCall, $data);
+        $mark = ChatMark::create($inbox, $writer, $toolCall, $data);
 
         if ($mark->isStep()) {
             yield new ShowChatStep($mark->inbox_id, $mark->id, $mark->actor_id);

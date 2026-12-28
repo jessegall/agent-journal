@@ -35,6 +35,13 @@ final class CurrentWalk implements Contracts\CurrentWalk
      */
     private Option $number;
 
+    /**
+     * What was read in the walk that began last, and in one it interrupted since, by the number of the walk and a key.
+     *
+     * @var array<int, array<string, mixed>>
+     */
+    private array $read = [];
+
     public function __construct()
     {
         $this->number = new None();
@@ -44,9 +51,13 @@ final class CurrentWalk implements Contracts\CurrentWalk
      * {@inheritDoc}
      */
     #[Override]
-    public function number(): Option
+    public function remember(string $key, Closure $read): mixed
     {
-        return $this->number;
+        foreach ($this->number as $number) {
+            return $this->read[$number][$key] ??= $read();
+        }
+
+        return $read();
     }
 
     /**
@@ -56,7 +67,7 @@ final class CurrentWalk implements Contracts\CurrentWalk
      */
     public function during(Closure $walk): void
     {
-        $this->walks++;
+        $this->startNext();
 
         $this->underNumber($walk);
 
@@ -64,11 +75,29 @@ final class CurrentWalk implements Contracts\CurrentWalk
     }
 
     /**
+     * Runs work that is no walk of a stack, such as an overview, as one: its parts share what they read, and nothing goes
+     * on in it afterwards.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public function alone(Closure $work): mixed
+    {
+        $this->startNext();
+
+        $this->isClosed = true;
+
+        return $this->underNumber($work);
+    }
+
+    /**
      * Begins a walk of several parts, each run by goOn, which share what they read.
      */
     public function begin(): void
     {
-        $this->walks++;
+        $this->startNext();
 
         $this->isClosed = false;
     }
@@ -85,7 +114,7 @@ final class CurrentWalk implements Contracts\CurrentWalk
     public function goOn(Closure $work): mixed
     {
         if ($this->isClosed) {
-            $this->walks++;
+            $this->startNext();
         }
 
         return $this->underNumber($work);
@@ -97,6 +126,16 @@ final class CurrentWalk implements Contracts\CurrentWalk
     public function close(): void
     {
         $this->isClosed = true;
+    }
+
+    /**
+     * Gives the next walk a number of its own, and lets go of what was read before it.
+     */
+    private function startNext(): void
+    {
+        $this->walks++;
+
+        $this->read = [];
     }
 
     /**

@@ -6,6 +6,7 @@ namespace App\Engine\States\Listeners;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\SelectiveListener;
 use App\Engine\Options\Option;
 use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
 use App\Engine\States\Contracts\AnyEventReceiver;
@@ -13,11 +14,12 @@ use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\EventDelivery;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StateTypeRegistry;
+use Override;
 
 /**
  * Sends an event to every stack that holds a state handling it.
  */
-final readonly class DeliverEventToStateStack
+final readonly class DeliverEventToStateStack implements SelectiveListener
 {
     public function __construct(
         private StateTypeRegistry $types,
@@ -37,6 +39,17 @@ final readonly class DeliverEventToStateStack
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function actsOn(string $event): bool
+    {
+        return $this->types->boundListenersOf($event) !== []
+            || $this->types->unboundListenersOf($event) !== []
+            || $this->anyEventNamesWaitingFor($event) !== [];
+    }
+
+    /**
      * The actors whose stacks get the event: every one holding a state that listens to it from anyone, and for a state
      * that acts only for the actors the event names, only those, when they hold it. An event stored before it named its
      * actors goes to every holder.
@@ -51,7 +64,7 @@ final readonly class DeliverEventToStateStack
 
         $unbound = [
             ...$this->types->unboundListenersOf($event::class),
-            ...$this->anyEventNamesWaitingFor($event),
+            ...$this->anyEventNamesWaitingFor($event::class),
             ...array_keys(array_diff_key($bound, $named)),
         ];
 
@@ -157,17 +170,17 @@ final readonly class DeliverEventToStateStack
     /**
      * The names of the states that answer any event and have something to do for this one, each read once.
      *
-     * @param  BusMessage  $event
+     * @param  class-string<BusMessage>  $event
      * @return list<string>
      */
-    private function anyEventNamesWaitingFor(BusMessage $event): array
+    private function anyEventNamesWaitingFor(string $event): array
     {
         $names = [];
 
         foreach ($this->types->anyEventClasses() as $class) {
             $receiver = $this->builder->buildWithoutActor($class);
 
-            if ($receiver instanceof AnyEventReceiver && $receiver->receivesEvent($event::class)) {
+            if ($receiver instanceof AnyEventReceiver && $receiver->receivesEvent($event)) {
                 $names[] = StateTypeRegistry::nameOfClass($class);
             }
         }

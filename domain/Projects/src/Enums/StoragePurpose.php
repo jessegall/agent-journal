@@ -19,4 +19,5 @@ enum StoragePurpose: string
     case Restore = 'restore';
     case Move = 'move';
     case Previous = 'previous';
+    case CleanCopies = 'clean-copies';
 }

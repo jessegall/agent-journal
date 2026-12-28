@@ -133,7 +133,7 @@ return [
 
     // ----------[ Link Refused ]----------
 
-    'link_refused.ended' => 'Ended',
+    'link_refused.ended' => 'Closed',
     'link_refused.too_many' => 'This journal has :limit shared chats, the most there can be.',
 
     // ----------[ Mcp ]----------
@@ -188,7 +188,7 @@ return [
     'shared.by_them' => 'Invited by them',
     'shared.by_you' => 'Invited by you',
     'shared.states.connected' => 'Connected',
-    'shared.states.ended' => 'Ended',
+    'shared.states.ended' => 'Closed',
     'shared.states.offline' => 'Offline',
 
     // ----------[ Tunler ]----------

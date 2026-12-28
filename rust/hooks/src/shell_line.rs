@@ -2,11 +2,14 @@
 //!
 //! Only a line that is wholly understood is answered here. PHP looks at every other one.
 
-use std::sync::{Arc, LazyLock, PoisonError, RwLock};
-use std::time::{Duration, Instant};
+use std::future::Future;
+use std::sync::{Arc, LazyLock};
+use std::time::Duration;
 
 use laravel::{db, str};
 use shell::{Action, Actions, Dialect, LearnedShapes, LineClassification, Rules, ShellLine, WrappedSegment, Wrapping};
+use tokio::sync::RwLock;
+use tokio::time::Instant;
 
 use crate::changes::{Changes, named_files};
 use crate::databases::SHELL;
@@ -25,8 +28,55 @@ pub const TOKEN_TYPES: [&str; 1] = ["secret"];
 /// How long what agents taught about commands is used before it is read again.
 const KEPT: Duration = Duration::from_secs(5);
 
+/// How long hooks share a failed read before one tries again.
+const FAILURE_KEPT: Duration = Duration::from_secs(1);
+
 /// What agents taught, with when it was read.
-static LEARNED: RwLock<Option<(Instant, Arc<LearnedShapes>)>> = RwLock::new(None);
+static LEARNED: LearnedCache = LearnedCache(RwLock::const_new(None));
+
+/// One copy of the learned shapes, shared by hooks on this server.
+struct LearnedCache(RwLock<Option<LearnedRead>>);
+
+/// The result of the last refresh and when another may start.
+struct LearnedRead {
+    until: Instant,
+    result: Result<Arc<LearnedShapes>, String>,
+}
+
+impl LearnedCache {
+    /// Gets the fresh shapes or lets one caller read them for the others.
+    async fn get(
+        &self,
+        read: impl Future<Output = laravel::Result<LearnedShapes>>,
+    ) -> laravel::Result<Arc<LearnedShapes>> {
+        if let Some(result) = Self::fresh(&*self.0.read().await) {
+            return result;
+        }
+
+        let mut kept = self.0.write().await;
+
+        if let Some(result) = Self::fresh(&kept) {
+            return result;
+        }
+
+        let result = read.await.map(Arc::new);
+        let duration = if result.is_ok() { KEPT } else { FAILURE_KEPT };
+        *kept = Some(LearnedRead {
+            until: Instant::now() + duration,
+            result: result.as_ref().map(Arc::clone).map_err(ToString::to_string),
+        });
+
+        result
+    }
+
+    /// Gives back the result while the previous refresh still holds.
+    fn fresh(kept: &Option<LearnedRead>) -> Option<laravel::Result<Arc<LearnedShapes>>> {
+        let read = kept.as_ref().filter(|read| Instant::now() < read.until)?;
+        let result = read.result.as_ref().map(Arc::clone).map_err(|error| laravel::Error::msg(error.clone()));
+
+        Some(result)
+    }
+}
 
 /// What is known of a line before it runs.
 #[derive(Debug, Default)]
@@ -59,7 +109,7 @@ pub struct RunningLine {
     pub segments: Vec<WrappedSegment>,
     /// Whether it is proven that it leaves every file as it is.
     pub is_read_only: bool,
-    /// The files it names as what it changes, for a program that does not say itself what a line changed.
+    /// The files it names as what it changes.
     pub follows: Vec<String>,
 }
 
@@ -70,7 +120,7 @@ pub struct Running<'folder> {
     pub takes_rewritten_lines: bool,
     /// Whether its agent may do everything, so a line that starts programs outside the wrapper gets an id as a whole.
     pub is_unrestricted: bool,
-    /// The folder its lines run in; none for a program that says itself which files a line changed.
+    /// The folder its lines run in, when the program reports it.
     pub follows_in: Option<&'folder str>,
 }
 
@@ -146,14 +196,11 @@ fn is_test_or_build(actions: Actions) -> bool {
 
 /// What agents taught about the commands the rules do not know, at most some seconds old.
 pub async fn learned_shapes() -> laravel::Result<Arc<LearnedShapes>> {
-    let kept = LEARNED.read().unwrap_or_else(PoisonError::into_inner).clone();
+    LEARNED.get(read_learned_shapes()).await
+}
 
-    if let Some((read_at, shapes)) = kept
-        && read_at.elapsed() < KEPT
-    {
-        return Ok(shapes);
-    }
-
+/// Reads the learned shapes from the shell database.
+async fn read_learned_shapes() -> laravel::Result<LearnedShapes> {
     let shell = db::connection(SHELL)?;
     let taught = db::query!(shell, "SELECT shape, actions FROM shell_dynamic_learned_classifications")
         .select_as::<(String, String)>()
@@ -163,9 +210,63 @@ pub async fn learned_shapes() -> laravel::Result<Arc<LearnedShapes>> {
 
         (shape, actions)
     });
-    let shapes = Arc::new(shapes.collect::<LearnedShapes>());
+    Ok(shapes.collect())
+}
 
-    *LEARNED.write().unwrap_or_else(PoisonError::into_inner) = Some((Instant::now(), Arc::clone(&shapes)));
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
 
-    Ok(shapes)
+    use std::cell::Cell;
+
+    use futures_util::future::join_all;
+
+    use super::*;
+
+    #[tokio::test]
+    async fn concurrent_callers_refresh_expired_shapes_once() {
+        let stale = Arc::new(LearnedShapes::default());
+        let cache =
+            LearnedCache(RwLock::new(Some(LearnedRead { until: Instant::now(), result: Ok(Arc::clone(&stale)) })));
+        let reads = Cell::new(0);
+        let read = || async {
+            reads.set(reads.get() + 1);
+            tokio::task::yield_now().await;
+
+            Ok(LearnedShapes::default())
+        };
+
+        let shapes = join_all((0..20).map(|_| cache.get(read()))).await;
+
+        assert_eq!(reads.get(), 1);
+        let fresh = shapes.first().unwrap().as_ref().unwrap();
+        assert!(!Arc::ptr_eq(fresh, &stale));
+        assert!(shapes.iter().all(|result| Arc::ptr_eq(fresh, result.as_ref().unwrap())));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn concurrent_callers_share_the_failure_and_can_refresh_after_it_expires() {
+        let cache = LearnedCache(RwLock::new(None));
+        let reads = Cell::new(0);
+        let read = || async {
+            reads.set(reads.get() + 1);
+            tokio::task::yield_now().await;
+
+            Err(laravel::Error::msg("shell database unavailable"))
+        };
+
+        let results = join_all((0..20).map(|_| cache.get(read()))).await;
+
+        assert_eq!(reads.get(), 1);
+        for result in results {
+            assert!(matches!(result, Err(error) if error.to_string() == "shell database unavailable"));
+        }
+
+        assert!(cache.get(read()).await.is_err());
+        assert_eq!(reads.get(), 1);
+
+        tokio::time::advance(FAILURE_KEPT).await;
+
+        assert!(cache.get(async { Ok(LearnedShapes::default()) }).await.is_ok());
+    }
 }

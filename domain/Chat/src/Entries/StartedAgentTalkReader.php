@@ -56,15 +56,17 @@ final readonly class StartedAgentTalkReader
         $talks = [];
 
         foreach ($shown as $mark) {
-            $content = $contents[$mark->workMessageId()] ?? null;
+            $content = Option::fromArraysValue($contents, $mark->workMessageId());
 
-            if ($content !== null && $children->has($content->agentId)) {
-                $talks[$mark->id] = new StartedAgentTalk(
-                    $content,
-                    $children[$content->agentId],
-                    Option::fromArraysValue($states, $content->agentId)
-                        ->filter(static fn (): bool => $content->type->is(WorkMessageType::Job)),
-                );
+            foreach ($content as $message) {
+                if (! $children->has($message->agentId)) {
+                    continue;
+                }
+
+                $state = Option::fromArraysValue($states, $message->agentId)
+                    ->filter(static fn (): bool => $message->type->is(WorkMessageType::Job));
+
+                $talks[$mark->id] = new StartedAgentTalk($message, $children[$message->agentId], $state);
             }
         }
 

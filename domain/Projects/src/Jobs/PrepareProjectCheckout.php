@@ -26,6 +26,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\CheckoutGitRunner;
 use Domain\Projects\Support\FolderSourceResolver;
+use Domain\Projects\Support\MeasuredCopies;
 use Domain\Projects\Support\NewestCommitReader;
 use Illuminate\Support\Str;
 use Override;
@@ -126,7 +127,9 @@ final class PrepareProjectCheckout extends StorageJob
             $volume = $docker->ensureVolume($reservation);
             $source = $folders->gitFolderOf($project->getStorage($checkout->source_id)->asResource());
 
-            $git->copy($source, $volume->name, self::branchOf($project, $checkout, $names));
+            $branch = self::branchOf($project, $checkout, $names);
+
+            $git->forAgent($checkout->actor_id)->copy($source, $volume->name, $branch);
         }
 
         return StorageStepResultData::nothing();
@@ -181,25 +184,36 @@ final class PrepareProjectCheckout extends StorageJob
         CheckoutGitRunner $git,
         DockerService $docker,
         NewestCommitReader $newest,
+        InstallationId $installationId,
+        MeasuredCopies $measured,
     ): StorageStepResultData {
         $checkout = self::checkoutOf($operation);
         $storage = $project->getStorage($checkout->storage_id);
         $folder = $folders->gitFolderOf($storage->asResource());
+        $agentGit = $git->forAgent($checkout->actor_id);
         $settingsId = new None();
 
         if ($checkout->mode->is(FolderMode::Worktree)) {
-            $base = self::startOf($checkout, $folders, $git, $newest);
+            $base = self::startOf($checkout, $folders, $agentGit, $newest);
             $commit = $base->commit->getOrThrow(ProjectRefused::emptyRepository());
 
             $this->isRemoteUnread = $base->isRemoteUnread;
 
-            $start = $git->addWorktree($folder, $commit, self::settingsOf($checkout));
+            $cleanCopies = Installation::of($installationId)->cleanCopiesOf($checkout->source_id);
+            $cleanVolume = $docker->ensureVolume($cleanCopies)->name;
+
+            $start = $agentGit->addWorktree($folder, $commit, self::settingsOf($checkout), $cleanVolume);
+
+            foreach ($start->bytes as $bytes) {
+                $measured->record($checkout->actor_id, $bytes);
+            }
+
             $hasSettings = $start->hasSettings;
         } else {
-            $start = array_first($this->moved) ?? $git->read($folder);
+            $start = array_first($this->moved) ?? $agentGit->read($folder);
             // Laid out with the move, and only for an agent that reads.
             $sharesSettings = array_any($this->moved, static fn (CheckoutStart $moved): bool => $moved->hasSettings);
-            $hasSettings = $sharesSettings || $git->layOutSettings($folder, self::settingsOf($checkout));
+            $hasSettings = $sharesSettings || $agentGit->layOutSettings($folder, self::settingsOf($checkout));
             $settingsId = Option::when($sharesSettings, $checkout->storage_id);
         }
 

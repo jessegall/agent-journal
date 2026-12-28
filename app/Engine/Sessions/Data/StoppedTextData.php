@@ -19,7 +19,6 @@ final class StoppedTextData extends JournalData
      * @param  Option<string>  $key  what names its message; none while it stands in none
      * @param  Option<string>  $writtenAt  the moment of its message
      * @param  Option<string>  $textId  the driver's id of the text it ended with, which the lines still belong to
-     * @param  list<string>  $textsBefore  what stands in the message before that text
      * @param  int  $start  how much of that text stood in messages before this one
      * @param  int  $writtenLength  how much of that text stands in messages now
      * @param  array<int, string>  $pieces  of that text, by their place in it
@@ -30,7 +29,6 @@ final class StoppedTextData extends JournalData
         public readonly Option $key = new None(),
         public readonly Option $writtenAt = new None(),
         public readonly Option $textId = new None(),
-        public readonly array $textsBefore = [],
         public readonly int $start = 0,
         public readonly int $writtenLength = 0,
         public readonly array $pieces = [],
@@ -42,7 +40,6 @@ final class StoppedTextData extends JournalData
      *
      * @param  string  $key
      * @param  string  $textId
-     * @param  list<string>  $textsBefore
      * @param  int  $start
      * @param  array<int, string>  $pieces
      * @param  Option<string>  $writtenAt
@@ -51,7 +48,6 @@ final class StoppedTextData extends JournalData
     public function inMessage(
         string $key,
         string $textId,
-        array $textsBefore,
         int $start,
         array $pieces,
         Option $writtenAt = new None(),
@@ -60,7 +56,6 @@ final class StoppedTextData extends JournalData
             'key' => new Some($key),
             'writtenAt' => $writtenAt,
             'textId' => new Some($textId),
-            'textsBefore' => $textsBefore,
             'start' => $start,
             'writtenLength' => strlen(implode($pieces)),
             'pieces' => $pieces,
@@ -140,6 +135,6 @@ final class StoppedTextData extends JournalData
     {
         $rest = substr($this->lastText(), $this->start);
 
-        return implode("\n\n", [...$this->textsBefore, trim($rest)]);
+        return trim($rest);
     }
 }

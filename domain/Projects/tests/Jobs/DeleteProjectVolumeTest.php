@@ -76,7 +76,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         );
     }
 
-    public function test_a_worktree_is_read_with_its_repository_and_taken_out_of_it_before_its_volume_goes(): void
+    public function test_one_container_compares_a_worktree_and_takes_it_out_of_its_repository_before_it_goes(): void
     {
         $this->actor();
 
@@ -89,14 +89,15 @@ final class DeleteProjectVolumeTest extends EngineTestCase
 
         $this->runJob($project, $operation);
 
-        [$read, $removed] = array_slice($docker->startedContainers, $started);
+        $removals = array_slice($docker->startedContainers, $started);
+        $removed = $removals[0];
 
+        $this->assertCount(1, $removals);
+        $this->assertSame('unregister', $removed->environment->valueOf('MODE')->get());
         $this->assertSame(
-            ['contents', 'unregister'],
-            [$read->environment->valueOf('MODE')->get(), $removed->environment->valueOf('MODE')->get()],
+            StorageContentsData::fromPrinted(self::CONTENTS)->fingerprint,
+            $removed->environment->valueOf('AGREED')->get(),
         );
-
-        $this->assertEquals($folder->mounts, $read->mounts);
         $this->assertEquals($folder->writable()->mounts, $removed->mounts);
         $this->assertSame(WorktreeLayout::folderOf($worktree->id), $removed->environment->valueOf('SOURCE')->get());
         $this->assertSame([$worktree->location], $docker->removedVolumes);
@@ -142,6 +143,25 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $this->assertSame(StorageOperationStatus::Failed, $ended->status);
         $this->assertSame(ProjectRefused::filesChangedSinceLooked()->getMessage(), $ended->outcome->get());
         $this->assertSame(ProjectStorageStatus::Ready, $copy->fresh()->status);
+        $this->assertSame([], $docker->removedVolumes);
+    }
+
+    public function test_a_worktree_that_changed_after_the_owner_looked_stays(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+        $worktree = $this->readyCopy($project, $docker, FolderMode::Worktree);
+        $operation = $this->agreedDelete($project, $worktree, $docker);
+
+        $docker->exitCode = 6;
+
+        $this->runJob($project, $operation);
+
+        $ended = Project::query()->findOrFail($project->id)->getOperation($operation->id);
+
+        $this->assertSame(ProjectRefused::filesChangedSinceLooked()->getMessage(), $ended->outcome->get());
         $this->assertSame([], $docker->removedVolumes);
     }
 

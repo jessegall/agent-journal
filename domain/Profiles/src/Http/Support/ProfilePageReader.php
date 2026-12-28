@@ -15,14 +15,14 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\PageActionData;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Data\NewProfileData;
 use Domain\Profiles\Data\ProfileAccessChoicesData;
 use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Profiles\Data\ProfileActionsData;
 use Domain\Profiles\Data\ProfileAgentData;
 use Domain\Profiles\Data\ProfileChoiceData;
 use Domain\Profiles\Data\ProfileDriverData;
@@ -77,9 +77,10 @@ final readonly class ProfilePageReader
             'requirements' => $profile->requirements->items(),
             'isEditable' => ! $profile->isShipped(),
             'updateHref' => route('profiles.update', $profile->id),
-            'deleteHref' => ReaderActionAddress::of(DeleteProfileCommand::class, $profile->id, [
-                'notice' => __('profiles.actions.deleted'),
-            ]),
+            'delete' => Option::when(
+                ! $profile->isShipped(),
+                static fn (): PageActionData => ProfileActionsData::deleteOf($profile),
+            ),
         ]);
     }
 

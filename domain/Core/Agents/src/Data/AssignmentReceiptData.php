@@ -21,6 +21,7 @@ final class AssignmentReceiptData extends CommandData
      * @param  string|Optional  $model
      * @param  string|Optional  $effort
      * @param  string|Optional  $workspaceMode  where it was to work, such as in a copy of its own
+     * @param  string|Optional  $placement  why it went to the machine it is on
      */
     public function __construct(
         public readonly string $subject,
@@ -30,6 +31,7 @@ final class AssignmentReceiptData extends CommandData
         public readonly string|Optional $model = new Optional(),
         public readonly string|Optional $effort = new Optional(),
         public readonly string|Optional $workspaceMode = new Optional(),
+        public readonly string|Optional $placement = new Optional(),
     ) {}
 
     /**
@@ -43,6 +45,7 @@ final class AssignmentReceiptData extends CommandData
         string|Optional $model = new Optional(),
         string|Optional $effort = new Optional(),
         string|Optional $workspaceMode = new Optional(),
+        string|Optional $placement = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

@@ -53,6 +53,42 @@
     },
     {
         "arguments": [
+            "compose", "run", "--rm", "--no-deps", "-T", "-e", "APP_MAINTENANCE_DRIVER=cache",
+            "-e", "APP_MAINTENANCE_STORE=redis", "app", "php", "artisan", "down"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose", "run", "--rm", "--no-deps", "-T", "-e", "APP_MAINTENANCE_DRIVER=cache",
+            "-e", "APP_MAINTENANCE_STORE=redis", "app", "php", "artisan", "up"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": ["compose", "ps", "--status", "running", "--format", "{{.Service}} {{.ID}}"],
+        "output": "app journal-fake-app-1\nweb journal-fake-web-1\npostgres journal-fake-postgres-1\nredis journal-fake-redis-1\nqueue journal-fake-queue-1\nhooks journal-fake-hooks-1\nold-worker journal-fake-old-worker-1\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": ["stop", "journal-fake-queue-1", "journal-fake-hooks-1", "journal-fake-old-worker-1"],
+        "output": "journal-fake-queue-1\njournal-fake-hooks-1\njournal-fake-old-worker-1\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": ["compose", "restart", "--no-deps", "app"],
+        "output": "",
+        "error": " Container journal-fake-app-1  Restarting\n Container journal-fake-app-1  Started\n",
+        "exit": 0
+    },
+    {
+        "arguments": [
             "compose",
             "exec",
             "-T",

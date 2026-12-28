@@ -58,6 +58,7 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('profile.top.agentsLabel', trans_choice('profiles.profile_page.agents', 0))
             ->where('profile.top.agentsHref', route('profiles.agents', $profile->id))
             ->where('profile.isEditable', true)
+            ->where('profile.delete.confirm', __('profiles.actions.delete_question', ['name' => $profile->name]))
             ->where('profile.updateHref', route('profiles.update', $profile->id))
             ->where('profile.image.value', '')
             ->where('profile.image.options.0.value', '')

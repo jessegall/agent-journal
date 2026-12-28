@@ -8,12 +8,15 @@ RUN apt-get install -y --no-install-recommends /tmp/debs/*.deb && rm -rf /tmp/de
 RUN sed -i 's|^URIs: http://|URIs: https://|' /etc/apt/sources.list.d/debian.sources
 COPY node.tar.xz /tmp/node.tar.xz
 RUN tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 --no-same-owner && rm /tmp/node.tar.xz
-# Every tool that uses Docker (make, compose, a test library, a script of the project) reaches the project's own Docker
-# through this one socket. The journal's relay puts it there on the first connection; until then nothing is behind it,
-# and the agent never sees the host's Docker or the socket that runs the agents.
-RUN install -d /run/project-docker && ln -s /run/project-docker/docker.sock /var/run/docker.sock
-ENV DOCKER_HOST=unix:///var/run/docker.sock
 RUN useradd --create-home --uid 10001 agent
+# Every tool that uses Docker (make, compose, a test library, a script of the project) reaches the project's own Docker
+# through this one socket. journal-docker-door stands there and has that Docker started by the first connection. The
+# agent never sees the host's Docker or the socket that runs the agents.
+RUN install -d /run/project-docker && install -d -o agent -g agent /run/journal-docker \
+    && ln -s /run/journal-docker/docker.sock /var/run/docker.sock
+ENV DOCKER_HOST=unix:///var/run/docker.sock
+COPY journal-docker-door.sh /usr/local/bin/journal-docker-door
+RUN chmod 0755 /usr/local/bin/journal-docker-door
 # A session in no project works in its own scratch folder, a volume the agent's user owns.
 RUN mkdir -p /projects/scratch && chown agent:agent /projects/scratch
 # The journal's address the hook relay trusts and that of the signals Redis beside it (.docker/signals/start.sh), read

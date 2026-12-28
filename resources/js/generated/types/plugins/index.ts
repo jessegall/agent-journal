@@ -679,7 +679,7 @@ readonly status: PluginReleaseStatus,
 readonly since: string,
 readonly projects: number,
 readonly reviewHref: string | null,
-readonly revokeHref: string | null,
+readonly revoke: PageActionData | null,
 };
 export type PluginReleasePreviewData = {
 readonly plugin: string,
@@ -993,7 +993,8 @@ readonly access: ProjectPluginAccessFormData | null,
 };
 export type ProjectPluginReleaseData = {
 readonly version: string,
-readonly previous: PluginLineData | null,
+readonly previous: string | null,
+readonly restore: PageActionData | null,
 readonly update: PluginLineData | null,
 };
 export type ProjectPluginResource = {

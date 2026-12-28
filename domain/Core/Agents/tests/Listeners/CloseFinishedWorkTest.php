@@ -10,17 +10,21 @@ use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\WorkScope;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
+use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Support\FinishedWorkCloser;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(CloseFinishedWork::class)]
 final class CloseFinishedWorkTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAssignments;
 
     /**
@@ -67,6 +71,22 @@ final class CloseFinishedWorkTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($run->id));
 
         $this->assertTrue($this->isClosed($run));
+    }
+
+    public function test_how_far_a_child_is_is_worked_out_only_once_it_reported(): void
+    {
+        [, $child, $inboxId] = $this->assignedFamily();
+
+        $this->runOf($child, $inboxId);
+
+        $work = AgentAssignment::query()->forInbox($inboxId)->sole();
+        $close = fn () => $this->app->make(FinishedWorkCloser::class)->close($work->refresh());
+
+        $this->assertSame([], $this->queriesOn('driver_runs', $close));
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'There are ten.'));
+
+        $this->assertNotSame([], $this->queriesOn('driver_runs', $close));
     }
 
     /**

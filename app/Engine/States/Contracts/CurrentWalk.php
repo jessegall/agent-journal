@@ -4,20 +4,24 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Contracts;
 
-use App\Engine\Options\Option;
 use App\Engine\States;
+use Closure;
 use Illuminate\Container\Attributes\Bind;
 
 /**
- * Which walk of a stack runs now, for what the states of one walk may read together.
+ * Keeps what the states of one walk of a stack read together.
  */
 #[Bind(States\CurrentWalk::class)]
 interface CurrentWalk
 {
     /**
-     * The number of the walk that runs, which no other walk of the request has; none between walks.
+     * What the closure gives, read once for all states of the walk that runs, and each time anew between walks.
      *
-     * @return Option<int>
+     * @template T
+     *
+     * @param  string  $key
+     * @param  Closure(): T  $read
+     * @return T
      */
-    public function number(): Option;
+    public function remember(string $key, Closure $read): mixed;
 }

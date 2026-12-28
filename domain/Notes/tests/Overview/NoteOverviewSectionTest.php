@@ -40,12 +40,12 @@ final class NoteOverviewSectionTest extends EngineTestCase
         $this->assertSame([], $this->app->make(NoteOverviewSection::class)->linesFor($user));
     }
 
-    public function test_thirty_notes_are_named_and_the_others_counted(): void
+    public function test_twenty_notes_are_named_and_the_others_counted(): void
     {
         $user = $this->actor();
         $project = $this->project();
 
-        foreach (range(1, 32) as $number) {
+        foreach (range(1, 22) as $number) {
             $this->note($project->id, "Fact {$number}");
         }
 
@@ -53,7 +53,7 @@ final class NoteOverviewSectionTest extends EngineTestCase
 
         $lines = $this->app->make(NoteOverviewSection::class)->linesFor($user);
 
-        $this->assertCount(31, $lines);
+        $this->assertCount(21, $lines);
         $this->assertSame(trans_choice('notes.overview.left_out', 2), array_last($lines));
     }
 }

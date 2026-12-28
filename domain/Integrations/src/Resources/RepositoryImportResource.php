@@ -33,7 +33,7 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  string  $branch
-     * @param  string  $commit
+     * @param  Option<string>  $commit
      * @param  int  $attempt
      * @param  Option<string>  $tokenDigest
      * @param  Option<IntegrationAccountResource>  $account
@@ -49,7 +49,7 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly string $branch,
-        public readonly string $commit,
+        public readonly Option $commit,
         public readonly int $attempt,
         public readonly Option $tokenDigest,
         #[RelatedResourceOf(IntegrationAccount::class)]

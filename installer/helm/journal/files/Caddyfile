@@ -151,7 +151,7 @@
 		max_size 1GiB
 	}
 
-	@callback path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-edits /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /up
+	@callback path /hooks/* /shell-segments/* /run-texts /projects/docker /secret-values/* /line-tokens/* /file-edits /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /up
 	# When a hook came in, for the times of hooks: waiting for a free place in the app counts too.
 	request_header /hooks/* Journal-Came-At {time.now.unix_ms}
 
@@ -237,7 +237,7 @@
 	}
 	@machine_write {
 		method POST
-		path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/wake /hooks/journal/processes /hooks/journal/terminal-commands /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /agent/mcp/v1 /file-edits /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/*/parts/* /projects/bundles/*/*/finish /projects/bundles/*/*/published
+		path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/processes /hooks/journal/terminal-commands /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /agent/mcp/v1 /file-edits /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/*/parts/* /projects/bundles/*/*/finish /projects/bundles/*/*/published
 	}
 	handle @machine_read {
 		import machine_tunnel

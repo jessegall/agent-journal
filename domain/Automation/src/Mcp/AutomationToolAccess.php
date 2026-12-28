@@ -296,7 +296,7 @@ final readonly class AutomationToolAccess
 
         if ($automation->decision->is(ReachDecision::None)
             && ($this->isElsewhere($automation->homeReference())
-                || $automation->reach()->leavesHome()
+                || $automation->reach($this->actions)->leavesHome()
                 || $this->approvalAccess->isOutsideHome($automation->action, $automation->actor_id))) {
             throw AutomationRefused::outsideHome();
         }

@@ -13,10 +13,12 @@ use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dto\CheckoutSettings;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\GitFolder;
+use Domain\Projects\Dto\WorktreeRemains;
 use Domain\Projects\Dto\WorktreeState;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Container\Attributes\Config;
@@ -44,6 +46,11 @@ final readonly class CheckoutGitRunner
      * Where the containers see what was fetched, apart from the repository.
      */
     private const string FETCHED_FOLDER = '/fetched';
+
+    /**
+     * Where the container that adds a worktree sees the clean copies of its repository.
+     */
+    private const string CLEAN_FOLDER = '/clean';
 
     /**
      * The new commits of a remote, as one file without settings and hooks.
@@ -77,6 +84,11 @@ final readonly class CheckoutGitRunner
     private const int EXIT_NO_COMMIT = 4;
 
     /**
+     * The worktree holds something else than its owner agreed to lose.
+     */
+    private const int EXIT_NOT_AGREED = 6;
+
+    /**
      * The codes that say something about the folder, so another try would end the same.
      */
     private const array ANSWERS = [0, self::EXIT_NO_GIT, self::EXIT_NO_COMMIT];
@@ -98,6 +110,16 @@ final readonly class CheckoutGitRunner
 
     private const string SIZE = 'size ';
 
+    /**
+     * @param  ShortLivedContainerRunner  $containers
+     * @param  AccountProviderRegistry  $providers
+     * @param  Filesystem  $files
+     * @param  RemoteSettingsReader  $remotes
+     * @param  string  $journalAddress
+     * @param  string  $transfersFolder
+     * @param  LoggerInterface  $log
+     * @param  Option<string>  $actorId  the agent the folder is made ready for; none for any other work
+     */
     public function __construct(
         private ShortLivedContainerRunner $containers,
         private AccountProviderRegistry $providers,
@@ -108,7 +130,16 @@ final readonly class CheckoutGitRunner
         #[Config('projects.transfers_folder')]
         private string $transfersFolder,
         private LoggerInterface $log,
+        private Option $actorId = new None(),
     ) {}
+
+    /**
+     * The runner whose failures name the agent the folder is made ready for.
+     */
+    public function forAgent(string $actorId): self
+    {
+        return clone ($this, ['actorId' => new Some($actorId)]);
+    }
 
     /**
      * The commit and branch the folder holds now; a worktree is refused unless it is still the locked worktree of its
@@ -133,7 +164,7 @@ final readonly class CheckoutGitRunner
      */
     public function newestOf(GitFolder $repository, string $actorId, Option $remote = new None()): CheckoutStart
     {
-        return $this->refresh('newest', $repository, $actorId, $remote);
+        return $this->forAgent($actorId)->refresh('newest', $repository, $actorId, $remote);
     }
 
     /**
@@ -147,7 +178,7 @@ final readonly class CheckoutGitRunner
      */
     public function forward(GitFolder $repository, string $actorId, Option $remote = new None()): CheckoutStart
     {
-        return $this->refresh('forward', $repository, $actorId, $remote);
+        return $this->forAgent($actorId)->refresh('forward', $repository, $actorId, $remote);
     }
 
     /**
@@ -262,14 +293,20 @@ final readonly class CheckoutGitRunner
      * @param  GitFolder  $worktree
      * @param  string  $base
      * @param  CheckoutSettings  $settings
+     * @param  string  $cleanVolume  the volume with clean copies of the repository
      * @return CheckoutStart
      *
      * @throws ProjectRefused when the base commit is not in the repository or the worktree is not the one asked for
      */
-    public function addWorktree(GitFolder $worktree, string $base, CheckoutSettings $settings): CheckoutStart
-    {
-        $environment = $settings->environment()->with('BASE', $base);
-        $result = $this->run('worktree', $worktree->writable(), [], $environment);
+    public function addWorktree(
+        GitFolder $worktree,
+        string $base,
+        CheckoutSettings $settings,
+        string $cleanVolume,
+    ): CheckoutStart {
+        $environment = $settings->environment()->with('BASE', $base)->with('CLEAN', self::CLEAN_FOLDER);
+        $mounts = [Mount::writable($cleanVolume, self::CLEAN_FOLDER)];
+        $result = $this->run('worktree', $worktree->writable(), $mounts, $environment);
 
         return self::reportOf($result);
     }
@@ -278,15 +315,21 @@ final readonly class CheckoutGitRunner
      * Removes the worktree's registration from its repository, which keeps its branch; one removed before is done.
      *
      * @param  GitFolder  $worktree
+     * @param  string  $agreedFingerprint  what its owner agreed to lose
      *
-     * @throws ProjectRefused when the worktree is not the one asked for
+     * @throws ProjectRefused when the worktree is not the one asked for, or holds something else
      */
-    public function removeWorktree(GitFolder $worktree): void
+    public function removeWorktree(GitFolder $worktree, string $agreedFingerprint): void
     {
-        $result = $this->run('unregister', $worktree->writable(), [], new EnvironmentVariableBag());
+        $environment = new EnvironmentVariableBag()->with('AGREED', $agreedFingerprint);
+        $result = $this->run('unregister', $worktree->writable(), [], $environment);
 
         if ($result->hasExitedWith(0)) {
             return;
+        }
+
+        if ($result->hasExitedWith(self::EXIT_NOT_AGREED)) {
+            throw ProjectRefused::filesChangedSinceLooked();
         }
 
         throw ProjectRefused::worktreeNotRemoved();
@@ -332,6 +375,29 @@ final readonly class CheckoutGitRunner
     {
         $result = $this->run('unmerged', $worktree, [], new EnvironmentVariableBag());
 
+        return self::stateIn($result);
+    }
+
+    /**
+     * What only the worktree holds, with all that would be lost with it.
+     *
+     * @param  GitFolder  $worktree
+     * @return WorktreeRemains
+     *
+     * @throws ProjectRefused when Git could not say it
+     */
+    public function remainsOf(GitFolder $worktree): WorktreeRemains
+    {
+        $result = $this->run('left', $worktree, [], new EnvironmentVariableBag());
+
+        return new WorktreeRemains(self::stateIn($result), self::contentsReportOf($result));
+    }
+
+    /**
+     * What only the worktree holds, as the script printed it.
+     */
+    private static function stateIn(ContainerResult $result): WorktreeState
+    {
         return new WorktreeState(self::linesOf($result, self::LOOSE), self::linesOf($result, self::UNMERGED));
     }
 
@@ -370,7 +436,19 @@ final readonly class CheckoutGitRunner
             throw ProjectRefused::changesUnread();
         }
 
-        return StorageContentsData::fromPrinted($result->output);
+        $lines = explode("\n", $result->output);
+        $contents = array_filter($lines, self::isAboutContents(...));
+        $printed = implode("\n", $contents);
+
+        return StorageContentsData::fromPrinted($printed);
+    }
+
+    /**
+     * Whether the line is about what would be lost, and not about what only a worktree holds.
+     */
+    private static function isAboutContents(string $line): bool
+    {
+        return ! str_starts_with($line, self::LOOSE) && ! str_starts_with($line, self::UNMERGED);
     }
 
     /**
@@ -420,6 +498,7 @@ final readonly class CheckoutGitRunner
 
         $this->log->warning('Git failed in a folder of a project.', [
             'mode' => $mode,
+            'agent' => $this->actorId->getOrElse(null),
             'exitCode' => $result->exitCode->getOrElse(null),
             'printed' => Str::limit($result->printed(), self::LOGGED_CHARACTERS),
         ]);

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
+use Symfony\Component\Yaml\Yaml;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
@@ -74,6 +75,10 @@ final class UpdateScriptTest extends EngineTestCase
     private const string MAINTENANCE_ON = 'compose exec -T app php artisan down';
 
     private const string MAINTENANCE_OFF = 'compose exec -T app php artisan up';
+
+    private const string WRITERS_STOPPED = 'stop journal-fake-queue-1 journal-fake-hooks-1 journal-fake-old-worker-1';
+
+    private const string APP_RESTARTED = 'compose restart --no-deps app';
 
     private const string ROLL_APP = 'compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app';
 
@@ -250,8 +255,14 @@ final class UpdateScriptTest extends EngineTestCase
         $dump = array_search('compose exec -T postgres pg_dump -U journal -d journal', $calls, true);
         $migrate = array_search(self::NEW_RELEASE_MIGRATE, $calls, true);
         $restart = array_search(self::COMPOSE_UP, $calls, true);
+        $stopped = array_search(self::WRITERS_STOPPED, $calls, true);
+        $drained = array_search(self::APP_RESTARTED, $calls, true);
 
         $this->assertIsInt($dump);
+        $this->assertIsInt($stopped);
+        $this->assertIsInt($drained);
+        $this->assertGreaterThan($stopped, $drained);
+        $this->assertGreaterThan($drained, $dump);
         $this->assertGreaterThan($dump, $migrate);
         $this->assertGreaterThan($migrate, $restart);
         $this->assertGreaterThan($restart, array_search(self::AGENT_IMAGE_BUILD, $calls, true));
@@ -516,7 +527,11 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::DATABASE_BACK, $run->errorOutput);
         $this->assertGreaterThan($migrated, $kept);
         $this->assertGreaterThan($kept, $restored);
-        $this->assertGreaterThan($restored, array_search(self::MAINTENANCE_OFF, $calls, true));
+        $starts = array_keys($calls, 'compose up -d', true);
+        $restarted = array_pop($starts);
+        $this->assertIsInt($restarted);
+        $this->assertGreaterThan($restored, $restarted);
+        $this->assertGreaterThan($restarted, array_search(self::MAINTENANCE_OFF, $calls, true));
 
         $made = array_find_key($calls, static fn (string $call): bool => str_contains($call, 'CREATE ROLE "journal_hooks"'));
 
@@ -693,20 +708,59 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertFileExists($this->folder().'/services/web/old.txt');
     }
 
-    public function test_a_journal_that_does_not_response_after_the_update_gets_its_old_release_back(): void
+    public function test_a_journal_that_does_not_answer_after_the_update_keeps_the_new_release(): void
     {
         $this->installation('update-unhealthy', 'database-restored');
 
-        $this->publishWebChange();
+        $tip = $this->publishWebChange();
 
         $run = $this->update(['JOURNAL_UPDATE_WAIT' => '2']);
 
         $this->assertSame(1, $run->exitCode);
         $this->assertStringNotContainsString(self::DATABASE_BACK, $run->errorOutput, 'Work it took since would be lost.');
         $this->assertStringContainsString(self::NO_ANSWER, $run->errorOutput);
-        $this->assertSame($this->installedCommit, $this->commitFile());
-        $this->assertFileExists($this->folder().'/services/web/old.txt');
-        $this->assertContains(self::IMAGE_RESTORE, $this->docker()->calls());
+        $this->assertSame($tip, $this->commitFile());
+        $this->assertFileExists($this->folder().'/services/web/new.txt');
+        $this->assertNotContains(self::IMAGE_RESTORE, $this->docker()->calls());
+    }
+
+    public function test_a_failed_service_start_keeps_the_new_release_and_retries_without_restoring_the_backup(): void
+    {
+        $this->installation('database-restored');
+        $this->docker()->respondOnceFrom($this->recording('update-services-failed'), self::COMPOSE_UP);
+        $tip = $this->publishWebChange();
+
+        $failed = $this->update();
+
+        $this->assertSame(1, $failed->exitCode);
+        $this->assertSame($tip, $this->commitFile());
+        $this->assertFileExists($this->folder().'/services/web/new.txt');
+
+        $retried = $this->update();
+
+        $this->assertTrue($retried->hasSucceeded(), $retried->errorOutput);
+        $this->assertWholeRelease($tip);
+        $calls = $this->docker()->calls();
+        $this->assertNotContains(self::ASK_POSTGRES.'ALTER DATABASE "journal" RENAME TO "journal_failed"', $calls);
+        $this->assertNotContains(self::IMAGE_RESTORE, $calls);
+        $this->assertCount(1, array_keys($calls, self::NEW_RELEASE_MIGRATE, true));
+    }
+
+    public function test_every_service_using_the_app_image_checks_the_same_maintenance_store(): void
+    {
+        $compose = Yaml::parseFile(dirname(__DIR__, 2).'/compose.yaml');
+        $appImage = $compose['services']['app']['image'];
+
+        foreach ($compose['services'] as $name => $service) {
+            if (($service['image'] ?? '') !== $appImage) {
+                continue;
+            }
+
+            $environment = $service['environment'];
+            $this->assertSame('cache', $environment['APP_MAINTENANCE_DRIVER'], $name);
+            $this->assertSame('redis', $environment['APP_MAINTENANCE_STORE'], $name);
+            $this->assertNotContains('--sleep=0', $service['command'] ?? [], $name);
+        }
     }
 
     public function test_changed_network_rules_make_the_agent_daemon_anew_before_work_is_taken_again(): void
@@ -746,7 +800,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertNotContains(self::SIGNALS_ANEW, $calls);
     }
 
-    public function test_a_given_up_release_leaves_no_agent_daemon_on_its_network_rules(): void
+    public function test_a_silent_new_release_keeps_its_agent_daemon_network_rules(): void
     {
         $this->installation('update-unhealthy', 'database-restored');
 
@@ -757,7 +811,7 @@ final class UpdateScriptTest extends EngineTestCase
         $anew = str_replace('600', '2', self::AGENT_DAEMON_ANEW);
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertCount(2, array_keys($this->docker()->calls(), $anew, true));
+        $this->assertCount(1, array_keys($this->docker()->calls(), $anew, true));
     }
 
     public function test_the_new_app_responds_beside_the_old_one_before_the_old_one_stops(): void
@@ -855,7 +909,7 @@ final class UpdateScriptTest extends EngineTestCase
             'while the new files hold and an image builds' => [self::COMPOSE_BUILD],
             'while the database migrates' => [self::NEW_RELEASE_MIGRATE],
             'while the services restart' => [self::COMPOSE_UP],
-            'after the restart and before the new commit is written' => [self::MAINTENANCE_OFF],
+            'while the committed release opens for work' => [self::MAINTENANCE_OFF],
         ];
     }
 
@@ -1069,15 +1123,9 @@ final class UpdateScriptTest extends EngineTestCase
      */
     private function deadProcessId(): int
     {
-        $process = new Process(['true']);
+        $process = new Process(['sh', '-c', 'echo $$']);
 
-        $process->start();
-
-        $pid = (int) $process->getPid();
-
-        $process->wait();
-
-        return $pid;
+        return (int) $process->mustRun()->getOutput();
     }
 
     /**

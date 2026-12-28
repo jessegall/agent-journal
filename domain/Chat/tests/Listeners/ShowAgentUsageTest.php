@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\States\Enums\HookType;
 use Domain\Chat\Broadcasts\ChatAgentUsageShown;
 use Domain\Chat\Listeners\ShowAgentUsage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -12,11 +16,13 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ShowAgentUsage::class)]
 final class ShowAgentUsageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use RecordsNativeChildren;
     use SeedsInbox;
     use SeedsToolCalls;
@@ -80,6 +86,33 @@ final class ShowAgentUsageTest extends EngineTestCase
         $sent = Event::dispatched(ChatAgentUsageShown::class)->sole()[0];
 
         $this->assertTrue($sent->usage->isDefined());
+    }
+
+    public function test_a_changed_context_comes_from_the_call_itself_and_reads_the_agent_and_its_account_once(): void
+    {
+        $agent = $this->hostOn('claude');
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
+
+        Event::fake([ChatAgentUsageShown::class]);
+
+        $call = new HookCalled(
+            'run',
+            $agent->actorId(),
+            InboxSubject::of($chatId),
+            HookType::ToolFinished->value,
+            hookId: '01M9MCQ7XKAE84GJKJ86Z3DTE1',
+            decision: HookDecision::Neutral,
+            wasStopped: false,
+            changesContext: true,
+            contextPercent: new Some(42),
+        );
+
+        $asked = $this->tablesAskedBy(fn () => $this->app->make(ShowAgentUsage::class)->handle($call));
+        $sent = Event::dispatched(ChatAgentUsageShown::class)->sole()[0];
+
+        $this->assertSame(42, $sent->usage->get()->context->get()->percent);
+        $this->assertNotContains('driver_runs', $asked);
+        $this->assertSame(1, array_count_values($asked)['agents']);
     }
 
     public function test_an_open_page_follows_the_context_of_an_agent_without_limits_during_its_turn(): void

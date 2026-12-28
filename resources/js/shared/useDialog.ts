@@ -28,6 +28,7 @@ const DIALOG_HEADER = "X-Journal-Dialog";
 const RECORD_HEADER = "X-Journal-Record";
 
 const opened = shallowRef<OpenedDialog | null>(null);
+const stepBefore = shallowRef<OpenedDialog | null>(null);
 const content = shallowRef<DialogValues | undefined>();
 const status = ref<DialogStatus>("waiting");
 const failure = ref("");
@@ -55,13 +56,14 @@ export function useDialog() {
 
 /**
  * Opens the dialog in place of the one that is open. One that the same component draws, as the next step of it, keeps what
- * it shows until the new one is read.
+ * it shows until the new one is read, and stays when that one is refused.
  */
 function open(reference: DialogReferenceData, opening: DialogOpening = {}): void {
     const isNextStep = opened.value?.reference.component?.path === reference.component?.path;
 
     if (opened.value && !isNextStep) close();
 
+    stepBefore.value = content.value ? (stepBefore.value ?? opened.value) : null;
     opened.value = { title: "", values: {}, props: () => ({}), ...opening, reference };
     status.value = isNextStep && content.value ? "read" : "waiting";
     reload();
@@ -76,6 +78,7 @@ function close(): void {
     cancelRead.value = null;
     isReading.value = false;
     opened.value = null;
+    stepBefore.value = null;
     content.value = undefined;
 
     if (usePage().props[VALUE_NAME]) router.replaceProp(VALUE_NAME, () => null);
@@ -104,7 +107,7 @@ function reload({ only = [], data, ...options }: ReloadOptions = {}): void {
             options.onCancelToken?.(token);
         },
         onError: (errors) => {
-            if (isWhole) fail(requested, Object.values(errors)[0]);
+            if (isWhole) refuse(requested, Object.values(errors)[0]);
 
             options.onError?.(errors);
         },
@@ -147,12 +150,29 @@ function take(brought: DialogValues | null | undefined): void {
 
     content.value = brought;
     status.value = "read";
+    stepBefore.value = null;
 }
 
 function isOfOpened({ key, recordId }: OpenedAsData): boolean {
     const reference = opened.value?.reference;
 
     return key === reference?.key && (recordId ?? null) === (reference.recordId ?? null);
+}
+
+/**
+ * Takes the refusal of a read: the step before the refused one stays and shows it, and without one the dialog says it.
+ */
+function refuse(requested: number, message?: string): void {
+    if (requested !== newestRead.value) return;
+
+    if (!stepBefore.value) {
+        fail(requested, message);
+
+        return;
+    }
+
+    opened.value = stepBefore.value;
+    stepBefore.value = null;
 }
 
 function fail(requested: number, message?: string): false {

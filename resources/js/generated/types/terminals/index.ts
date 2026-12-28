@@ -7,6 +7,18 @@ readonly token: string | null,
 export type AllowTerminalChatContinuationData = {
 readonly continueCode: string,
 };
+export type AtApprovedTerminal = {
+readonly chatId: string,
+readonly project: undefined,
+readonly tokenHash: string,
+readonly proof: ContinuationProofData,
+readonly registration: TerminalRegistration,
+};
+export type AtPreviousHost = {
+readonly chatId: string,
+readonly lastRunId: string,
+readonly version: number,
+};
 export type ChangeMachineLimitData = {
 readonly agentsAtOnce: number,
 };
@@ -51,12 +63,29 @@ readonly canType: boolean,
 readonly parentActorId: string | null,
 readonly copyBranch: string | null,
 readonly isInCopy: boolean,
+readonly hasTerminalWindow: boolean,
 };
 export type DriverLine = {
 readonly text: string,
 readonly deliveryMethod: string | null,
 };
 export type FinishedChatType = 'cleaned-up-subagent' | 'deleted-agent' | 'deleted-chat';
+export type HeadlessStart = {
+readonly host: TerminalChatResource,
+readonly project: undefined,
+readonly provider: string,
+readonly role: string,
+readonly isWriter: boolean,
+readonly executionHost: string | null,
+};
+export type InTerminal = {
+readonly project: undefined,
+readonly chat: CreateTerminalChatData,
+readonly tokenHash: string,
+readonly registration: TerminalRegistration,
+readonly executionHost: string | null,
+readonly linkedFolder: string | null,
+};
 export type LineRoom = 'free' | 'full' | 'elsewhere';
 export type MachineAgentResource = {
 readonly id: string,
@@ -282,7 +311,6 @@ readonly refreshValues: Record<string, string>,
 };
 export type TerminalAgentData = {
 readonly name: string,
-readonly driver: string,
 readonly model: string,
 readonly effort: string,
 };
@@ -323,6 +351,10 @@ readonly skipsPermissions: boolean,
 readonly canType: boolean,
 readonly copyBranch: string | null,
 readonly isInCopy: boolean,
+readonly hasTerminalWindow: boolean,
+};
+export type TerminalRegistration = {
+readonly digest: string,
 };
 export type TerminalUpdateData = {
 readonly needsUpdate: boolean,
@@ -394,7 +426,6 @@ export const requestTerminalChatContinuationLimits = {
 }
 export const terminalAgentLimits = {
     "name": 120,
-    "driver": 64,
     "model": 64,
     "effort": 16
 }

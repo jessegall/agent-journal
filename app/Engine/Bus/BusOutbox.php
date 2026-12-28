@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
-use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Carbon\CarbonImmutable;
 use Closure;
 use Error;
@@ -23,8 +21,8 @@ use Throwable;
 
 /**
  * Keeps the messages a command collected in its own transaction until they are sent, so a crash between the commit and
- * their sending loses none; one only for the screen, or one that cannot be stored, such as one holding a closure, stays
- * in memory alone.
+ * their sending loses none; one nobody acts on, or one that cannot be stored, such as one holding a closure, stays in
+ * memory alone.
  */
 final readonly class BusOutbox
 {
@@ -45,12 +43,12 @@ final readonly class BusOutbox
 
     public function __construct(
         private ConnectionInterface $database,
-        private ReflectorFactory $reflectors,
         private StringEncrypter $encrypter,
         private Repository $context,
         private LoggerInterface $log,
         private SentMessages $sent,
         private DeferredDisplays $displays,
+        private KeptMessageRule $rule,
     ) {}
 
     /**
@@ -219,15 +217,15 @@ final readonly class BusOutbox
     }
 
     /**
-     * The message as it is stored, encrypted because it may hold a secret of the agent's tool; none for one only for the
-     * screen, or one that cannot be stored.
+     * The message as it is stored, encrypted because it may hold a secret of the agent's tool; none for one that need not
+     * survive a stop, or that cannot be stored.
      *
      * @param  BusMessage  $message
      * @return list<string>
      */
     private function storedFormOf(BusMessage $message): array
     {
-        if ($this->reflectors->make($message)->hasAttribute(DisplayOnly::class)) {
+        if (! $this->rule->mustSurvive($message::class)) {
             return [];
         }
 

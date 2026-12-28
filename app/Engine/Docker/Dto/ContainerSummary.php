@@ -34,6 +34,16 @@ final class ContainerSummary extends JournalDto
     private const string RUNNING = 'running';
 
     /**
+     * The state of a container whose command is over.
+     */
+    private const string ENDED = 'exited';
+
+    /**
+     * The state of a container that was made and never started.
+     */
+    private const string CREATED = 'created';
+
+    /**
      * @param  string  $id
      * @param  list<string>  $names
      * @param  string  $image
@@ -112,6 +122,31 @@ final class ContainerSummary extends JournalDto
     public function isRunning(): bool
     {
         return $this->state === self::RUNNING;
+    }
+
+    /**
+     * Whether the command of the container is over.
+     */
+    public function isEnded(): bool
+    {
+        return $this->state === self::ENDED;
+    }
+
+    /**
+     * Whether the work the container was made for is over since before the time: it ended, or it was made and never
+     * started. A check of an image takes seconds, so one made before the time is over also while it still runs.
+     *
+     * @param  CarbonImmutable  $time
+     * @param  Option<int>  $endedAt  when it was first seen ended; none for one that is not
+     * @return bool
+     */
+    public function isLeftBehind(CarbonImmutable $time, Option $endedAt = new None()): bool
+    {
+        if ($this->isProbe() || $this->state === self::CREATED) {
+            return $this->isMadeBefore($time);
+        }
+
+        return $endedAt->filter(static fn (int $at): bool => $at <= $time->getTimestamp())->isDefined();
     }
 
     /**

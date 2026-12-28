@@ -147,6 +147,30 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a start in a place that cannot take the agent, or that no enabled part of the journal has.
+     */
+    public static function placeUnavailable(): self
+    {
+        return new self('agent.place_unavailable', __('agents.refused.place_unavailable'));
+    }
+
+    /**
+     * Refuses a start that no longer fits the agent, such as one on settings that changed meanwhile.
+     */
+    public static function startChanged(): self
+    {
+        return new self('agent.start_changed', __('agents.refused.start_changed'));
+    }
+
+    /**
+     * Refuses a start on a provider without an account to run it on.
+     */
+    public static function withoutAccount(string $provider): self
+    {
+        return new self('agent.without_account', __('agents.refused.without_account', ['provider' => $provider]));
+    }
+
+    /**
      * Refuses a key used before for a request with other work.
      */
     public static function keyReused(): self

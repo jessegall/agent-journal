@@ -69,7 +69,7 @@ final readonly class AutomationRunMomentReader implements RecordMoments
         $automation = $run->automation;
 
         return $this->policy->view($viewer, $automation)
-            && $this->access->mayRead($viewer, $automation->reach())
+            && $this->access->mayRead($viewer, $automation->reach($this->actions))
             && $run->reachIsReadableBy($viewer, $this->places);
     }
 }

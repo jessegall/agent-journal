@@ -120,13 +120,16 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * What the new chat form offers, updated when its project choice source changes.
+     * What the new chat form offers, updated when a project or a machine to choose changes.
      */
     #[Computed]
     public LiveProp|NewChatFormData $form {
         get => DataResolver::liveReadWithLateSignals(
             $this->formOf(...),
-            fn (): array => $this->projectChoices->reloadSignals($this->request),
+            fn (): array => [
+                ...$this->projectChoices->reloadSignals($this->request),
+                ...$this->machines->reloadSignals(),
+            ],
         );
     }
 

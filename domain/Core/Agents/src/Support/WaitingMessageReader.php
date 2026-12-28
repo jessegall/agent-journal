@@ -24,7 +24,19 @@ final readonly class WaitingMessageReader
      */
     public function isWaiting(ReplyToMessage $reply): bool
     {
-        return in_array($reply->messageId, $this->idsFor($reply), true);
+        $actor = $this->actors->actorOf($reply->actorId);
+        $filters = MessageFilters::inInbox($reply->inboxId)->only($reply->messageId)->unreadBy($actor);
+
+        if (! $this->inboxes->messageExists($filters) && ! $this->isStillOwed($reply, $actor)) {
+            return false;
+        }
+
+        return TurnDelivery::query()
+            ->forActorId($reply->actorId)
+            ->inInbox($reply->inboxId)
+            ->sending()
+            ->containingAny([$reply->messageId])
+            ->doesntExist();
     }
 
     /**

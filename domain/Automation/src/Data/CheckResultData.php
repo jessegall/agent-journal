@@ -83,6 +83,22 @@ final class CheckResultData extends JournalData
     }
 
     /**
+     * Another caller has already requested this command in the same target.
+     */
+    public static function alreadyRunning(): self
+    {
+        return new self(CheckStatus::Running, reason: __('automation.check.reason.already_running'));
+    }
+
+    /**
+     * Keeps the output of the last finished execution beside the current status.
+     */
+    public function withOutput(string $output): self
+    {
+        return new self($this->status, $output, $this->reason, $this->exitCode);
+    }
+
+    /**
      * The tail of well-formed output that can be stored in JSON and PostgreSQL.
      */
     private static function tail(string $output): string

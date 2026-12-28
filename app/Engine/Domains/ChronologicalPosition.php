@@ -43,9 +43,15 @@ final readonly class ChronologicalPosition
      */
     public static function at(CarbonInterface $createdAt, string $id): self
     {
-        $utc = $createdAt->copy()->utc();
+        return new self(self::textOfMoment($createdAt), $id);
+    }
 
-        return new self($utc->format(self::FORMAT), $id);
+    /**
+     * The moment as the text of a position opens with it, which sorts before every record of that moment.
+     */
+    public static function textOfMoment(CarbonInterface $moment): string
+    {
+        return $moment->copy()->utc()->format(self::FORMAT);
     }
 
     /**

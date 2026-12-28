@@ -8,10 +8,12 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectTransfer;
 use Domain\Projects\Models\StorageOperation;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
@@ -105,7 +107,28 @@ final readonly class ProjectFilters extends ResourceFilters
      */
     public function withOpenCheckouts(): self
     {
-        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with('workingCheckouts'));
+        return $this->loading(
+            static fn (ModelQuery $query): ModelQuery => $query->afterQuery(self::giveOpenCheckouts(...)),
+        );
+    }
+
+    /**
+     * Gives each of the projects its checkouts that have not ended, read in parts as they can be more than one query
+     * gives.
+     *
+     * @param  Collection<int, Project>  $projects
+     */
+    private static function giveOpenCheckouts(Collection $projects): void
+    {
+        $projectIds = $projects->map(static fn (Project $project): string => $project->id)->values()->all();
+        $checkouts = ProjectCheckout::query()->forProjects($projectIds)->notEnded()->inPartsById();
+        $byProject = $checkouts->collect()->groupBy('project_id');
+
+        foreach ($projects as $project) {
+            $open = new Collection($byProject->get($project->id));
+
+            $project->setRelation('workingCheckouts', $open);
+        }
     }
 
     /**

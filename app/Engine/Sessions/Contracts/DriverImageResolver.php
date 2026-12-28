@@ -7,11 +7,11 @@ namespace App\Engine\Sessions\Contracts;
 use App\Engine\Docker\Dto\ImageInspection;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Options\Option;
 use App\Engine\Sessions;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Dto\SourceImage;
-use App\Engine\Sessions\Exceptions\DriverImageInterrupted;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Container\Attributes\Bind;
@@ -48,7 +48,7 @@ interface DriverImageResolver
      * @return SourceImage
      *
      * @throws ImageBuildFailed
-     * @throws DriverImageInterrupted
+     * @throws DriverImagePreparing
      */
     public function obtain(
         ImageDefinition $definition,

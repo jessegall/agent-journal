@@ -11,12 +11,12 @@ use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
@@ -29,6 +29,8 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
@@ -41,12 +43,16 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Drivers\SeenDocker;
+use Tests\Hooks\AgentCrowd;
+use Tests\Hooks\PlayedAgent;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(HookController::class)]
 final class HookControllerTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsInbox;
 
@@ -67,6 +73,16 @@ final class HookControllerTest extends EngineTestCase
     private const string SECOND_CHAT_INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     private const string RECORDED_TOOL_USE_ID = 'toolu-redacted';
+
+    /**
+     * The queries the start of a session and its first prompt cost at most, each with its whole request. They only go down.
+     */
+    private const array MOST_QUERIES = ['SessionStart' => 58, 'UserPromptSubmit' => 30];
+
+    /**
+     * What only the overview of an agent reads, which the agent opens itself after its start.
+     */
+    private const array OVERVIEW_TABLES = ['memories', 'plans', 'tags'];
 
     public function test_a_recorded_tool_call_is_handled_and_replied_neutrally(): void
     {
@@ -107,7 +123,7 @@ final class HookControllerTest extends EngineTestCase
         $hookId = Str::lower((string) Str::ulid());
         $tool = new HookEvent($hookId, $run->id, $this->recorded('shell command'), HookResponse::neutral());
 
-        $this->app->make(HookEventLog::class)->add($run->actor_id, $tool);
+        $this->seedHookEvent($run->actor_id, $tool);
         $this->app->make(HookEventRunner::class)->run($run->actor_id);
 
         $this->travel(1)->seconds();
@@ -423,11 +439,70 @@ final class HookControllerTest extends EngineTestCase
         $this->assertContains(PreventRequestForgery::class, $route->excludedMiddleware());
     }
 
+    public function test_the_start_of_a_session_and_its_first_prompt_cost_few_queries(): void
+    {
+        $this->actingOwner();
+
+        $skill = CreateSkillData::new(name: 'Tasks', description: 'Read first.', body: 'All.', isRequired: true);
+
+        $this->dispatch(new CreateSkillCommand($skill));
+
+        [$first, $second] = $this->startingAgents();
+
+        // What is made once for each program that runs is made for the first of them.
+        $this->queriesByHook($first);
+
+        foreach ($this->queriesByHook($second) as $event => $tables) {
+            $asked = json_encode(array_count_values($tables), JSON_PRETTY_PRINT);
+
+            $this->assertLessThanOrEqual(self::MOST_QUERIES[$event], count($tables), "{$event}: {$asked}");
+            $this->assertSame([], array_intersect(self::OVERVIEW_TABLES, $tables));
+        }
+    }
+
     public function test_an_unknown_token_is_refused(): void
     {
         $this->withExceptionHandling();
 
         $this->withToken('no-such-run')->postJson('/hooks/claude', $this->recorded('stop'))->assertUnauthorized();
+    }
+
+    /**
+     * Two agents whose files are made, each with the start of its session still to come.
+     *
+     * @return list<PlayedAgent>
+     */
+    private function startingAgents(): array
+    {
+        $agents = $this->app->make(AgentCrowd::class)->gather(2, seed: 1);
+
+        $this->dispatch(new PublishAgentFilesCommand(DriverRun::query()->pluck('actor_id')->all()));
+
+        return $agents;
+    }
+
+    /**
+     * The tables the start and the first prompt of the agent ask, one for each query, by the hook.
+     *
+     * @param  PlayedAgent  $agent
+     * @return array<string, list<string>>
+     */
+    private function queriesByHook(PlayedAgent $agent): array
+    {
+        $asked = [];
+
+        foreach (array_slice($agent->opening(), 0, 2) as $hook) {
+            $event = $hook['hook_event_name'];
+
+            // Each request starts with nothing read, as the server lets go of it after the one before.
+            $this->app->forgetScopedInstances();
+
+            $asked[$event] = $this->tablesAskedBy(
+                fn () => $this->withToken($agent->token)->postJson('/hooks/claude', $hook)->assertOk(),
+            );
+        }
+
+        return $asked;
     }
 
     /**

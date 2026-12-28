@@ -13,18 +13,24 @@ use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\ProcessMovedUp;
+use App\Engine\Shell\Jobs\TryProcessLineAgain;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\Resources\ProcessResource;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\MovesCommandsToBackground;
+use Tests\Support\WritesMachineFiles;
 
 #[TestSubject(FillProcessLineCommand::class)]
 final class FillProcessLineTest extends AgentContainerTestCase
 {
+    use CountsDatabaseQueries;
     use MovesCommandsToBackground;
+    use WritesMachineFiles;
 
     public function test_one_whose_work_runs_elsewhere_and_one_that_only_waits_start_at_once_and_hold_no_place(): void
     {
@@ -157,6 +163,45 @@ final class FillProcessLineTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Running, $this->statusOf($second));
         $this->assertSame(1, ProcessQueue::waitingOnExecutionHost($firstHost->get()));
         $this->assertSame(0, ProcessQueue::waitingOnExecutionHost($secondHost->get()));
+
+        $alsoWaiting = $this->startProcess();
+        $fill = fn () => $this->dispatch(new FillProcessLineCommand());
+        $queries = $this->queriesOn('processes', $fill);
+        $occupied = array_filter(
+            $queries,
+            static fn (string $sql): bool => str_contains($sql, '"stop_failed_at" is null'),
+        );
+
+        $this->assertCount(1, $occupied, implode("\n", $queries));
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($alsoWaiting));
+    }
+
+    public function test_one_fill_reads_recent_starts_once_for_every_waiting_candidate(): void
+    {
+        Queue::fake([TryProcessLineAgain::class]);
+        $this->workingAgent();
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 4));
+        $this->writeMachine(32, 0.1);
+
+        $this->startProcess();
+        $waiting = [$this->startProcess(), $this->startProcess(), $this->startProcess()];
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($waiting[0]));
+
+        $this->writeMachine(32, 24.0);
+        $fill = fn () => $this->dispatch(new FillProcessLineCommand());
+        $queries = $this->queriesOn('processes', $fill);
+        $recent = array_filter(
+            $queries,
+            static fn (string $sql): bool => str_contains($sql, '"started_at" is null or "started_at" >'),
+        );
+        $estimates = array_filter(
+            $queries,
+            static fn (string $sql): bool => str_contains($sql, '"repeat_key" = ?'),
+        );
+
+        $this->assertCount(1, $recent, implode("\n", $queries));
+        $this->assertCount(1, $estimates, implode("\n", $queries));
+        $this->assertSame(array_fill(0, 3, ProcessStatus::Running), array_map($this->statusOf(...), $waiting));
     }
 
     private function startShortProcess(): ProcessResource

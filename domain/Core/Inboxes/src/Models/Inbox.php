@@ -31,7 +31,6 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
-use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -614,19 +613,6 @@ final class Inbox extends RootModel implements
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
-     * above a message of someone else, which already stood there without it.
-     */
-    public function shownTimeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
-    {
-        $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
-
-        return Option::fromValue($newest)
-            ->map(Carbon::parse(?))
-            ->getOrElse($writtenAt);
-    }
 
     /**
      * {@inheritDoc}

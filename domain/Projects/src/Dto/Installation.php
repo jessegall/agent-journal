@@ -38,6 +38,15 @@ final class Installation extends JournalDto
     }
 
     /**
+     * The volume of this installation that holds clean copies of the repository in the storage, from which new
+     * worktrees get their files. No agent sees it, and it can be made again at any moment.
+     */
+    public function cleanCopiesOf(string $storageId): VolumeReservation
+    {
+        return $this->reservationOf($storageId, $storageId, StoragePurpose::CleanCopies);
+    }
+
+    /**
      * A new volume of this installation for the purpose, under ids no other volume has.
      */
     public function newReservation(StoragePurpose $purpose): VolumeReservation

@@ -440,10 +440,10 @@ return [
 
     // ----------[ Key End ]----------
 
-    'key_end.ended' => 'Ended :day',
+    'key_end.ended' => 'Expired :day',
     'key_end.ends' => 'Ends :day',
     'key_end.text' => ':end. Make a new key and connect it on [the page of the account](:href).',
-    'key_end.title_ended' => 'The key of :account ended',
+    'key_end.title_ended' => ':account key expired',
     'key_end.title_ends' => 'The key of :account ends soon',
 
     // ----------[ Key Scope ]----------
@@ -727,12 +727,12 @@ return [
 
     // ----------[ Repository Branch ]----------
 
+    'repository_branch.empty' => 'Empty',
     'repository_branch.line' => 'Commit :commit',
 
     // ----------[ Repository Import Refused ]----------
 
     'repository_import_refused.branch_gone' => ':repository has no branch named :branch. Choose another branch.',
-    'repository_import_refused.empty' => ':repository has no commit yet, so there is nothing to clone.',
     'repository_import_refused.listing_failed' => 'GitHub did not answer. Try again.',
     'repository_import_refused.token_expired' => 'GitHub no longer accepts the token. Replace it on the page of the connection.',
     'repository_import_refused.unreadable' => 'The account has no access to :repository.',
@@ -743,7 +743,7 @@ return [
 
     // ----------[ Repository Publication Refused ]----------
 
-    'repository_publication_refused.ended' => 'This publication has ended.',
+    'repository_publication_refused.ended' => 'This publication is closed.',
     'repository_publication_refused.going_on' => 'This project is being published already.',
     'repository_publication_refused.name_taken' => 'You have a repository named :name already. Choose another name.',
     'repository_publication_refused.not_allowed' => 'This connection cannot make a repository. Choose another one.',
@@ -757,7 +757,7 @@ return [
     'repository_request.answer.denied' => 'Deny',
     'repository_request.answer.one_chat' => 'Allow',
     'repository_request.answer_all.denied' => 'Deny all',
-    'repository_request.answer_all.one_chat' => 'Allow all',
+    'repository_request.answer_all.one_chat' => 'Allow in this chat',
     'repository_request.answer_for_others.denied' => 'No',
     'repository_request.answer_for_others.every_chat' => 'Every chat',
     'repository_request.answer_for_others.one_chat' => 'This chat',

@@ -113,12 +113,14 @@ final readonly class UnusedVolumeFinder
     private function unusedProjectVolumes(array $volumes, array $scratchVolumes): array
     {
         $storages = $this->storagesByLocation();
+        $storageIds = array_column($storages, 'id');
         $unused = [];
 
         foreach ($volumes as $volume) {
             $isForProject = ! isset($scratchVolumes[$volume->name])
                 && ! $volume->hasPurpose(VolumePurpose::Temporary->value)
-                && ! $volume->hasPurpose(VolumePurpose::DiskProbe->value);
+                && ! $volume->hasPurpose(VolumePurpose::DiskProbe->value)
+                && ! self::holdsCleanCopiesOf($storageIds, $volume);
 
             if (! $isForProject) {
                 continue;
@@ -130,6 +132,19 @@ final readonly class UnusedVolumeFinder
         }
 
         return $unused;
+    }
+
+    /**
+     * Whether the volume holds clean copies of one of the storages, which the next worktrees get their files from.
+     *
+     * @param  list<string>  $storageIds
+     * @param  VolumeInspection  $volume
+     * @return bool
+     */
+    private static function holdsCleanCopiesOf(array $storageIds, VolumeInspection $volume): bool
+    {
+        return $volume->hasPurpose(StoragePurpose::CleanCopies->value)
+            && $volume->storageId()->filter(in_array(?, $storageIds, true))->isDefined();
     }
 
     /**
@@ -253,7 +268,9 @@ final readonly class UnusedVolumeFinder
     private static function faultOf(VolumeInspection $volume, Option $storage = new None()): Option
     {
         if ($storage->isEmpty()) {
-            $isLeftAfterWork = $volume->hasPurpose(StoragePurpose::RestoreTest->value);
+            $isLeftAfterWork = $volume->hasPurpose(StoragePurpose::RestoreTest->value)
+                || $volume->hasPurpose(StoragePurpose::CleanCopies->value);
+
             $fault = $isLeftAfterWork ? VolumeFault::LeftAfterWork : VolumeFault::NotRecorded;
 
             return new Some($fault);

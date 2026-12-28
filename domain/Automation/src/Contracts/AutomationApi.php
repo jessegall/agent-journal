@@ -32,6 +32,11 @@ interface AutomationApi extends ResourceApi
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void;
 
     /**
+     * Fails the waiting attempt when its assigned actor has run out of time to start it.
+     */
+    public function expireRun(string $runId, int $version): void;
+
+    /**
      * The runs of automations that fit the filters, in the format given.
      *
      * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>

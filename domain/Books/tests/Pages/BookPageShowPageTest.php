@@ -157,6 +157,8 @@ final class BookPageShowPageTest extends EngineTestCase
             ->reloadOnly('editedContents', static fn (AssertableInertia $read) => $read
                 ->where('editedContents.chapters.0.title', 'Bookings')
                 ->where('editedContents.chapters.0.pages.0.id', $page->id)
+                ->where('editedContents.chapters.0.delete.confirm', __('books.contents.delete_question', ['title' => 'Bookings']))
+                ->where('editedContents.chapters.0.pages.0.delete.confirm', __('books.contents.delete_question', ['title' => 'Slots']))
                 ->has('editedContents.addChapterHref')));
     }
 

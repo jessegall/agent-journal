@@ -248,10 +248,8 @@ return [
     'frontend.plugin_paths.add_files' => 'Add files',
     'frontend.plugin_paths.pattern' => 'Files',
     'frontend.plugin_paths.remove' => 'Remove :path',
-    'frontend.plugin_project_release.ask' => 'Restore :version?',
     'frontend.plugin_project_release.in_use' => 'In use',
-    'frontend.plugin_project_release.restore' => 'Restore',
-    'frontend.plugin_project_release.settings_too' => 'Settings go back too',
+    'frontend.plugin_project_release.previous' => 'Previous',
     'frontend.plugin_project_release.title' => 'Release',
     'frontend.plugin_project_release.update' => 'Update',
     'frontend.plugin_projects.no_checkout' => 'No copy',
@@ -260,16 +258,12 @@ return [
     'frontend.plugin_projects.update' => 'Update',
     'frontend.plugin_releases.add' => 'Add release',
     'frontend.plugin_releases.approved' => 'Approved :day',
-    'frontend.plugin_releases.ask' => 'Revoke :version?',
-    'frontend.plugin_releases.for_good' => 'Permanently',
     'frontend.plugin_releases.in_use' => '{1} In use · :count project|[2,*] In use · :count projects',
     'frontend.plugin_releases.not_approved' => 'Not approved',
     'frontend.plugin_releases.off' => 'Revoked',
     'frontend.plugin_releases.review' => 'Review',
-    'frontend.plugin_releases.revoke' => 'Revoke',
     'frontend.plugin_releases.revoked' => 'Revoked :day',
     'frontend.plugin_releases.title' => 'Releases',
-    'frontend.plugin_releases.turns_off' => '{1} Off for :count project, permanently|[2,*] Off for :count projects, permanently',
     'frontend.plugin_review.account' => 'Account',
     'frontend.plugin_review.effort' => 'Effort',
     'frontend.plugin_review.model' => 'Model',
@@ -504,7 +498,16 @@ return [
     'reasons.turned-off' => 'Off in the settings of the project',
     'reasons.unavailable' => 'Copy not available',
     'reasons.unreadable-report' => 'Report could not be read',
-    'reasons.unsupported-source' => 'Not a Git checkout',
+    'reasons.unsupported-source' => 'Not a Git repository',
+
+    // ----------[ Release Line ]----------
+
+    'release_line.restore' => 'Restore',
+    'release_line.restore_line' => 'Settings go back too',
+    'release_line.restore_question' => 'Restore :version?',
+    'release_line.revoke' => 'Revoke',
+    'release_line.revoke_line' => '{0} Permanently|{1} Off for :count project, permanently|[2,*] Off for :count projects, permanently',
+    'release_line.revoke_question' => 'Revoke :version?',
 
     // ----------[ Refusals ]----------
 
@@ -578,7 +581,7 @@ return [
     'refused.review_late' => 'The time of this review is over. Its result is not kept.',
     'refused.review_not_approved' => 'No owner of the journal approved a review of this check.',
     'refused.revision_moved' => 'That tag or branch points at another commit now. Review the new commit.',
-    'refused.run_not_ended' => 'This check is still running; run it again once it ended.',
+    'refused.run_not_ended' => 'This check is still running. Try again once it is done.',
     'refused.same_release' => 'The project uses release :version already.',
     'refused.tasks_off' => 'The tasks of this journal are off.',
     'refused.too_large' => 'The package has too many files or is too large.',
@@ -693,5 +696,4 @@ return [
     'values.none' => 'None',
     'values.off' => 'Off',
     'values.on' => 'On',
-    'values.previous' => 'Previous',
 ];

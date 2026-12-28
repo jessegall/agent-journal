@@ -154,7 +154,7 @@ final class AgentImageBuilderTest extends EngineTestCase
 
         $dockerfile = File::get($builder->imageFor($claude)->dockerfile());
 
-        $this->assertStringContainsString('ln -s /run/project-docker/docker.sock /var/run/docker.sock', $dockerfile);
+        $this->assertStringContainsString('ln -s /run/journal-docker/docker.sock /var/run/docker.sock', $dockerfile);
         $this->assertStringContainsString('ENV DOCKER_HOST=unix:///var/run/docker.sock', $dockerfile);
     }
 

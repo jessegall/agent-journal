@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Concerns;
 
-use App\Drivers\Claude;
-use App\Drivers\Codex;
+use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
 
@@ -27,13 +26,7 @@ trait StartsTerminalChats
      */
     private function startedChat(string $token = 'a-terminal-token', string $startCode = 'a1b2c3'): DriverRunResource
     {
-        return $this->startedChatOn(
-            new Codex\CodexAccountProvider(),
-            Codex\TerminalDriver::class,
-            'gpt-6-luna',
-            $token,
-            $startCode,
-        );
+        return $this->startedChatOn(new CodexAccountProvider(), 'gpt-6-luna', $token, $startCode);
     }
 
     /**
@@ -41,20 +34,13 @@ trait StartsTerminalChats
      */
     private function startedClaudeChat(): DriverRunResource
     {
-        return $this->startedChatOn(
-            new Claude\ClaudeAccountProvider(),
-            Claude\TerminalDriver::class,
-            'haiku',
-            'a-terminal-token',
-            'a1b2c3',
-        );
+        return $this->startedChatOn(new ClaudeAccountProvider(), 'haiku', 'a-terminal-token', 'a1b2c3');
     }
 
     /**
-     * The run of a new terminal chat whose agent runs the provider's driver on its terminal driver.
+     * The run of a new terminal chat whose agent runs the terminal driver of the provider.
      *
      * @param  AccountProvider  $provider
-     * @param  class-string<Driver>  $driver
      * @param  string  $model
      * @param  string  $token
      * @param  string  $startCode
@@ -62,7 +48,6 @@ trait StartsTerminalChats
      */
     private function startedChatOn(
         AccountProvider $provider,
-        string $driver,
         string $model,
         string $token,
         string $startCode,
@@ -73,17 +58,11 @@ trait StartsTerminalChats
             new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
         );
 
-        $data = TerminalAgentData::new('Grace', $driver, $model, 'low');
+        $data = TerminalAgentData::new('Grace', $model, 'low');
 
         $chat = CreateTerminalChatData::new($startCode);
         $tokenHash = DriverRun::hashOf($token);
 
-        return $this->dispatch(new StartTerminalSessionCommand(
-            $project->id,
-            $data,
-            $tokenHash,
-            $provider,
-            $chat,
-        ));
+        return $this->dispatch(new RegisterTerminalSessionCommand($project->id, $data, $tokenHash, $provider, $chat));
     }
 }

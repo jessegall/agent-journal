@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Jobs;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Enums\Icon;
 use App\Http\Live\RecordsChanged;
 use Domain\Chat\Broadcasts\ChatStepShown;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -90,7 +91,7 @@ final class ShowChatStepTest extends EngineTestCase
 
         Event::fake([ChatStepShown::class]);
 
-        $step = CreateChatMarkData::new(ChatMarkType::Using, 'Search');
+        $step = CreateChatMarkData::requestOf('Search', Icon::Activity);
         $agentId = DriverRun::query()->findOrFail($runId)->actor_id;
         $create = new CreateChatMarkCommand($chatId, $step, new Some($runId));
         $mark = $this->asActor($agentId, fn (): mixed => $this->dispatch($create));
@@ -118,7 +119,7 @@ final class ShowChatStepTest extends EngineTestCase
 
         Event::fake([ChatStepShown::class]);
 
-        $step = CreateChatMarkData::new(ChatMarkType::Using, 'mcp__journal__search');
+        $step = CreateChatMarkData::requestOf('mcp__journal__search', Icon::Activity);
         $create = new CreateChatMarkCommand($chatId, $step, new Some($runId));
         $mark = $this->asActor($agent, fn (): mixed => $this->dispatch($create));
 

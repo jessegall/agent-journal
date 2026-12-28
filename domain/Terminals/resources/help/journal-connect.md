@@ -13,10 +13,10 @@ An agent can use `machines_index` to look up names and available places. In `cha
 
 ## Move ongoing work
 
-Choose **Move to…** in the chat menu. The journal saves the branch and loose work before it opens a fresh session for the same agent. If the old machine is away, the menu asks before using the last saved snapshot. The chat and tasks stay with the agent.
+Choose **Move to…** in the chat menu. The journal saves the branch and loose work before it opens a fresh session for the same agent. If the old machine is offline, the menu asks before using the last saved snapshot. The chat and tasks stay with the agent.
 
 ## Keep the worker running
 
-Press **B** in its window and confirm **Background**, then type `journal` to open the window again. **X** stops the worker and leaves its copies on that machine. A sleeping machine can resume its work, and a stop requested while it was away takes effect when it returns.
+Press **B** in its window and confirm **Background**, then type `journal` to open the window again. **X** stops the worker and leaves its copies on that machine. A sleeping machine can resume its work, and a stop requested while it was offline takes effect when it returns.
 
 For access from another network, connect through a journal with its own HTTPS address, or enable **Public address for connected machines** under [Tunnels](page:settings.tunnels). The tunnel accepts connection and agent requests. Open the journal's usual address for its web pages.

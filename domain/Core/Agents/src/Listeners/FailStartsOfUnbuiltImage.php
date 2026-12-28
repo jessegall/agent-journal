@@ -29,7 +29,7 @@ final readonly class FailStartsOfUnbuiltImage
      */
     public function handle(DriverImageBuildFailed $failed): void
     {
-        foreach (AgentStart::query()->withStatus(AgentStartStatus::Running)->get() as $start) {
+        foreach (AgentStart::query()->withStatus(AgentStartStatus::Running)->inPartsById() as $start) {
             if (! $this->waitsFor($failed->providerKey, $start)) {
                 continue;
             }

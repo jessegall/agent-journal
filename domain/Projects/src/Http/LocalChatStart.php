@@ -16,6 +16,7 @@ use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\PageActionData;
+use App\Http\Support\NetworkVisit;
 use Carbon\CarbonImmutable;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\InboxSubject;
@@ -37,6 +38,7 @@ final readonly class LocalChatStart
         private LinkReader $links,
         private DriverRunStore $runs,
         private InboxesApi $inboxes,
+        private NetworkVisit $visit,
     ) {}
 
     /**
@@ -44,13 +46,6 @@ final readonly class LocalChatStart
      */
     public function section(Request $request): LocalChatStartData
     {
-        $option = CreationOptionData::from([
-            'value' => 'local-start',
-            'label' => __('projects.choices.local_start_label'),
-            'note' => __('projects.choices.local_start_line'),
-            'icon' => Icon::Laptop,
-        ]);
-
         $project = SetupProjectData::fromSession($request->session())->flatMap(self::projectOf(...));
         $command = $project->flatMap(static fn (Project $waiting): Option => $waiting->linkAndOpenCommand());
         $expiresAt = $command->flatMap(static fn (): Option => $project->get()->linkCodeExpiry());
@@ -64,7 +59,7 @@ final readonly class LocalChatStart
         $connectingHref = route('chats.new', $query, absolute: false);
 
         return LocalChatStartData::from([
-            'option' => $option,
+            'option' => Option::when(! $this->visit->isFromNetwork(), self::option(...)),
             'createHref' => route('setup.connect.local.store'),
             'connectingHref' => $connectingHref,
             'isConnecting' => $request->boolean('connecting'),
@@ -73,6 +68,19 @@ final readonly class LocalChatStart
             'renewal' => $renewal,
             'cancelHref' => route('setup.connect.local.destroy'),
             'startedChatHref' => $project->flatMap($this->startedChatHref(...)),
+        ]);
+    }
+
+    /**
+     * The item that starts a chat in a folder on the user's machine.
+     */
+    private static function option(): CreationOptionData
+    {
+        return CreationOptionData::from([
+            'value' => 'local-start',
+            'label' => __('projects.choices.local_start_label'),
+            'note' => __('projects.choices.local_start_line'),
+            'icon' => Icon::Laptop,
         ]);
     }
 

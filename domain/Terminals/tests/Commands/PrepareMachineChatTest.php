@@ -13,6 +13,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Jobs\PackProjectBundle;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Domain\Terminals\Commands\PrepareMachineChat\PrepareMachineChatCommand;
+use Domain\Terminals\Enums\MachineStatus;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
@@ -39,7 +40,10 @@ final class PrepareMachineChatTest extends EngineTestCase
         $machine = $this->onlineMachine('Laptop 2');
 
         $this->get(route('chats.new'))->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('form.machines', ['Laptop 2']));
+            ->has('form.machines', 1)
+            ->where('form.machines.0.name', 'Laptop 2')
+            ->where('form.machines.0.drivers', ['codex'])
+            ->where('form.machines.0.reason', null));
 
         $response = $this->post('/chats', [
             'body' => 'Check the fixtures.',
@@ -60,6 +64,20 @@ final class PrepareMachineChatTest extends EngineTestCase
         $this->assertTrue($chat->parent_actor_id->isEmpty());
         $this->assertSame(RelayDriver::class, $runs->findById($copy->run_id)->get()->driver);
         Queue::assertPushed(PackProjectBundle::class);
+    }
+
+    public function test_new_chat_keeps_a_machine_that_is_offline_in_the_list_and_says_so(): void
+    {
+        $this->actor();
+        $this->onlineMachine('Laptop 2');
+        $this->offerMachine();
+
+        $this->travel(1)->hours();
+
+        $this->get(route('chats.new'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('form.machines', 1)
+            ->where('form.machines.0.name', 'Laptop 2')
+            ->where('form.machines.0.reason', MachineStatus::Offline->label()));
     }
 
     public function test_chats_create_places_the_new_conversation_on_the_named_machine(): void

@@ -204,7 +204,10 @@ final class PluginShowPageTest extends PluginPageTestCase
     {
         $release = $this->approvedImport($this->owner, '1.0.0', ['project.read']);
         $address = route('plugins.show', $release->pluginId);
-        $revoke = $this->get($address)->inertiaProps('plugin.releases.0.revokeHref');
+        $action = $this->get($address)->inertiaProps('plugin.releases.0.revoke');
+        $revoke = $action['href'];
+
+        $this->assertSame(__('plugins.release_line.revoke_question', ['version' => '1.0.0']), $action['confirm']);
 
         $this->signIn($this->newActor());
         $this->post($revoke);
@@ -215,7 +218,7 @@ final class PluginShowPageTest extends PluginPageTestCase
         $this->post($revoke)->assertSessionHasNoErrors()->assertRedirect();
 
         $this->assertSame('revoked', $this->get($address)->inertiaProps('plugin.releases.0.status'));
-        $this->assertNull($this->get($address)->inertiaProps('plugin.releases.0.revokeHref'));
+        $this->assertNull($this->get($address)->inertiaProps('plugin.releases.0.revoke'));
     }
 
     public function test_a_new_release_waits_with_the_way_to_its_review(): void

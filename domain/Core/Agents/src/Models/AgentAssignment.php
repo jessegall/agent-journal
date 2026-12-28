@@ -54,6 +54,7 @@ use Override;
  * @property ClearableOption<string> $model
  * @property ClearableOption<string> $effort
  * @property ClearableOption<string> $workspace_mode
+ * @property ClearableOption<string> $placement
  * @property-read Agent $child
  * @property-read Actor $childActor
  * @property-read Inbox $inbox
@@ -106,6 +107,7 @@ final class AgentAssignment extends RootModel
             'model' => ClearableOption::class,
             'effort' => ClearableOption::class,
             'workspace_mode' => ClearableOption::class,
+            'placement' => ClearableOption::class,
         ];
     }
 

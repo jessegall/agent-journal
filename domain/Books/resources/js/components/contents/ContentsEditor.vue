@@ -2,11 +2,11 @@
 import { computed, onMounted, ref, useTemplateRef } from "vue";
 import { router } from "@inertiajs/vue3";
 import BaseButton from "@components/button/BaseButton.vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import Icon from "@components/icon/Icon.vue";
 import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
+import { useHostedActions } from "@shared/usePageActions";
 import type { DeletedEntryData, EditedContentsData, EditedEntryData } from "@generated/types/books";
 import { linesOf, placeBeside, placeUnder, type ContentsLine, type ContentsPlace } from "../../contentsMoves";
 import { useContentsDrag } from "../../composables/useContentsDrag";
@@ -16,7 +16,7 @@ import DeletedEntries from "./DeletedEntries.vue";
 
 /**
  * The contents of a book while somebody changes them: each chapter and page is renamed, moved, added and deleted where it
- * stands, and what was deleted can be put back. Each change is saved at once.
+ * stands, and what was deleted can be put back. Each change is saved at once, and a delete asks first.
  */
 
 // ----------[ Setup ]----------
@@ -38,7 +38,6 @@ const renamedId = ref<string | null>(null);
 /** The line a new page is typed under. */
 const addedUnder = ref<EditedEntryData | null>(null);
 const isAddingChapter = ref(false);
-const deleted = ref<EditedEntryData | null>(null);
 
 // ----------[ Computed ]----------
 
@@ -46,6 +45,8 @@ const chapters = computed(() => props.editedContents?.chapters ?? []);
 const lines = computed(() => linesOf(chapters.value));
 
 // ----------[ Composables ]----------
+
+const { choose } = useHostedActions();
 
 const { moved, above, offset, start } = useContentsDrag(
     () => list.value,
@@ -59,13 +60,12 @@ onMounted(() => reloadProps({ only: ["editedContents"] }));
 
 // ----------[ Methods ]----------
 
-function save(href: string, values: Record<string, string>, onSuccess?: () => void): void {
+function save(href: string, values: Record<string, string>): void {
     router.post(href, values, {
         only: CHANGED,
         preserveState: true,
         preserveScroll: true,
         showProgress: false,
-        onSuccess,
     });
 }
 
@@ -104,13 +104,7 @@ function addChapter(title: string): void {
     if (props.editedContents) save(props.editedContents.addChapterHref, { title });
 }
 
-function remove({ part }: ContentsLine): void {
-    save(part.deleteHref, {}, () => (deleted.value = part));
-}
-
-function putBack(part: EditedEntryData | DeletedEntryData): void {
-    if (deleted.value?.id === part.id) deleted.value = null;
-
+function putBack(part: DeletedEntryData): void {
     save(part.putBackHref, {});
 }
 
@@ -144,7 +138,7 @@ function isAddedAfter({ part, chapter, isChapter }: ContentsLine): boolean {
                         @cancel-rename="renamedId = null"
                         @move="moveBy(line, $event)"
                         @add-page="addedUnder = line.part"
-                        @remove="remove(line)"
+                        @remove="choose(line.part.delete)"
                     />
                     <template v-if="isAddedAfter(line)">
                         <li class="flex h-8.75 items-center pr-9 pl-11.5 max-[760px]:h-12" data-new-page>
@@ -180,20 +174,6 @@ function isAddedAfter({ part, chapter, isChapter }: ContentsLine): boolean {
             </template>
             <template v-if="editedContents.deleted.length > 0">
                 <DeletedEntries :entries="editedContents.deleted" @put-back="putBack" />
-            </template>
-            <template v-if="deleted">
-                <div
-                    class="sticky bottom-0 mt-4 flex items-center gap-2 rounded-card border border-border-2 bg-raised py-1.5 pr-1.75 pl-3 text-body text-text"
-                    role="status"
-                    data-contents-deleted
-                >
-                    <span class="min-w-0 flex-1 truncate">
-                        {{ translate("books.frontend.contents.deleted", { title: deleted.title }) }}
-                    </span>
-                    <SecondaryButton @click="putBack(deleted)">
-                        {{ translate("books.frontend.contents.undo") }}
-                    </SecondaryButton>
-                </div>
             </template>
         </template>
     </div>

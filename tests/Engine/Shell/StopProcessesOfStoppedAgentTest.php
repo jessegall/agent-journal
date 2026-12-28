@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Engine\Shell;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -18,6 +20,7 @@ use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDriver;
 
 #[TestSubject(StopProcessesOfStoppedAgent::class)]
 final class StopProcessesOfStoppedAgentTest extends EngineTestCase
@@ -60,6 +63,24 @@ final class StopProcessesOfStoppedAgentTest extends EngineTestCase
         $this->stopTurnOf($agent);
 
         $this->assertSame([ProcessStatus::Running], $this->statusesOf([$processId]));
+    }
+
+    public function test_taking_an_agent_offline_stops_its_queued_and_running_work(): void
+    {
+        $agent = $this->busyAgent();
+        $launcher = new RecordedDriver([]);
+        $this->app->instance(DriverLauncher::class, $launcher);
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
+        $running = $this->backgroundProcessOf($agent, self::EARLIER_INBOX_ID, 'the server', 'npm start');
+        $waiting = $this->backgroundProcessOf($agent, self::INBOX_ID, 'the tests', 'npm test');
+
+        $this->assertSame([ProcessStatus::Running, ProcessStatus::Queued], $this->statusesOf([$running, $waiting]));
+
+        $this->dispatch(new MarkActorOfflineCommand($agent->actorId()));
+
+        $this->assertSame([ProcessStatus::Stopped, ProcessStatus::Stopped], $this->statusesOf([$running, $waiting]));
+        $this->assertSame([$agent->actorId()], $launcher->stoppedContainers);
     }
 
     /**

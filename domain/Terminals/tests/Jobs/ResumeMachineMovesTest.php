@@ -19,17 +19,36 @@ use Domain\Terminals\Resources\MachineResource;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Domain\Terminals\Tests\Concerns\StoresSnapshots;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ResumeMachineMoves::class)]
 final class ResumeMachineMovesTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use OffersMachines;
     use StartsTerminalChats;
     use StoresSnapshots;
+
+    public function test_a_round_without_moves_uses_one_indexed_lookup(): void
+    {
+        $parent = $this->startedChat();
+        $machine = $this->onlineMachine();
+        $start = $this->startOnMachine($machine, $parent);
+        $this->asActor($parent->actorId, fn () => $this->dispatch($start));
+
+        $this->assertCount(1, $this->queriesOn('machine_agents', $this->resumeMoves(...)));
+
+        $due = MachineAgent::query()->whereNotNull('move')->oldest('updated_at')->limit(20);
+        DB::statement('set local enable_seqscan = off');
+        $plan = DB::selectOne('explain (format json) '.$due->toSql(), $due->getBindings());
+
+        $this->assertStringContainsString('machine_agents_pending_move_index', $plan->{'QUERY PLAN'});
+    }
 
     public function test_a_move_to_a_machine_that_no_longer_exists_ends_at_once(): void
     {

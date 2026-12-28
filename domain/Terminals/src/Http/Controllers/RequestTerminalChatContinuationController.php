@@ -7,12 +7,10 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
-use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Http\Requests\RequestTerminalChatContinuationRequest;
 use Domain\Terminals\Menus\ChatAgentReader;
 use Domain\Terminals\Support\RestartCodeStore;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Str;
 
 /**
  * Requests to go on with an offline chat of the folder from a terminal: answers the code the terminal shows, the secret it
@@ -36,29 +34,24 @@ final readonly class RequestTerminalChatContinuationController
         $chat = $request->chat();
         $restartCode = $request->restartCode();
 
-        $restartCode->forAll($this->restartCodes->assertGiven($chat->id, ?));
-
-        $code = Str::upper(Str::random(6));
-        $secret = bin2hex(random_bytes(32));
+        foreach ($restartCode as $code) {
+            $this->restartCodes->assertGiven($chat->id, $code);
+        }
 
         $values = $this->chatAgents->valuesOf($chat->asResource());
 
-        $data = RequestTerminalChatContinuationData::new(
-            $code,
-            hash('sha256', $secret),
-            $request->machine(),
-            $restartCode->isDefined(),
-        );
-
-        $command = new RequestTerminalChatContinuationCommand($chat->id, $data);
+        $machine = $request->machine();
+        $isAllowed = $restartCode->isDefined();
+        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, $machine, $isAllowed);
+        $command = $issued->command;
 
         $this->current->actingAs($request->ownerId(), fn (): mixed => $this->commands->dispatch($command));
 
         $this->restartCodes->forget($chat->id);
 
         return new JsonResponse([
-            'code' => $code,
-            'secret' => $secret,
+            'code' => $command->data->continueCode,
+            'secret' => $issued->secret->getValue(),
             'address' => route('chats.show', $chat->inbox_id),
             'version' => $chat->version,
             'values' => [

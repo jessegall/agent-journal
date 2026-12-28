@@ -108,15 +108,29 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     #[Override]
     public function take(string $runId, array $liveIds, array $startedIds): TerminalProcessWorkData
     {
-        // Most polls find nothing: they read one index.
-        if (! $this->hasWork($runId)) {
-            return TerminalProcessWorkData::from([
-                'starts' => [],
-                'stops' => [],
-            ]);
+        $rows = $this->workOf($runId)->orderBy('id')->get();
+        $arrived = [...$liveIds, ...$startedIds];
+
+        [$done, $kept] = $rows->partition(
+            static fn (stdClass $row): bool => self::hasArrived($row, $liveIds, $arrived) || self::isGivenUp($row),
+        );
+
+        $due = $kept->filter(self::isDue(...))->filter($this->hasLent(...));
+        $lost = $done->concat($due->where('type', TerminalWorkType::SegmentStop->value));
+
+        if ($lost->isNotEmpty()) {
+            $this->table()->whereIn('id', $lost->pluck('id'))->delete();
         }
 
-        return $this->lend($runId, $liveIds, $startedIds);
+        $starts = $due->where('type', TerminalWorkType::Start->value);
+        $stops = $due->where('type', TerminalWorkType::Stop->value);
+        $segments = $due->where('type', TerminalWorkType::SegmentStop->value);
+
+        return TerminalProcessWorkData::from([
+            'starts' => $starts->map($this->startIn(...))->values()->all(),
+            'stops' => $stops->pluck('reference')->values()->all(),
+            'segments' => $segments->pluck('reference')->values()->all(),
+        ]);
     }
 
     /**
@@ -178,40 +192,6 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
         ]);
 
         return $lent === 1;
-    }
-
-    /**
-     * Lets go of the work the terminal has, and lends the waiter what of the rest is due. The parts of shell lines go
-     * once: the journal sees by itself whether they ended.
-     *
-     * @param  string  $runId
-     * @param  list<string>  $liveIds
-     * @param  list<string>  $startedIds
-     * @return TerminalProcessWorkData
-     */
-    private function lend(string $runId, array $liveIds, array $startedIds): TerminalProcessWorkData
-    {
-        $rows = $this->workOf($runId)->orderBy('id')->get();
-        $arrived = [...$liveIds, ...$startedIds];
-
-        [$done, $kept] = $rows->partition(
-            static fn (stdClass $row): bool => self::hasArrived($row, $liveIds, $arrived) || self::isGivenUp($row),
-        );
-
-        $due = $kept->filter(self::isDue(...))->filter($this->hasLent(...));
-        $lost = $done->concat($due->where('type', TerminalWorkType::SegmentStop->value));
-
-        $this->table()->whereIn('id', $lost->pluck('id'))->delete();
-
-        $starts = $due->where('type', TerminalWorkType::Start->value);
-        $stops = $due->where('type', TerminalWorkType::Stop->value);
-        $segments = $due->where('type', TerminalWorkType::SegmentStop->value);
-
-        return TerminalProcessWorkData::from([
-            'starts' => $starts->map($this->startIn(...))->values()->all(),
-            'stops' => $stops->pluck('reference')->values()->all(),
-            'segments' => $segments->pluck('reference')->values()->all(),
-        ]);
     }
 
     /**

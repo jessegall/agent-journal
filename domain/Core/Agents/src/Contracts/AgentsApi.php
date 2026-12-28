@@ -8,6 +8,7 @@ use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\Paginated;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -16,8 +17,8 @@ use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\AssignmentFilters;
-use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Domain\Core\Agents\Resources\WorkMessageResource;
@@ -64,6 +65,35 @@ interface AgentsApi extends ResourceApi
         TurnDeliveryFilters $filters,
         ResultFormat $format = new ById(),
     ): Collection|LengthAwarePaginator|array;
+
+    /**
+     * Starts a new agent at the place, in a conversation with the acting actor.
+     *
+     * @param  AgentPlace  $place
+     * @param  AccountProvider  $provider  whose program it runs
+     * @param  string  $model
+     * @param  string  $effort
+     * @param  string  $label  what the conversation is called
+     * @param  Option<string>  $accountId  none lets the place choose one of those on offer
+     * @param  Option<string>  $role  what it is there for, such as Code reviewer
+     * @param  Option<AgentSetup>  $setup  what it is given before its driver takes it up
+     * @return StartedAgent
+     */
+    public function start(
+        AgentPlace $place,
+        AccountProvider $provider,
+        string $model,
+        string $effort,
+        string $label,
+        Option $accountId = new None(),
+        Option $role = new None(),
+        Option $setup = new None(),
+    ): StartedAgent;
+
+    /**
+     * Lets an agent go on at the place, with the settings it has, in the inbox.
+     */
+    public function resume(AgentPlace $place, string $agentId, string $inboxId): StartedAgent;
 
     /**
      * Starts a conversation of the acting actor with a new agent on the account.
@@ -140,14 +170,28 @@ interface AgentsApi extends ResourceApi
      * @param  string  $childId
      * @param  string  $inboxId
      * @param  string  $work
-     * @param  AssignmentReceiptData  $receipt  what recognises the request again, and what the child was started on
+     * @param  string  $subject  what the parent was working on when it asked
+     * @param  string  $requestDigest  the digest that recognises the request when it is made again
+     * @param  string  $inputDigest  the digest of what the request asks for
+     * @param  string  $provider  whose agent the child was started as
+     * @param  string  $model
+     * @param  string  $effort
+     * @param  string  $workspaceMode  where it was to work, such as in a copy of its own
+     * @param  Option<string>  $placement  why it went to the machine it is on
      */
     public function assign(
         string $parentId,
         string $childId,
         string $inboxId,
         string $work,
-        AssignmentReceiptData $receipt,
+        string $subject,
+        string $requestDigest,
+        string $inputDigest,
+        string $provider,
+        string $model,
+        string $effort,
+        string $workspaceMode,
+        Option $placement = new None(),
     ): void;
 
     /**

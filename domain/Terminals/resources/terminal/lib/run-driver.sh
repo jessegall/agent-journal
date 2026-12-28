@@ -185,7 +185,7 @@ end_stopped_run() {
     end_left_processes "$1"
     forget_run "$1"
     end_commands_beside "$1"
-    end_chat_run
+    end_chat_run "$1"
 }
 
 # Runs the driver until it ends. The web flag, blank for an agent that opens web pages, stays apart from the flags the
@@ -237,7 +237,7 @@ run_driver() {
         forget_run "$config"
         leave_temporary_folder "$outside"
         sh "$JOURNAL_BUNDLE/end-commands.sh" --ended "$config" > /dev/null 2>&1
-        end_chat_run "$HEADLESS_FAILURE"
+        end_chat_run "$config" "$HEADLESS_FAILURE"
         exit 0
     fi
     run_provider "$config" "$model" "$effort" "$@"
@@ -246,7 +246,7 @@ run_driver() {
     forget_run "$config"
     leave_temporary_folder "$outside"
     end_commands_beside "$config"
-    end_chat_run
+    end_chat_run "$config"
     [ ! -s "$config/restart" ] || start_again "$config"
     if [ -e "$config/disconnected" ]; then
         rm -f -- "$config/disconnected"
@@ -282,11 +282,13 @@ run_shown() {
     "$@"
 }
 
-# The run the token was made for ends, so the chat shows offline at once; closing twice does no harm. Of a subagent that
-# could not go on its parent is told why. Fails when the journal did not take it: end_chat_run [why]
+# The run the token was made for ends, so the chat shows offline at once; closing twice does no harm. The parent
+# of an agent that could not go on gets the reason: end_chat_run <chat folder> [why]
 end_chat_run() {
-    local origin
+    local origin stopped=''
     origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || return 1
-    send_signed "$JOURNAL_TOKEN" --fail --max-time 10 --data-urlencode "failure=${1:-}" --output /dev/null \
+    [ -z "$1" ] || IFS= read -r stopped 2>/dev/null < "$1/stopped-processes" || :
+    send_signed "$JOURNAL_TOKEN" --fail --max-time 10 --data-urlencode "failure=${2:-}" \
+        --data-urlencode "stoppedProcesses=$stopped" --output /dev/null \
         "$origin/terminal/sessions/end"
 }

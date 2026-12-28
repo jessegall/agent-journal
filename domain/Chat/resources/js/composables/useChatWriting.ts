@@ -14,7 +14,6 @@ type ChatWritingOptions = {
     props: Pick<ChatShowPage, "conversation" | "agentTurn">;
     entries: () => readonly ChatEntry[];
     changeMessage: ReturnType<typeof useChatEntries>["changeMessage"];
-    hasReply: () => boolean;
     focus: () => void;
     onSend: () => void;
 };
@@ -25,7 +24,7 @@ export type ChatWritingState = ReturnType<typeof useChatWriting>;
  * All that the message box of a chat writes: the draft with its files and the message it answers, the change of a sent
  * message, the messages on their way, and the stop of the agent's turn, which a message sent after it waits for.
  */
-export function useChatWriting({ props, entries, changeMessage, hasReply, focus, onSend }: ChatWritingOptions) {
+export function useChatWriting({ props, entries, changeMessage, focus, onSend }: ChatWritingOptions) {
     const { isWindow, nameOf } = useConversationHost();
     const stopping = useForm({});
 
@@ -34,7 +33,6 @@ export function useChatWriting({ props, entries, changeMessage, hasReply, focus,
         entries,
         changeMessage,
         editingKey: () => edits.editingKey.value,
-        hasReply,
         afterStop,
         onSend,
     });

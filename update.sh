@@ -31,6 +31,7 @@ main() {
     allow_live_origins
     run_as_production
     write_setup_code
+    fit_service_memory
     docker compose config > /dev/null || abort_update "$work" "$(print_text update.compose_rejected)"
     mark_phase "$lock" "build $tip"
     build_images "$work"
@@ -39,17 +40,15 @@ main() {
     # The old release serves while the new one builds and while running work ends; only then does new work wait, and
     # work that started in between gets a short while to end before the backup and the migration.
     ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || abort_update "$work" "$(print_text update.work_started)"
-    hold_new_work
+    hold_new_work "$work"
     ensure_idle "${JOURNAL_UPDATE_HELD_WAIT:-120}" || abort_update "$work" "$(print_text update.work_started)"
+    stop_writers || abort_update "$work" "$(print_text update.not_stopped)"
     mark_phase "$lock" "backup $tip"
     back_up_database "$folder/backups" "$installed" "$work"
     mark_phase "$lock" "migrate $tip"
     migrate_database "$work" "$folder/backups"
     mark_phase "$lock" "start $tip"
-    start_services "$work"
-    build_agent_images
-    # The one step that decides: from here the new release holds, its files, its images and its mark.
-    write_installed_commit "$tip"
+    start_services "$work" "$tip"
     clear_failed_database
     clear_old_versions "$(count_update_hours "$work")h"
     clear_old_dumps "$folder/backups"
@@ -133,14 +132,39 @@ print_cause() {
     printf '%s\n' "$1" | grep -m 1 . | sed -e 's/^\[[^]]*\] [a-z]*\.ERROR: //' -e 's/ (Connection: .*//' -e 's/ {"exception".*//'
 }
 
-# Starts no new work while the database is backed up and migrated: the journal takes no request and runs no queued job.
+# Holds incoming requests on both the running app and the new image, including upgrades from file maintenance.
 hold_new_work() {
-    run_in_app php artisan down >/dev/null || fail "$(print_text update.not_stopped)"
+    touch "$1/held"
+    run_in_app php artisan down >/dev/null || abort_update "$1" "$(print_text update.not_stopped)"
+    shared_maintenance down || abort_update "$1" "$(print_text update.not_stopped)"
 }
 
-# Lets the journal take work again; a journal that does not run has nothing to let go.
+# Changes the Redis hold even when the image normally stores maintenance mode in a local file.
+shared_maintenance() {
+    docker compose run --rm --no-deps -T -e APP_MAINTENANCE_DRIVER=cache -e APP_MAINTENANCE_STORE=redis \
+        app php artisan "$1" >/dev/null
+}
+
+# Stops every writer besides the held app, including workers left behind by a removed service. Restarting the held app
+# drains requests already in progress before it entered maintenance mode.
+stop_writers() {
+    local running service container
+    running=$(docker compose ps --status running --format '{{.Service}} {{.ID}}') || return 1
+    while read -r service container; do
+        case $service in
+            ''|app|web|machine-connect|network-door|updater|agent-docker|postgres|redis|signals) ;;
+            *) set -- "$@" "$container" ;;
+        esac
+    done <<EOF
+$running
+EOF
+    [ "$#" -eq 0 ] || docker stop "$@" >/dev/null || return 1
+    docker compose restart --no-deps app
+}
+
+# Lets the journal take work again.
 release_new_work() {
-    run_in_app php artisan up >/dev/null 2>&1 || true
+    run_in_app php artisan up >/dev/null
 }
 
 # The folder this script lies in: the installation's, or the new release's once it took the update over.
@@ -207,22 +231,26 @@ recover_interrupted_update() {
     [ -z "$3" ] || print_text update.earlier_stopped phase "$3" commit "$2"
     target=$(cat "$1/target" 2>/dev/null || true)
     if [ -n "$target" ] && [ "$target" = "$2" ]; then
-        clear_work "$1"
-    elif [ -d "$1/previous" ]; then
+        [ ! -f "$1/held" ] || finish_release "$1"
+        return 0
+    fi
+    if [ -d "$1/previous" ]; then
         restore_images "$1"
         restore_previous "$1"
         restart=yes
     fi
     [ ! -f "$1/dump" ] || pending=yes
     restore_database "$1" || return 1
-    if [ -n "$pending$restart" ]; then
+    if [ -f "$1/held" ]; then
+        resume_old_release "$1" || return 1
+    elif [ -n "$pending$restart" ]; then
         # Without a phase an earlier run put the files back and only the database was left.
         case ${3:-start of an earlier run} in
             'start '*) restart_old_release "$1" ;;
             *) docker compose up -d >/dev/null 2>&1 ;;
         esac || print_text update.services_not_restarted >&2
+        [ -z "$3$pending" ] || release_new_work || :
     fi
-    [ -z "$3$pending" ] || release_new_work
 }
 
 # Puts the work folder's previous release back in place of the candidate that was swapped in.
@@ -393,18 +421,27 @@ verify_release() {
 }
 
 start_services() {
+    local seconds=${JOURNAL_UPDATE_WAIT:-600}
+    print_text update.restarting
+    prepare_shared_folders || abort_update "$1" "$(print_text update.shared_folders_failed)"
+    roll_app "$seconds" || abort_update "$1" "$(print_text update.app_unhealthy)"
+    # Once the installed commit changes, recovery can only finish this release. Workers may write as soon as they start.
+    write_installed_commit "$2" || abort_update "$1" "$(print_text update.services_not_started)"
+    finish_release "$1"
+}
+
+# Starts any services the committed release still needs and lets requests through. A later update can retry this step.
+finish_release() {
     local port seconds=${JOURNAL_UPDATE_WAIT:-600}
     port=$(read_setting APP_PORT)
-    print_text update.restarting
-    prepare_shared_folders || abort_update "$1" "$(print_text update.shared_folders_failed)" restart
-    roll_app "$seconds" || abort_update "$1" "$(print_text update.app_unhealthy)" restart
     # Containers of a service the release no longer has stop and go, so a dropped service never keeps running.
-    docker compose up -d --remove-orphans || abort_update "$1" "$(print_text update.services_not_started)" restart
-    recreate_changed_services "$1/previous" || abort_update "$1" "$(print_text update.services_not_started)" restart
-    rm -f "$1/dump"
-    release_new_work
+    docker compose up -d --remove-orphans || fail "$(print_text update.services_not_started)"
+    recreate_changed_services "$1/previous" || fail "$(print_text update.services_not_started)"
+    release_new_work || fail "$(print_text update.services_not_started)"
     wait_for_up "http://127.0.0.1:${port:-54700}" "$seconds" ||
-        abort_update "$1" "$(print_text update.journal_silent port "${port:-54700}")" restart
+        fail "$(print_text update.journal_silent port "${port:-54700}")"
+    build_agent_images
+    rm -f "$1/dump" "$1/held"
 }
 
 # Makes anew each service whose mounted files differ from those of the release in the given folder. A container keeps
@@ -472,11 +509,19 @@ abort_update() {
     restore_database "$1" || exit 1
     clear_old_dumps backups
     print_text update.old_release_back commit "$(read_installed_commit)" >&2
-    if [ -n "${3:-}" ]; then
-        restart_old_release "$1" || print_text update.services_not_restarted >&2
+    if [ -f "$1/held" ]; then
+        resume_old_release "$1" || exit 1
     fi
-    release_new_work
     exit 1
+}
+
+# Brings back the old services and clears both holds after the database has been restored.
+resume_old_release() {
+    if ! restart_old_release "$1" || ! shared_maintenance up || ! release_new_work; then
+        print_text update.services_not_restarted >&2
+        return 1
+    fi
+    rm -f "$1/held"
 }
 
 # Starts the services of the release that was put back, making anew those that run on files of the one given up.

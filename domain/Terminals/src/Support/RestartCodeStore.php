@@ -22,10 +22,11 @@ final readonly class RestartCodeStore
      */
     public function give(string $terminalChatId): string
     {
-        $code = bin2hex(random_bytes(32));
+        $code = TerminalSecret::issue();
         $endsAt = now()->addMinutes(TerminalChat::CONTINUE_MINUTES);
+        $digest = TerminalSecret::digestOf($code);
 
-        $this->cache->put(self::keyOf($terminalChatId), hash('sha256', $code), $endsAt);
+        $this->cache->put(self::keyOf($terminalChatId), $digest, $endsAt);
 
         return $code;
     }
@@ -40,8 +41,10 @@ final readonly class RestartCodeStore
      */
     public function assertGiven(string $terminalChatId, string $code): void
     {
+        $seen = TerminalSecret::digestOf($code);
+
         $isGiven = Option::fromValue($this->cache->get(self::keyOf($terminalChatId)))
-            ->filter(static fn (string $digest): bool => hash_equals($digest, hash('sha256', $code)))
+            ->filter(static fn (string $digest): bool => hash_equals($digest, $seen))
             ->isDefined();
 
         if (! $isGiven) {

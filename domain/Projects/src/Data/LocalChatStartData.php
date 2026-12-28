@@ -43,7 +43,7 @@ final class LocalChatStartData extends NewChatStartSectionData
     }
 
     /**
-     * @param  CreationOptionData  $option
+     * @param  Option<CreationOptionData>  $option  none where the user cannot link a folder
      * @param  string  $createHref
      * @param  string  $connectingHref
      * @param  bool  $isConnecting
@@ -54,7 +54,7 @@ final class LocalChatStartData extends NewChatStartSectionData
      * @param  Option<string>  $startedChatHref
      */
     public function __construct(
-        public readonly CreationOptionData $option,
+        public readonly Option $option,
         public readonly string $createHref,
         public readonly string $connectingHref,
         public readonly bool $isConnecting,

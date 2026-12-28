@@ -25,6 +25,8 @@ use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\RefuseTerminalChatContinuationData;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
+use Domain\Terminals\Dto\AtPreviousHost;
+use Domain\Terminals\Dto\TerminalRegistration;
 use Domain\Terminals\Events\TerminalChatConnectionRenewed;
 use Domain\Terminals\Events\TerminalChatContinuationAllowed;
 use Domain\Terminals\Events\TerminalChatContinuationEnded;
@@ -38,6 +40,7 @@ use Domain\Terminals\Events\TerminalQuestionOpened;
 use Domain\Terminals\Events\TerminalSettingsTyped;
 use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
+use Domain\Terminals\Exceptions\TerminalRegistrationRefused;
 use Domain\Terminals\Models\Concerns\Api\TerminalChatRelationApi;
 use Domain\Terminals\Resources\TerminalChatResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -79,6 +82,9 @@ use Override;
  * @property ClearableOption<string> $offline_since
  * @property ClearableOption<int> $typed_compact_window
  * @property ClearableOption<string> $open_question
+ * @property bool $has_terminal_window
+ * @property ClearableOption<string> $registration_digest
+ * @property ClearableOption<string> $registered_run_id
  * @property-read Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox
@@ -109,10 +115,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onBranches(list<string> $branches)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> signedAfter(\Carbon\CarbonInterface $time)
- * @method static \App\Engine\Domains\ModelQuery<static> startedByUsers()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForUser()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
  * @method static \App\Engine\Domains\ModelQuery<static> withStartCode(string $startCode)
+ * @method static \App\Engine\Domains\ModelQuery<static> withTerminalWindow()
  *
  * @mixin \Eloquent
  */
@@ -149,14 +155,24 @@ final class TerminalChat extends RootModel
         'skips_permissions' => false,
         'can_type' => true,
         'is_in_copy' => false,
+        'has_terminal_window' => true,
     ];
 
     /**
-     * What its user typed for the model, since when it is offline and what its driver asks are internal to the domain.
+     * What its user typed for the model, since when it is offline, what its driver asks and what its terminal registered
+     * with are internal to the domain.
      *
      * @var list<string>
      */
-    protected $hidden = ['typed_model', 'typed_effort', 'typed_compact_window', 'offline_since', 'open_question'];
+    protected $hidden = [
+        'typed_model',
+        'typed_effort',
+        'typed_compact_window',
+        'offline_since',
+        'open_question',
+        'registration_digest',
+        'registered_run_id',
+    ];
 
     /**
      * {@inheritDoc}
@@ -170,6 +186,8 @@ final class TerminalChat extends RootModel
      * @column typed_effort \App\Engine\Options\ClearableOption<string>
      * @column typed_compact_window \App\Engine\Options\ClearableOption<int>
      * @column open_question \App\Engine\Options\ClearableOption<string>
+     * @column registration_digest \App\Engine\Options\ClearableOption<string>
+     * @column registered_run_id \App\Engine\Options\ClearableOption<string>
      */
     #[Override]
     protected function casts(): array
@@ -188,11 +206,14 @@ final class TerminalChat extends RootModel
             'can_type' => 'boolean',
             'is_in_copy' => 'boolean',
             'parent_actor_id' => ClearableOption::class,
+            'has_terminal_window' => 'boolean',
             'copy_branch' => ClearableOption::class,
             'typed_model' => ClearableOption::class,
             'typed_effort' => ClearableOption::class,
             'typed_compact_window' => ClearableOption::class,
             'open_question' => ClearableOption::class,
+            'registration_digest' => ClearableOption::class,
+            'registered_run_id' => ClearableOption::class,
         ];
     }
 
@@ -200,25 +221,40 @@ final class TerminalChat extends RootModel
 
     /**
      * A new chat of the owner with the agent in the project, in the inbox and reporting to the run.
+     *
+     * @param  Actor  $owner
+     * @param  ProjectContract  $project
+     * @param  Actor  $agent
+     * @param  InboxContract  $inbox
+     * @param  DriverRunContract  $run
+     * @param  CreateTerminalChatData  $data
+     * @param  Option<TerminalRegistration>  $registration  none for an agent no terminal registered
+     * @return self
      */
     public static function create(
         Actor $owner,
         ProjectContract $project,
         Actor $agent,
         InboxContract $inbox,
-        DriverRun $run,
+        DriverRunContract $run,
         CreateTerminalChatData $data,
+        Option $registration = new None(),
     ): self {
         $chat = new self();
 
         $chat->setProject($project);
         $chat->setAgentActor($agent);
         $chat->setInbox($inbox);
-        $chat->setDriverRun($run);
+
+        $chat->driver_run_id = $run->id;
 
         $chat->fillFromData($data);
 
         $chat->owner_id = $owner->actorId();
+
+        foreach ($registration as $registered) {
+            $chat->keepRegistration($registered);
+        }
 
         $chat->connected_until = now()->addMinutes(self::QUIET_MINUTES);
 
@@ -406,14 +442,19 @@ final class TerminalChat extends RootModel
      * Binds the chat to the new run of the terminal that was allowed, the same agent and inbox, and counts a new version.
      * Raises the event for it.
      */
-    public function reconnect(DriverRun $run, ContinuationProofData $proof): void
-    {
+    public function reconnect(
+        DriverRunContract $run,
+        ContinuationProofData $proof,
+        TerminalRegistration $registration,
+    ): void {
         $this->assertOffline();
         $this->assertNotRefused($proof);
         $this->assertRequested();
         $this->assertAllowedFor($proof);
 
-        $this->setDriverRun($run);
+        $this->driver_run_id = $run->id;
+
+        $this->keepRegistration($registration);
 
         $this->is_connected = true;
 
@@ -435,11 +476,11 @@ final class TerminalChat extends RootModel
      * Binds the chat of a child agent, whose program ended, to the run it is started again with. Raises the event for
      * it.
      */
-    public function startAgain(DriverRun $run): void
+    public function startAgain(DriverRunContract $run): void
     {
         $this->assertOffline();
 
-        $this->setDriverRun($run);
+        $this->driver_run_id = $run->id;
 
         $this->is_connected = true;
 
@@ -520,7 +561,7 @@ final class TerminalChat extends RootModel
      */
     public function canStartAgain(): bool
     {
-        if ($this->is_connected) {
+        if ($this->is_connected || $this->worksOnMachine()) {
             return false;
         }
 
@@ -653,7 +694,40 @@ final class TerminalChat extends RootModel
         return $this->typed_effort->orElse($reported)->isSameAs(new Some($agent->effort->key()));
     }
 
+    /**
+     * Whether the chat still is as the place has it, and its agent can start there again.
+     */
+    public function mayResumeAt(AtPreviousHost $place): bool
+    {
+        return $this->version === $place->version
+            && $this->driver_run_id === $place->lastRunId
+            && $this->canStartAgain();
+    }
+
+    /**
+     * Whether the terminal has its run by this registration, so it may have that run once more.
+     */
+    public function isRegisteredBy(TerminalRegistration $registration): bool
+    {
+        return $this->is_connected
+            && $this->registration_digest->isSameAs(new Some($registration->digest))
+            && $this->registered_run_id->isSameAs(new Some($this->driver_run_id));
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The run of the terminal that sends its registration again; refused for another registration, and once the chat went
+     * on in another run or its terminal is gone.
+     */
+    public function runIdFor(TerminalRegistration $registration): string
+    {
+        if (! $this->isRegisteredBy($registration)) {
+            throw TerminalRegistrationRefused::alreadyUsed();
+        }
+
+        return $this->driver_run_id;
+    }
 
     /**
      * {@inheritDoc}
@@ -735,6 +809,15 @@ final class TerminalChat extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Keeps the registration with the run it gave.
+     */
+    private function keepRegistration(TerminalRegistration $registration): void
+    {
+        $this->registration_digest = new Some($registration->digest);
+        $this->registered_run_id = new Some($this->driver_run_id);
+    }
 
     /**
      * Forgets the terminal that requested to take up the chat.
@@ -1074,14 +1157,14 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Keeps the chats a user started in a terminal, without those of the child agents beside them.
+     * Keeps the chats whose terminal window a person can operate.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function startedByUsers(Builder $query): void
+    protected function withTerminalWindow(Builder $query): void
     {
-        $query->whereNull('parent_actor_id');
+        $query->where('has_terminal_window', true);
     }
 
     /**

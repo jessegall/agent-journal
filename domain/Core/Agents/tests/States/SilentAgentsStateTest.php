@@ -152,7 +152,7 @@ final class SilentAgentsStateTest extends EngineTestCase
         $this->sessionStartOf($parent);
 
         $this->asActor($child, fn (): mixed => $this->dispatch(
-            new CreateMessageCommand($inboxId, CreateMessageData::new('Done.'), Some::create($briefId)),
+            $this->doneMessage($inboxId, $briefId),
         ));
         $this->travel(11)->minutes();
         $this->app->call([new NotifyWorkProgress(), 'handle']);
@@ -168,7 +168,7 @@ final class SilentAgentsStateTest extends EngineTestCase
         $this->assertSame(1, AgentAssignment::query()->forChildrenPossiblyAtWork()->count());
 
         $this->asActor($child, fn (): mixed => $this->dispatch(
-            new CreateMessageCommand($inboxId, CreateMessageData::new('Done.'), Some::create($briefId)),
+            $this->doneMessage($inboxId, $briefId),
         ));
 
         $this->assertSame(0, AgentAssignment::query()->forChildrenPossiblyAtWork()->count());
@@ -228,6 +228,16 @@ final class SilentAgentsStateTest extends EngineTestCase
         $this->app->call([new NotifyWorkProgress(), 'handle']);
 
         $this->assertSame([], $this->noticesOf($parent->actorId()));
+    }
+
+    /**
+     * The message of a child that says it is done, in answer to its brief.
+     */
+    private function doneMessage(string $inboxId, string $briefId): CreateMessageCommand
+    {
+        $data = CreateMessageData::new('Done.');
+
+        return new CreateMessageCommand($inboxId, $data, repliesToMessageId: Some::create($briefId));
     }
 
     /**

@@ -210,16 +210,13 @@ final class StartDueChecksTest extends EngineTestCase
         $this->assertSame('Command could not start', $stored->check_state->get()->result->reason);
     }
 
-    public function test_building_the_image_of_a_check_fits_in_the_time_of_its_job_and_its_locks_outlast_it(): void
+    public function test_building_the_image_fits_in_the_time_of_the_job_and_its_reservation_outlasts_it(): void
     {
         $job = new PerformCheck('automation', 'attempt', 1);
-        $lock = $job->middleware()[0];
 
         $this->assertTrue(Reflector::of(PerformCheck::class)->hasAttribute(FailOnTimeout::class));
         $this->assertGreaterThan(self::BUILD_SECONDS, $job->timeout);
-        $this->assertGreaterThan($job->timeout, $lock->expiresAfter);
-        $this->assertGreaterThan($job->timeout, $job->uniqueFor);
-        $this->assertGreaterThan($lock->expiresAfter, BoundedCheck::RESERVATION_SECONDS_LIMIT);
+        $this->assertGreaterThan($job->timeout, BoundedCheck::RESERVATION_SECONDS_LIMIT);
         $this->assertGreaterThan($job->timeout, config('queue.connections.long.retry_after'));
     }
 

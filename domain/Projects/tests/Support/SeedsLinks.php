@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
@@ -94,9 +96,11 @@ trait SeedsLinks
     }
 
     /**
-     * A project whose folder on a machine is linked and reported the remote.
+     * A project whose folder on a machine is linked, with a remote when one was reported.
+     * @param  string|Option<string>  $remote
+     * @return Project
      */
-    private function linkedProject(string|null $remote): Project
+    private function linkedProject(string|Option $remote = new None()): Project
     {
         [$project, $code] = $this->waitingProjectWithoutFolder($this->actor());
 

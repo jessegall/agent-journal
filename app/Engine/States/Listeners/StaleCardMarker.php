@@ -6,6 +6,7 @@ namespace App\Engine\States\Listeners;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\SelectiveListener;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\MarkToolCardsStale\MarkToolCardsStaleCommand;
@@ -15,12 +16,13 @@ use App\Engine\States\Jobs\RenewStaleCards;
 use App\Engine\States\Models\ToolCard;
 use App\Engine\States\StateTypeRegistry;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Override;
 
 /**
  * Marks the cards of all actors as stale after an event a state named for it, and has them written anew at once, so no
  * tool finds a stale one.
  */
-final readonly class StaleCardMarker
+final readonly class StaleCardMarker implements SelectiveListener
 {
     public function __construct(
         private StateTypeRegistry $types,
@@ -33,7 +35,7 @@ final readonly class StaleCardMarker
      */
     public function handle(BusMessage $event): void
     {
-        if (! $this->types->makesCardsStale($event::class)) {
+        if (! $this->actsOn($event::class)) {
             return;
         }
 
@@ -50,5 +52,14 @@ final readonly class StaleCardMarker
         foreach (ToolCard::query()->forActorId($actorId->get())->stale()->textsOf('actor_id') as $id) {
             $this->commands->dispatch(new RenewToolCardCommand($id));
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function actsOn(string $event): bool
+    {
+        return $this->types->makesCardsStale($event);
     }
 }

@@ -50,7 +50,7 @@ final class ResumeCutOffTurnTest extends EngineTestCase
         $user = $this->actor();
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
 
-        $this->agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $this->agent = $this->dispatch(new CreateAgentCommand($this->sharedAccountId(), $data));
         $this->inboxId = $this->openInbox('Talk', [$user, $this->agent])->id;
     }
 

@@ -12,8 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Broadcasts\StartedAgentStepShown;
 use Domain\Chat\Support\CurrentToolWords;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Chat\Support\StartedAgentCache;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 
@@ -24,7 +23,7 @@ use Override;
 #[DisplayOnly]
 final readonly class ShowStartedAgentStep implements NewestDisplay
 {
-    public function __construct(private AgentsApi $agents, private Dispatcher $events) {}
+    public function __construct(private StartedAgentCache $agents, private Dispatcher $events) {}
 
     /**
      * Shows the step of a tool call the child agent made itself; any other call changes how it stands, which pages
@@ -36,12 +35,10 @@ final readonly class ShowStartedAgentStep implements NewestDisplay
             return;
         }
 
-        foreach ($this->agents->findMany(AgentFilters::forActors($call->actorId)->started()) as $agent) {
-            foreach ($agent->ownerActorId as $ownerId) {
-                $this->events->dispatch(
-                    new StartedAgentStepShown($ownerId, $agent->id, $call->hookId, self::lineOf($call)),
-                );
-            }
+        foreach ($this->agents->ownerOf($call->actorId) as $agent) {
+            $this->events->dispatch(
+                new StartedAgentStepShown($agent->userId, $agent->agentId, $call->hookId, self::lineOf($call)),
+            );
         }
     }
 

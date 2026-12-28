@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { HttpRequestConfig } from "@inertiajs/core";
 import { CHANGES } from "@shared/actionChanges";
 import type { ChatEntryChangesData, ChatEntryListData } from "@generated/types/chat";
-import type { ChatEntry } from "../chatEntries";
+import type { SavedEntry } from "../chatEntries";
 import type { ConversationHost } from "../conversationHost";
 
 const reload = vi.fn();
@@ -33,11 +33,11 @@ vi.mock("@shared/useViewerEvent", () => ({
 const { CHANGE_CURSOR_HEADER, useChatEntries } = await import("./useChatEntries");
 const { conversationHost } = await import("../conversationHost");
 
-function entry(number: number, text = `Entry ${number}`): ChatEntry {
-    return { id: `e${number}`, position: `p${number}`, text } as ChatEntry;
+function entry(number: number, text = `Entry ${number}`): SavedEntry {
+    return { id: `e${number}`, position: `p${number}`, text } as SavedEntry;
 }
 
-function list(items: ChatEntry[], given: Partial<ChatEntryListData> = {}): ChatEntryListData {
+function list(items: SavedEntry[], given: Partial<ChatEntryListData> = {}): ChatEntryListData {
     return {
         chatKey: "c1",
         items,
@@ -50,7 +50,7 @@ function list(items: ChatEntry[], given: Partial<ChatEntryListData> = {}): ChatE
 }
 
 function changes(
-    items: ChatEntry[],
+    items: SavedEntry[],
     keptIds: string[],
     given: Partial<ChatEntryChangesData> = {},
 ): ChatEntryChangesData {
@@ -62,8 +62,6 @@ function windowOf(chat: string): ConversationHost {
     return { isWindow: true, nameOf: (value) => `openConversations.${chat}.${value}`, holds: () => true };
 }
 
-const liveWords = { isShown: false };
-
 function used(entries: ChatEntryListData, newestEntries?: null, place?: ConversationHost) {
     const props = reactive<{ entries: ChatEntryListData; newestEntries?: ChatEntryChangesData | null }>({
         entries,
@@ -74,7 +72,7 @@ function used(entries: ChatEntryListData, newestEntries?: null, place?: Conversa
 
     if (place !== undefined) app.provide(conversationHost, place);
 
-    const made = app.runWithContext(() => scope.run(() => useChatEntries(props, () => liveWords.isShown)))!;
+    const made = app.runWithContext(() => scope.run(() => useChatEntries(props)))!;
 
     return { props, scope, ids: () => made.shownEntries.value.map((shown) => shown.id), ...made };
 }
@@ -94,7 +92,6 @@ describe("useChatEntries", () => {
         requestHandlers.splice(0);
         channel.gather.mockReset();
         reload.mockReset();
-        liveWords.isShown = false;
     });
 
     it("shows what others add below as arriving, never the entries a chat opens with or an older page", async () => {
@@ -254,15 +251,13 @@ describe("useChatEntries", () => {
         expect(reload).not.toHaveBeenCalled();
     });
 
-    it("shows the end of a turn below its words, once those are a message", async () => {
+    it("shows the end of a turn below its words, also when their message comes after it", async () => {
         const chat = used(list([entry(1)]));
-        const done = { ...entry(3), type: "mark", isBoundary: true } as ChatEntry;
+        const done = { ...entry(3), type: "mark", isBoundary: true } as SavedEntry;
 
-        liveWords.isShown = true;
         channel.take({ inboxId: "c1", entry: done });
 
-        expect(chat.ids()).toEqual(["e1"]);
-        expect(channel.gather).toHaveBeenCalledWith(["newestEntries"]);
+        expect(chat.ids()).toEqual(["e1", "e3"]);
 
         chat.props.newestEntries = changes([entry(2)], ["e1", "e2"]);
         await nextTick();

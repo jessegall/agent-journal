@@ -6,7 +6,6 @@ namespace App\Engine\Domains;
 
 use App\Engine\Bus\Contracts\DisplayDelivery;
 use App\Engine\Bus\DeferredDisplays;
-use Closure;
 use Illuminate\Container\Container;
 
 /**
@@ -19,17 +18,17 @@ final readonly class RequestContainerListener
     /**
      * @param  class-string  $listener
      */
-    private function __construct(private string $listener) {}
+    private function __construct(public string $listener) {}
 
     /**
-     * The closure the dispatcher keeps for a listener class.
+     * What the dispatcher keeps for a listener class.
      *
      * @param  class-string  $listener
-     * @return Closure
+     * @return array{self, string}
      */
-    public static function for(string $listener): Closure
+    public static function for(string $listener): array
     {
-        return new self($listener)->handle(...);
+        return [new self($listener), 'handle'];
     }
 
     /**

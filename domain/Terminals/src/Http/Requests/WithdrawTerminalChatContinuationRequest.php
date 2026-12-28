@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
+use Domain\Terminals\Support\TerminalSecret;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -29,6 +30,6 @@ final class WithdrawTerminalChatContinuationRequest extends TerminalChatRequest
     {
         $secret = $this->string('secret')->value();
 
-        return hash('sha256', $secret);
+        return TerminalSecret::digestOf($secret);
     }
 }

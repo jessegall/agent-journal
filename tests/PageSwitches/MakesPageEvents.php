@@ -43,6 +43,7 @@ trait MakesPageEvents
             'InboxEvent' => $this->inboxEvents($event),
             'IntegrationAccountEvent' => $this->integrationAccountEvents(),
             'LinkEvent' => $this->linkEvents($event),
+            'MachineEvent' => $this->machineEvents(),
             'MemoryEvent' => $this->memoryEvents($event),
             'MessageBoxEvent' => $this->messageBoxEvents($event),
             'MessageContentEvent' => $this->messageContentEvents($event),

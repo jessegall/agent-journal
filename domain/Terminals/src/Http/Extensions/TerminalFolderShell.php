@@ -39,7 +39,7 @@ final readonly class TerminalFolderShell implements LinkedFolderShell
     #[Override]
     public function run(string $projectId, LinkedFolderScript $script): bool
     {
-        $chats = TerminalChat::query()->forProject($projectId)->startedByUsers()->connected()->signedAfter(now());
+        $chats = TerminalChat::query()->forProject($projectId)->withTerminalWindow()->connected()->signedAfter(now());
 
         foreach ($chats->latest('connected_until')->limit(1)->get() as $chat) {
             $start = TerminalProcessStartData::from([

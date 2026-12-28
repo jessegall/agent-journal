@@ -199,7 +199,7 @@ final class TerminalDriverTest extends EngineTestCase
 
         $usage = Process::input($transcript)->run(['jq', '-c', '-f', $reader])->throw()->output();
 
-        $this->assertSame('{"tokens":100,"texts":[{"id":"u2","text":"I look.","secondsAgo":__}]}', (string) preg_replace('/(?<="secondsAgo":)[67]\b/', '__', trim($usage)));
+        $this->assertSame('{"tokens":100,"texts":[{"id":"u2","text":"I look.","millisecondsAgo":__}]}', (string) preg_replace('/(?<="millisecondsAgo":)[67]\d{3}\b/', '__', trim($usage)));
     }
 
     public function test_its_image_trusts_the_folder_the_driver_works_in(): void

@@ -15,11 +15,13 @@ use Domain\Terminals\Jobs\ResumeAgents;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ResumeAgents::class)]
 final class ResumeAgentsTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use DispatchesLocalAgents;
 
     public function test_a_child_whose_turn_was_cut_off_goes_on_once(): void
@@ -31,12 +33,13 @@ final class ResumeAgentsTest extends EngineTestCase
         $this->receive($start, 'UserPromptSubmit', ['prompt' => 'Judge the plan.']);
         $this->endProgramOf($start);
 
-        $this->resumeChildrenOf($parent);
+        $queries = $this->queriesOn('agent_assignments', fn () => $this->resumeChildrenOf($parent));
         $this->resumeChildrenOf($parent);
 
         $starts = $this->startsOf($parent);
 
         $this->assertCount(1, $starts);
+        $this->assertStringContainsString('"child_actor_id" in (?)', $queries[0]);
         $this->assertSame(strtolower($firstRunId), $starts[0]->previousRun);
     }
 
@@ -49,6 +52,20 @@ final class ResumeAgentsTest extends EngineTestCase
         $this->resumeChildrenOf($parent);
 
         $this->assertSame([], $this->startsOf($parent));
+    }
+
+    public function test_assignment_reads_stay_constant_when_several_children_resume(): void
+    {
+        $parent = $this->startedParent();
+        $resume = fn () => $this->resumeChildrenOf($parent);
+
+        $this->cutOffChildOf($parent);
+        $this->cutOffChildOf($parent);
+
+        $many = $this->queriesOn('agent_assignments', $resume);
+
+        $this->assertStringContainsString('"child_actor_id" in (?, ?)', $many[0]);
+        $this->assertCount(2, $this->startsOf($parent));
     }
 
     public function test_a_turn_that_was_cut_off_long_ago_does_not_go_on(): void
@@ -72,6 +89,16 @@ final class ResumeAgentsTest extends EngineTestCase
         $this->dispatchedBy($parent);
 
         return $this->startsOf($parent)[0];
+    }
+
+    /**
+     * Creates a child agent and ends its program in the middle of a turn.
+     */
+    private function cutOffChildOf(TerminalChat $parent): void
+    {
+        $start = $this->startedChildOf($parent);
+        $this->receive($start, 'UserPromptSubmit', ['prompt' => 'Judge the plan.']);
+        $this->endProgramOf($start);
     }
 
     /**

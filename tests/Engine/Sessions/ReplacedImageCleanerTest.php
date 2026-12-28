@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Domains\ConnectionLock;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Drivers\Data\DriverImageData;
@@ -26,7 +27,7 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
@@ -202,7 +203,10 @@ final class ReplacedImageCleanerTest extends EngineTestCase
 
         $name = "driver-image:{$image->installation}:{$image->machine}:{$image->platform}:{$image->content_key}";
 
-        $this->assertTrue(Cache::lock($name, 60)->get());
+        // Another worker has a connection of its own.
+        $worker = DB::connectUsing('worker', config()->array('database.connections.pgsql'), force: true);
+
+        $this->assertTrue(ConnectionLock::named($worker, $name)->tryAcquire());
 
         $this->clean();
 

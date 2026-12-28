@@ -57,6 +57,8 @@ final class ReadIntegrationToolTest extends EngineTestCase
         $this->connectedAccount($this->newActor());
         $this->actor();
 
+        $sentToConnect = Http::recorded()->count();
+
         $argumentRefusal = __('integrations.prompts.read.argument', [
             'operations' => implode(', ', app(IntegrationRegistry::class)->github()->operations()),
             'limit' => 100,
@@ -83,6 +85,6 @@ final class ReadIntegrationToolTest extends EngineTestCase
         JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.repositories'])
             ->assertHasErrors([__('integrations.not_ready.missing', ['provider' => 'GitHub'])]);
 
-        Http::assertNothingSent();
+        $this->assertCount($sentToConnect, Http::recorded());
     }
 }

@@ -6,21 +6,22 @@ namespace Domain\Terminals\Tests\Concerns;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\DismissAgent\DismissAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Data\AssignmentReceiptData;
-use Domain\Core\Agents\Dto\AgentStartOptions;
+use Domain\Core\Agents\Dto\BesideRun;
+use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Terminals\Data\TerminalAgentStartData;
+use Domain\Terminals\Dto\AtPreviousHost;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Runners\LocalAgentStarter;
 use Domain\Terminals\Support\LocalAgentQueue;
 use Domain\Terminals\Tests\Support\AssignedChild;
 
@@ -51,6 +52,7 @@ trait DispatchesLocalAgents
         $inboxes = $this->domain(InboxesApi::class);
 
         $this->asActor($chat->agent_actor_id, static fn () => $inboxes->send($chat->inbox_id, 'The work is done.'));
+
         $this->dispatch(new EndDriverRunCommand($chat->driver_run_id));
         $this->dispatch(new DismissAgentCommand($this->agentIdOf($chat)));
     }
@@ -96,32 +98,64 @@ trait DispatchesLocalAgents
         )));
 
         $agents = $this->domain(AgentsApi::class);
-        $starter = $this->app->make(LocalAgentStarter::class);
-        $options = new AgentStartOptions($provider, $model, 'low', $role, in_array('write', $tools, true));
+        $place = new BesideRun($parent->driverRun->asResource()->origin(), in_array('write', $tools, true));
 
-        return $this->asActor($parent->agent_actor_id, function () use ($parent, $profile, $agents, $starter, $options): AssignedChild {
+        $dispatch = function () use ($parent, $profile, $agents, $place, $provider, $model, $role): AssignedChild {
             $this->app->make(CurrentRun::class)->enter($parent->driverRun->asResource());
 
-            $started = $starter->start($parent->agent_actor_id, $options);
+            $started = $agents
+                ->start($place, $provider, $model, 'low', $role, role: new Some($role))
+                ->conversation();
 
             $this->domain(ProfilesApi::class)->addAgent($profile->id, $started->agentActorId);
 
             $host = $agents->findFirst(AgentFilters::forActors($parent->agent_actor_id))->get();
             $child = $agents->findFirst(AgentFilters::forActors($started->agentActorId))->get();
             $digest = hash('sha256', $child->id);
-            $receipt = AssignmentReceiptData::new(
+
+            $agents->assign(
+                $host->id,
+                $child->id,
+                $started->inbox->id,
+                'Judge the plan.',
                 $parent->driverRun->subject,
                 $digest,
                 $digest,
-                $options->provider->key(),
-                $options->model,
-                $options->effort,
+                $provider->key(),
+                $model,
+                'low',
+                'direct',
             );
 
-            $agents->assign($host->id, $child->id, $started->inbox->id, 'Judge the plan.', $receipt);
-
             return new AssignedChild($child->id, $started->inbox->id);
-        });
+        };
+
+        return $this->asActor($parent->agent_actor_id, $dispatch);
+    }
+
+    /**
+     * Asks for the agent of the chat to go on where it ran, as the chat stands now.
+     *
+     * @param  TerminalChat  $chat
+     * @return StartedAgent
+     */
+    private function startAgain(TerminalChat $chat): StartedAgent
+    {
+        $chat->refresh();
+
+        return $this->resumeAt(new AtPreviousHost($chat->id, $chat->driver_run_id, $chat->version), $chat);
+    }
+
+    /**
+     * Asks for the agent of the chat to go on at the place.
+     *
+     * @param  AtPreviousHost  $place
+     * @param  TerminalChat  $chat
+     * @return StartedAgent
+     */
+    private function resumeAt(AtPreviousHost $place, TerminalChat $chat): StartedAgent
+    {
+        return $this->domain(AgentsApi::class)->resume($place, $this->agentIdOf($chat), $chat->inbox_id);
     }
 
     /**

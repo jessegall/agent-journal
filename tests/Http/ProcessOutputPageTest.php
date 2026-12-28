@@ -11,6 +11,7 @@ use App\Http\Pages\Settings\ProcessOutputPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
@@ -22,29 +23,40 @@ final class ProcessOutputPageTest extends EngineTestCase
     use SeedsAccounts;
     use StartsBackgroundProcesses;
 
-    #[WritesRecords('a process that ended, after which Docker would have to start its agent')]
-    public function test_a_process_opens_what_it_printed_beside_the_list_for_an_owner_alone(): void
+    #[WritesRecords('a process that ended long ago, with a page of others after it')]
+    public function test_the_process_of_the_address_stands_open_in_the_list_for_an_owner_alone(): void
     {
         $owner = $this->actingOwner();
-
-        $processId = $this->backgroundProcessOf($this->agentActor(), 'chat', 'tests', 'make test');
+        $agent = $this->agentActor();
+        $processId = $this->backgroundProcessOf($agent, 'chat', 'tests', 'make test');
 
         DB::table('processes')->where('id', $processId)->update([
             'status' => ProcessStatus::Finished->value,
             'exit_code' => 0,
-            'output' => 'All passed',
+            'updated_at' => now()->subYear(),
         ]);
+
+        $record = (array) DB::table('processes')->find($processId);
+
+        for ($made = 1; $made <= 25; $made++) {
+            DB::table('processes')->insert([
+                ...$record,
+                'id' => (string) Str::ulid(),
+                'tool_call_id' => (string) Str::ulid(),
+                'number' => $record['number'] + $made,
+                'updated_at' => now(),
+            ]);
+        }
 
         $address = route('settings.processes.show', $processId);
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
-            ->where('panel.openKey', 'output')
-            ->where('panel.closeHref', route('settings.processes'))
-            ->where('processOutput.process.name', 'tests')
-            ->where('processOutput.command', 'make test')
-            ->where('processOutput.output', 'All passed')
-            ->where('processes.items.0.href', $address)
+            ->missing('panel.component')
+            ->has('processes.items', 21)
+            ->where('processes.openedId', $processId)
+            ->where('processes.items.20.id', $processId)
+            ->where('processes.items.20.command', 'make test')
             ->etc());
 
         $this->actor();

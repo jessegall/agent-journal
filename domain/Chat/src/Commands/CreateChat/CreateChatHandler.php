@@ -8,19 +8,18 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
-use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Dto\ChatMachineStart;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Chat\Exceptions\ChatStartRefused;
+use Domain\Chat\Support\ChatAgentSetup;
 use Domain\Chat\Support\ChatMachineChoices;
 use Domain\Chat\Support\NewAgentChoices;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Agents\Dto\AgentChoice;
+use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Generator;
@@ -48,14 +47,6 @@ final readonly class CreateChatHandler extends CommandHandler
     {
         $conversation = $this->startConversation($command, $account);
 
-        $this->choices->giveTo($conversation->agentActorId, $command->choices);
-
-        foreach ($command->setup as $setup) {
-            $choice = new AgentChoice($account->provider, $command->data->model, $command->data->effort);
-
-            $setup->setUp($conversation->agentActorId, $choice);
-        }
-
         foreach ($command->machine as $machine) {
             $this->prepareMachine($command, $account, $conversation, $machine);
         }
@@ -70,20 +61,38 @@ final readonly class CreateChatHandler extends CommandHandler
     }
 
     /**
-     * Starts a conversation of the acting actor with a new agent on the account.
+     * Starts a conversation of the acting actor with a new agent on the account, which gets what was chosen for it.
      */
     private function startConversation(CreateChatCommand $command, Account $account): StartedConversationData
     {
         $data = $command->data;
-        $driver = $command->machine->isDefined() ? $account->provider->relayDriver() : self::driverOf($data, $account);
+        $setup = new ChatAgentSetup($this->choices, $command->choices, $account->provider, $data, $command->setup);
 
-        return $this->agents->startConversation(
+        if ($command->machine->isEmpty()) {
+            $started = $this->agents->start(
+                $command->place->getOrElse(new OnServer()),
+                $account->provider,
+                $data->model,
+                $data->effort,
+                $data->label,
+                new Some($account->id),
+                setup: new Some($setup),
+            );
+
+            return $started->conversation();
+        }
+
+        $conversation = $this->agents->startConversation(
             $command->accountId,
             $data->label,
-            $driver,
+            $account->provider->relayDriver(),
             $data->model,
             $data->effort,
         );
+
+        $setup->applyTo($conversation);
+
+        return $conversation;
     }
 
     /**
@@ -137,17 +146,5 @@ final readonly class CreateChatHandler extends CommandHandler
 
             $this->commands->dispatch(new CreateLinkCommand($source->toText(), $subject->toText()));
         }
-    }
-
-    /**
-     * The driver chosen for the chat's agent, or else the account's chat driver.
-     *
-     * @param  CreateChatData  $data
-     * @param  Account  $account
-     * @return class-string<Driver>
-     */
-    private static function driverOf(CreateChatData $data, Account $account): string
-    {
-        return Option::given($data->driver)->getOrElse($account->provider->agentDriver());
     }
 }

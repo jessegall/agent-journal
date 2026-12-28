@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -98,13 +98,18 @@ final class ReportMachineTest extends EngineTestCase
         $parentAgent = $agents->findFirst(AgentFilters::forActors($parent->actorId))->get();
         $childAgent = $agents->findFirst(AgentFilters::forActors($started->agentActorId))->get();
         $digest = hash('sha256', 'Read the project');
-        $receipt = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
         $this->asActor($parent->actorId, fn () => $agents->assign(
             $parentAgent->id,
             $childAgent->id,
             $started->inbox->id,
             'Read the project',
-            $receipt,
+            InboxSubject::of('7'),
+            $digest,
+            $digest,
+            new CodexAccountProvider()->key(),
+            'gpt-6-luna',
+            'low',
+            'worktree',
         ));
         $work = MachineAgent::query()->sole();
         $bundleId = $work->outbound_bundle_id->get();

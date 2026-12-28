@@ -11,10 +11,14 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\StartObservation;
+use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Tests\Support\Attributes\WritesRecords;
 
 /**
  * Seeds agents that start for a chat with a user.
@@ -51,5 +55,27 @@ trait SeedsStarts
     protected function startOf(Actor $agent): AgentStart
     {
         return AgentStart::query()->forActor($agent)->sole();
+    }
+
+    /**
+     * Keeps a large set of finished starts in one inbox.
+     */
+    #[WritesRecords('more starts than commands make in one test')]
+    protected function seedFinishedStarts(string $inboxId): void
+    {
+        $rows = [];
+
+        foreach (range(1, 600) as $number) {
+            $rows[] = [
+                'id' => (string) Str::ulid(),
+                'actor_id' => "finished-{$number}",
+                'inbox_id' => $inboxId,
+                'cause' => StartCause::First->value,
+                'status' => AgentStartStatus::Finished->value,
+                'steps' => '[]',
+            ];
+        }
+
+        DB::table('agent_starts')->insert($rows);
     }
 }

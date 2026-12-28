@@ -34,8 +34,8 @@ final readonly class PublishedTextReader implements Contracts\PublishedTextReade
     {
         $path = PublicationPath::of(PublicationRoot::DriverHome, self::FILE_NAME);
 
-        if ($this->published->hasVersionInUse($actorId)) {
-            return $this->published->read($actorId, $path);
+        foreach ($this->published->digestInUse($actorId) as $digest) {
+            return $this->published->readIn($actorId, $digest, $path);
         }
 
         return $this->composedTextOf($actorId, $path);

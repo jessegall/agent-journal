@@ -41,10 +41,7 @@ final readonly class SkillOverviewSection implements OverviewSection
     #[Override]
     public function linesFor(Actor $actor): array
     {
-        $requiredIds = $this->pinnedSkills->requiredSkillIdsOf($actor->actorId());
-        $skills = Skill::query()->whereKey($requiredIds)->oldestNumberFirst()->get();
-
-        return $skills->map(self::lineOf(...))->values()->all();
+        return array_map(self::lineOf(...), $this->pinnedSkills->requiredSkillsOf($actor->actorId()));
     }
 
     /**

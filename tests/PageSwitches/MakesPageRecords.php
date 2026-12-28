@@ -72,7 +72,7 @@ use Domain\Tags\Data\TagRecordsData;
 use Domain\Tags\Models\Tag;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
-use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Models\TerminalChat;
@@ -178,7 +178,6 @@ trait MakesPageRecords
             'chats/{inbox}', 'inboxes/{inbox}' => $this->chat(),
             'chats/{inbox}/agent-messages/{record}' => $this->conversationOfAgents($records['chats/{inbox}']),
             'chats/{inbox}/subagents/{record}' => $this->childIn($records['chats/{inbox}']),
-            'chats/{inbox}/processes/{record}',
             'chats/{inbox}/terminal/{record}' => $this->commandIn($records['chats/{inbox}'], "call-{$this->made}"),
             'chats/{inbox}/documents/{record}', 'documents/{document}' => $this->document(),
             'chats/{inbox}/memories/{record}', 'memories/{memory}' => $this->memory(),
@@ -307,9 +306,9 @@ trait MakesPageRecords
      */
     private function terminalChat(): array
     {
-        $run = $this->dispatch(new StartTerminalSessionCommand(
+        $run = $this->dispatch(new RegisterTerminalSessionCommand(
             $this->project(),
-            TerminalAgentData::new("Host {$this->made}", TerminalDriver::class, 'haiku', 'low'),
+            TerminalAgentData::new("Host {$this->made}", 'haiku', 'low'),
             DriverRun::hashOf(Str::random()),
             new ClaudeAccountProvider(),
             CreateTerminalChatData::new(Str::lower(Str::random())),

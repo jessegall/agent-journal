@@ -93,60 +93,30 @@ final class CreateMessageTest extends EngineTestCase
         $copy = new MessageCopy(writtenAt: new Some(now()->subMinute()));
         $earlier = $inboxes->send($inbox->id, 'What it wrote before', copy: new Some($copy));
 
-        $order = Inbox::query()->findOrFail($inbox->id)
-            ->messages()
-            ->orderBy('created_at')
-            ->orderBy('id')
-            ->pluck('id')
-            ->all();
-
-        $this->assertSame([$earlier->id, $later->id], $order);
+        $this->assertSame([$earlier->id, $later->id], $this->orderIn($inbox->id));
     }
 
-    public function test_a_message_that_arrives_late_never_moves_above_one_of_someone_else(): void
+    public function test_a_message_that_arrives_late_stands_where_it_was_written_also_above_one_of_someone_else(): void
     {
         $writer = $this->actor();
         $reader = $this->agentActor();
         $inbox = $this->inboxWith($writer, $reader);
         $inboxes = $this->domain(InboxesApi::class);
 
+        // All of it happens within one second, so what was saved first says nothing.
+        $this->freezeSecond();
+        $this->travel(100)->milliseconds();
+        $copy = new MessageCopy(writtenAt: new Some(now()));
+
+        $this->travel(500)->milliseconds();
         $question = $this->asActor($reader, static fn () => $inboxes->send($inbox->id, 'Will you make it?'));
 
-        $this->travel(5)->seconds();
+        $this->travel(100)->milliseconds();
+        $second = $this->asActor($reader, static fn () => $inboxes->send($inbox->id, 'And when?'));
 
-        $answer = $inboxes->send($inbox->id, 'Yes');
-        $copy = new MessageCopy(writtenAt: new Some(now()->subMinute()));
         $late = $inboxes->send($inbox->id, 'What it wrote before', copy: new Some($copy));
 
-        $order = Inbox::query()->findOrFail($inbox->id)
-            ->messages()
-            ->orderBy('created_at')
-            ->orderBy('id')
-            ->pluck('id')
-            ->all();
-
-        $this->assertSame([$question->id, $late->id, $answer->id], $order);
-    }
-
-    public function test_a_text_that_stood_on_the_screen_stays_above_what_someone_else_sent_after_it(): void
-    {
-        $writer = $this->actor();
-        $reader = $this->agentActor();
-        $inbox = $this->inboxWith($writer, $reader);
-        $inboxes = $this->domain(InboxesApi::class);
-
-        $question = $this->asActor($reader, static fn () => $inboxes->send($inbox->id, 'Will you make it?'));
-        $copy = new MessageCopy(writtenAt: new Some(now()->subMinute()), isOnScreen: true);
-        $shown = $inboxes->send($inbox->id, 'What it wrote before', copy: new Some($copy));
-
-        $order = Inbox::query()->findOrFail($inbox->id)
-            ->messages()
-            ->orderBy('created_at')
-            ->orderBy('id')
-            ->pluck('id')
-            ->all();
-
-        $this->assertSame([$shown->id, $question->id], $order);
+        $this->assertSame([$late->id, $question->id, $second->id], $this->orderIn($inbox->id));
     }
 
     public function test_an_attachment_that_is_no_file_is_refused(): void
@@ -183,8 +153,9 @@ final class CreateMessageTest extends EngineTestCase
 
         $this->recordEvents();
 
+        $data = CreateMessageData::new('Because');
         $reply = $this->asActor($writer, fn () => $this->dispatch(
-            new CreateMessageCommand($inbox->id, CreateMessageData::new('Because'), new Some($question->id)),
+            new CreateMessageCommand($inbox->id, $data, repliesToMessageId: new Some($question->id)),
         ));
 
         $this->assertDatabaseHas('message_receipts', [
@@ -197,5 +168,20 @@ final class CreateMessageTest extends EngineTestCase
             MessageCreated::class,
             fn (MessageCreated $event) => $event->repliesToMessageId->get() === $question->id,
         );
+    }
+
+    /**
+     * The ids of the messages in the order they stand in the inbox.
+     *
+     * @return list<string>
+     */
+    private function orderIn(string $inboxId): array
+    {
+        return Inbox::query()->findOrFail($inboxId)
+            ->messages()
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->pluck('id')
+            ->all();
     }
 }

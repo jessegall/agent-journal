@@ -91,7 +91,7 @@ final readonly class TerminalUpdateOffer
         return $state->needsRestart
             && ! $state->needsUpdate
             && $state->updatesByItself()
-            && $chat->parent_actor_id->isEmpty()
+            && $chat->has_terminal_window
             && $this->idleAgents->isBetweenTurns($chat);
     }
 }

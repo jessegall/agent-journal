@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Integrations\Commands\RepositoryImportCommand;
+use Domain\Integrations\Data\RenewRepositoryImportData;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\RepositoryImportResource;
 
@@ -25,6 +26,6 @@ final readonly class RenewRepositoryImportCommand extends RepositoryImportComman
     public function __construct(
         #[Target(RepositoryImport::class)]
         public string $importId,
-        public string $fillId,
+        public RenewRepositoryImportData $data,
     ) {}
 }

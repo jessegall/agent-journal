@@ -37,17 +37,6 @@ final readonly class ChatProcessesDataResolver implements PageResolver
         $childIds = $this->agents->findMany(AgentFilters::startedUnder($subject), new ActorIds());
         $processes = Process::query()->inRunsForOrOfActors($subject, $childIds);
 
-        return $this->lists->listOf($processes, $this->addressOf(...));
-    }
-
-    /**
-     * The address of the process in the panel beside the chat.
-     */
-    private function addressOf(string $processId): string
-    {
-        return route('chats.processes.show', [
-            'inbox' => $this->request->recordId(),
-            'record' => $processId,
-        ]);
+        return $this->lists->listOf($processes);
     }
 }

@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Engine\Sessions\TurnTextStream;
+use Carbon\CarbonImmutable;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -20,6 +23,7 @@ final class TurnTextStreamTest extends EngineTestCase
     {
         $this->freezeTime();
 
+        $beganAt = CarbonImmutable::now();
         $receiver = $this->receiver();
         $stream = new TurnTextStream(new RunOrigin('run', 'actor', 'inbox:chat'), [$receiver]);
 
@@ -34,13 +38,14 @@ final class TurnTextStreamTest extends EngineTestCase
 
         $stream->add(' file.');
 
-        $this->assertEquals([new TurnTextPiece(DriverTextType::Thinking, 1, 1, implode(['I read', ' the', ' file.']))], $receiver->pieces);
+        $this->assertEquals([new TurnTextPiece(DriverTextType::Thinking, 1, 1, implode(['I read', ' the', ' file.']), $beganAt)], $receiver->pieces);
     }
 
     public function test_a_new_text_gets_the_next_number_and_the_one_before_it_is_passed_on_whole(): void
     {
         $this->freezeTime();
 
+        $beganAt = CarbonImmutable::now();
         $receiver = $this->receiver();
         $stream = new TurnTextStream(new RunOrigin('run', 'actor', 'inbox:chat'), [$receiver]);
 
@@ -53,9 +58,9 @@ final class TurnTextStreamTest extends EngineTestCase
         $stream->finish();
 
         $this->assertEquals([
-            new TurnTextPiece(DriverTextType::Thinking, 1, 1, 'Ready.'),
-            new TurnTextPiece(DriverTextType::Reply, 2, 1, 'It'),
-            new TurnTextPiece(DriverTextType::Reply, 2, 2, ' works.'),
+            new TurnTextPiece(DriverTextType::Thinking, 1, 1, 'Ready.', $beganAt),
+            new TurnTextPiece(DriverTextType::Reply, 2, 1, 'It', $beganAt),
+            new TurnTextPiece(DriverTextType::Reply, 2, 2, ' works.', $beganAt),
         ], $receiver->pieces);
     }
 
@@ -63,6 +68,7 @@ final class TurnTextStreamTest extends EngineTestCase
     {
         $this->freezeTime();
 
+        $beganAt = CarbonImmutable::now();
         $receiver = $this->receiver();
         $stream = new TurnTextStream(new RunOrigin('run', 'actor', 'inbox:chat'), [$receiver]);
 
@@ -81,8 +87,8 @@ final class TurnTextStreamTest extends EngineTestCase
         $stream->finish();
 
         $this->assertEquals([
-            new TurnTextPiece(DriverTextType::Reply, 1, 1, 'Use '),
-            new TurnTextPiece(DriverTextType::Reply, 2, 1, 'Ready'),
+            new TurnTextPiece(DriverTextType::Reply, 1, 1, 'Use ', $beganAt),
+            new TurnTextPiece(DriverTextType::Reply, 2, 1, 'Ready', $beganAt->addSecond()),
         ], $receiver->pieces);
     }
 
@@ -90,6 +96,7 @@ final class TurnTextStreamTest extends EngineTestCase
     {
         $this->freezeTime();
 
+        $beganAt = CarbonImmutable::now();
         $receiver = $this->receiver();
         $stream = new TurnTextStream(new RunOrigin('run', 'actor', 'inbox:chat'), [$receiver]);
 
@@ -97,7 +104,7 @@ final class TurnTextStreamTest extends EngineTestCase
         $stream->add('I use sk-abc');
         $stream->start(DriverTextType::Reply);
 
-        $this->assertEquals([new TurnTextPiece(DriverTextType::Thinking, 1, 1, 'I use ')], $receiver->pieces);
+        $this->assertEquals([new TurnTextPiece(DriverTextType::Thinking, 1, 1, 'I use ', $beganAt)], $receiver->pieces);
     }
 
     /**
@@ -119,7 +126,7 @@ final class TurnTextStreamTest extends EngineTestCase
             }
 
             #[Override]
-            public function forget(RunOrigin $origin): void
+            public function forget(RunOrigin $origin, Option $openSince = new None()): void
             {
                 $this->pieces = [];
             }

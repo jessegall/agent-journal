@@ -41,6 +41,7 @@ final class AgentAssignmentResource extends JournalResource implements AgentAssi
      * @param  Option<string>  $model
      * @param  Option<string>  $effort
      * @param  Option<string>  $workspaceMode
+     * @param  Option<string>  $placement
      * @param  Option<AgentResource>  $child
      * @param  Option<AgentResource>  $parent
      */
@@ -64,6 +65,7 @@ final class AgentAssignmentResource extends JournalResource implements AgentAssi
         public readonly Option $model,
         public readonly Option $effort,
         public readonly Option $workspaceMode,
+        public readonly Option $placement,
         #[RelatedResourceOf(Agent::class)]
         public readonly Option $child,
         #[RelatedResourceOf(Agent::class)]

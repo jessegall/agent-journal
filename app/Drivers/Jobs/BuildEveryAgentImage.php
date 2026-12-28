@@ -7,6 +7,7 @@ namespace App\Drivers\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Sessions\DriverImageResolver;
+use App\Engine\Sessions\Jobs\Middleware\ReturnWhileImageIsBuilt;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -38,6 +39,16 @@ final class BuildEveryAgentImage implements BusMessage, ShouldQueue
      * One that fails by itself is not tried again: the next update or install builds anew.
      */
     public int $maxExceptions = 1;
+
+    /**
+     * Another worker may build the same image at this moment.
+     *
+     * @return list<class-string>
+     */
+    public function middleware(): array
+    {
+        return [ReturnWhileImageIsBuilt::class];
+    }
 
     /**
      * Builds the image of each provider.

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Instructions\RefusedKeyReader;
 use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Data\PublishedFileData;
+use App\Engine\States\Contracts\CurrentWalk;
 use Domain\Skills\Data\SkillReadingData;
 use Domain\Skills\Journal\JournalSkill;
 use Domain\Skills\Models\Skill;
@@ -19,35 +20,60 @@ use Domain\Skills\Resources\SkillResource;
  */
 final readonly class PinnedSkillReader
 {
+    /**
+     * What names a skill and its file; its texts are read only once the agent opens it.
+     */
+    private const array NAMING_COLUMNS = ['id', 'number', 'name', 'folder_name', 'shipped_key'];
+
     public function __construct(
         private PublishedFileReader $files,
         private JournalSkill $journal,
         private RefusedKeyReader $refusedKeys,
         private ActorResolver $actors,
+        private CurrentWalk $walk,
     ) {}
 
     /**
-     * The ids of the required skills in the agent's version in use, and of those the journal ships; every required skill when it has none in use.
+     * The ids of the skills the agent has to read.
      *
      * @param  string  $actorId
      * @return list<string>
      */
     public function requiredSkillIdsOf(string $actorId): array
     {
+        return array_map(self::idOf(...), $this->requiredSkillsOf($actorId));
+    }
+
+    /**
+     * The required skills in the agent's version in use, and those the journal ships, each without its texts; every
+     * required skill when it has none in use. The states of one walk read them once.
+     *
+     * @param  string  $actorId
+     * @return list<Skill>
+     */
+    public function requiredSkillsOf(string $actorId): array
+    {
+        return $this->walk->remember("required-skills:{$actorId}", fn (): array => $this->readRequiredOf($actorId));
+    }
+
+    /**
+     * The skills the agent has to read as they stand now, the oldest first.
+     *
+     * @param  string  $actorId
+     * @return list<Skill>
+     */
+    private function readRequiredOf(string $actorId): array
+    {
         $leftOut = $this->leftOutKeysOf($actorId);
 
-        $required = Skill::offeredQuery()->readable()->required()->oldestNumberFirst()->get()
+        $required = Skill::offeredQuery()->readable()->required()->oldestNumberFirst()->get(self::NAMING_COLUMNS)
             ->reject(static fn (Skill $skill): bool => in_array($skill->shipped_key, $leftOut, true))
             ->values()
             ->all();
 
-        $snapshot = $this->files->snapshotInUse($actorId);
-
-        if ($snapshot->isEmpty()) {
-            return array_map(self::idOf(...), $required);
-        }
-
-        return $this->publishedIdsOf($snapshot->get(), $required);
+        return $this->files->snapshotInUse($actorId)
+            ->map(self::publishedAmong(?, $required))
+            ->getOrElse($required);
     }
 
     /**
@@ -85,29 +111,29 @@ final readonly class PinnedSkillReader
     }
 
     /**
-     * The ids of the skills the version's files hold, and of those the journal ships, which every agent reads at once.
+     * The skills the version's files hold, and those the journal ships, which every agent reads at once.
      *
      * @param  list<PublishedFileData>  $files
      * @param  list<Skill>  $skills
-     * @return list<string>
+     * @return list<Skill>
      */
-    private function publishedIdsOf(array $files, array $skills): array
+    private static function publishedAmong(array $files, array $skills): array
     {
         $destinations = array_flip(
             array_map(static fn (PublishedFileData $file): string => $file->destination, $files),
         );
 
-        $publishedIds = [];
+        $published = [];
 
         foreach ($skills as $skill) {
-            $isPublished = isset($destinations[SkillFileSource::pathOf($skill->asResource())->key()]);
+            $isPublished = isset($destinations[SkillFileSource::pathForFolder($skill->folder_name)->key()]);
 
             if ($isPublished || $skill->isShipped()) {
-                $publishedIds[] = $skill->id;
+                $published[] = $skill;
             }
         }
 
-        return $publishedIds;
+        return $published;
     }
 
     /**

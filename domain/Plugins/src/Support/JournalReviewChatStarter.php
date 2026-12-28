@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Contracts\NewAgentSetup;
-use Domain\Chat\Data\CreateChatData;
-use Domain\Chat\Data\FirstMessageData;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Plugins\Contracts\ReviewChatStarter;
 use Domain\Plugins\Data\ReviewConsentData;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -42,10 +40,12 @@ final readonly class JournalReviewChatStarter implements NewAgentSetup, ReviewCh
     ): StartedConversationData {
         return $this->chats->createChat(
             $consent->accountId,
-            CreateChatData::new($label, $consent->model, $consent->effort),
-            new Some(RecordReference::to(PluginCheckRun::class, $runId)),
-            new Some($this),
-            new Some(FirstMessageData::new($message)),
+            $label,
+            $consent->model,
+            $consent->effort,
+            subject: new Some(RecordReference::to(PluginCheckRun::class, $runId)),
+            setup: new Some($this),
+            message: new Some($message),
         );
     }
 
@@ -62,10 +62,10 @@ final readonly class JournalReviewChatStarter implements NewAgentSetup, ReviewCh
      * {@inheritDoc}
      */
     #[Override]
-    public function setUp(string $agentActorId, AgentChoice $choice): void
+    public function setUp(string $agentActorId, AccountProvider $driver, string $model, string $effort): void
     {
         $profile = new ReviewerProfile();
 
-        $this->profiles->addHiddenAgent($agentActorId, $profile, $choice->driver, $choice->model, $choice->effort);
+        $this->profiles->addHiddenAgent($agentActorId, $profile, $driver, $model, $effort);
     }
 }

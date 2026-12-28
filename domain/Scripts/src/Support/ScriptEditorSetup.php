@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Scripts\Support;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\NewAgentSetup;
-use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
 use Override;
@@ -25,10 +25,10 @@ final readonly class ScriptEditorSetup implements NewAgentSetup
      * {@inheritDoc}
      */
     #[Override]
-    public function setUp(string $agentActorId, AgentChoice $choice): void
+    public function setUp(string $agentActorId, AccountProvider $driver, string $model, string $effort): void
     {
         $profile = new ScriptEditorProfile();
 
-        $this->profiles->addHiddenAgent($agentActorId, $profile, $choice->driver, $choice->model, $choice->effort);
+        $this->profiles->addHiddenAgent($agentActorId, $profile, $driver, $model, $effort);
     }
 }

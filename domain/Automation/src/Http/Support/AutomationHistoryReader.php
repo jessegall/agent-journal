@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Http\Support;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -24,6 +25,7 @@ use Domain\Automation\Policies\AutomationPolicy;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\CheckRunnerRegistry;
 use Domain\Automation\Support\PlaceAccessRegistry;
+use Domain\Automation\Support\Reach;
 
 /**
  * Reads the runs of an automation as its history shows them to the viewer.
@@ -44,15 +46,9 @@ final readonly class AutomationHistoryReader
     public function historyOf(Automation $automation): AutomationHistoryData
     {
         $viewer = $this->current->actor();
-        $reach = $automation->reach();
-        $canChange = $automation->decision->permitsWork() && $this->policy->update($viewer, $automation);
-
+        $reach = $automation->reach($this->actions);
+        $canChange = $this->mayChange($viewer, $automation, $reach);
         $trigger = $automation->trigger;
-
-        if ($reach->leavesHome()) {
-            $canChange = $canChange && $reach->isAllowedFor($viewer, $this->places);
-        }
-
         $actions = $this->actions->all();
         $items = [];
 
@@ -72,6 +68,7 @@ final readonly class AutomationHistoryReader
 
             if ($run->cause->is(RunCause::Check)) {
                 $target = $run->event_subject->map(RecordReference::fromText(...));
+
                 $output = $target->filter($this->checks->allowsTarget($viewer, ?))
                     ->flatMap(static fn (): Option => $run->check_output);
             }
@@ -88,6 +85,18 @@ final readonly class AutomationHistoryReader
             'runs' => $items,
             'runNow' => $runNow,
         ]);
+    }
+
+    /**
+     * Whether the viewer may start the automation, also where its work reaches outside its own chat.
+     */
+    private function mayChange(Actor $viewer, Automation $automation, Reach $reach): bool
+    {
+        if (! $automation->decision->permitsWork() || ! $this->policy->update($viewer, $automation)) {
+            return false;
+        }
+
+        return ! $reach->leavesHome() || $reach->isAllowedFor($viewer, $this->places);
     }
 
     /**

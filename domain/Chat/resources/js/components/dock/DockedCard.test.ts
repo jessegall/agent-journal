@@ -72,6 +72,26 @@ describe("DockedCard", () => {
         expect(visit.mock.calls[0][0]).toBe("/actions/Close");
     });
 
+    it("never says the lane or the memory of a process, nor its number or agent", () => {
+        const docked = item("1");
+        const value = {
+            text: null,
+            elapsedMs: 8000,
+            runningSince: null,
+            phrase: "Passed · :time",
+            tone: "quiet" as const,
+            progress: null,
+            processId: null,
+            isWaitingForViewer: false,
+            memory: { words: "332 MB", source: "Measured" },
+        };
+        const shown = mount(hosted(DockedCard), { props: { item: { ...docked, card: { ...docked.card, value } } } });
+
+        expect(shown.get("[data-record-card-value]").text()).toBe("Passed · 8 s");
+        expect(shown.find("[data-card-facts]").exists()).toBe(false);
+        expect(shown.find("[data-process-memory]").exists()).toBe(false);
+    });
+
     it("closes with its cross too when the card has a place in the chat", () => {
         const place = { entryId: "01JCCCCCCCCCCCCCCCCCCCCCCC" } as DockItemData["place"];
         const shown = mount(hosted(DockedCard), { props: { item: { ...item("1"), place } } });

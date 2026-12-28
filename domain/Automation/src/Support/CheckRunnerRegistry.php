@@ -14,17 +14,14 @@ use App\Http\Data\CreationOptionData;
 use Domain\Automation\Contracts\CheckRunner;
 use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Data\CheckTriggerData;
-use Domain\Automation\Dto\BoundedCheck;
-use Domain\Automation\Enums\CheckStatus;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Cache\CacheManager;
 
 /**
  * Finds the installed runner that owns a check's target.
  */
 final readonly class CheckRunnerRegistry
 {
-    public function __construct(private Journal $journal, private CacheManager $cache) {}
+    public function __construct(private Journal $journal, private CheckExecutions $executions) {}
 
     /**
      * Whether the check's target is available to this actor.
@@ -97,17 +94,30 @@ final readonly class CheckRunnerRegistry
      */
     public function run(Actor $actor, CheckTriggerData $check): CheckResultData
     {
-        $target = $check->targetReference();
-        $runner = $this->for($target)->getOrThrow(new AuthorizationException());
-        $key = 'automation-check:'.hash('sha256', $target->toText()."\0".$check->command);
-        $work = static fn (): CheckResultData => $runner->run($actor, $target, $check->command);
-        $result = $this->cache->lock($key, BoundedCheck::LOCK_SECONDS_LIMIT)->get($work);
-
-        if ($result instanceof CheckResultData) {
-            return $result;
+        foreach ($this->executions->reserve($check) as $attempt) {
+            return $this->runReserved($actor, $check, $attempt);
         }
 
-        return CheckResultData::from(['status' => CheckStatus::Waiting]);
+        return CheckResultData::alreadyRunning();
+    }
+
+    /**
+     * Runs the reserved check once for its attempt.
+     */
+    public function runReserved(Actor $actor, CheckTriggerData $check, string $attempt): CheckResultData
+    {
+        if (! $this->executions->begin($check, $attempt)) {
+            return CheckResultData::alreadyRunning();
+        }
+
+        try {
+            $target = $check->targetReference();
+            $runner = $this->for($target)->getOrThrow(new AuthorizationException());
+
+            return $runner->run($actor, $target, $check->command);
+        } finally {
+            $this->executions->finish($check, $attempt);
+        }
     }
 
     /**

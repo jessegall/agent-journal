@@ -13,6 +13,43 @@ use Tests\Support\EngineTestCase;
 #[TestSubject('domain/Terminals/resources/terminal/connect-window.sh')]
 final class MachineWindowScriptTest extends EngineTestCase
 {
+    public function test_the_text_window_rests_after_a_minute_and_reads_new_status_without_starting_cat(): void
+    {
+        $folder = $this->machineFolder();
+        $path = $folder.'/window.sh';
+        File::put($path, Str::beforeLast(File::get($path), 'main "$@"'));
+
+        $script = <<<'SHELL'
+            . "$1/window.sh"
+            tick=0
+            worker_pid=1
+            kill() { [ "$tick" -lt 74 ]; }
+            cat() { printf '.\n' >> "$1.reads"; command cat "$@"; }
+            sleep() {
+                printf '%s\n' "$1" >> "$state/sleeps"
+                tick=$((tick + $1))
+                case "$tick" in
+                    2) printf 'Connecting\n' > "$state/status" ;;
+                    72) printf 'Online\n\nAda · Running\n\n' > "$state/status" ;;
+                    74) printf 'Offline\n' > "$state/status" ;;
+                esac
+            }
+            state="$1/state"
+            printf 'Starting\n' > "$state/status"
+            show_changes "$state"
+            SHELL;
+
+        $result = Process::run(['sh', '-c', $script, $path, $folder]);
+
+        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
+        $this->assertFileDoesNotExist($folder.'/state/status.reads');
+        $sleeps = File::lines($folder.'/state/sleeps')->filter()->values()->all();
+        $this->assertSame([...array_fill(0, 62, '1'), '5', '5', '1', '1'], $sleeps);
+        $expected = "Starting\n\nStop · Ctrl+C\nConnecting\n\nStop · Ctrl+C\n"
+            ."Online\n\nAda · Running\n\nStop · Ctrl+C\nOffline\n";
+        $this->assertSame($expected, $result->output());
+    }
+
     public function test_the_window_starts_a_worker_and_shows_its_last_status_before_leaving(): void
     {
         $folder = $this->machineFolder();

@@ -11,6 +11,7 @@ use Domain\Automation\Commands\StartDueCheck\StartDueCheckCommand;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Support\CheckExecutions;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -22,8 +23,10 @@ final class StartDueChecks implements BusMessage, ShouldQueue
     /**
      * Starts each due check independently.
      */
-    public function handle(CommandBus $commands): void
+    public function handle(CommandBus $commands, CheckExecutions $executions): void
     {
+        $executions->prune();
+
         $checks = Automation::query()
             ->where('status', AutomationStatus::On)
             ->where('trigger->type', TriggerType::Check->value)

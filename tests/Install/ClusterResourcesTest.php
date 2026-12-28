@@ -21,7 +21,9 @@ final class ClusterResourcesTest extends EngineTestCase
      */
     private const int APPS_DURING_UPDATE = 3;
 
-    private const int WORKERS = 9;
+    private const int WORKERS = 10;
+
+    private const int CORE_WORKERS = 2;
 
     public function test_an_update_fits_on_a_server_with_one_core(): void
     {
@@ -30,7 +32,9 @@ final class ClusterResourcesTest extends EngineTestCase
             Yaml::parseFile(base_path('installer/helm/journal/values.yaml'))['resources'],
         );
 
-        $extra = $requested['app'] * (self::APPS_DURING_UPDATE - 1) + $requested['worker'] * (self::WORKERS - 1);
+        $extra = $requested['app'] * (self::APPS_DURING_UPDATE - 1)
+            + $requested['worker'] * (self::WORKERS - 1)
+            + $requested['coreWorker'] * (self::CORE_WORKERS - 1);
 
         $this->assertLessThanOrEqual(self::FREE_ON_ONE_CORE, array_sum($requested) + $extra);
     }

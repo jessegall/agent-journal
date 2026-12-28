@@ -1,0 +1,146 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the card of a record in the chat and in its dock > is drawn the same as ever, closed and open, in every state > a process that passed 1`] = `
+"article [overflow-clip relative] data-record-card=""
+  div [@max-[480px]:min-h-11 @max-[480px]:pr-1 bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-2 sticky top-0 z-1]
+    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-3 pr-2 py-1.5 relative text-small text-text-3]
+      button [absolute cursor-pointer focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus inset-0] aria-controls="id" aria-expanded="false" aria-label="Test: npm run build, Passed" data-control="id" data-parent-menu="" data-record-card-toggle="" type="button"
+      svg [duration-(--duration-pop) ease-journal motion-reduce:transition-none pointer-events-none shrink-0 transition-transform] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 12px; height: 12px;" viewBox="0 0 16 16"
+        path [] d="M6 3.5 10.5 8 6 12.5"
+      span [inline-flex pointer-events-none]
+        span [[--icon-ground:var(--card-ground,var(--bg-2))] relative shrink-0 size-4 text-text-3] data-record-card-icon=""
+          svg [shrink-0] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 16px; height: 16px;" viewBox="0 0 16 16"
+            path [] d="M6 6h4v4H6zM6 6V4.5A1.5 1.5 0 1 0 4.5 6H6M10 6V4.5A1.5 1.5 0 1 1 11.5 6H10M6 10v1.5A1.5 1.5 0 1 1 4.5 10H6M10 10v1.5a1.5 1.5 0 1 0 1.5-1.5H10"
+          span [-bottom-[max(18%,4px)] -right-[max(18%,4px)] [container-type:size] absolute aspect-square bg-tone-good font-bold grid leading-none min-w-[9px] place-items-center ring-(--icon-ground,var(--bg)) ring-2 rounded-full text-bg w-1/2] aria-label="Passed" data-icon-corner="done" role="img" title="Passed"
+            svg [shrink-0] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" style="width: 8px; height: 8px;" viewBox="0 0 16 16"
+              path [] d="M3.8 8.3l2.6 2.6 5.8-6.1"
+      span [@max-[480px]:hidden max-w-[40%] pointer-events-none shrink-0 truncate] data-record-card-label="" Test
+      span [flex flex-1 min-w-0 pointer-events-none text-body text-text-2]
+        a [focus-visible:outline-2 focus-visible:outline-focus hover:underline min-w-0 pointer-events-auto relative rounded-field truncate] data-parent-menu="" data-record-card-line-title="" href="/chats/1/terminal/2" preserve-scroll="" preserve-state="" title="npm run build" npm run build
+      span [pointer-events-none shrink-0 tabular-nums text-small text-text-3] data-record-card-value="" Passed · 8 s
+    span [@max-[480px]:h-11 flex flex-none gap-0.5 h-9 items-center]
+      button [@max-[480px]:h-8 bg-bg border border-border-3 disabled:opacity-45 disabled:pointer-events-none duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-1 h-6 hover:bg-hover inline-flex items-center justify-center mr-1 px-[9px] relative rounded-button text-small text-text transition-colors whitespace-nowrap] data-control="id" data-record-card-action="" type="button"
+        span [gap-1.5 inline-flex items-center max-w-full min-w-0]
+          span [truncate] Stop
+      i [] data-control=""
+  div [duration-(--duration-pop) ease-journal grid grid-rows-[0fr] motion-reduce:transition-none transition-[grid-template-rows]] data-fold-region="" id="id"
+    div [duration-(--duration-hover) ease-journal min-h-0 motion-reduce:transition-none opacity-0 overflow-hidden transition-opacity] inert=""
+      p [] Body"
+`;
+
+exports[`the card of a record in the chat and in its dock > is drawn the same as ever, closed and open, in every state > a process that runs 1`] = `
+"article [overflow-clip relative] data-record-card=""
+  div [@max-[480px]:min-h-11 @max-[480px]:pr-1 bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-2 sticky top-0 z-1]
+    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-3 pr-2 py-1.5 relative text-small text-text-3]
+      button [absolute cursor-pointer focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus inset-0] aria-controls="id" aria-expanded="false" aria-label="Test: npm run build, Running" data-control="id" data-parent-menu="" data-record-card-toggle="" type="button"
+      svg [duration-(--duration-pop) ease-journal motion-reduce:transition-none pointer-events-none shrink-0 transition-transform] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 12px; height: 12px;" viewBox="0 0 16 16"
+        path [] d="M6 3.5 10.5 8 6 12.5"
+      span [inline-flex pointer-events-none]
+        span [[--icon-ground:var(--card-ground,var(--bg-2))] relative shrink-0 size-4 text-text-3] data-record-card-icon=""
+          svg [shrink-0] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 16px; height: 16px;" viewBox="0 0 16 16"
+            path [] d="M6 6h4v4H6zM6 6V4.5A1.5 1.5 0 1 0 4.5 6H6M10 6V4.5A1.5 1.5 0 1 1 11.5 6H10M6 10v1.5A1.5 1.5 0 1 1 4.5 10H6M10 10v1.5a1.5 1.5 0 1 0 1.5-1.5H10"
+          span [-bottom-[max(18%,4px)] -right-[max(18%,4px)] [container-type:size] absolute aspect-square bg-tone-work font-bold grid leading-none min-w-[9px] place-items-center ring-(--icon-ground,var(--bg)) ring-2 rounded-full scale-75 w-1/2] aria-label="Running" data-icon-corner="working" role="img" title="Running"
+      span [@max-[480px]:hidden max-w-[40%] pointer-events-none shrink-0 truncate] data-record-card-label="" Test
+      span [flex flex-1 font-medium min-w-0 pointer-events-none text-body text-text]
+        a [focus-visible:outline-2 focus-visible:outline-focus hover:underline min-w-0 pointer-events-auto relative rounded-field truncate] data-parent-menu="" data-record-card-line-title="" href="/chats/1/terminal/2" preserve-scroll="" preserve-state="" title="npm run build" npm run build
+      span [pointer-events-none shrink-0 tabular-nums text-small text-tone-work] data-record-card-value=""
+        span [gap-2 inline-flex items-center shrink-0 tabular-nums text-small] data-process-progress=""
+          span [@max-[480px]:hidden text-text-3] data-process-progress-note="" Step 2 · 8 s
+          span [@max-[480px]:w-12 flex flex-none gap-0.5 h-1 w-[72px]] aria-label="Progress" aria-valuemax="100" aria-valuemin="0" aria-valuenow="45" role="progressbar"
+            span [bg-text-3 flex-1 h-full rounded-full] data-process-progress-done=""
+            span [bg-bar-track flex-1 h-full overflow-hidden rounded-full]
+              span [bg-tone-work block duration-(--duration-pop) ease-journal h-full motion-reduce:transition-none rounded-full transition-[width]] data-process-progress-bar="" style="width: 45%;"
+          span [min-w-[29px] text-right text-tone-work] 45%
+    span [@max-[480px]:h-11 flex flex-none gap-0.5 h-9 items-center]
+      button [@max-[480px]:h-8 bg-bg border border-border-3 disabled:opacity-45 disabled:pointer-events-none duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-1 h-6 hover:bg-hover inline-flex items-center justify-center mr-1 px-[9px] relative rounded-button text-small text-text transition-colors whitespace-nowrap] data-control="id" data-record-card-action="" type="button"
+        span [gap-1.5 inline-flex items-center max-w-full min-w-0]
+          span [truncate] Stop
+      i [] data-control=""
+  div [duration-(--duration-pop) ease-journal grid grid-rows-[0fr] motion-reduce:transition-none transition-[grid-template-rows]] data-fold-region="" id="id"
+    div [duration-(--duration-hover) ease-journal min-h-0 motion-reduce:transition-none opacity-0 overflow-hidden transition-opacity] inert=""
+      p [] Body"
+`;
+
+exports[`the card of a record in the chat and in its dock > is drawn the same as ever, closed and open, in every state > a process that runs, open 1`] = `
+"article [overflow-clip relative] data-card-open="true" data-record-card=""
+  div [@max-[480px]:min-h-11 @max-[480px]:pr-1 bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-2 sticky top-0 z-1]
+    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-3 pr-2 py-1.5 relative text-small text-text-3]
+      button [absolute cursor-pointer focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus inset-0] aria-controls="id" aria-expanded="true" aria-label="Test: npm run build, Running" data-control="id" data-parent-menu="" data-record-card-toggle="" type="button"
+      svg [duration-(--duration-pop) ease-journal motion-reduce:transition-none pointer-events-none rotate-90 shrink-0 transition-transform] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 12px; height: 12px;" viewBox="0 0 16 16"
+        path [] d="M6 3.5 10.5 8 6 12.5"
+      span [inline-flex pointer-events-none]
+        span [[--icon-ground:var(--card-ground,var(--bg-2))] relative shrink-0 size-4 text-text-3] data-record-card-icon=""
+          svg [shrink-0] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 16px; height: 16px;" viewBox="0 0 16 16"
+            path [] d="M6 6h4v4H6zM6 6V4.5A1.5 1.5 0 1 0 4.5 6H6M10 6V4.5A1.5 1.5 0 1 1 11.5 6H10M6 10v1.5A1.5 1.5 0 1 1 4.5 10H6M10 10v1.5a1.5 1.5 0 1 0 1.5-1.5H10"
+          span [-bottom-[max(18%,4px)] -right-[max(18%,4px)] [container-type:size] absolute aspect-square bg-tone-work font-bold grid leading-none min-w-[9px] place-items-center ring-(--icon-ground,var(--bg)) ring-2 rounded-full scale-75 w-1/2] aria-label="Running" data-icon-corner="working" role="img" title="Running"
+      span [@max-[480px]:hidden max-w-[40%] pointer-events-none shrink-0 truncate] data-record-card-label="" Test
+      span [flex flex-1 font-medium min-w-0 pointer-events-none text-body text-text]
+        a [focus-visible:outline-2 focus-visible:outline-focus hover:underline min-w-0 pointer-events-auto relative rounded-field truncate] data-parent-menu="" data-record-card-line-title="" href="/chats/1/terminal/2" preserve-scroll="" preserve-state="" title="npm run build" npm run build
+      span [pointer-events-none shrink-0 tabular-nums text-small text-tone-work] data-record-card-value=""
+        span [gap-2 inline-flex items-center shrink-0 tabular-nums text-small] data-process-progress=""
+          span [@max-[480px]:hidden text-text-3] data-process-progress-note="" Step 2 · 8 s
+          span [@max-[480px]:w-12 flex flex-none gap-0.5 h-1 w-[72px]] aria-label="Progress" aria-valuemax="100" aria-valuemin="0" aria-valuenow="45" role="progressbar"
+            span [bg-text-3 flex-1 h-full rounded-full] data-process-progress-done=""
+            span [bg-bar-track flex-1 h-full overflow-hidden rounded-full]
+              span [bg-tone-work block duration-(--duration-pop) ease-journal h-full motion-reduce:transition-none rounded-full transition-[width]] data-process-progress-bar="" style="width: 45%;"
+          span [min-w-[29px] text-right text-tone-work] 45%
+    span [@max-[480px]:h-11 flex flex-none gap-0.5 h-9 items-center]
+      button [@max-[480px]:h-8 bg-bg border border-border-3 disabled:opacity-45 disabled:pointer-events-none duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-1 h-6 hover:bg-hover inline-flex items-center justify-center mr-1 px-[9px] relative rounded-button text-small text-text transition-colors whitespace-nowrap] data-control="id" data-record-card-action="" type="button"
+        span [gap-1.5 inline-flex items-center max-w-full min-w-0]
+          span [truncate] Stop
+      i [] data-control=""
+  div [duration-(--duration-pop) ease-journal grid grid-rows-[1fr] motion-reduce:transition-none transition-[grid-template-rows]] data-fold-region="" id="id"
+    div [duration-(--duration-hover) ease-journal min-h-0 motion-reduce:transition-none opacity-100 overflow-hidden transition-opacity]
+      p [] Body"
+`;
+
+exports[`the card of a record in the chat and in its dock > is drawn the same as ever, closed and open, in every state > a record that waits, without a body 1`] = `
+"article [overflow-clip relative] data-record-card=""
+  div [@max-[480px]:min-h-11 @max-[480px]:pr-1 bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-2 sticky top-0 z-1]
+    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-3 pr-2 py-1.5 relative text-small text-text-3]
+      svg [duration-(--duration-pop) ease-journal invisible motion-reduce:transition-none pointer-events-none shrink-0 transition-transform] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 12px; height: 12px;" viewBox="0 0 16 16"
+        path [] d="M6 3.5 10.5 8 6 12.5"
+      span [inline-flex pointer-events-none]
+        span [[--icon-ground:var(--card-ground,var(--bg-2))] relative shrink-0 size-4 text-text-3] data-record-card-icon=""
+          svg [shrink-0] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 16px; height: 16px;" viewBox="0 0 16 16"
+            path [] d="M6 6h4v4H6zM6 6V4.5A1.5 1.5 0 1 0 4.5 6H6M10 6V4.5A1.5 1.5 0 1 1 11.5 6H10M6 10v1.5A1.5 1.5 0 1 1 4.5 10H6M10 10v1.5a1.5 1.5 0 1 0 1.5-1.5H10"
+          span [-bottom-[max(18%,4px)] -right-[max(18%,4px)] [container-type:size] absolute aspect-square bg-tone-warn font-bold grid leading-none min-w-[9px] place-items-center ring-(--icon-ground,var(--bg)) ring-2 rounded-full text-bg w-1/2] aria-label="Running" data-icon-corner="waiting" role="img" title="Running"
+            span [text-[70cqh]] !
+      span [@max-[480px]:hidden max-w-[40%] pointer-events-none shrink-0 truncate] data-record-card-label="" Test
+      span [flex flex-1 font-medium min-w-0 pointer-events-none text-body text-text]
+        a [focus-visible:outline-2 focus-visible:outline-focus hover:underline min-w-0 pointer-events-auto relative rounded-field truncate] data-parent-menu="" data-record-card-line-title="" data-record-card-line="" href="/chats/1/terminal/2" preserve-scroll="" preserve-state="" title="npm run build" npm run build
+      a [cursor-pointer decoration-border-3 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 hover:text-text-2 inline max-w-[40%] min-w-0 relative text-badge text-text-3 truncate underline underline-offset-2] href="/agents/ada" title="Ada" Ada
+      span [@max-[480px]:hidden pointer-events-none shrink-0 tabular-nums text-small text-tone-warn] data-record-card-value="" Waits for you
+    span [@max-[480px]:h-11 flex flex-none gap-0.5 h-9 items-center]
+      i [] data-control=""
+  div [duration-(--duration-pop) ease-journal grid grid-rows-[0fr] motion-reduce:transition-none transition-[grid-template-rows]] data-fold-region="" id="id"
+    div [duration-(--duration-hover) ease-journal min-h-0 motion-reduce:transition-none opacity-0 overflow-hidden transition-opacity] inert="""
+`;
+
+exports[`the card of a record in the chat and in its dock > is drawn the same as ever, closed and open, in every state > in a window 1`] = `
+"article [flex flex-col min-h-full overflow-clip relative] data-card-open="true" data-card-window="true" data-record-card=""
+  div [@max-[480px]:min-h-11 @max-[480px]:pr-1 bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-2 sticky top-0 z-1]
+    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-3 pr-2 py-1.5 relative text-small text-text-3]
+      button [absolute cursor-pointer focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus inset-0] aria-controls="id" aria-expanded="true" aria-label="Test: npm run build, Passed" data-control="id" data-parent-menu="" data-record-card-toggle="" type="button"
+      svg [duration-(--duration-pop) ease-journal motion-reduce:transition-none pointer-events-none rotate-90 shrink-0 transition-transform] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 12px; height: 12px;" viewBox="0 0 16 16"
+        path [] d="M6 3.5 10.5 8 6 12.5"
+      span [inline-flex pointer-events-none]
+        span [[--icon-ground:var(--card-ground,var(--bg-2))] relative shrink-0 size-4 text-text-3] data-record-card-icon=""
+          svg [shrink-0] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 16px; height: 16px;" viewBox="0 0 16 16"
+            path [] d="M6 6h4v4H6zM6 6V4.5A1.5 1.5 0 1 0 4.5 6H6M10 6V4.5A1.5 1.5 0 1 1 11.5 6H10M6 10v1.5A1.5 1.5 0 1 1 4.5 10H6M10 10v1.5a1.5 1.5 0 1 0 1.5-1.5H10"
+          span [-bottom-[max(18%,4px)] -right-[max(18%,4px)] [container-type:size] absolute aspect-square bg-tone-good font-bold grid leading-none min-w-[9px] place-items-center ring-(--icon-ground,var(--bg)) ring-2 rounded-full text-bg w-1/2] aria-label="Passed" data-icon-corner="done" role="img" title="Passed"
+            svg [shrink-0] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" style="width: 8px; height: 8px;" viewBox="0 0 16 16"
+              path [] d="M3.8 8.3l2.6 2.6 5.8-6.1"
+      span [@max-[480px]:hidden max-w-[40%] pointer-events-none shrink-0 truncate] data-record-card-label="" Test
+      span [flex flex-1 min-w-0 pointer-events-none text-body text-text-2]
+        a [focus-visible:outline-2 focus-visible:outline-focus hover:underline min-w-0 pointer-events-auto relative rounded-field truncate] data-parent-menu="" data-record-card-line-title="" href="/chats/1/terminal/2" preserve-scroll="" preserve-state="" title="npm run build" npm run build
+      span [pointer-events-none shrink-0 tabular-nums text-small text-text-3] data-record-card-value="" Passed · 8 s
+    span [@max-[480px]:h-11 flex flex-none gap-0.5 h-9 items-center]
+      button [@max-[480px]:h-8 bg-bg border border-border-3 disabled:opacity-45 disabled:pointer-events-none duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-1 h-6 hover:bg-hover inline-flex items-center justify-center mr-1 px-[9px] relative rounded-button text-small text-text transition-colors whitespace-nowrap] data-control="id" data-record-card-action="" type="button"
+        span [gap-1.5 inline-flex items-center max-w-full min-w-0]
+          span [truncate] Stop
+      i [] data-control=""
+  div [duration-(--duration-pop) ease-journal flex-1 grid grid-rows-[1fr] motion-reduce:transition-none relative transition-[grid-template-rows]] data-fold-region="" id="id"
+    div [duration-(--duration-hover) ease-journal min-h-0 motion-reduce:transition-none opacity-100 overflow-hidden transition-opacity]
+      p [] Body"
+`;

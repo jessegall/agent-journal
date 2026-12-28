@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\States;
 
-use App\Drivers\Claude;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -112,8 +111,14 @@ final class TerminalChatStateTest extends EngineTestCase
     {
         $run = $this->startedClaudeChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
-        $made = ['cron' => '7 * * * *', 'prompt' => 'Wake up and go on.'];
-        $listed = ['jobs' => [['id' => 'c5186f29', 'prompt' => 'Look at the build.']]];
+        $made = [
+            'cron' => '7 * * * *',
+            'prompt' => 'Wake up and go on.',
+        ];
+        $listed = ['jobs' => [[
+            'id' => 'c5186f29',
+            'prompt' => 'Look at the build.',
+        ]]];
 
         $this->usedTool($chat, 'CronCreate', ['tool_input' => $made]);
         $this->usedTool($chat, 'CronList', ['tool_response' => $listed]);
@@ -129,7 +134,10 @@ final class TerminalChatStateTest extends EngineTestCase
     {
         $run = $this->startedClaudeChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
-        $made = ['cron' => '7 * * * *', 'prompt' => 'Wake up and go on.'];
+        $made = [
+            'cron' => '7 * * * *',
+            'prompt' => 'Wake up and go on.',
+        ];
 
         $this->usedTool($chat, 'CronCreate', ['tool_input' => $made]);
 
@@ -218,7 +226,6 @@ final class TerminalChatStateTest extends EngineTestCase
             $chat->id,
             $chat->project_id,
             DriverRun::hashOf($token),
-            Claude\TerminalDriver::class,
             ContinuationProofData::new($secret, $chat->fresh()->version),
         ));
     }

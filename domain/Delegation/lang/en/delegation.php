@@ -56,7 +56,6 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.account' => 'There is no account for this profile\'s driver. Connect one under Accounts, then dispatch again.',
     'refused.assignment_gone' => 'The subagent of this request was deleted.',
     'refused.jobs_count' => 'One call starts 1 to :limit subagents, and this one names :count. Call again with the rest.',
     'refused.live_run' => 'Only an agent in a running turn can start a subagent. Dispatch from your turn.',

@@ -142,7 +142,7 @@ final class ReplyToNoticeTest extends EngineTestCase
     {
         return $this->dispatch(
             new CreateAgentCommand(
-                $this->accountId(),
+                $this->sharedAccountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );

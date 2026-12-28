@@ -46,7 +46,7 @@ trait LetsAgentReply
 
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
 
-        $this->agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $this->agent = $this->dispatch(new CreateAgentCommand($this->sharedAccountId(), $data));
 
         $this->inboxId = $this->openInbox('Talk', [$this->user, $this->agent])->id;
     }

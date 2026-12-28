@@ -72,6 +72,11 @@ final readonly class DockerClient implements TemporaryFolderSource
     private const int CREATE_SECONDS = 120;
 
     /**
+     * How often a container is asked for that a busy Docker did not make or start in time.
+     */
+    private const int MOST_TRIES = 3;
+
+    /**
      * How often a container that is still being made is looked for.
      */
     private const int LOOKS_FOR_CONTAINER = 60;
@@ -308,24 +313,20 @@ final readonly class DockerClient implements TemporaryFolderSource
      */
     public function createContainer(ContainerStart $start): string
     {
-        try {
-            return $this->requestContainer($start);
-        } catch (ConnectionException) {
-            return $this->findContainer($start->name)
-                ->map(static fn (ContainerInspection $made): string => $made->id)
-                ->getOrCall(fn (): string => $this->requestAgain($start));
-        } catch (RequestException $refusal) {
-            return $this->madeBefore($start, $refusal);
-        }
+        return $this->createWithin(self::MOST_TRIES, $start);
     }
 
     /**
-     * Requests a container a busy Docker did not make in time once more.
+     * Has Docker make the container, asked for again while it is not made in time and there are tries left.
      */
-    private function requestAgain(ContainerStart $start): string
+    private function createWithin(int $tries, ContainerStart $start): string
     {
         try {
             return $this->requestContainer($start);
+        } catch (ConnectionException $lost) {
+            return $this->findContainer($start->name)
+                ->map(static fn (ContainerInspection $made): string => $made->id)
+                ->getOrCall(fn (): string => $tries > 1 ? $this->createWithin($tries - 1, $start) : throw $lost);
         } catch (RequestException $refusal) {
             return $this->madeBefore($start, $refusal);
         }
@@ -367,11 +368,23 @@ final readonly class DockerClient implements TemporaryFolderSource
     }
 
     /**
-     * Starts a container that was made; one that runs already goes on.
+     * Starts a container that was made; one that runs already goes on, so a start that did not come in time is asked
+     * for again.
      */
     public function startContainer(string $containerId): void
     {
-        $this->containers()->post("{$containerId}/start")->throw();
+        $this->containers()
+            ->retry(self::MOST_TRIES, when: self::isLost(...))
+            ->post("{$containerId}/start")
+            ->throw();
+    }
+
+    /**
+     * Whether a request got no answer in time; an answer that refuses it is none of these.
+     */
+    private static function isLost(mixed $failure): bool
+    {
+        return $failure instanceof ConnectionException;
     }
 
     /**
@@ -665,9 +678,10 @@ final readonly class DockerClient implements TemporaryFolderSource
     }
 
     /**
-     * How many programs run in the container; none in one that is stopped or gone.
+     * How many programs run in the container without those whose command holds the word; none in one that is stopped or
+     * gone.
      */
-    public function programCountOf(string $containerId): int
+    public function programCountOf(string $containerId, string $leftOut): int
     {
         $response = $this->containers()->get("{$containerId}/top");
 
@@ -675,7 +689,10 @@ final readonly class DockerClient implements TemporaryFolderSource
             return 0;
         }
 
-        return count($response->throw()->json('Processes', []));
+        // The command stands last in each row.
+        $commands = array_map(array_last(...), $response->throw()->json('Processes', []));
+
+        return count(array_filter($commands, static fn (string $command): bool => ! str_contains($command, $leftOut)));
     }
 
     /**

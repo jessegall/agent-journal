@@ -10,6 +10,7 @@ use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Enums\DriverRunType;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AssignmentReader;
 use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
@@ -26,17 +27,27 @@ final readonly class TerminalRunEnder
         private AssignmentReader $assignments,
         private AgentsApi $agents,
         private DriverRunStore $runs,
+        private LostProcesses $lost,
     ) {}
 
     /**
      * Ends the run of the token, with a reason when it had to stop; false for a token of no run.
+     *
+     * @param  string  $token
+     * @param  string  $failure
+     * @param  list<string>  $stoppedProcessIds
+     * @return bool
      */
-    public function end(string $token, string $failure): bool
+    public function end(string $token, string $failure, array $stoppedProcessIds = []): bool
     {
         foreach ($this->runs->findFirst(DriverRunFilters::byToken($token)) as $run) {
             $this->notifyParent($run, $failure);
 
             $this->endIfOpen($run);
+
+            if ($run->type->is(DriverRunType::Terminal) && $stoppedProcessIds !== []) {
+                $this->lost->endConfirmed($run->id, $stoppedProcessIds);
+            }
 
             return true;
         }

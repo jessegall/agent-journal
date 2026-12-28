@@ -7,6 +7,10 @@ return [
 
     'current_project' => 'You work in the project :name, in :folder.',
 
+    // ----------[ Docker Not Started ]----------
+
+    'docker_not_started' => 'The Docker of this project did not start. The page of the project says why, under Docker: ask your user to look there, or run the command again.',
+
     // ----------[ Machine Project ]----------
 
     'machine_project' => 'You work in the project :name, in a folder on the user\'s machine. Use only folder_read, folder_write, folder_run, folder_result and folder_stop for it. Your own folder is another one, and holds nothing of the project.',

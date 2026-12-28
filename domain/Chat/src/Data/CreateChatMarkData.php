@@ -14,6 +14,9 @@ use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Dto\MarkPreview;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Enums\MarkDetailType;
+use Domain\Chat\Exceptions\ChatMarkRefused;
+use Laravel\Mcp\Request;
+use Override;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
@@ -22,6 +25,8 @@ use Spatie\LaravelData\Optional;
  */
 final class CreateChatMarkData extends CommandData
 {
+    private bool $isJournalMark = false;
+
     /**
      * @param  ChatMarkType  $type
      * @param  string  $subject
@@ -56,6 +61,29 @@ final class CreateChatMarkData extends CommandData
     }
 
     /**
+     * The mark an agent asked to write.
+     */
+    #[Override]
+    public static function fromTool(Request $request): static
+    {
+        $data = parent::fromTool($request);
+
+        if ($data->needsJournalWriter()) {
+            throw ChatMarkRefused::systemType();
+        }
+
+        return $data;
+    }
+
+    /**
+     * Whether an agent may not supply this mark itself.
+     */
+    public function needsJournalWriter(): bool
+    {
+        return ! $this->isJournalMark && $this->type->isNot(ChatMarkType::Working);
+    }
+
+    /**
      * The mark of the dockable's record.
      */
     public static function fromDockable(Dockable $dockable): self
@@ -68,7 +96,7 @@ final class CreateChatMarkData extends CommandData
      */
     public static function ofRecord(RecordReference $record): self
     {
-        return self::new(ChatMarkType::Record, $record->toText());
+        return self::new(ChatMarkType::Record, $record->toText())->issuedByJournal();
     }
 
     /**
@@ -76,7 +104,7 @@ final class CreateChatMarkData extends CommandData
      */
     public static function ofAction(MarkPreview $preview): self
     {
-        return self::new(ChatMarkType::Activity, $preview->title, $preview->icon);
+        return self::new(ChatMarkType::Activity, $preview->title, $preview->icon)->issuedByJournal();
     }
 
     /**
@@ -92,7 +120,7 @@ final class CreateChatMarkData extends CommandData
     {
         $details = $detail->map(static fn (string $words): array => [MarkDetailType::Given->value => $words]);
 
-        return self::new(ChatMarkType::Using, $toolName, $icon, $details->getOrElse([]));
+        return self::new(ChatMarkType::Using, $toolName, $icon, $details->getOrElse([]))->issuedByJournal();
     }
 
     /**
@@ -102,6 +130,14 @@ final class CreateChatMarkData extends CommandData
     {
         return self::new(ChatMarkType::Refused, $toolName, details: [
             MarkDetailType::Refusal->value => __('chat.mark_summary.request_refused'),
-        ]);
+        ])->issuedByJournal();
+    }
+
+    /**
+     * The same mark issued by the journal for an actor's activity.
+     */
+    private function issuedByJournal(): self
+    {
+        return clone ($this, ['isJournalMark' => true]);
     }
 }

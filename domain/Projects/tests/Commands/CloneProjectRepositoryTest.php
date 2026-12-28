@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
 use Domain\Projects\Data\CloneProjectRepositoryData;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -93,8 +95,11 @@ final class CloneProjectRepositoryTest extends EngineTestCase
         $this->dispatch(new CloneProjectRepositoryCommand($project->id, CloneProjectRepositoryData::new(' ')));
     }
 
+    /**
+     * @param  string|Option<string>  $remote
+     */
     #[DataProvider('remotesThatAreNoAddress')]
-    public function test_a_folder_without_a_repository_elsewhere_is_refused(string|null $remote): void
+    public function test_a_folder_without_a_repository_elsewhere_is_refused(string|Option $remote): void
     {
         $project = $this->linkedProject($remote);
 
@@ -105,12 +110,12 @@ final class CloneProjectRepositoryTest extends EngineTestCase
     }
 
     /**
-     * @return array<string, array{?string}>
+     * @return array<string, array{string|None}>
      */
     public static function remotesThatAreNoAddress(): array
     {
         return [
-            'no remote' => [null],
+            'no remote' => [new None()],
             'a folder' => ['/Users/ada/repositories/atlas.git'],
             'a folder beside it' => ['../atlas.git'],
             'a folder as an address' => ['file:///Users/ada/atlas.git'],

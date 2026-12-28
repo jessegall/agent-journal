@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
-use Carbon\CarbonImmutable;
 use Override;
 
 /**
@@ -33,7 +33,7 @@ final readonly class RunTextKeeper implements TurnTextReceiver
         }
 
         $index = $piece->position - 1;
-        $startedAt = Option::when($index === 0, CarbonImmutable::now()->toIso8601ZuluString('microsecond'));
+        $startedAt = Option::when($index === 0, $piece->startedAt->toIso8601ZuluString('microsecond'));
 
         $this->texts->keep($origin, RunTextPieceData::new($piece->textId(), $index, $piece->words, $startedAt));
     }
@@ -42,7 +42,7 @@ final readonly class RunTextKeeper implements TurnTextReceiver
      * {@inheritDoc}
      */
     #[Override]
-    public function forget(RunOrigin $origin): void
+    public function forget(RunOrigin $origin, Option $openSince = new None()): void
     {
         $this->texts->clear($origin);
     }

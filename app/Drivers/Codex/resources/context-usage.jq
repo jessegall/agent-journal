@@ -3,10 +3,12 @@
 #                   total) and the model's window.
 #   effort: how hard the model of its newest turn thinks.
 #   limits, subscription: the limits of the subscription, with its name.
-#   texts: what the agent wrote since its last tool or since the user's message, each text with its id and how long ago it
-#          was written.
+#   texts: what the agent wrote since its last tool or since the user's message, each text with its id and how many
+#          milliseconds ago it was written.
 #   shownMessages: the ids of the messages of the journal a hook gave the agent, which Codex keeps as words of the developer.
-def age: .timestamp? // "" | sub("\\.[0-9]+Z$"; "Z") | try (now - fromdateiso8601 | ceil) catch null;
+def age: .timestamp? // ""
+    | try ((now - (sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601)) * 1000
+        - ((capture("\\.(?<part>[0-9]{3})[0-9]*Z$").part | tonumber) // 0) | ceil) catch null;
 # Patch verification errors have no finish hook.
 def failed_patches:
     reduce (.[] | select(.type == "response_item") | .payload | select(.call_id | type == "string")) as $item
@@ -31,7 +33,7 @@ failed_patches as $failures
     if ($item.type | endswith("_output")) or ($item.type == "message" and $item.role == "user") then []
     elif $item.type == "message" and $item.role == "assistant" and $item.id != null
         then . + [{id: $item.id, text: ([$item.content[] | .text // empty] | join(""))}
-            + (if $item.age == null then {} else {secondsAgo: $item.age} end)]
+            + (if $item.age == null then {} else {millisecondsAgo: $item.age} end)]
     else . end)) as $texts
 | [.[] | select(.type == "response_item") | .payload | select(.type == "message" and .role == "developer")
     | .content[]?.text? | strings | scan("\\[inbox=[0-9a-z]{26}, message=([0-9a-z]{26})")[0]] as $shown

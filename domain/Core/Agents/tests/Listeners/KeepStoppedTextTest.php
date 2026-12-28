@@ -56,7 +56,7 @@ final class KeepStoppedTextTest extends EngineTestCase
         $message = DB::table('messages')->sole();
 
         $this->assertSame('Once upon a time. There was a lamp.', $message->body);
-        $this->assertTrue($stoppedAt->isAfter($message->created_at));
+        $this->assertTrue($stoppedAt->greaterThanOrEqualTo($message->created_at));
 
         $this->prompt();
         $this->assertCount(1, $this->bodies());

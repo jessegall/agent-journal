@@ -28,7 +28,7 @@ final readonly class EndTerminalChatController
     {
         $failure = $request->string('failure')->limit(self::FAILURE_LENGTH)->toString();
         $token = (string) $request->bearerToken();
-        $isEnded = $this->runs->end($token, $failure);
+        $isEnded = $this->runs->end($token, $failure, $request->stoppedProcessIds());
 
         $request->restartFailure()->forAll(
             $this->runs->recordFailedRestart($token, ?),

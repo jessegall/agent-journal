@@ -24,11 +24,13 @@ use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Engine\CountedQueue;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(FailEachLostStart::class)]
 final class FailEachLostStartTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsStarts;
 
     /**
@@ -140,11 +142,14 @@ final class FailEachLostStartTest extends EngineTestCase
     public function test_a_start_whose_message_is_gone_ends(): void
     {
         $agent = $this->agentStartingAt(StartStep::MakeContainer, $this->actor());
+        $start = $this->startOf($agent);
+        $this->seedFinishedStarts($start->inbox_id);
 
         $this->travel(2)->minutes();
 
-        $this->failLostStarts();
+        $read = $this->recordsReadFrom('agent_starts', $this->failLostStarts(...));
 
+        $this->assertLessThanOrEqual(10, $read);
         $this->assertSame(AgentStartStatus::Finished, $this->startOf($agent)->status);
     }
 

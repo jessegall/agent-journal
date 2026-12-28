@@ -6,13 +6,12 @@ namespace Domain\Books\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\PageActionData;
 use Domain\Books\Commands\CreateBookPage\CreateBookPageCommand;
 use Domain\Books\Commands\DeleteBookChapter\DeleteBookChapterCommand;
 use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
 use Domain\Books\Commands\MoveBookChapter\MoveBookChapterCommand;
 use Domain\Books\Commands\MoveBookPage\MoveBookPageCommand;
-use Domain\Books\Commands\PutBackBookChapter\PutBackBookChapterCommand;
-use Domain\Books\Commands\PutBackBookPage\PutBackBookPageCommand;
 use Domain\Books\Commands\UpdateBookChapter\UpdateBookChapterCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
 use Domain\Books\Models\BookChapter;
@@ -27,12 +26,16 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class EditedEntryData extends JournalData
 {
     /**
+     * The values of the page a change of the contents reads again.
+     */
+    private const array CHANGED = ['contents', 'editedContents', 'article', 'pageState'];
+
+    /**
      * @param  string  $id
      * @param  string  $title
      * @param  string  $renameHref
      * @param  string  $moveHref
-     * @param  string  $deleteHref
-     * @param  string  $putBackHref
+     * @param  PageActionData  $delete
      * @param  string  $addPageHref  adds a page after this one, or at the end of this chapter
      * @param  list<EditedEntryData>  $pages  none for a page
      */
@@ -41,8 +44,7 @@ final class EditedEntryData extends JournalData
         public readonly string $title,
         public readonly string $renameHref,
         public readonly string $moveHref,
-        public readonly string $deleteHref,
-        public readonly string $putBackHref,
+        public readonly PageActionData $delete,
         public readonly string $addPageHref,
         #[DataCollectionOf(EditedEntryData::class)]
         public readonly array $pages,
@@ -60,13 +62,15 @@ final class EditedEntryData extends JournalData
             ...ReaderActionAddress::QUIET,
         ];
 
+        $deletion = ReaderActionAddress::of(DeleteBookChapterCommand::class, $book, $named);
+        $loss = trans_choice('books.contents.delete_chapter_line', $chapter->pagesInOrder->count());
+
         return self::from([
             'id' => $chapter->id,
             'title' => $chapter->title,
             'renameHref' => ReaderActionAddress::of(UpdateBookChapterCommand::class, $book, $named),
             'moveHref' => ReaderActionAddress::of(MoveBookChapterCommand::class, $book, $named),
-            'deleteHref' => ReaderActionAddress::of(DeleteBookChapterCommand::class, $book, $named),
-            'putBackHref' => ReaderActionAddress::of(PutBackBookChapterCommand::class, $book, $named),
+            'delete' => self::deleteOf($deletion, $chapter->title, $loss),
             'addPageHref' => ReaderActionAddress::of(CreateBookPageCommand::class, $book, $named),
             'pages' => $chapter->pagesInOrder,
         ]);
@@ -91,14 +95,27 @@ final class EditedEntryData extends JournalData
             ...$quiet,
         ];
 
+        $deletion = ReaderActionAddress::of(DeleteBookPageCommand::class, $page->id, $quiet);
+        $loss = __('books.contents.delete_page_line');
+
         return self::from([
             'id' => $page->id,
             'title' => $page->title,
             'renameHref' => ReaderActionAddress::of(UpdateBookPageCommand::class, $page->id, $quiet),
             'moveHref' => ReaderActionAddress::of(MoveBookPageCommand::class, $book, $named),
-            'deleteHref' => ReaderActionAddress::of(DeleteBookPageCommand::class, $page->id, $quiet),
-            'putBackHref' => ReaderActionAddress::of(PutBackBookPageCommand::class, $book, $named),
+            'delete' => self::deleteOf($deletion, $page->title, $loss),
             'addPageHref' => ReaderActionAddress::of(CreateBookPageCommand::class, $book, $after),
         ]);
+    }
+
+    /**
+     * The delete of the entry with the title, which asks first, saying what goes with it, and reads the contents again.
+     */
+    private static function deleteOf(string $address, string $title, string $loss): PageActionData
+    {
+        return PageActionData::post(__('core.frontend.words.delete'), $address, self::CHANGED)
+            ->withConfirm(__('books.contents.delete_question', ['title' => $title]))
+            ->withConfirmLine($loss)
+            ->asDangerous();
     }
 }

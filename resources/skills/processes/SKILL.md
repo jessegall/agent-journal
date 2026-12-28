@@ -60,5 +60,6 @@ The journal refuses those. Your turn would hang, the user could not reach you, a
 - A shell command that takes long moves to the background. It holds no place in the line.
 - A container of `docker run -d` goes on. One with `test` in its name stops when your turn has been over for 5 minutes and
   nothing you started runs. Every container of a subagent stops then, and is removed with its copy of the project.
+- In a container of the journal, the first `docker` command waits some seconds: it starts the Docker of your project.
 - In a container of the journal, `--cpus` and `--memory` on a container you start do nothing: all of them share half of
   the processors and the memory for agents.

@@ -122,10 +122,8 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->travel(1)->minutes();
 
-        $firstReply = $this->asActor(
-            $agent,
-            fn () => $this->dispatch(new CreateMessageCommand($inbox->id, $data, new Some($target->id))),
-        );
+        $answer = new CreateMessageCommand($inbox->id, $data, repliesToMessageId: new Some($target->id));
+        $firstReply = $this->asActor($agent, fn () => $this->dispatch($answer));
 
         $this->recordEvents();
 

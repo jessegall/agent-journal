@@ -39,6 +39,32 @@ trait CountsDatabaseQueries
     }
 
     /**
+     * The table each query of the work names first, in their order; the query itself for one that names none.
+     *
+     * @param  Closure(): mixed  $work
+     * @return list<string>
+     */
+    private function tablesAskedBy(Closure $work): array
+    {
+        $tables = [];
+        $isCounting = true;
+
+        DB::listen(static function (QueryExecuted $query) use (&$tables, &$isCounting): void {
+            if ($isCounting) {
+                preg_match('/(?:from|into|update) "(\w+)"/', $query->sql, $table);
+
+                $tables[] = $table[1] ?? $query->sql;
+            }
+        });
+
+        $work();
+
+        $isCounting = false;
+
+        return $tables;
+    }
+
+    /**
      * How many rows of the table the work reads, going through its indexes as it does in a table that holds many.
      *
      * @param  string  $table

@@ -106,9 +106,10 @@ final class DockerServiceTest extends EngineTestCase
             'docker/containers/gone/top' => Http::response(['message' => 'No such container'], 404),
         ]);
 
-        $this->assertSame(3, $this->docker()->programCountOf('works'));
-        $this->assertSame(0, $this->docker()->programCountOf('stopped'));
-        $this->assertSame(0, $this->docker()->programCountOf('gone'));
+        $this->assertSame(3, $this->docker()->programCountOf('works', 'journal-docker-door'));
+        $this->assertSame(2, $this->docker()->programCountOf('works', 'npm'));
+        $this->assertSame(0, $this->docker()->programCountOf('stopped', 'npm'));
+        $this->assertSame(0, $this->docker()->programCountOf('gone', 'npm'));
     }
 
     public function test_a_container_a_busy_docker_did_not_make_in_time_is_looked_for_and_else_asked_for_again(): void
@@ -130,6 +131,36 @@ final class DockerServiceTest extends EngineTestCase
 
         $this->assertSame('made-second', $this->app->make(DockerClient::class)->createContainer($start));
         $this->assertSame(2, $asked);
+    }
+
+    public function test_a_container_docker_does_not_make_or_start_in_time_is_asked_for_three_times(): void
+    {
+        $asked = ['create' => 0, 'start' => 0];
+
+        Http::fake([
+            'docker/containers/create*' => static function () use (&$asked): PromiseInterface {
+                $asked['create']++;
+
+                throw new ConnectionException('cURL error 28: Operation timed out');
+            },
+            'docker/containers/made/start' => static function () use (&$asked): PromiseInterface {
+                $asked['start']++;
+
+                throw_if($asked['start'] < 3, new ConnectionException('cURL error 28: Operation timed out'));
+
+                return Http::response(status: 304);
+            },
+            'docker/containers/*' => Http::response(['message' => 'No such container'], 404),
+        ]);
+
+        $client = $this->app->make(DockerClient::class);
+        $start = ContainerStart::shortLived('journal-checkout', new EnvironmentVariableBag(), []);
+
+        $this->assertThrows(static fn (): string => $client->createContainer($start), ConnectionException::class);
+
+        $client->startContainer('made');
+
+        $this->assertSame(['create' => 3, 'start' => 3], $asked);
     }
 
     /**

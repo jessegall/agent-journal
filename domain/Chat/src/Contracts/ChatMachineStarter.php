@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts;
 
+use Domain\Chat\Data\ChatMachineData;
 use Domain\Chat\Dto\ChatMachineStart;
 
 /**
@@ -12,9 +13,9 @@ use Domain\Chat\Dto\ChatMachineStart;
 interface ChatMachineStarter
 {
     /**
-     * The machine names the viewer may choose.
+     * The machines of the viewer by their names, also those that take no chat now, with why.
      *
-     * @return list<string>
+     * @return list<ChatMachineData>
      */
     public function offers(): array;
 

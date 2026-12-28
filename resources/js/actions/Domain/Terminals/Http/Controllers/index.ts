@@ -15,7 +15,6 @@ import ShowProjectFilesMenuController from './ShowProjectFilesMenuController'
 import ShowTransferMenuController from './ShowTransferMenuController'
 import ChooseTransferMenuController from './ChooseTransferMenuController'
 import ShowProfileMenuController from './ShowProfileMenuController'
-import WakeTerminalDriverController from './WakeTerminalDriverController'
 import TakeTerminalProcessWorkController from './TakeTerminalProcessWorkController'
 import OpenMachineSnapshotController from './OpenMachineSnapshotController'
 import TakeWaitingAgentsController from './TakeWaitingAgentsController'
@@ -45,7 +44,6 @@ const Controllers = {
     ShowTransferMenuController: Object.assign(ShowTransferMenuController, ShowTransferMenuController),
     ChooseTransferMenuController: Object.assign(ChooseTransferMenuController, ChooseTransferMenuController),
     ShowProfileMenuController: Object.assign(ShowProfileMenuController, ShowProfileMenuController),
-    WakeTerminalDriverController: Object.assign(WakeTerminalDriverController, WakeTerminalDriverController),
     TakeTerminalProcessWorkController: Object.assign(TakeTerminalProcessWorkController, TakeTerminalProcessWorkController),
     OpenMachineSnapshotController: Object.assign(OpenMachineSnapshotController, OpenMachineSnapshotController),
     TakeWaitingAgentsController: Object.assign(TakeWaitingAgentsController, TakeWaitingAgentsController),

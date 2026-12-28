@@ -9,7 +9,9 @@ use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\ResumeAutomationRun\ResumeAutomationRunCommand;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
@@ -35,6 +37,15 @@ final readonly class AutomationApi implements Contracts\AutomationApi
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void
     {
         $this->commands->dispatch(new ResumeAutomationRunCommand($runId, $version, $origin));
+    }
+
+    #[Override]
+    public function expireRun(string $runId, int $version): void
+    {
+        $reason = __('automation.run.actor_did_not_start');
+        $attempt = new Some($version);
+
+        $this->commands->dispatch(new FailAutomationRunCommand($runId, $reason, $attempt));
     }
 
     /**

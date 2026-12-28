@@ -106,6 +106,10 @@ is_linked_worktree() {
     [ "$folder" != "$common" ]
 }
 
+print_fingerprint() {
+    print_identity "$1" | sha256sum | cut -d ' ' -f 1
+}
+
 # All that makes the folder what it is, for its fingerprint: the refs, the stash, the commits only the reflog lists and
 # the staged files by what they hold, and every other file by its mode and content.
 print_identity() {

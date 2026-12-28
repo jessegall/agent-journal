@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Integrations\Data\RenewRepositoryImportData;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\RepositoryPreviewReader;
@@ -26,6 +27,7 @@ final readonly class RenewRepositoryImportHandler extends CommandHandler
         RenewRepositoryImportCommand $command,
         RepositoryImport $import,
         Actor $actor,
+        RenewRepositoryImportData $data,
     ): RepositoryImport {
         $projectId = $import->project_id->get();
 
@@ -36,6 +38,6 @@ final readonly class RenewRepositoryImportHandler extends CommandHandler
         $permit = $this->access->permitForProject($actor, $account, $projectId);
         $preview = $this->previews->previewOf($permit, $import->repository, new Some($import->branch));
 
-        return $import->renewFor($command->fillId, $account, $actor, $preview);
+        return $import->renewFor($account, $actor, $preview, $data);
     }
 }

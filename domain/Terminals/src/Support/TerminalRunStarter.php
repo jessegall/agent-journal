@@ -9,8 +9,8 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Enums\DriverRunType;
-use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Contracts\ProjectContract;
 
 /**
@@ -32,7 +32,7 @@ final readonly class TerminalRunStarter
      * @param  bool  $isInCopy
      * @param  Option<string>  $executionHost
      * @param  Option<string>  $linkedFolder
-     * @return DriverRun
+     * @return DriverRunContract
      */
     public function start(
         string $agentActorId,
@@ -43,10 +43,10 @@ final readonly class TerminalRunStarter
         bool $isInCopy,
         Option $executionHost = new None(),
         Option $linkedFolder = new None(),
-    ): DriverRun {
+    ): DriverRunContract {
         $workingFolder = $linkedFolder->orElse($project->folderLocation)->filterNot(static fn (): bool => $isInCopy);
 
-        $created = $this->commands->dispatch(new CreateDriverRunCommand(
+        return $this->commands->dispatch(new CreateDriverRunCommand(
             $agentActorId,
             $inboxId,
             $tokenHash,
@@ -55,7 +55,5 @@ final readonly class TerminalRunStarter
             workingFolder: $workingFolder,
             executionHost: $executionHost,
         ));
-
-        return DriverRun::query()->whereKey($created->id)->firstOrFail();
     }
 }

@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::tool::{ToolType, ToolUse};
@@ -49,8 +49,18 @@ pub struct Hook {
     pub event: Event,
     /// The tool it is about.
     pub tool: ToolUse,
-    /// All the program sent.
+    /// What the program sent apart from the input held by the tool.
     pub payload: Map<String, Value>,
+    had_input: bool,
+}
+
+/// The original hook as it is saved for PHP.
+#[derive(Serialize)]
+struct OriginalPayload<'hook> {
+    #[serde(flatten)]
+    fields: &'hook Map<String, Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tool_input: Option<&'hook Value>,
 }
 
 impl Program {
@@ -101,10 +111,11 @@ impl Hook {
         root: Option<&str>,
         journal_types: &HashMap<String, ToolType>,
     ) -> Option<Self> {
-        let payload: Map<String, Value> = serde_json::from_slice(body).ok()?;
+        let mut payload: Map<String, Value> = serde_json::from_slice(body).ok()?;
         let event = Event::named(payload.get("hook_event_name")?.as_str()?)?;
         let name = payload.get("tool_name").and_then(Value::as_str).map(str::to_owned);
-        let input = payload.get("tool_input").cloned().unwrap_or_default();
+        let input = payload.remove("tool_input");
+        let had_input = input.is_some();
         let tools = PROGRAMS.get(program.name())?;
 
         let folder = payload.get("cwd").and_then(Value::as_str).map(str::to_owned);
@@ -115,14 +126,26 @@ impl Hook {
             target_files: Some(Vec::new()),
             folder,
             is_tool_search: false,
-            input,
+            input: input.unwrap_or_default(),
         };
 
         tool.sort = tools.sort_of(&tool, journal_types);
         tool.is_tool_search = tool.name.is_some() && tool.name == tools.search_tool;
         tool.target_files = tools.files_of(&tool, &payload, root);
 
-        Some(Self { program, event, tool, payload })
+        Some(Self { program, event, tool, payload, had_input })
+    }
+
+    /// Applies the current card's type for a Journal tool.
+    pub(crate) fn apply_journal_types(&mut self, journal_types: &HashMap<String, ToolType>) {
+        if let Some(name) = self.tool.journal_name() {
+            self.tool.sort = journal_types.get(name).copied().unwrap_or(ToolType::Journal);
+        }
+    }
+
+    /// Gives back the complete payload for serialization, borrowing its fields and tool input.
+    pub(crate) fn original_payload(&self) -> impl Serialize + '_ {
+        OriginalPayload { fields: &self.payload, tool_input: self.had_input.then_some(&self.tool.input) }
     }
 
     /// Whether an agent the program runs itself uses the tool.
@@ -190,4 +213,45 @@ fn whole_path(path: &str, folder: Option<&str>) -> String {
     }
 
     format!("/{}", folders.join("/"))
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use super::*;
+
+    #[test]
+    fn a_hook_keeps_its_original_input_when_the_card_changes_its_tool_type() {
+        let body = br#"{"hook_event_name":"PreToolUse","tool_name":"mcp__journal__example","tool_input":{"path":"a"}}"#;
+        let mut hook = Hook::read(Program::Claude, body, None, &HashMap::new()).unwrap();
+        let input = hook.tool.input.get("path").unwrap().as_str().unwrap().as_ptr();
+
+        assert_eq!(hook.tool.sort, ToolType::Journal);
+        hook.apply_journal_types(&HashMap::from([("example".to_owned(), ToolType::Read)]));
+        assert_eq!(hook.tool.sort, ToolType::Read);
+        hook.apply_journal_types(&HashMap::new());
+
+        assert_eq!(hook.tool.sort, ToolType::Journal);
+        assert_eq!(hook.tool.input.get("path").unwrap().as_str().unwrap().as_ptr(), input);
+        assert_eq!(
+            serde_json::to_value(hook.original_payload()).unwrap(),
+            serde_json::from_slice::<Value>(body).unwrap()
+        );
+    }
+
+    #[test]
+    fn a_queued_hook_keeps_the_difference_between_missing_and_explicit_null_input() {
+        for body in [
+            r#"{"hook_event_name":"PostToolUse","tool_name":"Edit"}"#,
+            r#"{"hook_event_name":"PostToolUse","tool_name":"Edit","tool_input":null}"#,
+        ] {
+            let hook = Hook::read(Program::Claude, body.as_bytes(), None, &HashMap::new()).unwrap();
+
+            assert_eq!(
+                serde_json::to_value(hook.original_payload()).unwrap(),
+                serde_json::from_str::<Value>(body).unwrap()
+            );
+        }
+    }
 }

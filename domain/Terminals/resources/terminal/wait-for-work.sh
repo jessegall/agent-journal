@@ -34,6 +34,9 @@ COMMANDS_LIMIT=100
 # A missed file change is picked up by the next full check.
 FULL_POLL_SECONDS=30
 PROCESS_POLL_SECONDS=10
+# The server releases an unchanged revision after 25 seconds. Allow time for the connection and the reply.
+WORK_WAIT_SECONDS=25
+WORK_TIMEOUT_SECONDS=27
 # The seconds without a key after which a terminal may start again.
 RESTART_QUIET_SECONDS=10
 # The journal can retry a line that did not start a turn after sixty seconds.
@@ -61,11 +64,10 @@ wait_for_work() {
     local origin="$1" folder="$2" root="$3" driver_pid="$4" client_digest="$5" needs_restart="$6"
     local response="$2/wake.response" delay=2 signal= poll_fast=no times_reader=
     local last_sign=0 last_times=0 last_memory=0 last_poll=0 next_probe=0 wake_retry=0
-    local now=0 status live times memory takes_wake interval revision has_slept=no updates
+    local now=0 status live times memory takes_wake interval revision has_slept=no updates wait before
     shift 6
     updates=$(print_updates_folder "$origin")
     while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
-        # A round without news starts two programs, the look at the signal and the sleep: it counts its second itself.
         if [ "$has_slept" = yes ]; then now=$((now + 1)); else now=$(date +%s); fi
         has_slept=no
         ! follow_question "$folder" || last_sign=0
@@ -91,16 +93,28 @@ wait_for_work() {
 
         if [ -n "$signal" ] && [ "$now" -ge "$next_probe" ] && ! is_due "$now" "$last_poll" "$interval" &&
             { [ "$wake_retry" -eq 0 ] || [ "$now" -lt "$wake_retry" ]; }; then
-            # Read without the bearer of the run.
-            if revision=$(curl -q -sf -m 1 --max-redirs 0 "$origin/hooks/journal/terminal-work/${signal%:*}"); then
-                if [ "$revision" = "${signal#*:}" ]; then
+            wait=$((interval - (now - last_poll)))
+            [ "$wait" -lt "$WORK_WAIT_SECONDS" ] || wait=$WORK_TIMEOUT_SECONDS
+            if [ "$wake_retry" -gt 0 ] && [ "$((wake_retry - now))" -lt "$wait" ]; then
+                wait=$((wake_retry - now))
+            fi
+            before=$now
+            # The opaque key is enough for this request. A shorter deadline keeps process work checks on schedule.
+            if revision=$(curl -q -sf -m "$wait" --max-redirs 0 \
+                "$origin/hooks/journal/terminal-work/${signal%:*}?after=${signal#*:}"); then
+                now=$(date +%s)
+                # An older server may serve the unchanged file without holding the request.
+                if [ "$revision" = "${signal#*:}" ] && [ "$now" -eq "$before" ]; then
                     sleep 1
                     has_slept=yes
                     continue
                 fi
             else
-                next_probe=$(( now + FULL_POLL_SECONDS ))
+                status=$?
+                now=$(date +%s)
+                [ "$status" -eq 28 ] || next_probe=$((now + FULL_POLL_SECONDS))
             fi
+            is_driver_running "$driver_pid" && [ -d "$folder" ] || return 0
         fi
 
         if is_due "$now" "$last_times" "$TIMES_SECONDS"; then
@@ -144,9 +158,7 @@ wait_for_work() {
         fi
 
         delay=2
-        if [ -n "$signal" ] && [ "$now" -ge "$next_probe" ]; then
-            sleep 1
-        else
+        if [ -z "$signal" ] || [ "$now" -lt "$next_probe" ]; then
             sleep "$delay"
         fi
     done

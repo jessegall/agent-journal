@@ -6,7 +6,7 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Http\Requests\ReconnectTerminalChatRequest;
 use Domain\Terminals\Menus\ChatAgentReader;
@@ -51,18 +51,12 @@ final readonly class ReconnectTerminalChatController
     /**
      * Binds the chat to a new run of its agent, as the chat's owner, and gives back the run.
      */
-    private function reconnect(ReconnectTerminalChatRequest $request, TerminalChat $chat): DriverRunResource
+    private function reconnect(ReconnectTerminalChatRequest $request, TerminalChat $chat): DriverRunContract
     {
-        $driver = $this->chatAgents->agentOf($chat->asResource())->driver;
         $tokenHash = $request->tokenHash();
         $proof = $request->proof();
-        $command = new ReconnectTerminalChatCommand($chat->id, $chat->project_id, $tokenHash, $driver, $proof);
+        $command = new ReconnectTerminalChatCommand($chat->id, $chat->project_id, $tokenHash, $proof);
 
-        /**
-         * @var DriverRunResource $run
-         */
-        $run = $this->current->actingAs($request->ownerId(), fn (): mixed => $this->commands->dispatch($command));
-
-        return $run;
+        return $this->current->actingAs($request->ownerId(), fn (): DriverRunContract => $this->commands->dispatch($command));
     }
 }

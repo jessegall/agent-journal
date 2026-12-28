@@ -14,6 +14,7 @@ use App\Engine\Background\Console\BackgroundRunner;
 use App\Engine\Bus;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
+use App\Engine\Bus\KeptMessageRule;
 use App\Engine\Bus\LeftMessageSender;
 use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
@@ -38,6 +39,7 @@ use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Instructions\UpdatedInstructionSender;
 use App\Engine\Machine\Events\ResourcesApplied;
 use App\Engine\Options\Option;
+use App\Engine\Presence\Events\ActorPresenceWentOffline;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
 use App\Engine\Pruning\RecordPruner;
@@ -174,6 +176,7 @@ final class EngineServiceProvider extends ServiceProvider
         HookCalled::class => [RecordShellCall::class],
         DriverRunStarted::class => [RecordRunStartSign::class, UpdateFilesAtStart::class, CompareChange::class],
         DriverRunStopRequested::class => [StopProcessesOfStoppedAgent::class],
+        ActorPresenceWentOffline::class => [StopProcessesOfStoppedAgent::class],
         DriverRunEnded::class => [StopProcessesOfEndedRun::class],
         FileChangesRecorded::class => [SendEditedInstructions::class],
         SettingUpdated::class => [WriteUpdateSwitch::class, DivideMemory::class, FillRaisedProcessLine::class],
@@ -303,6 +306,9 @@ final class EngineServiceProvider extends ServiceProvider
 
         $this->app->make(StateEventListener::class)->registerOn($events);
 
+        // It reads the listeners of this dispatcher for as long as the program runs.
+        $this->app->make(KeptMessageRule::class);
+
         $this->app->make(QueryRecorder::class)->registerOn($events);
         $this->app->make(QueryLimit::class)->registerOn($events);
 
@@ -356,7 +362,10 @@ final class EngineServiceProvider extends ServiceProvider
         ActorFrame::deleted(static function (ActorFrame $frame) use ($memory): void {
             $isOther = static fn (ActorFrame $kept): bool => $kept->id !== $frame->id;
 
-            $memory()->change($frame->actor_id, static fn (array $frames): array => array_filter($frames, $isOther));
+            $memory()->change(
+                $frame->actor_id,
+                static fn (array $frames): array => array_values(array_filter($frames, $isOther)),
+            );
         });
     }
 

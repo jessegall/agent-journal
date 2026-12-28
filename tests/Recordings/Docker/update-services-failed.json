@@ -1,0 +1,8 @@
+[
+    {
+        "arguments": ["compose", "up", "-d", "--remove-orphans"],
+        "output": "",
+        "error": "Error response from daemon: container failed to start",
+        "exit": 1
+    }
+]

@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Projects\Contracts\CheckoutFileReader;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
@@ -43,6 +44,7 @@ use Domain\Projects\Tests\Support\PreparesCheckouts;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\SeenDocker;
@@ -74,7 +76,7 @@ final class StartAgentCheckoutTest extends EngineTestCase
         $runId = $this->mountedRunOf($host, 'claude');
         $child = $this->childActor();
         $inboxId = $this->assignmentInbox($child);
-        $preparedBefore = Queue::pushed(PrepareProjectCheckout::class)->count();
+        $preparedBefore = Bus::dispatched(PrepareProjectCheckout::class)->count();
 
         $this->createCheckout($runId, $child, $inboxId, WorkspaceMode::Direct);
 
@@ -86,7 +88,7 @@ final class StartAgentCheckoutTest extends EngineTestCase
             'assignment_inbox_id' => $inboxId,
         ]);
 
-        Queue::assertPushedTimes(PrepareProjectCheckout::class, $preparedBefore);
+        Bus::assertDispatchedTimes(PrepareProjectCheckout::class, $preparedBefore);
     }
 
     public function test_a_child_on_a_worktree_gets_its_own_copy_linked_to_its_assignment(): void
@@ -111,7 +113,7 @@ final class StartAgentCheckoutTest extends EngineTestCase
 
         $this->assertDatabaseMissing('project_checkouts', ['shared_from_id' => $checkout->id]);
         $this->assertRaisedTimes(ProjectCheckoutAssigned::class, 1);
-        Queue::assertPushed(PrepareProjectCheckout::class);
+        Bus::assertDispatched(PrepareProjectCheckout::class);
     }
 
     public function test_a_worktree_starts_from_the_parent_s_own_copy_and_commit(): void
@@ -249,6 +251,77 @@ final class StartAgentCheckoutTest extends EngineTestCase
             $this->assertSame($folder->storage_id, $prepared->settingsId());
             $this->assertTrue($prepared->has_git_settings);
             $this->assertSame(ProjectCheckoutStatus::Ready, $prepared->status);
+        }
+    }
+
+    public function test_children_that_start_together_need_one_container_each_for_a_copy_and_none_to_read(): void
+    {
+        $user = $this->actor();
+        $docker = $this->agentsDocker();
+
+        $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Mentioned')));
+
+        $project = $this->clonedProject();
+        $runId = $this->terminalRunOn($user, $project);
+
+        $docker->output = 'commit '.self::COMMIT."\nbranch version-6\nsettings-ready\n";
+
+        $readers = $this->startedTogether($project, $runId, WorkspaceMode::Direct);
+        $docker->output = "missing\n";
+        $before = count($docker->startedContainers);
+
+        $this->readInstructionsOf($readers);
+
+        $this->assertCount($before + 1, $docker->startedContainers);
+
+        $docker->output = 'commit '.self::COMMIT."\nbranch journal/copy\nsettings-ready\n";
+        $before = count($docker->startedContainers);
+
+        $builders = $this->startedTogether($project, $runId, WorkspaceMode::Worktree);
+        $started = array_slice($docker->startedContainers, $before);
+
+        $this->assertSame(['read', 'fetch', 'newest', 'worktree', 'worktree', 'worktree'], self::modesOf($started));
+
+        $docker->output = "missing\n";
+        $before = count($docker->startedContainers);
+
+        $this->readInstructionsOf($builders);
+
+        $this->assertCount($before + 1, $docker->startedContainers);
+    }
+
+    /**
+     * Three child agents of the run that got their folder at the same moment.
+     *
+     * @param  Project  $project
+     * @param  string  $runId
+     * @param  WorkspaceMode  $mode
+     * @return list<Actor>
+     */
+    private function startedTogether(Project $project, string $runId, WorkspaceMode $mode): array
+    {
+        $children = [$this->childActor(), $this->childActor(), $this->childActor()];
+
+        foreach ($children as $child) {
+            $this->createCheckout($runId, $child, $this->assignmentInbox($child), $mode);
+        }
+
+        foreach ($children as $child) {
+            $this->runJob($project, ProjectCheckout::query()->activeOf($child->actorId())->firstOrFail());
+        }
+
+        return $children;
+    }
+
+    /**
+     * Has each of the agents read the instructions in its folder, as at its start.
+     *
+     * @param  list<Actor>  $agents
+     */
+    private function readInstructionsOf(array $agents): void
+    {
+        foreach ($agents as $agent) {
+            $this->app->make(CheckoutFileReader::class)->read($agent, 'CLAUDE.md');
         }
     }
 

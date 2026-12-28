@@ -30,11 +30,13 @@ use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\WritesUpdaterReports;
 
 #[TestSubject(ChatNewPage::class)]
 final class ChatNewPageOfDomainsTest extends EngineTestCase
@@ -43,6 +45,7 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
     use SeedsInbox;
     use SeedsLinks;
     use SeedsStorage;
+    use WritesUpdaterReports;
 
     public function test_the_form_offers_each_account_with_its_models_and_efforts(): void
     {
@@ -171,6 +174,20 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
             ->where('form.startSection.expiresAt', fn (string $time): bool => $time !== '')
             ->where('form.startSection.cancelHref', route('setup.connect.local.destroy'))
             ->where('form.startSection.startedChatHref', null));
+    }
+
+    public function test_a_folder_on_the_users_machine_is_not_offered_over_the_home_network(): void
+    {
+        $this->actor();
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.startSection.option.value', 'local-start'));
+
+        $this->openHomeNetworkAt('https://journal.local');
+        $this->app->make(UrlGenerator::class)->useOrigin('https://journal.local');
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.startSection.option', null));
     }
 
     public function test_a_local_start_whose_command_ran_out_gives_a_new_one(): void

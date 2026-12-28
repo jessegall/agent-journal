@@ -6,13 +6,20 @@ namespace Tests\Drivers;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\DockerCheckoutFileReader;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\Data\FileChangeData;
+use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use App\Engine\Projects\Contracts\WorkingFolderReader;
+use App\Engine\Projects\Dto\SharedFiles;
 use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Projects\Exceptions\CheckoutFileRefused;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
+use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -107,17 +114,18 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
         $store->list($actor, ['.claude/skills'], 'SKILL.md');
     }
 
-    public function test_agents_that_start_on_one_commit_share_one_read_and_one_that_ran_reads_its_own_folder(): void
+    public function test_copies_of_one_commit_share_one_read_until_their_agent_changes_a_file_or_its_run_ends(): void
     {
         $first = $this->actor();
         $second = $this->newActor();
         $docker = $this->agentsDocker();
 
-        $this->giveFolderOf('repository@commit');
+        $this->giveFolderWith(SharedFiles::ofCommit('repository', 'commit'));
 
         $docker->output = "file\n".self::INSTRUCTIONS;
 
         $store = $this->app->make(CheckoutFileReader::class);
+        $run = $this->runOf($first);
 
         $this->assertSame(self::INSTRUCTIONS, $store->read($first, 'AGENTS.md')->get());
         $this->assertSame(self::INSTRUCTIONS, $store->read($second, 'AGENTS.md')->get());
@@ -127,13 +135,39 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
 
         $this->assertCount(2, $docker->startedContainers);
 
-        $token = DriverRun::hashOf('ran');
-
-        $this->dispatch(new CreateDriverRunCommand($first->actorId(), 'inbox:one', $token, StreamJsonDriver::class));
-
+        $this->changeFileIn($run);
         $store->read($first, 'AGENTS.md');
 
         $this->assertCount(3, $docker->startedContainers);
+
+        $this->dispatch(new EndDriverRunCommand($this->runOf($second)));
+        $store->read($second, 'AGENTS.md');
+
+        $this->assertCount(4, $docker->startedContainers);
+    }
+
+    public function test_agents_that_only_read_one_folder_share_a_read_for_a_minute_also_after_they_ran(): void
+    {
+        $first = $this->actor();
+        $docker = $this->agentsDocker();
+
+        $this->giveFolderWith(SharedFiles::ofFolder('folder'));
+
+        $docker->output = "file\n".self::INSTRUCTIONS;
+
+        $store = $this->app->make(CheckoutFileReader::class);
+
+        $store->read($first, 'AGENTS.md');
+        $this->dispatch(new EndDriverRunCommand($this->runOf($first)));
+        $store->read($first, 'AGENTS.md');
+        $store->read($this->newActor(), 'AGENTS.md');
+
+        $this->assertCount(1, $docker->startedContainers);
+
+        $this->travel(2)->minutes();
+        $store->read($first, 'AGENTS.md');
+
+        $this->assertCount(2, $docker->startedContainers);
     }
 
     public function test_an_actor_without_a_folder_on_the_server_reads_nothing(): void
@@ -304,12 +338,33 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
     }
 
     /**
-     * Gives every actor a folder of its own that began with the named files.
+     * The id of a new run of the actor.
      */
-    private function giveFolderOf(string $startKey): void
+    private function runOf(Actor $actor): string
+    {
+        $token = DriverRun::hashOf(Str::random(8));
+        $command = new CreateDriverRunCommand($actor->actorId(), 'inbox:one', $token, StreamJsonDriver::class);
+
+        return $this->dispatch($command)->id;
+    }
+
+    /**
+     * Records that the run changed a file of its folder.
+     */
+    private function changeFileIn(string $runId): void
+    {
+        $change = new FileChangeData('notes.md', FileChangeType::Update, 1, 1, []);
+
+        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new([$change])));
+    }
+
+    /**
+     * Gives every actor a folder with these files.
+     */
+    private function giveFolderWith(SharedFiles $files): void
     {
         $mounts = [Mount::readOnly('copy', '/projects/copy')];
-        $folder = new WorkingFolder('/projects/copy', $mounts, startKey: new Some($startKey));
+        $folder = new WorkingFolder('/projects/copy', $mounts, sharedFiles: new Some($files));
 
         $this->mock(WorkingFolderReader::class)->shouldReceive('readableFolderOf')->andReturn(new Some($folder));
     }

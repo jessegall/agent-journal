@@ -51,7 +51,7 @@ final readonly class ShowAgentUsage implements NewestDisplay
             }
 
             foreach ($this->agents->findMany(AgentFilters::forActors($event->actorId)) as $agent) {
-                $usage = $this->usage->usageOf($agent);
+                $usage = $this->usage->usageOf($agent, self::reportedPercentOf($event));
 
                 $this->events->dispatch(new ChatAgentUsageShown($viewerIds, $event->subject, $usage));
             }
@@ -73,6 +73,21 @@ final readonly class ShowAgentUsage implements NewestDisplay
         }
 
         return new Some("{$event->subject} {$event->actorId}");
+    }
+
+    /**
+     * How full the context is by the call itself; none for the end of a run, and for a call after which nobody knows.
+     *
+     * @param  HookCalled|DriverRunEnded  $event
+     * @return Option<int>
+     */
+    private static function reportedPercentOf(HookCalled|DriverRunEnded $event): Option
+    {
+        if ($event instanceof HookCalled) {
+            return $event->contextPercent;
+        }
+
+        return new None();
     }
 
     /**

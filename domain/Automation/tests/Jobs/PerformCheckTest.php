@@ -58,7 +58,42 @@ final class PerformCheckTest extends EngineTestCase
         $this->assertDatabaseCount('automation_runs', 0);
     }
 
-    public function test_a_check_whose_worker_died_is_started_again_once_its_locks_are_open(): void
+    public function test_a_duplicate_job_and_a_check_of_the_same_command_do_not_run_the_runner_twice(): void
+    {
+        $check = $this->dueCheck();
+        $attempt = $this->attemptOf($check);
+        $trigger = $this->stored($check->id)->trigger;
+        $other = $this->automationOn($trigger);
+
+        $this->travel(5)->minutes();
+        $this->startDueChecks();
+
+        $otherAttempt = $this->attemptOf($other);
+        $executions = 0;
+
+        $work = function () use ($check, $attempt, $other, $otherAttempt, &$executions): CheckResultData {
+            $this->assertSame(1, ++$executions);
+
+            $this->perform($check, $attempt);
+            $this->assertSame($attempt, $this->attemptOf($check));
+
+            $this->perform($other, $otherAttempt);
+            $this->assertSame(CheckStatus::Running, $this->stored($other->id)->check_state->get()->result->status);
+
+            return CheckResultData::exited(0, 'passed');
+        };
+
+        $this->app->instance(DeskCheckRunner::class, new DeskCheckRunner($work));
+
+        $this->perform($check, $attempt);
+
+        $result = $this->stored($check->id)->check_state->get()->result;
+        $this->assertSame(CheckStatus::Passing, $result->status);
+        $this->assertSame('passed', $result->output);
+        $this->assertDatabaseEmpty('automation_check_executions');
+    }
+
+    public function test_a_check_whose_worker_died_is_started_again_once_its_reservation_expires(): void
     {
         $check = $this->dueCheck();
         $lost = $this->attemptOf($check);
@@ -66,12 +101,12 @@ final class PerformCheckTest extends EngineTestCase
         $this->travel(10)->minutes();
         $this->dispatch(new BeginCheckCommand($check->id, $lost));
 
-        $this->travel(BoundedCheck::LOCK_SECONDS_LIMIT)->seconds();
+        $this->travel(BoundedCheck::RESERVATION_SECONDS_LIMIT - 1)->seconds();
         $this->startDueChecks();
 
         Queue::assertPushed(PerformCheck::class, 1);
 
-        $this->travel(BoundedCheck::RESERVATION_SECONDS_LIMIT - BoundedCheck::LOCK_SECONDS_LIMIT)->seconds();
+        $this->travel(1)->seconds();
 
         $this->startDueChecks();
 

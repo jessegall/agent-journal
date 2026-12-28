@@ -150,6 +150,6 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
     {
         $version = new Some($run->version);
 
-        $commands->dispatch(new FailAutomationRunCommand($run->automation_id, $run->id, $reason, $version));
+        $commands->dispatch(new FailAutomationRunCommand($run->id, $reason, $version));
     }
 }

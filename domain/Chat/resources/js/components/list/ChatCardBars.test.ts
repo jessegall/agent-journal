@@ -49,6 +49,28 @@ describe("ChatCardBars", () => {
         expect([away.text(), here.get("[data-record-card-line-title]").text()]).toEqual(["", "Process b"]);
     });
 
+    it("never says the lane or the memory of a process on its card in a message", () => {
+        const entry = entryOf("a");
+        const value = {
+            text: null,
+            elapsedMs: 8000,
+            runningSince: null,
+            phrase: "Passed · :time",
+            tone: "quiet" as const,
+            progress: null,
+            processId: null,
+            isWaitingForViewer: false,
+            memory: { words: "332 MB", source: "Measured" },
+        };
+        const shown = mount(menuHosted(ChatCardBars), {
+            props: { entries: [{ ...entry, card: { ...entry.card, value } }], places: places() },
+        });
+
+        expect(shown.get("[data-record-card-value]").text()).toBe("Passed · 8 s");
+        expect(shown.find("[data-card-facts]").exists()).toBe(false);
+        expect(shown.find("[data-process-memory]").exists()).toBe(false);
+    });
+
     it("folds the cards that are done into one line, which opens to show them where they stand", async () => {
         const shown = mount(menuHosted(ChatCardBars), {
             props: {

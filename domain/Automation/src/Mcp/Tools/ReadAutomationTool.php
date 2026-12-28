@@ -16,6 +16,7 @@ use Domain\Automation\Mcp\AutomationToolAccess;
 use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Support\ActionRegistry;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Laravel\Mcp\Request;
@@ -51,6 +52,7 @@ final class ReadAutomationTool extends JournalTool
         RecordTypeRegistry $records,
         AutomationToolAccess $access,
         ActorNameReader $names,
+        ActionRegistry $actions,
     ): Response {
         try {
             $home = $access->readableHome(Option::fromValue($request->string('chat')->toString()));
@@ -62,7 +64,9 @@ final class ReadAutomationTool extends JournalTool
             return Response::error($refusal->getMessage());
         }
 
-        if (! $access->mayReadReach($automation->reach())) {
+        $reach = $automation->reach($actions);
+
+        if (! $access->mayReadReach($reach)) {
             return Response::json([
                 'id' => $automation->id,
                 'number' => $automation->number,

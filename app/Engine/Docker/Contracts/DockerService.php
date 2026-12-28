@@ -120,7 +120,7 @@ interface DockerService
     public function withTemporaryContainer(ContainerStart $start, Closure $work): mixed;
 
     /**
-     * The container under the name as Docker reports it, running or not, if Docker holds one.
+     * The container under the name, or with the id, as Docker reports it, running or not, if Docker holds one.
      *
      * @param  string  $name
      * @return Option<ContainerInspection>
@@ -221,9 +221,10 @@ interface DockerService
     public function execState(string $execId): ExecState;
 
     /**
-     * How many programs run in the container; none in one that is stopped or gone.
+     * How many programs run in the container without those whose command holds the word; none in one that is stopped or
+     * gone.
      */
-    public function programCountOf(string $containerId): int;
+    public function programCountOf(string $containerId, string $leftOut): int;
 
     /**
      * What the container uses of the machine right now.

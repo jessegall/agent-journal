@@ -32,6 +32,6 @@ final class MarkAgentChangeTest extends EngineTestCase
 
         $this->assertSame(ChatMarkType::AgentChange, $mark->type);
         $this->assertSame('Opus to Sonnet', $mark->agent_change->get()->text);
-        $this->assertTrue($mark->created_at->equalTo($messageAt->subSecond()));
+        $this->assertTrue($mark->created_at->equalTo($messageAt->subMicrosecond()));
     }
 }

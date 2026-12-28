@@ -137,14 +137,6 @@ final class AutomationRefused extends DomainRefusal
     }
 
     /**
-     * The assigned actor did not take the work before it expired.
-     */
-    public static function actorDidNotStart(): self
-    {
-        return new self('automation.actor_did_not_start', __('automation.run.actor_did_not_start'));
-    }
-
-    /**
      * The refusal for a run before the time its limit allows one again.
      */
     public static function limitReached(CarbonImmutable $startsAgainAt): self

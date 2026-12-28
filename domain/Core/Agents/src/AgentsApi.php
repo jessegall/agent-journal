@@ -9,6 +9,7 @@ use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -16,19 +17,24 @@ use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
+use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentNotice;
+use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
+use Domain\Core\Agents\Data\NewAgentData;
+use Domain\Core\Agents\Data\ResumeAgentData;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Models\AgentStart;
@@ -86,6 +92,36 @@ final readonly class AgentsApi implements Contracts\AgentsApi
             TurnDelivery::query(),
             static fn (TurnDelivery $turnDelivery): TurnDeliveryResource => $turnDelivery->asResource(),
         );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function start(
+        AgentPlace $place,
+        AccountProvider $provider,
+        string $model,
+        string $effort,
+        string $label,
+        Option $accountId = new None(),
+        Option $role = new None(),
+        Option $setup = new None(),
+    ): StartedAgent {
+        $data = NewAgentData::new($provider->key(), $model, $effort, $label, $accountId, $role);
+
+        return $this->commands->dispatch(new StartAgentCommand($place, $data, $setup));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function resume(AgentPlace $place, string $agentId, string $inboxId): StartedAgent
+    {
+        $data = ResumeAgentData::new($agentId, $inboxId);
+
+        return $this->commands->dispatch(new StartAgentCommand($place, $data));
     }
 
     /**
@@ -191,9 +227,27 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         string $childId,
         string $inboxId,
         string $work,
-        AssignmentReceiptData $receipt,
+        string $subject,
+        string $requestDigest,
+        string $inputDigest,
+        string $provider,
+        string $model,
+        string $effort,
+        string $workspaceMode,
+        Option $placement = new None(),
     ): void {
-        $this->commands->dispatch(new AssignAgentCommand($parentId, $childId, $inboxId, $work, $receipt));
+        $data = AssignmentReceiptData::new(
+            $subject,
+            $requestDigest,
+            $inputDigest,
+            $provider,
+            $model,
+            $effort,
+            $workspaceMode,
+            $placement->getOrElse(Optional::create()),
+        );
+
+        $this->commands->dispatch(new AssignAgentCommand($parentId, $childId, $inboxId, $work, $data));
     }
 
     /**

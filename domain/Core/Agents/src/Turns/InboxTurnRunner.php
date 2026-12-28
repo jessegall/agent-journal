@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Turns;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Enums\StartStep;
@@ -23,17 +24,21 @@ use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Sessions\SessionSettings;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
+use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
+use Domain\Core\Agents\Data\ResumeAgentData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
+use Domain\Core\Agents\Dto\OnServer;
+use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Exceptions\AgentGone;
+use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
-use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentStartsReader;
 use Domain\Core\Agents\Support\ContextSizeReader;
 use Domain\Core\Agents\Support\OutsiderReader;
@@ -41,6 +46,7 @@ use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -55,7 +61,7 @@ final readonly class InboxTurnRunner
         private InboxesApi $inboxes,
         private CommandBus $commands,
         private OwnerInboxReader $ownerInboxes,
-        private AgentAccountAccess $access,
+        private CurrentActor $current,
         private StartRecorder $starts,
         private AgentStartsReader $startsReader,
         private ShownTextKeeper $texts,
@@ -250,7 +256,10 @@ final readonly class InboxTurnRunner
             }
 
             foreach ($this->replyIn($inboxId, $reply) as $words) {
-                $this->inboxes->send($inboxId, self::bodyOf($words), $newestId, $origin);
+                $writtenAt = $this->texts->writtenAtOf($reply);
+                $copy = new Some(MessageCopy::placedAt($writtenAt));
+
+                $this->inboxes->send($inboxId, self::bodyOf($words), $newestId, $origin, $copy);
 
                 return;
             }
@@ -427,7 +436,10 @@ final readonly class InboxTurnRunner
      */
     private function startableSettingsOf(Agent $agent, string $inboxId): SessionSettings
     {
-        $this->access->assertMayGoOn($agent);
+        $this->assertMayRunTurn($agent, $inboxId);
+
+        // The turn runs on the choices that were checked, also when they changed since the agent was read.
+        $agent->refresh();
 
         $folder = $this->folders->folderOf($agent);
         $settings = $agent->sessionSettingsFor($folder, $inboxId, $this->sizes->sizeOf($agent));
@@ -437,6 +449,20 @@ final readonly class InboxTurnRunner
         $this->starts->begin($agent->actorId(), $inboxId, $steps);
 
         return $settings;
+    }
+
+    /**
+     * Refuses the turn unless the agent may start on the server now.
+     */
+    private function assertMayRunTurn(Agent $agent, string $inboxId): void
+    {
+        $command = new StartAgentCommand(new OnServer(), ResumeAgentData::new($agent->id, $inboxId));
+        $start = fn (): StartedAgent => $this->commands->dispatch($command);
+        $started = $this->current->actingAs($agent->actorId(), $start);
+
+        if (! $started->mayRunTurn) {
+            throw AgentRefused::startChanged();
+        }
     }
 
     /**

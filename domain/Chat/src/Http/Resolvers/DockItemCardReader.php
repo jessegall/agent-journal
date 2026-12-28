@@ -119,9 +119,10 @@ final readonly class DockItemCardReader
         $shown = [];
 
         foreach ($items as $item) {
-            $card = $cards[$item->inbox_id][$item->record] ?? null;
+            $matchingCard = Option::fromArraysValue($cards, $item->inbox_id)
+                ->flatMap(Option::fromArraysValue(?, $item->record));
 
-            if ($card !== null) {
+            foreach ($matchingCard as $card) {
                 $framedCard = $card->withoutContextMenu();
 
                 $panelCard = $this->panels->addressOf($item->inbox_id, self::referenceOf($item))

@@ -49,7 +49,7 @@ final class RemoveAbandonedWorktreeTest extends EngineTestCase
     }
 
     /**
-     * A ready worktree whose state the Docker of the agents reads as the lines, once it read its contents.
+     * A ready worktree whose state the Docker of the agents reads as the lines, with its contents.
      */
     private function worktreeHolding(string $state): ProjectStorage
     {
@@ -60,7 +60,7 @@ final class RemoveAbandonedWorktreeTest extends EngineTestCase
         $worktree = $this->readyCopy($project, $docker, FolderMode::Worktree);
 
         $docker->output = 'fingerprint of-the-files';
-        $docker->containerOutputs[count($docker->startedContainers) + 1] = $state;
+        $docker->containerOutputs[count($docker->startedContainers)] = "{$state}fingerprint of-the-files";
 
         return $worktree;
     }

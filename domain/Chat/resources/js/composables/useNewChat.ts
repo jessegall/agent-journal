@@ -40,9 +40,14 @@ export function useNewChat(form: () => NewChatFormData) {
     watch(() => form().projects.map((choice) => choice.option.value), takeNewProject);
     watch(() => form().accounts, takeAccount);
     watch(project, chooseOfferedFolder, { immediate: true });
-    watch([() => values.project, () => values.isRepositoryOpened], () => {
-        values.machine = "";
-    });
+    watch(
+        () => values.project,
+        () => {
+            values.machine = "";
+        },
+    );
+    watch(() => values.machine, openForMachine);
+    watch(() => values.isRepositoryOpened, leaveMachine);
     watch(() => repository.value?.project, openOfferedRepository, { immediate: true });
 
     for (const [key, value] of Object.entries(values.choices)) takeWhatItBrings(key, value);
@@ -124,12 +129,22 @@ export function useNewChat(form: () => NewChatFormData) {
         values.isRepositoryOpened = repository.value?.isOpened ?? true;
     }
 
+    /** An agent on another machine works in a copy of the project, so it needs the repository. */
+    function openForMachine(machine: string): void {
+        if (machine) values.isRepositoryOpened = true;
+    }
+
+    function leaveMachine(isOpened: boolean): void {
+        if (!isOpened) values.machine = "";
+    }
+
     function send(): void {
         values.post(form().sendHref, { onSuccess: () => forgetStored("session", DRAFT_KEY) });
     }
 
     return {
         values,
+        account,
         project,
         repository,
         refusal,

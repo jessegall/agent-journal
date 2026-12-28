@@ -42,6 +42,8 @@ final class DeleteProjectTest extends EngineTestCase
         $docker = $this->startAgent($agent);
         $folder = "{$root}/{$checkout->storage_id}/{$checkout->generation}";
 
+        $this->useDocker($agent);
+
         $daemons = array_filter(
             $docker->startedContainers,
             static fn (ContainerStart $start): bool => $start->runsDocker,

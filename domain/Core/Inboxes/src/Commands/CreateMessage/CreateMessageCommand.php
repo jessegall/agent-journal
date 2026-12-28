@@ -29,24 +29,24 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
     /**
      * @param  string  $inboxId
      * @param  CreateMessageData  $data
+     * @param  int  $sendRevision  which version of the message under its key this is
+     * @param  bool  $isGrowing  whether its writer was still writing it, so a longer version is no change
      * @param  Option<string>  $repliesToMessageId  the message it answers; none for a message that answers none
      * @param  Option<CarbonInterface>  $writtenAt  when it was written, for a text that reaches the journal later; none for now
      * @param  Option<string>  $sendKey  the name the writer's browser gave it, the same each time it sends it; written once
      *                                   under that name, and changed only by a newer version; none for a message without one
-     * @param  int  $sendRevision  which version of the message under its key this is
      * @param  Option<string>  $deliveryRequestId  the driver hook that requested delivery through the journal tool
-     * @param  bool  $isOnScreen  whether it stood on the screen since it was written, so it stays above what came after it
      */
     public function __construct(
         #[Target(Inbox::class)]
         public string $inboxId,
         public CreateMessageData $data,
+        public int $sendRevision = 0,
+        public bool $isGrowing = false,
         #[Child(Message::class)]
         public Option $repliesToMessageId = new None(),
         public Option $writtenAt = new None(),
         public Option $sendKey = new None(),
-        public int $sendRevision = 0,
         public Option $deliveryRequestId = new None(),
-        public bool $isOnScreen = false,
     ) {}
 }

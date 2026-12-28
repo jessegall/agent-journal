@@ -374,8 +374,8 @@ final readonly class ProjectPlaceReader
      */
     private function worktreeOwnersOf(Project $project): array
     {
-        $worktrees = $project->storages->where('purpose', StoragePurpose::Worktree)->loadMissing('activeCheckouts');
-        $actorIds = $worktrees->pluck('activeCheckouts')->flatten()->pluck('actor_id', 'storage_id');
+        $worktrees = $project->checkouts()->agentWorktrees()->notEnded()->inPartsById();
+        $actorIds = $worktrees->pluck('actor_id', 'storage_id')->collect();
         $names = $this->names->namesOf($actorIds->values()->all());
 
         return $actorIds

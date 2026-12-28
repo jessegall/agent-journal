@@ -398,9 +398,9 @@ final readonly class LoggingDockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
-    public function programCountOf(string $containerId): int
+    public function programCountOf(string $containerId, string $leftOut): int
     {
-        return $this->docker->programCountOf($containerId);
+        return $this->docker->programCountOf($containerId, $leftOut);
     }
 
     /**

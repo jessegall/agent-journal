@@ -33,7 +33,7 @@ final class FailAutomationRunTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $failed = $this->dispatch(new FailAutomationRunCommand($automation->id, $run->id, 'The desk is gone.'));
+        $failed = $this->dispatch(new FailAutomationRunCommand($run->id, 'The desk is gone.'))->get();
 
         $this->assertSame(RunStatus::Failed, $failed->status);
         $this->assertSame('The desk is gone.', $failed->reason->get());
@@ -50,7 +50,7 @@ final class FailAutomationRunTest extends EngineTestCase
 
         $this->dispatch(new PerformAutomationRunCommand($automation->id, $run->id));
 
-        $kept = $this->dispatch(new FailAutomationRunCommand($automation->id, $run->id, 'Too late.'));
+        $kept = $this->dispatch(new FailAutomationRunCommand($run->id, 'Too late.'))->get();
 
         $this->assertSame(RunStatus::Succeeded, $kept->status);
         $this->assertTrue($kept->reason->isEmpty());
@@ -69,7 +69,7 @@ final class FailAutomationRunTest extends EngineTestCase
 
         $run = $this->admit($automation->id, self::occurrenceOf($automation))->get();
 
-        $this->dispatch(new FailAutomationRunCommand($automation->id, $run->id, 'The desk is gone.'));
+        $this->dispatch(new FailAutomationRunCommand($run->id, 'The desk is gone.'));
 
         $this->assertSame([$run->id], $this->stored($automation->id)->runs()->pluck('id')->all());
     }

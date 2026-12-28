@@ -56,7 +56,9 @@ enum VolumeContent: string
         return match ($purpose) {
             VolumePurpose::Scratch->value => self::AgentFiles,
             VolumePurpose::Temporary->value, VolumePurpose::DiskProbe->value => self::TemporaryFiles,
-            StoragePurpose::SeparateCopy->value, StoragePurpose::Worktree->value => self::ProjectCopy,
+            StoragePurpose::SeparateCopy->value,
+            StoragePurpose::Worktree->value,
+            StoragePurpose::CleanCopies->value => self::ProjectCopy,
             StoragePurpose::RestoreTest->value => self::BackupTest,
             default => self::ProjectFolder,
         };

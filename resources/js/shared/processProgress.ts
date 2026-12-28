@@ -18,6 +18,10 @@ export const TOGETHER_MILLISECONDS = 200;
 /** How often the page says that it is still open. What the processes do comes in a broadcast. */
 export const FOLLOW_AGAIN_MILLISECONDS = 60_000;
 
+/** How many processes one request takes, and how many of them open: the newest on the page count. */
+const MOST_SHOWN = 100;
+const MOST_OPEN = 20;
+
 /** The most characters of output kept of one process. */
 const CHARACTERS_KEPT = 400_000;
 
@@ -73,6 +77,16 @@ export function useProcessLines(processId: () => string | null, given: () => str
 
         return lines === undefined ? given() : joined(given() ?? "", lines);
     });
+}
+
+/**
+ * What a process printed last, read once; nothing when it printed nothing or the read failed. For one that ended, as
+ * nothing is sent about it any more.
+ */
+export async function readProcessLines(processId: string): Promise<string | null> {
+    const read = await request([processId], [processId]).catch(() => null);
+
+    return read?.lines[processId] ?? null;
 }
 
 /**
@@ -191,19 +205,24 @@ function readIn(milliseconds: number): void {
 async function readAgain(): Promise<void> {
     if (places.size === 0) return;
 
-    if (!document.hidden) await read([...places.keys()]).catch(() => undefined);
+    if (!document.hidden) await read().catch(() => undefined);
 
     readIn(FOLLOW_AGAIN_MILLISECONDS);
 }
 
-async function read(processes: string[]): Promise<void> {
+async function request(processes: string[], open: string[]): Promise<ProcessProgressListData> {
     const response = await http.getClient().request({
         method: "get",
-        url: progressRoute({ query: { processes, open: [...openPlaces.keys()] } }).url,
+        url: progressRoute({ query: { processes, open } }).url,
         headers: { Accept: "application/json", [CAUSE_HEADER]: AUTOMATIC },
     });
 
-    const { progress, memory, lines } = JSON.parse(response.data) as ProcessProgressListData;
+    return JSON.parse(response.data) as ProcessProgressListData;
+}
+
+async function read(): Promise<void> {
+    const open = [...openPlaces.keys()].slice(-MOST_OPEN);
+    const { progress, memory, lines } = await request([...places.keys()].slice(-MOST_SHOWN), open);
 
     progressById.value = onlyShown({ ...progressById.value, ...progress }, places);
     memoryById.value = onlyShown({ ...memoryById.value, ...memory }, places);

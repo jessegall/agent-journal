@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\ServiceSource;
 use Domain\Automation\Dto\ServiceStanding;
@@ -166,12 +167,18 @@ final readonly class ServiceRegistry
         $obstacles = [];
 
         foreach ($uses->references() as $reference) {
-            $standing = $standings[$reference] ?? null;
+            $standing = Option::fromArraysValue($standings, $reference);
 
-            if ($standing === null) {
+            if ($standing->isEmpty()) {
                 $obstacles[$reference] = __('automation.service_obstacle.gone');
-            } elseif (! $standing->state->permitsWork()) {
-                $obstacles[$reference] = self::obstacleOf($standing);
+
+                continue;
+            }
+
+            $service = $standing->get();
+
+            if (! $service->state->permitsWork()) {
+                $obstacles[$reference] = self::obstacleOf($service);
             }
         }
 

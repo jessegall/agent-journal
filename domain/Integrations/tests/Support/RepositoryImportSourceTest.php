@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Models\RepositoryImport;
@@ -57,6 +59,28 @@ final class RepositoryImportSourceTest extends EngineTestCase
         $this->assertSame($commit, trim($head));
         $this->assertSame('main', trim($branch));
         $this->assertStringNotContainsString('credential', File::get("{$folder}/.git/config"));
+    }
+
+    public function test_the_clone_script_gives_an_empty_repository_its_remote_and_a_first_commit_that_stays_here(): void
+    {
+        $folder = $this->temporaryFolder();
+        $host = $this->temporaryFolder();
+        $remote = "{$host}/jessegall/empty.git";
+
+        Process::run(['git', 'init', '--quiet', '--bare', $remote])->throw();
+
+        $this->runCloneScript($host, 'jessegall/empty', new None(), $folder)->throw();
+
+        $git = Process::path($folder);
+        $commits = $git->run(['git', 'rev-list', '--count', 'HEAD'])->output();
+        $branch = $git->run(['git', 'branch', '--show-current'])->output();
+        $origin = $git->run(['git', 'remote', 'get-url', 'origin'])->output();
+        $pushed = Process::path($remote)->run(['git', 'for-each-ref'])->output();
+
+        $this->assertSame('1', trim($commits));
+        $this->assertSame('main', trim($branch));
+        $this->assertSame($remote, trim($origin));
+        $this->assertSame('', trim($pushed));
     }
 
     public function test_the_clone_script_clones_a_branch_that_is_not_the_default_one(): void
@@ -512,7 +536,7 @@ final class RepositoryImportSourceTest extends EngineTestCase
     private function runCloneScript(
         string $host,
         string $repository,
-        string $commit,
+        Option|string $commit,
         string $folder,
         string $branch = 'main',
     ): ProcessResult {
@@ -522,13 +546,16 @@ final class RepositoryImportSourceTest extends EngineTestCase
             'GIT_HOST' => $host,
             'REPOSITORY' => $repository,
             'BRANCH' => $branch,
-            'COMMIT' => $commit,
             'CLONE_FOLDER' => $folder,
             'LOGIN_TOKEN' => self::TOKEN,
             'LOGIN_URL' => 'http://journal.invalid/integrations/imports/credentials',
             'CREDENTIAL_HELPER' => base_path('domain/Integrations/resources/git-clone/credential.sh'),
             'AGENT_OWNER' => $owner,
         ];
+
+        foreach (Option::ensure($commit) as $known) {
+            $environment['COMMIT'] = $known;
+        }
 
         $script = base_path('domain/Integrations/resources/git-clone/clone.sh');
 

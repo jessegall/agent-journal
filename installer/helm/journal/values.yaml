@@ -60,9 +60,11 @@ ingress:
 # On a node with room an install and an update ask for more (installer/cluster-amounts.json), and give agents a limit.
 resources:
   app: {requests: {cpu: 150m, memory: 512Mi}}
-  worker: {requests: {cpu: 10m, memory: 128Mi}}
+  coreWorker: {requests: {cpu: 5m, memory: 128Mi}}
+  turns: {requests: {cpu: 5m, memory: 256Mi}}
+  worker: {requests: {cpu: 10m, memory: 128Mi}, limits: {memory: 512Mi}}
   agents: {requests: {cpu: 30m, memory: 256Mi}}
-  credentials: {requests: {cpu: 5m, memory: 64Mi}}
+  credentials: {requests: {cpu: 5m, memory: 64Mi}, limits: {memory: 256Mi}}
   web: {requests: {cpu: 25m, memory: 32Mi}}
   signals: {requests: {cpu: 5m, memory: 16Mi}}
   hooks: {requests: {cpu: 10m, memory: 32Mi}}

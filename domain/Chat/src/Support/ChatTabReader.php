@@ -135,12 +135,15 @@ final readonly class ChatTabReader
             $isWaiting = in_array($inbox->id, $waitingInboxIds, true);
             $isOpen = $openInboxId->isSameAs(new Some($inbox->id));
 
-            $preference = $preferences->get($inbox->id);
-            $isPinned = $preference?->isPinned() ?? false;
+            $preference = Option::fromArraysValue($preferences, $inbox->id);
+            $isPinned = false;
             $openedRank = $ranks[$inbox->id];
+            $position = ChatPreferences::defaultPositionOf($inbox, $actor);
 
-            $position = ChatPreferences::defaultPositionOf($inbox, $actor)
-                ->map(static fn (float $default): float => $preference?->position($default) ?? $default);
+            foreach ($preference as $stored) {
+                $isPinned = $stored->isPinned();
+                $position = $position->map($stored->position(...));
+            }
 
             $tabs[] = ChatTabData::ofInbox($inbox, $agent, $isOpen, $isWaiting, $isPinned, $openedRank, $position);
         }

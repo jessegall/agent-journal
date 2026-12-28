@@ -13,6 +13,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\TaggedReplyText;
@@ -38,6 +39,7 @@ final readonly class WriteTurnReplyCommand extends MessageCommand implements Aut
      * @param  string  $runId  the run whose turn ended with the reply
      * @param  CreateMessageData  $data
      * @param  Option<string>  $repliesToMessageId  the message it answers; none for a reply that answers none
+     * @param  Option<CarbonInterface>  $writtenAt  when the agent began it, where it then stands in the inbox; none for now
      */
     public function __construct(
         #[Target(Inbox::class)]
@@ -47,6 +49,7 @@ final readonly class WriteTurnReplyCommand extends MessageCommand implements Aut
         public CreateMessageData $data,
         #[Child(Message::class, under: new Some('inboxId'))]
         public Option $repliesToMessageId = new None(),
+        public Option $writtenAt = new None(),
     ) {}
 
     /**

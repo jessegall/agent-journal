@@ -159,7 +159,7 @@ final readonly class ShownTextWriter
      */
     private function batchOf(RunOrigin $origin, bool $isOfStoppedTurn = false): Option
     {
-        if ($this->messagesOf($origin, $isOfStoppedTurn) === []) {
+        if ($this->messagesOf($origin) === []) {
             return new None();
         }
 
@@ -180,57 +180,29 @@ final readonly class ShownTextWriter
     }
 
     /**
-     * The texts that stay and stand in no message yet, by the message they come in: each has one of its own, and those
-     * of a stopped turn share one. A text that is too long, or that holds replies, waits for the end of the turn.
+     * The texts that stay and stand in no message yet, each of which becomes a message of its own. A text that is too long,
+     * or that holds replies, waits for the end of the turn.
      *
      * @param  RunOrigin  $origin
-     * @param  bool  $isOfStoppedTurn
-     * @return list<non-empty-list<string>>
+     * @return list<string>
      */
-    private function messagesOf(RunOrigin $origin, bool $isOfStoppedTurn): array
+    private function messagesOf(RunOrigin $origin): array
     {
-        $texts = $this->texts->stayingTextsOf($origin);
-
-        if ($texts === []) {
-            return [];
-        }
-
-        $messages = array_chunk($texts, 1);
-
-        if ($isOfStoppedTurn || $this->awaitsStoppedText($origin)) {
-            $messages = [$texts];
-        }
-
-        return array_values(array_filter($messages, $this->canBeMessage(...)));
+        return array_values(array_filter($this->texts->stayingTextsOf($origin), $this->canBeMessage(...)));
     }
 
     /**
-     * Whether a turn of the run was stopped and its text stands in no message yet.
+     * Whether the text can stand in a message by itself: not too long, and without replies.
      */
-    private function awaitsStoppedText(RunOrigin $origin): bool
+    private function canBeMessage(string $text): bool
     {
-        return $this->texts->stoppedTextOf($origin)
-            ->filter(static fn (StoppedTextData $stopped): bool => $stopped->key->isEmpty())
-            ->isDefined();
-    }
-
-    /**
-     * Whether the texts can stand in a message together: not too long, and without replies.
-     *
-     * @param  list<string>  $texts
-     * @return bool
-     */
-    private function canBeMessage(array $texts): bool
-    {
-        $body = implode("\n\n", $texts);
-
-        return mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT
-            && $this->replies->textOf($body)->isOnly($body);
+        return mb_strlen($text) <= CreateMessageData::BODY_LENGTH_LIMIT
+            && $this->replies->textOf($text)->isOnly($text);
     }
 
     /**
      * The commands that write the texts as the agent, which then stand in messages; none for a text another message
-     * took in while this write waited.
+     * took in while this write waited. The lines that still come in after a stop belong to the last one.
      *
      * @param  string  $inboxId
      * @param  RunOrigin  $origin
@@ -239,46 +211,43 @@ final readonly class ShownTextWriter
      */
     private function write(string $inboxId, RunOrigin $origin, bool $isOfStoppedTurn): Generator
     {
-        $written = [];
+        $texts = $this->messagesOf($origin);
 
-        foreach ($this->messagesOf($origin, $isOfStoppedTurn) as $texts) {
-            $writtenAt = $this->writtenAtOf($origin, $texts, $isOfStoppedTurn);
-            $key = new Some($this->texts->sendKeyOf($origin, $texts));
+        foreach ($texts as $index => $text) {
+            $writtenAt = $this->writtenAtOf($origin, $text, $isOfStoppedTurn);
+            $key = $this->texts->sendKeyOf($origin, $text);
 
-            yield new WriteShownTextCommand(
-                $origin->actorId,
-                $inboxId,
-                implode("\n\n", $texts),
-                $writtenAt,
-                $key,
-                $isOfStoppedTurn,
-            );
+            yield new WriteShownTextCommand($origin->actorId, $inboxId, $text, $writtenAt, new Some($key));
 
-            $this->texts->noteStoppedMessage($origin, $texts, $key->get(), $writtenAt);
-
-            array_push($written, ...$texts);
+            if ($index === array_key_last($texts)) {
+                $this->texts->noteStoppedMessage($origin, $text, $key, $writtenAt);
+            }
         }
 
-        return $written;
+        return $texts;
     }
 
     /**
-     * When the agent wrote the only text, or the first of several and of a stopped turn; none when unknown.
+     * When the agent began the text, never after the stop of its turn; none when unknown.
      *
      * @param  RunOrigin  $origin
-     * @param  non-empty-list<string>  $texts
+     * @param  string  $text
      * @param  bool  $isOfStoppedTurn
      * @return Option<CarbonImmutable>
      */
-    private function writtenAtOf(RunOrigin $origin, array $texts, bool $isOfStoppedTurn): Option
+    private function writtenAtOf(RunOrigin $origin, string $text, bool $isOfStoppedTurn): Option
     {
-        $since = $this->texts->stayingSince($origin);
+        $beganAt = $this->texts->writtenAtOf($origin, $text)->orElse($this->texts->stayingSince($origin));
 
-        if ($isOfStoppedTurn || count($texts) > 1) {
-            return $since;
+        $stoppedAt = $this->texts->stoppedTextOf($origin)
+            ->filter(static fn (StoppedTextData $stopped): bool => $isOfStoppedTurn && $stopped->key->isEmpty())
+            ->map(static fn (StoppedTextData $stopped): CarbonImmutable => CarbonImmutable::parse($stopped->stoppedAt));
+
+        foreach ($stoppedAt as $stop) {
+            return $beganAt->map($stop->min(...));
         }
 
-        return $this->texts->writtenAtOf($origin, $texts[0])->orElse($since);
+        return $beganAt;
     }
 
     /**
@@ -297,14 +266,7 @@ final readonly class ShownTextWriter
         foreach ($grown as $stopped) {
             $writtenAt = $stopped->writtenAt->map(CarbonImmutable::parse(...));
 
-            yield new WriteShownTextCommand(
-                $origin->actorId,
-                $inboxId,
-                $stopped->body(),
-                $writtenAt,
-                $stopped->key,
-                isOfStoppedTurn: true,
-            );
+            yield new WriteShownTextCommand($origin->actorId, $inboxId, $stopped->body(), $writtenAt, $stopped->key);
         }
 
         $this->texts->settleStoppedText($origin, $grown->isDefined());

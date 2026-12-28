@@ -36,13 +36,7 @@ final readonly class TurnLock
      */
     public function isTaken(string $actorId): bool
     {
-        if (! $this->hasTaken($actorId)) {
-            return true;
-        }
-
-        $this->release($actorId);
-
-        return false;
+        return $this->lockOf($actorId)->isTaken();
     }
 
     /**

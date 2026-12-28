@@ -49,7 +49,7 @@ final readonly class AutomationListItemReader
         $speakers = [];
 
         foreach ($records as $record) {
-            foreach ($record->reach()->otherPlaces() as $place) {
+            foreach ($record->reach($this->actions)->otherPlaces() as $place) {
                 $references[] = $place->toText();
             }
 
@@ -66,7 +66,7 @@ final readonly class AutomationListItemReader
         foreach ($records as $record) {
             $check = $this->checks->of($viewer, $record);
 
-            if (! self::isReadable($record, $visible, $check)) {
+            if (! $this->isReadable($record, $visible, $check)) {
                 $items[] = self::withStatus(self::restrictedItem($record), $record);
 
                 continue;
@@ -89,9 +89,9 @@ final readonly class AutomationListItemReader
      * @param  Option<CheckDisplayData>  $check
      * @return bool
      */
-    private static function isReadable(Automation $record, array $visible, Option $check = new None()): bool
+    private function isReadable(Automation $record, array $visible, Option $check = new None()): bool
     {
-        foreach ($record->reach()->otherPlaces() as $place) {
+        foreach ($record->reach($this->actions)->otherPlaces() as $place) {
             if (! isset($visible[$place->toText()])) {
                 return false;
             }

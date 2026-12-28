@@ -18,6 +18,7 @@ final class VolumeContentTest extends EngineTestCase
     #[TestWith(['restore', VolumeContent::ProjectFolder])]
     #[TestWith(['separate-copy', VolumeContent::ProjectCopy])]
     #[TestWith(['worktree', VolumeContent::ProjectCopy])]
+    #[TestWith(['clean-copies', VolumeContent::ProjectCopy])]
     #[TestWith(['restore-test', VolumeContent::BackupTest])]
     #[TestWith(['scratch', VolumeContent::AgentFiles])]
     #[TestWith(['temporary', VolumeContent::TemporaryFiles])]

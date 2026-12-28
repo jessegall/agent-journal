@@ -7,14 +7,15 @@ DOCKER_START_LABEL=nl.agent-journal.docker-start
 # every other program, and each page of the journal with it. So launchd starts OrbStack, with a job without a limit.
 #   start_orbstack <path of orbctl>
 start_orbstack() {
-    local domain folder
+    local domain folder status=0
     domain=gui/$(id -u)
     folder=$(mktemp -d "${TMPDIR:-/tmp}/docker-start.XXXXXX") || return 1
     print_start_job "$1" > "$folder/start.plist"
     launchctl bootout "$domain/$DOCKER_START_LABEL" > /dev/null 2>&1 || :
-    # launchd takes no job of somebody who is not signed in at the screen.
-    launchctl bootstrap "$domain" "$folder/start.plist" > /dev/null 2>&1 || "$1" start
+    # Opening the app from the desktop preserves its priority if the job could not be loaded.
+    launchctl bootstrap "$domain" "$folder/start.plist" > /dev/null 2>&1 || open -a OrbStack || status=$?
     rm -rf -- "$folder"
+    return "$status"
 }
 
 print_start_job() {

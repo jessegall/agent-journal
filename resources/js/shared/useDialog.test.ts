@@ -99,6 +99,34 @@ describe("the open dialog", () => {
         expect(dialog.status.value).toBe("waiting");
     });
 
+    it("keeps the step that is open when the next one is refused, with nothing read again", () => {
+        const next = { ...reference, key: "projects.next-step-dialog" };
+
+        dialog.open(reference, { values: { search: "shed" } });
+        dialog.take(reply);
+        dialog.open(next, { values: { repository: "octo-test/gone" } });
+        lastRead().onError({ repository: "The account has no access." });
+
+        expect(dialog.status.value).toBe("read");
+        expect(dialog.content.value).toEqual(reply);
+        expect(dialog.opened.value).toMatchObject({ reference, values: { search: "shed" } });
+        expect(reload).toHaveBeenCalledTimes(2);
+    });
+
+    it("says why the open step is refused when it is read again", () => {
+        const next = { ...reference, key: "projects.next-step-dialog" };
+
+        dialog.open(reference);
+        dialog.take(reply);
+        dialog.open(next);
+        dialog.take({ openedAs: { key: next.key, recordId: "p1" } });
+        dialog.reload();
+        lastRead().onError({ repository: "The account has no access." });
+
+        expect(dialog.status.value).toBe("failed");
+        expect(dialog.opened.value?.reference).toEqual(next);
+    });
+
     it("leaves nothing on the page once it closes, and drops the read under way", () => {
         const cancel = vi.fn();
 

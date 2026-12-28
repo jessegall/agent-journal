@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Drivers\Contracts\TerminalProcessReports;
+use App\Drivers\DriverWorkSignals;
 use App\Drivers\TerminalProcessLauncher;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Drivers\Enums\ToolType;
@@ -13,6 +15,7 @@ use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Machine\ReportedMemoryCache;
 use App\Engine\Options\None;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
@@ -21,6 +24,7 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
@@ -38,6 +42,7 @@ use Domain\Terminals\Enums\WaiterAction;
 use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
@@ -130,6 +135,25 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
         $this->assertSame(ProcessStatus::Finished, $process->status);
         $this->assertFalse($process->exit_code->isDefined());
         $this->assertSame('built the image', $process->output->getOrElse(''));
+    }
+
+    public function test_a_waiter_confirming_a_stopping_process_is_gone_releases_it_at_once(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
+        $process = $this->asActor($run->actorId, fn (): mixed => $this->dispatch(
+            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('tests', 'sleep 60')),
+        ));
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertOk();
+
+        $started = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp());
+        $this->dispatch(new RecordShellSegmentSignalCommand($process->id, $started));
+        $this->asActor($run->actorId, fn () => $this->dispatch(new StopProcessCommand($process->id)));
+
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::LiveProcesses->value, 'ids=')
+            ->post(route('terminals.processes'))->assertSuccessful();
+
+        $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($process->id)->status);
     }
 
     public function test_a_process_that_waited_long_stays_while_its_start_is_on_its_way_to_the_terminal(): void
@@ -317,14 +341,20 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
 
         $start = new ProcessStartOptions('process-1', $run->actorId, $run->id, 'npm test', 'process-token');
         $this->domain(TerminalProcessLauncher::class)->start($start);
+        $this->domain(TerminalProcessQueue::class)->addStop($run->id, 'process-2');
         $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
         $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data));
 
-        $this->post(route('terminals.processes'))
+        $poll = fn (): TestResponse => $this->post(route('terminals.processes'))
             ->assertOk()
             ->assertJsonPath('starts.0.process', 'process-1')
+            ->assertJsonPath('stops', ['process-2'])
             ->assertJsonPath('line', JournalPrompt::of(__('agents.prompts.message_waiting')))
             ->assertHeader(WaiterHeader::DeliveryMethod->value, DeliveryMethod::Queue->value);
+
+        $queries = $this->queriesOn('terminal_process_work', $poll);
+        $checks = array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'select exists'));
+        $this->assertCount(1, $checks, implode("\n", $queries));
 
         $this->post(route('terminals.processes'))->assertNoContent();
         Sleep::assertNeverSlept();
@@ -352,6 +382,152 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
             ->post(route('terminals.processes'))
             ->assertOk()
             ->assertJsonPath('line', JournalPrompt::of(__('agents.prompts.message_waiting')));
+    }
+
+    public function test_a_working_driver_gets_its_wake_line_after_the_turn_falls_silent(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $this->report($run->id, 'UserPromptSubmit', ['prompt' => 'Go on.']);
+        $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
+        $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data));
+
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))
+            ->assertNoContent()
+            ->assertHeader(WaiterHeader::PollSoon->value, 'yes');
+
+        $this->withHeader(WaiterHeader::TakesWake->value, 'yes')
+            ->post(route('terminals.processes'))->assertNoContent();
+        $this->travel(4)->minutes();
+
+        $this->post(route('terminals.processes'))->assertOk()
+            ->assertJsonPath('line', JournalPrompt::of(__('agents.prompts.message_waiting')));
+        $this->post(route('terminals.processes'))->assertNoContent();
+        Sleep::assertNeverSlept();
+    }
+
+    public function test_a_driver_that_stopped_can_take_its_next_wake_line_immediately(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $this->report($run->id, 'UserPromptSubmit', ['prompt' => 'Go on.']);
+        $this->report($run->id, 'Stop', []);
+        $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
+        $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data));
+
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::TakesWake->value, 'yes')
+            ->post(route('terminals.processes'))->assertOk()
+            ->assertHeader(WaiterHeader::DeliveryMethod->value, DeliveryMethod::Queue->value)
+            ->assertJsonPath('line', JournalPrompt::of(__('agents.prompts.message_waiting')));
+        Sleep::assertNeverSlept();
+    }
+
+    public function test_an_ended_run_only_gets_stops_for_processes_it_left_running(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
+        $running = $this->asActor($run->actorId, fn (): mixed => $this->dispatch(
+            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('tests', 'sleep 60')),
+        ));
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertOk();
+        $this->dispatch(new EndDriverRunCommand($run->id));
+
+        $late = new ProcessStartOptions('process-1', $run->actorId, $run->id, 'npm test', 'process-token');
+        $this->domain(TerminalProcessLauncher::class)->start($late);
+
+        $this->withHeader(WaiterHeader::TakesWake->value, 'yes')
+            ->withHeader(WaiterHeader::LiveProcesses->value, "ids={$running->id}")
+            ->post(route('terminals.processes'))
+            ->assertOk()
+            ->assertJsonPath('starts', [])
+            ->assertJsonPath('stops', [$running->id])
+            ->assertJsonMissingPath('line');
+
+        $this->withHeader(WaiterHeader::LiveProcesses->value, 'ids=')
+            ->post(route('terminals.processes'))->assertNoContent();
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertUnauthorized();
+        $this->withToken(self::TOKEN)->post(route('terminals.subagents'))->assertUnauthorized();
+    }
+
+    public function test_a_waiter_without_a_live_run_is_refused(): void
+    {
+        $this->withToken('no-such-run')->post(route('terminals.processes'))->assertUnauthorized();
+    }
+
+    public function test_the_legacy_process_poll_still_answers(): void
+    {
+        $this->startedChat(self::TOKEN);
+
+        $this->withToken(self::TOKEN)->post('/hooks/journal/terminal-processes')->assertNoContent();
+        Sleep::assertNeverSlept();
+    }
+
+    public function test_the_signal_advances_only_after_a_notice_is_committed(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $signal = $this->workSignal();
+        $original = File::get($signal);
+
+        DB::transaction(function () use ($run, $signal, $original): void {
+            $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
+            $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data));
+
+            $this->assertSame($original, File::get($signal));
+        });
+
+        $afterFirst = File::get($signal);
+        $this->assertGreaterThan((int) $original, (int) $afterFirst);
+
+        $next = HoldAgentNoticeData::new('message:8', 'Message 8 waits for you.');
+        $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $next));
+        $afterNext = File::get($signal);
+        $this->assertGreaterThan((int) $afterFirst, (int) $afterNext);
+
+        DB::beginTransaction();
+
+        try {
+            $rolledBack = HoldAgentNoticeData::new('message:9', 'Message 9 waits for you.');
+            $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $rolledBack));
+        } finally {
+            DB::rollBack();
+        }
+
+        $this->assertSame($afterNext, File::get($signal));
+    }
+
+    public function test_process_starts_stops_and_interrupts_advance_the_same_signal(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $signal = $this->workSignal();
+        $original = (int) File::get($signal);
+        $queue = $this->domain(TerminalProcessQueue::class);
+        $start = new ProcessStartOptions('process-1', $run->actorId, $run->id, 'npm test', 'process-token');
+        $this->domain(TerminalProcessLauncher::class)->start($start);
+
+        $started = (int) File::get($signal);
+        $this->assertGreaterThan($original, $started);
+
+        $queue->take($run->id, [], []);
+        $queue->addStop($run->id, 'process-1');
+        $stopped = (int) File::get($signal);
+        $this->assertGreaterThan($started, $stopped);
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+        $this->assertGreaterThan($stopped, (int) File::get($signal));
+    }
+
+    public function test_signal_cleanup_keeps_a_live_file_and_removes_it_when_the_run_ends(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $signal = $this->workSignal();
+        $orphan = dirname($signal).'/'.str_repeat('f', 64);
+        File::put($orphan, '1');
+
+        $this->domain(DriverWorkSignals::class)->removeOrphans();
+
+        $this->assertFileExists($signal);
+        $this->assertFileDoesNotExist($orphan);
+
+        $this->dispatch(new EndDriverRunCommand($run->id));
+        $this->assertFileDoesNotExist($signal);
     }
 
     public function test_an_idle_poll_locks_nothing_and_reads_no_payload(): void

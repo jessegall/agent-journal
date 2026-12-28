@@ -7,6 +7,7 @@ namespace Domain\Tasks\Tests\Pages;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Live\LiveGroup;
+use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Screens\PageAboveReader;
 use App\Http\Support\SafeMarkdown;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -213,6 +214,17 @@ final class TaskShowPageTest extends EngineTestCase
 
         $this->assertSame(TaskStatus::Completed, $ended->status);
         $this->assertSame(self::OUTCOME, $ended->outcome->get());
+    }
+
+    public function test_the_delete_of_a_task_stands_last_in_its_menu_and_asks_first(): void
+    {
+        $this->actor();
+
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
+        $delete = array_last($this->get("/tasks/{$task->id}")->inertiaProps('reader.menu.groups'));
+
+        $this->assertSame(MenuGroupData::DELETE, $delete['key']);
+        $this->assertSame(__('tasks.actions.delete_question'), $delete['items'][0]['action']['page']['confirm']);
     }
 
     public function test_an_unknown_task_is_not_found(): void

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Engine\Sessions;
 
 use App\Engine\Sessions\HookWorkerKeeper;
-use Illuminate\Process\FakeProcessDescription;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Process;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -37,7 +36,12 @@ final class HookWorkerKeeperTest extends EngineTestCase
         $keeper->run();
         $keeper->run();
 
-        Process::assertRanTimes(self::isHookWorker(...), $workers);
+        Process::assertRanTimes(self::isHookPool(...), 1);
+        Process::assertRan(static fn (PendingProcess $process): bool => in_array(
+            (string) $workers,
+            (array) $process->command,
+            true,
+        ));
     }
 
     public function test_a_worker_that_ended_is_started_again(): void
@@ -51,7 +55,7 @@ final class HookWorkerKeeperTest extends EngineTestCase
         $keeper->run();
         $keeper->run();
 
-        Process::assertRanTimes(self::isHookWorker(...), 6);
+        Process::assertRanTimes(self::isHookPool(...), 2);
     }
 
     public function test_workers_that_were_stopped_are_started_again(): void
@@ -67,39 +71,14 @@ final class HookWorkerKeeperTest extends EngineTestCase
         $keeper->stop();
         $keeper->run();
 
-        Process::assertRanTimes(self::isHookWorker(...), 6);
-    }
-
-    public function test_each_worker_has_a_share_of_its_own_and_one_that_ended_comes_back_for_the_same(): void
-    {
-        $commands = [];
-
-        Process::fake(function (PendingProcess $process) use (&$commands): FakeProcessDescription {
-            $commands[] = implode(' ', array_slice((array) $process->command, -2));
-
-            return Process::describe()->runsFor(count($commands) === 2 ? 0 : self::LONG_RUN);
-        });
-
-        $this->writeMachine(total: 16, available: 8, cores: 4);
-
-        $keeper = $this->app->make(HookWorkerKeeper::class);
-
-        $keeper->run();
-        $keeper->run();
-
-        $this->assertSame([
-            '--place=0 --workers=3',
-            '--place=1 --workers=3',
-            '--place=2 --workers=3',
-            '--place=1 --workers=3',
-        ], $commands);
+        Process::assertRanTimes(self::isHookPool(...), 2);
     }
 
     /**
-     * Whether the process is a worker of waiting hooks.
+     * Whether the process supervises the workers that handle waiting hooks.
      */
-    private static function isHookWorker(PendingProcess $process): bool
+    private static function isHookPool(PendingProcess $process): bool
     {
-        return in_array('journal:handle-hook-events', (array) $process->command, true);
+        return in_array('.docker/app/hook-workers.php', (array) $process->command, true);
     }
 }

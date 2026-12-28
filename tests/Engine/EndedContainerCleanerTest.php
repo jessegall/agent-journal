@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\EndedContainerCleaner;
 use App\Engine\Domains\Contracts\Journal;
+use Illuminate\Contracts\Cache\Repository;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -52,9 +54,7 @@ final class EndedContainerCleanerTest extends EngineTestCase
         $docker->endContainer($first->name);
         $docker->endContainer($second->name);
 
-        $this->travel(6)->minutes();
-
-        $this->cleanerOf($docker)();
+        $this->cleanAfterWaiting($docker);
 
         $this->assertSame([$second->id], $docker->removedContainers);
     }
@@ -66,9 +66,7 @@ final class EndedContainerCleanerTest extends EngineTestCase
 
         $docker->endContainer($container->name);
 
-        $this->travel(30)->minutes();
-
-        $this->cleanerOf($docker)();
+        $this->cleanAfterWaiting($docker);
 
         $this->assertSame([], $docker->removedContainers);
     }
@@ -98,9 +96,7 @@ final class EndedContainerCleanerTest extends EngineTestCase
 
         $docker->endContainer($ended->name);
 
-        $this->travel(6)->minutes();
-
-        $this->cleanerOf($docker)();
+        $this->cleanAfterWaiting($docker);
 
         $this->assertSame([$ended->id], $docker->removedContainers);
         $this->assertTrue($docker->inspectNamed($running->name)->isDefined());
@@ -115,19 +111,47 @@ final class EndedContainerCleanerTest extends EngineTestCase
         $docker->endContainer($step->name);
         $docker->endContainer($kept->name);
 
+        $this->cleanAfterWaiting($docker);
+
+        $this->assertSame([$step->id], $docker->removedContainers);
+    }
+
+    public function test_a_round_lists_the_containers_once_and_inspects_none_however_many_ended(): void
+    {
+        $docker = new SeenDocker();
+
+        foreach (range(1, 40) as $number) {
+            $docker->endContainer($this->agentContainerIn($docker, "journal-agent-{$number}")->name);
+        }
+
+        $docker->inspectionCount = 0;
+
+        $this->cleanAfterWaiting($docker);
+
+        $this->assertCount(40, $docker->removedContainers);
+        $this->assertSame([2, 0], [$docker->containerListings, $docker->inspectionCount]);
+    }
+
+    /**
+     * One round that sees what ended, and one after the waiting time.
+     */
+    private function cleanAfterWaiting(SeenDocker $docker): void
+    {
+        $this->cleanerOf($docker)();
+
         $this->travel(6)->minutes();
 
         $this->cleanerOf($docker)();
-
-        $this->assertSame([$step->id], $docker->removedContainers);
     }
 
     /**
      * The cleaner of the Docker.
      */
-    private function cleanerOf(SeenDocker $docker): EndedContainerCleaner
+    private function cleanerOf(DockerService $docker): EndedContainerCleaner
     {
-        return new EndedContainerCleaner($docker, $this->app->make(Journal::class));
+        $cache = $this->app->make(Repository::class);
+
+        return new EndedContainerCleaner($docker, $this->app->make(Journal::class), $cache);
     }
 
     /**

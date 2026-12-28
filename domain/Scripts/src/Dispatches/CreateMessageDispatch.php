@@ -32,15 +32,21 @@ final readonly class CreateMessageDispatch implements DispatchableCommand
     #[Override]
     public function run(object $values): void
     {
-        $send = fn (): MessageHeader => $this->inboxes->send($values->inboxId, $values->body);
-
         if ($this->isUserIn($values->inboxId)) {
-            $this->current->actingAsJournal($send);
+            $this->current->actingAsJournal(fn (): MessageHeader => $this->send($values));
 
             return;
         }
 
-        $send();
+        $this->send($values);
+    }
+
+    /**
+     * Sends the message as the actor currently in effect.
+     */
+    private function send(CreateMessageInput $values): MessageHeader
+    {
+        return $this->inboxes->send($values->inboxId, $values->body);
     }
 
     /**

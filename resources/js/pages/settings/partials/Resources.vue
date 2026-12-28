@@ -173,7 +173,7 @@ function writeAmount(value: number): string {
 function writeTotal(value: number): string {
     return translate("core.frontend.pages.settings.resources.of_computer", {
         amount: gigabytes(value, true),
-        computer: gigabytes(props.resources.computer, true),
+        machine: gigabytes(props.resources.computer, true),
     });
 }
 

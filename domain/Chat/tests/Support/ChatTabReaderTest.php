@@ -63,6 +63,19 @@ final class ChatTabReaderTest extends EngineTestCase
         $this->assertNotContains($this->onlineEventOf($atTerminal->actorId), $events);
     }
 
+    public function test_a_tab_without_saved_preferences_is_unpinned_and_uses_its_default_position(): void
+    {
+        $this->freezeTime();
+        $viewer = $this->actor();
+        $open = $this->openInbox('Open', [$viewer]);
+        $reader = $this->app->make(ChatTabReader::class);
+        [$tab] = $reader->tabsOf($viewer, $open->id);
+
+        $this->assertSame($open->id, $tab->key);
+        $this->assertFalse($tab->isPinned);
+        $this->assertSame((float) now()->format('U.u'), $tab->position->get());
+    }
+
     /**
      * The broadcast that the actor came online or went offline.
      */

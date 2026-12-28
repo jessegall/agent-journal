@@ -6,12 +6,12 @@ import { useDialog } from "@shared/useDialog";
 import type { ChatNewPage } from "@generated/types/chat";
 import NewChatComposer from "../../components/form/NewChatComposer.vue";
 import AgentMenu from "../../components/menu/AgentMenu.vue";
+import MachineMenu from "../../components/menu/MachineMenu.vue";
 import ProjectMenu from "../../components/menu/ProjectMenu.vue";
 import { useNewChat } from "../../composables/useNewChat";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import NewChatEntries from "./partials/NewChatEntries.vue";
 import NewChatLine from "./partials/NewChatLine.vue";
-import NewChatMachine from "./partials/NewChatMachine.vue";
 import NewChatRepository from "./partials/NewChatRepository.vue";
 
 /**
@@ -38,7 +38,7 @@ const CHAT_FIELDS = defineComponent({
 
 const dialog = useDialog();
 const chat = useNewChat(() => props.form);
-const { values, project, repository, refusal, isAwaitingProject } = chat;
+const { values, account, project, repository, refusal, isAwaitingProject } = chat;
 
 // ----------[ Computed ]----------
 
@@ -110,12 +110,16 @@ function addAccount(): void {
                             @choose-option="chat.chooseOption"
                             @add-account="addAccount"
                         />
-                        <NewChatMachine
-                            v-if="form.machines.length && values.project && values.isRepositoryOpened"
-                            v-model="values.machine"
-                            :machines="form.machines"
-                            :disabled="values.processing"
-                        />
+                        <template v-if="form.machines.length > 0">
+                            <MachineMenu
+                                :machines="form.machines"
+                                :chosen="values.machine"
+                                :account="account"
+                                :has-project="values.project !== ''"
+                                :disabled="values.processing"
+                                @choose="values.machine = $event"
+                            />
+                        </template>
                     </NewChatComposer>
                 </template>
                 <template #notice>

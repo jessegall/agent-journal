@@ -6,26 +6,37 @@ namespace Domain\Automation\Commands\FailAutomationRun;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Automation\Data\FailureData;
 use Domain\Automation\Enums\RunStatus;
-use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Resources\AutomationRunResource;
 use Domain\Automation\Support\HistoryLimit;
+use Domain\Automation\Support\RunWaiterReader;
 
 #[Handles(FailAutomationRunCommand::class)]
 final readonly class FailAutomationRunHandler extends CommandHandler
 {
-    public function __construct(private HistoryLimit $history) {}
+    public function __construct(private HistoryLimit $history, private RunWaiterReader $waiters) {}
 
     /**
-     * The run, failed for the reason unless it ended before.
+     * The run if it exists, failed for the reason unless it ended before.
+     *
+     * @param  FailAutomationRunCommand  $command
+     * @param  Option<AutomationRun>  $run
+     * @return Option<AutomationRunResource>
      */
-    public function handle(FailAutomationRunCommand $command, Automation $automation, AutomationRun $run): AutomationRun
+    public function handle(FailAutomationRunCommand $command, Option $run = new None()): Option
     {
-        if ($run->status->is(RunStatus::Waiting) && $command->version->reject($run->version)->isEmpty()) {
-            $automation->fail($run, FailureData::because($command->reason), $this->history->kept());
+        foreach ($run as $found) {
+            if ($found->status->is(RunStatus::Waiting) && $command->version->reject($found->version)->isEmpty()) {
+                $failure = FailureData::because($command->reason);
+
+                $found->automation->fail($found, $failure, $this->history->kept(), $this->waiters);
+            }
         }
 
-        return $run;
+        return $run->map(static fn (AutomationRun $found): AutomationRunResource => $found->asResource());
     }
 }

@@ -25,11 +25,6 @@ use Domain\Automation\Models\AutomationRun;
  */
 final readonly class RunWorker
 {
-    /**
-     * How long an actor can take a deferred run.
-     */
-    private const int WAIT_MINUTES = 30;
-
     public function __construct(
         private ActionRegistry $actions,
         private HomeAccess $access,
@@ -61,10 +56,6 @@ final readonly class RunWorker
         }
 
         if ($action instanceof DeferredAction) {
-            if ($run->updated_at?->isBefore(now()->subMinutes(self::WAIT_MINUTES))) {
-                throw AutomationRefused::actorDidNotStart();
-            }
-
             return $this->deferredWork($action, $execution, $run, $origin);
         }
 

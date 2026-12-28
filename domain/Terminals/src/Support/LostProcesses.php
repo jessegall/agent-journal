@@ -14,6 +14,7 @@ use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
@@ -72,6 +73,29 @@ final readonly class LostProcesses
 
         foreach (self::idsIn($request, WaiterHeader::LiveCommands) as $live) {
             $this->endMovedWithout($runId, $live);
+        }
+    }
+
+    /**
+     * Finishes the run's confirmed stops that the terminal has not reported separately.
+     *
+     * @param  string  $runId
+     * @param  list<string>  $processIds
+     * @return void
+     */
+    public function endConfirmed(string $runId, array $processIds): void
+    {
+        foreach (array_chunk($processIds, 500) as $ids) {
+            $running = Process::query()->inHostRun($runId)->runningInBackground()->startedByTool()
+                ->whereKey($ids)->whereNotNull('stop_requested_at')->pluck('id');
+
+            foreach ($running as $id) {
+                try {
+                    $this->end($id);
+                } catch (ProcessRefused) {
+                    continue;
+                }
+            }
         }
     }
 

@@ -18,18 +18,16 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\CheckRunnerRegistry;
 use Domain\Automation\Support\WorkAccess;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\FailOnTimeout;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\Middleware\WithoutOverlapping;
 
 /**
  * Runs one reserved check outside the automation transaction. One the worker stops ends with its reason, and is not given
  * to the worker again hours later.
  */
 #[FailOnTimeout]
-final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
+final class PerformCheck implements Job, ShouldQueue
 {
     use InteractsWithQueue;
 
@@ -39,16 +37,14 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
     public string $connection = 'long';
 
     /**
-     * A check that waits for another run of itself goes back in the line.
+     * A stopped attempt is replaced by the scheduler once its reservation expires.
      */
-    public int $tries = 3;
+    public int $tries = 1;
 
     /**
-     * Shorter than its locks last, so they never open while it runs.
+     * The worker stops before the reservation expires.
      */
     public int $timeout = BoundedCheck::JOB_SECONDS_LIMIT;
-
-    public int $uniqueFor = BoundedCheck::RESERVATION_SECONDS_LIMIT;
 
     public function __construct(
         public readonly string $automationId,
@@ -56,24 +52,6 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
         public readonly int $version,
         public readonly bool $manual = false,
     ) {}
-
-    /**
-     * Each reserved attempt has one queue entry.
-     */
-    public function uniqueId(): string
-    {
-        return $this->attempt;
-    }
-
-    /**
-     * @return list<WithoutOverlapping>
-     */
-    public function middleware(): array
-    {
-        $lock = new WithoutOverlapping($this->automationId);
-
-        return [$lock->releaseAfter(15)->expireAfter(BoundedCheck::LOCK_SECONDS_LIMIT)];
-    }
 
     /**
      * Finishes only the reserved attempt against the approved definition.
@@ -88,7 +66,11 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
             return;
         }
 
-        $commands->dispatch(new BeginCheckCommand($this->automationId, $this->attempt));
+        $begin = new BeginCheckCommand($this->automationId, $this->attempt);
+
+        if (! $commands->dispatch($begin)) {
+            return;
+        }
 
         foreach (Automation::findById($this->automationId) as $automation) {
             if ($automation->check_attempt->select($this->attempt)->isEmpty()) {

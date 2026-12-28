@@ -15,7 +15,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Dto\HookEvent;
-use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -114,7 +113,7 @@ final class TurnMessagesStateTest extends EngineTestCase
 
             $event = new HookEvent((string) Str::ulid(), $run->id, $payload, HookResponse::neutral());
 
-            $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+            $this->seedHookEvent($run->actor_id, $event);
 
             $this->app->make(CurrentActor::class)->withoutActor(
                 fn (): int => $this->app->make(HookEventRunner::class)->run($run->actor_id),
@@ -151,7 +150,7 @@ final class TurnMessagesStateTest extends EngineTestCase
 
             $event = new HookEvent((string) Str::ulid(), $run->id, $payload, HookResponse::neutral());
 
-            $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+            $this->seedHookEvent($run->actor_id, $event);
         }
 
         $this->app->make(CurrentActor::class)->withoutActor(

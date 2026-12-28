@@ -112,7 +112,7 @@ trait WorksToolkitAttempts
     /**
      * A worker with the secret, under the release installed now.
      */
-    private function workerWith(string $secret): BuildWorker
+    protected function workerWith(string $secret): BuildWorker
     {
         return new BuildWorker($secret, $this->app->make(InstalledCatalogueReader::class)->digest());
     }

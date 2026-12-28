@@ -14,8 +14,8 @@ final readonly class BeginCheckHandler extends CommandHandler
     /**
      * Keeps the check reserved for the job that runs it now.
      */
-    public function handle(BeginCheckCommand $command, Automation $automation): void
+    public function handle(BeginCheckCommand $command, Automation $automation): bool
     {
-        $automation->beginCheck($command->attempt);
+        return $automation->check_attempt->select($command->attempt)->isDefined() && $automation->beginCheck();
     }
 }

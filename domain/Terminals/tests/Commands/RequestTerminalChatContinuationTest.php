@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
-use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
@@ -73,12 +72,6 @@ final class RequestTerminalChatContinuationTest extends EngineTestCase
     ): ReconnectTerminalChatCommand {
         $proof = ContinuationProofData::new(hash('sha256', self::SECRET), $version);
 
-        return new ReconnectTerminalChatCommand(
-            $chat->id,
-            $chat->project_id,
-            DriverRun::hashOf($token),
-            TerminalDriver::class,
-            $proof,
-        );
+        return new ReconnectTerminalChatCommand($chat->id, $chat->project_id, DriverRun::hashOf($token), $proof);
     }
 }

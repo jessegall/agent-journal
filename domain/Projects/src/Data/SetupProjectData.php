@@ -6,6 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use Domain\Projects\Models\Project;
 use Illuminate\Contracts\Session\Session;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
@@ -30,6 +31,19 @@ final class SetupProjectData extends JournalData
     public static function fromSession(Session $session): Option
     {
         return Option::fromValue($session->get(self::SESSION_KEY))->map(self::from(...));
+    }
+
+    /**
+     * The project the setup is connecting while no folder is linked to it; none once one is, or when it is gone.
+     *
+     * @param  Session  $session
+     * @return Option<Project>
+     */
+    public static function findUnlinked(Session $session): Option
+    {
+        return self::fromSession($session)
+            ->flatMap(static fn (self $kept): Option => Project::findById($kept->projectId))
+            ->filterNot(static fn (Project $project): bool => $project->isLinked());
     }
 
     /**

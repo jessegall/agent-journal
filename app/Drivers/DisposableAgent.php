@@ -27,6 +27,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
+use App\Engine\Sessions\Dto\SourceImage;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -125,8 +126,11 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
                 break;
             }
 
+            // Before the try is noted, as one whose image another worker builds is made again later.
+            $image = $this->images->providerImage($account->provider);
+
             foreach ($this->attempts->start($key, count($triedIds) + $index + 1, $account->id) as $attemptId) {
-                $outcome = $this->outcomeOn($account, $attemptId, $prompt, $reply::schema());
+                $outcome = $this->outcomeOn($account, $attemptId, $image, $prompt, $reply::schema());
                 $given = $outcome->values->flatMap($reply::ofValues(...));
 
                 $this->settle($account, $attemptId, $this->checked($outcome, $given->isDefined()));
@@ -166,12 +170,18 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
      *
      * @param  Account  $account
      * @param  string  $attemptId
+     * @param  SourceImage  $image
      * @param  string  $prompt
      * @param  array<string, mixed>  $schema
      * @return PromptAnswer
      */
-    private function outcomeOn(Account $account, string $attemptId, string $prompt, array $schema): PromptAnswer
-    {
+    private function outcomeOn(
+        Account $account,
+        string $attemptId,
+        SourceImage $image,
+        string $prompt,
+        array $schema,
+    ): PromptAnswer {
         $driver = $this->drivers->disposableFor($account->provider)->get();
         $name = self::NAME_PREFIX.Str::lower($attemptId);
         $folder = "{$this->sharedRoot}/{$name}";
@@ -180,7 +190,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
             $this->writePrompt($folder, $prompt, $schema);
             $this->writeSettings($folder, $driver, $account->provider);
 
-            $start = $this->startOf($account, $name, $folder, $driver, $schema);
+            $start = $this->startOf($account, $image, $name, $folder, $driver, $schema);
             $result = $this->containers->run(new ShortLivedContainer($start, self::SECONDS_LIMIT));
         } catch (HttpClientException $failure) {
             // Docker may have started it all the same, so what it cost and answered stays unknown.
@@ -272,6 +282,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
      * The container of the driver: the prompt, the account's login and the folder with its settings, and nothing else.
      *
      * @param  Account  $account
+     * @param  SourceImage  $image
      * @param  string  $name
      * @param  string  $folder
      * @param  DisposableDriver  $driver
@@ -280,6 +291,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
      */
     private function startOf(
         Account $account,
+        SourceImage $image,
         string $name,
         string $folder,
         DisposableDriver $driver,
@@ -290,7 +302,6 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
         $promptPath = Mount::PROMPT_FOLDER.'/prompt.json';
         $settingsFolder = $driver->settingsFolder();
         $loginTarget = $provider->signIn()->loginFilePathInContainer();
-        $image = $this->images->providerImage($provider);
         $model = $this->settings->modelFor($provider);
         $effort = $this->settings->effortFor($provider);
         $command = $driver->command($model, $effort, self::replyPrompt(), self::jsonOf($schema));

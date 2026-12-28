@@ -115,6 +115,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $since)
+ * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
@@ -923,6 +924,25 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * The tool of each request, with the hook call made when it finished, out of calls that were read already.
+     *
+     * @param  iterable<DriverRunHookCall>  $requests
+     * @param  list<DriverRunHookCall>  $sameCalls  the requests and finishes under the driver's ids of the requests
+     * @return list<DriverRunToolCall>
+     */
+    public function toolCallsIn(iterable $requests, array $sameCalls): array
+    {
+        $matcher = new ToolCallMatcher($sameCalls, $this->hooks());
+        $calls = [];
+
+        foreach ($requests as $request) {
+            $calls[] = $this->toolCallOf($request, $matcher);
+        }
+
+        return $calls;
+    }
+
+    /**
      * The tool of one of the types the run used in the request, with the hook call made when it finished; none for a request
      * of another type or another run.
      *
@@ -1389,14 +1409,8 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     private function toolCallsOf(Collection $requests): array
     {
         $callIds = $requests->flatMap(self::driverCallIdsOf(...))->unique()->values()->all();
-        $matcher = new ToolCallMatcher($this->getToolCallsWithDriverIds($callIds)->values()->all(), $this->hooks());
-        $calls = [];
 
-        foreach ($requests as $request) {
-            $calls[] = $this->toolCallOf($request, $matcher);
-        }
-
-        return $calls;
+        return $this->toolCallsIn($requests, $this->getToolCallsWithDriverIds($callIds)->values()->all());
     }
 
     /**
@@ -1778,6 +1792,17 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     protected function inTurn(Builder $query): void
     {
         $query->where('is_in_turn', true);
+    }
+
+    /**
+     * Limits the runs to those that ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ended(Builder $query): void
+    {
+        $query->where('is_ended', true);
     }
 
     /**

@@ -1,0 +1,26 @@
+[
+    {
+        "arguments": [
+            "compose", "--project-directory", ".", "-f", "./compose.yaml", "-f",
+            "./compose.override.yaml", "config", "--services"
+        ],
+        "output": "app\nweb\nupdater\ncopies\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "config", "--services"],
+        "output": "app\nweb\nupdater\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose", "--project-directory", ".", "-f", "./compose.yaml", "-f",
+            "./compose.override.yaml", "up", "-d", "--no-deps", "--no-recreate", "--no-build", "copies"
+        ],
+        "output": "",
+        "error": " Container journal-fake-copies-1  Started\n",
+        "exit": 0
+    }
+]

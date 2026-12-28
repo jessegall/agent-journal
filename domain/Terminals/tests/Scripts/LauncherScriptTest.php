@@ -402,14 +402,53 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertSame('new', json_decode($this->written($home, 'stdout'), true)['model']);
     }
 
-    public function test_a_start_whose_answer_got_lost_registers_and_starts_with_the_same_token_again(): void
+    public function test_a_start_whose_answer_got_lost_is_sent_again_with_the_same_code_token_and_name(): void
     {
-        $home = $this->runStartScreen('lost_answer');
+        $home = $this->registerChat('lost');
+        $sent = explode("\n", $this->written($home, 'registrations'));
 
-        [$first, $again] = explode("\n", $this->written($home, 'registered'));
+        $this->assertCount(2, $sent);
+        $this->assertSame($sent[0], $sent[1]);
+        $this->assertDriverRunsOn($sent[1], $home);
+    }
 
-        $this->assertSame($first, $again);
-        $this->assertStringEndsWith(' '.$this->written($home, 'driver-token'), $first);
+    public function test_other_choices_after_an_answer_got_lost_become_a_chat_of_their_own(): void
+    {
+        $home = $this->registerChat('changed');
+        $sent = explode("\n", $this->written($home, 'registrations'));
+
+        $this->assertCount(3, $sent);
+        $this->assertSame($sent[0], $sent[1]);
+        $this->assertNotSame($sent[1], $sent[2]);
+        $this->assertDriverRunsOn($sent[2], $home);
+    }
+
+    /**
+     * Registers a chat by the fixture's step and gives the home folder it wrote its files in.
+     */
+    private function registerChat(string $step): string
+    {
+        $this->docker = RecordedDocker::missing();
+
+        $run = $this->docker->run(dirname(__DIR__, 4).'/tests/Fixtures/TerminalMenu/register-chat.sh', [
+            'RELEASE' => dirname(__DIR__, 4),
+            'STEP' => $step,
+        ]);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
+        return $this->docker->home;
+    }
+
+    /**
+     * Asserts that the driver started in the run of this registration, with the token the journal knows of it.
+     */
+    private function assertDriverRunsOn(string $registration, string $home): void
+    {
+        [$start, $digest] = explode(' ', $registration);
+
+        $this->assertSame("run{$start}", $this->written($home, 'session'));
+        $this->assertSame($digest, $this->written($home, 'token-digest'));
     }
 
     public function test_a_start_the_journal_cannot_be_reached_for_shows_the_offline_screen_and_starts_nothing(): void
@@ -537,11 +576,7 @@ final class LauncherScriptTest extends EngineTestCase
     {
         $flags = ['--chrome', '--name', "the user's chat", '--add-dir', '/one', '/two words'];
 
-        $home = $this->startChat([
-            ['new', 'claude', $flags],
-            [$way, 'claude', []],
-            [$way, 'claude', []],
-        ]);
+        $home = $this->startChat([['new', 'claude', $flags], [$way, 'claude', []], [$way, 'claude', []]]);
 
         $this->assertSame($flags, $this->wordsOf($home, 1));
         $this->assertSame($flags, $this->wordsOf($home, 2));
@@ -592,10 +627,7 @@ final class LauncherScriptTest extends EngineTestCase
     #[TestWith([['--chrome', '--permission-mode', 'plan']])]
     public function test_only_flags_with_their_values_are_kept(array $words): void
     {
-        $home = $this->startChat([
-            ['new', 'claude', $words],
-            ['chat', 'claude', []],
-        ]);
+        $home = $this->startChat([['new', 'claude', $words], ['chat', 'claude', []]]);
 
         $this->assertSame(['--chrome'], $this->wordsOf($home, 1));
     }

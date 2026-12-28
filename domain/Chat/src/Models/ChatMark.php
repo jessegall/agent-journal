@@ -142,6 +142,11 @@ final class ChatMark extends RootModel implements Prunable
     public const int KEPT_DEFAULT = 10_000;
 
     /**
+     * Keeps the order of the marks and messages that are made within one second.
+     */
+    protected $dateFormat = 'Y-m-d H:i:s.u';
+
+    /**
      * {@inheritDoc}
      */
     protected $attributes = [
@@ -196,15 +201,13 @@ final class ChatMark extends RootModel implements Prunable
      * Creates the chat mark of the actor in an inbox, showing a tool call when it is given one.
      * A record already shown in that inbox keeps its original mark.
      *
-     * @param  Actor  $actor
      * @param  InboxContract  $inbox
-     * @param  Option<DriverRunHookCall>  $toolCall
      * @param  MarkWriter  $writer
+     * @param  Option<DriverRunHookCall>  $toolCall
      * @param  CreateChatMarkData  $data
      * @return self
      */
     public static function create(
-        Actor $actor,
         InboxContract $inbox,
         MarkWriter $writer,
         Option $toolCall,
@@ -220,7 +223,7 @@ final class ChatMark extends RootModel implements Prunable
             }
         }
 
-        $mark = self::linkedTo($actor, $inbox, $toolCall);
+        $mark = self::linkedTo($writer->actor, $inbox, $toolCall);
 
         $mark->fillFromData($data, self::columnValueOf(...));
 
@@ -322,9 +325,8 @@ final class ChatMark extends RootModel implements Prunable
         $mark->subject = $change->text;
         $mark->agent_change = new Some($change);
 
-        // The entries of one second stand in the order they were made in.
         $mark->created_at = $messageAt
-            ->map(static fn (CarbonInterface $at): Carbon => Carbon::instance($at)->subSecond())
+            ->map(static fn (CarbonInterface $at): Carbon => Carbon::instance($at)->subMicrosecond())
             ->getOrCall(Carbon::now(...));
 
         return $mark->saveAsNew();
@@ -706,10 +708,14 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * Refuses a Working mark from a run that works in another chat; the marks the journal writes itself pass.
+     * Refuses marks an agent may not write and Working marks from a run that works in another chat.
      */
     private static function assertWrittenBy(MarkWriter $writer, InboxContract $inbox, CreateChatMarkData $data): void
     {
+        if ($data->needsJournalWriter() && $writer->isAgent()) {
+            throw ChatMarkRefused::systemType();
+        }
+
         if ($data->type->isNot(ChatMarkType::Working)) {
             return;
         }

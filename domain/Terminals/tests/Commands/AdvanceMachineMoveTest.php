@@ -9,11 +9,13 @@ use Domain\Projects\Jobs\PackProjectBundle;
 use Domain\Terminals\Commands\AdvanceMachineMove\AdvanceMachineMoveCommand;
 use Domain\Terminals\Commands\MoveMachineAgent\MoveMachineAgentCommand;
 use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
+use Domain\Terminals\Commands\StopMachineAgent\StopMachineAgentCommand;
 use Domain\Terminals\Data\MachineReadingData;
 use Domain\Terminals\Data\MoveMachineAgentData;
 use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Resources\MachineResource;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Domain\Terminals\Tests\Concerns\StoresSnapshots;
@@ -91,5 +93,65 @@ final class AdvanceMachineMoveTest extends EngineTestCase
         $this->assertSame($chat->version + 2, $updated->version);
         $this->assertFalse($runs->findById($next->run_id)->get()->isActive());
         $this->assertTrue($runs->findById($backHome->run_id)->get()->isActive());
+    }
+
+    public function test_an_offline_source_holds_the_move_until_its_user_allows_the_saved_copy(): void
+    {
+        Queue::fake([PackProjectBundle::class]);
+
+        [$source, $destination] = $this->movingAgent();
+        $advance = new AdvanceMachineMoveCommand($source->id, $destination->id, $source->terminal_chat_id);
+
+        $this->storeSnapshot($source);
+        $this->travel(3)->minutes();
+        $this->reportFor($destination);
+        $this->dispatch($advance);
+
+        $this->assertSame(MachineAgentState::Moving, $source->refresh()->state);
+        $this->assertSame(1, MachineAgent::query()->count());
+    }
+
+    public function test_a_move_that_was_stopped_opens_nothing_at_the_destination(): void
+    {
+        Queue::fake([PackProjectBundle::class]);
+
+        [$source, $destination] = $this->movingAgent();
+
+        $this->storeSnapshot($source);
+        $this->dispatch(new StopMachineAgentCommand($source->id));
+        $this->dispatch(new AdvanceMachineMoveCommand($source->id, $destination->id, $source->terminal_chat_id));
+
+        $this->assertTrue($source->refresh()->move->isEmpty());
+        $this->assertSame(1, MachineAgent::query()->count());
+    }
+
+    /**
+     * An agent on Laptop 1 whose user asked to move it to Laptop 2, and that machine.
+     *
+     * @return array{MachineAgent, MachineResource}
+     */
+    private function movingAgent(): array
+    {
+        $parent = $this->startedChat();
+        $start = $this->startOnMachine($this->onlineMachine('Laptop 1'), $parent);
+        $destination = $this->onlineMachine('Laptop 2');
+
+        $this->asActor($parent->actorId, fn () => $this->dispatch($start));
+
+        $source = MachineAgent::query()->sole();
+
+        $this->dispatch(new MoveMachineAgentCommand($source->id, new MoveMachineAgentData('Laptop 2')));
+
+        return [$source, $destination];
+    }
+
+    /**
+     * Has the worker of the machine check in, so it is online again.
+     */
+    private function reportFor(MachineResource $machine): void
+    {
+        $reading = MachineReadingData::validateAndCreate($this->machineReading(str_repeat('a', 32)));
+
+        $this->dispatch(new ReportMachineCommand($machine->id, $this->machineKey($machine->id), $reading));
     }
 }

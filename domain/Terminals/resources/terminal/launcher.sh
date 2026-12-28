@@ -28,6 +28,9 @@ set -u
 . "$JOURNAL_BUNDLE/lib/running-chats.sh"
 . "$JOURNAL_BUNDLE/lib/run-driver.sh"
 
+# What register_chat ends with when the start code made a chat with other choices before.
+START_USED=4
+
 # The files of the folder's project, shown on their own.
 FILES_SCREEN='/terminal/menus/v1/project-files?alone=yes'
 
@@ -146,6 +149,12 @@ register_and_start() {
         fi
         values=$(build_chat_values "$chosen") || exit 1
         reply=$(register_chat "$origin" "$key" "$token" "$start" "$values") && break
+        if [ $? -eq "$START_USED" ]; then
+            # The answer to an earlier try got lost and its chat has other choices: these are for a chat of their own.
+            start=$(make_secret | cut -c1-24)
+            token=$(make_secret)
+            reply=$(register_chat "$origin" "$key" "$token" "$start" "$values") && break
+        fi
         has_menu_terminal || stop_unregistered
         chosen=$(run_held_menu show_start_screen "$origin" "$key" "$(start_address_again "$values")") || exit $?
     done
@@ -187,17 +196,22 @@ make_secret() {
 }
 
 # Registers the chat with its values and prints its session, its driver's name and its page; the journal keeps only the
-# token's digest. The same start code gives back the one chat, with the digest it was first given.
+# token's digest. The same start code and token give back the one chat; a start code that made another ends with START_USED.
 register_chat() {
     local origin=$1 key=$2 token=$3 start=$4 values=$5 digest terminal reply
     digest=$(printf '%s' "$token" | sha256_of)
-    terminal="tty-$(make_secret | cut -c1-8)"
+    terminal="tty-$(printf '%s' "$start" | cut -c1-8)"
     reply=$({ printf '%s\n' "$values" | jq -r -f "$JOURNAL_BUNDLE/curl-values.jq"; machine_request_header "$origin"; } |
-        send_signed_lines "$key" --fail --max-time 20 --data-urlencode "terminal=$terminal" \
+        send_signed_lines "$key" --fail --write-out '\n%{http_code}' --max-time 20 --data-urlencode "terminal=$terminal" \
             --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
             --header "Journal-Typing: $(print_typing_support)" --header 'Accept: application/json' \
-            "$origin/terminal/sessions") || return 1
-    printf '%s' "$reply" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, driverLabel, deliveryMethod, chatAddress}'
+            "$origin/terminal/sessions") || return "$(register_failure "${reply##*[!0-9]}")"
+    printf '%s' "${reply%???}" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, driverLabel, deliveryMethod, chatAddress}'
+}
+
+# The status register_chat ends with for the HTTP status the journal answered.
+register_failure() {
+    [ "$1" = 409 ] && echo "$START_USED" || echo 1
 }
 
 machine_request_header() {

@@ -8,6 +8,7 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerDriverLauncher;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\AgentContainer;
@@ -18,6 +19,7 @@ use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Jobs\StartProjectDocker;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
@@ -115,6 +117,20 @@ trait SeedsDockerWriters
     }
 
     /**
+     * Has the agent use its project's Docker from its container, and gives the id of that container.
+     */
+    private function useDocker(Actor $agent): string
+    {
+        $docker = $this->app->make(DockerService::class);
+
+        $containerId = $docker->inspectNamed(new AgentContainer($agent->actorId())->name())->get()->id;
+
+        $this->app->call(new StartProjectDocker($agent->actorId(), $containerId)->handle(...));
+
+        return $containerId;
+    }
+
+    /**
      * The start of the agent's driver in its checkout.
      */
     private function startOf(Actor $agent): DriverProcessOptions
@@ -127,6 +143,7 @@ trait SeedsDockerWriters
             'claude',
             ['--print'],
             ProjectFolderSource::FOLDER,
+            new EnvironmentVariableBag()->with('JOURNAL_TOKEN', 'run-token'),
             mounts: [$folder, $mask],
         );
     }

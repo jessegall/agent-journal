@@ -29,16 +29,23 @@ final class CheckoutStart extends JournalDto
     private const string SETTINGS = 'settings-ready';
 
     /**
+     * What the line with the bytes of a new worktree starts with.
+     */
+    private const string SIZE = 'size ';
+
+    /**
      * @param  Option<string>  $commit  none for a folder without a commit yet
      * @param  Option<string>  $branch  none for a checkout that is on no branch
      * @param  bool  $isRemoteUnread  whether its remote could not be read, so it starts from the commits that were here
      * @param  bool  $hasSettings  whether the checkout has Git settings of its own in its repository
+     * @param  Option<int>  $bytes  the room a new worktree takes; none for any other checkout
      */
     public function __construct(
         public readonly Option $commit = new None(),
         public readonly Option $branch = new None(),
         public readonly bool $isRemoteUnread = false,
         public readonly bool $hasSettings = false,
+        public readonly Option $bytes = new None(),
     ) {}
 
     /**
@@ -70,6 +77,7 @@ final class CheckoutStart extends JournalDto
             self::valueAfter($lines, self::BRANCH),
             in_array(self::UNREAD, $lines, true),
             in_array(self::SETTINGS, $lines, true),
+            self::valueAfter($lines, self::SIZE)->map(intval(...)),
         );
     }
 

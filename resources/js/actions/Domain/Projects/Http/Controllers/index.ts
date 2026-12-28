@@ -3,6 +3,7 @@ import ReadBundlePartController from './ReadBundlePartController'
 import UploadBundlePartController from './UploadBundlePartController'
 import FinishBundleUploadController from './FinishBundleUploadController'
 import PublishProjectBundleController from './PublishProjectBundleController'
+import StartProjectDockerController from './StartProjectDockerController'
 import StartLocalProjectSetupController from './StartLocalProjectSetupController'
 import CancelLocalProjectSetupController from './CancelLocalProjectSetupController'
 import ConnectFolderSetupController from './ConnectFolderSetupController'
@@ -28,6 +29,7 @@ const Controllers = {
     UploadBundlePartController: Object.assign(UploadBundlePartController, UploadBundlePartController),
     FinishBundleUploadController: Object.assign(FinishBundleUploadController, FinishBundleUploadController),
     PublishProjectBundleController: Object.assign(PublishProjectBundleController, PublishProjectBundleController),
+    StartProjectDockerController: Object.assign(StartProjectDockerController, StartProjectDockerController),
     StartLocalProjectSetupController: Object.assign(StartLocalProjectSetupController, StartLocalProjectSetupController),
     CancelLocalProjectSetupController: Object.assign(CancelLocalProjectSetupController, CancelLocalProjectSetupController),
     ConnectFolderSetupController: Object.assign(ConnectFolderSetupController, ConnectFolderSetupController),

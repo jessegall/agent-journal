@@ -17,11 +17,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(FailStartsOfUnbuiltImage::class)]
 final class FailStartsOfUnbuiltImageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsStarts;
 
     #[WritesRecords('a start left behind by an agent that is gone, as older versions did')]
@@ -46,14 +48,18 @@ final class FailStartsOfUnbuiltImageTest extends EngineTestCase
         Queue::fake();
 
         $agent = $this->agentStartingAt(StartStep::BuildImage, $this->actor());
-        $message = $this->domain(InboxesApi::class)->send($this->startOf($agent)->inbox_id, 'Run the tests');
+        $start = $this->startOf($agent);
+        $this->seedFinishedStarts($start->inbox_id);
+        $message = $this->domain(InboxesApi::class)->send($start->inbox_id, 'Run the tests');
 
         event(new DriverImageBuildFailed(CodexAccountProvider::KEY, 'tar: broken'));
 
         $this->assertSame(AgentStartStatus::Running, $this->startOf($agent)->status);
 
-        event(new DriverImageBuildFailed(ClaudeAccountProvider::KEY, 'tar: broken'));
+        $failed = new DriverImageBuildFailed(ClaudeAccountProvider::KEY, 'tar: broken');
+        $read = $this->recordsReadFrom('agent_starts', static fn () => event($failed));
 
+        $this->assertLessThanOrEqual(10, $read);
         $this->assertSame('tar: broken', $this->startOf($agent)->failure->get()->output->get());
         $this->assertSame([$message->id], TurnDelivery::query()->waiting()->sole()->message_ids);
     }

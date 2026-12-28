@@ -13,8 +13,6 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Chat\Data\CreateChatData;
-use Domain\Chat\Data\FirstMessageData;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Http\Requests\StartScriptChatRequest;
 use Domain\Scripts\Support\ScriptEditorSetup;
@@ -45,19 +43,16 @@ final readonly class StartScriptChatController
         $models = $account->provider->models();
 
         $subject = RecordReference::of($script);
-        $message = Option::fromValue($request->body())->map(FirstMessageData::new(?, $request->files()));
-        $chat = CreateChatData::new(
-            $script->name,
-            $models->everyday()->key(),
-            $models->lowestEffort()->key(),
-        );
 
         $conversation = $this->chat->createChat(
             $account->id,
-            $chat,
+            $script->name,
+            $models->everyday()->key(),
+            $models->lowestEffort()->key(),
+            $request->files(),
             new Some($subject),
             new Some($this->setup),
-            $message,
+            Option::fromValue($request->body()),
         );
 
         return $this->redirect->route('scripts.chat.show', [

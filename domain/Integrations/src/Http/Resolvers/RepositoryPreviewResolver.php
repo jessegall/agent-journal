@@ -36,11 +36,13 @@ final readonly class RepositoryPreviewResolver
     }
 
     /**
-     * The field that chooses among every branch of the repository, as GitHub answers now.
+     * The field that chooses among every branch of the repository, as GitHub answers now. An empty one has its default
+     * branch alone.
      */
     public function branchPicker(): BranchPickerData
     {
-        $branches = $this->previews->branchesOf($this->permit(), $this->request->repository());
+        $listed = $this->previews->branchesOf($this->permit(), $this->request->repository());
+        $branches = $listed === [] ? [$this->preview()->asBranch()] : $listed;
 
         return BranchPickerData::from(['branches' => $branches]);
     }

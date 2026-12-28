@@ -96,6 +96,35 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         ]);
     }
 
+    public function test_a_start_sent_again_with_another_token_gets_a_conflict_and_that_token_opens_nothing(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $chat = [
+            'command' => 'codex',
+            'name' => 'Grace',
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
+        ];
+
+        $session = $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk()->json('session');
+
+        $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk()->assertJsonPath('session', $session);
+
+        $this->withExceptionHandling();
+
+        $changed = [
+            ...$chat,
+            'token_digest' => DriverRun::hashOf('another-token'),
+        ];
+
+        $this->withToken($key)->postJson('/terminal/sessions', $changed)->assertConflict();
+        $this->assertFalse(DriverRun::query()->withToken('another-token')->exists());
+        $this->assertDatabaseCount('driver_runs', 1);
+    }
+
     public function test_an_account_the_journal_holds_is_never_given_to_a_driver_on_the_machine(): void
     {
         $key = $this->linkedFolderKey($this->actor());

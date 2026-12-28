@@ -9,6 +9,7 @@ use App\Engine\Queue\UniqueJobDispatcher;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Queue\Events\JobProcessed;
+use Illuminate\Queue\Events\UniqueJobSkipped;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use RuntimeException;
@@ -71,6 +72,19 @@ final class UniqueJobDispatcherTest extends EngineTestCase
         $this->send('novels');
 
         $this->assertSame(['novels'], $this->queuedCollections());
+    }
+
+    public function test_static_and_direct_dispatch_share_the_same_uniqueness_check(): void
+    {
+        Queue::fake();
+        Event::fake([UniqueJobSkipped::class]);
+
+        $this->send('novels');
+        CollectionCount::dispatch('novels');
+        $this->send('novels');
+
+        $this->assertSame(['novels'], $this->queuedCollections());
+        Event::assertDispatchedTimes(UniqueJobSkipped::class, 2);
     }
 
     public function test_a_job_that_runs_at_once_is_never_left_out(): void

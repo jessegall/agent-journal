@@ -1,0 +1,7 @@
+services:
+    app: &app
+        image: ${COMPOSE_PROJECT_NAME}-app
+    copies: *app
+    checks: *app
+    redis:
+        image: redis:8-alpine

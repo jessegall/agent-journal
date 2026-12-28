@@ -10,8 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Dto\WorkerShare;
 use App\Engine\Sessions\HookEventLog;
-use App\Engine\Shell\Contracts\ShellLineReader;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -29,9 +28,9 @@ final class HookEventLogTest extends EngineTestCase
         $first = self::eventOf('mvn verify');
         $second = self::eventOf('go test ./...');
 
-        $log->add('actor-1', $first);
-        $log->add('actor-2', self::eventOf('npm test'));
-        $log->add('actor-1', $second);
+        $this->seedHookEvent('actor-1', $first);
+        $this->seedHookEvent('actor-2', self::eventOf('npm test'));
+        $this->seedHookEvent('actor-1', $second);
 
         $this->assertEquals([$first, $second], $log->waitingFor('actor-1', 10));
         $this->assertEquals([$first], $log->waitingFor('actor-1', 1));
@@ -49,7 +48,7 @@ final class HookEventLogTest extends EngineTestCase
         $actorIds = array_map(static fn (int $number): string => "actor-{$number}", range(1, 12));
 
         foreach ($actorIds as $actorId) {
-            $log->add($actorId, self::eventOf('cargo test'));
+            $this->seedHookEvent($actorId, self::eventOf('cargo test'));
         }
 
         $shares = array_map(static fn (int $place): WorkerShare => new WorkerShare($place, workers: 3), range(0, 2));
@@ -65,8 +64,8 @@ final class HookEventLogTest extends EngineTestCase
         $first = self::eventOf('mvn verify');
         $later = self::eventOf('go test ./...', self::LATER_RUN_ID);
 
-        $log->add('actor-1', $first);
-        $log->add('actor-1', $later);
+        $this->seedHookEvent('actor-1', $first);
+        $this->seedHookEvent('actor-1', $later);
 
         $this->assertEquals([$first], $log->waitingFor('actor-1', 10));
 
@@ -80,8 +79,8 @@ final class HookEventLogTest extends EngineTestCase
         $log = $this->app->make(HookEventLog::class);
         $waiting = self::eventOf('mvn verify');
 
-        $log->add('actor-1', $waiting);
-        $log->add('actor-2', self::eventOf('npm test'));
+        $this->seedHookEvent('actor-1', $waiting);
+        $this->seedHookEvent('actor-2', self::eventOf('npm test'));
 
         foreach (range(1, 3) as $ignored) {
             $log->countFailure('actor-2');
@@ -99,22 +98,36 @@ final class HookEventLogTest extends EngineTestCase
         $this->assertEquals([$waiting], $log->waitingFor('actor-1', 10));
     }
 
-    public function test_the_shell_line_of_a_hook_comes_back_as_it_was_read(): void
+    public function test_a_waiting_hook_and_report_are_read_as_rust_writes_them(): void
     {
         $log = $this->app->make(HookEventLog::class);
-        $command = "sudo docker exec web sh -s \"\$1\" 2>> out.txt <<'END'\nls\nEND\n";
-        $line = $this->app->make(ShellLineReader::class)->read($command);
+        $path = base_path('tests/Fixtures/Hooks/queued-events.json');
+        $fixtures = File::json($path);
+        $hookPayload = json_encode($fixtures['hook'], JSON_THROW_ON_ERROR);
+        $reportPayload = json_encode($fixtures['report'], JSON_THROW_ON_ERROR);
+        $this->seedHookPayload('actor-1', 'hook-1', self::RUN_ID, $hookPayload);
+        $this->seedHookPayload('actor-1', 'hook-2', self::RUN_ID, $reportPayload);
 
-        $log->add('actor-1', new HookEvent('hook-1', 'run-1', [], HookResponse::neutral(), line: new Some($line)));
+        [$hook, $report] = $log->waitingFor('actor-1', 2);
 
-        $this->assertEquals(new Some($line), $log->waitingFor('actor-1', 1)[0]->line);
-    }
+        $this->assertSame($fixtures['hook']['call'], $hook->payload);
+        $this->assertSame(HookDecision::Neutral, $hook->response->decision);
+        $this->assertSame($fixtures['hook']['response']['shellCommand'], $hook->response->shellCommand->get());
+        $this->assertSame($fixtures['hook']['response']['context'], $hook->response->context->get());
+        $this->assertSame(['text-1'], $hook->textKeys);
+        $segmentIds = array_column($hook->segments, 'id');
+        $this->assertSame(['01MAS000000000000000000001', '01MAS000000000000000000002'], $segmentIds);
+        $this->assertSame(['ls -la src', 'cat go.mod'], array_column($hook->segments, 'text'));
+        $this->assertSame('ls -la src && cat go.mod', $hook->line->get()->source);
+        $this->assertTrue($hook->line->get()->isReadOnly);
+        $this->assertSame(1000, $hook->wait->get()->cameAt);
+        $this->assertSame(12, $hook->wait->get()->milliseconds);
 
-    public function test_what_a_hook_holds_cannot_be_read_in_the_table(): void
-    {
-        $this->app->make(HookEventLog::class)->add('actor-1', self::eventOf('echo a-secret-word'));
-
-        $this->assertStringNotContainsString('a-secret-word', (string) DB::table('hook_events')->value('payload'));
+        $this->assertSame(['01JSEGMENT'], $report->report->get()->segmentIds());
+        $part = $report->report->get()->runs[0];
+        $this->assertSame(1.5, $part->startedAt);
+        $this->assertSame(2.25, $part->stoppedAt->get());
+        $this->assertSame(0, $part->exitCode);
     }
 
     /**

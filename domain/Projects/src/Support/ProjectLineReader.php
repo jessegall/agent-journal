@@ -9,8 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Overview\ShortList;
 use App\Engine\Sessions\Contracts\DriverRunContract;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Contracts\OpenRunReader;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
@@ -22,7 +21,7 @@ use Domain\Projects\Models\ProjectFolderAgent;
 final readonly class ProjectLineReader
 {
     public function __construct(
-        private DriverRunStore $runs,
+        private OpenRunReader $runs,
         private FolderAgentReader $folderAgents,
         private WorkingProjectReader $projects,
     ) {}
@@ -50,7 +49,7 @@ final readonly class ProjectLineReader
      */
     public function linesFor(string $actorId): array
     {
-        $run = $this->runs->findFirst(DriverRunFilters::byActors($actorId)->open()->withMachineRun());
+        $run = $this->runs->openRunOf($actorId);
 
         if ($run->filterNot(self::worksInContainer(...))->isDefined()) {
             return $this->workedLinesFor($actorId);

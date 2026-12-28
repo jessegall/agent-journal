@@ -369,7 +369,6 @@ readonly isRunning: boolean,
 readonly exitCode: number,
 readonly status: string,
 readonly startedAt: string,
-readonly finishedAt: string | null,
 readonly isOutOfMemory: boolean,
 };
 export type ContainerSummary = {
@@ -2230,11 +2229,15 @@ readonly isOpen: boolean,
 export type ProcessItemData = {
 readonly id: string,
 readonly name: string,
+readonly type: string,
+readonly command: string,
+readonly emptyText: string,
+readonly lane: string | null,
 readonly memory: ProcessMemoryData | null,
 readonly facts: string,
 readonly state: ProcessStateData,
+readonly iconStatus: IconStatus,
 readonly hasEnded: boolean,
-readonly href: string,
 readonly stop: PageActionData | null,
 };
 export type ProcessLane = 'short' | 'long' | 'outside' | 'elsewhere';
@@ -2243,6 +2246,7 @@ readonly items: ProcessItemData[],
 readonly slots: string,
 readonly hasOlder: boolean,
 readonly emptyText: string,
+readonly openedId: string | null,
 };
 export type ProcessListFilter = 'pending' | 'all';
 export type ProcessLocation = {
@@ -2260,14 +2264,13 @@ export type ProcessMemoryData = {
 readonly words: string,
 readonly source: string,
 };
-export type ProcessOutputData = {
-readonly process: ProcessItemData,
-readonly command: string,
-readonly output: string | null,
-readonly emptyText: string,
+export type ProcessMemoryNeed = {
+readonly estimate: number,
+readonly repeatKey: string | null,
+readonly terminalActorId: string | null,
+readonly worksInContainer: boolean,
 };
 export type ProcessOutputPage = {
-processOutput: ProcessOutputData,
 processes: ProcessListData,
 title: string,
 section: SettingGroupData,
@@ -3342,6 +3345,10 @@ readonly title: string,
 readonly note: string,
 readonly items: ListPageItemData[],
 };
+export type SharedFiles = {
+readonly key: string,
+readonly areOwn: boolean,
+};
 export type ShellCallProgress = {
 readonly segments: ShellSegmentTime[],
 };
@@ -3498,7 +3505,6 @@ readonly stoppedAt: string,
 readonly key: string | null,
 readonly writtenAt: string | null,
 readonly textId: string | null,
-readonly textsBefore: string[],
 readonly start: number,
 readonly writtenLength: number,
 readonly pieces: string[],
@@ -3944,7 +3950,7 @@ readonly path: string,
 readonly mounts: Mount[],
 readonly hasDriverTools: boolean,
 readonly key: string | null,
-readonly startKey: string | null,
+readonly sharedFiles: SharedFiles | null,
 };
 export type WrapQuestionData = {
 readonly command: string,

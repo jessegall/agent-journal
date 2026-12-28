@@ -87,7 +87,6 @@ use Domain\Chat\Http\Menus\TerminalCommandMenu;
 use Domain\Chat\Http\Pages\AgentMessagesPage;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
-use Domain\Chat\Http\Pages\ChatListedProcessPage;
 use Domain\Chat\Http\Pages\ChatNewPage;
 use Domain\Chat\Http\Pages\ChatProcessesPage;
 use Domain\Chat\Http\Pages\ChatProcessPage;
@@ -107,6 +106,7 @@ use Domain\Chat\Listeners\BoxAgentMessage;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\ForgetChatMembership;
+use Domain\Chat\Listeners\ForgetStartedAgent;
 use Domain\Chat\Listeners\GiveChatsToHeir;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
@@ -158,6 +158,7 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
 use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentLinked;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\Events\WorkMessageCreated;
 use Domain\Core\Inboxes\Events\InboxDeleted;
@@ -237,7 +238,6 @@ use Override;
         ChatTerminalPage::class,
         ChatProcessPage::class,
         ChatProcessesPage::class,
-        ChatListedProcessPage::class,
         ChatFileEditsPage::class,
     ],
     extensions: [
@@ -329,6 +329,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             ],
             ShellSegmentStarted::class => [LogAgentShellSegment::class],
             AgentEvent::class => [ShowStartedAgentWork::class],
+            AgentLinked::class => [ForgetStartedAgent::class],
             AgentStartEvent::class => [ShowAgentTurn::class, ShowStartedAgentWork::class],
             AgentWaitChangeEvent::class => [ShowStartedAgentWork::class],
             SessionReplyPrepared::class => [MarkSessionCompaction::class, MarkSessionStart::class],

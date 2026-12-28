@@ -54,4 +54,11 @@ interface AgentAssignmentContract extends ApiRecord
      * @var Option<string>
      */
     public Option $workspaceMode { get; }
+
+    /**
+     * Why the child agent went to the machine it is on; none for one that was given no machine.
+     *
+     * @var Option<string>
+     */
+    public Option $placement { get; }
 }

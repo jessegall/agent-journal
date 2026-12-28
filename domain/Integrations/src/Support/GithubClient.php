@@ -99,7 +99,7 @@ final readonly class GithubClient
         $github = $this->github();
         $response = $this->client->get($github, ServiceRequest::record("repos/{$repository}"), $token);
 
-        return $response->successful() && ($this->client->objectOf($github, $response)['private'] ?? false) === true;
+        return $response->successful() && data_get($this->client->objectOf($github, $response), 'private') === true;
     }
 
     /**
@@ -118,9 +118,10 @@ final readonly class GithubClient
             return new None();
         }
 
-        $canWrite = $this->client->objectOf($github, $response)['permissions']['push'] ?? true;
+        $canPush = self::canPushTo($this->client->objectOf($github, $response));
+        $rights = $canPush ? RepositoryRights::Write : RepositoryRights::Read;
 
-        return new Some($canWrite === true ? RepositoryRights::Write : RepositoryRights::Read);
+        return new Some($rights);
     }
 
     /**
@@ -189,7 +190,9 @@ final readonly class GithubClient
             $token,
         );
 
-        return $this->previewAt($token, $repository, $default, RepositoryImportRefused::empty($repository));
+        $refusal = RepositoryImportRefused::branchGone($repository, $default);
+
+        return $this->previewAt($token, $repository, $default, $refusal);
     }
 
     /**
@@ -204,7 +207,7 @@ final readonly class GithubClient
     {
         // GitHub answers this read with every branch at once, where its list of branches gives a hundred at a time.
         $read = ServiceRequest::list("repos/{$repository}/git/matching-refs/heads/", []);
-        $listed = $this->responseTo($read, $token, RepositoryImportRefused::listingFailed());
+        $listed = $this->gitDataAt($read, $token, RepositoryImportRefused::listingFailed())->getOrElse([]);
 
         return array_values(array_map($this->branchOf(...), $listed));
     }
@@ -264,7 +267,7 @@ final readonly class GithubClient
                 'full_name' => $repository['full_name'],
                 'private' => $repository['private'],
                 'updated_at' => $repository['updated_at'],
-                'can_push' => $repository['permissions']['push'] ?? true,
+                'can_push' => self::canPushTo($repository),
             ];
         }
 
@@ -342,9 +345,50 @@ final readonly class GithubClient
         #[SensitiveParameter] string $token,
         RepositoryImportRefused $refusal,
     ): array {
-        $github = $this->github();
-        $response = $this->client->get($github, $read, $token);
+        $response = $this->client->get($this->github(), $read, $token);
 
+        return $this->objectIn($response, $refusal);
+    }
+
+    /**
+     * What GitHub answers to a read of the Git data of a repository; none for one without a commit, which it calls a
+     * conflict.
+     *
+     * @param  ServiceRequest  $read
+     * @param  string  $token
+     * @param  RepositoryImportRefused  $refusal
+     * @return Option<array<array-key, mixed>>
+     */
+    private function gitDataAt(
+        ServiceRequest $read,
+        #[SensitiveParameter] string $token,
+        RepositoryImportRefused $refusal,
+    ): Option {
+        $response = $this->client->get($this->github(), $read, $token);
+
+        return Option::when(! $response->conflict(), fn (): array => $this->objectIn($response, $refusal));
+    }
+
+    /**
+     * Whether the token may push to the repository as GitHub answered it; one that does not say so takes a push.
+     *
+     * @param  array<array-key, mixed>  $repository
+     * @return bool
+     */
+    private static function canPushTo(array $repository): bool
+    {
+        return data_get($repository, 'permissions.push', true) === true;
+    }
+
+    /**
+     * The object GitHub answered with; refused when the token is no longer good, and with the refusal given otherwise.
+     *
+     * @param  Response  $response
+     * @param  RepositoryImportRefused  $refusal
+     * @return array<array-key, mixed>
+     */
+    private function objectIn(Response $response, RepositoryImportRefused $refusal): array
+    {
         if ($response->unauthorized()) {
             throw RepositoryImportRefused::tokenExpired();
         }
@@ -353,11 +397,12 @@ final readonly class GithubClient
             throw $refusal;
         }
 
-        return $this->client->objectOf($github, $response);
+        return $this->client->objectOf($this->github(), $response);
     }
 
     /**
-     * The branch of the repository and the commit at its tip; refused with the refusal given when it is not there.
+     * The branch of the repository and the commit at its tip, none for an empty repository; refused with the refusal given
+     * when it is not there.
      */
     private function previewAt(
         #[SensitiveParameter] string $token,
@@ -366,12 +411,12 @@ final readonly class GithubClient
         RepositoryImportRefused $refusal,
     ): RepositoryPreviewData {
         $path = "repos/{$repository}/git/ref/heads/".rawurlencode($branch);
-        $reference = $this->responseTo(ServiceRequest::record($path), $token, $refusal);
+        $reference = $this->gitDataAt(ServiceRequest::record($path), $token, $refusal);
 
         return RepositoryPreviewData::from([
             'repository' => $repository,
             'branch' => $branch,
-            'commit' => $this->commitOf($reference),
+            'commit' => $reference->map($this->commitOf(...)),
         ]);
     }
 

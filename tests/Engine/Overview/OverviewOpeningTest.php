@@ -18,6 +18,8 @@ use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Tests\Support\StartsPlans;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -25,6 +27,7 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -35,6 +38,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(OverviewReader::class)]
 final class OverviewOpeningTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAgentProjects;
     use SeedsAssignments;
     use StartsPlans;
@@ -62,6 +66,25 @@ final class OverviewOpeningTest extends EngineTestCase
         $this->assertStringContainsString('title: Fix the gate', $texts[1]);
         $this->assertStringContainsString('title: Paint the house', $texts[2]);
         $this->assertStringContainsString('The gate squeaks.', $texts[3]);
+    }
+
+    public function test_whether_an_agent_has_an_overview_is_known_from_the_first_section_that_holds_something(): void
+    {
+        $this->actor();
+
+        $overview = $this->app->make(OverviewReader::class);
+        $agent = $this->agentActor();
+
+        $this->assertSame([], $overview->textsFor($agent));
+        $this->assertFalse($overview->hasTextFor($agent));
+
+        $skill = CreateSkillData::new(name: 'Tasks', description: 'Read first.', body: 'All.', isRequired: true);
+
+        $this->dispatch(new CreateSkillCommand($skill));
+
+        $memories = $this->queriesOn('memories', fn () => $this->assertTrue($overview->hasTextFor($agent)));
+
+        $this->assertSame([], $memories);
     }
 
     /**

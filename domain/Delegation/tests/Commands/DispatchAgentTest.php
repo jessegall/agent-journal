@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Tests\Commands;
 
+use Tests\Support\Attributes\WritesRecords;
+use Illuminate\Database\UniqueConstraintViolationException;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Sessions\CurrentRun;
@@ -19,6 +21,8 @@ use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -98,6 +102,42 @@ final class DispatchAgentTest extends EngineTestCase
         );
 
         $this->assertCount(1, $forActiveRun, implode("\n", $queries));
+    }
+
+    #[WritesRecords('A request that is stored between the look and the write of the same one.')]
+    public function test_the_same_request_sent_twice_at_once_starts_one_agent(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $run = DriverRun::query()->findOrFail($this->mountedRunOf($host, 'claude'))->asResource();
+        $profile = $this->profile(['driver' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low']);
+        $command = new DispatchAgentCommand($profile->id, DispatchAgentData::new('Ada', 'Review the routes.'));
+
+        $dispatch = fn (): DispatchedAgentData => $this->asActor($host, function () use ($run, $command): DispatchedAgentData {
+            $this->app->make(CurrentRun::class)->enter($run);
+
+            return $this->dispatch($command);
+        });
+
+        $first = $dispatch();
+        $assignments = DB::table('agent_assignments');
+        $digest = $assignments->value('request_digest');
+
+        // The second one looks before the first is there, and writes its assignment after it.
+        $assignments->update(['request_digest' => 'not there yet']);
+
+        DB::listen(static function (QueryExecuted $query) use ($digest): void {
+            if (str_starts_with($query->sql, 'insert into "messages"')) {
+                DB::table('agent_assignments')->update(['request_digest' => $digest]);
+            }
+        });
+
+        // The bus does a command again that the unique index refused.
+        $this->assertThrows($dispatch, UniqueConstraintViolationException::class);
+        DB::table('agent_assignments')->update(['request_digest' => $digest]);
+
+        $this->assertSame($first->agentId, $dispatch()->agentId);
+        $this->assertDatabaseCount('agent_assignments', 1);
+        $this->assertDatabaseCount('messages', 1);
     }
 
     public function test_a_child_reaches_what_its_own_profile_was_given_and_nothing_of_its_parent(): void

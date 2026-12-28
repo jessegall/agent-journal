@@ -23,6 +23,8 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Mcp\JournalServer;
+use Domain\Chat\Broadcasts\ChatAgentWordsWritten;
+use Domain\Chat\Tests\Support\PlaysWrittenTurns;
 use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -32,7 +34,6 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Enums\Reaction;
-use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\MessageFilters;
@@ -58,6 +59,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ClosingWordsState::class)]
 final class ClosingWordsStateTest extends EngineTestCase
 {
+    use PlaysWrittenTurns;
     use SeedsAccounts;
     use SeedsInbox;
     use SeedsOutsiders;
@@ -201,7 +203,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         );
     }
 
-    public function test_what_the_agent_wrote_before_someone_elses_message_stands_before_it(): void
+    public function test_a_text_that_began_before_someone_elses_message_stays_whole_above_it(): void
     {
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
@@ -231,10 +233,27 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([
             'Rename the folder.',
             'I look at the folder.',
-            'It is there.',
+            "It is there.\nNow it is called notes.",
             'Call it notes.',
-            'Now it is called notes.',
         ], array_column($this->messagesOf($chat), 'body'));
+    }
+
+    public function test_each_text_of_a_turn_stands_where_the_agent_wrote_it_live_and_after_a_reload(): void
+    {
+        Event::fake([ChatAgentWordsWritten::class]);
+
+        $run = $this->startedClaudeChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $texts = $this->app->make(RunTextLog::class);
+
+        $say = static fn (string $words) => $texts->add($origin, RunTextPieceData::new($words, 0, $words));
+
+        $this->playTurn($origin, $chat->inbox_id, $chat->owner_id, $say);
+
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::LAST_WORDS]);
+
+        $this->assertStandsInOrder($chat->inbox_id);
     }
 
     public function test_with_someone_of_another_journal_in_the_chat_only_the_closing_words_are_written(): void
@@ -283,47 +302,6 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([self::CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
     }
 
-    public function test_what_the_agent_wrote_stands_there_once_when_the_message_after_it_is_sent_again(): void
-    {
-        $run = $this->startedChat();
-        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
-        $texts = $this->app->make(RunTextLog::class);
-        $origin = DriverRun::query()->findOrFail($run->id)->origin();
-
-        $send = fn () => $this->asActor(
-            $chat->owner_id,
-            fn () => $this->domain(InboxesApi::class)->send($chat->inbox_id, 'Call it notes.'),
-        );
-
-        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
-
-        $texts->add($origin, RunTextPieceData::new('first', 0, 'I look at the folder.'));
-
-        $isCutOff = true;
-
-        // The request ends right after the text is stored, before the journal knows that it stands in a message.
-        Event::listen(MessageCreated::class, static function () use (&$isCutOff): void {
-            if ($isCutOff) {
-                throw new RuntimeException('The request took too long.');
-            }
-        });
-
-        $this->assertThrows($send, RuntimeException::class);
-
-        $isCutOff = false;
-
-        $texts->add($origin, RunTextPieceData::new('last', 0, 'It is there.'));
-
-        $send();
-
-        $this->assertSame(
-            ['Rename the folder.', 'I look at the folder.', 'It is there.', 'Call it notes.'],
-            array_column($this->messagesOf($chat), 'body'),
-        );
-
-        $this->assertSame([], $texts->textsOf($origin));
-    }
-
     public function test_what_the_agent_wrote_also_stands_before_a_message_someone_else_sends_with_the_tool(): void
     {
         $run = $this->startedChat();
@@ -338,6 +316,8 @@ final class ClosingWordsStateTest extends EngineTestCase
             'to' => $chat->inbox_id,
             'body' => 'Call it notes.',
         ])->assertHasNoErrors());
+
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'I look at the folder.']);
 
         $this->assertSame(
             ['Rename the folder.', 'I look at the folder.', 'Call it notes.'],
@@ -829,7 +809,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => "{$report}\n\nMemory kept."]);
 
         $this->assertSame(
-            ['Rename the folder.', 'I keep a memory.', $report, 'Memory kept.'],
+            ['Rename the folder.', $report, 'I keep a memory.', 'Memory kept.'],
             array_column($this->messagesOf($chat), 'body'),
         );
     }
@@ -1016,7 +996,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame(['I look.'], array_column($this->messagesOf($chat), 'body'));
     }
 
-    public function test_a_turn_whose_last_words_stand_in_a_message_already_writes_nothing_more(): void
+    public function test_a_turn_whose_last_words_began_before_a_message_of_someone_else_ends_above_it_once(): void
     {
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();

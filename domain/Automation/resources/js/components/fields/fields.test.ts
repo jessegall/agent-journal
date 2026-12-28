@@ -2,11 +2,12 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Select from "@components/form/Select.vue";
-import type { AutomationIntegrationData, ChatAutomationChoicesData } from "@generated/types/automation";
+import type { AutomationIntegrationData, ChatAutomationChoicesData, CheckResultData } from "@generated/types/automation";
 import type { CreationFieldData } from "@generated/types/core";
 
 const choose = vi.fn();
 const post = vi.fn();
+const listen = vi.fn<(event: string, listener: (payload: { trial: string; result: CheckResultData }) => void) => void>();
 
 vi.mock("@inertiajs/vue3", async (original) => ({
     ...(await original<typeof import("@inertiajs/vue3")>()),
@@ -14,6 +15,7 @@ vi.mock("@inertiajs/vue3", async (original) => ({
 }));
 
 vi.mock("@shared/usePageActions", () => ({ useHostedActions: () => ({ choose, linkOf: () => undefined }) }));
+vi.mock("@shared/useViewerEvent", () => ({ useViewerEvent: listen }));
 
 const { default: WhenFields } = await import("./WhenFields.vue");
 const { default: DoFields } = await import("./DoFields.vue");
@@ -88,6 +90,7 @@ function select(shown: ReturnType<typeof mount>, mark: string, value: string | n
 
 beforeEach(() => {
     choose.mockClear();
+    listen.mockClear();
     post.mockReset().mockResolvedValue({ times: [] });
 });
 
@@ -146,11 +149,21 @@ describe("when an automation runs", () => {
 
         expect(optionsOf(shown.findAllComponents(Select)[1]).map(({ value }) => value)).toContain(45);
 
-        post.mockResolvedValue({ status: "passing", output: "42 passed", reason: null });
         await shown.get("[data-preview-check]").trigger("click");
         await flushPromises();
 
-        expect(post).toHaveBeenCalledWith({ place: "inbox:c1", target: "project:p1", command: "npm test" });
+        expect(post).toHaveBeenCalledWith({ place: "inbox:c1", target: "project:p1", command: "npm test", trial: expect.any(String) });
+        expect(shown.get("[role=status]").text()).toContain("Running");
+
+        const [request] = post.mock.lastCall!;
+        const [, receive] = listen.mock.lastCall!;
+        const result = { status: "passing", output: "42 passed", reason: "", exitCode: 0 } as CheckResultData;
+        receive({ trial: "other", result });
+        await flushPromises();
+        expect(shown.get("[role=status]").text()).toContain("Running");
+
+        receive({ trial: request.trial, result });
+        await flushPromises();
         expect(shown.get("[role=status]").text()).toContain("Passed");
         expect(shown.text()).toContain("42 passed");
     });

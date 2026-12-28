@@ -2,20 +2,43 @@
 # Shows the connected machine's state while its worker runs beside it.
 set -eu
 
+STATUS_REST_AFTER=60
+STATUS_REST_SECONDS=5
+
 show_changes() {
-    local state=$1 last='' text
+    local state=$1 last='' quiet=0 delay
     while kill -0 "$worker_pid" 2> /dev/null; do
-        text=$(cat "$state/status" 2> /dev/null) || text=''
+        read_status "$state/status"
         if [ -n "$text" ] && [ "$text" != "$last" ]; then
             printf '%s\n\n%s\n' "$text" @STOP@
             last=$text
+            quiet=0
         fi
-        sleep 1
+
+        delay=1
+        [ "$quiet" -lt "$STATUS_REST_AFTER" ] || delay=$STATUS_REST_SECONDS
+        sleep "$delay"
+        quiet=$((quiet + delay))
     done
-    text=$(cat "$state/status" 2> /dev/null) || text=''
+    read_status "$state/status"
     if [ -n "$text" ] && [ "$text" != "$last" ]; then
         printf '%s\n' "$text"
     fi
+}
+
+# Reads the whole status, including interior blank lines.
+read_status() {
+    local line pending='' newline='
+'
+    text=''
+    while IFS= read -r line || [ -n "$line" ]; do
+        if [ -z "$line" ]; then
+            pending="$pending$newline"
+        else
+            text="$text$pending$line"
+            pending=$newline
+        fi
+    done 2> /dev/null < "$1" || :
 }
 
 claim_window() {
@@ -203,11 +226,11 @@ read_window_files() {
 
 main() {
     local file=$1 folder=${1%/*} worker_pid='' window_lock status=0 menu_ready=no
-    local worker_temp=${TMPDIR:-/tmp} state="$folder/state"
+    local worker_temp=${TMPDIR:-/tmp} state="$folder/state" text
     window_lock="$folder/window"
     JOURNAL_BUNDLE="$folder/menu"
     umask 077
-    PATH="$folder/bin:$PATH:$HOME/.local/bin:$HOME/.claude/local:/opt/homebrew/bin:/usr/local/bin"
+    PATH="$folder/bin:$PATH:$HOME/.local/bin:$HOME/.claude/local:$HOME/.bun/bin:$HOME/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin"
     export PATH
     mkdir -p "$state"
     claim_window "$window_lock" || return 1

@@ -9,8 +9,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Contracts\OpenRunReader;
+use App\Engine\States\Contracts\CurrentWalk;
 use Closure;
 use Domain\Projects\Contracts;
 use Domain\Projects\Contracts\WorkingProjectSource;
@@ -23,13 +23,28 @@ use Override;
  */
 final readonly class WorkingProjectReader implements Contracts\WorkingProjectReader
 {
-    public function __construct(private Journal $journal, private DriverRunStore $runs) {}
+    public function __construct(
+        private Journal $journal,
+        private OpenRunReader $runs,
+        private CurrentWalk $walk,
+    ) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function projectOf(string $actorId): Option
+    {
+        return $this->walk->remember("working-project:{$actorId}", fn (): Option => $this->readProjectOf($actorId));
+    }
+
+    /**
+     * The id of the project the agent works in, as it stands now.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    private function readProjectOf(string $actorId): Option
     {
         $found = $this->elsewhere(static fn (WorkingProjectSource $source): Option => $source->projectIdOf($actorId));
 
@@ -141,7 +156,7 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
      */
     private function projectOfRunOf(string $actorId): Option
     {
-        return $this->runs->findFirst(DriverRunFilters::byActors($actorId)->open())
+        return $this->runs->openRunOf($actorId)
             ->flatMap(static fn (DriverRunContract $run): Option => ProjectCheckout::query()->forRun($run)->option())
             ->map(static fn (ProjectCheckout $checkout): string => $checkout->project_id);
     }

@@ -51,16 +51,16 @@ final class CreateProjectData extends CommandData
      * @param  string  $name
      * @param  bool  $startsRepository
      * @param  string|Optional  $remote
-     * @param  string|Option<string>|null  $folder
-     * @param  string|Option<string>|null  $branch
+     * @param  string|Option<string>  $folder
+     * @param  string|Option<string>  $branch
      * @return static
      */
     public static function new(
         string $name,
         bool $startsRepository = false,
         string|Optional $remote = new Optional(),
-        string|Option|null $folder = null,
-        string|Option|null $branch = null,
+        string|Option $folder = new None(),
+        string|Option $branch = new None(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

@@ -81,6 +81,7 @@ use Throwable;
 abstract class EngineTestCase extends TestCase
 {
     use RefreshDatabase;
+    use SeedsHookEvents;
 
     private EventFake $events;
 

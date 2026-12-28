@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests;
 
 use Domain\Terminals\Data\ContinuationProofData;
+use Domain\Terminals\Support\TerminalSecret;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -34,8 +35,10 @@ final class ReconnectTerminalChatRequest extends TerminalChatRequest
     public function proof(): ContinuationProofData
     {
         $secret = $this->string('secret')->value();
+        $digest = TerminalSecret::digestOf($secret);
+        $version = $this->integer('version');
 
-        return ContinuationProofData::new(hash('sha256', $secret), $this->integer('version'));
+        return ContinuationProofData::new($digest, $version);
     }
 
     /**

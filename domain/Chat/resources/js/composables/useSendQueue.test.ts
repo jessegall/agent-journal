@@ -65,7 +65,6 @@ function openQueue(afterStop = (goOn: () => void): void => goOn()): ReturnType<t
                 entries: () => [],
                 changeMessage: vi.fn(),
                 editingKey: () => null,
-                hasReply: () => false,
                 afterStop,
                 onSend: vi.fn(),
             });

@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 
 /**
@@ -64,6 +65,11 @@ final class TurnTextStream
      */
     private bool $isHidden = false;
 
+    /**
+     * When the text in hand began.
+     */
+    private CarbonImmutable $startedAt;
+
     private Carbon $passedAt;
 
     /**
@@ -73,6 +79,7 @@ final class TurnTextStream
     public function __construct(private readonly RunOrigin $origin, private readonly array $receivers)
     {
         $this->type = None::create();
+        $this->startedAt = CarbonImmutable::now();
         $this->passedAt = Carbon::now();
     }
 
@@ -84,6 +91,7 @@ final class TurnTextStream
         $this->passOn($this->wholeWords());
 
         $this->type = Some::create($type);
+        $this->startedAt = CarbonImmutable::now();
         $this->number++;
         $this->position = 0;
         $this->words = [];
@@ -163,7 +171,7 @@ final class TurnTextStream
     {
         $this->position++;
 
-        $piece = new TurnTextPiece($type, $this->number, $this->position, $words);
+        $piece = new TurnTextPiece($type, $this->number, $this->position, $words, $this->startedAt);
 
         foreach ($this->receivers as $receiver) {
             $receiver->receive($this->origin, $piece);

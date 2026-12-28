@@ -10,6 +10,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
+use App\Http\Data\ReaderSectionData;
 use Domain\Toolkits\Contracts\ToolkitChoiceSource;
 use Domain\Toolkits\Models\ToolkitImage;
 
@@ -18,6 +19,8 @@ use Domain\Toolkits\Models\ToolkitImage;
  */
 final readonly class ToolkitChoiceReader
 {
+    private const int IMAGES_LIMIT = 20;
+
     public function __construct(private Journal $journal, private AccountProviderRegistry $providers) {}
 
     /**
@@ -62,16 +65,15 @@ final readonly class ToolkitChoiceReader
     }
 
     /**
-     * Each image that uses the entry as a line of the entry's page.
-     *
-     * @param  string  $key
-     * @return list<ReaderLineData>
+     * The first images that use the entry and the total number using it.
      */
-    public function linesOf(string $key): array
+    public function imageSectionOf(string $key): ReaderSectionData
     {
+        $using = ToolkitImage::query()->usingKey($key);
+        $images = $using->clone()->orderedByName()->limit(self::IMAGES_LIMIT)->get(['id', 'name', 'status']);
         $lines = [];
 
-        foreach (ToolkitImage::query()->usingKey($key)->orderedByName()->get() as $image) {
+        foreach ($images as $image) {
             $lines[] = ReaderLineData::from([
                 'text' => $image->name,
                 'note' => $image->status->label(),
@@ -79,7 +81,17 @@ final readonly class ToolkitChoiceReader
             ]);
         }
 
-        return $lines;
+        $shown = count($lines);
+        $total = $shown === self::IMAGES_LIMIT ? max($shown, $using->count()) : $shown;
+
+        if ($total > $shown) {
+            $remaining = $total - $shown;
+            $text = trans_choice('toolkits.reader.images_more', $remaining);
+
+            $lines[] = ReaderLineData::from(['text' => $text]);
+        }
+
+        return ReaderSectionData::withTotal(__('toolkits.reader.images'), $lines, $total);
     }
 
     /**

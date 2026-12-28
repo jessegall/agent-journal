@@ -49,12 +49,14 @@ final readonly class SetupOptionReader implements Contracts\SetupOptionReader
     }
 
     /**
-     * Every way to connect a project.
+     * Every way to connect a project that works where the user is.
      *
      * @return list<SetupOption>
      */
     private function ways(): array
     {
-        return $this->journal->extensions()->implementing(SetupOption::class)->make();
+        $ways = $this->journal->extensions()->implementing(SetupOption::class)->make();
+
+        return array_values(array_filter($ways, static fn (SetupOption $way): bool => $way->isOffered()));
     }
 }

@@ -24,18 +24,6 @@ final class RepositoryImportRefused extends DomainRefusal
     }
 
     /**
-     * The refusal of a repository without a commit, which has nothing to clone.
-     */
-    public static function empty(string $repository): self
-    {
-        return new self(
-            'import.empty',
-            __('integrations.repository_import_refused.empty', ['repository' => $repository]),
-            'repository',
-        );
-    }
-
-    /**
      * The refusal of a branch the repository does not have, or no longer.
      */
     public static function branchGone(string $repository, string $branch): self

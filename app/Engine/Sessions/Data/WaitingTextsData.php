@@ -222,16 +222,6 @@ final class WaitingTextsData extends JournalData
     }
 
     /**
-     * When the first text that stays or waits was written; none when unknown.
-     *
-     * @return Option<string>
-     */
-    public function since(): Option
-    {
-        return self::earliestOf($this->stayingSince, $this->waitingSince);
-    }
-
-    /**
      * Whether the agent sent a reply after that time without other work between.
      */
     public function isRepliedAfter(string $time): bool

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Docker;
 
 use App\Drivers\DockerDriverLauncher;
-use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
@@ -74,13 +73,15 @@ final class ProjectDockerRunnerTest extends EngineTestCase
     {
         $agent = $this->dockerWriter();
 
-        $this->runner()->prepareTurn($this->startOf($agent), 'container-1');
+        $this->startAgent($agent);
 
-        $this->assertSame(1, $this->dockerStores()->heldBy('container-1')->count());
+        $container = $this->useDocker($agent);
 
-        $this->runner()->beforeRemoval('container-1');
+        $this->assertSame(1, $this->dockerStores()->heldBy($container)->count());
 
-        $this->assertSame(0, $this->dockerStores()->heldBy('container-1')->count());
+        $this->runner()->beforeRemoval($container);
+
+        $this->assertSame(0, $this->dockerStores()->heldBy($container)->count());
         $this->assertSame(1, $this->dockerStores()->count());
     }
 
@@ -89,13 +90,15 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $agent = $this->dockerWriter();
         $projectId = $this->checkoutOf($agent)->project_id;
 
-        $this->runner()->prepareTurn($this->startOf($agent), 'container-1');
+        $this->startAgent($agent);
 
-        Project::updating(fn () => $this->runner()->beforeRemoval('container-1'));
+        $container = $this->useDocker($agent);
+
+        Project::updating(fn () => $this->runner()->beforeRemoval($container));
 
         $this->dispatch(new UpdateProjectCommand($projectId, UpdateProjectData::new('Garden planner')));
 
-        $this->assertSame(0, $this->dockerStores()->heldBy('container-1')->count());
+        $this->assertSame(0, $this->dockerStores()->heldBy($container)->count());
     }
 
     public function test_the_writers_agent_container_mounts_its_folders_docker_and_holds_it(): void
@@ -104,6 +107,8 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $checkout = $this->checkoutOf($agent);
         $root = storage_path('framework/testing/project-docker');
         $docker = $this->startAgent($agent);
+
+        $this->useDocker($agent);
 
         $folder = "{$root}/{$checkout->storage_id}/{$checkout->generation}/socket";
         $socketFolder = Mount::readOnly($folder, '/run/project-docker');
@@ -117,7 +122,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertTrue($daemonStart->runsDocker);
         $this->assertTrue($daemonStart->limit->isDefined());
         $this->assertEquals($agentStart->limit, $daemonStart->limit);
-        $this->assertEquals($this->startOf($agent)->mounts, array_slice($daemonStart->mounts, -2));
+        $this->assertContainsEquals(Mount::writable('/projects/atlas', '/projects/current'), $daemonStart->mounts);
         $this->assertSame($agentId, $daemonStart->networkOf->get());
         $this->assertSame(1, $this->dockerStores()->heldBy($agentId)->count());
 
@@ -139,8 +144,11 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $terminal = $this->app->make(DockerDriverLauncher::class)->startTerminal($this->startOf($agent));
 
         $terminalStart = $this->startedNamed($docker, 'journal-run-');
-        $daemonStart = $this->startedNamed($docker, 'journal-project-docker-');
         $terminalId = $this->idOf($docker, $terminalStart);
+
+        $this->runner()->startFor($agent, $terminalId);
+
+        $daemonStart = $this->startedNamed($docker, 'journal-project-docker-');
 
         $this->assertSame(['1000'], $terminalStart->groups);
         $this->assertSame($terminalId, $daemonStart->networkOf->get());
@@ -151,16 +159,44 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertSame(0, $this->dockerStores()->heldBy($terminalId)->count());
     }
 
+    public function test_agents_that_use_no_docker_start_none_and_the_first_command_has_the_door_ask_for_it(): void
+    {
+        $agent = $this->dockerWriter();
+        $docker = $this->startAgent($agent);
+        $containerId = $this->agentContainerId($docker);
+
+        $this->assertSame([], $this->startsNamed($docker, 'journal-project-docker-'));
+        $this->assertSame([], $this->startsNamed($docker, 'journal-link-key-check-'));
+        $this->assertSame(0, $this->dockerStores()->count());
+
+        $this->assertSame(['run-token'], $this->doorTokensIn($docker, $containerId));
+
+        $this->useDocker($agent);
+        $this->startAgent($agent);
+
+        $this->assertCount(1, $this->startsNamed($docker, 'journal-project-docker-'));
+        $this->assertCount(1, $this->doorTokensIn($docker, $containerId));
+    }
+
+    public function test_the_container_of_another_agent_gets_no_docker(): void
+    {
+        $agent = $this->dockerWriter();
+        $other = $this->dockerWriter('/projects/borealis');
+        $docker = $this->startAgent($agent);
+
+        $this->runner()->startFor($other, $this->agentContainerId($docker));
+
+        $this->assertSame([], $this->startsNamed($docker, 'journal-project-docker-'));
+    }
+
     public function test_a_folder_that_holds_a_link_key_gets_no_docker_and_its_store_says_why(): void
     {
         $agent = $this->dockerWriter();
-        $docker = $this->app->make(DockerService::class);
-
-        $this->assertInstanceOf(SeenDocker::class, $docker);
+        $docker = $this->startAgent($agent);
 
         $docker->exitCode = 3;
 
-        $this->runner()->prepareTurn($this->startOf($agent), 'container-1');
+        $this->useDocker($agent);
 
         $store = $this->dockerStores()->firstOrFail();
 
@@ -173,6 +209,9 @@ final class ProjectDockerRunnerTest extends EngineTestCase
     {
         $agent = $this->dockerWriter();
         $docker = $this->startAgent($agent);
+
+        $this->useDocker($agent);
+
         $firstDaemon = $this->startedNamed($docker, 'journal-project-docker-');
 
         $this->travel(10)->minutes();
@@ -187,6 +226,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertSame(1, $this->dockerStores()->count());
 
         $this->startAgent($agent);
+        $this->useDocker($agent);
 
         $nextDaemon = $this->startedNamed($docker, 'journal-project-docker-');
 
@@ -196,7 +236,11 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
     public function test_a_started_docker_clears_nameless_images_and_old_build_cache_but_never_a_volume(): void
     {
-        $docker = $this->startAgent($this->dockerWriter());
+        $agent = $this->dockerWriter();
+        $docker = $this->startAgent($agent);
+
+        $this->useDocker($agent);
+
         $daemonId = $this->idOf($docker, $this->startedNamed($docker, 'journal-project-docker-'));
 
         $inDaemon = array_filter($docker->execs, static fn (array $exec): bool => $exec['containerId'] === $daemonId);
@@ -213,7 +257,9 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $borealis = $this->dockerWriter('/projects/borealis');
         $docker = $this->startAgent($atlas);
 
+        $this->useDocker($atlas);
         $this->startAgent($borealis);
+        $this->useDocker($borealis);
 
         $daemons = array_values($this->startsNamed($docker, 'journal-project-docker-'));
         $writers = array_values($this->startsNamed($docker, 'journal-agent-'));
@@ -233,16 +279,47 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $project = Project::query()->findOrFail($this->checkoutOf($writer)->project_id);
         $copyWriter = $this->copyWriter($project);
 
-        $this->runner()->prepareTurn($this->startOf($writer), 'container-1');
-        $this->runner()->prepareTurn($this->startOf($copyWriter), 'container-2');
+        $this->startAgent($writer);
+        $this->startAgent($copyWriter);
+
+        $first = $this->useDocker($writer);
+        $second = $this->useDocker($copyWriter);
 
         $folder = $this->runner()->folderFor($this->startOf($writer))->get();
         $copyFolder = $this->runner()->folderFor($this->startOf($copyWriter))->get();
 
         $this->assertNotSame($folder, $copyFolder);
         $this->assertSame(2, $this->dockerStores()->count());
-        $this->assertSame(1, $this->dockerStores()->heldBy('container-1')->count());
-        $this->assertSame(1, $this->dockerStores()->heldBy('container-2')->count());
+        $this->assertSame(1, $this->dockerStores()->heldBy($first)->count());
+        $this->assertSame(1, $this->dockerStores()->heldBy($second)->count());
+    }
+
+    /**
+     * The id of the container of the agent that was started last.
+     */
+    private function agentContainerId(SeenDocker $docker): string
+    {
+        return $this->idOf($docker, $this->startedNamed($docker, 'journal-agent-'));
+    }
+
+    /**
+     * The token each door was opened with in the container.
+     *
+     * @param  SeenDocker  $docker
+     * @param  string  $containerId
+     * @return list<string>
+     */
+    private function doorTokensIn(SeenDocker $docker, string $containerId): array
+    {
+        $tokens = [];
+
+        foreach ($docker->execs as ['containerId' => $id, 'start' => $start]) {
+            if ($id === $containerId && str_contains(implode(' ', $start->command), 'journal-docker-door open')) {
+                $tokens[] = $start->environment->valueOf('JOURNAL_TOKEN')->get();
+            }
+        }
+
+        return $tokens;
     }
 
     /**

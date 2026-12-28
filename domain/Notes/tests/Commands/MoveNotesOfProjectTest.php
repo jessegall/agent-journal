@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notes\Tests\Commands;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Notes\Commands\MoveNotesOfProject\MoveNotesOfProjectCommand;
@@ -53,8 +54,12 @@ final class MoveNotesOfProjectTest extends EngineTestCase
 
     /**
      * Deletes the project, with where its notes go when that is given.
+     *
+     * @param  string  $projectId
+     * @param  string|Option<string>  $destination
+     * @return void
      */
-    private function deleteProject(string $projectId, string|null $destination = null): void
+    private function deleteProject(string $projectId, string|Option $destination = new None()): void
     {
         $this->dispatch(new DeleteProjectCommand($projectId, DeleteProjectData::new(destination: $destination)));
     }

@@ -224,7 +224,7 @@ export type CloneAttempt = {
 readonly containerName: string,
 readonly repository: string,
 readonly branch: string,
-readonly commit: string,
+readonly commit: string | null,
 readonly volume: string,
 readonly cloneToken: string,
 };
@@ -1277,6 +1277,9 @@ readonly token: string,
 readonly approval: string,
 readonly previous: string | null,
 };
+export type RenewRepositoryImportData = {
+readonly fillId: string,
+};
 export type RenewSignInData = {
 readonly previousReference: string,
 readonly reference: string,
@@ -1295,7 +1298,7 @@ export type RepositoryAnswer = 'waiting' | 'one_chat' | 'every_chat' | 'denied';
 export type RepositoryBranchData = {
 line: string,
 readonly name: string,
-readonly commit: string,
+readonly commit: string | null,
 };
 export type RepositoryDecisionData = {
 readonly repositories: RequestedRepositoryLineData[],
@@ -1331,7 +1334,7 @@ readonly repository: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly branch: string,
-readonly commit: string,
+readonly commit: string | null,
 readonly attempt: number,
 readonly tokenDigest: string | null,
 readonly account: IntegrationAccountResource | null,
@@ -1358,7 +1361,7 @@ tryAgainLabel: string,
 export type RepositoryPreviewData = {
 readonly repository: string,
 readonly branch: string,
-readonly commit: string,
+readonly commit: string | null,
 };
 export type RepositoryPublicationResource = {
 readonly id: string,

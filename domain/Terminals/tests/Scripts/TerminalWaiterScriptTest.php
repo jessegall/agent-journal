@@ -56,9 +56,80 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertSame("A message waits.\n", File::get("{$display}/wake-line"));
         $this->assertSame("6442450944\n", File::get("{$folder}/chat/container-memory"));
-        $this->assertSame([''], $this->requestsTo($report, $signal)->pluck('authorization')->unique()->all());
+        $signals = $this->requestsTo($report, $signal);
+        $this->assertSame([''], $signals->pluck('authorization')->unique()->all());
+        $this->assertSame('after=1', $signals->value('query'));
         $this->assertCount(2, $this->requestsTo($report, '/hooks/journal/processes'));
-        $this->assertGreaterThanOrEqual(2, $this->requestsTo($report, $signal)->count());
+        $this->assertGreaterThanOrEqual(2, $signals->count());
+    }
+
+    public function test_an_idle_waiter_holds_at_most_three_questions_in_a_minute(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/bin");
+        File::put("{$folder}/clock", "1000\n");
+        File::put("{$folder}/revision", '1');
+        File::put("{$folder}/bin/date", <<<'SH'
+            #!/bin/sh
+            if [ "$1" = +%s ]; then
+                read -r now < "$WAITER_TRIAL/clock"
+                printf '%s\n' "$now"
+                exit 0
+            fi
+            export PATH="${PATH#*:}"
+            exec date "$@"
+            SH);
+        File::put("{$folder}/bin/curl", <<<'SH'
+            #!/bin/sh
+            url=
+            limit=0
+            for argument do
+                [ "$url" != -m ] || limit=$argument
+                url=$argument
+            done
+            case "$url" in
+                */terminal-work/*\?after=*)
+                    read -r now < "$WAITER_TRIAL/clock"
+                    if [ "$now" -lt 1060 ]; then
+                        printf '%s %s\n' "$now" "${url##*after=}" >> "$WAITER_TRIAL/checks"
+                    fi
+                    elapsed=$limit
+                    [ "$elapsed" -lt 25 ] || elapsed=25
+                    now=$((now + elapsed))
+                    printf '%s\n' "$now" > "$WAITER_TRIAL/clock"
+                    [ "$now" -lt 1060 ] || : > "$WAITER_TRIAL/done"
+                    [ "$elapsed" -eq 25 ] || exit 28
+                    printf '1'
+                    exit 0
+                    ;;
+            esac
+            export PATH="${PATH#*:}"
+            exec curl "$@"
+            SH);
+        File::chmod("{$folder}/bin/curl", 0755);
+        File::chmod("{$folder}/bin/date", 0755);
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => "{$folder}/report.jsonl",
+            'SIGNAL_REVISION_FILE' => "{$folder}/revision",
+        ]);
+        File::put("{$folder}/origin", $journal->address()."\n");
+        $waiter = $this->waiterIn($folder, 'codex');
+        $driver = self::driverUntil("test -f {$folder}/done");
+
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+            'PATH' => "{$folder}/bin:".getenv('PATH'),
+            'WAITER_TRIAL' => $folder,
+        ])->timeout(30)->run(['sh', '-c', $driver, $waiter, "{$folder}/chat", $folder]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $checks = File::lines("{$folder}/checks")->filter()->values()->all();
+        $this->assertSame(['1000 1', '1025 1', '1050 1'], $checks);
     }
 
     public function test_it_goes_on_as_the_waiter_of_a_newer_client_without_a_restart(): void

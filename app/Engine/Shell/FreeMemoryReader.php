@@ -11,7 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Dto\MemoryShortage;
-use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Dto\ProcessMemoryNeed;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -35,28 +35,35 @@ final readonly class FreeMemoryReader
     /**
      * What the waiting command is short of; none when there is room for it, or when that is unknown.
      *
-     * @param  Process  $process
+     * @param  ProcessMemoryNeed  $need
+     * @param  StartingCommands  $starting
      * @return Option<MemoryShortage>
      */
-    public function shortageFor(Process $process): Option
+    public function shortageFor(ProcessMemoryNeed $need, StartingCommands $starting): Option
     {
-        $bytes = $this->expectedBytesOf($process);
+        foreach ($need->terminalActorId as $actorId) {
+            if ($this->reports->isShort($actorId)) {
+                $neededBytes = $starting->expectedBytes($need->estimate, $need->repeatKey);
 
-        if ($process->isJournalWork()) {
-            return $this->serverShortageFor($bytes);
+                return new Some(new MemoryShortage($neededBytes, 0, isOfTerminal: true));
+            }
+
+            if ($this->isOnServer && ! $need->worksInContainer) {
+                return new None();
+            }
         }
 
-        if ($this->reports->isShort($process->machineActorId())) {
-            return new Some(new MemoryShortage($bytes, 0, isOfTerminal: true));
-        }
+        $bytes = $starting->expectedBytes($need->estimate, $need->repeatKey);
 
-        // A terminal on another machine than the server runs its commands there, where the server's memory says
-        // nothing.
-        if ($this->isOnServer && ! $process->worksInAgentContainer()) {
-            return new None();
-        }
+        return $this->serverShortageFor($bytes, $starting);
+    }
 
-        return $this->serverShortageFor($bytes);
+    /**
+     * The memory of starting commands for the next round of reservations.
+     */
+    public function startingCommands(): StartingCommands
+    {
+        return new StartingCommands($this->expected);
     }
 
     /**
@@ -65,7 +72,7 @@ final readonly class FreeMemoryReader
      */
     public function hasCapacityFor(int $bytes): bool
     {
-        return $this->serverShortageFor($bytes)->isEmpty();
+        return $this->serverShortageFor($bytes, $this->startingCommands())->isEmpty();
     }
 
     /**
@@ -73,38 +80,20 @@ final readonly class FreeMemoryReader
      * take, or when that is unknown.
      *
      * @param  int  $bytes
+     * @param  StartingCommands  $starting
      * @return Option<MemoryShortage>
      */
-    private function serverShortageFor(int $bytes): Option
+    private function serverShortageFor(int $bytes, StartingCommands $starting): Option
     {
-        $starting = $this->startingBytes();
-        $needed = $bytes + $starting;
+        $startingBytes = $starting->bytes();
+        $neededBytes = $bytes + $startingBytes;
 
         return $this->machine->memory()
-            ->filter(static fn (MachineMemory $memory): bool => $memory->availableBytes < $needed)
+            ->filter(static fn (MachineMemory $memory): bool => $memory->availableBytes < $neededBytes)
             ->map(static fn (MachineMemory $memory): MemoryShortage => new MemoryShortage(
-                $needed,
+                $neededBytes,
                 $memory->availableBytes,
-                startingBytes: $starting,
+                startingBytes: $startingBytes,
             ));
-    }
-
-    /**
-     * What the commands that just started will still take.
-     */
-    private function startingBytes(): int
-    {
-        return Process::query()->usingQueueSlot()
-            ->startedSince(now()->subSeconds(self::GROWING_SECONDS))
-            ->get(['id', 'type', 'is_short', 'journal_work', 'memory_megabytes', 'repeat_key'])
-            ->sum($this->expectedBytesOf(...));
-    }
-
-    /**
-     * What the process will take, as far as that is known.
-     */
-    private function expectedBytesOf(Process $process): int
-    {
-        return $this->expected->memoryFor($process->expectedBytes(), $process->repeat_key)->bytes;
     }
 }

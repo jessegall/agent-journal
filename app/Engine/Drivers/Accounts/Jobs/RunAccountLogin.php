@@ -10,6 +10,7 @@ use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCo
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Jobs\Middleware\ReturnWhileImageIsBuilt;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -39,6 +40,16 @@ final class RunAccountLogin implements BusMessage, ShouldQueue
     public int $timeout = 1800;
 
     public function __construct(public readonly string $loginId) {}
+
+    /**
+     * Another worker may build the same image at this moment.
+     *
+     * @return list<class-string>
+     */
+    public function middleware(): array
+    {
+        return [ReturnWhileImageIsBuilt::class];
+    }
 
     /**
      * Starts the login's driver and queues its first look.

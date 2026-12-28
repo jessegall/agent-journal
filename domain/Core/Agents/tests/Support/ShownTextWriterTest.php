@@ -26,7 +26,6 @@ use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
-use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunDeliveries;
@@ -222,8 +221,8 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->travel(3)->seconds();
         $this->dispatch(new EndDriverRunCommand($origin->runId));
 
-        $this->assertSame([self::LINE."\n\nWhat came until its driver was gone."], $this->bodies());
-        $this->assertTrue($stoppedAt->isAfter(DB::table('messages')->sole()->created_at));
+        $this->assertSame([self::LINE, 'What came until its driver was gone.'], $this->bodies());
+        $this->assertTrue($stoppedAt->greaterThanOrEqualTo(DB::table('messages')->max('created_at')));
         $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
     }
 
@@ -270,7 +269,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($origin->runId));
 
         $this->assertSame([self::LINE], $this->bodies());
-        $this->assertTrue($stoppedAt->isAfter(DB::table('messages')->sole()->created_at));
+        $this->assertTrue($stoppedAt->greaterThanOrEqualTo(DB::table('messages')->sole()->created_at));
     }
 
     public function test_a_line_another_message_takes_in_while_its_write_waits_is_not_written_again(): void
@@ -283,7 +282,7 @@ final class ShownTextWriterTest extends EngineTestCase
 
         [$waiting] = $this->app->make(ShownTextWriter::class)->batchesOfStopped($origin);
 
-        $texts->writeUnwritten($origin, static fn (string $taken): bool => $taken === self::LINE);
+        $texts->markWritten($origin, [self::LINE]);
 
         $this->assertSame([], iterator_to_array($waiting->steps));
 
@@ -300,13 +299,13 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $this->show($origin, 1, self::LINE);
 
-        $this->app->make(RunTextLog::class)->writeUnwritten($origin, function () use ($agent): bool {
-            $this->toolRequestOf($agent);
+        [$other] = $this->app->make(ShownTextWriter::class)->batchesOfStopped($origin);
 
-            return true;
-        });
+        // The other one has read the line and not written it yet when the tool writes it.
+        $write = $other->steps->current();
 
         $this->toolRequestOf($agent);
+        $this->dispatch($write);
 
         $this->assertSame([self::LINE], $this->bodies());
     }
@@ -574,7 +573,7 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $event = new HookEvent((string) Str::ulid(), $origin->runId, $payload, HookResponse::neutral());
 
-        $this->app->make(HookEventLog::class)->add($origin->actorId, $event);
+        $this->seedHookEvent($origin->actorId, $event);
         $this->app->make(HookEventRunner::class)->handleWaiting($origin->actorId);
     }
 
@@ -585,8 +584,8 @@ final class ShownTextWriterTest extends EngineTestCase
     {
         $keeper = new RunTextKeeper($this->app->make(RunTextLog::class));
 
-        $keeper->receive($origin, new TurnTextPiece(DriverTextType::Thinking, $number, 1, 'I wonder.'));
-        $keeper->receive($origin, new TurnTextPiece(DriverTextType::Reply, $number, 1, $words));
+        $keeper->receive($origin, new TurnTextPiece(DriverTextType::Thinking, $number, 1, 'I wonder.', now()->toImmutable()));
+        $keeper->receive($origin, new TurnTextPiece(DriverTextType::Reply, $number, 1, $words, now()->toImmutable()));
     }
 
     /**
@@ -655,6 +654,6 @@ final class ShownTextWriterTest extends EngineTestCase
      */
     private function bodies(): array
     {
-        return DB::table('messages')->orderBy('id')->pluck('body')->all();
+        return DB::table('messages')->orderBy('created_at')->orderBy('id')->pluck('body')->all();
     }
 }

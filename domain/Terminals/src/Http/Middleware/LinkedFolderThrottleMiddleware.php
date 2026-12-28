@@ -10,6 +10,7 @@ use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
 use Domain\Terminals\Exceptions\FolderKeyUnknown;
+use Domain\Terminals\Support\TerminalSecret;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -62,7 +63,8 @@ final readonly class LinkedFolderThrottleMiddleware
     {
         $request->attributes->set(self::PROJECT, $this->findProject($request));
 
-        $folder = hash('sha256', (string) $request->bearerToken());
+        $key = (string) $request->bearerToken();
+        $folder = TerminalSecret::digestOf($key);
 
         $this->count("terminal-{$group}:{$folder}", (int) $perMinute);
 

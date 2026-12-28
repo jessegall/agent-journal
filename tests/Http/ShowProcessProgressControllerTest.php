@@ -8,10 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\UsedMemoryData;
+use App\Engine\Shell\Enums\ProcessStatus;
 use App\Http\Controllers\ShowProcessProgressController;
+use App\Http\Live\ProcessFollowers;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ShowProcessProgressController::class)]
@@ -46,6 +50,27 @@ final class ShowProcessProgressControllerTest extends EngineTestCase
         $this->actor();
 
         $this->assertSame([], $this->getJson($address)->assertOk()->json('lines'));
+    }
+
+    #[WritesRecords('a process that ended well, whose program only a machine ends')]
+    public function test_one_that_ended_gives_what_it_printed_when_it_is_open_and_is_not_followed(): void
+    {
+        $processId = $this->backgroundProcessOf($this->ownedAgent(), 'chat', 'tests', 'make test');
+
+        DB::table('processes')->where('id', $processId)->update([
+            'status' => ProcessStatus::Finished->value,
+            'exit_code' => 0,
+            'output' => 'All passed',
+        ]);
+
+        $followers = $this->app->make(ProcessFollowers::class);
+        $open = route('processes.progress', ['processes' => [$processId], 'open' => [$processId]]);
+        $closed = route('processes.progress', ['processes' => [$processId]]);
+
+        $this->getJson($open)->assertOk()->assertJsonPath("lines.{$processId}", 'All passed');
+        $this->getJson($closed)->assertOk()->assertJsonPath('lines', []);
+
+        $this->assertNotContains($processId, array_column($followers->all(), 'processId'));
     }
 
     public function test_a_process_the_viewer_may_not_see_is_left_out_and_ids_are_needed(): void

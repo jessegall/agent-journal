@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\States\Contracts\CurrentWalk;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -19,7 +20,7 @@ use Illuminate\Support\Collection;
  */
 final readonly class TaskFocusReader
 {
-    public function __construct(private KnownFrameReader $frames) {}
+    public function __construct(private KnownFrameReader $frames, private CurrentWalk $walk) {}
 
     /**
      * The task in focus: the one the agent started last, whatever its project, and else the next it can take; none for
@@ -31,9 +32,16 @@ final readonly class TaskFocusReader
      */
     public function focusOf(Actor $actor, Option $projectId = new None()): Option
     {
-        $next = self::tasksOf($actor, [TaskStatus::Open], $projectId)->nextFirst();
+        $started = $this->startedBy($actor);
 
-        return Option::fromValue($this->startedBy($actor)->first())->orElse($next->option());
+        if ($started->isNotEmpty()) {
+            return Option::fromValue($started->first());
+        }
+
+        return $this->walk->remember(
+            "next-task:{$actor->actorId()}:{$projectId->getOrElse('none')}",
+            static fn (): Option => self::tasksOf($actor, [TaskStatus::Open], $projectId)->nextFirst()->option(),
+        );
     }
 
     /**
@@ -43,6 +51,20 @@ final readonly class TaskFocusReader
      * @return Collection<int, covariant Task>
      */
     public function startedBy(Actor $actor): Collection
+    {
+        return $this->walk->remember(
+            "started-tasks:{$actor->actorId()}",
+            fn (): Collection => $this->readStartedBy($actor),
+        );
+    }
+
+    /**
+     * The tasks the agent works on as they stand now, the one it started last first.
+     *
+     * @param  Actor  $actor
+     * @return Collection<int, covariant Task>
+     */
+    private function readStartedBy(Actor $actor): Collection
     {
         $places = array_flip($this->startedIdsOf($actor));
         $started = Task::query()->heldBy($actor->actorId())->startedLastFirst()->get()->toBase();

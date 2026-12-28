@@ -75,37 +75,6 @@ client.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
-* @see \Domain\Terminals\Http\Controllers\WakeTerminalDriverController::__invoke
-* @route '/hooks/journal/wake'
-*/
-export const wake = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: wake.url(options),
-    method: 'post',
-})
-
-wake.definition = {
-    methods: ["post"],
-    url: '/hooks/journal/wake',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Terminals\Http\Controllers\WakeTerminalDriverController::__invoke
-* @route '/hooks/journal/wake'
-*/
-wake.url = (options?: RouteQueryOptions) => {
-    return wake.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Terminals\Http\Controllers\WakeTerminalDriverController::__invoke
-* @route '/hooks/journal/wake'
-*/
-wake.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: wake.url(options),
-    method: 'post',
-})
-
-/**
 * @see \Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController::__invoke
 * @route '/hooks/journal/processes'
 */
@@ -327,7 +296,6 @@ const terminals = {
     chats: Object.assign(chats, chats),
     menus: Object.assign(menus, menus),
     client: Object.assign(client, client992f46),
-    wake: Object.assign(wake, wake),
     processes: Object.assign(processes, processes),
     subagents: Object.assign(subagents, subagents),
     commands: Object.assign(commands, commands),

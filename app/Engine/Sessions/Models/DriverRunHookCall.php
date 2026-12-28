@@ -78,6 +78,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfNatives(list<string> $keys, \App\Engine\States\Enums\HookType $event)
  * @method static \App\Engine\Domains\ModelQuery<static> newestToolRequestOfRuns(list<string> $runIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> newestToolRequestsOfEachRun(list<string> $runIds, list<\App\Engine\Drivers\Enums\ToolType> $types, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> overBy(\Illuminate\Support\Carbon $time)
  * @method static \App\Engine\Domains\ModelQuery<static> prompts()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -207,6 +208,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             changesWhatShows: self::changesWhatShows($run, $call),
             changesTurn: $run->wasChanged(['is_in_turn', 'current_turn_id']),
             followsTool: $followsTool,
+            contextPercent: Option::fromOption($run->context_percent),
         );
 
         $hookCall->raise($event);
@@ -866,6 +868,31 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     {
         $query->whereIn('id', static fn (Query\Builder $runs): Query\Builder => $runs->from('driver_runs')
             ->selectSub(self::newestRequestOfRun(...), 'newest_request')
+            ->whereIn('driver_runs.id', $runIds));
+    }
+
+    /**
+     * Limits the query to the newest requests of each of the runs for a tool of these types, at most so many of each.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $runIds
+     * @param  list<ToolType>  $types
+     * @param  int  $limit
+     */
+    #[Scope]
+    protected function newestToolRequestsOfEachRun(Builder $query, array $runIds, array $types, int $limit): void
+    {
+        $requests = static fn (Query\Builder $calls): Query\Builder => $calls->from('driver_run_hook_calls', 'of_run')
+            ->select('of_run.id as request_id')
+            ->whereColumn('of_run.driver_run_id', 'driver_runs.id')
+            ->where('of_run.event', HookType::ToolRequested)
+            ->whereIn('of_run.tool_type', $types)
+            ->orderByDesc('of_run.number')
+            ->limit($limit);
+
+        $query->whereIn('id', static fn (Query\Builder $runs): Query\Builder => $runs->from('driver_runs')
+            ->joinLateral($requests, 'newest_requests')
+            ->select('newest_requests.request_id')
             ->whereIn('driver_runs.id', $runIds));
     }
 

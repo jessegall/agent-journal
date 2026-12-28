@@ -36,6 +36,11 @@ final class AgentsNetworkScriptTest extends EngineTestCase
         '/machines/snapshots',
     ];
 
+    /**
+     * What a container asks for through another program of the journal: the changes of a file go to /file-edits.
+     */
+    private const string FILE_CHANGES = '/file-changes';
+
     private const string SCRIPT = 'installer/helm/journal/files/lib/agents-network.sh';
 
     public function test_the_journal_and_the_agents_own_networks_stay_open_and_every_other_private_address_closes(): void
@@ -124,8 +129,9 @@ final class AgentsNetworkScriptTest extends EngineTestCase
         $offered = explode(' ', trim($match[1]));
 
         $called = collect(Facades\Route::getRoutes()->getRoutes())
-            ->filter(static fn (Route $route): bool => in_array(ActAsDriverRun::class, $route->gatherMiddleware(), true))
+            ->filter(self::isCalledByRun(...))
             ->map(static fn (Route $route): string => "/{$route->uri()}")
+            ->reject(self::FILE_CHANGES)
             ->reject(static fn (string $address): bool => in_array($address, self::MACHINE_ADDRESSES, true));
 
         $this->assertNotEmpty($called);
@@ -139,6 +145,14 @@ final class AgentsNetworkScriptTest extends EngineTestCase
 
         $this->assertFalse(array_any($offered, fnmatch(?, '/login')));
         $this->assertFalse(array_any($offered, fnmatch(?, self::MACHINE_SIGN_IN)));
+    }
+
+    /**
+     * Whether a run calls the route, while it is open or also after it ended.
+     */
+    private static function isCalledByRun(Route $route): bool
+    {
+        return array_intersect([ActAsDriverRun::class, ActAsDriverRun::ALSO_ENDED], $route->gatherMiddleware()) !== [];
     }
 
     /**

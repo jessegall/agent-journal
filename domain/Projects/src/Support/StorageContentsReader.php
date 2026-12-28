@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use Domain\Projects\Data\StorageContentsData;
+use Domain\Projects\Dto\WorktreeRemains;
 use Domain\Projects\Dto\WorktreeState;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Resources\ProjectStorageResource;
@@ -30,6 +31,14 @@ final readonly class StorageContentsReader
     public function worktreeStateOf(ProjectStorageResource $storage): WorktreeState
     {
         return $this->git->stateOf($this->folderSources->gitFolderOf($storage));
+    }
+
+    /**
+     * What only the worktree in the storage holds, with all that would be lost with it.
+     */
+    public function worktreeRemainsOf(ProjectStorageResource $storage): WorktreeRemains
+    {
+        return $this->git->remainsOf($this->folderSources->gitFolderOf($storage));
     }
 
     /**

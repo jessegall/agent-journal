@@ -13,7 +13,7 @@ import type {
     DockItemData,
     RecordCardData,
 } from "@generated/types/chat";
-import type { ChatEntry } from "../chatEntries";
+import type { SavedEntry } from "../chatEntries";
 
 const submit = vi.fn();
 const focusComposer = vi.fn();
@@ -122,7 +122,7 @@ const chat = {
     childStates: [],
 };
 
-function list(items: ChatEntry[] = []): ChatEntryListData {
+function list(items: SavedEntry[] = []): ChatEntryListData {
     return {
         chatKey: conversation.key,
         items,
@@ -133,15 +133,15 @@ function list(items: ChatEntry[] = []): ChatEntryListData {
     };
 }
 
-function changes(items: ChatEntry[]): ChatEntryChangesData {
+function changes(items: SavedEntry[]): ChatEntryChangesData {
     const keptIds = items.map((item) => item.id);
 
     return { chatKey: conversation.key, items, keptIds, previousPosition: null, changeCursor: "next" };
 }
 
-type EntryOf<Type extends ChatEntry["type"]> = Extract<ChatEntry, { type: Type }>;
+type EntryOf<Type extends SavedEntry["type"]> = Extract<SavedEntry, { type: Type }>;
 
-function entry<Type extends ChatEntry["type"]>(id: string, type: Type, given: object = {}): EntryOf<Type> {
+function entry<Type extends SavedEntry["type"]>(id: string, type: Type, given: object = {}): EntryOf<Type> {
     const base = { id, type, position: id, at: "2026-12-12T10:00:00Z", text: id };
     const mark = type === "mark" ? { href: null, groupLine: null, search: null } : {};
     const message = type === "message" ? { replyTo: null } : {};
@@ -462,7 +462,7 @@ it("says at once that the turn stops, before the server answers", async () => {
 
 it("draws a change the agent did not run on yet above the first message it did not take, and else at the end", async () => {
     const change = { text: "Effort · High", state: "queued", mark: null, label: "Queued", action: null } as const;
-    const message = (id: string, isRead: boolean): ChatEntry =>
+    const message = (id: string, isRead: boolean): SavedEntry =>
         entry(id, "message", {
             actorId: "u1",
             isByViewer: true,
@@ -481,7 +481,7 @@ it("draws a change the agent did not run on yet above the first message it did n
             .findAllComponents({ name: "ChatTurn" })
             .concat(page.findAllComponents({ name: "AgentChangeLine" }) as never)
             .sort((one, other) => (one.element.compareDocumentPosition(other.element) & 4 ? -1 : 1))
-            .map((part) => (part.props("turn") as { entry: ChatEntry } | undefined)?.entry.id ?? "change");
+            .map((part) => (part.props("turn") as { entry: SavedEntry } | undefined)?.entry.id ?? "change");
 
     expect(placesOf()).toEqual(["m1", "change", "m2"]);
 
@@ -713,12 +713,50 @@ it("shows a sent message as it rises until the chat holds it, without a gap afte
     expect(page.findComponent(ChatPendingMessage).exists()).toBe(false);
 });
 
+/** What the agent writes since a moment after every entry that names none. */
+function writingOf(blocks: { html: string; code: null }[], beganAt = "z") {
+    return {
+        runId: "r1",
+        actorId: "agent",
+        position: 1,
+        beganAt,
+        thought: "Reads the file",
+        isWhole: true,
+        replies: blocks.length > 0 ? [{ position: beganAt, from: 0, blocks }] : [],
+    };
+}
+
+it("keeps a message that came in while the agent wrote below its text, also while that grows and once it is saved", async () => {
+    const text = [{ html: "<p>It is</p>", code: null }];
+    const before = [entry("m1", "message", { position: "1,m1" }), entry("m2", "message", { position: "3,m2" })];
+    const page = shallowMount(ChatConversation, {
+        props: { ...chat, entries: list(before), agentText: writingOf(text, "2") } as never,
+        global: { ...global, stubs: { ...global.stubs, Transition: false } },
+    });
+
+    const shownIds = (): string[] => page.findAllComponents(ChatTurn).map((turn) => turn.props("turn").entry.id);
+
+    expect(shownIds()).toEqual(["m1", "writing-2", "m2"]);
+
+    const longer = [...text, { html: "<p>there.</p>", code: null }];
+
+    await page.setProps({ agentText: { ...writingOf(longer, "2"), position: 2 } } as never);
+
+    expect(shownIds()).toEqual(["m1", "writing-2", "m2"]);
+
+    const saved = entry("m3", "message", { position: "2,m3", actorId: "agent" });
+
+    await page.setProps({ newestEntries: changes([...before, saved]) });
+
+    expect(shownIds()).toEqual(["m1", "m3", "m2"]);
+});
+
 it.each([
     { written: "a reply", reply: [{ html: "<p>Working on it.</p>", code: null }], places: ["writing", "pending"] },
     { written: "only a thought", reply: [], places: ["pending", "writing"] },
 ])("puts a sent message where it stays while the agent writes $written", async ({ reply, places }) => {
     submit.mockClear();
-    const agentText = { runId: "r1", position: 1, thought: "Reads the file", from: 0, blocks: reply };
+    const agentText = writingOf(reply);
     const page = shallowMount(ChatConversation, {
         props: { ...chat, entries: list([entry("m1", "message")]), agentText } as never,
         global: { ...global, stubs: { ...global.stubs, ChatPendingMessage: false, Transition: false } },
@@ -919,12 +957,12 @@ it("takes the last message sent back into the box, saves the change and gives ba
         expect.anything(),
     );
     expect(composer.props()).toMatchObject({ modelValue: "Half a thought", isEditing: false });
-    expect(page.findAllComponents(ChatTurn)[0].props("turn").entry.text).toBe("Hello");
+    expect(page.findAllComponents(ChatTurn)[0].props("turn").entry).toMatchObject({ text: "Hello" });
 
     post.mock.calls[0][2].onError({});
     await nextTick();
 
-    expect(page.findAllComponents(ChatTurn)[0].props("turn").entry.text).toBe("Helo");
+    expect(page.findAllComponents(ChatTurn)[0].props("turn").entry).toMatchObject({ text: "Helo" });
 });
 
 describe("arrow up while the newest message has no answer yet", () => {
@@ -933,7 +971,7 @@ describe("arrow up while the newest message has no answer yet", () => {
         transformed.length = 0;
     });
 
-    function opened(entries: ChatEntry[] = []) {
+    function opened(entries: SavedEntry[] = []) {
         const page = shallowMount(ChatConversation, {
             props: { ...chat, entries: list(entries) },
             global: {
@@ -1035,7 +1073,7 @@ describe("arrow up while the newest message has no answer yet", () => {
         await page.setProps({ entries: list([entry("new", "message", { isByViewer: true, text: "Helo" })]) });
 
         expect(shownPending(page)).toEqual([]);
-        expect(page.findComponent(ChatTurn).props("turn").entry.text).toBe("Hello");
+        expect(page.findComponent(ChatTurn).props("turn").entry).toMatchObject({ text: "Hello" });
 
         answer(0);
         await nextTick();

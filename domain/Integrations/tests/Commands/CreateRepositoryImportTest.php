@@ -40,7 +40,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
         $project = $this->domain(ProjectsApi::class)->findOrFailById($import->projectId->get());
 
-        $this->assertSame(self::READABLE_COMMIT, $import->commit);
+        $this->assertSame(self::READABLE_COMMIT, $import->commit->get());
         $this->assertSame('hello', $project->name);
         $this->assertSame(1, Project::query()->findOrFail($project->id)->countVolumeStorages());
         $this->assertFalse(Project::query()->findOrFail($project->id)->hasLink());
@@ -116,13 +116,29 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $first = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
         $second = $this->dispatch(new CreateRepositoryImportCommand($account->id, $sameCommitData));
 
-        $this->assertSame($first->commit, $second->commit);
+        $this->assertSame($first->commit->get(), $second->commit->get());
         $this->assertNotSame($first->projectId->get(), $second->projectId->get());
 
         $this->assertDatabaseHas('repository_imports', [
             'id' => $second->id,
             'branch' => self::SAME_COMMIT_BRANCH,
         ]);
+    }
+
+    public function test_an_empty_repository_is_imported_without_a_commit(): void
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeEmptyRepository();
+        $this->agentsDisk();
+
+        $account = $this->connectedAccount($this->actor());
+        $data = CreateRepositoryImportData::new(self::EMPTY_REPOSITORY);
+        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
+
+        $this->assertTrue($import->commit->isEmpty());
+        $this->assertSame(self::READABLE_BRANCH, $import->branch);
+        $this->assertTrue($import->projectId->isDefined());
     }
 
     public function test_a_branch_that_is_gone_is_refused(): void

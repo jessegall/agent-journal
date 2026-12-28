@@ -11,6 +11,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Projects\Dto\SharedFiles;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use Carbon\CarbonImmutable;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -78,6 +79,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAssignment(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProjects(list<string> $projectIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> inFolderOfOthers()
@@ -87,6 +89,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notShared()
+ * @method static \App\Engine\Domains\ModelQuery<static> onBranch()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> separateCopy()
  * @method static \App\Engine\Domains\ModelQuery<static> sharedForOccurrence(string $actorId, string $occurrence)
@@ -447,18 +450,23 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
-     * What names the files a copy began with: its repository and the commit. None for the project's own folder, whose files
-     * others change too.
+     * The files other actors find in their folder too: those of the folder it only reads, or those its worktree began
+     * with. None for the project's own folder it writes in, and for a separate copy, which also gets files no commit
+     * has.
      *
-     * @return Option<string>
+     * @return Option<SharedFiles>
      */
-    public function startKey(): Option
+    public function sharedFiles(): Option
     {
-        if ($this->mode->is(FolderMode::ProjectFolder)) {
+        if ($this->isReadOnly()) {
+            return new Some(SharedFiles::ofFolder($this->storage_id));
+        }
+
+        if ($this->mode->isNot(FolderMode::Worktree)) {
             return new None();
         }
 
-        return $this->start_commit->map(fn (string $commit): string => "{$this->source_id}@{$commit}");
+        return $this->start_commit->map(SharedFiles::ofCommit($this->source_id, ?));
     }
 
     /**
@@ -687,6 +695,29 @@ final class ProjectCheckout extends RootModel
     protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Limits the records to those that are on a branch.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onBranch(Builder $query): void
+    {
+        $query->whereNotNull('branch');
+    }
+
+    /**
+     * Limits the records to those of the projects.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $projectIds
+     */
+    #[Scope]
+    protected function forProjects(Builder $query, array $projectIds): void
+    {
+        $query->whereIn('project_id', $projectIds);
     }
 
     /**

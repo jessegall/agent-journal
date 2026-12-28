@@ -108,7 +108,7 @@ trait SeedsAssignments
     {
         $data = CreateMessageData::new($body)->withAnswerRequested($isReplyRequested);
 
-        return $this->dispatch(new CreateMessageCommand($inboxId, $data, new Some($messageId)))->id;
+        return $this->dispatch(new CreateMessageCommand($inboxId, $data, repliesToMessageId: new Some($messageId)))->id;
     }
 
     /**

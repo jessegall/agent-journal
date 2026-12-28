@@ -20,14 +20,14 @@ final class MessageCopy extends JournalDto
      * @param  int  $revision  which version of the message this is; a newer one gives it its words
      * @param  Option<CarbonInterface>  $writtenAt  when it was written, where it then stands in the inbox; none for now
      * @param  bool  $requestsAnswer  whether its writer needs an answer to it
-     * @param  bool  $isOnScreen  whether it stood on the screen since it was written, so it stays above what came after it
+     * @param  bool  $isGrowing  whether its writer was still writing it, so a longer version is the rest of it and no change
      */
     public function __construct(
         public readonly Option $key = new None(),
         public readonly int $revision = 0,
         public readonly Option $writtenAt = new None(),
         public readonly bool $requestsAnswer = false,
-        public readonly bool $isOnScreen = false,
+        public readonly bool $isGrowing = false,
     ) {}
 
     /**
@@ -36,5 +36,16 @@ final class MessageCopy extends JournalDto
     public static function keyed(string $key, int $revision, bool $requestsAnswer = false): self
     {
         return new self(new Some($key), $revision, requestsAnswer: $requestsAnswer);
+    }
+
+    /**
+     * A message sent once that stands in the inbox where it was written; one written now without that moment.
+     *
+     * @param  Option<CarbonInterface>  $writtenAt
+     * @return self
+     */
+    public static function placedAt(Option $writtenAt = new None()): self
+    {
+        return new self(writtenAt: $writtenAt);
     }
 }

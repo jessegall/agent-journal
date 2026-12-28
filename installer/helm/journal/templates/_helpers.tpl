@@ -85,13 +85,13 @@ imagePullSecrets: [{name: {{ . | quote }}}]
 
 {{/* The queue workers of the runtime pod, as a JSON list of each one's name and arguments. */}}
 {{- define "journal.workers" -}}
-{{- $workers := list (dict "name" "queue" "args" (list "php" "artisan" "queue:work" "--sleep=0" "--tries=3" "--backoff=5")) -}}
+{{- $workers := list (dict "name" "queue" "args" (list "php" "artisan" "queue:work" "--sleep=1" "--tries=3" "--backoff=5")) -}}
 {{- $workers = append $workers (dict "name" "turns" "args" (list "php" "artisan" "journal:dispatch-turns")) -}}
 {{- $workers = append $workers (dict "name" "signal-listener" "args" (list "php" "artisan" "journal:listen-signals")) -}}
 {{- $workers = append $workers (dict "name" "background" "args" (list "php" "artisan" "journal:run-background")) -}}
 {{- range $name := list "images-0" "images-1" "checks-0" "checks-1" "copies-0" "copies-1" "copies-2" "signins" "long" -}}
 {{- $queue := first (splitList "-" $name) -}}
-{{- $workers = append $workers (dict "name" $name "args" (list "php" "artisan" "queue:work" $queue "--tries=1" "--timeout=1830" "--sleep=0")) -}}
+{{- $workers = append $workers (dict "name" $name "args" (list "php" "artisan" "queue:work" $queue "--tries=1" "--timeout=1830" "--sleep=1")) -}}
 {{- end -}}
 {{- $workers | toJson -}}
 {{- end -}}
@@ -110,7 +110,10 @@ imagePullSecrets: [{name: {{ . | quote }}}]
   imagePullPolicy: {{ .root.Values.pullPolicy }}
   command: ["sh", "/opt/journal/client.sh"]
   args: {{ .args | toJson }}
-  resources: {{ .root.Values.resources.worker | toJson }}
+  {{- $tier := "worker" }}
+  {{- if has .name (list "queue" "signal-listener") }}{{ $tier = "coreWorker" }}{{ end }}
+  {{- if eq .name "turns" }}{{ $tier = "turns" }}{{ end }}
+  resources: {{ index .root.Values.resources $tier | toJson }}
   {{- include "journal.php" .root | nindent 2 }}
     - {name: JOURNAL_WORKER_HEARTBEAT, value: /tmp/journal-worker/heartbeat}
     - {name: JOURNAL_TURN_WORKERS, value: {{ .root.Values.turnWorkers | quote }}}

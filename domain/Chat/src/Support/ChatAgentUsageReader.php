@@ -6,6 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -26,11 +27,13 @@ final readonly class ChatAgentUsageReader
      * What the agent has in use as last reported; none while nothing was.
      *
      * @param  AgentContract  $agent
+     * @param  Option<int>  $contextPercent  how full its context is, when that was just reported; read when left out
      * @return Option<ChatAgentUsageData>
      */
-    public function usageOf(AgentContract $agent): Option
+    public function usageOf(AgentContract $agent, Option $contextPercent = new None()): Option
     {
-        $context = $this->contextPercentOf($agent)->map(UsageData::ofContext(...));
+        $percent = $contextPercent->isDefined() ? $contextPercent : $this->contextPercentOf($agent);
+        $context = $percent->map(UsageData::ofContext(...));
 
         $accountLimits = $this->accounts->findById($agent->accountId)->flatMap(
             static fn (AccountContract $account): Option => AccountLimitsData::ofLimits($account->usageLimits),

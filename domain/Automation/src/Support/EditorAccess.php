@@ -7,6 +7,8 @@ namespace Domain\Automation\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Models\Automation;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -21,6 +23,7 @@ final readonly class EditorAccess
         private HomeAccess $home,
         private ReachAccess $reach,
         private ApprovalAccess $approval,
+        private ActionRegistry $actions,
     ) {}
 
     /**
@@ -52,11 +55,16 @@ final readonly class EditorAccess
     }
 
     /**
-     * Checks that the editor can use the reach, and for an agent also the user who has to approve it.
+     * Gives the reach the editor and its approver are allowed to set.
      */
-    public function assertMaySet(Actor $editor, Reach $reach): void
+    public function reachToSet(Actor $editor, TriggerData $trigger, ActionData $action, RecordReference $home): Reach
     {
+        $destination = $this->actions->chatReachedBy($action->key, $action->input);
+        $reach = Reach::of($trigger, $home, $destination);
+
         $this->reach->assertMaySet($editor, $reach);
+
+        return $reach;
     }
 
     /**

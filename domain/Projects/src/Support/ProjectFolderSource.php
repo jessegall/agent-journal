@@ -281,7 +281,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
             $path,
             $mounts,
             key: Option::fromValue($checkout->mountKey()),
-            startKey: $checkout->startKey(),
+            sharedFiles: $checkout->sharedFiles(),
         );
     }
 

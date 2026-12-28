@@ -146,7 +146,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
 
         $actor = $this->actors->actorOf($this->actorId);
 
-        if ($this->overview->textsFor($actor) !== []) {
+        if ($this->overview->hasTextFor($actor)) {
             yield from $this->readingOfOverview();
         }
     }

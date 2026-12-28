@@ -2136,7 +2136,7 @@ final class Project extends RootModel implements
     private function useStorage(ProjectStorage $storage): void
     {
         foreach ($this->firstReadySource() as $current) {
-            foreach ($current->allActiveCheckouts() as $checkout) {
+            foreach ($current->activeCheckouts()->inPartsById() as $checkout) {
                 $checkout->end($this);
             }
 

@@ -43,7 +43,8 @@ final class RefuseMachineMoveTest extends EngineTestCase
 
         $this->assertSame($before, $source->refresh()->state);
         $this->assertTrue($source->move->isEmpty());
-        $this->assertSame(1, Notification::query()->count());
+        $notification = Notification::query()->sole();
+        $this->assertSame('Move stopped', $notification->title);
     }
 
     public function test_a_move_given_up_after_its_source_ended_leaves_the_run_stopped(): void

@@ -12,7 +12,7 @@ import { useChatWriting } from "../composables/useChatWriting";
 import { useAgentMessageStates } from "../composables/useAgentMessageStates";
 import { useChildStates } from "../composables/useChildStates";
 import { useStartShow } from "../composables/useStartShow";
-import { isOthersMessage, type ChatEntry } from "../chatEntries";
+import type { ChatEntry } from "../chatEntries";
 import { mayWriteInChat, quoteInChat } from "../chatWriting";
 import AgentStarts from "../components/start/AgentStarts.vue";
 import ChatWriting from "../components/form/ChatWriting.vue";
@@ -71,16 +71,15 @@ const writingBox = useTemplateRef<InstanceType<typeof ChatWriting>>("writingBox"
 // ----------[ Composables ]----------
 
 const opening = useHttp({});
-const list = useChatEntries(props, () => text.reply.value.length > 0);
+const list = useChatEntries(props);
 const { shownEntries, arrivedIds, changeMessage } = list;
-const text = useAgentText(props, newestOthersIdOf);
+const text = useAgentText(props, () => shownEntries.value);
 const activity = useAgentActivity(props);
 
 const writing = useChatWriting({
     props,
     entries: () => shownEntries.value,
     changeMessage,
-    hasReply: () => text.reply.value.length > 0,
     focus: focusMessageBox,
     onSend: () => emit("send"),
 });
@@ -146,10 +145,6 @@ function startsToShow(): AgentStartsData | null {
 
 function tellOfStartShow(isAlone: boolean): void {
     emit("startShow", isAlone);
-}
-
-function newestOthersIdOf(): string | undefined {
-    return shownEntries.value.findLast(isOthersMessage)?.id;
 }
 
 function writeMessage(): void {

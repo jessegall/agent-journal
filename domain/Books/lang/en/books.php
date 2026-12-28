@@ -34,6 +34,12 @@ return [
     'type.research.chapters.question' => 'The question',
     'type.research.chapters.sources' => 'Sources',
 
+    // ----------[ Contents ]----------
+
+    'contents.delete_chapter_line' => '{0} Can be restored|{1} With :count page · Can be restored|[2,*] With :count pages · Can be restored',
+    'contents.delete_page_line' => 'Can be restored',
+    'contents.delete_question' => 'Delete :title?',
+
     // ----------[ Deleted ]----------
 
     'deleted.chapter' => 'Chapter',
@@ -45,7 +51,6 @@ return [
     'frontend.contents.add_chapter' => 'Add chapter',
     'frontend.contents.add_page' => 'Add page',
     'frontend.contents.delete' => 'Delete',
-    'frontend.contents.deleted' => ':title deleted',
     'frontend.contents.all_deleted' => 'Deleted · :count',
     'frontend.contents.drag' => 'Move :title',
     'frontend.contents.move_down' => 'Move down',
@@ -53,7 +58,6 @@ return [
     'frontend.contents.new_chapter' => 'New chapter',
     'frontend.contents.new_page' => 'New page',
     'frontend.contents.rename' => 'Rename',
-    'frontend.contents.undo' => 'Undo',
     'frontend.cover.pages' => '{1} :written of :count page|[2,*] :written of :count pages',
     'frontend.cover.all_pages' => '{1} :count page|[0,*] :count pages',
     'frontend.cover.chapters' => 'Chapters',

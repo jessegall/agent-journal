@@ -115,6 +115,13 @@ interface DriverRunContract extends ApiRecord
     public Option $contextWindow { get; }
 
     /**
+     * The machine whose queue its programs wait in; none when its machine is not known.
+     *
+     * @var Option<string>
+     */
+    public Option $executionHost { get; }
+
+    /**
      * Where it works: its own id, its actor and its subject.
      */
     public function origin(): RunOrigin;

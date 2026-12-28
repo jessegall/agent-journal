@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import Icon from "@components/icon/Icon.vue";
 import type { AgentChangeData } from "@generated/types/chat";
 import AgentChangeLine from "./AgentChangeLine.vue";
 
@@ -31,7 +32,9 @@ describe("AgentChangeLine", () => {
 
     it("turns while the agent starts and says so to a screen reader once it is ready", () => {
         expect(draw({ state: "starting", label: null }).find(".spinner").exists()).toBe(true);
-        expect(draw({ state: "ready", label: null }).get(".sr-only").text()).toBe("Ready");
+        const ready = draw({ state: "ready", label: null });
+        expect(ready.get(".sr-only").text()).toBe("Ready");
+        expect(ready.getComponent(Icon).props("name")).toBe("tick");
     });
 
     it("offers what helps when the agent could not start on it", async () => {
@@ -41,6 +44,7 @@ describe("AgentChangeLine", () => {
         await line.get("button").trigger("click");
 
         expect(line.text()).toContain("Signed out");
+        expect(line.getComponent(Icon).props("name")).toBe("close");
         expect(choose).toHaveBeenCalledWith(action);
     });
 });

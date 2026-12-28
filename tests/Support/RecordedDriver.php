@@ -38,6 +38,13 @@ final class RecordedDriver implements DriverLauncher
     public array $terminals = [];
 
     /**
+     * The ids of the actors whose container was stopped.
+     *
+     * @var list<string>
+     */
+    public array $stoppedContainers = [];
+
+    /**
      * The hook calls the recorded terminals show, which a driver in a terminal reads as its run's hook log.
      */
     public readonly RecordedHookLog $hookLog;
@@ -96,7 +103,10 @@ final class RecordedDriver implements DriverLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function stopAgentContainer(string $actorId): void {}
+    public function stopAgentContainer(string $actorId): void
+    {
+        $this->stoppedContainers[] = $actorId;
+    }
 
     /**
      * {@inheritDoc}

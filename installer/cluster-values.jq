@@ -15,6 +15,20 @@ def agents_memory: if $memory != "" then $memory
 def agents_limits: (if $cpu == "" then {} else {cpu: $cpu} end)
   + (if agents_memory == "" then {} else {memory: agents_memory} end);
 
+# A share of the room on the node, within what a single service needs.
+def service_memory($divisor; $minimum; $maximum):
+  "\([[$room.memory / 1048576 / $divisor | floor, $minimum] | max, $maximum] | min)Mi";
+
+def service_resources:
+  service_memory(64; 32; 256) as $small
+  | service_memory(16; 128; 1024) as $medium
+  | service_memory(8; 256; 2048) as $large
+  | {app: {requests: {memory: $large}},
+     web: {requests: {memory: $small}}, hooks: {requests: {memory: $small}}, signals: {requests: {memory: $small}},
+     reverb: {requests: {memory: $small}}, postgres: {requests: {memory: $large}}, redis: {requests: {memory: $medium}},
+     coreWorker: {requests: {memory: $medium}}, turns: {requests: {memory: $large}},
+     worker: {limits: {memory: $large}}, credentials: {limits: {memory: $medium}}};
+
 {
   commit: $commit,
   name: $name,
@@ -33,6 +47,7 @@ def agents_limits: (if $cpu == "" then {} else {cpu: $cpu} end)
   }
 }
 + {resources: ((if is_roomy then $amounts else {} end)
+  * (if $room.memory > 0 then service_resources else {} end)
   * {agents: ({requests: {cpu: "100m", memory: "256Mi"}} + (if agents_limits == {} then {} else {limits: agents_limits} end))})}
 + (if $priority == "" then {} else {priorityClass: $priority} end)
 + (if $apparmor == "" then {} else {appArmor: $apparmor} end)

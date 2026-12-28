@@ -149,6 +149,58 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $this->assertTrue($runner->hasFailedStart($agent->actorId(), $inboxId));
     }
 
+    public function test_an_answer_stands_whole_above_the_messages_that_came_while_the_agent_wrote_it(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxId = $this->sharedInbox($user, $agent)->id;
+        $origin = $this->runOf($agent, $inboxId);
+        $texts = $this->app->make(RunTextLog::class);
+
+        $this->freezeSecond();
+
+        $questionId = $inboxes->send($inboxId, 'Which port?')->id;
+
+        $sendBetween = function (string $words) use ($inboxes, $inboxId, $user): void {
+            $this->travel(100)->milliseconds();
+            $this->asActor($user, static fn () => $inboxes->send($inboxId, $words));
+            $this->travel(100)->milliseconds();
+        };
+
+        $sessions = $this->createStub(SessionRunner::class);
+
+        $sessions->method('request')->willReturnCallback(
+            function () use ($origin, $texts, $sendBetween): Option {
+                $this->travel(100)->milliseconds();
+                $texts->keep($origin, RunTextPieceData::new('text-1', 0, 'Port '));
+                $sendBetween('Or is it closed?');
+                $texts->keep($origin, RunTextPieceData::new('text-1', 1, '80'));
+                $sendBetween('Tell me soon.');
+                $texts->keep($origin, RunTextPieceData::new('text-1', 2, '80.'));
+
+                return new Some(new TurnReply($origin, ['Port 8080.'], new Some('Port 8080.')));
+            },
+        );
+
+        $this->app->instance(SessionRunner::class, $sessions);
+
+        $runner = $this->app->make(InboxTurnRunner::class);
+        $settings = $runner->settingsOf($agent->actorId(), $inboxId);
+
+        $this->asActor(
+            $agent,
+            static fn () => $runner->run($agent->actorId(), $inboxId, $settings, 'Which port?', [$questionId => 1]),
+        );
+
+        $this->assertSame(
+            ['Which port?', 'Port 8080.', 'Or is it closed?', 'Tell me soon.'],
+            $this->bodiesIn($inboxId),
+        );
+    }
+
     public function test_a_turn_stopped_just_as_it_was_finished_stands_in_the_chat_once(): void
     {
         $bodies = $this->bodiesAfterTurnWith(
@@ -238,7 +290,21 @@ final class InboxTurnRunnerTest extends EngineTestCase
 
         $this->asActor($agent, static fn () => $runner->run($agent->actorId(), $inboxId, $settings, 'Which port?', $requestIds));
 
-        return $inboxes->findMessages(MessageFilters::inInbox($inboxId)->first(20))->pluck('body')->values()->all();
+        return $this->bodiesIn($inboxId);
+    }
+
+    /**
+     * What stands in the inbox, from the top down.
+     *
+     * @return list<string>
+     */
+    private function bodiesIn(string $inboxId): array
+    {
+        return $this->domain(InboxesApi::class)
+            ->findMessages(MessageFilters::inInbox($inboxId)->first(20))
+            ->pluck('body')
+            ->values()
+            ->all();
     }
 
     /**

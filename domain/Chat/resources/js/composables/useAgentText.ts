@@ -1,54 +1,102 @@
-import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
+import { computed, ref, shallowRef, watch, type ComputedRef, type Ref } from "vue";
 import { liveReloads } from "@shared/liveReloadQueue";
+import { isMessage, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
 import { joinedHtmlBlocks } from "../textBlocks";
 import { useGradualBlocks } from "./useGradualBlocks";
 import { useViewerEvent } from "@shared/useViewerEvent";
-import type { ChatAgentTextData, ChatShowPage } from "@generated/types/chat";
+import type { ChatAgentTextData, ChatShowPage, ChatWrittenReplyData } from "@generated/types/chat";
 
 const WORDS_WRITTEN = ".ChatAgentWordsWritten";
 
-type TextBlocks = ChatAgentTextData["blocks"];
+/** A text the agent is writing, with its place among the entries of the chat, which its message keeps. */
+export type WrittenReply = Pick<ChatWrittenReplyData, "position" | "blocks"> & { actorId: string };
 
 type WordsWritten = { inboxId: string; words: ChatAgentTextData };
 
 /**
- * What the chat's agent is writing, as it comes in: its reply so far in the blocks its message will have, and the line it
- * thinks about. The reply stays until its message shows in the chat, and the written ids are those of the messages
- * that took the place of a reply shown here.
+ * What the chat's agent is writing, as it comes in: each text of its reply so far, in the blocks and at the place its
+ * message will have, and the line it thinks about. A text stays until a message of the agent from its own place on shows
+ * in the chat; the written ids are those of the messages that took the place of a text shown here.
  */
 export function useAgentText(
     props: Pick<ChatShowPage, "conversation" | "agentText">,
-    newestOthersId: () => string | undefined,
-): { thought: ComputedRef<string>; reply: ComputedRef<TextBlocks>; writtenIds: Ref<ReadonlySet<string>> } {
+    entries: () => readonly ChatEntry[],
+): { thought: ComputedRef<string>; replies: ComputedRef<WrittenReply[]>; writtenIds: Ref<ReadonlySet<string>> } {
     const { nameOf } = useConversationHost();
-    const text = ref<ChatAgentTextData | null>(props.agentText);
+    const text = shallowRef<ChatAgentTextData | null>(props.agentText);
     const writtenIds = ref<ReadonlySet<string>>(new Set());
     const missed: ChatAgentTextData[] = [];
 
-    const thought = computed(() => text.value?.thought ?? "");
-    const shownBlocks = useGradualBlocks(() => text.value?.blocks ?? []);
-    const reply = computed(() => joinedHtmlBlocks(shownBlocks.value));
+    const newestMessage = computed(() => entries().findLast(isByAgent));
+
+    const thought = computed(() => {
+        const held = text.value;
+
+        return held !== null && !isInMessage(held.beganAt) ? (held.thought ?? "") : "";
+    });
+
+    const written = computed(() => (text.value?.replies ?? []).filter(({ position }) => !isInMessage(position)));
+    const shownBlocks = useGradualBlocks(() => written.value.flatMap(({ blocks }) => blocks));
+
+    const replies = computed(() => {
+        const actorId = text.value?.actorId;
+        let start = 0;
+
+        if (actorId === undefined) return [];
+
+        return written.value.flatMap(({ position, blocks }): WrittenReply[] => {
+            const shown = shownBlocks.value.slice(start, start + blocks.length);
+
+            start += blocks.length;
+
+            return shown.length > 0 ? [{ position, actorId, blocks: joinedHtmlBlocks(shown) }] : [];
+        });
+    });
+
+    function isByAgent(entry: ChatEntry): boolean {
+        return isMessage(entry) && entry.actorId === text.value?.actorId;
+    }
+
+    // Every message after the place of a text took it in: the agent writes no message before what it wrote earlier.
+    function isInMessage(position: string): boolean {
+        return newestMessage.value !== undefined && newestMessage.value.position > position;
+    }
 
     function take({ inboxId, words }: WordsWritten): void {
         if (inboxId === props.conversation.key) add(words);
     }
 
-    // A reply from its first block on is whole; a later part goes on from the one before it.
+    // All a run shows takes the place of what it showed before; words that follow go on from the ones before them.
     function add(next: ChatAgentTextData): void {
-        const held = text.value;
-        const followsHeld = held?.runId === next.runId && held.position >= next.position - 1;
-
         if (isBehind(next)) return;
 
-        if (next.from === 0) {
+        const held = text.value?.runId === next.runId ? text.value : null;
+
+        if (next.isWhole) {
             text.value = next;
-        } else if (followsHeld) {
-            text.value = { ...next, from: 0, blocks: [...held.blocks.slice(0, next.from), ...next.blocks] };
+        } else if (held === null ? startsAnew(next) : held.position === next.position - 1) {
+            text.value = { ...next, replies: grown(held?.replies ?? [], next.replies) };
         } else {
             missed.push(next);
             liveReloads.gather([nameOf("agentText")]);
         }
+    }
+
+    function startsAnew(next: ChatAgentTextData): boolean {
+        return next.replies.every(({ from }) => from === 0);
+    }
+
+    function grown(held: ChatWrittenReplyData[], next: ChatWrittenReplyData[]): ChatWrittenReplyData[] {
+        const others = held.filter(({ position }) => !next.some((reply) => reply.position === position));
+
+        const joined = next.map((reply) => {
+            const before = held.find(({ position }) => position === reply.position)?.blocks ?? [];
+
+            return { ...reply, from: 0, blocks: [...before.slice(0, reply.from), ...reply.blocks] };
+        });
+
+        return [...others, ...joined].sort((one, other) => (one.position < other.position ? -1 : 1));
     }
 
     function forget(): void {
@@ -60,13 +108,23 @@ export function useAgentText(
     function stopThinking(): void {
         if (text.value === null) return;
 
-        text.value = text.value.blocks.length > 0 ? { ...text.value, thought: null } : null;
+        text.value = written.value.length > 0 ? { ...text.value, thought: null } : null;
     }
 
-    function giveWayTo(messageId: string | undefined): void {
-        if (messageId && reply.value.length > 0) writtenIds.value = new Set([...writtenIds.value, messageId]);
+    // The words that stand in a message now are let go of; what the agent began since goes on.
+    function giveWay(): void {
+        const held = text.value;
 
-        forget();
+        if (held === null) return;
+
+        const taken = entries().filter(
+            (entry) => isByAgent(entry) && held.replies.some(({ position }) => entry.position > position),
+        );
+
+        if (taken.length > 0) writtenIds.value = new Set([...writtenIds.value, ...taken.map(({ id }) => id)]);
+
+        if (written.value.length > 0 || thought.value !== "") text.value = { ...held, replies: written.value };
+        else forget();
     }
 
     function takeRead(read: ChatAgentTextData | null): void {
@@ -88,9 +146,9 @@ export function useAgentText(
 
     watch(() => props.agentText, takeRead);
     watch(() => props.conversation.key, forget);
-    watch(newestOthersId, giveWayTo);
+    watch(() => newestMessage.value?.id, giveWay);
 
     useViewerEvent(WORDS_WRITTEN, take);
 
-    return { thought, reply, writtenIds };
+    return { thought, replies, writtenIds };
 }

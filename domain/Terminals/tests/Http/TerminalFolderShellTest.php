@@ -34,7 +34,7 @@ use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatComma
 use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Extensions\TerminalFolderShell;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Override;
@@ -49,8 +49,8 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(TerminalFolderShell::class)]
 final class TerminalFolderShellTest extends EngineTestCase
 {
+    use DispatchesLocalAgents;
     use SeedsImportedReleases;
-    use StartsTerminalChats;
 
     /**
      * Keeps what the script sends, its login and its address, in folder of curl.
@@ -171,6 +171,16 @@ final class TerminalFolderShellTest extends EngineTestCase
         $this->assertSame(WaitReason::Files, $this->storedRun($run->id)->waits_for->get());
         $this->assertCount(1, $this->takenStarts());
 
+    }
+
+    public function test_a_run_without_a_terminal_window_does_not_take_a_linked_folder_check(): void
+    {
+        $this->dispatchedBy($this->chat);
+        $this->dispatch(new DisconnectTerminalChatCommand($this->chat->id));
+
+        $run = $this->startRun();
+
+        $this->assertSame(WaitReason::Machine, $run->waits_for->get());
     }
 
     public function test_no_second_copy_starts_beside_a_running_one_and_one_that_hangs_is_stopped_first(): void

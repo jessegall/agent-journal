@@ -58,10 +58,18 @@ final class MeasureProcessLineTest extends AgentContainerTestCase
         $this->startProcess();
         $this->startProcess();
         $this->startProcess();
+        $this->startProcess();
         $this->travel(1)->hours();
         $this->recordEvents();
+
+        $read = [];
+        Process::retrieved(static function (Process $process) use (&$read): void {
+            $read[] = $process->id;
+        });
+
         $this->dispatch(new MeasureProcessLineCommand());
 
+        $this->assertCount(1, $read);
         $this->assertNotRaised(ProcessLineMeasured::class);
     }
 

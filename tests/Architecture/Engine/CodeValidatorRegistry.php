@@ -240,6 +240,7 @@ use Tests\Architecture\Validators\Infrastructure\AwkUseValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonIdRangeValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonSubnetValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeCredentialValidator;
+use Tests\Architecture\Validators\Infrastructure\ComposeDevelopmentValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeEnvironmentValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeRestartPolicyValidator;
 use Tests\Architecture\Validators\Infrastructure\DockerfileCacheValidator;
@@ -453,6 +454,7 @@ final class CodeValidatorRegistry
         ComposeAgentDaemonIdRangeValidator::class,
         ComposeAgentDaemonSubnetValidator::class,
         ComposeCredentialValidator::class,
+        ComposeDevelopmentValidator::class,
         ComposeEnvironmentValidator::class,
         ComposeRestartPolicyValidator::class,
         ConfigKeyScan::class,

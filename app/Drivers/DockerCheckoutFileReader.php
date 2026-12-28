@@ -10,15 +10,16 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Options\Option;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use App\Engine\Projects\Contracts\WorkingFolderReader;
+use App\Engine\Projects\Dto\SharedFiles;
 use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
-use Illuminate\Contracts\Cache\Repository;
+use App\Engine\Utils\SharedAnswers;
 use Override;
 
 /**
  * Reads the files of an agent's folder in a short-lived container that sees the folder read only, as the agent's user.
- * Agents that start together on one commit share what is read, as their copies hold the same files.
+ * Agents whose folders hold the same files share what is read.
  */
 final readonly class DockerCheckoutFileReader implements CheckoutFileReader
 {
@@ -27,15 +28,26 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     public const int FILES_LIMIT = 200;
 
     /**
-     * How long what was read of a commit serves other agents, in seconds.
+     * How long what was read of a commit serves other agents, in seconds. Its files stay the same.
      */
-    private const int SHARED_SECONDS = 60;
+    private const int COMMIT_SECONDS = 3600;
+
+    /**
+     * How long what was read of a folder serves the others that only read it, in seconds. Someone may change its files
+     * meanwhile, so it is no longer than agents that were started together take to begin.
+     */
+    private const int FOLDER_SECONDS = 60;
+
+    /**
+     * How long one agent may be reading a file before another one reads it too, in seconds.
+     */
+    private const int READING_SECONDS = 60;
 
     public function __construct(
         private CheckoutFileRunner $runner,
         private WorkingFolderReader $folders,
         private DriverRunStore $runs,
-        private Repository $cache,
+        private SharedAnswers $answers,
     ) {}
 
     /**
@@ -105,23 +117,25 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     }
 
     /**
-     * What the script printed in the folder, or in one with the same files while this one is as it was made: an agent that
-     * ran may have changed its own.
+     * What the script printed in the folder, or in one of another agent that holds the same files.
      */
     private function outputIn(
         WorkingFolder $folder,
         Actor $actor,
         EnvironmentVariableBag $environment,
     ): CheckoutFileOutput {
-        $startKey = $folder->startKey->filterNot(fn (): bool => $this->hasRun($actor));
+        $sharedFiles = $folder->sharedFiles
+            ->filter(fn (SharedFiles $files): bool => ! $files->areOwn || ! $this->hasWorked($actor));
 
-        foreach ($startKey as $key) {
-            $asked = json_encode([$key, $environment->entries()], JSON_THROW_ON_ERROR);
+        foreach ($sharedFiles as $files) {
+            $asked = json_encode([$files->key, $environment->entries()], JSON_THROW_ON_ERROR);
             $cacheKey = 'checkout-files.'.hash('xxh128', $asked);
+            $keptSeconds = $files->areOwn ? self::COMMIT_SECONDS : self::FOLDER_SECONDS;
 
-            $printed = $this->cache->remember(
+            $printed = $this->answers->remember(
                 $cacheKey,
-                self::SHARED_SECONDS,
+                $keptSeconds,
+                self::READING_SECONDS,
                 fn (): string => $this->run($folder, $environment)->printed(),
             );
 
@@ -132,11 +146,13 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     }
 
     /**
-     * Whether the actor ever ran, so its folder may differ from the one it began with.
+     * Whether the files of its folder may differ from those it began with: the actor changed one, or it ran before.
      */
-    private function hasRun(Actor $actor): bool
+    private function hasWorked(Actor $actor): bool
     {
-        return $this->runs->findFirst(DriverRunFilters::byActors($actor->actorId()))->isDefined();
+        $filters = DriverRunFilters::byActors($actor->actorId());
+
+        return $this->runs->exists($filters->ended()) || $this->runs->exists($filters->withFileChanges());
     }
 
     /**

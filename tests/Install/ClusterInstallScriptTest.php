@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
@@ -197,6 +198,37 @@ final class ClusterInstallScriptTest extends EngineTestCase
         ]);
 
         $this->assertArrayNotHasKey('appArmor', $values);
+    }
+
+    /**
+     * @return array<string, array{string, string, string}>
+     */
+    public static function nodeMemory(): array
+    {
+        return [
+            'small node' => ['4Gi', '512Mi', '256Mi'],
+            'large node' => ['32Gi', '2048Mi', '1024Mi'],
+        ];
+    }
+
+    #[DataProvider('nodeMemory')]
+    public function test_cluster_memory_scales_core_requests_and_worker_limits(
+        string $memory,
+        string $large,
+        string $medium,
+    ): void {
+        $nodes = '{"items":[{"kind":"Node","metadata":{"name":"node"},"status":{"allocatable":'
+            .'{"cpu":"12","memory":"'.$memory.'"}}}]}';
+
+        $values = $this->valuesWith(['get nodes,pods --all-namespaces -o json' => escapeshellarg($nodes)]);
+        $resources = $values['resources'];
+
+        $this->assertSame($large, $resources['app']['requests']['memory']);
+        $this->assertSame($large, $resources['postgres']['requests']['memory']);
+        $this->assertSame($medium, $resources['redis']['requests']['memory']);
+        $this->assertSame($medium, $resources['coreWorker']['requests']['memory']);
+        $this->assertSame($large, $resources['worker']['limits']['memory']);
+        $this->assertSame($medium, $resources['credentials']['limits']['memory']);
     }
 
     public function test_a_domain_the_cluster_serves_gets_its_certificate_through_the_traefik_of_k3s(): void

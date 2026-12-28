@@ -327,14 +327,17 @@ return [
     'refused.key_reused' => 'This key was used before for other work. Use a new key for new work.',
     'refused.message_to_dismissed' => 'This agent was dismissed.',
     'refused.observed_only' => ':name got its name and settings from the agent that started it. They cannot be changed here.',
+    'refused.place_unavailable' => 'This agent cannot start there. Choose another place or account.',
     'refused.process_not_running' => 'There is no running process :process of this agent.',
     'refused.recipients_unclear' => 'Name the agents in to, or set subagents to true: one of the two.',
     'refused.running_in_host' => ':name is still working for the agent that started it. Stop that agent first, then delete it.',
+    'refused.start_changed' => 'The settings changed while the agent started. Try again.',
     'refused.stop_of_processes' => 'Only :name itself or an agent above it can stop its processes.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
     'refused.too_many_recipients' => 'This would wake :count agents, and one message goes to :limit at most. Name those that need it in to.',
     'refused.turn_broken' => 'Agent stopped on an error · See the system log',
     'refused.wait_of_native_agent' => 'A subagent of the program itself cannot end its turn to wait.',
+    'refused.without_account' => 'There is no :provider account to start on. Connect one under Accounts, then try again.',
     'refused.without_started_agents' => 'Only an agent has subagents. Name the agents in to.',
 
     // ----------[ Request Actor ]----------

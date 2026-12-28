@@ -137,6 +137,26 @@ final class InspectInstallationStorageTest extends EngineTestCase
         $this->assertArrayNotHasKey('journal-disk-probe', $faults);
     }
 
+    public function test_the_clean_copies_of_a_repository_are_unused_once_the_repository_is_gone(): void
+    {
+        $this->actor();
+
+        $storage = $this->readyProject()->allStorages()->sole();
+        $docker = $this->agentsDocker();
+        $cleanCopies = ['journal.purpose' => 'clean-copies'];
+
+        $docker->volumes = [
+            $this->volumeOfInstallation('journal-clean', [...$cleanCopies, 'journal.storage' => $storage->id]),
+            $this->volumeOfInstallation('journal-clean-gone', [...$cleanCopies, 'journal.storage' => 'gone']),
+        ];
+
+        $this->inspection();
+
+        $faults = UnusedVolume::query()->get()->pluck('fault', 'name')->all();
+
+        $this->assertEquals(['journal-clean-gone' => VolumeFault::LeftAfterWork], $faults);
+    }
+
     public function test_the_folder_an_agent_keeps_its_files_in_is_unused_once_the_agent_is_deleted(): void
     {
         $this->actor();

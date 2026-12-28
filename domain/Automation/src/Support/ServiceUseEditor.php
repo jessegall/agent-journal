@@ -136,16 +136,16 @@ final readonly class ServiceUseEditor
      */
     private function allowanceBy(Actor $editor, string $reference, array $standings): array
     {
-        $standing = $standings[$reference] ?? null;
-        $isOwner = $standing?->ownerActorId === $editor->actorId() && ! $this->access->isAgent($editor);
+        $standing = Option::fromArraysValue($standings, $reference)
+            ->filter(static fn (ServiceStanding $one): bool => $one->ownerActorId === $editor->actorId());
 
-        if ($standing === null || ! $isOwner) {
+        if ($standing->isEmpty() || $this->access->isAgent($editor)) {
             self::refuse($reference, __('automation.refused.service_owner_only'));
         }
 
         return [
             'changes' => ChangePermission::Allow->value,
-            'version' => $standing->version,
+            'version' => $standing->get()->version,
             'allowedBy' => $editor->actorId(),
         ];
     }

@@ -20,6 +20,7 @@ mod run;
 mod run_text;
 pub mod shell_line;
 mod subscription;
+mod terminal_work;
 pub mod tool;
 mod waiting;
 mod whole_line;
@@ -56,6 +57,7 @@ fn routes(route: &mut Router) {
     route.post("/hooks/{provider}", answer::answer);
     route.post("/shell-segments/line", line_report::keep);
     route.post("/agent/mcp/v1", subscription::listen);
+    route.get("/hooks/journal/terminal-work/{key}", terminal_work::revision);
     route.post("/read", read::read);
     route.post("/wrap", read::wrap);
 }

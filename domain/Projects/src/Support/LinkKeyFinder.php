@@ -7,8 +7,8 @@ namespace Domain\Projects\Support;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
-use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\ShortLivedContainer;
+use App\Engine\Projects\Dto\WorkingFolder;
 
 /**
  * Checks a project folder, as an agent sees it, for a journal link key the folder's own Docker could reach, such as one
@@ -28,15 +28,12 @@ final readonly class LinkKeyFinder
 
     /**
      * Whether the folder, mounted as the agent has it with its hidden parts, holds a link key.
-     *
-     * @param  list<Mount>  $projectMounts
-     * @return bool
      */
-    public function holdsKey(array $projectMounts): bool
+    public function holdsKey(WorkingFolder $folder): bool
     {
-        $environment = new EnvironmentVariableBag()->with('FOLDER', ProjectFolderSource::FOLDER);
+        $environment = new EnvironmentVariableBag()->with('FOLDER', $folder->path);
 
-        $start = ContainerStart::shortLived(self::IMAGE, $environment, $projectMounts)->withoutNetwork();
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, $folder->mounts)->withoutNetwork();
         $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
 
         return $this->containers->run($container)->hasExitedWith(self::EXIT_KEY_FOUND);

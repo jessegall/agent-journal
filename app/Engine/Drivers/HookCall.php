@@ -514,8 +514,11 @@ final readonly class HookCall
      */
     public function writtenAt(): Option
     {
-        $reported = array_column($this->reportedTexts(), 'secondsAgo');
-        $ages = array_filter($reported, is_int(...));
+        $ages = [];
+
+        foreach ($this->reportedTexts() as $text) {
+            array_push($ages, ...self::ageOf($text));
+        }
 
         if ($ages === []) {
             return new None();
@@ -523,7 +526,7 @@ final readonly class HookCall
 
         $newestAge = max(0, min($ages));
 
-        return new Some($this->arrivedAt()->toImmutable()->subSeconds($newestAge));
+        return new Some($this->arrivedAt()->toImmutable()->subMilliseconds($newestAge));
     }
 
     /**
@@ -836,10 +839,28 @@ final readonly class HookCall
      */
     private function isNewSince(mixed $text, CarbonInterface $moment): bool
     {
-        $secondsAgo = is_array($text) ? $text['secondsAgo'] ?? null : null;
+        return self::ageOf($text)
+            ->filter(fn (int $age): bool => $this->arrivedAt()->toImmutable()->subMilliseconds($age)->lessThan($moment))
+            ->isEmpty();
+    }
 
-        return ! is_int($secondsAgo)
-            || $this->arrivedAt()->toImmutable()->subSeconds($secondsAgo)->greaterThanOrEqualTo($moment);
+    /**
+     * How long before the call the text was written, in milliseconds; none when the driver does not say. The scripts of a
+     * driver that started before an update give whole seconds.
+     *
+     * @param  mixed  $text
+     * @return Option<int>
+     */
+    private static function ageOf(mixed $text): Option
+    {
+        if (! is_array($text)) {
+            return new None();
+        }
+
+        $milliseconds = Option::fromArraysValue($text, 'millisecondsAgo')->filter(is_int(...));
+        $seconds = Option::fromArraysValue($text, 'secondsAgo')->filter(is_int(...));
+
+        return $milliseconds->orElse($seconds->map(static fn (int $age): int => $age * 1000));
     }
 
     /**

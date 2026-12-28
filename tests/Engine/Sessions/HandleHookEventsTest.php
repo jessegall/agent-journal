@@ -12,7 +12,6 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Dto\HookEvent;
-use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Events\LineSegmentsStopped;
@@ -113,7 +112,7 @@ final class HandleHookEventsTest extends EngineTestCase
         $line = $this->app->make(ShellLineReader::class)->read($hook['tool_input']['command']);
         $event = new HookEvent((string) Str::ulid(), $run->id, $hook, HookResponse::neutral(), line: new Some($line));
 
-        $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+        $this->seedHookEvent($run->actor_id, $event);
 
         config(['journal.hooks.address' => 'http://127.0.0.1:1']);
 
@@ -181,7 +180,7 @@ final class HandleHookEventsTest extends EngineTestCase
 
         $event = new HookEvent((string) Str::ulid(), $run->id, $hook, HookResponse::neutral(), segments: $segments);
 
-        $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+        $this->seedHookEvent($run->actor_id, $event);
         $this->addReport($run, $part);
 
         // One about a line of another agent says nothing.
@@ -202,7 +201,7 @@ final class HandleHookEventsTest extends EngineTestCase
         [$run] = $this->openRuns();
         $event = new HookEvent((string) Str::ulid(), (string) Str::ulid(), self::hooksOf($run)[0], HookResponse::neutral());
 
-        $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+        $this->seedHookEvent($run->actor_id, $event);
 
         $this->assertSame(1, $this->dispatch(new HandleHookEventsCommand($run->actor_id)));
         $this->assertDatabaseEmpty('hook_events');
@@ -302,7 +301,7 @@ final class HandleHookEventsTest extends EngineTestCase
     {
         $event = new HookEvent((string) Str::ulid(), $run->id, $payload, $response);
 
-        $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+        $this->seedHookEvent($run->actor_id, $event);
     }
 
     /**

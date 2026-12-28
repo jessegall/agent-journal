@@ -14,12 +14,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\DockCards\Bookmark;
 use Tests\Fixtures\DockCards\BookmarkResource;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
 #[TestSubject(MentionReader::class)]
 final class MentionReaderTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsBookmarks;
     use SeedsInbox;
 
@@ -146,6 +148,18 @@ final class MentionReaderTest extends EngineTestCase
         $kept = Bookmark::query()->standingInText('title', $plain, 9)->pluck('title')->all();
 
         $this->assertEqualsCanonicalizing(['Harbour opening notes', 'Map', 'Café  plan 1.5'], $kept);
+    }
+
+    public function test_a_long_text_is_compared_with_the_names_that_begin_with_one_of_its_words_alone(): void
+    {
+        foreach (['Harbour notes', 'Ferry rules', 'Wall paint', 'Gate keys'] as $label) {
+            $this->openInbox($label, [$this->actor()]);
+        }
+
+        $text = str_repeat('We looked at the roof and painted it again. ', 30).'Read the harbour notes.';
+        $reader = $this->app->make(MentionReader::class);
+
+        $this->assertSame(1, $this->recordsReadFrom('inboxes', static fn (): array => $reader->recordsIn($text)));
     }
 
     public function test_the_names_of_every_kind_of_record_are_asked_for_in_one_query(): void

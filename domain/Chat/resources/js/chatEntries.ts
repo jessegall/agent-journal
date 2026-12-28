@@ -4,9 +4,25 @@ import type {
     ChatEntryListData,
     ChatMessageEntryData,
 } from "@generated/types/chat";
+import type { TextBlockData } from "@generated/types/core";
+import type { WrittenReply } from "./composables/useAgentText";
 
-/** One entry of a chat, of any type; its type says what else it holds. */
-export type ChatEntry = ChatEntryListData["items"][number];
+/** A text the agent is still writing, which stands among the entries where its message will. */
+export interface WritingEntry {
+    type: "writing";
+    id: string;
+    position: string;
+    at: string;
+    actorId: string;
+    isByViewer: false;
+    blocks: TextBlockData[];
+}
+
+/** One entry of a chat as the server gives it, of any type; its type says what else it holds. */
+export type SavedEntry = ChatEntryListData["items"][number];
+
+/** One entry a chat shows: one of the server, or a text that is still being written. */
+export type ChatEntry = SavedEntry | WritingEntry;
 
 export function isMessage(entry: ChatEntry): entry is ChatMessageEntryData {
     return entry.type === "message";
@@ -31,14 +47,14 @@ export function standsInChat(entry: ChatEntry): entry is ChatCardEntryData {
 
 /** A page of entries as the server gives it, which may hold only the ones that are new. */
 export type ChatEntryPage = Pick<ChatEntryListData, "previousPosition" | "isAtEnd"> & {
-    items: readonly ChatEntry[];
+    items: readonly SavedEntry[];
 };
 
 /**
  * The entries with a page of them read anew: what the page holds takes the place of what stood there, and what stood there
  * and is not in the page any more is gone. Null when entries are missing between the two.
  */
-export function joinEntries(entries: readonly ChatEntry[], page: ChatEntryPage): ChatEntry[] | null {
+export function joinEntries(entries: readonly SavedEntry[], page: ChatEntryPage): SavedEntry[] | null {
     const last = entries.at(-1);
 
     const hasGap = last !== undefined && (page.previousPosition ?? "") > last.position;
@@ -56,7 +72,7 @@ export function joinEntries(entries: readonly ChatEntry[], page: ChatEntryPage):
  * comes at its place, and one shown after the previous position that is not kept any more is gone. Null when entries
  * are missing between the two.
  */
-export function joinChanges(entries: readonly ChatEntry[], changes: ChatEntryChangesData): ChatEntry[] | null {
+export function joinChanges(entries: readonly SavedEntry[], changes: ChatEntryChangesData): SavedEntry[] | null {
     const last = entries.at(-1);
 
     const hasGap = last !== undefined && (changes.previousPosition ?? "") > last.position;
@@ -73,14 +89,14 @@ export function joinChanges(entries: readonly ChatEntry[], changes: ChatEntryCha
 }
 
 /** The ids of the newest page that are not among the entries: committed too late for the read that passed them. */
-export function lackedIds(entries: readonly ChatEntry[], changes: ChatEntryChangesData): string[] {
+export function lackedIds(entries: readonly SavedEntry[], changes: ChatEntryChangesData): string[] {
     const shownIds = new Set(entries.map((entry) => entry.id));
 
     return changes.keptIds.filter((id) => !shownIds.has(id));
 }
 
 /** The entries with the step at its place, in the place of how it looked before. */
-export function joinStep(entries: readonly ChatEntry[], step: ChatEntry): ChatEntry[] {
+export function joinStep(entries: readonly SavedEntry[], step: SavedEntry): SavedEntry[] {
     const others = entries.filter((entry) => entry.id !== step.id);
 
     return [...others, step].sort((one, other) => (one.position < other.position ? -1 : 1));
@@ -88,20 +104,49 @@ export function joinStep(entries: readonly ChatEntry[], step: ChatEntry): ChatEn
 
 /** The entries with the steps among the newest ones at their places, which a read on its way did not know yet. */
 export function joinSteps(
-    entries: readonly ChatEntry[],
-    steps: readonly ChatEntry[],
+    entries: readonly SavedEntry[],
+    steps: readonly SavedEntry[],
     previousPosition: string | null,
-): ChatEntry[] {
+): SavedEntry[] {
     return steps.filter((step) => isAfter(step, previousPosition)).reduce(joinStep, [...entries]);
 }
 
+/**
+ * The entries with each text the agent is still writing at its place among them, so it stands the same as its message
+ * will; a text without anything after it is left out.
+ */
+export function joinWriting(entries: readonly SavedEntry[], replies: readonly WrittenReply[]): ChatEntry[] {
+    const writing = replies
+        .filter(({ position }) => hasEntryAfter(entries, position))
+        .map(
+            ({ position, actorId, blocks }): WritingEntry => ({
+                type: "writing",
+                id: `writing-${position}`,
+                position,
+                at: position,
+                actorId,
+                isByViewer: false,
+                blocks,
+            }),
+        );
+
+    if (writing.length === 0) return [...entries];
+
+    return [...entries, ...writing].sort((one, other) => (one.position < other.position ? -1 : 1));
+}
+
+/** Whether something came into the chat after the position. */
+export function hasEntryAfter(entries: readonly ChatEntry[], position: string): boolean {
+    return entries.some((entry) => entry.position > position);
+}
+
 /** Whether the entry stands after the position; every entry does after none, the start of the chat. */
-function isAfter(entry: ChatEntry, position: string | null): boolean {
+function isAfter(entry: SavedEntry, position: string | null): boolean {
     return position === null || entry.position > position;
 }
 
 /** Whether the entry stands where the page was read. */
-function isCovered(entry: ChatEntry, page: ChatEntryPage): boolean {
+function isCovered(entry: SavedEntry, page: ChatEntryPage): boolean {
     const isAfterStart = page.previousPosition === null || entry.position > page.previousPosition;
     const last = page.items.at(-1);
     const isBeforeEnd = page.isAtEnd || (last !== undefined && entry.position <= last.position);

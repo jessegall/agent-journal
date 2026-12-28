@@ -286,7 +286,7 @@ final class MessagesStateTest extends EngineTestCase
     {
         $agent = $this->dispatch(
             new CreateAgentCommand(
-                $this->accountId(),
+                $this->sharedAccountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );
@@ -428,7 +428,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $agentActor = $this->dispatch(
             new CreateAgentCommand(
-                $this->accountId(),
+                $this->sharedAccountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );
@@ -769,7 +769,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $agent = $this->dispatch(
             new CreateAgentCommand(
-                $this->accountId(),
+                $this->sharedAccountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );
@@ -790,7 +790,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $agentActor = $this->dispatch(
             new CreateAgentCommand(
-                $this->accountId(),
+                $this->sharedAccountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );

@@ -46,7 +46,6 @@ use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Resources\InboxMemberResource;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
-use Domain\Core\Inboxes\Support\InboxPreparer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -64,7 +63,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
 
     public function __construct(
         private CommandBus $commands,
-        private InboxPreparer $preparer,
+        private SharedInboxResolver $recipients,
     ) {}
 
     // ----------[ Inboxes ]----------
@@ -176,6 +175,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     {
         if ($inboxIds !== [] && $versions !== []) {
             $ids = is_string($inboxIds) ? [$inboxIds] : $inboxIds;
+
             $this->commands->dispatch(new ReadMessagesCommand($ids, $versions));
         }
     }
@@ -197,7 +197,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
         $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files))
             ->withAnswerRequested($sent->requestsAnswer);
 
-        $inboxId = $this->preparer->inboxIdFor($recipient);
+        $inboxId = $this->recipients->inboxIdOf($recipient);
 
         $command = $origin
             ->map(static fn (RunOrigin $run): WriteTurnReplyCommand => new WriteTurnReplyCommand(
@@ -205,15 +205,16 @@ final readonly class InboxesApi implements Contracts\InboxesApi
                 $run->runId,
                 $data,
                 $repliesToMessageId,
+                $sent->writtenAt,
             ))
             ->getOrElse(new CreateMessageCommand(
                 $inboxId,
                 $data,
+                $sent->revision,
+                $sent->isGrowing,
                 $repliesToMessageId,
                 $sent->writtenAt,
                 $sent->key,
-                $sent->revision,
-                isOnScreen: $sent->isOnScreen,
             ));
 
         return MessageHeaderData::from($this->commands->dispatch($command));

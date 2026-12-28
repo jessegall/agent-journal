@@ -8,12 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Options\Some;
-use Domain\Core\Agents\Data\StartConversationData;
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[Handles(StartConversationCommand::class)]
@@ -21,22 +18,21 @@ final readonly class StartConversationHandler extends CommandHandler
 {
     public function __construct(
         private InboxesApi $inboxes,
-        private AgentAccountAccess $access,
         private ActorResolver $actors,
+        private CommandBus $commands,
     ) {}
 
     /**
      * Creates the agent on the account, and the inbox of the one who started it and the agent, and gives back both.
      */
-    public function handle(Account $account, Actor $actor, StartConversationData $data): StartedConversationData
+    public function handle(StartConversationCommand $command, Actor $actor): StartedConversationData
     {
-        $this->access->assertMayStart($account);
-
-        $owner = $this->actors->actorOf(Agent::ownerIdFor($actor));
-        $agent = Agent::create($account, $data->agent, new Some($owner->actorId()));
+        $data = $command->data;
+        $agent = $this->commands->dispatch(new CreateAgentCommand($command->accountId, $data->agent));
+        $owner = $this->actors->actorOf($agent->ownerActorId->get());
 
         return StartedConversationData::from([
-            'agentActorId' => $agent->actor_id,
+            'agentActorId' => $agent->actorId,
             'inbox' => $this->inboxes->createFor($owner, $data->label, [$actor, $agent]),
         ]);
     }

@@ -24,6 +24,7 @@ final readonly class ReachAccess
         private AgentUsers $agentUsers,
         private PlaceAccessRegistry $places,
         private CheckRunnerRegistry $checks,
+        private ActionRegistry $actions,
     ) {}
 
     /**
@@ -95,7 +96,9 @@ final readonly class ReachAccess
     {
         $automation->assertDecisionAllowsWork();
 
-        if ($automation->reach()->leavesHome() && ! $automation->reach()->isAllowedFor($caller, $this->places)) {
+        $reach = $automation->reach($this->actions);
+
+        if ($reach->leavesHome() && ! $reach->isAllowedFor($caller, $this->places)) {
             throw AutomationRefused::unavailableReach();
         }
     }
@@ -109,7 +112,7 @@ final readonly class ReachAccess
      */
     public function callerHasAccess(Automation $automation, Option $caller): bool
     {
-        $reach = $automation->reach();
+        $reach = $automation->reach($this->actions);
 
         foreach ($caller as $id) {
             if ($reach->leavesHome()) {

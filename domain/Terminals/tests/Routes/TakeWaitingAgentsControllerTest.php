@@ -18,7 +18,8 @@ final class TakeWaitingAgentsControllerTest extends EngineTestCase
     {
         $parent = $this->startedParent();
 
-        $this->dispatchedBy($parent);
+        $this->dispatchedBy($parent, role: 'Ada');
+        $this->dispatchedBy($parent, role: 'Ben');
         $this->withExceptionHandling();
 
         $this->withToken('no-such-run')->post(route('terminals.subagents'))->assertUnauthorized();
@@ -26,8 +27,9 @@ final class TakeWaitingAgentsControllerTest extends EngineTestCase
         $this->withToken('a-terminal-token')
             ->post(route('terminals.subagents'), ['logins' => true])
             ->assertOk()
-            ->assertJsonCount(1, 'subagents')
-            ->assertJsonPath('subagents.0.driver', 'codex');
+            ->assertJsonCount(2, 'subagents')
+            ->assertJsonPath('subagents.0.driver', 'codex')
+            ->assertJsonPath('subagents.1.driver', 'codex');
 
         $this->post(route('terminals.subagents'), ['logins' => true])->assertJsonCount(0, 'subagents');
     }

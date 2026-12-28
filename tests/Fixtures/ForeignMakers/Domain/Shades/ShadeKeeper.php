@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ForeignMakers\Domain\Shades;
 
 use Tests\Fixtures\ForeignMakers\Domain\Lamps\Data\LightLampData;
+use Tests\Fixtures\ForeignMakers\Domain\Lamps\Dto\UnderLamp;
 use Tests\Fixtures\ForeignMakers\Domain\Lamps\LampNames;
 use Tests\Fixtures\ForeignMakers\Domain\Lamps\LampsApi;
 use Tests\Fixtures\ForeignMakers\Domain\Lamps\Models\Lamp;
@@ -50,5 +51,13 @@ final readonly class ShadeKeeper
     public function litNames(): LampNames
     {
         return LampNames::ofLit();
+    }
+
+    /**
+     * Where an agent starts that mends a shade.
+     */
+    public function mendingPlace(): UnderLamp
+    {
+        return new UnderLamp();
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -24,6 +25,7 @@ final class ProcessListData extends JournalData
      * @param  string  $slots
      * @param  bool  $hasOlder  whether more ended before the last one of the list
      * @param  string  $emptyText
+     * @param  Option<string>  $openedId  the process the address names, which stands open; none without one
      */
     public function __construct(
         #[DataCollectionOf(ProcessItemData::class)]
@@ -31,5 +33,6 @@ final class ProcessListData extends JournalData
         public readonly string $slots,
         public readonly bool $hasOlder,
         public readonly string $emptyText,
+        public readonly Option $openedId,
     ) {}
 }

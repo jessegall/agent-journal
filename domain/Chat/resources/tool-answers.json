@@ -122,7 +122,8 @@
                         "labelRevision"
                     ]
                 },
-                "placement": []
+                "placement": [],
+                "runId": []
             },
             "required": [
                 "agentActorId",

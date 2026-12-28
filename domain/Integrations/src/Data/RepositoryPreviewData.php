@@ -10,15 +10,21 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What a repository holds now, as GitHub answered: one of its branches and the commit at its tip.
+ * What a repository holds now, as GitHub answered: one of its branches and the commit at its tip, which a
+ * repository without files does not have yet.
  */
 #[TypeScript]
 final class RepositoryPreviewData extends JournalData
 {
+    /**
+     * @param  string  $repository
+     * @param  string  $branch
+     * @param  Option<string>  $commit
+     */
     public function __construct(
         public readonly string $repository,
         public readonly string $branch,
-        public readonly string $commit,
+        public readonly Option $commit,
     ) {}
 
     /**
@@ -32,7 +38,18 @@ final class RepositoryPreviewData extends JournalData
         return self::from([
             'repository' => $this->repository,
             'branch' => $this->branch,
-            'commit' => $commit->getOrElse($this->commit),
+            'commit' => $commit->orElse($this->commit),
+        ]);
+    }
+
+    /**
+     * The branch as the field that chooses one shows it.
+     */
+    public function asBranch(): RepositoryBranchData
+    {
+        return RepositoryBranchData::from([
+            'name' => $this->branch,
+            'commit' => $this->commit,
         ]);
     }
 

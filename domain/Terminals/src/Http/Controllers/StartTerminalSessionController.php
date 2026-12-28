@@ -7,8 +7,8 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Sessions\Resources\DriverRunResource;
-use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use Domain\Terminals\Http\Requests\StartTerminalSessionRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Models\TerminalChat;
@@ -34,9 +34,9 @@ final readonly class StartTerminalSessionController
         $projectId = $request->project()->id;
         $provider = $this->providers->of($request->providerKey());
 
-        $command = new StartTerminalSessionCommand(
+        $command = new RegisterTerminalSessionCommand(
             $projectId,
-            $request->agent($provider),
+            $request->agent(),
             $request->tokenHash(),
             $provider,
             $request->chat(),
@@ -45,12 +45,9 @@ final readonly class StartTerminalSessionController
             $request->project()->linkedFolder(),
         );
 
-        /**
-         * @var DriverRunResource $run
-         */
         $run = $this->current->actingAs(
             $request->ownerId(),
-            fn (): mixed => $this->commands->dispatch($command),
+            fn (): DriverRunContract => $this->commands->dispatch($command),
         );
 
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();

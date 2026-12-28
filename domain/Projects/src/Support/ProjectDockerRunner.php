@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DiskSpaceReader;
 use App\Engine\Docker\Dto\ContainerStart;
@@ -13,7 +14,10 @@ use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\DriverProcessOptions;
+use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Options\Option;
+use App\Engine\Projects\Contracts\WorkingFolderReader;
+use App\Engine\Projects\Dto\WorkingFolder;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
@@ -21,6 +25,7 @@ use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Contracts\DockerAccess;
 use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Data\ReleaseProjectDockerData;
+use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
@@ -32,7 +37,8 @@ use Override;
 use Psr\Log\LoggerInterface;
 
 /**
- * Finds the folder an eligible writer reaches its project's Docker through, records who holds it, and lets it go.
+ * Finds the folder an eligible writer reaches its project's Docker through, starts that Docker once the writer uses it,
+ * records who holds it, and lets it go.
  */
 final readonly class ProjectDockerRunner implements ContainerExtension
 {
@@ -62,6 +68,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
         private ProjectDockerDaemonLauncher $daemons,
         private LinkKeyFinder $keys,
         private OngoingWorkReader $work,
+        private WorkingFolderReader $workingFolders,
         private DiskSpaceReader $disks,
         private Filesystem $files,
         private LoggerInterface $log,
@@ -122,36 +129,56 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     }
 
     /**
-     * Records that the start's container is the folder's live writer and starts its Docker; a folder that holds a journal
-     * link key its Docker could reach gets none, and its store says why.
+     * Has the first Docker command in the container start the folder's Docker, when it does not serve that container
+     * already.
      */
     #[Override]
     public function prepareTurn(DriverProcessOptions $start, string $containerId): void
     {
         foreach ($this->eligibleCheckout($start->actorId) as $checkout) {
-            if ($this->keys->holdsKey($this->projectMountsOf($start))) {
-                $this->commands->dispatch(new RefuseProjectDockerCommand($checkout->project_id, $checkout->storage_id));
-            } else {
-                $this->grantAndStart($start, $checkout, $containerId);
+            foreach ($start->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE) as $token) {
+                $this->daemons->startOnFirstUse($this->folderOf($checkout), $containerId, $token);
             }
         }
     }
 
     /**
-     * Records the container as the folder's live writer and starts the folder's Docker.
+     * Starts the Docker of the folder the actor works in for its container, by the name that container has for itself.
+     * A folder that holds a journal link key its Docker could reach gets none, and its store says why.
      */
-    private function grantAndStart(DriverProcessOptions $start, ProjectCheckout $checkout, string $containerId): void
+    public function startFor(Actor $actor, string $container): void
     {
-        $grant = new GrantProjectDockerCommand(
+        $actorId = $actor->actorId();
+
+        foreach ($this->eligibleCheckout($actorId) as $checkout) {
+            foreach ($this->daemons->writerOf($actorId, $container) as $containerId) {
+                foreach ($this->workingFolders->readableFolderOf($actor) as $folder) {
+                    $this->startIn($folder, $checkout, new DockerWriter($containerId, $actorId));
+                }
+            }
+        }
+    }
+
+    /**
+     * Records the writer as the live one of the folder and starts the folder's Docker, unless the folder holds a link
+     * key.
+     */
+    private function startIn(WorkingFolder $folder, ProjectCheckout $checkout, DockerWriter $writer): void
+    {
+        if ($this->keys->holdsKey($folder)) {
+            $this->commands->dispatch(new RefuseProjectDockerCommand($checkout->project_id, $checkout->storage_id));
+
+            return;
+        }
+
+        $this->commands->dispatch(new GrantProjectDockerCommand(
             $checkout->project_id,
             $checkout->storage_id,
-            $containerId,
-            $start->actorId,
-        );
+            $writer->containerId,
+            $writer->actorId,
+        ));
 
-        $this->commands->dispatch($grant);
-
-        $this->daemons->start($this->folderOf($checkout), $containerId, $this->projectMountsOf($start));
+        $this->daemons->start($this->folderOf($checkout), $writer->containerId, $folder->mounts);
     }
 
     /**
@@ -227,25 +254,6 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     public function diskSpace(): DiskSpace
     {
         return $this->disks->read(MountSource::of($this->root));
-    }
-
-    /**
-     * The mounts of the start's project folder and what is hidden in it, so the daemon sees its files where the agent does.
-     *
-     * @param  DriverProcessOptions  $start
-     * @return list<Mount>
-     */
-    private function projectMountsOf(DriverProcessOptions $start): array
-    {
-        return array_values(array_filter($start->mounts, self::isInProjectFolder(...)));
-    }
-
-    /**
-     * Whether the mount stands at or under the project folder.
-     */
-    private static function isInProjectFolder(Mount $mount): bool
-    {
-        return str_starts_with($mount->target, ProjectFolderSource::FOLDER);
     }
 
     /**

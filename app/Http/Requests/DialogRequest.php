@@ -25,13 +25,18 @@ final class DialogRequest extends FormRequest
     public const string RECORD = 'X-Journal-Record';
 
     /**
-     * The key of the open dialog; none for a read of something else.
+     * The name in the session of the dialog whose read was just refused.
+     */
+    public const string REFUSED = 'dialog.refused';
+
+    /**
+     * The key of the open dialog; none for a read of something else, and for the page a refused read goes back to.
      *
      * @return Option<string>
      */
     public function dialogKey(): Option
     {
-        return Option::fromValue($this->header(self::DIALOG));
+        return Option::fromValue($this->header(self::DIALOG))->filterNot($this->isRefused(...));
     }
 
     /**
@@ -50,6 +55,14 @@ final class DialogRequest extends FormRequest
     public function recordId(): string
     {
         return $this->findRecordId()->getOrCall(static fn (): never => abort(404));
+    }
+
+    /**
+     * Whether the read before this one asked for the dialog and was refused.
+     */
+    private function isRefused(string $key): bool
+    {
+        return $this->hasSession() && $this->session()->get(self::REFUSED) === $key;
     }
 
     /**

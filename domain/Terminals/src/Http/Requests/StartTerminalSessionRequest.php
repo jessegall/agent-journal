@@ -15,6 +15,7 @@ use Domain\Terminals\Enums\PermissionSkip;
 use Domain\Terminals\Enums\StartFolder;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
 use Domain\Terminals\Models\Machine;
+use Domain\Terminals\Support\TerminalSecret;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\Rule;
 
@@ -88,16 +89,15 @@ final class StartTerminalSessionRequest extends TerminalRequest
     }
 
     /**
-     * The new agent's name, model and effort, on the provider's terminal driver.
+     * The new agent's name, model and effort.
      */
-    public function agent(AccountProvider $provider): TerminalAgentData
+    public function agent(): TerminalAgentData
     {
-        $driver = $provider->terminalDriver();
         $name = $this->string('name')->toString();
         $model = $this->string('model')->toString();
         $effort = $this->string('effort')->toString();
 
-        return TerminalAgentData::new($name, $driver, $model, $effort);
+        return TerminalAgentData::new($name, $model, $effort);
     }
 
     /**
@@ -129,7 +129,7 @@ final class StartTerminalSessionRequest extends TerminalRequest
      */
     private function machineFor(#[\SensitiveParameter] string $key): Option
     {
-        $digest = hash('sha256', $key);
+        $digest = TerminalSecret::digestOf($key);
 
         return Machine::query()->connected()->forActorId($this->ownerId())->where('key_digest', $digest)->option();
     }

@@ -52,16 +52,17 @@ final readonly class TerminalRequestGauge implements HealthGauge
         $busiest = array_slice($counts, 0, self::NAMED_LIMIT);
 
         $highest = max([0, ...array_values($busiest)]);
-        $causes = array_map($this->causeOf(...), array_keys($busiest), $busiest);
+        $ids = array_keys($busiest);
+        $names = $ids === [] ? [] : $this->names->namesOf($ids);
+        $causes = [];
+
+        foreach ($busiest as $actorId => $count) {
+            $name = $names[$actorId] ?? $actorId;
+            $value = HealthUnit::PerMinute->write($count);
+
+            $causes[] = HealthCauseData::of($name, $value);
+        }
 
         return new Some(new HealthReading(HealthMeasure::TerminalRequests, $highest, self::LIMIT, $causes));
-    }
-
-    /**
-     * The terminal, by the name of its agent.
-     */
-    private function causeOf(string $actorId, int $count): HealthCauseData
-    {
-        return HealthCauseData::of($this->names->nameOf($actorId), HealthUnit::PerMinute->write($count));
     }
 }

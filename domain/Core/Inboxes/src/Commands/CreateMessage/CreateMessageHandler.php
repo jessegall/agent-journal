@@ -12,7 +12,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\RunDeliveries;
-use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Dto\MessageOrigin;
@@ -54,7 +53,7 @@ final readonly class CreateMessageHandler extends CommandHandler
             foreach ($sent as $message) {
                 $text = UpdateMessageData::new($data->body);
 
-                if ($command->isOnScreen) {
+                if ($command->isGrowing) {
                     $message->growWith($text, $command->sendRevision);
                 } else {
                     $message->reviseFromBrowser($text, $command->sendRevision);
@@ -71,7 +70,7 @@ final readonly class CreateMessageHandler extends CommandHandler
             chain: $this->causes->causeOf($actor, [...$answered]),
             revision: $command->sendRevision,
             sendKey: $command->sendKey,
-            writtenAt: self::shownAt($command, $inbox, $actor),
+            writtenAt: $command->writtenAt,
         );
 
         $message = $inbox->addMessage($actor, $repliesToMessage, $data, $origin);
@@ -102,22 +101,5 @@ final readonly class CreateMessageHandler extends CommandHandler
     private static function leavesNewestOpen(Inbox $inbox, Actor $writer, Option $answered = new None()): bool
     {
         return $answered->filter($inbox->hasNewerReadBy($writer, ?))->isDefined();
-    }
-
-    /**
-     * Where the message stands between the others; none for the end.
-     *
-     * @param  CreateMessageCommand  $command
-     * @param  Inbox  $inbox
-     * @param  Actor  $actor
-     * @return Option<CarbonInterface>
-     */
-    private static function shownAt(CreateMessageCommand $command, Inbox $inbox, Actor $actor): Option
-    {
-        if ($command->isOnScreen) {
-            return $command->writtenAt;
-        }
-
-        return $command->writtenAt->map($inbox->shownTimeFor($actor, ?));
     }
 }

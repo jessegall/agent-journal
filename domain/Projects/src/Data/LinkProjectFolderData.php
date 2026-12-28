@@ -7,7 +7,6 @@ namespace Domain\Projects\Data;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Override;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
@@ -29,7 +28,7 @@ final class LinkProjectFolderData extends CommandData
         #[Max(1000)]
         public readonly string $folder,
         #[Max(1000)]
-        public readonly Option $remote,
+        public readonly Option $remote = new None(),
     ) {}
 
     /**
@@ -38,26 +37,15 @@ final class LinkProjectFolderData extends CommandData
      * @param  string  $code
      * @param  string  $machine
      * @param  string  $folder
-     * @param  string|Option<string>|null  $remote
+     * @param  string|Option<string>  $remote
      * @return static
      */
-    public static function new(string $code, string $machine, string $folder, string|Option|null $remote = null): static
-    {
+    public static function new(
+        string $code,
+        string $machine,
+        string $folder,
+        string|Option $remote = new None(),
+    ): static {
         return self::validateAndCreate(get_defined_vars());
-    }
-
-    /**
-     * Gives a link without a remote none, as Laravel Data skips the cast of a value that is not there.
-     *
-     * @param  array<string, mixed>  $properties
-     * @return array<string, mixed>
-     */
-    #[Override]
-    public static function prepareForPipeline(array $properties): array
-    {
-        return [
-            'remote' => None::create(),
-            ...$properties,
-        ];
     }
 }

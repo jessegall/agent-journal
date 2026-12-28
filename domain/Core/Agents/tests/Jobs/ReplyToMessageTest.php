@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Jobs;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\DockerDriverLauncher;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
@@ -42,7 +43,9 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
@@ -208,7 +211,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
     public function test_what_an_agent_says_about_the_answer_of_another_agent_goes_to_its_user(): void
     {
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
-        $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $other = $this->dispatch(new CreateAgentCommand($this->sharedAccountId(), $data));
         $inboxes = $this->domain(InboxesApi::class);
         $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
         $queue = Queue::getFacadeRoot();
@@ -452,7 +455,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
     public function test_another_agent_reads_why_a_turn_could_not_start_as_the_reply(): void
     {
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
-        $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $other = $this->dispatch(new CreateAgentCommand($this->sharedAccountId(), $data));
         $inboxes = $this->domain(InboxesApi::class);
         $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
 
@@ -473,7 +476,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
     public function test_another_agent_reads_once_which_commands_hold_a_restart_until_other_ones_do(): void
     {
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
-        $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $other = $this->dispatch(new CreateAgentCommand($this->sharedAccountId(), $data));
         $inboxes = $this->domain(InboxesApi::class);
         $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
 
@@ -521,6 +524,21 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $this->assertSame([StartStep::StartDriver], $this->start()->stepsThatAre(StartStepStatus::Failed));
     }
 
+    public function test_a_message_to_an_agent_of_a_terminal_nobody_has_waits_and_starts_no_program(): void
+    {
+        $user = $this->current()->actor();
+        $data = CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low');
+        $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxId = $this->asActor($user, fn (): string => $this->openInbox('Fruit', $user, $other)->id);
+        $message = $this->asActor($user, static fn (): MessageHeader => $inboxes->send($inboxId, self::QUESTION));
+
+        $this->app->call([new ReplyToMessage($other->actorId, $inboxId, $message->id), 'handle']);
+
+        $this->assertTrue($inboxes->messageExists(MessageFilters::inInbox($inboxId)->unreadBy($other)));
+        $this->assertDatabaseMissing('driver_runs', ['actor_id' => $other->actorId]);
+    }
+
     public function test_a_turn_that_breaks_on_an_error_says_so_at_the_start_in_the_chat_and_reports_it(): void
     {
         $error = new ValueError('broken');
@@ -560,7 +578,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $reply = fn (): mixed => $this->asActor($this->agent, fn (): mixed => $this->dispatch(new CreateMessageCommand(
             $this->inboxId,
             CreateMessageData::new('My own answer.'),
-            Some::create($job->messageId),
+            repliesToMessageId: Some::create($job->messageId),
         )));
 
         $this->runWith($job, $this->driverPlaying($this->recordingNamed(self::RECORDING), self::QUESTION, ?), $reply);

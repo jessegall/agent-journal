@@ -29,6 +29,7 @@ use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -116,7 +117,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         ]);
 
         $this->assertDatabaseMissing('project_checkouts', ['shared_from_id' => $checkout->id]);
-        Queue::assertPushed(PrepareProjectCheckout::class);
+        Bus::assertDispatched(PrepareProjectCheckout::class);
     }
 
     public function test_a_child_starts_on_the_image_its_parent_names_and_never_on_one_without_a_good_build(): void
@@ -386,6 +387,21 @@ final class DispatchAgentToolTest extends EngineTestCase
             ->assertHasErrors([__('profiles.prompts.dispatch_off')]);
 
         $this->assertDatabaseCount('agents', 1);
+    }
+
+    public function test_a_machine_is_refused_where_no_part_of_the_journal_has_machines(): void
+    {
+        [$host] = $this->hostWithCheckout();
+
+        $this->dispatchAs($host, $this->mountedRunOf($host, 'claude'), [
+            'profile' => $this->readerProfile(),
+            'role' => 'Ada',
+            'work' => self::WORK,
+            'machine' => 'Atlas',
+        ])->assertHasErrors();
+
+        $this->assertDatabaseCount('agents', 1);
+        $this->assertDatabaseCount('agent_assignments', 0);
     }
 
     public function test_a_child_of_an_agent_without_a_project_only_reads(): void

@@ -182,6 +182,11 @@ final class SeenDocker implements DockerService
     public int $containerListings = 0;
 
     /**
+     * How often Docker was asked for one container.
+     */
+    public int $inspectionCount = 0;
+
+    /**
      * The ids of the containers that were killed.
      *
      * @var list<string>
@@ -405,7 +410,12 @@ final class SeenDocker implements DockerService
     #[Override]
     public function inspectNamed(string $name): Option
     {
-        return Option::fromArraysValue($this->kept, $name);
+        $this->inspectionCount++;
+
+        // Docker takes the id of a container in the place of its name.
+        $byId = array_find($this->kept, static fn (ContainerInspection $kept): bool => $kept->id === $name);
+
+        return Option::fromArraysValue($this->kept, $name)->orElse(Option::fromValue($byId));
     }
 
     /**
@@ -706,7 +716,7 @@ final class SeenDocker implements DockerService
      * {@inheritDoc}
      */
     #[Override]
-    public function programCountOf(string $containerId): int
+    public function programCountOf(string $containerId, string $leftOut): int
     {
         return $this->programCount;
     }

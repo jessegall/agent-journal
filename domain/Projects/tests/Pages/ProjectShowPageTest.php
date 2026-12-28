@@ -256,6 +256,9 @@ final class ProjectShowPageTest extends EngineTestCase
         $checkout = $this->checkoutOf($agent);
         $project = Project::query()->findOrFail($checkout->project_id);
         $docker = $this->startAgent($agent);
+
+        $this->useDocker($agent);
+
         $storage = $project->getStorage($checkout->storage_id);
 
         $docker->output = "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/vda1 209715200 165675008 44040192 79% /files\n";

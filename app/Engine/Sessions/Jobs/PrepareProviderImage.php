@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Sessions\DriverImageResolver;
 use App\Engine\Sessions\Events\DriverImageBuildFailed;
+use App\Engine\Sessions\Jobs\Middleware\ReturnWhileImageIsBuilt;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -46,6 +47,16 @@ final class PrepareProviderImage implements Job, ShouldBeUnique, ShouldQueue
     public function uniqueId(): string
     {
         return $this->providerKey;
+    }
+
+    /**
+     * Another worker may build the same image at this moment.
+     *
+     * @return list<class-string>
+     */
+    public function middleware(): array
+    {
+        return [ReturnWhileImageIsBuilt::class];
     }
 
     /**

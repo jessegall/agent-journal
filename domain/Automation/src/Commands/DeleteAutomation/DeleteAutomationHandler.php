@@ -7,10 +7,13 @@ namespace Domain\Automation\Commands\DeleteAutomation;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Support\RunWaiterReader;
 
 #[Handles(DeleteAutomationCommand::class)]
 final readonly class DeleteAutomationHandler extends CommandHandler
 {
+    public function __construct(private RunWaiterReader $waiters) {}
+
     /**
      * Deletes the automation.
      */
@@ -20,6 +23,6 @@ final readonly class DeleteAutomationHandler extends CommandHandler
             $automation->assertVersion($version);
         }
 
-        $automation->delete();
+        $automation->remove($this->waiters);
     }
 }

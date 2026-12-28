@@ -52,7 +52,6 @@ final readonly class MeasureProcessLineHandler extends CommandHandler
     private function waitingAgents(): array
     {
         return Process::query()->inLineWithRuns()->get()
-            ->unique(static fn (Process $process): string => $process->waitingAgentKey())
             ->map(static fn (Process $process): QueuedAgentData => QueuedAgentData::from([
                 'actorId' => $process->actor_id,
                 'nativeKey' => $process->native_key,

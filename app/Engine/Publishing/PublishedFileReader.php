@@ -9,14 +9,16 @@ use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Models\AgentPublication;
+use App\Engine\States\Contracts\CurrentWalk;
 use Override;
 
 /**
- * Reads the files of the version an agent has in use, as its driver reads them.
+ * Reads the files of the version an agent has in use, as its driver reads them. The states of one walk read which version
+ * that is once.
  */
 final readonly class PublishedFileReader implements Contracts\PublishedFileReader
 {
-    public function __construct(private FilePublisher $publisher) {}
+    public function __construct(private FilePublisher $publisher, private CurrentWalk $walk) {}
 
     /**
      * Whether the agent has a version of its files in use.
@@ -41,9 +43,7 @@ final readonly class PublishedFileReader implements Contracts\PublishedFileReade
     #[Override]
     public function filesInUse(string $actorId): array
     {
-        $publication = AgentPublication::query()->forActor($actorId)->option();
-
-        return $publication->map(self::filesInUseOf(...))->getOrElse([]);
+        return $this->publicationOf($actorId)->map(self::filesInUseOf(...))->getOrElse([]);
     }
 
     /**
@@ -52,7 +52,7 @@ final readonly class PublishedFileReader implements Contracts\PublishedFileReade
     #[Override]
     public function snapshotInUse(string $actorId): Option
     {
-        return AgentPublication::query()->forActor($actorId)->option()->flatMap(self::snapshotOf(...));
+        return $this->publicationOf($actorId)->flatMap(self::snapshotOf(...));
     }
 
     /**
@@ -61,11 +61,20 @@ final readonly class PublishedFileReader implements Contracts\PublishedFileReade
     #[Override]
     public function read(string $actorId, PublicationPath $path): Option
     {
-        foreach ($this->digestInUse($actorId) as $digest) {
-            return $this->publisher->read($actorId, $digest, $path->relative);
-        }
+        return $this->digestInUse($actorId)->flatMap($this->readIn($actorId, ?, $path));
+    }
 
-        return Option::fromValue(null);
+    /**
+     * The text of the file at the path in the agent's version with the digest; none without that file.
+     *
+     * @param  string  $actorId
+     * @param  string  $digest
+     * @param  PublicationPath  $path
+     * @return Option<string>
+     */
+    public function readIn(string $actorId, string $digest, PublicationPath $path): Option
+    {
+        return $this->publisher->read($actorId, $digest, $path->relative);
     }
 
     /**
@@ -76,7 +85,21 @@ final readonly class PublishedFileReader implements Contracts\PublishedFileReade
      */
     public function digestInUse(string $actorId): Option
     {
-        return AgentPublication::query()->forActor($actorId)->option()->flatMap(self::selectedDigestOf(...));
+        return $this->publicationOf($actorId)->flatMap(self::selectedDigestOf(...));
+    }
+
+    /**
+     * The publication of the agent; none for one whose files were never made.
+     *
+     * @param  string  $actorId
+     * @return Option<AgentPublication>
+     */
+    private function publicationOf(string $actorId): Option
+    {
+        return $this->walk->remember(
+            "publication:{$actorId}",
+            static fn (): Option => AgentPublication::query()->forActor($actorId)->option(),
+        );
     }
 
     /**

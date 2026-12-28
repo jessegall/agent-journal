@@ -146,7 +146,7 @@ main() {
     local worker_lock="$folder/worker" worker_digest
     umask 077
     # The installer brought the programs this machine lacked; the agents it starts find them too.
-    PATH="$folder/bin:$PATH:$HOME/.local/bin:$HOME/.claude/local:/opt/homebrew/bin:/usr/local/bin"
+    PATH="$folder/bin:$PATH:$HOME/.local/bin:$HOME/.claude/local:$HOME/.bun/bin:$HOME/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin"
     export PATH
     worker_digest=$(sha256_of < "$0")
     place_machine_window "$folder" "$worker_digest" || [ "$mode" != --files ] || return 1

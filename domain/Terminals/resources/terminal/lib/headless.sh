@@ -172,7 +172,7 @@ snapshot_before_move() {
 refuse_subagent() {
     JOURNAL_TOKEN=$(start_value "$1" token)
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
-    end_chat_run "$2"
+    end_chat_run "" "$2"
     exit 1
 }
 
@@ -391,10 +391,10 @@ read_project_guides() {
     cat "$JOURNAL_BUNDLE"/lib/project-guides/*.txt
 }
 
-# Ends the commands the journal ran beside the chat, each with everything it started; fails when one still runs.
+# Ends the commands beside the chat and records the ids whose processes are gone; fails when one still runs.
 #   end_left_processes <chat folder>
 end_left_processes() {
-    local file left=0
+    local file process stopped='' left=0
     # One whose command did not start yet finds the stop and never runs.
     for file in "$1"/processes/*.log.runner; do
         [ ! -f "$file" ] || : > "${file%.runner}.stop"
@@ -402,9 +402,15 @@ end_left_processes() {
     for file in "$1"/processes/*.log.pid; do
         [ -f "$file" ] || continue
         # Beside this script, as reading the other would give this one its names.
-        sh -c '. "$1" && end_tree "$2" && ! kill -0 "$2" 2> /dev/null' \
-            - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$(cat "$file")" || left=1
+        if sh -c '. "$1" && end_tree "$2" && ! kill -0 "$2" 2> /dev/null' \
+            - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$(cat "$file")"; then
+            process=${file##*/}
+            stopped="$stopped,${process%.log.pid}"
+        else
+            left=1
+        fi
     done
+    [ -z "$stopped" ] || printf '%s\n' "${stopped#,}" > "$1/stopped-processes"
     return "$left"
 }
 

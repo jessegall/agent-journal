@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Runners;
 
 use App\Drivers\Codex\CodexAccountProvider;
-use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -28,7 +27,7 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Models\TerminalChat;
@@ -59,12 +58,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
             new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
         );
 
-        $data = TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low');
+        $data = TerminalAgentData::new('Grace', 'gpt-6-luna', 'low');
 
         $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
 
-        $command = new StartTerminalSessionCommand(
+        $command = new RegisterTerminalSessionCommand(
             $project->id,
             $data,
             $tokenHash,
@@ -119,12 +118,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
             new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
         );
 
-        $data = TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low');
+        $data = TerminalAgentData::new('Grace', 'gpt-6-luna', 'low');
 
         $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
 
-        $command = new StartTerminalSessionCommand(
+        $command = new RegisterTerminalSessionCommand(
             $project->id,
             $data,
             $tokenHash,
@@ -159,12 +158,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
             new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
         );
 
-        $data = TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low');
+        $data = TerminalAgentData::new('Grace', 'gpt-6-luna', 'low');
 
         $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
 
-        $command = new StartTerminalSessionCommand(
+        $command = new RegisterTerminalSessionCommand(
             $project->id,
             $data,
             $tokenHash,
@@ -220,12 +219,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
             new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
         );
 
-        $data = TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low');
+        $data = TerminalAgentData::new('Grace', 'gpt-6-luna', 'low');
 
         $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
 
-        $command = new StartTerminalSessionCommand(
+        $command = new RegisterTerminalSessionCommand(
             $project->id,
             $data,
             $tokenHash,
@@ -265,12 +264,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
             new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
         );
 
-        $data = TerminalAgentData::new('Grace', TerminalDriver::class, 'gpt-6-luna', 'low');
+        $data = TerminalAgentData::new('Grace', 'gpt-6-luna', 'low');
 
         $chatData = CreateTerminalChatData::new('a1b2c3');
         $tokenHash = DriverRun::hashOf('a-terminal-token');
 
-        $command = new StartTerminalSessionCommand(
+        $command = new RegisterTerminalSessionCommand(
             $project->id,
             $data,
             $tokenHash,

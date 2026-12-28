@@ -3,8 +3,11 @@ import { onBeforeUnmount, ref, watch } from "vue";
 import { preview } from "@generated/routes/automation_checks";
 import type { CheckResultData } from "@generated/types/automation";
 import { clockTime } from "@shared/format";
+import { useViewerEvent } from "@shared/useViewerEvent";
 
 type Check = { place: string; target: string; command: string };
+type TrialResult = { trial: string; result: CheckResultData };
+type TrialReceipt = { trial: string; result?: CheckResultData };
 
 /**
  * Runs the command of a check once, apart from the automation it belongs to. A change of the command or of where it runs
@@ -15,11 +18,13 @@ export function useCommandTrial(check: () => Check) {
     const hasFailed = ref(false);
     const isRunning = ref(false);
     const ranAt = ref("");
-    const request = useHttp<Record<string, never>, CheckResultData>({});
-    let newest = 0;
+    const request = useHttp<Record<string, never>, TrialReceipt>({});
+    let activeTrial: string | null = null;
+
+    useViewerEvent<TrialResult>(".automation.check.preview", showResult);
 
     function forget(): void {
-        newest++;
+        activeTrial = null;
         request.cancel();
         result.value = null;
         hasFailed.value = false;
@@ -29,19 +34,33 @@ export function useCommandTrial(check: () => Check) {
     async function run(): Promise<void> {
         forget();
 
-        const trial = newest;
+        const trial = crypto.randomUUID();
+        activeTrial = trial;
         isRunning.value = true;
 
-        const output = await request
-            .transform(() => check())
+        const receipt = await request
+            .transform(() => ({ ...check(), trial }))
             .post(preview().url)
             .catch(() => null);
 
-        if (trial !== newest) return;
+        if (trial !== activeTrial) return;
 
+        if (receipt !== null) {
+            if (receipt.result) showResult({ trial, result: receipt.result });
+            return;
+        }
+
+        activeTrial = null;
         isRunning.value = false;
-        result.value = output;
-        hasFailed.value = output === null;
+        hasFailed.value = true;
+    }
+
+    function showResult(preview: TrialResult): void {
+        if (preview.trial !== activeTrial) return;
+
+        activeTrial = null;
+        isRunning.value = false;
+        result.value = preview.result;
         ranAt.value = clockTime(new Date().toISOString());
     }
 

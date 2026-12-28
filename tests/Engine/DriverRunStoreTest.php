@@ -33,11 +33,14 @@ use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(DriverRunStore::class)]
 final class DriverRunStoreTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+
     public function test_a_turn_works_for_its_subject_from_its_start_to_its_end(): void
     {
         $runId = $this->startRun('chat', 'token');
@@ -178,6 +181,35 @@ final class DriverRunStoreTest extends EngineTestCase
         $actual = array_map(static fn (DriverRunToolCall $call): bool => $call->output->isDefined(), $calls);
 
         $this->assertSame([false, false, true], $actual);
+    }
+
+    public function test_the_tools_of_many_runs_are_read_at_once_the_newest_run_first(): void
+    {
+        foreach (range(1, 6) as $number) {
+            $runId = $this->startRun('chat', "token-{$number}");
+
+            foreach (['a', 'b'] as $place) {
+                $callId = "toolu_{$number}{$place}";
+
+                $this->recordRead($runId, 'PreToolUse', ['tool_use_id' => $callId]);
+                $this->recordRead($runId, 'PostToolUse', ['tool_use_id' => $callId, 'tool_response' => $callId]);
+            }
+        }
+
+        $calls = [];
+
+        $queries = $this->queriesOn('driver_run_hook_calls', function () use (&$calls): void {
+            $calls = $this->runs()->toolCallsOf(DriverRunFilters::bySubjects('inbox:chat'), [ToolType::Read], 7);
+        });
+
+        $names = array_map(static fn (DriverRunToolCall $call): string => trim($call->output->get(), '"'), $calls);
+
+        $this->assertSame(
+            ['toolu_6b', 'toolu_6a', 'toolu_5b', 'toolu_5a', 'toolu_4b', 'toolu_4a', 'toolu_3b'],
+            $names,
+        );
+
+        $this->assertCount(4, $queries);
     }
 
     public function test_a_run_uses_a_tool_while_one_of_its_own_agent_runs_in_this_turn(): void

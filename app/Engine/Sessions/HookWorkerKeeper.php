@@ -6,6 +6,9 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Background\Contracts\BackgroundWork;
 use App\Engine\Machine\MachineReader;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Process\Factory;
 use Illuminate\Process\FakeInvokedProcess;
 use Illuminate\Process\InvokedProcess;
@@ -17,10 +20,7 @@ use Override;
  */
 final class HookWorkerKeeper implements BackgroundWork
 {
-    /**
-     * The command of a worker, which goes on until it is stopped.
-     */
-    private const array WORKER_COMMAND = ['php', 'artisan', 'journal:handle-hook-events'];
+    private const array POOL_COMMAND = ['php', '-d', 'opcache.file_cache=', '.docker/app/hook-workers.php'];
 
     /**
      * The fewest and the most workers.
@@ -40,16 +40,18 @@ final class HookWorkerKeeper implements BackgroundWork
     private const int GRACE_SECONDS = 5;
 
     /**
-     * The workers started that may still run.
+     * The supervisor whose workers share an opcode cache.
      *
-     * @var array<int, InvokedProcess|FakeInvokedProcess>  by the place of their share
+     * @var Option<InvokedProcess|FakeInvokedProcess>
      */
-    private array $workers = [];
+    private Option $pool;
 
     public function __construct(
         private readonly Factory $processes,
         private readonly MachineReader $machine,
-    ) {}
+    ) {
+        $this->pool = new None();
+    }
 
     /**
      * {@inheritDoc}
@@ -57,7 +59,14 @@ final class HookWorkerKeeper implements BackgroundWork
     #[Override]
     public function run(): void
     {
-        $this->startMissingWorkers();
+        if ($this->pool->filter(self::isRunning(...))->isDefined()) {
+            return;
+        }
+
+        $command = [...self::POOL_COMMAND, (string) $this->wantedWorkers()];
+        $process = $this->processes->newPendingProcess()->forever()->start($command);
+
+        $this->pool = new Some($process);
     }
 
     /**
@@ -66,31 +75,11 @@ final class HookWorkerKeeper implements BackgroundWork
     #[Override]
     public function stop(): void
     {
-        foreach ($this->workers as $worker) {
-            $worker->signal(SIGTERM);
+        foreach ($this->pool->filter(self::isRunning(...)) as $pool) {
+            $pool->stop(self::GRACE_SECONDS);
         }
 
-        foreach ($this->workers as $worker) {
-            $worker->stop(self::GRACE_SECONDS);
-        }
-
-        $this->workers = [];
-    }
-
-    /**
-     * Starts a worker for each one that is missing or ended.
-     */
-    private function startMissingWorkers(): void
-    {
-        $this->workers = array_filter($this->workers, self::isRunning(...));
-
-        $wanted = $this->wantedWorkers();
-
-        for ($place = 0; $place < $wanted; $place++) {
-            $command = [...self::WORKER_COMMAND, "--place={$place}", "--workers={$wanted}"];
-
-            $this->workers[$place] ??= $this->processes->newPendingProcess()->forever()->start($command);
-        }
+        $this->pool = new None();
     }
 
     /**

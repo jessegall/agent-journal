@@ -4,61 +4,33 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Engine\Options\Option;
-use App\Engine\Options\Some;
-use App\Engine\Shell\Events\ProcessEvent;
-use App\Enums\Icon;
+use App\Engine\Shell\Events\ProcessLineEvent;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\ProcessOutputData;
+use App\Http\Data\ProcessListData;
 use App\Http\Layouts\Settings\ProcessesPageLayout;
+use App\Http\Middleware\CloseMissingPanel;
 use App\Http\Requests\SettingProcessShowRequest;
-use App\Http\Screens\Attributes\ChildAddress;
-use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
-use App\Http\Screens\Attributes\PanelComponent;
-use App\Http\Screens\Data\ChildScreenTabData;
+use App\Http\Screens\Attributes\Route;
 use Inertia\LiveProp;
-use Override;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Processes section with the output of one process in the panel beside it.
+ * The Processes section with the output of one process open in its list, as a link from elsewhere shows it.
  */
 #[TypeScript]
 #[PageRequest(SettingProcessShowRequest::class)]
-#[ChildAddress('{process}', 'settings.processes.show')]
-#[PanelComponent('pages/settings/partials/ProcessOutputPanel')]
-#[ChildScreen('output', 'settings.processes.show', 'core.pages.settings.processes.output_label', Icon::Terminal, 10)]
+#[Route('/settings/processes/{process}', 'settings.processes.show', self::MIDDLEWARE)]
 final class ProcessOutputPage extends ProcessesPageLayout
 {
-    #[Hidden, FromContainer(SettingProcessShowRequest::class)]
-    public SettingProcessShowRequest $request;
+    /**
+     * A process that is gone leads to the list alone.
+     */
+    private const array MIDDLEWARE = ['auth', CloseMissingPanel::class.':settings.processes'];
 
     /**
-     * The process as it stands now, read again as it starts and ends.
+     * The same list with the process of the address open, so it is read anew for each address.
      */
-    #[DataResolver(ProcessOutputDataResolver::class, reloadSignals: [ProcessEvent::class])]
-    public LiveProp|ProcessOutputData $processOutput;
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function panelTabs(): array
-    {
-        return [ChildScreenTabData::ofPage(self::class, ['process' => $this->request->processId()])];
-    }
-
-    /**
-     * The page itself is the open panel.
-     *
-     * @return Option<class-string<self>>
-     */
-    #[Override]
-    final protected function openPanelPage(): Option
-    {
-        return new Some(self::class);
-    }
+    #[DataResolver(ProcessListDataResolver::class, reloadSignals: [ProcessLineEvent::class])]
+    public LiveProp|ProcessListData $processes;
 }

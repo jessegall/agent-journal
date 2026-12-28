@@ -243,14 +243,15 @@ final class HeadlessScriptTest extends EngineTestCase
             printf '%s\n' "$!" > "$1/chat/processes/one.log.pid"
             : > "$1/chat/processes/one.log.runner"
             : > "$1/chat/processes/two.log.runner"
-            end_left_processes "$1/chat" && echo ended
+            end_left_processes "$1/chat" && IFS= read -r stopped < "$1/chat/stopped-processes" &&
+                printf 'ended %s\n' "$stopped"
             [ -f "$1/chat/processes/two.log.stop" ] && echo 'two never starts'
             end_left_processes "$1/empty" && echo 'nothing left'
             SH;
 
         $result = Process::timeout(20)->run(['sh', '-c', $script, 'sh', $folder, base_path()]);
 
-        $this->assertSame("ended\ntwo never starts\nnothing left\n", $result->output(), $result->errorOutput());
+        $this->assertSame("ended one\ntwo never starts\nnothing left\n", $result->output(), $result->errorOutput());
     }
 
     public function test_a_launcher_that_is_stopped_ends_the_turn_it_runs_with_all_it_started(): void

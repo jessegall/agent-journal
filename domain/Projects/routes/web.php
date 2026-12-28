@@ -23,6 +23,7 @@ use Domain\Projects\Http\Controllers\ReadBundlePartController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferFilesController;
 use Domain\Projects\Http\Controllers\StartLocalProjectSetupController;
+use Domain\Projects\Http\Controllers\StartProjectDockerController;
 use Domain\Projects\Http\Controllers\StopFolderAgentsController;
 use Domain\Projects\Http\Controllers\SwitchProjectCheckoutController;
 use Domain\Projects\Http\Controllers\TakeBundleWorkController;
@@ -46,6 +47,12 @@ Route::prefix('/projects/bundles')
         Route::post('/{project}/{bundle}/finish', FinishBundleUploadController::class)->name('projects.bundles.finish');
         Route::post('/{project}/{bundle}/published', PublishProjectBundleController::class)->name('projects.bundles.published');
     });
+
+// The container of an agent asks this at its first Docker command, also one of a process that goes on after the turn.
+Route::post('/projects/docker', StartProjectDockerController::class)
+    ->middleware([ActAsDriverRun::ALSO_ENDED, 'throttle:60,1,projects-docker'])
+    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
+    ->name('projects.docker');
 
 Route::post('/setup/local', StartLocalProjectSetupController::class)->name('setup.connect.local.store');
 Route::delete('/setup/local', CancelLocalProjectSetupController::class)->name('setup.connect.local.destroy');
