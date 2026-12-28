@@ -1,4 +1,4 @@
-import { watch, type Ref } from "vue";
+import { computed, onScopeDispose, shallowReactive, watch, type ComputedRef, type Ref } from "vue";
 import { forgetStored, keepStored, readStored } from "@shared/browserStorage";
 import { PRIVATE } from "@shared/privateStorage";
 import type { ChatReplyData } from "@generated/types/chat";
@@ -12,16 +12,28 @@ type Box = {
     replyingTo: Ref<ChatReplyData | null>;
     isEditing: Ref<boolean>;
     dropEdit: () => void;
+    addToKeptDraft: (words: string) => void;
 };
+
+/** The open box of each chat, which takes offered words itself: it would write its own over what is only stored. */
+const openBoxes = new Map<string, (words: string) => void>();
 
 /**
  * Keeps what is written but not sent in each chat apart. The words stand in the box again after a reload, and once the
- * reader comes back from another chat. A file and the message that is answered are kept only while the page is open.
+ * reader comes back from another chat. A file and the message that is answered are kept only while the page is open, so
+ * it says whether another chat holds any.
  */
-export function useDraft(chatKey: () => string, { body, files, replyingTo, isEditing, dropEdit }: Box): void {
-    const besideWords = new Map<string, { files: File[]; replyingTo: ChatReplyData | null }>();
+export function useDraft(
+    chatKey: () => string,
+    { body, files, replyingTo, isEditing, dropEdit, addToKeptDraft }: Box,
+): { holdsElsewhere: ComputedRef<boolean> } {
+    const besideWords = shallowReactive(new Map<string, { files: File[]; replyingTo: ChatReplyData | null }>());
+    const holdsElsewhere = computed(() => besideWords.size > 0);
 
     body.value ||= read(chatKey());
+    openBoxes.set(chatKey(), takeWords);
+
+    onScopeDispose(() => leaveBox(chatKey()));
 
     // The words of the chat left behind are kept before those of the next one take their place.
     watch(
@@ -35,19 +47,46 @@ export function useDraft(chatKey: () => string, { body, files, replyingTo, isEdi
 
     function changeChat(left: string, opened: string): void {
         dropEdit();
-        besideWords.set(left, { files: files.value, replyingTo: replyingTo.value });
+        leaveBox(left);
+        openBoxes.set(opened, takeWords);
 
         const kept = besideWords.get(opened);
+
+        besideWords.delete(opened);
+
+        if (files.value.length > 0 || replyingTo.value !== null) {
+            besideWords.set(left, { files: files.value, replyingTo: replyingTo.value });
+        }
 
         files.value = kept?.files ?? [];
         replyingTo.value = kept?.replyingTo ?? null;
         body.value = read(opened);
     }
+
+    /** Puts offered words under what stands in the box, or under the draft a change of a sent message stands in for. */
+    function takeWords(words: string): void {
+        if (isEditing.value) addToKeptDraft(words);
+        else body.value = under(body.value, words);
+    }
+
+    function leaveBox(key: string): void {
+        if (openBoxes.get(key) === takeWords) openBoxes.delete(key);
+    }
+
+    return { holdsElsewhere };
 }
 
-/** Puts words in the box of a chat that is not open yet, under what was written there already. */
+/** Puts words in the box of a chat, open or not, under what was written there already. */
 export function offerDraft(chatKey: string, words: string): void {
-    write(chatKey, [read(chatKey), words].filter(Boolean).join("\n\n"));
+    const take = openBoxes.get(chatKey);
+
+    if (take) take(words);
+    else write(chatKey, under(read(chatKey), words));
+}
+
+/** The words under those that stand there. */
+export function under(standing: string, words: string): string {
+    return [standing, words].filter(Boolean).join("\n\n");
 }
 
 function read(chatKey: string): string {

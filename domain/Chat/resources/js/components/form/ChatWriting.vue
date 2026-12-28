@@ -57,6 +57,7 @@ defineExpose({
 </script>
 
 <template>
+    <span v-if="hasUnsaved" data-unsaved hidden />
     <template v-if="connection?.ending">
         <ChatEnding :ending="connection.ending" />
     </template>
@@ -73,7 +74,6 @@ defineExpose({
             :stop="shownStop"
             :is-editing="isEditing"
             :data-draft-kept="isDraftKept || undefined"
-            :data-unsaved="hasUnsaved || undefined"
             @send="emit('send')"
             @cancel-reply="replyingTo = null"
             @cancel-edit="endEdit"

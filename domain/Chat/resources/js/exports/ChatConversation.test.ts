@@ -188,11 +188,15 @@ it("says that its words are kept in this browser and that a file is not, for a p
     await composer.vm.$emit("update:modelValue", "Hello");
 
     expect(composer.attributes("data-draft-kept")).toBe("true");
-    expect(composer.attributes("data-unsaved")).toBeUndefined();
+    expect(page.find("[data-unsaved]").exists()).toBe(false);
 
     await composer.vm.$emit("update:files", [new File(["a"], "a.txt")]);
 
-    expect(composer.attributes("data-unsaved")).toBe("true");
+    expect(page.find("[data-unsaved]").exists()).toBe(true);
+
+    await page.setProps({ conversation: { ...chat.conversation, mayWrite: false } });
+
+    expect(page.find("[data-unsaved]").exists()).toBe(true);
 });
 
 it("offers what other domains make of the typed words, but not of a message that holds files", async () => {

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { effectScope, ref, shallowRef } from "vue";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatReplyData } from "@generated/types/chat";
-import { useDraft } from "./useDraft";
+import { offerDraft, useDraft } from "./useDraft";
 
 function draftOf(key: string) {
     const chat = ref(key);
@@ -15,11 +15,13 @@ function draftOf(key: string) {
         dropEdit: () => {
             box.isEditing.value = false;
         },
+        addToKeptDraft: vi.fn(),
     };
 
-    effectScope().run(() => useDraft(() => chat.value, box));
+    const scope = effectScope();
+    const { holdsElsewhere } = scope.run(() => useDraft(() => chat.value, box))!;
 
-    return { chat, ...box };
+    return { chat, scope, holdsElsewhere, ...box };
 }
 
 describe("useDraft", () => {
@@ -83,5 +85,61 @@ describe("useDraft", () => {
         chat.value = "a";
 
         expect(body.value).toBe("Half a thought");
+    });
+
+    it("says whether another chat holds a file or an answered message", () => {
+        const { chat, files, replyingTo, holdsElsewhere } = draftOf("a");
+
+        files.value = [new File(["words"], "notes.txt")];
+
+        expect(holdsElsewhere.value).toBe(false);
+
+        chat.value = "b";
+
+        expect(holdsElsewhere.value).toBe(true);
+
+        chat.value = "a";
+
+        expect(holdsElsewhere.value).toBe(false);
+
+        files.value = [];
+        replyingTo.value = { id: "1", authorName: "Ada", text: "Shall I?", isByViewer: false };
+        chat.value = "b";
+
+        expect(holdsElsewhere.value).toBe(true);
+    });
+
+    it("puts offered words in the box that is open, and stores them for one that is not", () => {
+        const { chat, scope, body } = draftOf("a");
+
+        body.value = "Half";
+        offerDraft("a", "> quote");
+        offerDraft("b", "For b");
+
+        expect(body.value).toBe("Half\n\n> quote");
+
+        body.value += "!";
+
+        expect(draftOf("a").body.value).toBe("Half\n\n> quote!");
+
+        chat.value = "b";
+
+        expect(body.value).toBe("For b");
+
+        scope.stop();
+        offerDraft("b", "Later");
+
+        expect(draftOf("b").body.value).toBe("For b\n\nLater");
+    });
+
+    it("keeps offered words apart from a sent message that is being changed", () => {
+        const { body, isEditing, addToKeptDraft } = draftOf("a");
+
+        isEditing.value = true;
+        body.value = "The sent words";
+        offerDraft("a", "> quote");
+
+        expect(body.value).toBe("The sent words");
+        expect(addToKeptDraft).toHaveBeenCalledWith("> quote");
     });
 });

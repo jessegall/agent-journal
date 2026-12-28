@@ -51,7 +51,9 @@ final class RecoverPluginCheckRuns implements ShouldQueue
             ->get();
 
         foreach ($lost as $run) {
-            self::send($run->isGivenUp() ? self::endOf($run) : new RunPluginCheck($run->plugin_id, $run->id), $commands);
+            $step = $run->isGivenUp() ? self::endOf($run) : new RunPluginCheck($run->plugin_id, $run->id);
+
+            self::send($step, $commands);
         }
 
         foreach ($queued as $run) {

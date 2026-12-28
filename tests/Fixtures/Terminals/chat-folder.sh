@@ -66,6 +66,7 @@ main() {
     # The scripts of the drivers read the shared ones from the bundle; those of the project are not needed here.
     prepare_folder
     . "$root/resources/terminal/lib/copies-folder.sh"
+    . "$root/domain/Terminals/resources/terminal/lib/clean-copy.sh"
     . "$root/domain/Terminals/resources/terminal/lib/headless.sh"
     . "$root/domain/Terminals/resources/terminal/lib/link-files.sh"
     . "$root/domain/Terminals/resources/terminal/lib/running-chats.sh"

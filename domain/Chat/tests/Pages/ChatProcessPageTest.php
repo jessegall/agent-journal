@@ -72,10 +72,10 @@ final class ChatProcessPageTest extends EngineTestCase
         );
 
         $stop = PageActionData::ofCommand(__('chat.command_card.stop'), StopProcessCommand::class, $process->id);
-        $label = __('chat.command_card.label');
+        $label = __('core.process.types.command');
 
         $meta = __('chat.command_card.numbered_label', [
-            'type' => __('core.process.types.command'),
+            'type' => $label,
             'number' => $process->number->get(),
         ]);
 

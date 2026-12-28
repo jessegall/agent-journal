@@ -81,6 +81,8 @@ export function useSendQueue({
     const pendingHere = computed(() => (pending.value?.chat === chatKey() ? pending.value : null));
     const refusedHere = computed(() => refused.value.filter(({ sent }) => sent.chat === chatKey()));
     const waitingHere = computed(() => waiting.value.filter((message) => message.chat === chatKey()));
+    // Of every chat, as a reload of the page loses them all.
+    const holdsUnsent = computed(() => waiting.value.length + refused.value.length > 0 || pending.value !== null);
     const isProcessing = computed(() => form.processing);
     const sentPercentage = computed(() => form.progress?.percentage ?? null);
     const newestViewerMessageId = computed(() => entries().findLast((entry) => entry.isByViewer)?.id);
@@ -353,6 +355,7 @@ export function useSendQueue({
         pendingHere,
         refusedHere,
         waitingHere,
+        holdsUnsent,
         isProcessing,
         sentPercentage,
         send,

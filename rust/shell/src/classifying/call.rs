@@ -30,8 +30,9 @@ pub(super) fn classify_line<'r>(rules: &'r Rules, line: &ShellLine<'_>, depth: u
         syntax_actions: syntax_actions_of(line),
     };
 
-    let hides_command =
-        HIDING_EXPANSIONS.iter().any(|expansion| line.source.contains(expansion)) || has_hiding_parameter(line.source);
+    let hides_command = HIDING_EXPANSIONS.iter().any(|expansion| line.source.contains(expansion))
+        || has_hiding_parameter(line.source)
+        || has_bare_subscript(line.source);
     // A file that is only known when the line runs, or that is a device, can be written as well.
     let writes_unknown = line.compound_redirects.iter().any(|redirect| redirect_doubts(redirect).is_some());
 
@@ -54,6 +55,19 @@ fn has_hiding_parameter(source: &str) -> bool {
         let is_part = rest.starts_with(':') && !rest.starts_with(":-") && !rest.starts_with(":+");
 
         rest.len() == inside.len() || !is_plain || is_part || rest.contains(HIDING_IN_PARAMETER)
+    })
+}
+
+/// Whether a parameter without braces is followed by a subscript, as in `$x[$b]`. To Bash that is plain text; zsh, which
+/// runs the lines on a Mac, works it out as a sum and runs a command it finds in there.
+fn has_bare_subscript(source: &str) -> bool {
+    source.split('$').skip(1).any(|after| {
+        // One of the shell's own, such as `$@`, or a name.
+        let rest = after.strip_prefix(['@', '*', '#', '?', '!', '-']).unwrap_or_else(|| {
+            after.trim_start_matches(|letter: char| letter.is_ascii_alphanumeric() || letter == '_')
+        });
+
+        rest.starts_with('[')
     })
 }
 

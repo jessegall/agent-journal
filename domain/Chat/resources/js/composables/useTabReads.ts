@@ -1,7 +1,11 @@
 import { usePage } from "@inertiajs/vue3";
-import { computed, watch } from "vue";
+import { computed, onScopeDispose, watch } from "vue";
 import { reloadAutomatically } from "@shared/automaticRequests";
 import { dropFromTab } from "@shared/tabProps";
+
+/** The milliseconds before what could not be read is read again: twice as long after each failure, to the longest. */
+const FIRST_PAUSE = 1000;
+const LONGEST_PAUSE = 5000;
 
 /** A prop of the tab with a record under each key: the keys that show, the keys it holds, and of those the whole ones. */
 export type TabSource = {
@@ -12,12 +16,14 @@ export type TabSource = {
 };
 
 /**
- * Reads the records that show and are not here yet, all in one request and each once; from then on they are live. What no
- * longer shows is forgotten, so nothing reads it again.
+ * Reads the records that show and are not here yet, all in one request and each once; from then on they are live. What
+ * could not be read is read again after a moment. What no longer shows is forgotten, so nothing reads it again.
  */
 export function useTabReads(sources: TabSource[]): void {
     const page = usePage();
     const reading = new Set<string>();
+    let pause = FIRST_PAUSE;
+    let timer: number | undefined;
 
     const missing = computed(() => sources.flatMap(missingOf));
     const unused = computed(() => sources.flatMap(unusedOf));
@@ -25,13 +31,36 @@ export function useTabReads(sources: TabSource[]): void {
     watch([() => missing.value.join(), () => page.url], readMissing, { immediate: true });
     watch(() => unused.value.join(), dropUnused, { immediate: true });
 
+    onScopeDispose(() => window.clearTimeout(timer));
+
     function readMissing(): void {
         const names = missing.value.filter((name) => !reading.has(name));
 
         if (names.length === 0) return;
 
+        let isRead = false;
+
         names.forEach((name) => reading.add(name));
-        reloadAutomatically({ only: names, onFinish: () => names.forEach((name) => reading.delete(name)) });
+        reloadAutomatically({
+            only: names,
+            // The first failure is shown; one that lasts is not shown again and again.
+            onHttpException: pause > FIRST_PAUSE ? () => false : undefined,
+            onSuccess: () => {
+                isRead = true;
+                pause = FIRST_PAUSE;
+            },
+            onFinish: () => {
+                names.forEach((name) => reading.delete(name));
+
+                if (!isRead) readLater();
+            },
+        });
+    }
+
+    function readLater(): void {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(readMissing, pause);
+        pause = Math.min(pause * 2, LONGEST_PAUSE);
     }
 
     function dropUnused(): void {

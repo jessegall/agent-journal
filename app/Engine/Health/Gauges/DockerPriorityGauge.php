@@ -42,6 +42,8 @@ final readonly class DockerPriorityGauge implements HealthGauge
             __('core.engine.health.fact.repair') => __('core.engine.health.fact.reopen_docker'),
         ]);
 
-        return new HealthReading(HealthMeasure::DockerPriority, $rounds, self::LIMIT, $rounds > 0 ? [$cause] : []);
+        $causes = $rounds > 0 ? [$cause] : [];
+
+        return new HealthReading(HealthMeasure::DockerPriority, $rounds, self::LIMIT, $causes);
     }
 }

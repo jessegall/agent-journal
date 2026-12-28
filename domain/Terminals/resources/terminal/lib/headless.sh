@@ -371,12 +371,12 @@ make_subagent_copy() {
     local start=$3
     git -C "$JOURNAL_PROJECT_ROOT" worktree prune --expire 10.minutes.ago
     if git -C "$JOURNAL_PROJECT_ROOT" show-ref --verify --quiet "refs/heads/$1"; then
-        git -C "$JOURNAL_PROJECT_ROOT" worktree add ${4:-} "$2" "$1" || return 1
+        add_project_copy "$JOURNAL_PROJECT_ROOT" "$2" "$1" ${4:-} || return 1
     else
         { [ -n "$start" ] && git -C "$JOURNAL_PROJECT_ROOT" show-ref --verify --quiet "refs/heads/$start"; } ||
             start=$(git -C "$JOURNAL_PROJECT_ROOT" symbolic-ref --quiet --short HEAD) || start=
         [ -z "$start" ] || git -C "$JOURNAL_PROJECT_ROOT" config "branch.$1.journalBase" "$start"
-        git -C "$JOURNAL_PROJECT_ROOT" worktree add -b "$1" "$2" "${start:-HEAD}" || return 1
+        add_project_copy "$JOURNAL_PROJECT_ROOT" "$2" "${start:-HEAD}" -b "$1" || return 1
     fi
     copy_terminal_guides "$JOURNAL_PROJECT_ROOT" "$2"
 }

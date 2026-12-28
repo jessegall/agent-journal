@@ -72,7 +72,11 @@ const READING: [&str; 63] = [
 ];
 
 /// What looks the same and writes a file, starts a program or cannot be told.
-const UNPROVEN: [&str; 87] = [
+const UNPROVEN: [&str; 91] = [
+    "x=abc; b='x[$(rm a.txt)]'; echo $x[$b]",
+    "x=abc; b='x[$(rm a.txt)]'; echo \"$x[b]\"",
+    "echo $1[$b]",
+    "echo $@[$b]",
     "git log > -",
     "ls >> -",
     "[[ 'a[$(touch made)]' -eq 0 ]]",

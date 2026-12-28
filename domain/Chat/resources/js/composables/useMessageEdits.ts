@@ -3,6 +3,7 @@ import { computed, nextTick, shallowRef, type Ref } from "vue";
 import type { ChatMessageEntryData } from "@generated/types/chat";
 import { isViewerMessage, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
+import { under } from "./useDraft";
 import type { useSendQueue } from "./useSendQueue";
 
 type EditedMessage = {
@@ -81,6 +82,13 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
         resume();
     }
 
+    /** Puts words under the draft that comes back once the edit ends. */
+    function addToKeptDraft(words: string): void {
+        if (editing.value === null) return;
+
+        editing.value = { ...editing.value, draft: under(editing.value.draft, words) };
+    }
+
     function saveEdit(entry: ChatMessageEntryData, body: string): void {
         const restore = (): void => changeMessage(entry.id, { text: entry.text, isEdited: entry.isEdited });
 
@@ -96,5 +104,5 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
         });
     }
 
-    return { editingKey, isEditing, startEdit, editLast, saveChange, endEdit, dropEdit };
+    return { editingKey, isEditing, startEdit, editLast, saveChange, endEdit, dropEdit, addToKeptDraft };
 }

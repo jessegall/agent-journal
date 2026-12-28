@@ -31,6 +31,7 @@ cp "$2/resources/terminal-drivers/claude/lib/project-guides/claude.txt" "$JOURNA
 cp "$2/resources/terminal-drivers/codex/lib/project-guides/codex.txt" "$JOURNAL_BUNDLE/lib/project-guides/"
 . "$2/domain/Projects/resources/checkout/lib/agent-guides.sh"
 . "$2/resources/terminal/lib/copies-folder.sh"
+. "$2/domain/Terminals/resources/terminal/lib/clean-copy.sh"
 . "$2/domain/Terminals/resources/terminal/lib/headless.sh"
 
 copy=$(prepare_subagent_folder "$branch") || exit 1

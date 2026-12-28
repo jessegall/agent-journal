@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Scripts;
+
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\EngineTestCase;
+
+#[TestSubject('domain/Terminals/resources/terminal/lib/clean-copy.sh')]
+final class CleanCopyScriptTest extends EngineTestCase
+{
+    /**
+     * A repository of one commit, three copies of it at once and one of a later commit, with how folders are cloned in $3.
+     */
+    private const string SCRIPT = <<<'SH'
+        export HOME="$1"
+        mkdir -p "$HOME/project/a folder" "$HOME/copies" && cd "$HOME/project" || exit 1
+        git init -q -b main && git config user.email ada@example.com && git config user.name Ada
+        printf 'one\n' > 'a folder/words.txt' && printf '#!/bin/sh\n' > run.sh && chmod +x run.sh && ln -s run.sh link
+        git add . && git commit -q -m one
+        . "$2/domain/Terminals/resources/terminal/lib/clean-copy.sh"
+        case "$3" in
+            clones) clone_folder() { cp -R "$1" "$2"; } ;;
+            breaks) clone_folder() { case "$1" in */.clone-*) cp -R "$1" "$2" ;; *) mkdir "$2"; return 1 ;; esac; } ;;
+            never) clone_folder() { return 1; } ;;
+        esac
+        for name in ada bob cas; do
+            add_project_copy "$HOME/project" "$HOME/copies/$name" HEAD -b "work/$name" > /dev/null 2>&1 &
+        done
+        wait
+        printf 'changed\n' > "$HOME/copies/ada/a folder/words.txt"
+        for name in ada bob cas; do
+            cd "$HOME/copies/$name" || exit 1
+            printf '%s: %s, %s changed, %s, %s\n' "$name" "$(git branch --show-current)" "$(git status --short | wc -l | tr -d ' ')" \
+                "$(cat 'a folder/words.txt')" "$([ -x run.sh ] && [ -L link ] && echo whole)"
+        done
+        cd "$HOME/project" && printf 'two\n' > 'a folder/words.txt' && git commit -qam two
+        add_project_copy "$HOME/project" "$HOME/copies/dee" HEAD --detach > /dev/null 2>&1
+        printf 'dee: %s\n' "$(cat "$HOME/copies/dee/a folder/words.txt")"
+        printf 'clean copies: %s\n' "$(find "$CLEAN_COPIES" -name '*.ready' 2> /dev/null | wc -l | tr -d ' ')"
+        find "$CLEAN_COPIES" "$HOME/copies" -name '*.lock' -o -name '*.clone' -o -name '.clone-*' 2> /dev/null
+        SH;
+
+    #[TestWith(['clones', 2])]
+    #[TestWith(['breaks', 2])]
+    #[TestWith(['never', 0])]
+    public function test_copies_that_are_made_at_once_are_whole_and_apart_also_where_a_clone_fails(string $way, int $clean): void
+    {
+        $result = $this->linesOf($way);
+
+        $this->assertSame([
+            'ada: work/ada, 1 changed, changed, whole',
+            'bob: work/bob, 0 changed, one, whole',
+            'cas: work/cas, 0 changed, one, whole',
+            'dee: two',
+            "clean copies: {$clean}",
+        ], $result);
+    }
+
+    /**
+     * What the script prints, line by line.
+     *
+     * @return list<string>
+     */
+    private function linesOf(string $way): array
+    {
+        $folder = sys_get_temp_dir().'/clean-copy-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        $result = Process::timeout(20)->run(['sh', '-c', self::SCRIPT, 'sh', $folder, base_path(), $way]);
+
+        File::deleteDirectory($folder);
+
+        return explode("\n", trim($result->output().$result->errorOutput()));
+    }
+}

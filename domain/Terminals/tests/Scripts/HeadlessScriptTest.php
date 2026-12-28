@@ -236,6 +236,7 @@ final class HeadlessScriptTest extends EngineTestCase
         $script = <<<'SH'
             mkdir -p "$1/chat/processes" "$1/bundle/lib"
             cp "$2/resources/terminal/lib/end-programs.sh" "$1/bundle/lib/"
+            cp "$2/domain/Terminals/resources/terminal/give-way.sh" "$1/bundle/"
             JOURNAL_BUNDLE="$1/bundle"
             . "$2/domain/Terminals/resources/terminal/lib/headless.sh"
             sh -c 'sleep 60 & wait' > /dev/null 2>&1 &
@@ -259,6 +260,7 @@ final class HeadlessScriptTest extends EngineTestCase
         $script = <<<'SH'
             mkdir -p "$1/bundle/lib"
             cp "$2/resources/terminal/lib/end-programs.sh" "$1/bundle/lib/"
+            cp "$2/domain/Terminals/resources/terminal/give-way.sh" "$1/bundle/"
             JOURNAL_BUNDLE="$1/bundle"
             . "$2/domain/Terminals/resources/terminal/lib/headless.sh"
             sh -c 'sleep 60 & echo "$!" > "$1/child"; wait' - "$1" > /dev/null 2>&1 &
