@@ -58,6 +58,14 @@ final class CopyLagData extends JournalData
     }
 
     /**
+     * Whether the copy misses commits and both sides changed a file of it.
+     */
+    public function isBehindWithSharedFiles(): bool
+    {
+        return $this->isBehind() && $this->files !== [];
+    }
+
+    /**
      * Whether both sides changed a file that the lag before does not name.
      *
      * @param  Option<self>  $before

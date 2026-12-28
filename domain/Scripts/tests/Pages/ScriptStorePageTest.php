@@ -187,6 +187,28 @@ final class ScriptStorePageTest extends EngineTestCase
         $this->assertDatabaseMissing('script_store_values', ['script_id' => $script->id]);
     }
 
+    public function test_a_text_value_shows_its_accents_slashes_and_quotes_as_written(): void
+    {
+        $this->actor();
+
+        $script = $this->scriptOf('Paths', "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n");
+
+        $this->dispatch(
+            new SetScriptStoreValueCommand(
+                new Some($script->id),
+                None::create(),
+                None::create(),
+                SetScriptStoreValueData::new('page', StoreValueData::from(['value' => 'Café /chats "home"'])),
+            ),
+        );
+
+        $this->get(
+            route('scripts.store', ['script' => $script->id]),
+        )->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('store.items.0.value', 'Café /chats "home"')
+            ->etc());
+    }
+
     /**
      * The value of a store under the name.
      */

@@ -24,9 +24,12 @@ use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\States\AnswerCommentsState;
 use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CopiesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsStateEventDelivery;
 
@@ -34,6 +37,7 @@ use Tests\Support\RecordsStateEventDelivery;
 final class AnswerCommentsStateTest extends EngineTestCase
 {
     use CommentsOnBookmark;
+    use CopiesRecords;
     use RecordsStateEventDelivery;
 
     private Actor $user;
@@ -76,6 +80,27 @@ final class AnswerCommentsStateTest extends EngineTestCase
 
         $data = CreateCommentData::new('Done.', $this->comment->record);
         $this->addUnrelatedWait();
+        $recipients = $this->recordStateEventDelivery(CommentCreated::class);
+
+        $this->asActor(
+            $this->agent,
+            fn () => $this->dispatch(new CreateCommentCommand($data, new Some($this->comment->id))),
+        );
+
+        $this->assertFalse($this->isRemindedAtStop());
+        $this->assertSame([$this->agent->actorId()], $recipients->all());
+    }
+
+    #[WritesRecords('more than 200 newer comments, which a test has no time to make one by one')]
+    public function test_an_answered_comment_holds_no_stop_when_its_talk_is_older_than_the_visible_comments(): void
+    {
+        $this->read();
+        $this->copyRecord('comments', $this->comment->id, 201);
+
+        $lastNumber = (int) DB::table('comments')->max('number');
+        DB::select("SELECT setval('comments_number_seq'::regclass, ?::bigint)", [$lastNumber]);
+
+        $data = CreateCommentData::new('Done.', $this->comment->record);
         $recipients = $this->recordStateEventDelivery(CommentCreated::class);
 
         $this->asActor(

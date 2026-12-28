@@ -60,6 +60,7 @@ use Domain\Projects\Data\ShownLinkData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Dto\CheckoutLocation;
 use Domain\Projects\Dto\CreateProjectLeftoverData;
 use Domain\Projects\Dto\CreateProjectStorageData;
 use Domain\Projects\Dto\CreateStorageOperationData;
@@ -187,6 +188,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingFolder(string $machine, string $folder, string $exceptId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingLinkOfDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> leastRecentlyTriedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByAgentsKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedWithoutReadySource()
@@ -829,6 +831,31 @@ final class Project extends RootModel implements
         };
 
         return ProjectCheckout::create($this, $actor, $source, $operation, $data);
+    }
+
+    /**
+     * Has the actor read the project's own folder, brought to its newest commit first. It writes nothing there, so any
+     * number may read it, also while someone works in it.
+     *
+     * @param  Actor  $reader
+     * @param  CheckoutLocation  $location
+     * @return ProjectCheckout
+     */
+    public function startReadingFor(Actor $reader, CheckoutLocation $location): ProjectCheckout
+    {
+        $this->endCheckoutsOf($reader);
+
+        $source = $this->checkoutSource();
+        $work = CreateStorageOperationData::of(StorageOperationType::PrepareCheckout);
+
+        return ProjectCheckout::create(
+            $this,
+            $reader,
+            $source,
+            $this->createOperation($source, $work),
+            CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder),
+            new Some($location),
+        );
     }
 
     /**
@@ -2381,6 +2408,17 @@ final class Project extends RootModel implements
     protected function havingRunningOperations(Builder $query): void
     {
         $query->whereHas('runningOperations');
+    }
+
+    /**
+     * Orders the projects by when their storage work was last tried, the longest ago first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function leastRecentlyTriedFirst(Builder $query): void
+    {
+        $query->withMin('runningOperations', 'updated_at')->orderBy('running_operations_min_updated_at')->oldest('id');
     }
 
     /**

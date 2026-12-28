@@ -26,6 +26,7 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Engine\Texts\MarkdownFileName;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -495,9 +496,7 @@ final class UserInstruction extends RootModel implements
     #[Override]
     public function downloadName(): string
     {
-        $slug = Str::slug($this->shownTitle());
-
-        return "{$slug}.md";
+        return MarkdownFileName::of($this->shownTitle());
     }
 
     /**

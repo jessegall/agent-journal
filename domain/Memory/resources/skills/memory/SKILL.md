@@ -10,14 +10,14 @@ longer goes in a document the memory names.
 
 ## Make one
 
-After everything that reaches you (a message, an answer, a report, a run that ends) ask whether you must still know it
-after a compaction, and go down the ladder below for it. When you must, make the memory then, not later.
+After everything that reaches you, ask whether you must still know it after a compaction, and go down the ladder below.
+When you must, make the memory then, not later.
 
 `memories_create` with one or two plain sentences and a weight. Write what to do and when, not what happened. Always name
 where it came from: the message, task or report number, such as "user message 2417".
 
-When the user asks you to remember something ("remember this", "don't forget", "keep this"), write it at once. Do not ask
-yourself whether it is worth it, as the user already decided. Stop at the first yes.
+When the user asks you to remember something ("remember this", "don't forget", "keep this"), write it at once: they
+already decided. Stop at the first yes.
 
 1. **Must it stay hidden**, such as a key or a password? Write it nowhere. Ask the user to keep it as a secret.
 2. **Is it a fact that others who work on the project need too**, such as the address of a server, a name or a place? It is
@@ -73,8 +73,20 @@ what you decide to keep yourself, make it permanent only when the answer to ever
 | "The user is colour-blind: never tell states apart by colour alone." | "The tests of the login page fail since this morning." |
 | "Never publish from here: another team does that." | "The user likes short answers today." |
 
-- **Promote** a memory you have with `memories_update` and the status `permanent`. This is the usual way for one you
-  chose yourself: give a new one a weight, and promote it once it proved to stay true.
-- **At once** when the user asked you to remember it, or when every answer is yes from the start, such as a rule the user
-  gave for good: `memories_create` with `permanent`.
-- **Not true any more?** Change or delete it at once. Set the status `active` to let it fade again.
+- **Promote** a memory that proved to stay true with `memories_update` and the status `permanent`.
+- **At once** when the user asked you to remember it, or when every answer is yes from the start: `memories_create` with
+  `permanent`.
+- **Not true any more?** Change it, or see Go through them. The status `active` lets it fade again.
+
+## Go through them
+
+From ten permanent memories on, the request to weigh asks once after each compaction to go through them, and names how
+many you hold. For each, ask:
+
+1. Is it still true?
+2. Does a guideline, a skill or an instruction say it by now?
+3. Does another memory say the same?
+
+A yes means change it with `memories_update`, merge it into the other one, or delete it with `memories_delete`. Delete one
+the user asked you to remember only when newer words of the user replace it, or when an instruction every agent reads says
+it. Otherwise ask your user.

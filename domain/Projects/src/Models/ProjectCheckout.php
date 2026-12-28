@@ -146,6 +146,14 @@ final class ProjectCheckout extends RootModel
 
     /**
      * The actor's checkout of the project, in the storage its preparing operation works on, made from the source.
+     *
+     * @param  Project  $project
+     * @param  Actor  $actor
+     * @param  ProjectStorage  $source
+     * @param  StorageOperation  $operation
+     * @param  CreateProjectCheckoutData  $data
+     * @param  Option<CheckoutLocation>  $location  what the actor does there, when it does not work in it itself
+     * @return self
      */
     public static function create(
         Project $project,
@@ -153,6 +161,7 @@ final class ProjectCheckout extends RootModel
         ProjectStorage $source,
         StorageOperation $operation,
         CreateProjectCheckoutData $data,
+        Option $location = new None(),
     ): self {
         $storage = $project->getStorage($operation->storage_id);
 
@@ -165,6 +174,10 @@ final class ProjectCheckout extends RootModel
         $checkout->setSource($source);
 
         $checkout->fillFromData($data);
+
+        foreach ($location as $place) {
+            $checkout->fillFromData($place);
+        }
 
         $checkout->source_generation = $source->generation;
         $checkout->operation_id = $operation->id;
@@ -427,6 +440,21 @@ final class ProjectCheckout extends RootModel
     public function mountKey(): string
     {
         return $this->id.self::GENERATION_MARK.$this->storage->generation;
+    }
+
+    /**
+     * What names the files a copy began with: its repository and the commit. None for the project's own folder, whose files
+     * others change too.
+     *
+     * @return Option<string>
+     */
+    public function startKey(): Option
+    {
+        if ($this->mode->is(FolderMode::ProjectFolder)) {
+            return new None();
+        }
+
+        return $this->start_commit->map(fn (string $commit): string => "{$this->source_id}@{$commit}");
     }
 
     /**

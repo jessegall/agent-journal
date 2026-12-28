@@ -50,12 +50,7 @@ final readonly class IdleAgentReader
      */
     public function isIdle(TerminalChat $chat, int $minutes): bool
     {
-        $run = $chat->driverRun;
-
-        $isAtWork = $run->isActive()
-            && ($run->turn()->isOpen() || $run->hasNativeAtWork() || $run->turn()->hasTaskAtWork());
-
-        if ($isAtWork || $run->lastActiveAt()->isAfter(now()->subMinutes($minutes))) {
+        if ($this->isAtWork($chat) || $chat->driverRun->lastActiveAt()->isAfter(now()->subMinutes($minutes))) {
             return false;
         }
 
@@ -63,10 +58,40 @@ final readonly class IdleAgentReader
             return false;
         }
 
+        return $this->connectedChildrenOf($chat)->every($this->isIdle(?, $minutes));
+    }
+
+    /**
+     * Whether the agent of the chat stands between two of its turns, so its terminal may start again: no turn runs, and
+     * no native agent or child agent works. Processes it left in the background do not hold this up, as a terminal
+     * that waits for one does nothing.
+     */
+    public function isBetweenTurns(TerminalChat $chat): bool
+    {
+        return ! $this->isAtWork($chat) && $this->connectedChildrenOf($chat)->every($this->isBetweenTurns(?));
+    }
+
+    /**
+     * Whether a turn of the agent of the chat runs, a native agent works, or the driver started something beside its turns.
+     */
+    private function isAtWork(TerminalChat $chat): bool
+    {
+        $run = $chat->driverRun;
+
+        return $run->isActive() && ($run->turn()->isOpen() || $run->hasNativeAtWork() || $run->turn()->hasTaskAtWork());
+    }
+
+    /**
+     * The connected chats of the child agents of the agent of the chat.
+     *
+     * @param  TerminalChat  $chat
+     * @return Collection<int, TerminalChat>
+     */
+    private function connectedChildrenOf(TerminalChat $chat): Collection
+    {
         return TerminalChat::query()
             ->ofChildrenOf($chat->agent_actor_id)
             ->connected()
-            ->get()
-            ->every($this->isIdle(?, $minutes));
+            ->get();
     }
 }

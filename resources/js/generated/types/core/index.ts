@@ -3926,6 +3926,7 @@ readonly path: string,
 readonly mounts: Mount[],
 readonly hasDriverTools: boolean,
 readonly key: string | null,
+readonly startKey: string | null,
 };
 export type WrapQuestionData = {
 readonly command: string,

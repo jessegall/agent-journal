@@ -22,6 +22,7 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use Psr\Log\LoggerInterface;
 
 /**
  * Reads where a folder of the agents' Docker starts, or makes a separate copy of it in a volume, in a short-lived container.
@@ -75,6 +76,20 @@ final readonly class CheckoutGitRunner
 
     private const int EXIT_NO_COMMIT = 4;
 
+    /**
+     * The codes that say something about the folder, so another try would end the same.
+     */
+    private const array ANSWERS = [0, self::EXIT_NO_GIT, self::EXIT_NO_COMMIT];
+
+    /**
+     * What a job has done to make a folder ready, which it can do again.
+     */
+    private const array REPEATED_MODES = ['read', 'newest', 'forward', 'copy', 'worktree', 'settings'];
+
+    private const int MOST_TRIES = 3;
+
+    private const int LOGGED_CHARACTERS = 1000;
+
     private const string CHANGED = 'changed ';
 
     private const string LOOSE = 'loose ';
@@ -92,6 +107,7 @@ final readonly class CheckoutGitRunner
         private string $journalAddress,
         #[Config('projects.transfers_folder')]
         private string $transfersFolder,
+        private LoggerInterface $log,
     ) {}
 
     /**
@@ -383,8 +399,36 @@ final readonly class CheckoutGitRunner
 
         $allMounts = [...$folder->mounts, ...$mounts];
         $start = ContainerStart::shortLived(self::IMAGE, $wholeEnvironment, $allMounts)->withoutNetwork();
+        $container = new ShortLivedContainer($start, $secondsLimit)->builtFrom(self::DOCKERFILE);
+        $tries = in_array($mode, self::REPEATED_MODES, true) ? self::MOST_TRIES : 1;
 
-        return $this->containers->run(new ShortLivedContainer($start, $secondsLimit)->builtFrom(self::DOCKERFILE));
+        return $this->runUntilDone($container, $mode, $tries);
+    }
+
+    /**
+     * What the container gave, run again when Git failed for a reason of the moment, such as a busy disk; the script goes on
+     * with what it finds. What Git said goes in the log, as the user only reads that it failed.
+     */
+    private function runUntilDone(ShortLivedContainer $container, string $mode, int $triesLeft): ContainerResult
+    {
+        $result = $this->containers->run($container);
+        $isDone = array_any(self::ANSWERS, $result->hasExitedWith(...));
+
+        if ($isDone) {
+            return $result;
+        }
+
+        $this->log->warning('Git failed in a folder of a project.', [
+            'mode' => $mode,
+            'exitCode' => $result->exitCode->getOrElse(null),
+            'printed' => Str::limit($result->printed(), self::LOGGED_CHARACTERS),
+        ]);
+
+        if ($triesLeft === 1) {
+            return $result;
+        }
+
+        return $this->runUntilDone($container, $mode, $triesLeft - 1);
     }
 
     /**

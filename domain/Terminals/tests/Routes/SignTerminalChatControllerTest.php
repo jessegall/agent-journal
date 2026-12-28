@@ -7,9 +7,12 @@ namespace Domain\Terminals\Tests\Routes;
 use App\Drivers\Claude\HookProtocol;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use Domain\Terminals\Events\TerminalUpdateChanged;
 use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
@@ -111,6 +114,24 @@ final class SignTerminalChatControllerTest extends EngineTestCase
         DriverRun::query()->whereKey($chat->driver_run_id)->update(['is_in_turn' => true]);
 
         $this->signWith(self::TOKEN, self::waitsForRestart())->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
+    }
+
+    #[WritesRecords('turns of a terminal that the program of the agent reports, with a process left in the background')]
+    public function test_a_terminal_starts_again_at_the_first_moment_between_two_turns_while_a_process_runs(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $chat = $this->chatOf($run);
+
+        $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
+        $this->asActor($run->actorId, fn () => $this->dispatch(
+            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('server', 'php artisan serve')),
+        ));
+
+        DriverRun::query()->whereKey($chat->driver_run_id)->update(['is_in_turn' => true]);
+        $this->signWith(self::TOKEN, self::waitsForRestart())->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
+
+        DriverRun::query()->whereKey($chat->driver_run_id)->update(['is_in_turn' => false]);
+        $this->signWith(self::TOKEN, self::waitsForRestart())->assertHeader(TerminalUpdateOffer::RESTART_HEADER);
     }
 
     public function test_a_monitor_of_the_driver_itself_holds_up_the_restart_until_it_ended(): void

@@ -42,12 +42,63 @@ final class CopyLagPromptTest extends EngineTestCase
         $this->assertCount(1, $notices);
 
         $line = trans_choice('agents.prompts.started_agent_copy_behind', 2, [
-            'name' => $child->name,
+            'names' => $child->name,
             'base' => 'main',
             'files' => 'lamp.php',
         ]);
 
         $this->assertStringContainsString($line, $notices[0]);
+    }
+
+    public function test_one_notice_names_every_subagent_whose_copy_shares_a_file(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        [$parent, $first] = $this->assignedFamily();
+        $second = $this->childOf($parent);
+        $third = $this->childOf($parent);
+
+        foreach ([$first, $second, $third] as $child) {
+            $this->startTurn($child->actorId(), 'a1', 1, []);
+            $this->startTurn($child->actorId(), 'b2', 2, ['lamp.php']);
+        }
+
+        $notices = $this->noticesOf($parent->actorId());
+
+        $this->assertCount(1, $notices);
+        $this->assertStringStartsWith('The copies of ', $notices[0]);
+
+        foreach ([$first, $second, $third] as $child) {
+            $this->assertStringContainsString($child->name, $notices[0]);
+        }
+    }
+
+    public function test_a_copy_without_a_shared_file_gives_its_parent_no_notice(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        [$parent, $child] = $this->assignedFamily();
+
+        $this->startTurn($child->actorId(), 'a1', 1, []);
+        $this->startTurn($child->actorId(), 'b2', 2, []);
+
+        $this->assertSame([], $this->noticesOf($parent->actorId()));
+    }
+
+    public function test_the_notice_names_five_files_and_how_many_more(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        [$parent, $child] = $this->assignedFamily();
+        $files = ['a.php', 'b.php', 'c.php', 'd.php', 'e.php', 'f.php', 'g.php'];
+
+        $this->startTurn($child->actorId(), 'a1', 1, []);
+        $this->startTurn($child->actorId(), 'b2', 2, $files);
+
+        $notices = $this->noticesOf($parent->actorId());
+
+        $this->assertStringContainsString('a.php, b.php, c.php, d.php, e.php and 2 more', $notices[0]);
+        $this->assertStringNotContainsString('f.php', $notices[0]);
     }
 
     /**

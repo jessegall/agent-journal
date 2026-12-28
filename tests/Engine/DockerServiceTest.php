@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Docker\DockerClient;
 use App\Engine\Docker\DockerService;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\Exceptions\IncompleteDockerReply;
 use Carbon\CarbonImmutable;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -102,6 +107,27 @@ final class DockerServiceTest extends EngineTestCase
         $this->assertSame(3, $this->docker()->programCountOf('works'));
         $this->assertSame(0, $this->docker()->programCountOf('stopped'));
         $this->assertSame(0, $this->docker()->programCountOf('gone'));
+    }
+
+    public function test_a_container_a_busy_docker_did_not_make_in_time_is_looked_for_and_else_asked_for_again(): void
+    {
+        $asked = 0;
+
+        Http::fake([
+            'docker/containers/create*' => static function () use (&$asked): PromiseInterface {
+                $asked++;
+
+                throw_if($asked === 1, new ConnectionException('cURL error 28: Operation timed out'));
+
+                return Http::response(['Id' => 'made-second']);
+            },
+            'docker/containers/*' => Http::response(['message' => 'No such container'], 404),
+        ]);
+
+        $start = ContainerStart::shortLived('journal-checkout', new EnvironmentVariableBag(), []);
+
+        $this->assertSame('made-second', $this->app->make(DockerClient::class)->createContainer($start));
+        $this->assertSame(2, $asked);
     }
 
     public function test_a_build_hands_on_what_it_printed_and_ends_with_its_image(): void

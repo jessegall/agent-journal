@@ -48,7 +48,7 @@ final readonly class ModelSearch
      */
     public function rankOf(SearchHit $hit): int
     {
-        return 2 * (int) ! $hit->isNamed + (int) $this->isTrailing;
+        return 2 * (int) $this->isTrailing + (int) ! $hit->isNamed;
     }
 
     /**

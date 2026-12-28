@@ -6,6 +6,8 @@ import type { CreationFormData, PageActionData } from "@/generated/types/core";
 
 const visit = vi.fn();
 let leavePage: () => void = () => undefined;
+let holdVisits = false;
+let answerVisit: () => void = () => undefined;
 
 vi.mock("@inertiajs/vue3", () => ({
     useProp: () => ({ value: { value: null } }),
@@ -13,9 +15,11 @@ vi.mock("@inertiajs/vue3", () => ({
     useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post: () => undefined }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: {
-        visit: (href: string, options: { onFinish?: () => void }) => {
+        visit: (href: string, options: { onFinish?: (visit: object) => void }) => {
             visit(href, options);
-            options.onFinish?.();
+            answerVisit = () => options.onFinish?.({});
+
+            if (!holdVisits) answerVisit();
         },
         on: (_event: string, listener: (event: { detail: object }) => void) => {
             leavePage = () => listener({ detail: {} });
@@ -99,6 +103,7 @@ describe("PageActionHost", () => {
     beforeEach(() => {
         visit.mockClear();
         scopeForms.value = [];
+        holdVisits = false;
     });
     afterEach(() => {
         document.body.innerHTML = "";
@@ -212,5 +217,57 @@ describe("PageActionHost", () => {
         await visitPath(window.location.pathname);
 
         expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain("Delete this rule?");
+    });
+
+    describe("while the confirmed action is on its way", () => {
+        const busy = () => document.querySelector("[data-action-confirm]")?.getAttribute("aria-busy");
+        const dialogOpen = () => document.querySelector('[role="alertdialog"]') !== null;
+
+        beforeEach(async () => {
+            holdVisits = true;
+            await draw({ confirm: "Delete this rule?" }).get("button").trigger("click");
+            await pressed("[data-action-confirm]");
+        });
+
+        // One that is left open would stand in the way of the next.
+        afterEach(async () => {
+            answerVisit();
+            await flushPromises();
+        });
+
+        it("keeps the confirmation open with its button spinning until the answer comes", () => {
+            expect(visit).toHaveBeenCalledTimes(1);
+            expect(dialogOpen()).toBe(true);
+            expect(busy()).toBe("true");
+        });
+
+        it("closes the confirmation once the answer comes", async () => {
+            answerVisit();
+            await flushPromises();
+
+            expect(dialogOpen()).toBe(false);
+        });
+
+        it.each([
+            ["Cancel", () => pressed("[data-action-cancel]")],
+            ["the cross", () => pressed('[role="alertdialog"] button')],
+        ])("does nothing when %s is pressed meanwhile", async (_name, press) => {
+            await press();
+
+            expect(dialogOpen()).toBe(true);
+            expect(busy()).toBe("true");
+        });
+
+        it("sends nothing a second time when the confirm button is pressed again", async () => {
+            await pressed("[data-action-confirm]");
+
+            expect(visit).toHaveBeenCalledTimes(1);
+        });
+
+        it("closes at once when the page changes, before the answer comes", async () => {
+            await visitPath(`/elsewhere-${Math.random()}`);
+
+            expect(dialogOpen()).toBe(false);
+        });
     });
 });

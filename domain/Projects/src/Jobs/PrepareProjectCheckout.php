@@ -67,6 +67,7 @@ final class PrepareProjectCheckout extends StorageJob
         FolderSourceResolver $folders,
         CheckoutGitRunner $git,
         ActorNameReader $names,
+        NewestCommitReader $newest,
     ): StorageStepResultData {
         $checkout = self::checkoutOf($operation);
 
@@ -75,9 +76,9 @@ final class PrepareProjectCheckout extends StorageJob
 
             if ($storage->type->is(StorageType::Volume)) {
                 $folder = $folders->gitFolderOf($storage->asResource());
-                $start = $git->forward($folder, $checkout->actor_id, $project->keptRemote());
+                $remote = $project->keptRemote();
 
-                $this->isRemoteUnread = $start->isRemoteUnread;
+                $this->isRemoteUnread = $newest->moveToNewest($folder, $storage->id, $checkout->actor_id, $remote);
             }
         }
 

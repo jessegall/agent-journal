@@ -29,6 +29,7 @@ Every rule in this guide is there to prevent one of those three.
 - **One job, one plain name.** A class does one thing, and its name says which. If you need a long name, it does too much.
 - **Only what is true today.** The code and its comments describe how it works now. What is no longer used goes. Git remembers the rest.
 - **Change it where you see it.** You click a name to rename it, on the page you are on. You are not sent to a form somewhere else, and you see the result at once.
+- **It stays quick.** Many agents work at once. Nothing does work that nobody needs, and nobody waits for it. Section 18 has the ladder.
 - **Few words on a screen.** A button says “Undock”, not a whole sentence. Someone should understand it at a glance.
 
 When a rule and this page seem to disagree, stop and ask why. The rule is there to serve the idea.
@@ -51,6 +52,7 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 | Change a setting, menu, component or text | 12. Screens · 13. Words |
 | Fix a finding, apply a repeated change or run a command | 14. Rules and tools · 15. Commands |
 | Write or change PHP or Vue | 17. Code style |
+| Add or change what runs at a tool, a message, a page, an event or a clock | 18. Performance, down its ladder |
 | Choose tests, verify behaviour or commit | 16. Proof and finish |
 
 ## 1. Look first
@@ -160,6 +162,8 @@ Create a class with `#[Name('<subject>_<verb>')]` in the domain’s `Mcp/Tools`.
 1. **Does the tool change anything, even as a side effect of a read, such as noting who opened a record?** Extend `CommandTool`, name the command in `$command` and declare the schema. Override `commandFor()` only for a necessary lookup. `BuildToolkitImageTool` exposes `toolkit_images_build` and sets `$command` to `BuildToolkitImageCommand::class`.
 2. **Does it list records?** Extend `IndexTool` like `IndexToolkitImagesTool`. Supply the query and the item shape.
 3. **Does it read one result and leave everything as it was?** Extend `JournalTool`, like `PlanOverviewTool`. Declare the input schema, check access and return the requested values.
+
+A tool that writes outside the journal, such as `FolderWriteTool`, waits for another machine: it runs no command, as the transaction would stay open meanwhile and a repeat would write twice.
 
 Work that only fetches what the tool gives back changes nothing. `FolderReadTool` asks the user’s machine for a file through a queue and stays a read. Starting or stopping work the user can see is a change, and gets a tool of its own. A tool marked `#[ToolUse(ToolType::Read)]` never makes a command.
 
@@ -558,6 +562,63 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 - A component is small: props for what varies, events for what happens and slots for what it holds. A prop never carries what the component can work out itself.
 - The script stands in sections under their dividers: Types, Setup, State, Composables, Computed, Watchers, Lifecycle, Methods. `php tools/refactor component-sections --apply` sorts it.
 - A template nests at most six levels. Three or more conditions on one value are drawn by `SwitchCase`.
+
+## 18. Keep the journal quick
+
+Forty agents can work at the same moment, and each sends a hook for every tool. What costs little once is done forty times a second. So count the **work**: queries, rows, files read, programs started, requests, containers and bytes. Never count seconds, as a busy machine makes them different every time.
+
+**The ladder.** Go down it for everything you add or change that runs at a tool, a message, a page, an event or a clock. At a yes, do what stands there, then go on with the next step.
+
+1. **Does an agent wait for the answer, as at `PreToolUse` and `PostToolUse`?**
+   - Never: PHP that answers a tool hook. Forty agents then stand in line for four PHP workers.
+   - Do: put the rule on the state with `ToolRuleSource`. PHP writes it on the card of the agent beforehand, and the Rust program in `rust/hooks` answers the tool from that card. PHP handles the hook afterwards, from the queue.
+2. **Does it open, list, compare or hash the files of a project?**
+   - Never: `find`, `git status`, `git diff` or a checksum over a folder, at a hook, on a clock or for a page. A project has twenty thousand files.
+   - Do: take the paths from the tool call itself: the edit the driver reports, or the files the command names. Read those and no others.
+3. **Does it take a lock, or make somebody wait?**
+   - Never: `lockForUpdate()`, `Cache::lock()`, an advisory lock or `sleep()`; an HTTP request, Git or Docker inside a transaction or a web request.
+   - Do: just write. Postgres locks the record during that one write, and the bus does a command again that met another. What waits for something outside is a queued job, sent after the commit.
+4. **Does an open page show it?**
+   - Never: an event that makes the page fetch a value the server just worked out.
+   - Do: send the value itself along: a class that extends `LiveValueShown`, or one row as `StartedAgentRowShown`. The page fetches only when a record was added or removed, or when the value is over `BYTES_LIMIT`.
+5. **Does it run every second or every minute?**
+   - Never: `usePoll`, `setInterval` or a `#[RunEvery]` that goes over all records to see whether something changed.
+   - Do: let the event of the change start it. Can only a clock know, as with something that expires? Begin with one query on an index for the rows that are due, and stop when there are none.
+6. **Did one record change, and do you work out a whole list?**
+   - Never: reading three hundred agents because one of them took a step.
+   - Do: put the id in the event. Read, work out and send that one record.
+7. **Does it ask the database?**
+   - Never: a query inside a loop, `get()` without a limit, a filter or an order without an index, or whole rows to count them.
+   - Do: collect the ids and ask once with `whereIn`, load relations with `with()`, end a list with `limit()`, count with `count()`, and add the index in the same change.
+8. **Does another class in the same request, job or batch read this too?**
+   - Never: finding the same agent, run or profile twice.
+   - Do: hand the record on as an argument. Is it read by every request and changed now and then, such as the members of a chat? Keep it in Laravel's cache with `remember()`, and let the event that changes it make it stale, as `ChatMemberCache` does.
+9. **Does it start a program or a container?** Count them. In a script each `grep`, `sed`, `cut`, `jq` and `$(…)` is a program. In PHP each `ShortLivedContainerRunner::run()` is a container, with a disk and a network of its own.
+   - Never: a program for each line of a file, a loop with `sleep 1`, or a container for each file you read.
+   - Do in a script: `while read`, `case` and `${name#prefix}` of the shell itself, and one `jq` that gives all fields in one go.
+   - Do with containers: one container whose script makes the folder, writes the settings, reads the files and prints every answer. What is the same for all agents on one commit is made once and shared.
+10. **Does it write, to the database or to the disk?**
+    - Never: a row for each event that nobody opens, an update that changes nothing, two transactions for one action, or a copy of files that stay as they are.
+    - Do: one transaction for one action, a write only when the value differs, a number in one row in place of a row each time, and one clean copy that is shared, with only the changed files beside it.
+
+**Do all of these**
+
+1. Prove it with a count in a test: `queriesOn()` of `CountsDatabaseQueries` for queries, the requests of an open page for a change, the containers of a job. A number such as `MOST_QUERIES` only goes down.
+2. Is something slow? Find the work that causes it and take that away. Never answer it with fewer agents, a longer time limit or more waiting.
+3. A repair of performance brings its guard in the same change. Can no test hold it? Say so in the commit message.
+
+**What was taken away, and must never come back**
+
+| It did this | What holds it off |
+|---|---|
+| Every hook of an agent waited for one lock; requests were cut off and took PHP workers along | `LockFreeValidator` |
+| Tools waited for PHP to judge them | `ToolRuleStateValidator`, `rust/hooks/tests/answer.rs` |
+| A batch of hooks read the same states, agents and runs over and over | `HandleHookEventsTest`, `MOST_QUERIES` |
+| Each step of one agent made an open chat read all its agents again, 19 queries over 300 agents | `LiveValueShownTest`, `ShowStartedAgentWorkTest` |
+| A page worked out values nobody asked for, or asked by the clock | `EagerPageValueScan`, `PageSwitchTest`, `PagePollValidator` |
+| A list read every record there ever was | the limit of 500 records in `QueryLimit`, `ScopeIndexValidator` |
+| Looking whether a container is well started PHP each time | `ServiceHealthTest`, `MOST_LOOKS` |
+| Tables that grow by themselves kept every row | `GrowingTableValidator` |
 
 === laravel-octane/core rules ===
 

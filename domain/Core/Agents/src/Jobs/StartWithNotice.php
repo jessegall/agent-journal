@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Jobs;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
@@ -17,6 +18,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
+use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;
@@ -27,6 +29,11 @@ use Illuminate\Queue\Attributes\Tries;
 #[Connection(TurnQueue::CONNECTION), Tries(1)]
 final readonly class StartWithNotice implements BusMessage, ShouldQueue
 {
+    /**
+     * How soon to try a notice again after its folder starts being prepared.
+     */
+    private const int RETRY_SECONDS = 5;
+
     public function __construct(public string $actorId, public string $inboxId, public string $source) {}
 
     /**
@@ -39,24 +46,25 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
         KnownFrameReader $frames,
         ActorResolver $actors,
         DriverRunStore $runs,
+        Factory $queues,
     ): void {
         if ($this->isStopped($runs)) {
             return;
         }
 
-        $turns->run($this->actorId, $this, function () use ($runner, $frames, $actors): void {
+        $turns->run($this->actorId, $this, function () use ($runner, $frames, $actors, $queues): void {
             $states = $frames->statesOf($actors->actorOf($this->actorId));
 
             if (array_any($states, $this->isHeldIn(...))) {
-                $this->start($runner);
+                $this->start($runner, $queues);
             }
         });
     }
 
     /**
-     * Runs the turn; when the agent cannot start now the work stays held, and comes with its next turn.
+     * Runs the turn, and retries when its folder or image is still being prepared.
      */
-    private function start(InboxTurnRunner $runner): void
+    private function start(InboxTurnRunner $runner, Factory $queues): void
     {
         if ($this->isAgentGone()) {
             return;
@@ -64,6 +72,14 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
 
         try {
             $settings = $runner->settingsOf($this->actorId, $this->inboxId);
+        } catch (StartNotReady $refusal) {
+            if ($refusal->secondsUntilReady()->isDefined()) {
+                $queue = $queues->connection(TurnQueue::CONNECTION);
+
+                $queue->later(self::RETRY_SECONDS, $this);
+            }
+
+            return;
         } catch (DomainRefusal) {
             return;
         }

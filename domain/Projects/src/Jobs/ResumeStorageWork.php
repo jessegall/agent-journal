@@ -27,7 +27,11 @@ final class ResumeStorageWork implements BusMessage, ShouldQueue
      */
     public function handle(Dispatcher $jobs): void
     {
-        $projects = Project::query()->havingRunningOperations()->oldest('id')->limit(self::ROUND_LIMIT)->get();
+        $projects = Project::query()
+            ->havingRunningOperations()
+            ->leastRecentlyTriedFirst()
+            ->limit(self::ROUND_LIMIT)
+            ->get();
 
         foreach ($projects->load('runningOperations') as $project) {
             foreach ($project->runningOperations as $operation) {

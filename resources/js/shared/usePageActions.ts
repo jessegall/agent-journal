@@ -48,49 +48,82 @@ export function usePageActions() {
     /** The action whose confirmation is open; none while none is open. */
     const pending = shallowRef<ChosenAction | null>(null);
 
+    /** The confirmed action whose request is on its way; the confirmation stays open until it ends, none while none. */
+    const sending = shallowRef<ChosenAction | null>(null);
+
     /** The form open in the host, with the action that opened it; none while none is open. */
     const opened = shallowRef<ChosenAction | null>(null);
 
     const dialog = useDialog();
 
-    function run(chosen: ChosenAction): void {
+    /** Runs the chosen action, and calls onDone once it has ended: at once, unless it posts or visits an address. */
+    function run(chosen: ChosenAction, onDone: () => void): void {
         if (chosen.form !== null) {
             opened.value = chosen;
 
-            return;
+            return onDone();
         }
 
-        if (chosen.action.dialog !== null) return openDialogOf(chosen.action);
-        if (chosen.action.href === null) return;
+        if (chosen.action.dialog !== null) {
+            openDialogOf(chosen.action);
+
+            return onDone();
+        }
+
+        if (chosen.action.href === null) return onDone();
 
         const keepsPage = chosen.action.method !== "get";
+        const forget = keepsPage ? rememberAsked(chosen.action).onFinish : undefined;
 
         router.visit(chosen.action.href, {
             method: chosen.action.method,
             only: chosen.action.only,
             preserveScroll: keepsPage,
             preserveState: keepsPage,
-            ...(keepsPage ? rememberAsked(chosen.action) : {}),
+            onFinish: (visit) => {
+                forget?.(visit);
+                onDone();
+            },
         });
     }
 
-    /** Runs the action with the form the scope has for it, or asks to confirm it first. */
-    function chooseWithForms(action: PageActionData, scope: ActionScope): void {
+    /**
+     * Runs the action with the form the scope has for it, or asks to confirm it first. Without a confirmation, onDone
+     * runs once the action has ended; a confirmed action is ended by its confirmation instead.
+     */
+    function chooseWithForms(action: PageActionData, scope: ActionScope, onDone: () => void = () => undefined): void {
         const chosen = { action, form: scope.formOf(action), scope };
 
-        if (action.confirm === null) run(chosen);
+        if (action.confirm === null) run(chosen, onDone);
         else pending.value = chosen;
     }
 
+    /** Sends the confirmed action; the confirmation stays open, its button spinning, until the action has ended. */
     function confirm(): void {
         const chosen = pending.value;
-        pending.value = null;
 
-        if (chosen !== null) run(chosen);
+        if (chosen === null || sending.value !== null) return;
+
+        sending.value = chosen;
+        run(chosen, () => endSending(chosen));
     }
 
-    function cancel(): void {
+    function endSending(chosen: ChosenAction): void {
+        if (sending.value !== chosen) return;
+
+        sending.value = null;
         pending.value = null;
+    }
+
+    /** Closes the confirmation, unless its action is on its way: then Cancel, Escape and the cross do nothing. */
+    function cancel(): void {
+        if (sending.value === null) pending.value = null;
+    }
+
+    /** Closes the confirmation at once, even while its action is on its way, when the page changes. */
+    function leavePage(): void {
+        pending.value = null;
+        sending.value = null;
     }
 
     function closeForm(): void {
@@ -103,7 +136,7 @@ export function usePageActions() {
         dialog.open(action.dialog, { title: action.label });
     }
 
-    return { pending, opened, chooseWithForms, confirm, cancel, closeForm };
+    return { pending, sending, opened, chooseWithForms, confirm, cancel, leavePage, closeForm };
 }
 
 export type PageActions = ReturnType<typeof usePageActions>;
@@ -134,13 +167,19 @@ export function linkOf(action: PageActionData): string | undefined {
 }
 
 /** The actions of the page this part stands on, chosen in the scope around it. */
-export function useHostedActions(): { linkOf: typeof linkOf; choose: (action: PageActionData) => void } {
+export function useHostedActions(): {
+    linkOf: typeof linkOf;
+    choose: (action: PageActionData, onDone?: () => void) => void;
+} {
     const actions = inject(pageActionsKey, null);
     const scope = inject(actionScopeKey, NO_SCOPE);
 
     if (actions === null) throw new PageActionHostMissing();
 
-    return { linkOf, choose: (action) => actions.chooseWithForms(action, scope) };
+    return {
+        linkOf,
+        choose: (action, onDone) => actions.chooseWithForms(action, scope, onDone),
+    };
 }
 
 /** The actions of the page, chosen with the forms a menu sent. */

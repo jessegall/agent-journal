@@ -20,12 +20,15 @@ final class WorkingFolder extends JournalDto
      * @param  Option<string>  $key  what the source calls the folder it mounted, kept with the run that starts in it
      * @param  bool  $hasDriverTools  whether the driver's own tools for files and commands work there; not for a folder on
      *                                another machine, which only tools of the journal reach
+     * @param  Option<string>  $startKey  what names the files the folder began with, the same for each copy of one commit;
+     *                                    none for a folder others work in too
      */
     public function __construct(
         public readonly string $path,
         public readonly array $mounts,
         public readonly bool $hasDriverTools = true,
         public readonly Option $key = new None(),
+        public readonly Option $startKey = new None(),
     ) {}
 
     /**

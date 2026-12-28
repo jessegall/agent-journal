@@ -13,8 +13,14 @@ use App\Engine\Search\SearchHit;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
 use App\Engine\Shell\Data\CreateJournalProcessData;
 use App\Engine\Shell\Models\Process;
+use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
@@ -123,6 +129,29 @@ final class SearchTest extends EngineTestCase
 
         $this->assertEqualsCanonicalizing(['task', 'instruction'], array_slice($types, 0, 2));
         $this->assertSame(['task', 'task', 'process'], array_slice($types, 2));
+    }
+
+    public function test_named_processes_stay_after_documents_and_chats_found_in_their_text(): void
+    {
+        $actor = $this->actor();
+
+        $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Cobalt task', brief: '')));
+        $this->dispatch(new CreateDocumentCommand(
+            CreateDocumentData::new(title: 'Notes', abstract: 'Cobalt details.', body: 'More details.'),
+        ));
+
+        $inbox = $this->dispatch(new CreateInboxCommand(CreateInboxData::new('Team'), [$actor->actorId()]));
+        $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new('Cobalt update.')));
+
+        $work = RecordReference::to(Process::class, 'cobalt-work');
+        $process = CreateJournalProcessData::new($work, $actor->actorId(), 'Cobalt process', 'Run the task');
+        $this->dispatch(new CreateJournalProcessCommand($process));
+
+        $hits = $this->app->make(Search::class)->find(new SearchQuery('Cobalt', 4));
+        $types = array_map(static fn (SearchHit $hit): string => $hit->record->type, $hits);
+
+        $this->assertEqualsCanonicalizing(['task', 'document', 'inbox'], array_slice($types, 0, 3));
+        $this->assertSame('process', $types[3]);
     }
 
     public function test_the_words_in_messages_and_tasks_are_found_by_an_index_and_not_by_reading_every_text(): void

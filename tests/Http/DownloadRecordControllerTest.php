@@ -7,6 +7,8 @@ namespace Tests\Http;
 use App\Http\Controllers\Records\DownloadRecordController;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
+use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
+use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -32,6 +34,25 @@ final class DownloadRecordControllerTest extends EngineTestCase
         $this->assertSame(self::BODY, $response->getContent());
     }
 
+    public function test_an_instruction_titled_in_symbols_downloads_as_a_plain_markdown_file(): void
+    {
+        $this->actor();
+
+        $instruction = $this->dispatch(new CreateUserInstructionCommand(
+            CreateUserInstructionData::new(name: '???', body: 'Answer in short sentences.'),
+        ));
+
+        $response = $this->get(route('records.download', [
+            'type' => 'instruction',
+            'id' => $instruction->id,
+        ]));
+
+        $response->assertOk();
+        $disposition = (string) $response->headers->get('Content-Disposition');
+
+        $this->assertStringContainsString('filename="file.md"', $disposition);
+    }
+
     public function test_a_document_downloads_its_body(): void
     {
         $this->actor();
@@ -52,6 +73,25 @@ final class DownloadRecordControllerTest extends EngineTestCase
         $response->assertOk();
         $this->assertStringContainsString('release-notes.md', (string) $response->headers->get('Content-Disposition'));
         $this->assertSame('Changelog', $response->getContent());
+    }
+
+    public function test_a_document_titled_in_symbols_downloads_as_a_plain_markdown_file(): void
+    {
+        $this->actor();
+
+        $document = $this->dispatch(new CreateDocumentCommand(
+            CreateDocumentData::new(title: '???', abstract: 'What changed.', body: 'Changelog'),
+        ));
+
+        $response = $this->get(route('records.download', [
+            'type' => 'document',
+            'id' => $document->id,
+        ]));
+
+        $response->assertOk();
+        $disposition = (string) $response->headers->get('Content-Disposition');
+
+        $this->assertStringContainsString('filename="file.md"', $disposition);
     }
 
     public function test_a_record_that_cannot_be_a_file_or_is_gone_is_not_found(): void

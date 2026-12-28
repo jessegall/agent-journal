@@ -84,8 +84,8 @@ final readonly class TerminalUpdateOffer
     }
 
     /**
-     * Whether the terminal starts again now: it has the files for it and the yes of its user, and nothing of its agent
-     * runs or waits.
+     * Whether the terminal starts again now: it has the files for it and the yes of its user, and its agent
+     * stands between two turns.
      */
     private function canStartAgain(TerminalChat $chat, TerminalUpdateData $state): bool
     {
@@ -93,6 +93,6 @@ final readonly class TerminalUpdateOffer
             && ! $state->needsUpdate
             && $state->updatesByItself()
             && $chat->parent_actor_id->isEmpty()
-            && $this->idleAgents->isIdle($chat, minutes: 0);
+            && $this->idleAgents->isBetweenTurns($chat);
     }
 }

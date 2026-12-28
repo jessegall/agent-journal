@@ -27,6 +27,7 @@ use Domain\Chat\Data\ChatAgentUsageData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Events\DockItemEvent;
+use Domain\Chat\Events\MessageBoxEvent;
 use Domain\Chat\Events\StartedAgentGoneEvent;
 use Domain\Chat\Events\StartedAgentWorkEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
@@ -155,7 +156,7 @@ final class Conversation
     {
         return DataResolver::liveReadWithLateEvents(
             $this->valueOf(AgentMessageStatesResolver::class),
-            fn (): array => $this->resolver(AgentMessageStatesResolver::class)->reloadEvents(),
+            $this->agentMessageStateEvents(...),
         );
     }
 
@@ -398,6 +399,21 @@ final class Conversation
         }
 
         return DataResolver::broadcastNamesAt(array_values($groups), [$this->chat->place()]);
+    }
+
+    /**
+     * A member of the chat gets what the agents do in a broadcast, and reads again only when a new box came; whoever reads
+     * along reads again after each change.
+     *
+     * @return list<string>
+     */
+    private function agentMessageStateEvents(): array
+    {
+        if ($this->isViewerMember()) {
+            return DataResolver::broadcastNamesAt([MessageBoxEvent::class], [$this->chat->place()]);
+        }
+
+        return $this->resolver(AgentMessageStatesResolver::class)->reloadEvents();
     }
 
     /**

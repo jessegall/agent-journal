@@ -17,18 +17,20 @@ function storageOf(area: StorageArea): Storage {
 }
 
 /**
- * The text stored under the key, or what the browser refused to keep for this visit, or null when there is neither.
+ * The text held for this visit, which is newer than anything stored, or else the stored text; null when there is none.
  */
 export function readStored(area: StorageArea, key: string): string | null {
-    let stored: string | null = null;
+    const heldText = held.get(heldKey(area, key));
+
+    if (heldText !== undefined) return heldText;
 
     try {
-        stored = storageOf(area).getItem(key);
+        return storageOf(area).getItem(key);
     } catch (error) {
         console.warn(`The browser refused to read ${key} from its ${area} storage.`, error);
-    }
 
-    return stored ?? held.get(heldKey(area, key)) ?? null;
+        return null;
+    }
 }
 
 /**

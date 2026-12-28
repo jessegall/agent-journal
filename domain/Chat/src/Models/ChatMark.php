@@ -41,6 +41,7 @@ use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Chat\Events\ChatMarkReplyRecorded;
 use Domain\Chat\Events\ChatMarkUpdated;
+use Domain\Chat\Events\MessageBoxCreated;
 use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Models\Concerns\Api\ChatMarkRelationApi;
 use Domain\Chat\Resources\ChatMarkResource;
@@ -280,7 +281,11 @@ final class ChatMark extends RootModel implements Prunable
         $box->boxed_from = ChronologicalPosition::at($first->createdAt, $first->id)->toText();
         $box->occurrence = "{$chat->id}/{$box->boxed_from->get()}";
 
-        return $box->saveAsNew();
+        $box->saveAsNew();
+
+        $box->raise(new MessageBoxCreated($chat->id));
+
+        return $box;
     }
 
     /**
@@ -316,6 +321,7 @@ final class ChatMark extends RootModel implements Prunable
         $mark->type = ChatMarkType::AgentChange;
         $mark->subject = $change->text;
         $mark->agent_change = new Some($change);
+
         // The entries of one second stand in the order they were made in.
         $mark->created_at = $messageAt
             ->map(static fn (CarbonInterface $at): Carbon => Carbon::instance($at)->subSecond())

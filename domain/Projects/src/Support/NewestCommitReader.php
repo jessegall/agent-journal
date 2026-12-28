@@ -51,4 +51,35 @@ final readonly class NewestCommitReader
 
         return $start;
     }
+
+    /**
+     * Moves the repository to its newest commit, unless that was done for another agent a moment ago; whether its remote
+     * could not be read.
+     *
+     * @param  GitFolder  $repository
+     * @param  string  $storageId  where the journal keeps the repository
+     * @param  string  $actorId
+     * @param  Option<string>  $remote  none for a project without one
+     * @return bool
+     */
+    public function moveToNewest(
+        GitFolder $repository,
+        string $storageId,
+        string $actorId,
+        Option $remote = new None(),
+    ): bool {
+        $key = "projects.moved-to-newest:{$storageId}";
+
+        if ($this->cache->has($key)) {
+            return false;
+        }
+
+        $start = $this->git->forward($repository, $actorId, $remote);
+
+        if (! $start->isRemoteUnread) {
+            $this->cache->put($key, true, self::SHARED_SECONDS);
+        }
+
+        return $start->isRemoteUnread;
+    }
 }

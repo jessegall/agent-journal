@@ -184,7 +184,7 @@ final class StartAgentCheckoutTest extends EngineTestCase
         $project = $this->readyProject();
         $child = $this->childActor();
         $inboxId = $this->assignmentInbox($child);
-        $this->createCheckout($this->terminalRunOn($user, $project), $child, $inboxId, WorkspaceMode::Direct);
+        $this->createCheckout($this->terminalRunOn($user, $project), $child, $inboxId, WorkspaceMode::Worktree);
 
         $copy = ProjectCheckout::query()->activeOf($child->actorId())->firstOrFail();
 
@@ -192,6 +192,29 @@ final class StartAgentCheckoutTest extends EngineTestCase
         $this->assertSame(FolderMode::Worktree, $copy->mode);
         $this->assertTrue($copy->start_commit->isEmpty());
         $this->assertDatabaseMissing('project_checkouts', ['actor_id' => $user->actorId()]);
+    }
+
+    public function test_children_of_a_terminal_that_only_read_share_the_project_s_own_folder_without_a_copy(): void
+    {
+        $user = $this->actor();
+
+        $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Mentioned')));
+
+        $project = $this->readyProject();
+        $runId = $this->terminalRunOn($user, $project);
+        $storages = $project->storages()->count();
+
+        foreach ([$this->childActor(), $this->childActor()] as $child) {
+            $this->createCheckout($runId, $child, $this->assignmentInbox($child), WorkspaceMode::Direct);
+
+            $folder = ProjectCheckout::query()->activeOf($child->actorId())->firstOrFail();
+
+            $this->assertSame(FolderMode::ProjectFolder, $folder->mode);
+            $this->assertTrue($folder->isReadOnly());
+            $this->assertSame($project->checkoutSource()->id, $folder->storage_id);
+        }
+
+        $this->assertSame($storages, $project->storages()->count());
     }
 
     public function test_a_terminal_hears_who_can_share_a_folder_agents_cannot_reach(): void

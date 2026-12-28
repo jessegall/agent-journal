@@ -207,7 +207,8 @@ final class StorageOperation extends ChildModel
 
         $this->fillFromData($data->state);
 
-        $this->save();
+        // Also a try that changed nothing counts as one, so work that waits does not keep others from their turn.
+        $this->touch();
 
         $event = $this->progressEvent($project);
 

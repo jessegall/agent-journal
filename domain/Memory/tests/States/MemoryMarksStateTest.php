@@ -179,6 +179,69 @@ final class MemoryMarksStateTest extends EngineTestCase
         $this->assertStringStartsWith(__('memory.prompts.weigh_before_stop'), $held->reason->get());
     }
 
+    #[TestWith([9, false])]
+    #[TestWith([10, true])]
+    #[TestWith([12, true])]
+    public function test_the_first_mark_asks_to_go_through_the_permanent_memories_from_ten_on(
+        int $permanent,
+        bool $asksToGoThrough,
+    ): void {
+        $agent = $this->agent();
+
+        $this->remember($agent, 'Keep the diff small.', 5);
+        $this->rememberPermanentMemories($agent, $permanent);
+
+        $told = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context->getOrElse('');
+
+        $this->assertSame(
+            $asksToGoThrough,
+            str_contains($told, __('memory.prompts.go_through_permanent', ['count' => $permanent])),
+        );
+    }
+
+    public function test_the_permanent_memories_are_gone_through_once_after_each_compaction_at_its_first_mark(): void
+    {
+        $agent = $this->agent();
+
+        $this->remember($agent, 'Keep the diff small.', 5);
+        $this->rememberPermanentMemories($agent, 10);
+
+        $line = __('memory.prompts.go_through_permanent', ['count' => 10]);
+
+        $firstMark = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context->getOrElse('');
+        $secondMark = $this->hook($agent, 'PostToolUse', ['journal_context_percent' => 80])->context->getOrElse('');
+
+        $this->hook($agent, 'SessionStart', ['source' => 'compact']);
+
+        $firstAfterCompaction = $this->hook(
+            $agent,
+            'UserPromptSubmit',
+            ['journal_context_percent' => 55],
+        )->context->getOrElse('');
+        $secondAfterCompaction = $this->hook(
+            $agent,
+            'PostToolUse',
+            ['journal_context_percent' => 80],
+        )->context->getOrElse('');
+
+        $this->assertStringContainsString($line, $firstMark);
+        $this->assertStringNotContainsString($line, $secondMark);
+        $this->assertStringContainsString($line, $firstAfterCompaction);
+        $this->assertStringNotContainsString($line, $secondAfterCompaction);
+    }
+
+    /**
+     * @param  Actor  $agent
+     * @param  int  $count
+     * @return void
+     */
+    private function rememberPermanentMemories(Actor $agent, int $count): void
+    {
+        for ($number = 1; $number <= $count; $number++) {
+            $this->rememberPermanently($agent, "Permanent memory {$number}.");
+        }
+    }
+
     /**
      * @param  Actor  $agent
      * @param  int  $count

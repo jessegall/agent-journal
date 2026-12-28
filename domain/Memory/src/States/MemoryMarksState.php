@@ -26,6 +26,11 @@ use Generator;
 final class MemoryMarksState extends ActorState
 {
     /**
+     * From this many permanent memories on, the agent goes through them once after each compaction.
+     */
+    private const int PERMANENT_REVIEW_MINIMUM = 10;
+
+    /**
      * The highest context mark the agent passed since its session began or was compacted, also when it was left out; 0
      * before the first.
      */
@@ -85,8 +90,8 @@ final class MemoryMarksState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * The request to write down what the agent must still know once the call's context passed a new mark, and to weigh its
-     * memories when it has some.
+     * The request to write down what the agent must still know once the call's context passed a new mark, to weigh its
+     * memories when it has some, and to go through its permanent ones at the first mark after a compaction.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|StartWithHook>
@@ -106,6 +111,8 @@ final class MemoryMarksState extends ActorState
                 return;
             }
 
+            $isFirstMark = $this->lastMarkGiven === 0;
+
             $this->lastMarkGiven = $mark;
 
             yield new ContextLine(__('memory.prompts.write_at_mark', ['percent' => $percent]));
@@ -113,6 +120,12 @@ final class MemoryMarksState extends ActorState
             if ($this->holdsMemory()) {
                 yield new ContextLine(__('memory.prompts.weigh_at_mark'));
                 yield new StartWithHook($this->states->build(WeighMemoriesState::class, [], $this->actorId));
+            }
+
+            $permanentCount = $this->permanentCount();
+
+            if ($isFirstMark && $permanentCount >= self::PERMANENT_REVIEW_MINIMUM) {
+                yield new ContextLine(__('memory.prompts.go_through_permanent', ['count' => $permanentCount]));
             }
         }
     }
@@ -123,5 +136,13 @@ final class MemoryMarksState extends ActorState
     private function holdsMemory(): bool
     {
         return Memory::query()->forActor($this->actorId)->active()->exists();
+    }
+
+    /**
+     * How many permanent memories the agent holds, which it goes through after a compaction once there are enough.
+     */
+    private function permanentCount(): int
+    {
+        return Memory::query()->forActor($this->actorId)->permanent()->count();
     }
 }

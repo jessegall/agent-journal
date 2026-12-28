@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Pages;
 
+use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
+use Domain\Terminals\Data\MachineRoomData;
+use Domain\Terminals\Data\MachineReadingData;
 use Domain\Terminals\Http\Pages\MachinesPage;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\ReportsMachineNetwork;
@@ -38,6 +41,30 @@ final class MachinesPageTest extends EngineTestCase
             ->missing('machines.0.keyDigest')
             ->missing('machines.0.codeDigest')
             ->etc());
+    }
+
+    public function test_a_machine_line_uses_gigabytes_and_leaves_out_an_empty_process_queue(): void
+    {
+        $this->actor();
+        $machine = $this->onlineMachine();
+        $reading = $this->machineReading(str_repeat('b', 32));
+        $reading['freeMemoryMegabytes'] = 12943;
+        $validatedReading = MachineReadingData::validateAndCreate($reading);
+
+        $this->dispatch(new ReportMachineCommand(
+            $machine->id,
+            $this->machineKey($machine->id),
+            $validatedReading,
+        ));
+
+        $roomLine = $this->get('/settings/machines')->inertiaProps('machines')[0]['roomLine'];
+
+        $this->assertStringEndsWith(' GB free', $roomLine);
+        $this->assertStringNotContainsString('processes waiting', $roomLine);
+
+        $waitingLine = (new MachineRoomData(0, 2, 12943, 1))->line();
+
+        $this->assertStringEndsWith('· 1 processes waiting', $waitingLine);
     }
 
     public function test_the_line_stays_on_the_page_until_a_machine_used_it(): void

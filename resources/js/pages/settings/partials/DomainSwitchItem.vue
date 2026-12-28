@@ -24,6 +24,7 @@ const props = defineProps<{
 // ----------[ State ]----------
 
 const isAsking = ref(false);
+const isSending = ref(false);
 
 // ----------[ Composables ]----------
 
@@ -42,13 +43,16 @@ function flip(): void {
 }
 
 function switchOff(): void {
-    isAsking.value = false;
+    isSending.value = true;
 
-    send();
+    choose(props.domainSwitch.action, () => {
+        isSending.value = false;
+        isAsking.value = false;
+    });
 }
 
 function stopAsking(): void {
-    isAsking.value = false;
+    if (!isSending.value) isAsking.value = false;
 }
 
 function send(): void {
@@ -78,8 +82,12 @@ function send(): void {
         @close="stopAsking"
     >
         <template #footer>
-            <GhostButton data-domain-switch-cancel @click="stopAsking">{{ domainSwitch.cancelLabel }}</GhostButton>
-            <DangerButton data-domain-switch-confirm @click="switchOff">{{ domainSwitch.confirmLabel }}</DangerButton>
+            <GhostButton data-domain-switch-cancel :disabled="isSending" @click="stopAsking">
+                {{ domainSwitch.cancelLabel }}
+            </GhostButton>
+            <DangerButton data-domain-switch-confirm :pending="isSending" @click="switchOff">
+                {{ domainSwitch.confirmLabel }}
+            </DangerButton>
         </template>
     </AlertDialog>
 </template>

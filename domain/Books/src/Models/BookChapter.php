@@ -165,6 +165,8 @@ final class BookChapter extends ChildModel
      */
     public function putBack(): void
     {
+        $this->makeRoomAmong($this->root->chapters()->getQuery());
+
         $this->clearDeletion();
 
         $this->raise(new BookChapterPutBack($this->book_id, $this->id));

@@ -12,7 +12,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\Data\UpdateMemoryData;
+use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Resources\MemoryResource;
 
 /**
@@ -50,6 +53,21 @@ trait SeedsMemories
         return $this->asActor(
             $agent,
             fn () => $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: $text, weight: $weight))),
+        );
+    }
+
+    /**
+     * A new memory of the agent that never fades.
+     */
+    private function rememberPermanently(Actor $agent, string $text): void
+    {
+        $memory = $this->remember($agent, $text, 5);
+
+        $this->asActor(
+            $agent,
+            fn () => $this->dispatch(
+                new UpdateMemoryCommand($memory->id, UpdateMemoryData::new(status: MemoryStatus::Permanent)),
+            ),
         );
     }
 

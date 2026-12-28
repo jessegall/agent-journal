@@ -370,7 +370,8 @@ print_branch() {
 }
 
 # How far the agent's own copy lies behind the branch it was made from, at the start of a turn: the commits it misses, and
-# the files both sides changed since. Only a copy the journal made names that branch.
+# the files both sides changed since. Only a copy the journal made names that branch. Commits that the copy and the branch
+# both have under another id, after a rebase of the branch, are neither the copy's own changes nor the branch's.
 add_lag() {
     local folder=$HOOK_FOLDER base commits both=''
     [ "$HOOK_MOMENT" = UserPromptSubmit ] && [ -z "$HOOK_AGENT" ] || return 0
@@ -379,10 +380,10 @@ add_lag() {
         return 0
     commits=$(git_in "$folder" rev-list --count "HEAD..$base") || return 0
     if [ "$commits" -gt 0 ]; then
-        { git_in "$folder" diff --name-only "$base...HEAD" && print_loose_files "$folder" "$1.git"; } |
-            sort -u > "$1.changed" || return 0
-        both=$(git_in "$folder" diff --name-only "HEAD...$base" | sort -u | comm -12 "$1.changed" - |
-            head -n "$LAG_FILES")
+        { git_in "$folder" log --right-only --cherry-pick --name-only --format= "$base...HEAD" &&
+            print_loose_files "$folder" "$1.git"; } | sort -u > "$1.changed" || return 0
+        both=$(git_in "$folder" log --left-only --cherry-pick --name-only --format= "$base...HEAD" | sort -u |
+            comm -12 "$1.changed" - | head -n "$LAG_FILES")
     fi
     jq -n --arg base "$base" --arg commit "$(git_in "$folder" rev-parse --short "$base")" --argjson commits "$commits" \
         --arg files "$both" '{journal_lag: {

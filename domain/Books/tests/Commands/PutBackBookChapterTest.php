@@ -6,6 +6,7 @@ namespace Domain\Books\Tests\Commands;
 
 use Domain\Books\Commands\DeleteBookChapter\DeleteBookChapterCommand;
 use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
+use Domain\Books\Commands\MoveBookChapter\MoveBookChapterCommand;
 use Domain\Books\Commands\PutBackBookChapter\PutBackBookChapterCommand;
 use Domain\Books\Events\BookChapterPutBack;
 use Domain\Books\Tests\Support\SeedsBooks;
@@ -30,15 +31,23 @@ final class PutBackBookChapterTest extends EngineTestCase
         $this->travel(1)->minutes();
         $this->dispatch(new DeleteBookChapterCommand($book->id, $chapterId));
 
+        $workbenchId = $this->chapterId($book, 'Workbench');
+        $workbench = $this->dispatch(new MoveBookChapterCommand($book->id, $workbenchId));
+
         $this->assertSame(['Workbench' => []], $this->contentsOf($book));
 
         $this->recordEvents();
-        $this->dispatch(new PutBackBookChapterCommand($book->id, $chapterId));
+        $back = $this->dispatch(new PutBackBookChapterCommand($book->id, $chapterId));
 
         $this->assertSame([
             'Bookings' => ['Slots'],
             'Workbench' => [],
         ], $this->contentsOf($book));
+        $this->assertSame(1, $back->position);
+        $this->assertDatabaseHas('book_chapters', [
+            'id' => $workbenchId,
+            'position' => 2,
+        ]);
 
         $this->assertRaised(BookChapterPutBack::class);
     }

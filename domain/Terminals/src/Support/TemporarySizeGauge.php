@@ -13,6 +13,7 @@ use App\Engine\Health\Enums\HealthUnit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Terminals\Models\Machine;
 use Override;
 
 /**
@@ -49,8 +50,12 @@ final readonly class TemporarySizeGauge implements HealthGauge
     /**
      * The user with what the files on their machine take.
      */
-    private function causeOf(string $userActorId, int $bytes): HealthCauseData
+    private function causeOf(string $machineId, int $bytes): HealthCauseData
     {
-        return HealthCauseData::of($this->names->nameOf($userActorId), HealthUnit::Bytes->write($bytes));
+        $ownerId = Machine::findById($machineId)
+            ->map(static fn (Machine $machine): string => $machine->actor_id)
+            ->getOrElse($machineId);
+
+        return HealthCauseData::of($this->names->nameOf($ownerId), HealthUnit::Bytes->write($bytes));
     }
 }

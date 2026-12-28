@@ -36,6 +36,14 @@ final class CheckoutFileOutput extends JournalDto
     }
 
     /**
+     * The output as the container printed it.
+     */
+    public function printed(): string
+    {
+        return "{$this->status->value}\n{$this->body}";
+    }
+
+    /**
      * The file it read; none when there is none, and a refusal when it was too large or lies outside the folder.
      *
      * @param  string  $path

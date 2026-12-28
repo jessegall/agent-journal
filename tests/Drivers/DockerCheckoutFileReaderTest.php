@@ -4,9 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\DockerCheckoutFileReader;
+use App\Engine\Docker\Dto\Mount;
+use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
+use App\Engine\Projects\Contracts\WorkingFolderReader;
+use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Projects\Exceptions\CheckoutFileRefused;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
@@ -98,6 +105,35 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
         $this->expectExceptionObject(CheckoutFileRefused::tooMany('SKILL.md', DockerCheckoutFileReader::FILES_LIMIT));
 
         $store->list($actor, ['.claude/skills'], 'SKILL.md');
+    }
+
+    public function test_agents_that_start_on_one_commit_share_one_read_and_one_that_ran_reads_its_own_folder(): void
+    {
+        $first = $this->actor();
+        $second = $this->newActor();
+        $docker = $this->agentsDocker();
+
+        $this->giveFolderOf('repository@commit');
+
+        $docker->output = "file\n".self::INSTRUCTIONS;
+
+        $store = $this->app->make(CheckoutFileReader::class);
+
+        $this->assertSame(self::INSTRUCTIONS, $store->read($first, 'AGENTS.md')->get());
+        $this->assertSame(self::INSTRUCTIONS, $store->read($second, 'AGENTS.md')->get());
+        $this->assertCount(1, $docker->startedContainers);
+
+        $store->read($first, 'CLAUDE.md');
+
+        $this->assertCount(2, $docker->startedContainers);
+
+        $token = DriverRun::hashOf('ran');
+
+        $this->dispatch(new CreateDriverRunCommand($first->actorId(), 'inbox:one', $token, StreamJsonDriver::class));
+
+        $store->read($first, 'AGENTS.md');
+
+        $this->assertCount(3, $docker->startedContainers);
     }
 
     public function test_an_actor_without_a_folder_on_the_server_reads_nothing(): void
@@ -265,6 +301,17 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
         sort($paths);
 
         return [$lines[0], ...$paths];
+    }
+
+    /**
+     * Gives every actor a folder of its own that began with the named files.
+     */
+    private function giveFolderOf(string $startKey): void
+    {
+        $mounts = [Mount::readOnly('copy', '/projects/copy')];
+        $folder = new WorkingFolder('/projects/copy', $mounts, startKey: new Some($startKey));
+
+        $this->mock(WorkingFolderReader::class)->shouldReceive('readableFolderOf')->andReturn(new Some($folder));
     }
 
     /**

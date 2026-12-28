@@ -9,6 +9,7 @@ use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Shell\EndedCommandReader;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Http\Requests\TerminalCommandsRequest;
+use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\ContainerNotices;
 use Domain\Terminals\Support\EndedAgentReader;
@@ -94,7 +95,13 @@ final readonly class SweepTerminalCommandsController
     private function recordSizes(TerminalCommandsRequest $request, string $actorId): void
     {
         foreach ($request->temporaryBytes() as $bytes) {
-            $this->machineSizes->record(HealthMeasure::TemporaryFiles, $this->users->userIdOf($actorId), $bytes);
+            $machineId = MachineAgent::query()
+                ->forRun(ActAsDriverRun::recordOf($request)->id)
+                ->value('machine_id');
+
+            $name = $machineId ?? $this->users->userIdOf($actorId);
+
+            $this->machineSizes->record(HealthMeasure::TemporaryFiles, $name, $bytes);
         }
 
         foreach ($request->chatFolderBytes() as $bytes) {

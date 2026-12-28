@@ -23,6 +23,10 @@ return [
 
     'copy_behind_files' => 'Both changed :files. Take :base in with a merge before you go on.',
 
+    // ----------[ Files More ]----------
+
+    'files_more' => 'and :count more',
+
     // ----------[ Copy Behind None ]----------
 
     'copy_behind_none' => 'None touches a file you changed. Merge :base before you finish.',
@@ -232,7 +236,11 @@ return [
 
     // ----------[ Started Agent Copy Behind ]----------
 
-    'started_agent_copy_behind' => '{1} The copy of :name misses 1 commit of :base, and both changed :files. Have it merge :base.|[2,*] The copy of :name misses :count commits of :base, and both changed :files. Have it merge :base.',
+    'started_agent_copy_behind' => '{1} The copy of :names misses 1 commit of :base, and both changed :files. Have it merge :base.|[2,*] The copy of :names misses :count commits of :base, and both changed :files. Have it merge :base.',
+
+    // ----------[ Started Agents Copy Behind ]----------
+
+    'started_agents_copy_behind' => '{1} The copies of :names miss 1 commit of :base, and both changed :files. Have them merge :base.|[2,*] The copies of :names miss :count commits of :base, and both changed :files. Have them merge :base.',
 
     // ----------[ Started Agent Question ]----------
 

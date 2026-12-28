@@ -9,6 +9,8 @@ declare(strict_types=1);
  */
 
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Contracts\Redis\Factory;
+use Tests\Hooks\CountWorkProvider;
 use Tests\Hooks\MinutePlayer;
 use Tests\Hooks\MinuteReport;
 
@@ -23,8 +25,14 @@ $read = static fn (string $file): array => json_decode((string) file_get_content
 
 [, $work, $file] = $_SERVER['argv'];
 
-if ($work === 'play') {
-    echo json_encode($application->make(MinutePlayer::class)->play($read($file)), JSON_THROW_ON_ERROR);
+$counted = $application->make(Factory::class)->connection();
+
+if (in_array($work, ['stream', 'recorded'], true)) {
+    $counted->del(CountWorkProvider::KEY);
+
+    $played = $application->make(MinutePlayer::class)->play($read($file), $work === 'stream');
+
+    echo json_encode($played, JSON_THROW_ON_ERROR);
 
     return;
 }
@@ -34,6 +42,7 @@ if ($work === 'play') {
 $now = [
     ...$read($file),
     'counts' => parse_ini_file($counts, scanner_mode: INI_SCANNER_RAW),
+    'work' => array_map(intval(...), $counted->hgetall(CountWorkProvider::KEY)),
 ];
 
 file_put_contents($kept, json_encode($now, JSON_THROW_ON_ERROR));

@@ -170,6 +170,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
  * @method static \App\Engine\Domains\ModelQuery<static> withActivity(list<string> $onlineActorIds, list<string> $containerDriverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> withCopy()
+ * @method static \App\Engine\Domains\ModelQuery<static> withCopyLag()
  * @method static \App\Engine\Domains\ModelQuery<static> withNativeKey(string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withWork()
@@ -1474,6 +1475,17 @@ final class Agent extends RootModel implements
     protected function startedBy(Builder $query, string $parentId): void
     {
         $query->where('parent_id', $parentId);
+    }
+
+    /**
+     * Limits the query to agents whose copy of the project misses commits.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withCopyLag(Builder $query): void
+    {
+        $query->whereNotNull('copy_lag');
     }
 
     /**

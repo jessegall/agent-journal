@@ -8,6 +8,8 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Drivers\Exceptions\DriverImagePreparing;
+use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -88,6 +90,18 @@ final class StartWithNoticeTest extends EngineTestCase
         $this->app->call([$job, 'handle']);
 
         $this->assertSame([], $this->messagesIn($inboxId));
+    }
+
+    public function test_a_notice_is_tried_again_when_its_folder_is_being_prepared(): void
+    {
+        [$agent, $inboxId] = $this->agentInChat();
+        $job = $this->jobFor($agent, $inboxId);
+
+        $this->mock(WorkingFolderReader::class)->shouldReceive('folderOf')->andThrow(DriverImagePreparing::refusal());
+
+        $this->app->call([$job, 'handle']);
+
+        Queue::assertPushedTimes(StartWithNotice::class, 2);
     }
 
     /**

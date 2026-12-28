@@ -12,6 +12,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * Refuses a query that gives back more records at once than a page or a hook should ever need, so one that reads a whole
@@ -32,9 +33,9 @@ final class QueryLimit
     public const int MOST_RECORDS = 500;
 
     /**
-     * The table in which Laravel keeps which migrations ran, which it reads whole.
+     * What is read whole, as it holds no records: which migrations ran, and the database's own list of its columns.
      */
-    private const string MIGRATIONS_TABLE = '"migrations"';
+    private const array WHOLE_LISTS = ['"migrations"', '"information_schema"'];
 
     /**
      * Whether migrations run, or the switch itself is being read.
@@ -69,7 +70,7 @@ final class QueryLimit
     {
         $count = count($records);
 
-        if ($count <= self::MOST_RECORDS || $this->isPaused || str_contains($query, self::MIGRATIONS_TABLE)) {
+        if ($count <= self::MOST_RECORDS || $this->isPaused || Str::contains($query, self::WHOLE_LISTS)) {
             return;
         }
 

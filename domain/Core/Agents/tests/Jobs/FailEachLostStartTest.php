@@ -14,6 +14,7 @@ use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Jobs\FailEachLostStart;
+use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -145,6 +146,26 @@ final class FailEachLostStartTest extends EngineTestCase
         $this->failLostStarts();
 
         $this->assertSame(AgentStartStatus::Finished, $this->startOf($agent)->status);
+    }
+
+    public function test_a_lost_start_in_a_chat_between_agents_ends_without_its_owner(): void
+    {
+        $owner = $this->actor();
+        $agent = $this->agentStartingAt(StartStep::MakeContainer, $owner);
+        $otherData = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
+        $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $otherData));
+        $inbox = $this->openInbox('Talk', [$agent, $other]);
+
+        $this->startFor($agent, $inbox->id, StartObservation::running([StartStep::MakeContainer]));
+        $this->asActor($other, fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Run the tests'));
+
+        $this->travel(2)->minutes();
+
+        $this->failLostStarts();
+
+        $statuses = AgentStart::query()->forActor($agent)->pluck('status')->unique()->all();
+
+        $this->assertSame([AgentStartStatus::Finished], $statuses);
     }
 
     /**

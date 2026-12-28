@@ -65,7 +65,7 @@ final class StartedAgentPageOfDomainsTest extends EngineTestCase
             ->where('childMessages.1.isOwn', false)
             ->where('childMessages.1.isByAssignee', true)
             ->where('childMessages.1.author.name', $child->name)
-            ->where('childMessages.1.text', $text)
+            ->where('childMessages.1.text', "Which routes for task {$task->number}? GET /routes")
             ->where('childMessages.1.html', static fn (string $html): bool => str_contains($html, $link))
             ->where(
                 'childMessages.1.textBlocks.0.html',

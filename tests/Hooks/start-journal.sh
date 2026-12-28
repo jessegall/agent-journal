@@ -4,7 +4,8 @@
 #   start-journal.sh <checkout> <folder for its files> [container of the database to copy], or stop <folder>
 set -eu
 
-COMPOSE="$(cd "$(dirname "$0")" && pwd)/compose.yaml"
+HERE=$(cd "$(dirname "$0")" && pwd)
+COMPOSE=$HERE/compose.yaml
 
 main() {
     if [ "$1" = stop ]; then
@@ -39,8 +40,18 @@ copy_checkout() {
     # The web server counts its busy threads only when it is told to.
     sed -i.bak "s|^\([[:space:]]*\)admin .*|&\\
 \1metrics|" "$2/.docker/app/Caddyfile"
+    count_work "$2"
     mkdir -p "$2/bootstrap/cache" "$2/storage/framework/cache" "$2/storage/framework/sessions" \
         "$2/storage/framework/views" "$2/storage/logs"
+}
+
+# Has the copy add up its queries, records and use of the cache, in the same way for every version.
+count_work() {
+    cp "$HERE/CountWorkProvider.php" "$1/tests/Hooks/"
+    sed -i.bak 's|^return \[|require_once __DIR__."/../tests/Hooks/CountWorkProvider.php";\
+\
+&\
+    \\Tests\\Hooks\\CountWorkProvider::class,|' "$1/bootstrap/providers.php"
 }
 
 # Copies a real database, straight from one container to the other: copy_database <folder> <container>

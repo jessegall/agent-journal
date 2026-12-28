@@ -53,7 +53,11 @@ final class MachineRoomData extends JournalData
      */
     public function line(): string
     {
-        return __('terminals.machines.room_line', [
+        $translation = $this->waitingProcesses === 0
+            ? 'terminals.machines.room_line'
+            : 'terminals.machines.room_line_waiting';
+
+        return __($translation, [
             'agents' => $this->agents,
             'limit' => $this->agentsAtOnce,
             'memory' => $this->freeMemory(),

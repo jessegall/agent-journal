@@ -255,6 +255,8 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
      */
     public function putBack(): void
     {
+        $this->makeRoomAmong($this->chapter->pages()->getQuery());
+
         $this->clearDeletion();
 
         $this->raise(new BookPagePutBack($this->book_id, $this->id));

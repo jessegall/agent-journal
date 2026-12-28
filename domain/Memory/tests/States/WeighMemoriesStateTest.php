@@ -97,4 +97,26 @@ final class WeighMemoriesStateTest extends EngineTestCase
 
         $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
     }
+
+    public function test_making_the_last_unweighed_memory_permanent_after_the_mark_ends_the_hold(): void
+    {
+        $agent = $this->agent();
+        $memory = $this->remember($agent, 'Only one.', 5);
+
+        $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
+
+        $withOneLeft = $this->hook($agent, 'Stop')->decision;
+
+        $this->asActor(
+            $agent,
+            fn () => $this->dispatch(
+                new UpdateMemoryCommand($memory->id, UpdateMemoryData::new(status: MemoryStatus::Permanent)),
+            ),
+        );
+
+        $afterPermanent = $this->hook($agent, 'Stop')->decision;
+
+        $this->assertSame(HookDecision::Deny, $withOneLeft);
+        $this->assertNotSame(HookDecision::Deny, $afterPermanent);
+    }
 }

@@ -6,6 +6,7 @@ namespace Domain\Books\Tests\Commands;
 
 use Domain\Books\Commands\DeleteBookChapter\DeleteBookChapterCommand;
 use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
+use Domain\Books\Commands\MoveBookPage\MoveBookPageCommand;
 use Domain\Books\Commands\PutBackBookPage\PutBackBookPageCommand;
 use Domain\Books\Events\BookPagePutBack;
 use Domain\Books\Exceptions\BookRefused;
@@ -25,8 +26,10 @@ final class PutBackBookPageTest extends EngineTestCase
         $book = $this->book(['Bookings']);
         $page = $this->page($book, 'Bookings', 'Slots');
 
-        $this->page($book, 'Bookings', 'Repairs');
+        $repairs = $this->page($book, 'Bookings', 'Repairs');
         $this->dispatch(new DeleteBookPageCommand($page->id));
+
+        $repairs = $this->dispatch(new MoveBookPageCommand($book->id, $repairs->id));
 
         $this->assertSame(['Bookings' => ['Repairs']], $this->contentsOf($book));
 
@@ -36,6 +39,11 @@ final class PutBackBookPageTest extends EngineTestCase
 
         $this->assertSame(self::TEXT, $back->body->get());
         $this->assertSame(['Bookings' => ['Slots', 'Repairs']], $this->contentsOf($book));
+        $this->assertSame(1, $back->position);
+        $this->assertDatabaseHas('book_pages', [
+            'id' => $repairs->id,
+            'position' => 2,
+        ]);
         $this->assertRaised(BookPagePutBack::class);
     }
 

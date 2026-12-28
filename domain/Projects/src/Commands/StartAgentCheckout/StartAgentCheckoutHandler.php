@@ -45,7 +45,7 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
     /**
      * The child agent's share of the checkout its parent's run mounted, or its own copy of it on a branch of its own
      * from the commit the parent stands on. A child agent that only reads gets none when the run works in no project,
-     * and one of a terminal gets a copy of the project of its chat.
+     * and one of a terminal gets a copy of the project of its chat, or reads the project's own folder.
      *
      * @param  StartAgentCheckoutCommand  $command
      * @param  DriverRun  $run
@@ -71,7 +71,10 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
 
         if ($mounted->isEmpty()) {
             $project = $this->projectOfTerminal($run)->getOrThrow(ProjectRefused::noCheckout());
-            $copy = $this->copyOfProject($project, $childActor, $inbox);
+
+            $copy = $data->mode->is(WorkspaceMode::Direct)
+                ? self::readingOf($project, $childActor, $command->inboxId)
+                : $this->copyOfProject($project, $childActor, $inbox);
 
             yield new PrepareProjectCheckout($copy->project_id, $copy->operation_id);
 
@@ -132,6 +135,17 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
         );
 
         return Project::query()->whereKey(array_column($about, 'id'))->oldest('id')->option();
+    }
+
+    /**
+     * The project's own folder for a child agent that only reads, so no copy is written for it; refused, with where to
+     * change it, while agents cannot reach the folder.
+     */
+    private static function readingOf(Project $project, Actor $childActor, string $inboxId): ProjectCheckout
+    {
+        $project->firstReadySource()->getOrThrow(ProjectRefused::folderNotShared($project));
+
+        return $project->startReadingFor($childActor, CheckoutLocation::reader($inboxId));
     }
 
     /**

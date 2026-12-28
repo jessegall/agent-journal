@@ -46,10 +46,18 @@ final readonly class AutomaticPublishing
     }
 
     /**
+     * Whether somebody is still writing a text.
+     */
+    public function isWriting(): bool
+    {
+        return $this->cache->has(self::WRITING_KEY);
+    }
+
+    /**
      * Whether an agent that starts gets the changes: also none while somebody writes, as it would get half a sentence.
      */
     public function reachesStartingAgents(): bool
     {
-        return $this->isOn() && ! $this->cache->has(self::WRITING_KEY);
+        return $this->isOn() && ! $this->isWriting();
     }
 }

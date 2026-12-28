@@ -21,6 +21,7 @@ use Domain\Projects\Tests\Support\PreparesCheckouts;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
@@ -157,7 +158,11 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $checkout = $this->createCheckoutFor($project, FolderMode::Worktree);
         $docker = $this->printing('commit '.self::COMMIT."\nbranch main\n");
 
-        $docker->containerExitCodes = [1 => 5];
+        $docker->containerExitCodes = [
+            1 => 5,
+            2 => 5,
+            3 => 5,
+        ];
 
         $this->runJob($project, $checkout);
 
@@ -169,6 +174,29 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertSame(
             $expected,
             $actual,
+        );
+    }
+
+    public function test_a_worktree_git_could_not_add_at_that_moment_is_added_again_and_the_log_says_what_git_said(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $checkout = $this->createCheckoutFor($project, FolderMode::Worktree);
+        $docker = $this->printing('commit '.self::COMMIT."\nbranch main\n");
+        $log = Log::spy();
+
+        $docker->containerExitCodes = [1 => 128];
+        $docker->errors = 'fatal: could not lock config file';
+
+        $this->runJob($project, $checkout);
+
+        $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
+
+        $log->shouldHaveReceived('warning')->once()->withArgs(
+            static fn (string $message, array $data): bool => $data['mode'] === 'worktree'
+                && $data['exitCode'] === 128
+                && str_contains($data['printed'], 'could not lock'),
         );
     }
 

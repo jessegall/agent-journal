@@ -290,11 +290,26 @@ final readonly class DockerClient implements TemporaryFolderSource
      */
     public function createContainer(ContainerStart $start): string
     {
-        $config = ContainerConfigData::fromStart($start);
+        try {
+            return $this->requestContainer($start);
+        } catch (ConnectionException) {
+            // A busy Docker may have made it after all, only later than this waited.
+            foreach ($this->findContainer($start->name) as $made) {
+                return $made->id;
+            }
 
+            return $this->requestContainer($start);
+        }
+    }
+
+    /**
+     * Has Docker make the container and gives its id.
+     */
+    private function requestContainer(ContainerStart $start): string
+    {
         $response = $this->containers()
             ->withQueryParameters(['name' => $start->name])
-            ->post('create', $config)
+            ->post('create', ContainerConfigData::fromStart($start))
             ->throw();
 
         return (string) $response->json('Id');

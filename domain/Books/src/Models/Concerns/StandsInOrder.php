@@ -25,6 +25,16 @@ trait StandsInOrder
     {
         $this->position = $previous->map(static fn (self $other): int => $other->position)->getOrElse(0) + 1;
 
+        $this->makeRoomAmong($others);
+    }
+
+    /**
+     * Moves every other record at or after this position further down.
+     *
+     * @param  Builder<covariant static>  $others
+     */
+    private function makeRoomAmong(Builder $others): void
+    {
         $behind = $others->toBase()->where('position', '>=', $this->position);
 
         if ($this->exists) {

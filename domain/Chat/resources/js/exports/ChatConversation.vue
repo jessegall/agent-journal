@@ -9,6 +9,7 @@ import { useAgentActivity } from "../composables/useAgentActivity";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useChatTurns } from "../composables/useChatTurns";
 import { useChatWriting } from "../composables/useChatWriting";
+import { useAgentMessageStates } from "../composables/useAgentMessageStates";
 import { useChildStates } from "../composables/useChildStates";
 import { useStartShow } from "../composables/useStartShow";
 import { isOthersMessage, type ChatEntry } from "../chatEntries";
@@ -111,6 +112,7 @@ const {
 
 const { isFileAbove, dropEvents } = useFileDrop(addFiles);
 const shownChildStates = useChildStates(() => props.childStates);
+const shownAgentMessageStates = useAgentMessageStates(() => props.agentMessageStates);
 
 // ----------[ Watchers ]----------
 
@@ -202,7 +204,7 @@ defineExpose({
             :writing="writing"
             :conversation="conversation"
             :agent-bar="agentBar"
-            :agent-message-states="agentMessageStates"
+            :agent-message-states="shownAgentMessageStates"
             :child-states="shownChildStates"
             :connection="connection"
             :message-extensions="messageExtensions"

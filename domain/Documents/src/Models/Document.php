@@ -23,6 +23,7 @@ use App\Engine\Records\Contracts\TransferableRecord;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Engine\Texts\MarkdownFileName;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -57,7 +58,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -343,9 +343,7 @@ final class Document extends RootModel implements
     #[Override]
     public function downloadName(): string
     {
-        $slug = Str::slug($this->title);
-
-        return "{$slug}.md";
+        return MarkdownFileName::of($this->title);
     }
 
     /**

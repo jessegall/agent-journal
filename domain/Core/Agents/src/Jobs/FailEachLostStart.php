@@ -16,7 +16,6 @@ use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Models\AgentStart;
-use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Turns\WaitingStartFailer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -38,7 +37,6 @@ final class FailEachLostStart implements BusMessage, ShouldQueue
         WaitingStartFailer $failer,
         TurnLock $lock,
         TurnQueue $turns,
-        OwnerInboxReader $ownerInboxes,
         CommandBus $commands,
     ): void {
         $isLineBusy = $turns->isLineBusy();
@@ -57,9 +55,7 @@ final class FailEachLostStart implements BusMessage, ShouldQueue
                 continue;
             }
 
-            if ($ownerInboxes->isOwnerIn($start->inbox_id, $start->actor_id)) {
-                $failer->fail($start, $failure);
-            }
+            $failer->fail($start, $failure);
         }
     }
 

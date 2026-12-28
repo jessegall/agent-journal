@@ -1,8 +1,10 @@
 #!/bin/sh
 # Plays a recorded minute of real agents on a copy of this journal, and writes a report beside that of an earlier version:
 #   play-minute.sh <checkout> <folder for the copy> <container of the database> <recording> <folder for reports> <name> [<earlier name>]
-# With COPIES=yes each agent gets a copy of the project. Keep recordings and reports, which hold messages, out of Git.
 set -eu
+
+# Each agent does all it did in its order, as fast as the journal answers; PACE=recorded keeps to the recorded moments. With
+# COPIES=yes each agent gets a copy of the project. Keep recordings and reports, which hold messages, out of Git.
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 NAME=${JOURNAL_NAME:-journal-hooks}
@@ -19,7 +21,7 @@ main() {
     play_and_count "$copy"
     mkdir -p "$reports"
     # shellcheck disable=SC2086 # no earlier report is no argument
-    in_app php tests/Hooks/play-minute.php report storage/played.json storage/counts.ini storage/kept.json $before |
+    run_player report storage/played.json storage/counts.ini storage/kept.json $before |
         tee "$reports/$name.txt"
     cp "$copy/storage/kept.json" "$reports/$name.json"
 }
@@ -32,10 +34,14 @@ play_and_count() {
     watch_locks "$1/storage/locks" &
     watch=$!
     [ "${COPIES:-no}" != yes ] || write_copies "$1" &
-    in_app php tests/Hooks/play-minute.php play storage/minute.json > "$1/storage/played.json"
+    if ! run_player "${PACE:-stream}" storage/minute.json > "$1/storage/played.json"; then
+        kill "$watch" 2> /dev/null || :
+        echo "== the player stopped:" && head -c 2000 "$1/storage/played.json"
+        return 1
+    fi
     kill "$watch" 2> /dev/null || :
     rm -rf "$1-copies"
-    while [ "$(ask_database 'select count(*) from hook_events')" != 0 ]; do sleep 1; done
+    while [ "$(ask_database 'select count(*) from hook_events where attempts < 3')" != 0 ]; do sleep 1; done
     {
         echo "transactions=$(($(ask_database 'select sum(xact_commit) from pg_stat_database') - transactions))"
         echo "most connections waiting for a lock=$(sort -n "$1/storage/locks" | tail -1)"
@@ -74,6 +80,11 @@ watch_locks() {
         ask_database "select count(*) from pg_stat_activity where wait_event_type = 'Lock'" >> "$1"
         sleep 1
     done
+}
+
+# A whole recording holds many megabytes of hooks, and an error has to be seen.
+run_player() {
+    in_app php -d memory_limit=4G -d display_errors=stderr tests/Hooks/play-minute.php "$@"
 }
 
 in_app() {

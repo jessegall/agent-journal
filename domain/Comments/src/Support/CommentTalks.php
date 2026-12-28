@@ -54,7 +54,7 @@ final readonly class CommentTalks
      */
     public static function awaitsAnswer(Comment $comment): bool
     {
-        $talk = self::talkOf($comment);
+        $talk = self::completeTalkOf($comment);
 
         if ($talk[0]->is_resolved) {
             return false;
@@ -83,6 +83,37 @@ final readonly class CommentTalks
         }
 
         return [$comment];
+    }
+
+    /**
+     * The complete talk the comment stands in, including its start and every reply below it.
+     *
+     * @param  Comment  $comment
+     * @return non-empty-list<Comment>
+     */
+    private static function completeTalkOf(Comment $comment): array
+    {
+        $start = $comment;
+
+        while ($start->parent_comment_id->isDefined()) {
+            $start = $start->parentComment()->firstOrFail();
+        }
+
+        $talk = [$start];
+        $parentIds = [$start->id];
+
+        while ($parentIds !== []) {
+            $replies = Comment::query()
+                ->where('record', $start->record)
+                ->whereIn('parent_comment_id', $parentIds)
+                ->oldest('number')
+                ->get();
+
+            $talk = [...$talk, ...$replies];
+            $parentIds = $replies->modelKeys();
+        }
+
+        return $talk;
     }
 
     /**

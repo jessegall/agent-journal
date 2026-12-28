@@ -46,7 +46,19 @@ final class ScriptStoreItemData extends JournalData
         $resource = $value->asResource();
         $changed = $resource->updatedAt->format(self::CHANGED_FORMAT);
 
-        return new self($value->id, $value->name, $owner, (string) json_encode($resource->value->value), $changed);
+        return new self($value->id, $value->name, $owner, self::textOf($resource->value->value), $changed);
+    }
+
+    /**
+     * A text as it is written, and a number or yes or no as JSON, without escaped slashes, accents or quotes.
+     */
+    private static function textOf(mixed $value): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        return (string) json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
     /**

@@ -8,10 +8,12 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Controllers\Hooks\HookController;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Models\User;
+use Closure;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\Each;
@@ -44,6 +46,11 @@ final class MinutePlayer
     private const string PROTOCOL = '2026-07-28';
 
     /**
+     * What an agent on the machine of the user sends once itself, so not what its terminal sends all the time.
+     */
+    private const array OF_ONE_AGENT = ['/terminal/sessions/context-window', '/terminal/sessions/end', '/terminal/sessions/login'];
+
+    /**
      * How long Claude Code waits before it subscribes again after a line that ended, doubled each time.
      */
     private const int SUBSCRIBES_AGAIN_AFTER = 1000;
@@ -52,6 +59,11 @@ final class MinutePlayer
      * How often a page is asked for, in milliseconds.
      */
     private const int BETWEEN_PAGES = 500;
+
+    /**
+     * After how many seconds a stream that does not end is let go.
+     */
+    private const int STREAM_SECONDS_LIMIT = 900;
 
     /**
      * The milliseconds each kind of request took, in the order they were answered.
@@ -67,16 +79,15 @@ final class MinutePlayer
      */
     private array $refusals = [];
 
-    /**
-     * The token of each agent, by the moment it starts.
-     *
-     * @var array<int, string>
-     */
-    private array $tokens = [];
-
     private float $startedAt = 0.0;
 
     private int $seconds = 0;
+
+    /**
+     * Whether each does what it did as fast as the journal answers, in its order and without a pause, in place of at the
+     * moments of the recording.
+     */
+    private bool $isStream = false;
 
     private int $lastId = 0;
 
@@ -97,14 +108,17 @@ final class MinutePlayer
     }
 
     /**
-     * Plays the recording and gives the milliseconds of each kind of request, and the answers that were refusals.
+     * Plays the recording and gives the milliseconds of each kind of request, the answers that were refusals, and how long
+     * all of it took.
      *
      * @param  array<string, mixed>  $recording
-     * @return array{waits: array<string, list<int>>, refusals: array<string, int>}
+     * @param  bool  $isStream
+     * @return array{waits: array<string, list<int>>, refusals: array<string, int>, took: int}
      */
-    public function play(array $recording): array
+    public function play(array $recording, bool $isStream): array
     {
-        $this->seconds = $recording['seconds'];
+        $this->seconds = $isStream ? self::STREAM_SECONDS_LIMIT : $recording['seconds'];
+        $this->isStream = $isStream;
 
         $user = User::query()->oldest()->firstOrFail();
 
@@ -112,21 +126,13 @@ final class MinutePlayer
 
         $tokens = array_map(fn (array $agent): string => $this->openRunOf($agent['actor']), $recording['agents']);
 
-        foreach ($recording['agents'] as $place => $agent) {
-            $this->tokens[$agent['start'] + $place] = $tokens[$place];
-        }
-
-        ksort($this->tokens);
-
         $cookie = $this->signIn($user);
 
         $this->startedAt = microtime(true);
 
         $played = [
             ...array_map($this->playAgent(...), $recording['agents'], $tokens),
-            ...array_map($this->sendOfMachine(...), $recording['machine'], array_keys($recording['machine'])),
-            ...array_map(fn (array $page): PromiseInterface => $this->openChat($page, $cookie), $recording['pages'] ?? []),
-            ...array_map($this->askPage(...), range(0, $this->seconds * 1000 - 1, self::BETWEEN_PAGES)),
+            ...$this->playBeside($recording, $cookie),
         ];
 
         Each::of($played)->wait();
@@ -136,7 +142,69 @@ final class MinutePlayer
         return [
             'waits' => $this->waits,
             'refusals' => $this->refusals,
+            'took' => (int) round(1000 * (microtime(true) - $this->startedAt)),
         ];
+    }
+
+    /**
+     * A key of the terminal of the user that stayed open, which asks for its work all the time.
+     */
+    private function keyOfTerminal(): string
+    {
+        $token = Str::random(40);
+
+        DriverRun::query()->notEnded()->where('type', DriverRunType::Terminal)->newestFirst()->firstOrFail()
+            ->forceFill(['token_hash' => DriverRun::hashOf($token)])->save();
+
+        return $token;
+    }
+
+    /**
+     * What the machine and the open pages sent beside the agents: one after another in a stream, else each at its moment
+     * with a look at a page in between.
+     *
+     * @param  array<string, mixed>  $recording
+     * @return list<PromiseInterface>
+     */
+    private function playBeside(array $recording, string $cookie): array
+    {
+        $pages = $recording['pages'] ?? [];
+        $openPage = fn (array $page): PromiseInterface => $this->openChat($page, $cookie);
+
+        $key = $this->keyOfTerminal();
+        $isOfTerminal = static fn (array $sent): bool => ! in_array($sent['path'], self::OF_ONE_AGENT, true);
+        $machine = array_values(array_filter($recording['machine'], $isOfTerminal));
+        $sendOfMachine = fn (array $sent): PromiseInterface => $this->sendOfMachine($sent, $key);
+
+        if ($this->isStream) {
+            return [
+                $this->playInOrder($machine, $sendOfMachine),
+                $this->playInOrder($pages, $openPage),
+            ];
+        }
+
+        return [
+            ...array_map($sendOfMachine, $machine),
+            ...array_map($openPage, $pages),
+            ...array_map($this->askPage(...), range(0, $this->seconds * 1000 - 1, self::BETWEEN_PAGES)),
+        ];
+    }
+
+    /**
+     * Sends each once the one before it is answered.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @param  Closure(array<string, mixed>): PromiseInterface  $send
+     */
+    private function playInOrder(array $items, Closure $send): PromiseInterface
+    {
+        $item = array_shift($items);
+
+        if ($item === null) {
+            return Create::promiseFor(null);
+        }
+
+        return $send($item)->then(fn (): PromiseInterface => $this->playInOrder($items, $send));
     }
 
     /**
@@ -161,24 +229,60 @@ final class MinutePlayer
     }
 
     /**
-     * Starts the agent as Claude Code does, and lets it do its rounds. One that worked already only goes on.
+     * Sends every hook of the agent in its order, each once the one before it is answered, with what the journal does for
+     * it in between.
      *
-     * @param  array<string, mixed>  $agent
+     * @param  array{actor: string, driver: string, hooks: list<array<string, mixed>>}  $agent
      */
     private function playAgent(array $agent, string $token): PromiseInterface
     {
-        if ($agent['start'] === 0) {
-            return $this->playRounds($agent['rounds'], $token, 0);
+        $door = str_starts_with($agent['driver'], 'codex') ? '/hooks/codex' : '/hooks/claude';
+
+        return $this->playInOrder(
+            $agent['hooks'],
+            fn (array $hook): PromiseInterface => $this->playHook($hook, $token, $door),
+        );
+    }
+
+    /**
+     * Sends the hook, and then what follows on it: a session that starts connects to the tools of the journal, and a tool of
+     * the journal is called.
+     *
+     * @param  array{event: string, pause: int, payload: array<string, mixed>}  $hook
+     */
+    private function playHook(array $hook, string $token, string $door): PromiseInterface
+    {
+        $fields = [
+            ...$hook['payload'],
+            'session_id' => substr($token, 0, 32),
+        ];
+
+        // An input without a value is an object, which a list without one would not be.
+        if (($fields['tool_input'] ?? null) === []) {
+            $fields['tool_input'] = (object) [];
         }
 
-        $begins = $this->sendHook($token, 'SessionStart', ['source' => 'startup'], $agent['start'])
-            ->then(fn (): PromiseInterface => $this->sendHook($token, 'UserPromptSubmit', ['prompt' => 'Read your work.']));
+        // A call is stored once, so here it has an id of its own that its later hook names too.
+        if (isset($fields['tool_use_id'])) {
+            $fields['tool_use_id'] = 'toolu_'.md5($token.$fields['tool_use_id']);
+        }
 
-        return Each::of([$begins, $this->connect($token, $agent['start']), $this->playRounds(
-            $agent['rounds'],
-            $token,
-            $agent['start'],
-        )]);
+        $sent = $this->sendHook($token, $hook['event'], $fields, $door, $hook['pause']);
+
+        if ($hook['event'] === 'SessionStart') {
+            return $sent->then(fn (): PromiseInterface => $this->connect($token, 0));
+        }
+
+        if ($hook['event'] !== 'PreToolUse') {
+            return $sent;
+        }
+
+        $name = Str::after((string) $fields['tool_name'], self::JOURNAL_TOOL);
+        $isOfJournal = $name !== $fields['tool_name'];
+
+        return $sent->then(fn (mixed $answer): PromiseInterface => $isOfJournal
+            ? $this->callTool($token, $name, (array) $fields['tool_input'])
+            : $this->reportParts($token, $answer));
     }
 
     /**
@@ -202,7 +306,14 @@ final class MinutePlayer
      */
     private function subscribe(string $token, int $delay): PromiseInterface
     {
-        return $this->ask($token, 'tools/list', [], $delay)
+        $list = $this->ask($token, 'tools/list', [], $delay);
+
+        // A line that is kept open would never let a stream end.
+        if ($this->isStream) {
+            return $list;
+        }
+
+        return $list
             ->then(fn (): PromiseInterface => $this->ask($token, 'subscriptions/listen', [
                 'notifications' => ['toolsListChanged' => true],
             ]))
@@ -215,57 +326,6 @@ final class MinutePlayer
 
                 return $this->subscribe($token, $again);
             });
-    }
-
-    /**
-     * Does the rounds that are left, each after the time the agent thought before it.
-     *
-     * @param  list<array<string, mixed>>  $rounds
-     */
-    private function playRounds(array $rounds, string $token, int $since): PromiseInterface
-    {
-        $round = array_shift($rounds);
-
-        if ($round === null || $this->isOverIn($since + $round['pause'])) {
-            return Create::promiseFor(null);
-        }
-
-        $tools = array_map(
-            fn (array $tool): PromiseInterface => $this->playTool($tool, $token, $since + $round['pause'] + $tool['after']),
-            $round['tools'],
-        );
-
-        return Each::of($tools)->then(fn (): PromiseInterface => $this->playRounds($rounds, $token, 0));
-    }
-
-    /**
-     * Uses the tool: its hook, then the call of a tool of the journal or the time another one took, then its other hook.
-     *
-     * @param  array<string, mixed>  $tool
-     */
-    private function playTool(array $tool, string $token, int $delay): PromiseInterface
-    {
-        $fields = [
-            'tool_name' => $tool['name'],
-            'tool_input' => $tool['input'],
-            'tool_use_id' => 'toolu_'.Str::random(24),
-        ];
-        $name = Str::after($tool['name'], self::JOURNAL_TOOL);
-        $isOfJournal = $name !== $tool['name'];
-        $ends = $tool['failed'] ? 'PostToolUseFailure' : 'PostToolUse';
-        $response = $tool['failed'] ? ['error' => 'It failed.'] : ['tool_response' => $tool['response']];
-
-        return $this->sendHook($token, 'PreToolUse', $fields, $delay)
-            ->then(fn (mixed $answer): PromiseInterface => Each::of([
-                $this->reportParts($token, $answer),
-                $isOfJournal ? $this->callTool($token, $name, $tool['input']) : Create::promiseFor(null),
-            ]))
-            ->then(fn (): PromiseInterface => $this->sendHook(
-                $token,
-                $ends,
-                [...$fields, ...$response],
-                $isOfJournal ? 0 : $tool['took'],
-            ));
     }
 
     /**
@@ -322,25 +382,21 @@ final class MinutePlayer
     /**
      * @param  array<string, mixed>  $fields
      */
-    private function sendHook(string $token, string $event, array $fields, int $delay = 0): PromiseInterface
-    {
-        $hook = [
-            'session_id' => substr($token, 0, 32),
-            'transcript_path' => '/projects/current/transcript.jsonl',
-            'cwd' => '/projects/current',
-            'permission_mode' => 'bypassPermissions',
-            'hook_event_name' => $event,
-            ...$fields,
-        ];
-
+    private function sendHook(
+        string $token,
+        string $event,
+        array $fields,
+        string $door,
+        int $delay = 0,
+    ): PromiseInterface {
         $request = $this->as($token)
             ->withHeaders([
                 HookController::KEY_HEADER => (string) Str::ulid(),
                 HookController::EVENT_HEADER => $event,
             ])
-            ->withBody(json_encode($hook, JSON_THROW_ON_ERROR));
+            ->withBody(json_encode($fields, JSON_THROW_ON_ERROR));
 
-        return $this->send("hook     {$event}", $request, '/hooks/claude', $delay);
+        return $this->send("hook     {$event}", $request, $door, $delay);
     }
 
     /**
@@ -382,18 +438,15 @@ final class MinutePlayer
     }
 
     /**
-     * Sends what the machine of the user sent, as one of the agents at work by then.
+     * Sends what the machine of the user sent, with what it said about itself.
      *
-     * @param  array{at: int, method: string, path: string, length: int}  $sent
+     * @param  array{at: int, method: string, path: string, length: int, headers?: array<string, string>}  $sent
      */
-    private function sendOfMachine(array $sent, int $place): PromiseInterface
+    private function sendOfMachine(array $sent, string $key): PromiseInterface
     {
-        $atWork = array_filter($this->tokens, static fn (int $at): bool => $at <= $sent['at'], ARRAY_FILTER_USE_KEY);
-        $token = array_values($atWork === [] ? $this->tokens : $atWork)[$place % max(1, count($atWork))];
-
         return $this->send(
             'machine  '.Str::before($sent['path'], '?'),
-            $this->as($token),
+            $this->as($key)->withHeaders($sent['headers'] ?? []),
             $sent['path'],
             $sent['at'],
             $sent['method'],
@@ -463,7 +516,7 @@ final class MinutePlayer
 
         return $request->setHandler($this->transfer)->async()
             ->timeout((int) max(1, $isLine ? $left - 20 : $left))
-            ->withOptions(['delay' => $delay])
+            ->withOptions(['delay' => $this->isStream ? 0 : $delay])
             ->send($method, self::DOOR.$path)
             ->buildPromise()
             ->then(function (mixed $answer) use ($kind, $isLine): mixed {

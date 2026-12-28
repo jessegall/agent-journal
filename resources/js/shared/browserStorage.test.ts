@@ -42,6 +42,33 @@ describe("the browser's storage", () => {
         expect(readStored("session", "choice")).toBe("c");
     });
 
+    it("reads the newer held choice, not the older stored one, until a write works again", () => {
+        const kept = new Map([["choice", "older"]]);
+        let isFull = true;
+
+        vi.stubGlobal("sessionStorage", {
+            getItem: (key: string) => kept.get(key) ?? null,
+            setItem: (key: string, value: string) => {
+                if (isFull) throw new Error("denied");
+
+                kept.set(key, value);
+            },
+        });
+
+        keepStored("session", "choice", "newer");
+
+        expect(kept.get("choice")).toBe("older");
+        expect(readStored("session", "choice")).toBe("newer");
+
+        isFull = false;
+        keepStored("session", "choice", "newest");
+
+        expect(kept.get("choice")).toBe("newest");
+        expect(readStored("session", "choice")).toBe("newest");
+
+        vi.unstubAllGlobals();
+    });
+
     it("forgets what was held in memory too", () => {
         vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
             throw new Error("denied");

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Health\Enums\HealthMeasure;
+use App\Engine\Utils\Contracts\SharedValues;
 use Carbon\CarbonImmutable;
-use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Keeps how much folders take on the machines of the users, which no container of the journal can see. The terminals there
@@ -24,7 +24,7 @@ final readonly class MachineSizeCache
      */
     private const int KEPT_SECONDS = 86400;
 
-    public function __construct(private Repository $cache) {}
+    public function __construct(private SharedValues $values) {}
 
     /**
      * Records what the folder takes now.
@@ -36,15 +36,17 @@ final readonly class MachineSizeCache
      */
     public function record(HealthMeasure $measure, string $name, int $bytes): void
     {
-        $reports = [
-            ...$this->reportsOf($measure),
-            $name => [
-                'bytes' => $bytes,
-                'at' => CarbonImmutable::now()->getTimestamp(),
-            ],
+        $report = [
+            'bytes' => $bytes,
+            'at' => CarbonImmutable::now()->getTimestamp(),
         ];
 
-        $this->cache->put(self::KEY.$measure->value, $reports, self::KEPT_SECONDS);
+        // A report at the same moment is made again on what this one left, so neither undoes the other.
+        $this->values->change(
+            self::KEY.$measure->value,
+            self::KEPT_SECONDS,
+            static fn (array $reports): array => array_replace($reports, [$name => $report]),
+        );
     }
 
     /**
@@ -71,7 +73,7 @@ final readonly class MachineSizeCache
     private function reportsOf(HealthMeasure $measure): array
     {
         $oldest = CarbonImmutable::now()->getTimestamp() - self::KEPT_SECONDS;
-        $reports = $this->cache->get(self::KEY.$measure->value, []);
+        $reports = $this->values->read(self::KEY.$measure->value);
 
         return array_filter($reports, static fn (array $report): bool => $report['at'] > $oldest);
     }

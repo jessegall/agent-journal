@@ -22,6 +22,7 @@ use App\Engine\Sessions\Exceptions\DriverImageRefused;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverImage;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -103,6 +104,9 @@ final class RecordDriverImageTest extends EngineTestCase
 
     public function test_a_use_holds_a_published_image_once_and_is_let_go(): void
     {
+        // What builds the images agents start on asks Docker.
+        Queue::fake();
+
         $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
         $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1');
 
@@ -122,6 +126,9 @@ final class RecordDriverImageTest extends EngineTestCase
 
     public function test_a_hold_that_ran_out_is_deleted_with_the_next_hold(): void
     {
+        // What builds the images agents start on asks Docker.
+        Queue::fake();
+
         $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
         $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1');
         $this->record(ImageOperation::Hold, 'journal-image-1', 'owner-1', useKey: 'run-1');

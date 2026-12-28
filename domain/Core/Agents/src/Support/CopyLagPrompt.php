@@ -19,6 +19,16 @@ use Domain\Core\Agents\Models\Agent;
  */
 final readonly class CopyLagPrompt
 {
+    /**
+     * How many of the files both sides changed a notice names before it says how many more there are.
+     */
+    private const int SHOWN_FILES_LIMIT = 5;
+
+    /**
+     * How many other copies a notice looks at, the newest first.
+     */
+    private const int NAMED_COPIES_LIMIT = 20;
+
     public function __construct(private Journal $journal) {}
 
     /**
@@ -45,8 +55,9 @@ final readonly class CopyLagPrompt
     }
 
     /**
-     * The notice for the parent of the agent when both sides changed files; none for an agent without a parent, or whose copy
-     * is behind on purpose.
+     * The notice for the parent of the agent when both sides changed files: one for the parent, naming every subagent
+     * whose copy misses commits and shares a changed file with its branch. None for an agent without a parent, or whose
+     * copy is behind on purpose.
      *
      * @param  AgentContract  $agent
      * @param  CopyLagData  $lag
@@ -58,23 +69,92 @@ final readonly class CopyLagPrompt
             return [];
         }
 
-        $text = trans_choice('agents.prompts.started_agent_copy_behind', $lag->commits, [
-            'name' => $agent->name,
-            'base' => $lag->base,
-            'files' => implode(', ', $lag->files),
-        ]);
-
-        $data = HoldAgentNoticeData::new("copy-lag:{$agent->id}:{$lag->commit}", $text);
-
         return Agent::query()->parentOf($agent->actorId)->get()
             ->map(
-                static fn (Agent $parent): HoldAgentNoticeCommand => new HoldAgentNoticeCommand(
+                fn (Agent $parent): HoldAgentNoticeCommand => new HoldAgentNoticeCommand(
                     $parent->actor_id,
-                    $data,
+                    $this->parentNoticeOf($parent, $agent, $lag),
                 ),
             )
             ->values()
             ->all();
+    }
+
+    /**
+     * The notice the parent holds for its subagents: the copy of the agent asking takes the lag given here, and every
+     * other subagent of the parent the lag it last reported.
+     */
+    private function parentNoticeOf(Agent $parent, AgentContract $agent, CopyLagData $lag): HoldAgentNoticeData
+    {
+        $names = [$agent->name];
+        $files = $lag->files;
+
+        $children = Agent::query()
+            ->startedBy($parent->id)
+            ->undismissed()
+            ->withCopyLag()
+            ->latest('id')
+            ->limit(self::NAMED_COPIES_LIMIT)
+            ->get();
+
+        foreach ($children as $child) {
+            if ($child->actor_id === $agent->actorId) {
+                continue;
+            }
+
+            $shared = $child->copy_lag->filter(
+                static fn (CopyLagData $other): bool => $other->isBehindWithSharedFiles(),
+            );
+
+            foreach ($shared as $childLag) {
+                $names[] = $child->name;
+                $files = [...$files, ...$childLag->files];
+            }
+        }
+
+        $text = self::copiesWordsOf($names, $lag, array_values(array_unique($files)));
+
+        return HoldAgentNoticeData::new("copy-lag:{$parent->id}:{$lag->commit}", $text);
+    }
+
+    /**
+     * The words of the parent's notice about the copies of its subagents, with the first files they share.
+     *
+     * @param  list<string>  $names
+     * @param  CopyLagData  $lag
+     * @param  list<string>  $files
+     * @return string
+     */
+    private static function copiesWordsOf(array $names, CopyLagData $lag, array $files): string
+    {
+        $key = count($names) > 1
+            ? 'agents.prompts.started_agents_copy_behind'
+            : 'agents.prompts.started_agent_copy_behind';
+
+        return trans_choice($key, $lag->commits, [
+            'names' => implode(', ', $names),
+            'base' => $lag->base,
+            'files' => self::listedFilesOf($files),
+        ]);
+    }
+
+    /**
+     * The first files of the list, and how many more there are after them.
+     *
+     * @param  list<string>  $files
+     * @return string
+     */
+    private static function listedFilesOf(array $files): string
+    {
+        $shown = array_slice($files, 0, self::SHOWN_FILES_LIMIT);
+        $more = count($files) - count($shown);
+        $listed = implode(', ', $shown);
+
+        if ($more === 0) {
+            return $listed;
+        }
+
+        return implode(' ', [$listed, __('agents.prompts.files_more', ['count' => $more])]);
     }
 
     /**

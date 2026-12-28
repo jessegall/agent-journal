@@ -12,8 +12,8 @@ use App\Engine\Publishing\RunningAgentReader;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Publishes the changed files to every agent that runs and has a version in use, while Publish changes by themselves is
- * on. One that stopped gets them when it starts again.
+ * Publishes changed files to running agents with a version in use when automatic publishing is on and no text is being
+ * written. One that stopped gets them when it starts again.
  */
 final class PublishAgentFilesAutomatically implements ShouldQueue
 {
@@ -23,7 +23,7 @@ final class PublishAgentFilesAutomatically implements ShouldQueue
      */
     public function handle(AutomaticPublishing $automatic, RunningAgentReader $running, CommandBus $commands): void
     {
-        if (! $automatic->isOn()) {
+        if (! $automatic->isOn() || $automatic->isWriting()) {
             return;
         }
 

@@ -38,10 +38,23 @@ function hasOtherGroup(item: PanelItemData, shown: PanelItemData[]): boolean {
     return before !== undefined && before.group?.key !== item.group?.key;
 }
 
+/** The items shown before, in their place and their old group, with the new ones joined where they now stand. */
 function heldInPlace(shown: PanelItemData[], changed: PanelItemData[]): PanelItemData[] {
-    return shown.flatMap((before) => {
+    const held = shown.flatMap((before) => {
         const now = changed.find((candidate) => candidate.key === before.key);
 
         return now === undefined ? [] : [{ ...now, group: before.group }];
     });
+
+    return changed.reduce((list, item, index) => {
+        if (shown.some((before) => before.key === item.key)) return list;
+
+        const previous = changed
+            .slice(0, index)
+            .reverse()
+            .find((candidate) => list.some((listed) => listed.key === candidate.key));
+        const at = previous === undefined ? 0 : list.findIndex((listed) => listed.key === previous.key) + 1;
+
+        return [...list.slice(0, at), item, ...list.slice(at)];
+    }, held);
 }

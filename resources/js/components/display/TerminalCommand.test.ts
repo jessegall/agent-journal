@@ -13,6 +13,14 @@ it("shows the whole command, never masked or cut", () => {
     expect(box.find("[data-command-show]").exists()).toBe(false);
 });
 
+it("waits with a spinner and no Copy while the command is pending", () => {
+    const box = mount(TerminalCommand, { props: { pending: true } });
+
+    expect(box.find("[data-command-pending]").exists()).toBe(true);
+    expect(box.find("[data-command-text]").exists()).toBe(false);
+    expect(box.find("[data-command-copy]").exists()).toBe(false);
+});
+
 function stubClipboard(writeText: () => Promise<void>): void {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
 }

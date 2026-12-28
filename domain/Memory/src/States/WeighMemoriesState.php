@@ -14,7 +14,9 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Memory\Events\MemoriesWeighed;
+use Domain\Memory\Events\MemoryCreated;
 use Domain\Memory\Events\MemoryDeleted;
+use Domain\Memory\Events\MemoryUpdated;
 use Domain\Memory\Models\Memory;
 use Override;
 
@@ -119,6 +121,38 @@ final class WeighMemoriesState extends ActorState
      */
     #[ForActor('actorId')]
     public function onMemoryDeleted(MemoryDeleted $event): array
+    {
+        if ($event->actorId === $this->actorId) {
+            $this->isDone = $this->hasNothingToWeigh();
+        }
+
+        return [];
+    }
+
+    /**
+     * Checks again whether anything is left to weigh once the agent saved a memory.
+     *
+     * @param  MemoryCreated  $event
+     * @return list<never>
+     */
+    #[ForActor('actorId')]
+    public function onMemoryCreated(MemoryCreated $event): array
+    {
+        if ($event->actorId === $this->actorId) {
+            $this->isDone = $this->hasNothingToWeigh();
+        }
+
+        return [];
+    }
+
+    /**
+     * Checks again whether anything is left to weigh once the agent changed a memory, such as making it permanent.
+     *
+     * @param  MemoryUpdated  $event
+     * @return list<never>
+     */
+    #[ForActor('actorId')]
+    public function onMemoryUpdated(MemoryUpdated $event): array
     {
         if ($event->actorId === $this->actorId) {
             $this->isDone = $this->hasNothingToWeigh();

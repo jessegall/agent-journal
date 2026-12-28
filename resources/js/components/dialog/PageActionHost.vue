@@ -26,7 +26,7 @@ const openedForms = ref(0);
 
 // ----------[ Composables ]----------
 
-const { pending, opened, confirm, cancel, closeForm } = providePageActions();
+const { pending, sending, opened, confirm, cancel, leavePage, closeForm } = providePageActions();
 const dialogDraft = useProp<DialogDraftData | null>("dialogDraft");
 
 // ----------[ Computed ]----------
@@ -62,7 +62,7 @@ function closeOnNewPath(): void {
     if (path === shownPath.value) return;
 
     shownPath.value = path;
-    cancel();
+    leavePage();
     closeForm();
 }
 </script>
@@ -89,10 +89,10 @@ function closeOnNewPath(): void {
             @close="cancel"
         >
             <template #footer>
-                <GhostButton data-action-cancel @click="cancel">
+                <GhostButton data-action-cancel :disabled="sending !== null" @click="cancel">
                     {{ translate("core.frontend.words.cancel") }}
                 </GhostButton>
-                <DangerButton data-action-confirm @click="confirm">
+                <DangerButton data-action-confirm :pending="sending !== null" @click="confirm">
                     {{ shownAction.confirmLabel ?? shownAction.label }}
                 </DangerButton>
             </template>
