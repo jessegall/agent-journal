@@ -49,6 +49,11 @@ final class UpdateScriptTest extends EngineTestCase
 
     private const string COMPOSE_UP = 'compose up -d --remove-orphans';
 
+    private const string AGENT_DAEMON_ANEW = 'compose up -d --no-deps --force-recreate --wait --wait-timeout 600'
+        .' agent-docker';
+
+    private const string SIGNALS_ANEW = 'compose up -d --no-deps --force-recreate --wait --wait-timeout 600 signals';
+
     private const string NEW_RELEASE_MIGRATE = 'compose run --rm app php artisan migrate --force';
 
     /**
@@ -472,6 +477,28 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertNotContains(self::COMPOSE_UP, array_slice($this->docker()->calls(), 3));
     }
 
+    public function test_a_failed_migration_keeps_the_newest_five_dumps_its_own_among_them(): void
+    {
+        $this->installation('migration-failed', 'database-restored');
+
+        File::ensureDirectoryExists($this->folder().'/backups');
+
+        foreach (range(1, 5) as $day) {
+            $dump = "{$this->folder()}/backups/2026010{$day}-100000-old.sql";
+
+            file_put_contents($dump, 'dump');
+            touch($dump, strtotime("2026-01-0{$day}"));
+        }
+
+        $this->publishWebChange();
+
+        $this->assertSame(1, $this->update()->exitCode);
+
+        $this->assertCount(5, File::glob($this->folder().'/backups/*.sql*'));
+        $this->assertCount(1, File::glob($this->folder().'/backups/*.sql.gz'));
+        $this->assertFileDoesNotExist($this->folder().'/backups/20260101-100000-old.sql');
+    }
+
     public function test_a_failed_migration_gives_the_old_release_the_database_it_left(): void
     {
         $this->installation('migration-failed', 'database-restored');
@@ -513,6 +540,49 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertCount(1, $backups);
         $this->assertStringContainsString($backups[0], $run->errorOutput);
+    }
+
+    public function test_a_failed_database_restore_holds_work_until_the_next_update_restores_it(): void
+    {
+        $this->installation('database-restored');
+
+        $this->docker()->respondOnceFrom($this->recording('migration-failed'), self::NEW_RELEASE_MIGRATE);
+        $drop = self::ASK_POSTGRES.'DROP DATABASE IF EXISTS "journal_restored"';
+        $this->docker()->respondOnceFrom($this->recording('database-restore-failed'), $drop);
+        $this->docker()->respondOnceFrom($this->recording('database-restore-failed'), $drop);
+
+        $this->publishWebChange();
+
+        $before = count($this->docker()->calls());
+        $failed = $this->update();
+        $calls = array_slice($this->docker()->calls(), $before);
+        $marker = $this->folder().'/.update/work/dump';
+        $backups = File::glob($this->folder().'/backups/*.sql.gz');
+
+        $this->assertSame(1, $failed->exitCode);
+        $this->assertNotContains(self::MAINTENANCE_OFF, $calls);
+        $this->assertCount(1, $backups);
+        $this->assertSame($backups[0], trim(File::get($marker)));
+
+        $before = count($this->docker()->calls());
+        $retry = $this->update();
+        $calls = array_slice($this->docker()->calls(), $before);
+
+        $this->assertSame(1, $retry->exitCode);
+        $this->assertNotContains(self::MAINTENANCE_OFF, $calls);
+        $this->assertSame($backups[0], trim(File::get($marker)));
+
+        $before = count($this->docker()->calls());
+        $next = $this->update();
+        $calls = array_slice($this->docker()->calls(), $before);
+        $restored = array_search(self::ASK_POSTGRES.'ALTER DATABASE "journal_restored" RENAME TO "journal"', $calls, true);
+        $released = array_search(self::MAINTENANCE_OFF, $calls, true);
+
+        $this->assertTrue($next->hasSucceeded(), $next->errorOutput);
+        $this->assertIsInt($restored);
+        $this->assertIsInt($released);
+        $this->assertGreaterThan($restored, $released);
+        $this->assertFileDoesNotExist($marker);
     }
 
     public function test_an_update_cut_off_while_the_database_migrates_puts_it_back_on_the_next_run(): void
@@ -639,6 +709,57 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertContains(self::IMAGE_RESTORE, $this->docker()->calls());
     }
 
+    public function test_changed_network_rules_make_the_agent_daemon_anew_before_work_is_taken_again(): void
+    {
+        $this->installation();
+
+        $this->repository()->write('installer/helm/journal/files/lib/agents-network.sh', "# closed\n");
+
+        $calls = $this->callsOfUpdate();
+        $anew = array_search(self::AGENT_DAEMON_ANEW, $calls, true);
+
+        $this->assertIsInt($anew);
+        $this->assertGreaterThan(array_search(self::COMPOSE_UP, $calls, true), $anew);
+        $this->assertGreaterThan($anew, array_search(self::MAINTENANCE_OFF, $calls, true));
+        $this->assertNotContains(self::SIGNALS_ANEW, $calls);
+    }
+
+    public function test_a_changed_start_of_the_signals_makes_only_their_service_anew(): void
+    {
+        $this->installation();
+
+        $this->repository()->write('.docker/signals/start.sh', "# changed\n");
+
+        $calls = $this->callsOfUpdate();
+
+        $this->assertContains(self::SIGNALS_ANEW, $calls);
+        $this->assertNotContains(self::AGENT_DAEMON_ANEW, $calls);
+    }
+
+    public function test_an_update_that_changes_no_mounted_file_makes_no_service_anew(): void
+    {
+        $this->installation();
+
+        $calls = $this->callsOfUpdate();
+
+        $this->assertNotContains(self::AGENT_DAEMON_ANEW, $calls);
+        $this->assertNotContains(self::SIGNALS_ANEW, $calls);
+    }
+
+    public function test_a_given_up_release_leaves_no_agent_daemon_on_its_network_rules(): void
+    {
+        $this->installation('update-unhealthy', 'database-restored');
+
+        $this->repository()->write('installer/helm/journal/files/lib/agents-network.sh', "# closed\n");
+        $this->publishWebChange();
+
+        $run = $this->update(['JOURNAL_UPDATE_WAIT' => '2']);
+        $anew = str_replace('600', '2', self::AGENT_DAEMON_ANEW);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertCount(2, array_keys($this->docker()->calls(), $anew, true));
+    }
+
     public function test_the_new_app_responds_beside_the_old_one_before_the_old_one_stops(): void
     {
         $this->installation();
@@ -741,7 +862,7 @@ final class UpdateScriptTest extends EngineTestCase
     #[DataProvider('cuts')]
     public function test_an_update_cut_off_ends_in_one_whole_version_on_the_next_run(string $call): void
     {
-        $this->installation();
+        $this->installation('database-restored');
 
         $tip = $this->publishWebChange();
 

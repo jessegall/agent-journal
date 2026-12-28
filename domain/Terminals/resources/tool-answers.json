@@ -51,9 +51,6 @@
                         "01J…"
                     ]
                 },
-                "startCommit": {
-                    "type": "string"
-                },
                 "state": {
                     "type": "string",
                     "enum": [
@@ -82,12 +79,17 @@
                         "useSavedSnapshot": {
                             "type": "boolean"
                         },
-                        "snapshot": []
+                        "snapshot": [],
+                        "previousState": {
+                            "type": "string"
+                        },
+                        "refusedSince": []
                     },
                     "required": [
                         "destinationId",
                         "requestedAt",
-                        "useSavedSnapshot"
+                        "useSavedSnapshot",
+                        "previousState"
                     ]
                 }
             },
@@ -100,7 +102,6 @@
                 "sourceRunId",
                 "outboundBundleId",
                 "returnBundleId",
-                "startCommit",
                 "state",
                 "move"
             ]

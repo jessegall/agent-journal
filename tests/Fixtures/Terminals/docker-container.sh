@@ -46,8 +46,8 @@ case "$way" in
         ;;
     run)
         labels=
-        while [ "$1" = --label ]; do
-            labels="$labels$2
+        while [ "$1" = --label ] || [ "$1" = --cpu-shares ]; do
+            [ "$1" = --cpu-shares ] || labels="$labels$2
 "
             shift 2
         done

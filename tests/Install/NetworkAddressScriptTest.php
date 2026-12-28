@@ -133,6 +133,19 @@ final class NetworkAddressScriptTest extends EngineTestCase
         $this->assertSame($certificate, File::get($this->kept.'/certificate.pem'));
     }
 
+    public function test_a_changed_caddyfile_alone_makes_the_door_anew(): void
+    {
+        File::ensureDirectoryExists($this->docker->home.'/.docker/web');
+        File::put($this->docker->home.'/.docker/web/NetworkCaddyfile', "old\n");
+        $this->switchTo('on');
+        $this->round();
+
+        File::put($this->docker->home.'/.docker/web/NetworkCaddyfile', "new\n");
+        $this->round();
+
+        $this->assertSame([self::OPEN, self::OPEN], $this->docker->calls());
+    }
+
     public function test_ports_in_use_are_reported_in_place_of_an_address(): void
     {
         $this->docker->addExecutable('docker', "#!/bin/sh\nexit 1\n");

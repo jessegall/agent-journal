@@ -153,7 +153,13 @@ final class TurnDispatcher
     {
         $this->declarations->forget();
 
-        return $this->settings->numberOf(MachineShares::AGENTS_AT_ONCE);
+        $chosen = $this->settings->numberOf(MachineShares::AGENTS_AT_ONCE);
+
+        if ($chosen === MachineShares::NO_LIMIT) {
+            return PHP_INT_MAX;
+        }
+
+        return $chosen;
     }
 
     /**

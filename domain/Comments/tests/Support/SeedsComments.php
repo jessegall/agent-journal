@@ -61,20 +61,6 @@ trait SeedsComments
     }
 
     /**
-     * A new comment of the signed-in actor.
-     */
-    private function comment(): CommentResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateCommentCommand(
-                CreateCommentData::new(text: 'This needs a test.', record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
-            ),
-        );
-    }
-
-    /**
      * What the actor writes on the record.
      */
     private function commentOf(Actor $writer, string $record, string $text = 'Leave out the old part.'): CommentResource

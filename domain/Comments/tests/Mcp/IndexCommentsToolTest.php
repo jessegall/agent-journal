@@ -22,16 +22,15 @@ final class IndexCommentsToolTest extends EngineTestCase
     use SeedsBookmarks;
     use SeedsInbox;
 
-    private const string RECORD = 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA';
-
     public function test_the_comments_come_a_page_at_a_time_and_the_replies_filter_narrows_them(): void
     {
         $this->actor();
 
-        $first = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Opening', self::RECORD)));
+        $record = "bookmark:{$this->bookmark()->id}";
+        $first = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Opening', $record)));
 
         $this->dispatch(
-            new CreateCommentCommand(CreateCommentData::new('Answer', self::RECORD), Some::create($first->id)),
+            new CreateCommentCommand(CreateCommentData::new('Answer', $record), Some::create($first->id)),
         );
 
         JournalServer::tool(IndexCommentsTool::class, ['page_size' => 1])

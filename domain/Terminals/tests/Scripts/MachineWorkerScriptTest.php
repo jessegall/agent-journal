@@ -99,6 +99,31 @@ final class MachineWorkerScriptTest extends EngineTestCase
         $this->assertSame("5\n5\n", File::get($folder.'/pauses'));
     }
 
+    public function test_a_run_the_journal_no_longer_moves_takes_turns_again(): void
+    {
+        $folder = $this->connectedMachine();
+        $moving = strtolower((string) Str::ulid());
+        $ended = strtolower((string) Str::ulid());
+
+        foreach ([$moving, $ended] as $run) {
+            File::ensureDirectoryExists($folder.'/state/runs/'.$run);
+            File::put($folder.'/state/runs/'.$run.'/snapshot-requested', '');
+            File::put($folder.'/state/runs/'.$run.'/move-snapshot-sent', '');
+        }
+
+        $reply = ['name' => 'Laptop 2', 'status' => 'online', 'label' => 'Online', 'snapshotRuns' => [$moving]];
+        File::put($folder.'/reply.json', json_encode($reply, JSON_THROW_ON_ERROR));
+        $this->fakeCurl($folder, 200);
+
+        $result = Process::path($folder)->env(['PATH' => $folder.':'.getenv('PATH')])
+            ->run(['sh', $folder.'/connect-worker.sh', $folder.'/machine.json', '--once']);
+
+        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
+        $this->assertFileExists($folder.'/state/runs/'.$moving.'/snapshot-requested');
+        $this->assertFileDoesNotExist($folder.'/state/runs/'.$ended.'/snapshot-requested');
+        $this->assertFileDoesNotExist($folder.'/state/runs/'.$ended.'/move-snapshot-sent');
+    }
+
     /**
      * A folder as a connected machine keeps it, with the worker and the key it reports with.
      */

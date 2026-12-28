@@ -243,9 +243,7 @@ final class TerminalFolderShellTest extends EngineTestCase
         $this->connect();
         $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
 
-        $ended = $this->storedRun($run->id);
-
-        $this->assertSame([CheckRunState::Failed, PluginCheckRun::GRANT_CHANGED], [$ended->state, $ended->reason]);
+        $this->assertSame(CheckRunState::Cancelled, $this->storedRun($run->id)->state);
         $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertNoContent();
     }
 

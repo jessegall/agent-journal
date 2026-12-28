@@ -32,22 +32,33 @@ final class CreateCommentTest extends EngineTestCase
         $this->recordEvents();
 
         $authenticatedActorId = $this->actor()->actorId();
+        $record = $this->bookmarkRecord();
 
         $first = $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(self::TEXT, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(self::TEXT, $record),
             ),
         );
 
         $second = $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(self::TEXT, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(self::TEXT, $record),
             ),
         );
 
         $this->assertSame(self::TEXT, $first->text);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(CommentCreated::class, fn (CommentCreated $event) => $event->number === $second->number);
+    }
+
+    public function test_a_comment_on_a_record_that_does_not_exist_is_refused(): void
+    {
+        $this->actor();
+
+        $comment = new CreateCommentCommand(CreateCommentData::new(self::TEXT, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'));
+
+        $this->assertThrows(fn () => $this->dispatch($comment), CommentRefused::class);
+        $this->assertDatabaseCount('comments', 0);
     }
 
     public function test_a_comment_on_a_chat_the_writer_may_not_open_is_refused(): void
@@ -77,12 +88,12 @@ final class CreateCommentTest extends EngineTestCase
 
         $parent = $this->dispatch(
             new CreateCommentCommand(
-                CreateCommentData::new(self::TEXT, 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
+                CreateCommentData::new(self::TEXT, $this->bookmarkRecord()),
             ),
         );
 
         $stale = new CreateCommentCommand(
-            CreateCommentData::new(self::TEXT, 'bookmark:01JBBBBBBBBBBBBBBBBBBBBBBB'),
+            CreateCommentData::new(self::TEXT, $this->bookmarkRecord()),
             new Some($parent->id),
         );
 
@@ -96,7 +107,7 @@ final class CreateCommentTest extends EngineTestCase
 
         $this->assertThrows(
             fn () => $this->dispatch(
-                new CreateCommentCommand(CreateCommentData::new('  ', 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA')),
+                new CreateCommentCommand(CreateCommentData::new('  ', $this->bookmarkRecord())),
             ),
             ValidationException::class,
         );
@@ -143,12 +154,20 @@ final class CreateCommentTest extends EngineTestCase
         $chat = $this->openInbox('Talk', [$user]);
         $message = $inboxes->send($this->openInbox('Work', [$user])->id, 'Copy the files first.');
 
-        foreach (["inbox:{$chat->id}", 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'] as $record) {
+        foreach (["inbox:{$chat->id}", $this->bookmarkRecord()] as $record) {
             $data = CreateCommentData::new('Which files?', $record)->onMessage($message->id);
 
             $this->assertThrows(fn () => $this->dispatch(new CreateCommentCommand($data)), CommentRefused::class);
         }
 
         $this->assertDatabaseCount('comments', 0);
+    }
+
+    /**
+     * A new bookmark, as its reference.
+     */
+    private function bookmarkRecord(): string
+    {
+        return "bookmark:{$this->bookmark()->id}";
     }
 }

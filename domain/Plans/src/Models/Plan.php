@@ -80,7 +80,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
- * @method static \App\Engine\Domains\ModelQuery<static> holdingTask(string $taskId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTask(string ...$taskIds)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -589,15 +589,15 @@ final class Plan extends RootModel implements
     }
 
     /**
-     * Keeps the plans that hold the task in one of their phases.
+     * Keeps the plans that hold one of the tasks in their phases.
      *
      * @param  Builder<self>  $query
-     * @param  string  $taskId
+     * @param  string  ...$taskIds
      */
     #[Scope]
-    protected function holdingTask(Builder $query, string $taskId): void
+    protected function holdingTask(Builder $query, string ...$taskIds): void
     {
-        $query->whereHas('phaseTasks', static fn (Builder $places): Builder => $places->where('task_id', $taskId));
+        $query->whereHas('phaseTasks', static fn (Builder $places): Builder => $places->whereIn('task_id', $taskIds));
     }
 
     /**

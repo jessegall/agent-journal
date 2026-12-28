@@ -17,6 +17,7 @@ use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Runs\ScriptTriggerRunner;
 use Generator;
 use Override;
+use PDOException;
 use Throwable;
 
 /**
@@ -73,6 +74,8 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
                 $command,
                 ScriptDeliveryData::inReply(),
             );
+        } catch (PDOException $failure) {
+            throw $failure;
         } catch (Throwable $failure) {
             report($failure);
 

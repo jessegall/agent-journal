@@ -167,6 +167,24 @@ final class ReplyDuringTurnStateTest extends EngineTestCase
         $this->assertSame(0, $this->owedCountOf($this->agent));
     }
 
+    public function test_a_message_shown_at_an_earlier_hook_stays_seen_after_it_leaves_the_transcript_tail(): void
+    {
+        $this->startTurn();
+
+        $givenId = $this->write();
+        $newestId = $this->write();
+        $shown = ['journal_shown_messages' => [$givenId]];
+
+        $this->listen(HookType::ToolFinished, ToolType::Shell, $shown);
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $this->answer($newestId);
+
+        $told = $this->listen(HookType::ToolFinished, ToolType::Journal)->context->getOrElse('');
+
+        $this->assertStringNotContainsString($givenId, $told);
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
     public function test_a_covered_message_that_came_with_the_prompt_is_not_named(): void
     {
         $givenId = $this->write();

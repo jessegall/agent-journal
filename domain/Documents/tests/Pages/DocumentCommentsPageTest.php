@@ -116,6 +116,10 @@ final class DocumentCommentsPageTest extends EngineTestCase
             __('comments.refused.quoted_more_than_once', ['count' => 2]),
         ]);
 
+        JournalServer::tool(CreateCommentTool::class, [...$values, 'quote' => 'Drop the tables'])->assertHasErrors([
+            __('comments.refused.quote_not_found'),
+        ]);
+
         JournalServer::tool(CreateCommentTool::class, [...$values, 'quote' => 'Copy the **database**'])
             ->assertHasNoErrors();
 

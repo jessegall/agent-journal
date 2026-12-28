@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
 
 /**
@@ -22,7 +23,7 @@ final class ApplyResourcesRequest extends SettingRequest
         return [
             'total' => ['present', 'nullable', 'integer', 'min:1024'],
             'agentMemory' => ['present', 'nullable', 'integer', 'min:1024'],
-            'agents' => ['present', 'nullable', 'integer', 'min:1'],
+            'agents' => ['present', 'nullable', 'integer', 'min:'.MachineShares::NO_LIMIT],
             'commands' => ['present', 'nullable', 'integer', 'min:1'],
             'shortCommands' => ['present', 'nullable', 'integer', 'min:1'],
             'waitsForMemory' => ['sometimes', 'boolean'],

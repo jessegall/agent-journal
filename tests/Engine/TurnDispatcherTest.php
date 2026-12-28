@@ -262,6 +262,21 @@ final class TurnDispatcherTest extends EngineTestCase
         Process::assertRanTimes(self::isTurnWorker(...), 3);
     }
 
+    public function test_without_a_limit_every_ready_turn_starts(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        config(['journal.turns.most' => 1]);
+
+        $this->turns->pending = 5;
+
+        $this->dispatch(new UpdateSettingCommand(MachineShares::AGENTS_AT_ONCE, MachineShares::NO_LIMIT));
+
+        $this->dispatcher()->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 5);
+    }
+
     public function test_a_large_machine_runs_many_agents_at_once(): void
     {
         Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);

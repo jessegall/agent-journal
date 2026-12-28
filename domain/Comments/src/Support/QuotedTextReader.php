@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
-use App\Engine\Options\None;
+use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
@@ -19,29 +19,30 @@ final readonly class QuotedTextReader
     public function __construct(private RecordTypeRegistry $records) {}
 
     /**
-     * How often the words stand in the record's text; none at all for a record without a text.
+     * How often the words stand in the record's text, which is never for a record without a text; none for a record that
+     * is gone or that the actor who acts now may not see.
+     *
+     * @param  RecordReference  $record
+     * @param  string  $words
+     * @return Option<int>
      */
-    public function countIn(RecordReference $record, string $words): int
+    public function countIn(RecordReference $record, string $words): Option
     {
-        return $this->textOf($record)
-            ->map(substr_count(?, $words))
-            ->getOrElse(0);
+        return $this->records->findShownRecord($record)->map($this->countInTextOf(?, $words));
     }
 
     /**
-     * The text of the record as a reader sees it; none for a record that is gone or has no text.
-     *
-     * @param  RecordReference  $record
-     * @return Option<string>
+     * How often the words stand in the text of the record as a reader sees it.
      */
-    private function textOf(RecordReference $record): Option
+    private function countInTextOf(RootModel $record, string $words): int
     {
-        foreach ($this->records->findRecord($record) as $found) {
-            if ($found instanceof ReadableRecord) {
-                return $found->toRecordReader()->bodyMarkdown->map(SafeMarkdown::plainTextOf(...));
-            }
+        if (! $record instanceof ReadableRecord) {
+            return 0;
         }
 
-        return None::create();
+        return $record->toRecordReader()->bodyMarkdown
+            ->map(SafeMarkdown::plainTextOf(...))
+            ->map(substr_count(?, $words))
+            ->getOrElse(0);
     }
 }

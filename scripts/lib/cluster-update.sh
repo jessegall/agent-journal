@@ -134,6 +134,7 @@ abort_cluster_update() {
     print_text update.failed reason "$1" >&2
     print_text update.old_release_back commit "$(read_installed_commit)" >&2
     [ "$2" = "$(read_installed_commit)" ] || remove_cluster_images "$2" "$3" "$4"
+    clear_old_dumps backups
     release_new_work
     exit 1
 }

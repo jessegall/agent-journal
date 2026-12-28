@@ -457,11 +457,11 @@ final class TerminalBundleTest extends EngineTestCase
                 $lastSender = $index;
             }
 
-            preg_match_all('~"\$\{?(origin|1)\}?/([a-z][a-z0-9/$_{}-]*)"~', $line, $found, PREG_SET_ORDER);
+            preg_match_all('~"\$\{?(origin|1)\}?/([a-z][a-z0-9/$_{}%:*-]*)"~', $line, $found, PREG_SET_ORDER);
 
             foreach ($found as [, $variable, $path]) {
                 if ($variable === 'origin' || $index - $lastSender <= self::SENDER_REACH) {
-                    $addresses[] = (string) preg_replace('~\$\{?\w+\}?~', 'x', $path);
+                    $addresses[] = (string) preg_replace('~\$\{?\w+(?:%[^}]*)?\}?~', 'x', $path);
                 }
             }
         }

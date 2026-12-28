@@ -233,6 +233,7 @@ function writeMemory(value: number): string {
                         :label="translate('core.frontend.pages.settings.resources.working_agents')"
                         :note="translate('core.frontend.pages.settings.resources.working_agents_note')"
                         :stops="numbersBetween(resources.agents.least, resources.agents.most)"
+                        ends-without-limit
                         :calculated="counts.agents"
                         :write="String"
                         :write-calculated="String"

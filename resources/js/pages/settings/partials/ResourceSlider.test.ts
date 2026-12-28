@@ -2,9 +2,9 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import ResourceSlider from "./ResourceSlider.vue";
-import { wholeNumberIn } from "./resourceDivision";
+import { NO_LIMIT, wholeNumberIn } from "./resourceDivision";
 
-function sliderAt(chosen: number | null) {
+function sliderAt(chosen: number | null, endsWithoutLimit = false) {
     return mount(ResourceSlider, {
         props: {
             modelValue: chosen,
@@ -15,6 +15,7 @@ function sliderAt(chosen: number | null) {
             writeCalculated: String,
             writeNumber: String,
             read: wholeNumberIn,
+            endsWithoutLimit,
         },
     });
 }
@@ -41,6 +42,23 @@ describe("ResourceSlider", () => {
         expect(slider.get("[data-resource-over]").text()).toContain("4");
         expect(slider.get('input[type="range"]').attributes("max")).toBe("4");
         expect(slider.find("[data-slider-over]").exists()).toBe(true);
+    });
+
+    it("ends one stop further at no limit, and warns there with what is advised", async () => {
+        const slider = sliderAt(3, true);
+        const track = slider.get('input[type="range"]');
+
+        expect(track.attributes("max")).toBe("4");
+
+        await track.setValue("4");
+
+        expect(slider.emitted("update:modelValue")).toEqual([[NO_LIMIT]]);
+
+        const unlimited = sliderAt(NO_LIMIT, true);
+
+        expect(unlimited.get("[data-resource-number]").text()).toBe("No limit");
+        expect(unlimited.get("[data-resource-over]").text()).toContain("4");
+        expect((unlimited.get('input[type="range"]').element as HTMLInputElement).value).toBe("4");
     });
 
     it("warns of nothing within the slider, and leaves the number for words that are none", async () => {

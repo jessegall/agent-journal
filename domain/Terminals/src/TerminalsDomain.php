@@ -18,6 +18,7 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Notifications\NotificationsDomain;
 use Domain\Plugins\PluginsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
@@ -41,6 +42,7 @@ use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand
 use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
 use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
 use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
+use Domain\Terminals\Commands\RefuseMachineMove\RefuseMachineMoveCommand;
 use Domain\Terminals\Commands\RefuseTerminalChatContinuation\RefuseTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\RemoveMachine\RemoveMachineCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
@@ -131,6 +133,7 @@ use Override;
         StopMachineAgentCommand::class,
         MoveMachineAgentCommand::class,
         AdvanceMachineMoveCommand::class,
+        RefuseMachineMoveCommand::class,
         PrepareMachineChatCommand::class,
         StartTerminalSessionCommand::class,
         StartLocalAgentCommand::class,
@@ -220,6 +223,7 @@ final readonly class TerminalsDomain implements Domain
                 AgentsDomain::class,
                 ChatDomain::class,
                 InboxesDomain::class,
+                NotificationsDomain::class,
                 ProfilesDomain::class,
                 ProjectsDomain::class,
             ],

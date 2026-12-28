@@ -9,18 +9,16 @@ use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
-use Domain\Comments\Tests\Support\SeedsComments;
+use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
-use Tests\Support\SeedsBookmarks;
 
 #[TestSubject(DeleteCommentTool::class)]
 final class DeleteCommentToolTest extends EngineTestCase
 {
-    use SeedsBookmarks;
-    use SeedsComments;
+    use CommentsOnBookmark;
     use SeedsInbox;
 
     public function test_the_comment_goes(): void

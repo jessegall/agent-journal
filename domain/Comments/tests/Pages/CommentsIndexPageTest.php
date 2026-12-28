@@ -43,10 +43,8 @@ final class CommentsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->dispatch(
-            new CreateCommentCommand(
-                CreateCommentData::new(text: $text, record: 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA'),
-            ),
-        );
+        $record = "bookmark:{$this->bookmark()->id}";
+
+        return $this->dispatch(new CreateCommentCommand(CreateCommentData::new($text, $record)));
     }
 }

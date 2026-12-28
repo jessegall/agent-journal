@@ -271,8 +271,7 @@ final readonly class ScriptTriggerRunner
     }
 
     /**
-     * The stores of the block's script with the values they keep for the actor, by the name the script calls them, each
-     * read once for the event with a lock until its writes commit, so two runs at once both count.
+     * The stores of the block's script with the values they keep for the actor, by the name the script calls them.
      *
      * @param  CachedBlock  $cached
      * @param  Contracts\Actor  $actor
@@ -293,7 +292,7 @@ final readonly class ScriptTriggerRunner
     }
 
     /**
-     * The value the store keeps for the actor, read with a lock until the event's writes commit.
+     * The value the store keeps for the actor.
      *
      * @param  StoreNode  $store
      * @param  CachedBlock  $cached

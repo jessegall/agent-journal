@@ -188,10 +188,10 @@ final class LocalAgentStarterTest extends EngineTestCase
         $this->assertTrue($run->working_folder->isEmpty());
 
         $start = new HookCall(HookType::SessionStarted->value, ['cwd' => '/copies/ada'], ToolType::Other);
-        $elsewhere = new HookCall(HookType::SessionStarted->value, ['cwd' => '/elsewhere'], ToolType::Other);
+        $inside = new HookCall(HookType::SessionStarted->value, ['cwd' => '/copies/ada/src'], ToolType::Other);
 
         $this->dispatch(new RecordHookCallCommand($run->id, $start, HookResponse::neutral()));
-        $this->dispatch(new RecordHookCallCommand($run->id, $elsewhere, HookResponse::neutral()));
+        $this->dispatch(new RecordHookCallCommand($run->id, $inside, HookResponse::neutral()));
 
         $this->assertSame('/copies/ada', $run->refresh()->working_folder->get());
     }

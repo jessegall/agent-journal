@@ -321,7 +321,7 @@ update.cluster_not_started	The new version did not start in the cluster.
 update.cluster_silent	The cluster :context does not answer, or kubectl uses another one now.
 update.compose_rejected	Compose does not accept the new release's compose.yaml.
 update.database_back	The database is as it was before the update again.
-update.database_not_back	The database could not be put back. Its backup is :file.
+update.database_not_back	The database could not be put back. Update again to retry. Its backup is :file.
 update.database_silent	The database does not answer, so it is started again first.
 update.database_still_silent	The database still does not answer, so nothing else changed. See why with: kubectl -n :namespace logs postgres-0
 update.docker_needed	Docker is needed: install Docker Desktop or Docker Engine first.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -154,6 +155,8 @@ final class UpdaterScriptTest extends EngineTestCase
 
         touch("{$updates}/factory-reset");
         touch("{$updates}/request");
+        File::ensureDirectoryExists("{$folder}/.update/work");
+        File::put("{$folder}/.update/work/dump", "{$folder}/backups/cut-off.sql.gz");
 
         $run = $this->round();
 
@@ -169,6 +172,74 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$updates}/factory-reset");
         $this->assertFileDoesNotExist("{$updates}/request");
         $this->assertFileDoesNotExist("{$folder}/ran");
+        $this->assertDirectoryDoesNotExist("{$folder}/.update/lock");
+        $this->assertFileDoesNotExist("{$folder}/.update/work/dump");
+    }
+
+    public function test_a_factory_reset_waits_until_an_update_run_by_hand_is_done(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/factory-reset.json');
+
+        $folder = $this->installation();
+        $updates = "{$folder}/storage/installation/updates";
+
+        $this->holdUpdateLock($folder);
+
+        touch("{$updates}/factory-reset");
+
+        $this->round();
+
+        $this->assertNotContains('compose down --volumes --remove-orphans', $this->docker->calls());
+        $this->assertFileExists("{$updates}/factory-reset");
+
+        new Filesystem()->deleteDirectory("{$folder}/.update/lock");
+
+        $this->round();
+
+        $this->assertContains('compose down --volumes --remove-orphans', $this->docker->calls());
+        $this->assertFileDoesNotExist("{$updates}/factory-reset");
+    }
+
+    public function test_an_uninstall_waits_until_an_update_run_by_hand_is_done(): void
+    {
+        $this->docker = self::dockerOfUninstall('uninstall-shared');
+
+        $folder = $this->installation();
+        $updates = "{$folder}/storage/installation/updates";
+
+        $this->holdUpdateLock($folder);
+
+        file_put_contents("{$updates}/uninstall", "no\n");
+
+        $this->round();
+
+        $this->assertNotContains('compose down --volumes --remove-orphans --rmi local', $this->docker->calls());
+        $this->assertFileExists("{$updates}/uninstall");
+
+        new Filesystem()->deleteDirectory("{$folder}/.update/lock");
+
+        $this->round();
+
+        $this->assertContains('compose down --volumes --remove-orphans --rmi local', $this->docker->calls());
+        $this->assertDirectoryDoesNotExist($folder);
+    }
+
+    #[TestWith(['factory-reset.sh'], 'a factory reset')]
+    #[TestWith(['uninstall.sh'], 'an uninstall')]
+    public function test_a_removal_started_while_an_update_holds_the_lock_removes_nothing(string $script): void
+    {
+        $folder = $this->installation();
+        $start = "{$this->world()->home}/remove.sh";
+
+        $this->holdUpdateLock($folder);
+
+        file_put_contents($start, "exec sh {$folder}/scripts/{$script}\n");
+
+        $run = $this->world()->run($start);
+
+        $this->assertSame(3, $run->exitCode, $run->errorOutput);
+        $this->assertSame([], $this->world()->calls());
+        $this->assertFileExists("{$folder}/.update/lock/pid");
     }
 
     public function test_an_uninstall_removes_the_services_with_their_data_and_the_folder_and_keeps_docker(): void
@@ -304,6 +375,33 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->round();
 
         $this->assertFileDoesNotExist("{$folder}/ran");
+    }
+
+    #[TestWith([self::NEWEST, 7200, false, false], 'the newest commit failed hours ago')]
+    #[TestWith([self::NEWEST, 90000, false, true], 'the newest commit failed a day ago')]
+    #[TestWith([self::LATER, 7200, false, true], 'another commit failed')]
+    #[TestWith([self::NEWEST, 7200, true, true], 'an update is asked for')]
+    public function test_updating_automatically_leaves_a_commit_that_failed_alone_for_a_day(
+        string $target,
+        int $secondsAgo,
+        bool $isRequested,
+        bool $isRun,
+    ): void {
+        $folder = $this->installation();
+        $updates = "{$folder}/storage/installation/updates";
+
+        $this->knowNewest($folder);
+
+        file_put_contents("{$updates}/auto", "on\n");
+        file_put_contents("{$updates}/status", "result=failed\ntarget={$target}\nfinished=".(time() - $secondsAgo)."\n");
+
+        if ($isRequested) {
+            touch("{$updates}/request");
+        }
+
+        $this->round();
+
+        $this->assertSame($isRun, file_exists("{$folder}/ran"));
     }
 
     public function test_the_newest_commit_is_looked_up_again_after_a_minute_and_the_journal_is_notified(): void
@@ -546,6 +644,16 @@ final class UpdaterScriptTest extends EngineTestCase
         file_put_contents("{$folder}/update.sh", ": > ran\necho ".self::NEWEST." > .installed-commit\n");
 
         return $folder;
+    }
+
+    /**
+     * An update of the installation holds the lock, as the process of this test, which runs.
+     */
+    private function holdUpdateLock(string $folder): void
+    {
+        mkdir("{$folder}/.update/lock", 0777, true);
+
+        file_put_contents("{$folder}/.update/lock/pid", (string) getmypid());
     }
 
     /**

@@ -133,8 +133,8 @@ final class CommandBus implements Contracts\CommandBus
 
     /**
      * Sends every message the command collected, and then the event that they are sent. A failure stops none of the
-     * others. A message marked for recovery stays in the outbox when it fails. The outbox leaves them alone meanwhile,
-     * however long that takes.
+     * others: the first is thrown after them and each later one is reported. A message marked for recovery stays in the
+     * outbox when it fails. The outbox leaves them alone meanwhile, however long that takes.
      *
      * @param  array<int, string>  $keptIds  the id each kept message has in the outbox, by its place
      */
@@ -160,7 +160,13 @@ final class CommandBus implements Contracts\CommandBus
                     continue;
                 }
 
-                $failure = $failure->orElse(new Some($thrown));
+                if ($failure->isDefined()) {
+                    report($thrown);
+
+                    continue;
+                }
+
+                $failure = new Some($thrown);
             }
         }
 

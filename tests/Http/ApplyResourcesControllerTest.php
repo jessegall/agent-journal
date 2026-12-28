@@ -125,6 +125,25 @@ final class ApplyResourcesControllerTest extends EngineTestCase
         $this->assertTrue($settings->isOn(ProcessQueue::WAITS_FOR_MEMORY));
     }
 
+    public function test_agents_without_a_limit_are_stored_as_such_and_the_other_numbers_need_one(): void
+    {
+        $this->withExceptionHandling();
+
+        $this->actingOwner();
+
+        $this->from(self::PAGE)
+            ->post(route('settings.resources.apply'), [...self::CALCULATED, 'agents' => MachineShares::NO_LIMIT])
+            ->assertSessionHasNoErrors();
+
+        $chosen = $this->app->make(Settings::class)->numberOf(MachineShares::AGENTS_AT_ONCE);
+
+        $this->assertSame(MachineShares::NO_LIMIT, $chosen);
+
+        $this->from(self::PAGE)
+            ->post(route('settings.resources.apply'), [...self::CALCULATED, 'commands' => 0])
+            ->assertSessionHasErrors('commands');
+    }
+
     public function test_back_to_calculated_removes_what_was_chosen(): void
     {
         $this->actingOwner();
@@ -147,7 +166,9 @@ final class ApplyResourcesControllerTest extends EngineTestCase
         $this->post($address, self::CALCULATED)->assertNotFound();
 
         $this->actingOwner();
-        $this->from(self::PAGE)->post($address, [...self::CALCULATED, 'agents' => 0])->assertSessionHasErrors('agents');
+        $this->from(self::PAGE)
+            ->post($address, [...self::CALCULATED, 'agents' => -1])
+            ->assertSessionHasErrors('agents');
     }
 
     /**

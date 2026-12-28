@@ -402,6 +402,16 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertSame('new', json_decode($this->written($home, 'stdout'), true)['model']);
     }
 
+    public function test_a_start_whose_answer_got_lost_registers_and_starts_with_the_same_token_again(): void
+    {
+        $home = $this->runStartScreen('lost_answer');
+
+        [$first, $again] = explode("\n", $this->written($home, 'registered'));
+
+        $this->assertSame($first, $again);
+        $this->assertStringEndsWith(' '.$this->written($home, 'driver-token'), $first);
+    }
+
     public function test_a_start_the_journal_cannot_be_reached_for_shows_the_offline_screen_and_starts_nothing(): void
     {
         $home = $this->runStartScreen('unreachable');

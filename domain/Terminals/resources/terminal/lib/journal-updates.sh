@@ -48,12 +48,17 @@ action_keep_updates() {
 }
 
 # The client a terminal of the address goes on with: the newest its journal sent, or else the one installed on this
-# machine beside the given one; nothing without either: print_newest_client <origin> <client>
+# machine beside the given one; nothing without either. Without the yes a client the journal sent stays the given one:
+# print_newest_client <origin> <client>
 print_newest_client() {
-    local clients newest=
+    local clients newest= sent
     clients=${2%/*}
-    if updates_by_itself "$1" && [ -f "$(print_updates_folder "$1")/current" ]; then
-        clients=$(print_updates_folder "$1")
+    sent=$(print_updates_folder "$1")
+    if updates_by_itself "$1"; then
+        [ ! -f "$sent/current" ] || clients=$sent
+    elif [ "$clients" = "$sent" ]; then
+        printf '%s\n' "$2"
+        return
     fi
     [ ! -f "$clients/current" ] || read -r newest < "$clients/current"
     case "$newest" in '' | *[!0-9a-f]*) return 1 ;; esac

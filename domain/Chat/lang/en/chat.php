@@ -318,6 +318,7 @@ return [
     'frontend.dock.resize' => 'Resize',
     'frontend.dock.waiting' => '{1} 1 needs you|[2,*] :count need you',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
+    'frontend.exports.conversation.files_gone' => 'Files are gone',
     'frontend.exports.conversation.files_lost' => 'Upload failed',
     'frontend.exports.conversation.new_messages' => 'New messages',
     'frontend.exports.conversation.to_newest' => 'Newest message',

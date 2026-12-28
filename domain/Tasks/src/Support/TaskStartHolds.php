@@ -31,11 +31,22 @@ final readonly class TaskStartHolds
     }
 
     /**
-     * Whether nothing holds the task back.
+     * The given task ids that nothing holds back, in their original order.
+     *
+     * @param  list<string>  $taskIds
+     * @return list<string>
      */
-    public function isFree(string $taskId): bool
+    public function freeIds(array $taskIds): array
     {
-        return $this->holdOf($taskId)->isEmpty();
+        foreach ($this->journal->extensions()->implementing(TaskStartGuard::class)->make() as $guard) {
+            $taskIds = array_values(array_diff($taskIds, $guard->heldIds($taskIds)));
+
+            if ($taskIds === []) {
+                break;
+            }
+        }
+
+        return $taskIds;
     }
 
     /**

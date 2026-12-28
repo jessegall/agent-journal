@@ -1,11 +1,12 @@
 #!/bin/sh
 # Keeps the journal of this folder up to date: runs update.sh when the journal asks for it, and at most once an hour when
-# updating automatically is switched on; writes what it knows to the folder the journal reads. Runs as a service; once
-# runs a round.
+# updating automatically is switched on, a commit that failed once a day; writes what it knows to the folder the journal
+# reads. Runs as a service; once runs a round.
 set -eu
 
 . "$(dirname "$0")/lib/update-status.sh"
 . "$(dirname "$0")/lib/settings.sh"
+. "$(dirname "$0")/lib/lock.sh"
 . "$(dirname "$0")/lib/cluster-journal.sh"
 . "$(dirname "$0")/lib/cluster-updates.sh"
 . "$(dirname "$0")/lib/github-key.sh"
@@ -42,7 +43,8 @@ restart_when_replaced() {
 }
 
 # One round: looks for a newer commit when a minute passed or an update was asked for, then runs an uninstall or a factory
-# reset when asked, else updates when asked, or when updating automatically is on and a newer commit exists.
+# reset when asked and no update holds the lock, else updates when asked, or when updating automatically is on and a
+# newer commit exists that did not just fail.
 run_round() {
     local folder=$1 updates=$2 installed known newest requested=no
     ! runs_in_cluster "$folder" || take_cluster_requests "$folder" "$updates" || return 0
@@ -64,6 +66,7 @@ run_round() {
         update_machine_network "$folder" "$updates" || :
         update_network_address "$folder" "$updates" || :
     fi
+    ! is_removal_held_back "$folder" "$updates" || return 0
     if [ -f "$updates/uninstall" ]; then
         run_uninstall "$folder" "$updates"
     fi
@@ -75,9 +78,16 @@ run_round() {
     if [ "$requested" = yes ]; then
         rm -f -- "$updates/request"
         run_update "$folder" "$updates" "$installed" "$newest"
-    elif is_automatic "$updates" && is_hour_past "$updates" && [ -n "$newest" ] && [ "$newest" != "$installed" ]; then
+    elif is_automatic "$updates" && is_time_past "$updates" 3600 && [ -n "$newest" ] && [ "$newest" != "$installed" ] &&
+        ! has_just_failed "$updates" "$newest"; then
         run_update "$folder" "$updates" "$installed" "$newest"
     fi
+}
+
+# Whether an uninstall or a factory reset is asked while an update, such as ./update.sh by hand, holds the lock; the
+# request stays for a later round.
+is_removal_held_back() {
+    { [ -f "$2/uninstall" ] || [ -f "$2/factory-reset" ]; } && lock_is_held "$1/.update/lock"
 }
 
 # The newest commit of the installed branch, read again when a minute passed or an update was asked for; the one read
@@ -133,11 +143,17 @@ is_automatic() {
     [ "$(cat "$1/auto" 2> /dev/null)" = on ]
 }
 
-# Whether the last update ended an hour ago, or none ran yet.
-is_hour_past() {
+# Whether the last update ended the given seconds ago or longer, or none ran yet.
+is_time_past() {
     local finished
     finished=$(read_status_value "$1" finished)
-    [ $(($(date +%s) - ${finished:-0})) -ge 3600 ]
+    [ $(($(date +%s) - ${finished:-0})) -ge "$2" ]
+}
+
+# Whether an update to the commit failed less than a day ago.
+has_just_failed() {
+    [ "$(read_status_value "$1" result)" = failed ] && [ "$(read_status_value "$1" target)" = "$2" ] &&
+        ! is_time_past "$1" 86400
 }
 
 # Writes the status, and gives a journal in a cluster its copy at once.

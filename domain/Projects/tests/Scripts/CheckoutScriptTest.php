@@ -93,6 +93,15 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::BRANCH, $branches);
     }
 
+    public function test_git_never_looks_up_the_machine_to_write_down_who_made_the_branch(): void
+    {
+        $this->runScript('worktree', self::LOCK_REASON);
+
+        $makers = $this->git(['log', '--walk-reflogs', '--format=%gn <%ge>', self::BRANCH])->output();
+
+        $this->assertSame("Journal <journal@localhost>\n", $makers);
+    }
+
     public function test_a_worktree_gets_the_instructions_and_skills_for_agents_that_git_leaves_out(): void
     {
         File::put("{$this->root}/project/.git/info/exclude", "AGENTS.md\n/.claude\n/.agents\n/.codex\n");

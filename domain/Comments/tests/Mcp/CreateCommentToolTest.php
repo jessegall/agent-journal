@@ -25,17 +25,43 @@ final class CreateCommentToolTest extends EngineTestCase
 
         JournalServer::tool(CreateCommentTool::class, [
             'text' => self::TEXT,
-            'record' => 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA',
+            'record' => "bookmark:{$this->bookmark()->id}",
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('comments', ['text' => self::TEXT]);
+    }
+
+    public function test_a_comment_on_a_record_that_does_not_exist_is_refused(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(CreateCommentTool::class, [
+            'text' => self::TEXT,
+            'record' => 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA',
+            'quote' => 'Stock',
+        ])->assertHasErrors();
+
+        $this->assertDatabaseCount('comments', 0);
+    }
+
+    public function test_words_that_are_not_in_the_text_are_refused(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(CreateCommentTool::class, [
+            'text' => self::TEXT,
+            'record' => "bookmark:{$this->bookmark()->id}",
+            'quote' => 'Not written anywhere',
+        ])->assertHasErrors();
+
+        $this->assertDatabaseCount('comments', 0);
     }
 
     public function test_an_agent_answers_a_comment_on_the_record_that_comment_is_on(): void
     {
         $this->actor();
 
-        $record = 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA';
+        $record = "bookmark:{$this->bookmark()->id}";
         $start = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Which one?', $record)));
 
         JournalServer::tool(CreateCommentTool::class, [

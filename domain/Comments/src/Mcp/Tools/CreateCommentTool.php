@@ -68,21 +68,36 @@ final class CreateCommentTool extends CommandTool
     }
 
     /**
-     * The comment with the quoted words as the text shows them, once those stand there only once.
+     * The comment with the quoted words as the text shows them, once those stand there exactly once. A record that is
+     * gone or closed is left to the command to refuse.
      */
     private function quotedOnce(CreateCommentData $data): CreateCommentData
     {
         foreach ($data->quote as $quote) {
             $shownQuote = SafeMarkdown::plainTextOf($quote);
-            $count = $this->texts->countIn(RecordReference::fromText($data->record), $shownQuote);
+            $record = RecordReference::fromText($data->record);
 
-            if ($count > 1) {
-                throw CommentRefused::quotedMoreThanOnce($count);
+            foreach ($this->texts->countIn($record, $shownQuote) as $count) {
+                self::assertQuotedOnce($count);
             }
 
             return $data->withQuote($shownQuote);
         }
 
         return $data;
+    }
+
+    /**
+     * Refuses quoted words that are not in the text, or that stand there more than once.
+     */
+    private static function assertQuotedOnce(int $count): void
+    {
+        if ($count === 0) {
+            throw CommentRefused::quoteNotFound();
+        }
+
+        if ($count > 1) {
+            throw CommentRefused::quotedMoreThanOnce($count);
+        }
     }
 }

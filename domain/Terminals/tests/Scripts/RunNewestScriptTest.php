@@ -62,6 +62,45 @@ final class RunNewestScriptTest extends EngineTestCase
         $this->assertSame("old {$this->clients}/old one two\n", $this->outputOf('sh', $this->commandOf('hook.sh')));
     }
 
+    #[TestWith(['claude'])]
+    #[TestWith(['codex'])]
+    public function test_a_running_terminal_uses_the_new_clients_reader_and_driver_facts(string $driver): void
+    {
+        $this->install('new');
+
+        foreach (['old', 'new'] as $client) {
+            File::put("{$this->clients}/{$client}/{$driver}-context-usage.jq", "\"{$client} usage\"\n");
+            File::put("{$this->clients}/{$client}/{$driver}-hook-facts.sh", "echo {$client} facts\n");
+        }
+
+        File::put("{$this->clients}/new/hook.sh", <<<'SH'
+            jq -n -r -f "$JOURNAL_CONTEXT_USAGE_READER"
+            facts=${JOURNAL_CONTEXT_USAGE_READER%context-usage.jq}hook-facts.sh
+            . "$facts"
+            SH);
+
+        $environment = [
+            'JOURNAL_BUNDLE' => "{$this->clients}/old",
+            'JOURNAL_CONTEXT_USAGE_READER' => "{$this->clients}/old/{$driver}-context-usage.jq",
+        ];
+
+        $this->assertSame("new usage\nnew facts\n", $this->outputOf('sh', $this->commandOf('hook.sh'), $environment));
+    }
+
+    public function test_a_reader_outside_the_client_is_left_alone(): void
+    {
+        $this->install('new');
+        File::put("{$this->clients}/new/hook.sh", "printf '%s\\n' \"\$JOURNAL_CONTEXT_USAGE_READER\"\n");
+        File::put("{$this->clients}/new/claude-context-usage.jq", 'new');
+        $reader = "{$this->clients}/elsewhere/claude-context-usage.jq";
+        $environment = [
+            'JOURNAL_BUNDLE' => "{$this->clients}/old",
+            'JOURNAL_CONTEXT_USAGE_READER' => $reader,
+        ];
+
+        $this->assertSame("{$reader}\n", $this->outputOf('sh', $this->commandOf('hook.sh'), $environment));
+    }
+
     public function test_a_client_that_lies_elsewhere_names_its_own_script(): void
     {
         File::delete("{$this->clients}/run-newest.sh");
@@ -87,6 +126,30 @@ final class RunNewestScriptTest extends EngineTestCase
         // Another address that gives the same name of a folder.
         File::put($origin, "https://journal-example\n");
         $this->assertStringStartsWith('old ', $this->outputOf('sh', $this->commandOf('hook.sh'), $environment));
+    }
+
+    public function test_the_file_among_the_sent_clients_follows_them_only_while_the_user_chose_always(): void
+    {
+        $folder = "{$this->clients}/journals/https---journal-example";
+        $origin = "{$this->clients}/origin";
+
+        File::ensureDirectoryExists("{$folder}/sent");
+        File::copy("{$this->clients}/run-newest.sh", "{$folder}/run-newest.sh");
+        File::put("{$folder}/sent/hook.sh", "echo sent\n");
+        File::put("{$folder}/current", "sent\n");
+        File::put("{$folder}/always", "https://journal.example\n");
+        File::put($origin, "https://journal.example\n");
+
+        $run = fn (): string => Process::env([
+            'JOURNAL_BUNDLE' => "{$this->clients}/old",
+            'JOURNAL_ORIGIN_FILE' => $origin,
+        ])->run(['sh', "{$folder}/run-newest.sh", 'hook.sh'])->throw()->output();
+
+        $this->assertSame("sent\n", $run());
+
+        File::delete("{$folder}/always");
+
+        $this->assertStringStartsWith('old ', $run());
     }
 
     public function test_it_starts_no_program_to_find_the_newest(): void

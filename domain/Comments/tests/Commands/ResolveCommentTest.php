@@ -21,7 +21,8 @@ final class ResolveCommentTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateCommentData::new('This needs a test.', 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA', quote: 'a test');
+        $record = "bookmark:{$this->bookmark()->id}";
+        $data = CreateCommentData::new('This needs a test.', $record, quote: 'a test');
         $comment = $this->dispatch(new CreateCommentCommand($data));
 
         $this->recordEvents();

@@ -15,9 +15,10 @@ final class ReadingProfilesMigrationTest extends EngineTestCase
 {
     use SeedsProfiles;
 
-    #[WritesRecords('built-in profiles as an earlier version made them')]
     public function test_the_kept_readers_only_read_unless_a_user_chose_their_tools(): void
     {
+        $this->actor();
+
         $kept = $this->shippedAs('researcher', []);
         $chosen = $this->shippedAs('reviewer', ['tools' => ['read', 'write']]);
         $own = $this->profile([])->id;
@@ -45,6 +46,7 @@ final class ReadingProfilesMigrationTest extends EngineTestCase
      * @param  array<string, list<string>>  $access
      * @return string
      */
+    #[WritesRecords('built-in profiles as an earlier version made them')]
     private function shippedAs(string $key, array $access): string
     {
         $id = $this->profile(['access' => $access])->id;

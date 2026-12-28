@@ -57,8 +57,9 @@ return [
     // ----------[ Refused ]----------
 
     'refused.message_closed' => 'This message is gone or you cannot write in its chat.',
+    'refused.quote_not_found' => 'These words are not in the text. Quote them exactly as they stand there, or leave the quote out.',
     'refused.quoted_more_than_once' => 'This text appears :count times. Quote more of it.',
-    'refused.record_closed' => 'This record is gone or you cannot open it.',
+    'refused.record_closed' => 'This record does not exist or you cannot open it.',
     'refused.reply_moved' => 'Comment :number is a reply, so it moves with the comment it replies to. Move that comment instead.',
     'refused.reply_on_other_record' => 'Comment :number was moved. Reload and reply again.',
     'refused.reply_resolved' => 'Comment :number is a reply. Resolve the first comment instead: comment::parent.',

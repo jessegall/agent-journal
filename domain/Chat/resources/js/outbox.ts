@@ -11,6 +11,8 @@ export interface UnsentMessage {
     body: string;
     replyTo: ChatReplyData | null;
     revision?: number;
+    /** Whether files went with it, which no reload keeps. */
+    hadFiles?: boolean;
 }
 
 /** A key no other message has; also on a page without https, where the browser makes no UUID. */
@@ -24,9 +26,9 @@ export function unsentMessages(chat: string): UnsentMessage[] {
 }
 
 /** Keeps the message until it is sent, so a reload in between does not lose it. */
-export function keepUnsent({ key, chat, body, replyTo, revision }: UnsentMessage): void {
+export function keepUnsent({ key, chat, body, replyTo, revision, hadFiles }: UnsentMessage): void {
     const kept = unsentMessages(chat);
-    const message = { key, chat, body, replyTo, revision };
+    const message = { key, chat, body, replyTo, revision, hadFiles };
     const place = kept.findIndex((unsent) => unsent.key === key);
 
     // A changed message keeps its place, so the ones written after it are still sent after it.

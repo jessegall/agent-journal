@@ -38,6 +38,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { useSendQueue } = await import("./useSendQueue");
+const { unsentMessages } = await import("../outbox");
 const chat = "01JAAAAAAAAAAAAAAAAAAAAAAA";
 const storageKey = `private:chat-outbox:${chat}`;
 
@@ -190,6 +191,60 @@ it("recovers a kept message only once per queue and clears it after success", ()
     submissions[0].options.onFinish();
 
     expect(window.localStorage.getItem(storageKey)).toBeNull();
+});
+
+it("keeps the words of a message with files, and after a reload asks what to do with them", () => {
+    const beforeReload = openQueue(() => {});
+    beforeReload.body.value = "Look";
+    beforeReload.files.value = [new File(["12345"], "film.mov")];
+    beforeReload.send(null, (send) => send());
+
+    expect(unsentMessages(chat)).toMatchObject([{ body: "Look", hadFiles: true }]);
+
+    const queue = openQueue();
+    queue.sendUnsent();
+    queue.sendUnsent();
+
+    expect(submissions).toHaveLength(0);
+    expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Look", files: [] }, reason: "Files are gone" }]);
+
+    queue.sendAgain(queue.refusedHere.value[0].sent.key);
+
+    expect(unsentMessages(chat)).toMatchObject([{ body: "Look", hadFiles: false }]);
+
+    submissions[0].options.onSuccess();
+    submissions[0].options.onFinish();
+
+    expect(unsentMessages(chat)).toEqual([]);
+});
+
+it("keeps the words of a refused message with files until it is discarded", () => {
+    const queue = openQueue();
+    queue.body.value = "Look";
+    queue.files.value = [new File(["12345"], "film.mov")];
+    queue.send(null, (send) => send());
+
+    submissions[0].options.onHttpException({ status: 413 });
+    submissions[0].options.onFinish();
+
+    expect(unsentMessages(chat)).toMatchObject([{ body: "Look" }]);
+
+    queue.dropRefused(queue.refusedHere.value[0].sent.key);
+
+    expect(unsentMessages(chat)).toEqual([]);
+});
+
+it("does not call files gone while this page still sends them", () => {
+    const closed = openQueue();
+    closed.body.value = "Look";
+    closed.files.value = [new File(["12345"], "film.mov")];
+    closed.send(null, (send) => send());
+
+    const queue = openQueue();
+    queue.sendUnsent();
+
+    expect(queue.refusedHere.value).toHaveLength(0);
+    expect(submissions).toHaveLength(1);
 });
 
 it("shows a message on its way only in the chat it was written in", async () => {

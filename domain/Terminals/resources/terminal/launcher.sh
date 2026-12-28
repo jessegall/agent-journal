@@ -138,13 +138,13 @@ register_and_start() {
     chosen=$3
     shift 3
     start=$(make_secret | cut -c1-24)
+    token=$(make_secret)
     while :; do
         session=$(start_value "$chosen" session)
         if [ -n "$session" ]; then
             start_driver "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
         fi
         values=$(build_chat_values "$chosen") || exit 1
-        token=$(make_secret)
         reply=$(register_chat "$origin" "$key" "$token" "$start" "$values") && break
         has_menu_terminal || stop_unregistered
         chosen=$(run_held_menu show_start_screen "$origin" "$key" "$(start_address_again "$values")") || exit $?
@@ -187,7 +187,7 @@ make_secret() {
 }
 
 # Registers the chat with its values and prints its session, its driver's name and its page; the journal keeps only the
-# token's digest. The same start code gives back the one chat.
+# token's digest. The same start code gives back the one chat, with the digest it was first given.
 register_chat() {
     local origin=$1 key=$2 token=$3 start=$4 values=$5 digest terminal reply
     digest=$(printf '%s' "$token" | sha256_of)

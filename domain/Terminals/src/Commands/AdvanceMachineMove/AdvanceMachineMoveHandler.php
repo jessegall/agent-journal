@@ -69,6 +69,8 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
 
         $destination->checkStart($terminalChat->owner_id);
 
+        $machineAgent->acceptMove();
+
         $source = Machine::findById($machineAgent->machine_id);
         $online = $source->filter(static fn (Machine $machine): bool => $machine->isOnline())->isDefined();
 
@@ -76,7 +78,7 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
             $snapshot = $this->chooseSnapshot($machineAgent, $move, $online);
 
             foreach ($snapshot as $commit) {
-                $machineAgent->stopForMove($move->withSnapshot($commit));
+                $machineAgent->stopForMove($machineAgent->move->get()->withSnapshot($commit));
             }
         }
 

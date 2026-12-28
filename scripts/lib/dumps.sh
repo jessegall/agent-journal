@@ -9,7 +9,7 @@ pack_dump() {
     gzip -f -- "$1" 2> /dev/null || [ -f "$1" ]
 }
 
-# Removes the older dumps once an update holds: each is the whole database, also what its users deleted since.
+# Removes the older dumps once an update ends: each is the whole database, also what its users deleted since.
 clear_old_dumps() {
     local dump
     # shellcheck disable=SC2012

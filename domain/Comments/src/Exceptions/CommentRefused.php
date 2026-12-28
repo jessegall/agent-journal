@@ -32,6 +32,14 @@ final class CommentRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of quoted words that do not stand in the text of the record.
+     */
+    public static function quoteNotFound(): self
+    {
+        return new self('comment.quote_not_found', __('comments.refused.quote_not_found'));
+    }
+
+    /**
      * The refusal of a comment on a message that is gone or in a chat the writer may not write in.
      */
     public static function messageClosed(): self
@@ -40,7 +48,7 @@ final class CommentRefused extends DomainRefusal
     }
 
     /**
-     * The refusal of a comment on a record the writer may not see.
+     * The refusal of a comment on a record that does not exist or that the writer may not see.
      */
     public static function recordClosed(): self
     {

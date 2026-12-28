@@ -53,7 +53,7 @@ final readonly class NextTaskReader
             return new None();
         }
 
-        return $this->firstFreeOf($taskIds, $named);
+        return $this->firstFreeOf($actorId, $taskIds, $named);
     }
 
     /**
@@ -70,7 +70,7 @@ final readonly class NextTaskReader
             return new None();
         }
 
-        return $this->firstFreeOf($taskIds, $this->named->openTasksNamedTo($actorId));
+        return $this->firstFreeOf($actorId, $taskIds, $this->named->openTasksNamedTo($actorId));
     }
 
     /**
@@ -78,9 +78,10 @@ final readonly class NextTaskReader
      * started.
      *
      * @param  string  $actorId
+     * @param  int  $offset
      * @return list<string>
      */
-    private function nextTaskIdsOf(string $actorId): array
+    private function nextTaskIdsOf(string $actorId, int $offset = 0): array
     {
         if (Task::query()->heldBy($actorId)->withStatuses(TaskStatus::Started)->exists()) {
             return [];
@@ -92,6 +93,7 @@ final readonly class NextTaskReader
             ->withStatuses(TaskStatus::Open)
             ->starting(TaskStart::ByItself)
             ->nextFirst()
+            ->offset($offset)
             ->limit(self::TASKS_READ)
             ->textsOf('id');
     }
@@ -99,15 +101,29 @@ final readonly class NextTaskReader
     /**
      * The first of the tasks that nothing holds back, those a message names before the others.
      *
+     * @param  string  $actorId
      * @param  list<string>  $taskIds
      * @param  list<Task>  $named
      * @return Option<Task>
      */
-    private function firstFreeOf(array $taskIds, array $named): Option
+    private function firstFreeOf(string $actorId, array $taskIds, array $named): Option
     {
         $namedIds = array_map(static fn (Task $task): string => $task->id, $named);
-        $inOrder = array_unique([...array_intersect($namedIds, $taskIds), ...$taskIds]);
+        $offset = 0;
 
-        return Option::fromValue(array_find($inOrder, $this->holds->isFree(...)))->flatMap(Task::findById(...));
+        do {
+            $inOrder = array_values(array_unique([...array_intersect($namedIds, $taskIds), ...$taskIds]));
+            $free = $this->holds->freeIds($inOrder);
+
+            if ($free !== []) {
+                return Task::findById($free[0]);
+            }
+
+            $offset += self::TASKS_READ;
+            $hasMore = count($taskIds) === self::TASKS_READ;
+            $taskIds = $hasMore ? $this->nextTaskIdsOf($actorId, $offset) : [];
+        } while ($taskIds !== []);
+
+        return new None();
     }
 }

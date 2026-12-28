@@ -184,7 +184,7 @@ final class MachineAgent extends RootModel
             throw MachineRefused::cannotMove();
         }
 
-        $this->move = $move;
+        $this->move = $move->startingFrom($this->state);
 
         $this->changeState(MachineAgentState::Moving);
     }
@@ -197,6 +197,56 @@ final class MachineAgent extends RootModel
         $this->move = $move;
 
         $this->changeState(MachineAgentState::Stopping);
+    }
+
+    /**
+     * Keeps a move that is not possible now, behind the moves that were not tried since.
+     */
+    public function postponeMove(): void
+    {
+        foreach ($this->move as $move) {
+            $this->move = $move->refused();
+
+            $this->touch();
+        }
+    }
+
+    /**
+     * Forgets that the pending move was not possible.
+     */
+    public function acceptMove(): void
+    {
+        foreach ($this->move as $move) {
+            $this->move = $move->accepted();
+
+            $this->save();
+        }
+    }
+
+    /**
+     * Gives up the pending move and gives the run back to its machine, or leaves it stopped once it ended.
+     */
+    public function endMove(): void
+    {
+        $previous = $this->move->get()->previousState;
+
+        $this->move->clear();
+
+        if ($this->ended_at->isDefined()) {
+            $this->changeState(MachineAgentState::Stopped);
+
+            return;
+        }
+
+        if ($this->state->is(MachineAgentState::Moving) || $this->state->is(MachineAgentState::Stopping)) {
+            $this->changeState($previous);
+
+            return;
+        }
+
+        $this->save();
+
+        $this->refreshChat();
     }
 
     /**

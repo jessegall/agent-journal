@@ -15,7 +15,7 @@ update_network_address() {
     mkdir -p "$kept"
     name=$(choose_network_name "$kept" "$ip")
     prepare_network_certificate "$kept" "$name" || return 1
-    wanted="$ip $name $(mark_containers "$folder")"
+    wanted="$ip $name $(mark_door "$folder" NetworkCaddyfile)"
     opened=$(cat "$kept/opened" 2> /dev/null || :)
 
     if [ "$opened" != "$wanted" ] || ! is_network_door_running "$folder"; then

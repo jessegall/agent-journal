@@ -53,8 +53,12 @@ const TOO_LARGE = 413;
 
 /** How long files may take to send, in milliseconds, before they are no longer sent again without a word. */
 const LONG_SEND = 5000;
+const FILES_GONE_REASON = translate("chat.frontend.exports.conversation.files_gone");
 const FILES_LOST_REASON = translate("chat.frontend.exports.conversation.files_lost");
 const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large");
+
+/** The keys of the messages whose files this page is sending, also for a queue that is closed by now. */
+const uploading = new Set<string>();
 
 /** Sends one message at a time and keeps the key and revision across retries and reloads. */
 export function useSendQueue({
@@ -179,11 +183,17 @@ export function useSendQueue({
     }
 
     function sendChanged(sent: SentMessage): void {
-        sendMessage({ ...sent, files: [] });
+        const changed = { ...sent, files: [] };
+
+        keep(changed);
+        sendMessage(changed);
     }
 
     function keep(sent: SentMessage): void {
-        if (sent.files.length === 0) keepUnsent(sent);
+        const hadFiles = sent.files.length > 0;
+
+        // A reload keeps no files, so a message without words leaves nothing to keep.
+        if (!hadFiles || sent.body.trim() !== "") keepUnsent({ ...sent, hadFiles });
     }
 
     function sendAgain(key: string): void {
@@ -196,6 +206,10 @@ export function useSendQueue({
     }
 
     function dropRefused(key: string): void {
+        const message = refusedMessage(key);
+
+        if (message !== undefined) forgetUnsent(message);
+
         refused.value = refused.value.filter(({ sent }) => sent.key !== key);
     }
 
@@ -209,10 +223,20 @@ export function useSendQueue({
     }
 
     function sendUnsent(): void {
-        const known = new Set([sending?.key, ...waiting.value.map(({ key }) => key)]);
+        const known = new Set([
+            sending?.key,
+            ...waiting.value.map(({ key }) => key),
+            ...refused.value.map(({ sent }) => sent.key),
+            ...uploading,
+        ]);
 
-        for (const message of unsentMessages(chatKey())) {
-            if (!known.has(message.key)) queueMessage({ ...message, files: [], isKept: true });
+        for (const { hadFiles, ...message } of unsentMessages(chatKey())) {
+            if (known.has(message.key)) continue;
+
+            const kept = { ...message, files: [], isKept: true };
+
+            if (hadFiles) addRefused(kept, FILES_GONE_REASON);
+            else queueMessage(kept);
         }
     }
 
@@ -235,6 +259,8 @@ export function useSendQueue({
         let hasArrived = false;
         let status: number | null = null;
         const startedAt = Date.now();
+
+        if (sent.files.length > 0) uploading.add(sent.key);
 
         form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
             only: isWindow ? [nameOf("newestEntries")] : [],
@@ -259,6 +285,8 @@ export function useSendQueue({
                 return false;
             },
             onFinish: () => {
+                uploading.delete(sent.key);
+
                 const duration = Date.now() - startedAt;
                 const hasLongFiles = sent.files.length > 0 && duration >= LONG_SEND;
 
@@ -330,9 +358,14 @@ export function useSendQueue({
     }
 
     function refuse(sent: SentMessage, reason: string | null): void {
-        forgetUnsent(sent);
+        // Its files are only in this page, so its words stay stored until the user decides about it.
+        if (sent.files.length === 0) forgetUnsent(sent);
 
         pending.value = null;
+        addRefused(sent, reason);
+    }
+
+    function addRefused(sent: SentMessage, reason: string | null): void {
         // Each refused message stays apart, in the order written, with its own reply and files.
         refused.value = [...refused.value.filter((message) => message.sent.key !== sent.key), { sent, reason }];
     }

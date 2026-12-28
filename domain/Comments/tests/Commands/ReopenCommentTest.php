@@ -22,7 +22,7 @@ final class ReopenCommentTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateCommentData::new('This needs a test.', 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA');
+        $data = CreateCommentData::new('This needs a test.', "bookmark:{$this->bookmark()->id}");
         $comment = $this->dispatch(new CreateCommentCommand($data));
 
         $this->dispatch(new ResolveCommentCommand($comment->id));

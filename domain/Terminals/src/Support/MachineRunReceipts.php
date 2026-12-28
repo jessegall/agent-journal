@@ -79,7 +79,8 @@ final readonly class MachineRunReceipts
     public function snapshotRuns(MachineResource $machine): array
     {
         return MachineAgent::query()->onMachine($machine->id)->where('state', MachineAgentState::Moving)
-            ->whereNotNull('move')->whereNull('ended_at')->oldest('id')->limit(20)->pluck('run_id')->map(strval(...))->values()->all();
+            ->whereNotNull('move')->whereNull('ended_at')->oldest('id')->limit(100)->pluck('run_id')
+            ->map(strval(...))->values()->all();
     }
 
     /**

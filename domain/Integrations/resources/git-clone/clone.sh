@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    export GIT_TERMINAL_PROMPT=0
+    export GIT_TERMINAL_PROMPT=0 GIT_COMMITTER_NAME=Journal GIT_COMMITTER_EMAIL=journal@localhost
     require_empty_folder
     clone_repository
     switch_to_commit

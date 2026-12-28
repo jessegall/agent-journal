@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Exceptions\CommentRefused;
@@ -18,7 +19,11 @@ use Domain\Core\Inboxes\Models\Inbox;
  */
 final readonly class CommentAccess
 {
-    public function __construct(private InboxesApi $inboxes, private HiddenRecordReader $hidden) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private HiddenRecordReader $hidden,
+        private RecordTypeRegistry $recordTypes,
+    ) {}
 
     /**
      * Refuses a comment on a record the actor may not see, on a message the actor may not reply to, or on one that is
@@ -36,11 +41,17 @@ final readonly class CommentAccess
     }
 
     /**
-     * Refuses a private record the actor may not see, or that is gone.
+     * Refuses a record that does not exist, and a private one the actor may not see.
      */
     public function assertVisible(Actor $actor, string $record): void
     {
-        if ($this->hidden->isHidden($actor, RecordReference::fromText($record))) {
+        $reference = RecordReference::fromText($record);
+
+        if ($this->hidden->isHidden($actor, $reference)) {
+            throw CommentRefused::recordClosed();
+        }
+
+        if ($this->recordTypes->findShownRecord($reference)->isEmpty()) {
             throw CommentRefused::recordClosed();
         }
     }

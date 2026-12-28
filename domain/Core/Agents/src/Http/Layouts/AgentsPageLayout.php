@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Http\Layouts;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Contracts\PresenceReader;
@@ -46,6 +47,9 @@ abstract class AgentsPageLayout extends ListPageLayout
     #[Hidden, FromContainer(PresenceReader::class)]
     public PresenceReader $presence;
 
+    #[Hidden, FromContainer(DriverRegistry::class)]
+    public DriverRegistry $drivers;
+
     /**
      * The title of the agents list.
      */
@@ -61,7 +65,8 @@ abstract class AgentsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        $agents = $this->mainAgents()->withActivity($this->presence->onlineActorIds());
+        $onlineActorIds = $this->presence->onlineActorIds();
+        $agents = $this->mainAgents()->withActivity($onlineActorIds, $this->drivers->containerKeys());
 
         return new ListQuery(Agent::query()->fromSub($agents, 'agents')->with('account')->newestNumberFirst());
     }

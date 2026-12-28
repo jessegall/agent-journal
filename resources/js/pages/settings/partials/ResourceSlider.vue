@@ -5,11 +5,12 @@ import SliderTrack from "@components/form/SliderTrack.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import ResourceNumber from "./ResourceNumber.vue";
+import { NO_LIMIT } from "./resourceDivision";
 
 /**
  * One slider of the Resources section. Without a value of the user it stands at the calculated one and says so; with
  * one it has a dot before its name, a mark at the calculated value, and a button that goes back to it. The slider ends at
- * what is advised; a number typed past that end stretches it and turns yellow.
+ * what is advised, or one stop further at no limit; what is chosen past the advised end turns yellow.
  */
 
 // ----------[ Setup ]----------
@@ -26,12 +27,14 @@ const props = withDefaults(
         read: (text: string) => number | null;
         scale?: [least: number, most: number] | null;
         warnFrom?: number | null;
+        endsWithoutLimit?: boolean;
         disabled?: boolean;
     }>(),
     {
         note: "",
         scale: null,
         warnFrom: null,
+        endsWithoutLimit: false,
         disabled: false,
     },
 );
@@ -50,9 +53,25 @@ const value = computed({
 });
 
 const advised = computed(() => props.stops[props.stops.length - 1] ?? props.calculated);
-const isOver = computed(() => value.value > advised.value);
-const shownStops = computed(() => (isOver.value ? [...props.stops, value.value] : props.stops));
-const valueText = computed(() => props.write(value.value));
+const isUnlimited = computed(() => props.endsWithoutLimit && value.value === NO_LIMIT);
+const isOver = computed(() => isUnlimited.value || value.value > advised.value);
+const numberStops = computed(() => (value.value > advised.value ? [...props.stops, value.value] : props.stops));
+const unlimitedStop = computed(() => (numberStops.value[numberStops.value.length - 1] ?? props.calculated) + 1);
+
+const shownStops = computed(() =>
+    props.endsWithoutLimit ? [...numberStops.value, unlimitedStop.value] : numberStops.value,
+);
+
+const place = computed({
+    get: () => (isUnlimited.value ? unlimitedStop.value : value.value),
+    set: (stop: number) => {
+        value.value = props.endsWithoutLimit && stop === unlimitedStop.value ? NO_LIMIT : stop;
+    },
+});
+
+const valueText = computed(() =>
+    isUnlimited.value ? translate("core.frontend.pages.settings.resources.no_limit") : props.write(value.value),
+);
 
 // ----------[ Methods ]----------
 
@@ -98,14 +117,14 @@ function take(text: string): void {
             <ResourceNumber
                 :label="label"
                 :text="valueText"
-                :written="writeNumber(value)"
+                :written="isUnlimited ? '' : writeNumber(value)"
                 :is-over="isOver"
                 :disabled="disabled"
                 @typed="take"
             />
         </div>
         <SliderTrack
-            v-model="value"
+            v-model="place"
             :label="label"
             :value-text="valueText"
             :stops="shownStops"

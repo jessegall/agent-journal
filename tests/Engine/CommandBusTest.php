@@ -7,11 +7,13 @@ namespace Tests\Engine;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\Exceptions\CommandRefusedByState;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
+use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use Closure;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Sleep;
 use LogicException;
@@ -31,6 +33,7 @@ use Tests\Engine\Fixtures\StockThenFailTogetherCommand;
 use Tests\Engine\Fixtures\StockTwoBoxesCommand;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Throwable;
 
 #[TestSubject(CommandBus::class)]
 final class CommandBusTest extends TestDomainTestCase
@@ -48,6 +51,34 @@ final class CommandBusTest extends TestDomainTestCase
         $this->assertThrows(fn () => $this->dispatch(new StockTwoBoxesCommand()), LogicException::class);
 
         $this->assertSame(['First', 'Second'], Box::query()->orderBy('label')->pluck('label')->all());
+    }
+
+    public function test_a_second_listener_that_fails_is_reported_while_the_first_failure_is_thrown(): void
+    {
+        $this->actor();
+
+        Exceptions::fake();
+
+        $this->failBothListeners(new LogicException('The first listener fails.'));
+
+        $this->assertThrows(fn () => $this->dispatch(new StockTwoBoxesCommand()), LogicException::class);
+
+        Exceptions::assertReported(RuntimeException::class);
+        Exceptions::assertReportedCount(1);
+    }
+
+    public function test_a_failure_behind_a_refusal_is_reported_while_the_refusal_is_thrown(): void
+    {
+        $this->actor();
+
+        Exceptions::fake();
+
+        $this->failBothListeners(SettingRefused::undeclared('nothing.here'));
+
+        $this->assertThrows(fn () => $this->dispatch(new StockTwoBoxesCommand()), SettingRefused::class);
+
+        Exceptions::assertReported(RuntimeException::class);
+        Exceptions::assertReportedCount(1);
     }
 
     public function test_a_handler_runs_and_its_model_comes_back_as_its_resource(): void
@@ -176,6 +207,16 @@ final class CommandBusTest extends TestDomainTestCase
 
         $this->assertDatabaseCount('engine_boxes', 0);
         $this->assertNotRaised(BoxStocked::class);
+    }
+
+    /**
+     * Fails the listener of the first box with the given failure, and that of the second box with one of its own.
+     */
+    private function failBothListeners(Throwable $first): void
+    {
+        Event::listen(BoxStocked::class, static function (BoxStocked $event) use ($first): void {
+            throw $event->label === 'First' ? $first : new RuntimeException('The second listener fails.');
+        });
     }
 
     /**

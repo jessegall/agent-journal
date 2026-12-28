@@ -14,21 +14,17 @@ use Domain\Comments\Events\CommentUpdated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resources\CommentResource;
-use Domain\Comments\Tests\Support\SeedsComments;
+use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
-use Tests\Support\SeedsBookmarks;
 
 #[TestSubject(UpdateCommentCommand::class)]
 final class UpdateCommentTest extends EngineTestCase
 {
-    use SeedsBookmarks;
-    use SeedsComments;
+    use CommentsOnBookmark;
     use SeedsInbox;
-
-    private const string SECOND_RECORD = 'bookmark:01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     private const string NEW_TEXT = 'This needs two tests.';
 
@@ -49,16 +45,27 @@ final class UpdateCommentTest extends EngineTestCase
     public function test_moving_a_comment_moves_its_replies_with_it(): void
     {
         $comment = $this->comment();
-        $reply = $this->reply($comment->id);
+        $reply = $this->reply($comment);
+        $secondRecord = $this->bookmarkOf($this->actor());
 
         $this->dispatch(
-            new UpdateCommentCommand($comment->id, UpdateCommentData::new(record: self::SECOND_RECORD)),
+            new UpdateCommentCommand($comment->id, UpdateCommentData::new(record: $secondRecord)),
         );
 
         $this->assertDatabaseHas('comments', [
             'id' => $reply->id,
-            'record' => self::SECOND_RECORD,
+            'record' => $secondRecord,
         ]);
+    }
+
+    public function test_a_comment_cannot_move_to_a_record_that_does_not_exist(): void
+    {
+        $comment = $this->comment();
+        $gone = 'bookmark:01JBBBBBBBBBBBBBBBBBBBBBBB';
+        $move = new UpdateCommentCommand($comment->id, UpdateCommentData::new(record: $gone));
+
+        $this->assertThrows(fn () => $this->dispatch($move), CommentRefused::class);
+        $this->assertDatabaseMissing('comments', ['record' => $gone]);
     }
 
     public function test_a_comment_cannot_move_to_a_chat_its_writer_may_not_open(): void
@@ -75,22 +82,23 @@ final class UpdateCommentTest extends EngineTestCase
 
     public function test_a_reply_cannot_move_away_from_its_parent(): void
     {
-        $reply = $this->reply($this->comment()->id);
+        $reply = $this->reply($this->comment());
+        $secondRecord = $this->bookmarkOf($this->actor());
 
-        $move = new UpdateCommentCommand($reply->id, UpdateCommentData::new(record: self::SECOND_RECORD));
+        $move = new UpdateCommentCommand($reply->id, UpdateCommentData::new(record: $secondRecord));
 
         $this->assertThrows(fn () => $this->dispatch($move), CommentRefused::class);
 
         $this->assertDatabaseMissing('comments', [
             'id' => $reply->id,
-            'record' => self::SECOND_RECORD,
+            'record' => $secondRecord,
         ]);
     }
 
-    private function reply(string $parentId): CommentResource|Comment
+    private function reply(CommentResource $parent): CommentResource|Comment
     {
-        $data = CreateCommentData::new('Agreed.', 'bookmark:01JAAAAAAAAAAAAAAAAAAAAAAA');
+        $data = CreateCommentData::new('Agreed.', $parent->record);
 
-        return $this->dispatch(new CreateCommentCommand($data, new Some($parentId)));
+        return $this->dispatch(new CreateCommentCommand($data, new Some($parent->id)));
     }
 }

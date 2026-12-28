@@ -17,12 +17,13 @@ update_machine_network() {
 
     certificate=$folder/storage/connect-certificate
     prepare_machine_certificate "$certificate" || return 1
-    wanted="$ip $(mark_containers "$folder")"
+    wanted="$ip $(mark_door "$folder" ConnectCaddyfile)"
     bound=$(cat "$updates/machine-network-bound" 2>/dev/null || :)
 
     if [ "$bound" != "$wanted" ] || ! machine_network_running "$folder"; then
         mkdir -p "$updates/network"
-        (cd "$folder" && MACHINE_CONNECT_IPV4="$ip" docker compose up -d --no-deps machine-connect) || return 1
+        (cd "$folder" && MACHINE_CONNECT_IPV4="$ip" \
+            docker compose up -d --no-deps --force-recreate machine-connect) || return 1
         printf '%s\n' "$wanted" > "$updates/machine-network-bound"
     fi
 
@@ -73,9 +74,9 @@ prepare_machine_certificate() {
     )
 }
 
-# A mark for what the containers of the journal are made of, so a door is made anew once an update changed that.
-mark_containers() {
-    cat "$1"/compose*.yaml 2> /dev/null | cksum | cut -d ' ' -f 1
+# A mark for what a door runs on, the compose files and its own Caddyfile, so it is made anew once an update changed one.
+mark_door() {
+    cat "$1"/compose*.yaml "$1/.docker/web/$2" 2> /dev/null | cksum | cut -d ' ' -f 1
 }
 
 machine_network_running() {

@@ -9,18 +9,16 @@ use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\UpdateCommentTool;
-use Domain\Comments\Tests\Support\SeedsComments;
+use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
-use Tests\Support\SeedsBookmarks;
 
 #[TestSubject(UpdateCommentTool::class)]
 final class UpdateCommentToolTest extends EngineTestCase
 {
-    use SeedsBookmarks;
-    use SeedsComments;
+    use CommentsOnBookmark;
     use SeedsInbox;
 
     private const string NEW_TEXT = 'This needs two tests.';

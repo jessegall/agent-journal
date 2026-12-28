@@ -8,9 +8,11 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Records\Events\RecordDeletedEvent;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
+use Domain\Comments\Commands\DeleteCommentsOfRecord\DeleteCommentsOfRecordCommand;
 use Domain\Comments\Commands\ReadComment\ReadCommentCommand;
 use Domain\Comments\Commands\ReopenComment\ReopenCommentCommand;
 use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
@@ -25,6 +27,7 @@ use Domain\Comments\Http\Menus\CommentMenuExtension;
 use Domain\Comments\Http\MessageCommentExtension;
 use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
+use Domain\Comments\Listeners\DeleteCommentsOfDeletedRecord;
 use Domain\Comments\Listeners\MarkCommentsRead;
 use Domain\Comments\Listeners\ShowAnswerInChat;
 use Domain\Comments\Listeners\ShowToldComment;
@@ -54,6 +57,7 @@ use Override;
         TellAgentsOfCommentsCommand::class,
         ReadCommentCommand::class,
         DeleteCommentCommand::class,
+        DeleteCommentsOfRecordCommand::class,
     ],
     tools: [IndexCommentsTool::class, CreateCommentTool::class, UpdateCommentTool::class, DeleteCommentTool::class],
     pages: [CommentsIndexPage::class, CommentShowPage::class],
@@ -97,6 +101,7 @@ final readonly class CommentsDomain implements Domain
             AgentNoticesShown::class => [MarkCommentsRead::class],
             CommentCreated::class => [ShowAnswerInChat::class],
             CommentTold::class => [ShowToldComment::class],
+            RecordDeletedEvent::class => [DeleteCommentsOfDeletedRecord::class],
         ];
     }
 

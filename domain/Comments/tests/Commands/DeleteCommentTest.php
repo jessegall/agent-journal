@@ -6,16 +6,14 @@ namespace Domain\Comments\Tests\Commands;
 
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Events\CommentDeleted;
-use Domain\Comments\Tests\Support\SeedsComments;
+use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
-use Tests\Support\SeedsBookmarks;
 
 #[TestSubject(DeleteCommentCommand::class)]
 final class DeleteCommentTest extends EngineTestCase
 {
-    use SeedsBookmarks;
-    use SeedsComments;
+    use CommentsOnBookmark;
 
     public function test_the_comment_goes(): void
     {

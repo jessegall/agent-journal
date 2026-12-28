@@ -10,20 +10,20 @@ use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\CommentReplyForm;
 use Domain\Comments\Http\Pages\CommentShowPage;
-use Domain\Comments\Tests\Support\SeedsComments;
+use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
-use Tests\Support\SeedsBookmarks;
 
 #[TestSubject(CommentShowPage::class)]
 final class CommentShowPageTest extends EngineTestCase
 {
-    use SeedsBookmarks;
-    use SeedsComments;
+    use CommentsOnBookmark;
     use SeedsInbox;
 
     private const string REPLY = 'Done.';
@@ -95,9 +95,12 @@ final class CommentShowPageTest extends EngineTestCase
             ));
     }
 
+    #[WritesRecords('a comment whose record is gone, as they stayed before the upgrade')]
     public function test_a_comment_on_a_record_that_is_gone_offers_no_way_to_open_it(): void
     {
         $comment = $this->comment();
+
+        DB::table('fixture_bookmarks')->delete();
 
         $this->get("/comments/{$comment->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(

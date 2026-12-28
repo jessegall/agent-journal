@@ -4,13 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use Domain\Projects\Commands\RecordProjectBundle\RecordProjectBundleCommand;
-use Domain\Projects\Contracts\ProjectsApi;
-use Domain\Projects\Data\BundleManifestData;
-use Domain\Projects\Dto\PackedBundle;
-use Domain\Projects\Enums\BundleSource;
 use Domain\Projects\Jobs\PackProjectBundle;
 use Domain\Terminals\Commands\AdvanceMachineMove\AdvanceMachineMoveCommand;
 use Domain\Terminals\Commands\MoveMachineAgent\MoveMachineAgentCommand;
@@ -22,6 +16,7 @@ use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Domain\Terminals\Tests\Concerns\StoresSnapshots;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -31,6 +26,7 @@ final class AdvanceMachineMoveTest extends EngineTestCase
 {
     use OffersMachines;
     use StartsTerminalChats;
+    use StoresSnapshots;
 
     public function test_a_verified_snapshot_moves_the_same_chat_only_after_the_source_stops(): void
     {
@@ -95,24 +91,5 @@ final class AdvanceMachineMoveTest extends EngineTestCase
         $this->assertSame($chat->version + 2, $updated->version);
         $this->assertFalse($runs->findById($next->run_id)->get()->isActive());
         $this->assertTrue($runs->findById($backHome->run_id)->get()->isActive());
-    }
-
-    /**
-     * Records a snapshot after the transfer checker verified the uploaded file.
-     */
-    private function storeSnapshot(MachineAgent $source): void
-    {
-        $projects = $this->domain(ProjectsApi::class);
-        $bundle = $projects->openBundle(
-            $source->project_id,
-            $source->run_id,
-            $source->run_id,
-            'journal/snapshot-fixture',
-            BundleSource::Snapshot,
-        );
-
-        $manifest = BundleManifestData::from(['bytes' => 3, 'digest' => hash('sha256', 'git')]);
-        $packed = new Some(new PackedBundle(str_repeat('1', 40), $manifest));
-        $this->dispatch(new RecordProjectBundleCommand($source->project_id, $bundle->id, $packed));
     }
 }

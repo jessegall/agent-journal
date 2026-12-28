@@ -7,7 +7,9 @@ namespace Domain\Core\Agents\Tests\Pages;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
+use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -155,6 +157,29 @@ final class AgentsIndexPageTest extends EngineTestCase
             ]));
     }
 
+    public function test_an_agent_in_a_container_is_offline_once_it_is_offline_though_its_run_is_open(): void
+    {
+        $agent = $this->agentOn($this->codexAccount('Work'));
+
+        $this->openRunOutsideATurn($agent, AppServerDriver::class);
+        $this->asActor($agent, fn () => $this->dispatch(new RecordActorPresenceCommand($agent->actorId())));
+        $this->assertStandsUnder($agent, MainAgentStatus::Idle);
+
+        $this->dispatch(new MarkActorOfflineCommand($agent->actorId()));
+        $this->assertStandsUnder($agent, MainAgentStatus::Offline);
+    }
+
+    public function test_an_agent_at_a_terminal_is_there_only_while_a_run_of_it_is_open(): void
+    {
+        $agent = $this->terminalAgent();
+
+        $this->asActor($agent, fn () => $this->dispatch(new RecordActorPresenceCommand($agent->actorId())));
+        $this->assertStandsUnder($agent, MainAgentStatus::Offline);
+
+        $this->openRunOutsideATurn($agent, TerminalDriver::class);
+        $this->assertStandsUnder($agent, MainAgentStatus::Idle);
+    }
+
     public function test_a_section_goes_on_on_the_second_page_with_its_full_count(): void
     {
         $accountId = $this->codexAccount('Work');
@@ -206,6 +231,29 @@ final class AgentsIndexPageTest extends EngineTestCase
         $this->dispatch(new DeleteAgentCommand($main->id, DeleteAgentData::new(true)));
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page->where('results.items', []));
+    }
+
+    /**
+     * Opens a run of the agent that has no turn running.
+     *
+     * @param  class-string<Driver>  $driver
+     */
+    private function openRunOutsideATurn(AgentResource $agent, string $driver): void
+    {
+        $tokenHash = DriverRun::hashOf('open');
+        $type = DriverRunType::Terminal;
+
+        $this->dispatch(new CreateDriverRunCommand($agent->actorId(), '7', $tokenHash, $driver, $type));
+    }
+
+    /**
+     * Holds when the page lists the agent under the status.
+     */
+    private function assertStandsUnder(AgentResource $agent, MainAgentStatus $status): void
+    {
+        $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.key', $agent->id)
+            ->where('results.items.0.section', $status->value));
     }
 
     /**

@@ -27,10 +27,15 @@ final readonly class MachineProjectFiles
     public function __construct(private ProjectsApi $projects) {}
 
     /**
-     * Records completed and refused file preparations, so only a prepared run can start.
+     * Records file preparations and returns the runs whose copies were refused.
+     *
+     * @param  MachineResource  $machine
+     * @return list<MachineAgent>
      */
-    public function refresh(MachineResource $machine): void
+    public function refresh(MachineResource $machine): array
     {
+        $refused = [];
+
         foreach ($this->runsIn($machine, MachineAgentState::Preparing) as $run) {
             foreach ($this->outboundFor($run) as $bundle) {
                 $status = $this->preparationOf($run, $bundle);
@@ -39,6 +44,8 @@ final readonly class MachineProjectFiles
                     $run->offerStart();
                 } elseif ($status->is(BundleStatus::Refused)) {
                     $run->refuseCopy();
+
+                    $refused[] = $run;
                 }
             }
         }
@@ -52,6 +59,8 @@ final readonly class MachineProjectFiles
                 }
             }
         }
+
+        return $refused;
     }
 
     /**

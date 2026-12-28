@@ -25,8 +25,8 @@ final readonly class TagChoicesResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $tags = Tag::query()->mostUsedFirst($this->current->actor())->get();
+        $tags = Tag::query()->mostUsedFirst($this->current->actor())->inParts()->values()->all();
 
-        return array_values(TagChoiceData::collect($tags->all()));
+        return array_values(TagChoiceData::collect($tags));
     }
 }

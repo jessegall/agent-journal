@@ -5,8 +5,9 @@
 # the journal cannot be reached for), reachable (a journal that answers lets the start go on quietly), unreached_plain
 # (a journal that cannot be reached, without a person at the terminal, names the address and why) named_chat (the
 # chat named on the command line goes on with the session of its last run), chosen_sessions (what a session chosen
-# under S goes on in: its chat, or a new one when it never had a chat or that chat is gone) and unreached_transfer (a
-# transfer of files the journal cannot be reached for, first with Try again and then left).
+# under S goes on in: its chat, or a new one when it never had a chat or that chat is gone), unreached_transfer (a
+# transfer of files the journal cannot be reached for, first with Try again and then left) and lost_answer (a start
+# whose first answer gets lost).
 set -u
 
 SCREEN_JSON='{"key":"start","title":"Start","refreshAddress":"/terminal/menus/v1/start","sections":[],"values":{"model":"old","revision":"first"}}'
@@ -209,6 +210,23 @@ chosen_sessions() {
         printf '%s: %s continued=%s resumed=%s\n' "$session" "$?" "$(cat "$START_FOLDER/continued" 2> /dev/null)" \
             "$(cat "$START_FOLDER/resumed" 2> /dev/null)" >> "$HOME/chosen"
     done
+}
+
+# The first registration reaches the journal and its answer is lost; the next one, of the same start, is answered.
+lost_answer() {
+    has_menu_terminal() { return 0; }
+    run_held_menu() { printf '{}\n'; }
+    build_chat_values() { printf '{}\n'; }
+    start_address_again() { :; }
+    open_new_chat() { :; }
+    register_chat() {
+        printf '%s %s\n' "$4" "$3" >> "$HOME/registered"
+        [ "$(wc -l < "$HOME/registered")" -gt 1 ] && printf '{"session":"run"}\n'
+    }
+    start_driver() {
+        printf '%s\n' "$3" > "$HOME/driver-token"
+    }
+    register_and_start http://127.0.0.1:1 key '{}'
 }
 
 load_launcher

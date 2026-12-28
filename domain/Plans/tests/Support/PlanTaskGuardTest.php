@@ -39,12 +39,58 @@ use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(PlanTaskGuard::class)]
 final class PlanTaskGuardTest extends EngineTestCase
 {
     use SeedsAssignments;
+    use CountsDatabaseQueries;
+
+    public function test_a_free_task_after_more_than_a_page_of_held_tasks_is_offered_and_started(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $this->actor();
+        $agent = $this->agentActor();
+        $held = $this->heldTaskOf($agent, 'First held task');
+        $plan = Plan::query()->sole();
+        $phase = $plan->phases()->sole();
+        $heldIds = [$held->id];
+
+        for ($number = 1; $number <= 50; $number++) {
+            $task = $this->taskOf($agent, "Held task {$number}", TaskPriority::High);
+            $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
+            $heldIds[] = $task->id;
+        }
+
+        $guard = app(PlanTaskGuard::class);
+        $one = $this->queriesOn('plans', fn (): array => $guard->heldIds([$held->id]));
+        $many = $this->queriesOn('plans', fn (): array => $guard->heldIds(array_slice($heldIds, 0, 50)));
+
+        $this->assertCount(1, $one);
+        $this->assertCount(count($one), $many);
+        $this->assertCount(50, $guard->heldIds(array_slice($heldIds, 0, 50)));
+
+        $free = $this->taskOf($agent, 'Free task');
+        $refusal = $this->hookOf($agent, 'Stop')->reason->getOrElse('');
+
+        $this->assertStringContainsString($free->id, $refusal);
+        $this->assertStringNotContainsString($held->id, $refusal);
+
+        $first = $this->taskOf($agent, 'Task to finish');
+        $this->moveTo($first, TaskStatus::Started);
+        $this->moveTo($first, TaskStatus::Completed);
+
+        $notice = $this->toolRequestOf($agent)->context->getOrElse('');
+        $this->assertStringContainsString($free->id, $notice);
+
+        $handedOut = $this->hookOf($agent, 'PostToolUse')->context->getOrElse('');
+        $this->assertStringContainsString($free->id, $handedOut);
+        $this->assertSame(TaskStatus::Started, Task::query()->findOrFail($free->id)->status);
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($held->id)->status);
+    }
 
     public function test_stop_notice_and_start_name_the_free_task_and_never_one_of_an_unapproved_plan(): void
     {

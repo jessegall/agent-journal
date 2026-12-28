@@ -261,5 +261,37 @@
         "output": "",
         "error": "",
         "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "up",
+            "-d",
+            "--no-deps",
+            "--force-recreate",
+            "--wait",
+            "--wait-timeout",
+            "@ANY@",
+            "agent-docker"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "up",
+            "-d",
+            "--no-deps",
+            "--force-recreate",
+            "--wait",
+            "--wait-timeout",
+            "@ANY@",
+            "signals"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
     }
 ]

@@ -89,6 +89,18 @@ publish_machine_offline() {
         mv -f "$state/dashboard.next" "$state/dashboard.json"
 }
 
+# A run whose move ended takes turns again. An online answer lists every run that still moves or stops.
+resume_unmoved_runs() {
+    local marker folder
+    for marker in "$state/runs/"*/snapshot-requested; do
+        [ -f "$marker" ] || continue
+        folder=${marker%/*}
+        jq -e --arg run "${folder##*/}" '.status == "online" and ((.snapshotRuns + .stops) | index($run) | not)' \
+            "$reply_file" > /dev/null || continue
+        rm -f -- "$marker" "$folder/move-snapshot-sent" "$folder/move-snapshot-at"
+    done
+}
+
 serve_machine_reply() {
     local limit pending run
     while IFS= read -r run; do
@@ -99,6 +111,7 @@ serve_machine_reply() {
     jq -r '.snapshotRuns[]? | select(test("^[0-9a-z]{26}$"))' "$reply_file" | while IFS= read -r run; do
         [ ! -d "$state/runs/$run" ] || : > "$state/runs/$run/snapshot-requested"
     done
+    resume_unmoved_runs
     jq -r '.prepared[]? | select(test("^[0-9a-z]{26}$"))' "$reply_file" | while IFS= read -r run; do
         [ ! -d "$state/runs/$run" ] || : > "$state/runs/$run/prepare-received"
     done

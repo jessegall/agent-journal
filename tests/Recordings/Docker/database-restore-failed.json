@@ -1,0 +1,26 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "exec",
+            "-T",
+            "-e",
+            "PGOPTIONS=--client-min-messages=warning",
+            "postgres",
+            "psql",
+            "-q",
+            "-X",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-U",
+            "journal",
+            "-d",
+            "postgres",
+            "-c",
+            "DROP DATABASE IF EXISTS \"journal_restored\""
+        ],
+        "output": "",
+        "error": "could not connect to server\n",
+        "exit": 1
+    }
+]

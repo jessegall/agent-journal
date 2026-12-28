@@ -69,14 +69,6 @@ begin_update() {
     clear_work "$1"
 }
 
-drop_lock_at_exit() {
-    # shellcheck disable=SC2064
-    trap "drop_lock '$1'" EXIT
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
-    trap 'exit 129' HUP
-}
-
 # Unpacks the branch's newest release beside the installed one and notes its commit; ends here when it runs already.
 download_candidate() {
     local tip
@@ -211,7 +203,7 @@ clear_work() {
 # An earlier update that died leaves its phase and its work folder. Once it wrote the commit it went to, the new release
 # holds and only its work goes; before that, its files and images go back to the release .installed-commit names.
 recover_interrupted_update() {
-    local target
+    local target pending= restart=
     [ -z "$3" ] || print_text update.earlier_stopped phase "$3" commit "$2"
     target=$(cat "$1/target" 2>/dev/null || true)
     if [ -n "$target" ] && [ "$target" = "$2" ]; then
@@ -219,10 +211,18 @@ recover_interrupted_update() {
     elif [ -d "$1/previous" ]; then
         restore_images "$1"
         restore_previous "$1"
-        restore_database "$1"
-        docker compose up -d >/dev/null 2>&1 || print_text update.services_not_restarted >&2
+        restart=yes
     fi
-    [ -z "$3" ] || release_new_work
+    [ ! -f "$1/dump" ] || pending=yes
+    restore_database "$1" || return 1
+    if [ -n "$pending$restart" ]; then
+        # Without a phase an earlier run put the files back and only the database was left.
+        case ${3:-start of an earlier run} in
+            'start '*) restart_old_release "$1" ;;
+            *) docker compose up -d >/dev/null 2>&1 ;;
+        esac || print_text update.services_not_restarted >&2
+    fi
+    [ -z "$3$pending" ] || release_new_work
 }
 
 # Puts the work folder's previous release back in place of the candidate that was swapped in.
@@ -356,6 +356,7 @@ restore_database() {
         print_text update.database_back >&2
     else
         print_text update.database_not_back file "$dump" >&2
+        return 1
     fi
     rm -f "$1/dump"
 }
@@ -399,11 +400,35 @@ start_services() {
     roll_app "$seconds" || abort_update "$1" "$(print_text update.app_unhealthy)" restart
     # Containers of a service the release no longer has stop and go, so a dropped service never keeps running.
     docker compose up -d --remove-orphans || abort_update "$1" "$(print_text update.services_not_started)" restart
+    recreate_changed_services "$1/previous" || abort_update "$1" "$(print_text update.services_not_started)" restart
     rm -f "$1/dump"
     release_new_work
     wait_for_up "http://127.0.0.1:${port:-54700}" "$seconds" ||
         abort_update "$1" "$(print_text update.journal_silent port "${port:-54700}")" restart
 }
+
+# Makes anew each service whose mounted files differ from those of the release in the given folder. A container keeps
+# the folder it started with, which the swap moved away, and Compose leaves it when only such a file changed.
+recreate_changed_services() {
+    recreate_if_changed "$1" agent-docker .docker/agent/dockerd.sh .docker/agent/subuid .docker/agent/subgid \
+        installer/helm/journal/files/lib/agents-network.sh || return 1
+    recreate_if_changed "$1" signals .docker/signals/start.sh
+}
+
+# Makes the service anew when one of these files is not what the release in the other folder holds.
+recreate_if_changed() {
+    local other=$1 service=$2
+    shift 2
+    [ "$(mark_files "$other" "$@")" != "$(mark_files . "$@")" ] || return 0
+    docker compose up -d --no-deps --force-recreate --wait --wait-timeout "${JOURNAL_UPDATE_WAIT:-600}" "$service"
+}
+
+# A mark for what the files in a folder hold; a file that is missing counts as empty.
+mark_files() (
+    cd "$1" || exit 1
+    shift
+    cat "$@" 2>/dev/null | cksum
+)
 
 # Starts the new app beside the running one and stops the old one once the new one is healthy, so the front door always
 # has an app to pass a request to; a journal whose app does not run yet starts it with the other services.
@@ -444,13 +469,19 @@ abort_update() {
     print_text update.failed reason "$2" >&2
     restore_images "$1"
     [ ! -d "$1/previous" ] || restore_previous "$1"
-    restore_database "$1"
+    restore_database "$1" || exit 1
+    clear_old_dumps backups
     print_text update.old_release_back commit "$(read_installed_commit)" >&2
     if [ -n "${3:-}" ]; then
-        docker compose up -d >/dev/null 2>&1 || print_text update.services_not_restarted >&2
+        restart_old_release "$1" || print_text update.services_not_restarted >&2
     fi
     release_new_work
     exit 1
+}
+
+# Starts the services of the release that was put back, making anew those that run on files of the one given up.
+restart_old_release() {
+    docker compose up -d >/dev/null 2>&1 && recreate_changed_services "$1/failed" >/dev/null 2>&1
 }
 
 # Tags each image the update built back to the one it replaced.

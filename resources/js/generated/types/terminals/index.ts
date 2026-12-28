@@ -111,6 +111,8 @@ readonly destinationId: string,
 readonly requestedAt: string,
 readonly useSavedSnapshot: boolean,
 readonly snapshot: string | null,
+readonly previousState: MachineAgentState,
+readonly refusedSince: string | null,
 };
 export type MachinePreparationData = {
 readonly runId: string,

@@ -32,4 +32,21 @@ final readonly class PlanTaskGuard implements TaskStartGuard
                 new Some(__('plans.prompts.refused.not_approved')),
             ));
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function heldIds(array $taskIds): array
+    {
+        $plans = Plan::query()
+            ->holdingTask(...$taskIds)
+            ->withStatuses(PlanStatus::Draft, PlanStatus::AwaitingApproval)
+            ->with('phaseTasks')
+            ->get();
+
+        $inPlans = $plans->flatMap(static fn (Plan $plan): array => $plan->taskIds())->all();
+
+        return array_values(array_intersect($taskIds, $inPlans));
+    }
 }

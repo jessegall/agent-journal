@@ -31,7 +31,7 @@ final readonly class JoinChoiceReader
         $addedCounts = self::countsAddedTo($tag, $viewer);
         $choices = [];
 
-        foreach (Tag::query()->mostUsedFirst($viewer)->whereKeyNot($tag->id)->get() as $other) {
+        foreach (Tag::query()->mostUsedFirst($viewer)->whereKeyNot($tag->id)->inParts() as $other) {
             $added = Option::fromArraysValue($addedCounts, $other->id)->getOrElse(0);
 
             $choices[] = JoinChoiceData::from([
@@ -72,6 +72,8 @@ final readonly class JoinChoiceReader
             ->shownTo($viewer)
             ->withoutTag($tag->id)
             ->countedByTag()
+            ->orderBy('tag_id')
+            ->inParts()
             ->pluck('tagged_records_count', 'tag_id')
             ->all();
     }

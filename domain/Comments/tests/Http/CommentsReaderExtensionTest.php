@@ -14,6 +14,8 @@ use Domain\Comments\Events\CommentEvent;
 use Domain\Comments\Http\CommentsReaderExtension;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Tests\Support\CommentsOnBookmark;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
@@ -83,7 +85,8 @@ final class CommentsReaderExtensionTest extends EngineTestCase
     public function test_a_record_that_takes_no_comments_shows_only_those_written_on_it(): void
     {
         $user = $this->actor();
-        $record = "agent:{$this->agentActor()->actorId()}";
+        $filters = AgentFilters::forActors($this->agentActor()->actorId());
+        $record = "agent:{$this->domain(AgentsApi::class)->findFirst($filters)->get()->id}";
         $extension = $this->app->make(CommentsReaderExtension::class);
         $reader = RecordReaderData::titled('An agent');
 

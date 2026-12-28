@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\RunEvery;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
-use Illuminate\Contracts\Queue\Queue;
+use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -21,7 +21,7 @@ final class ExchangeStarter implements BusMessage, ShouldQueue
     /**
      * Plans the questions; nothing in a journal that shares no chat.
      */
-    public function handle(LinkedJournalsCache $links, Queue $queue): void
+    public function handle(LinkedJournalsCache $links, Factory $queues): void
     {
         if (! $links->isAnyLinked()) {
             return;
@@ -29,7 +29,9 @@ final class ExchangeStarter implements BusMessage, ShouldQueue
 
         foreach (JournalLink::query()->withHostToReach()->get() as $link) {
             foreach ($link->triesIn(now()) as $seconds) {
-                $queue->later($seconds, new ExchangeWithHost($link->id));
+                $job = new ExchangeWithHost($link->id);
+
+                $queues->connection($job->connection)->later($seconds, $job);
             }
         }
     }

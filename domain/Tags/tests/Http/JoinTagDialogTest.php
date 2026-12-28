@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tags\Tests\Http;
 
+use App\Engine\Domains\QueryLimit;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Http\Data\DialogReferenceData;
 use Domain\Tags\Http\Dialogs\JoinTagDialog;
 use Domain\Tags\Models\Tag;
@@ -16,6 +18,21 @@ use Tests\Support\EngineTestCase;
 final class JoinTagDialogTest extends EngineTestCase
 {
     use SeedsTags;
+
+    public function test_the_dialog_shows_more_choices_than_one_query_can_return(): void
+    {
+        $this->actor();
+        $tag = $this->tag('parcels', $this->bookmarkReference());
+        $this->manyTags($this->bookmarkReference(), QueryLimit::MOST_RECORDS + 1);
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+
+        $reference = DialogReferenceData::forRecord(JoinTagDialog::class, $tag->id);
+
+        $this->assertDialog('/tags', $reference,
+            fn (AssertableInertia $dialog) => $dialog
+                ->has('dialog.choices', 501)
+                ->where('dialog.choices.0.joinedCount', 2));
+    }
 
     public function test_each_other_tag_says_how_many_records_it_has_after_the_join_which_leads_to_its_page(): void
     {

@@ -46,6 +46,7 @@ lib/claude-login.sh	resources/terminal-drivers/claude/lib/claude-login.sh
 lib/claude-settings.sh	resources/terminal-drivers/claude/lib/claude-settings.sh
 lib/clean-copy.sh	domain/Terminals/resources/terminal/lib/clean-copy.sh
 lib/client-update.sh	domain/Terminals/resources/terminal/lib/client-update.sh
+lib/clone-folder.pl	domain/Terminals/resources/terminal/lib/clone-folder.pl
 lib/command-memory.sh	resources/terminal/lib/command-memory.sh
 lib/command-times.sh	resources/terminal/lib/command-times.sh
 lib/connection-check.sh	domain/Terminals/resources/terminal/lib/connection-check.sh

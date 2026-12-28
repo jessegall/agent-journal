@@ -1,6 +1,6 @@
 [
     {
-        "arguments": ["compose", "up", "-d", "--no-deps", "machine-connect"],
+        "arguments": ["compose", "up", "-d", "--no-deps", "--force-recreate", "machine-connect"],
         "output": "",
         "error": "",
         "exit": 0

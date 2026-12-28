@@ -90,6 +90,23 @@ older_ones() {
     remove_old_clients "$folder"
 }
 
+# Two versions were fetched before the yes is taken back; prints what a terminal on the first goes on with, then and
+# once the user says yes again.
+taken_back_after_fetch() {
+    local folder
+    keep_always "$ORIGIN"
+    folder=$(print_updates_folder "$ORIGIN")
+    for name in a b; do
+        mkdir -p "$folder/$(name_of "$name")"
+        cp "$RELEASE/domain/Terminals/resources/terminal/run-newest.sh" "$folder/$(name_of "$name")/"
+        use_client "$folder" "$(name_of "$name")"
+    done
+    forget_always "$ORIGIN"
+    print_newest_client "$ORIGIN" "$folder/$(name_of a)" >&2
+    keep_always "$ORIGIN"
+    print_newest_client "$ORIGIN" "$folder/$(name_of a)" >&2
+}
+
 name_of() {
     printf "%064d" 0 | tr 0 "$1"
 }

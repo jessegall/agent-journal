@@ -7,6 +7,9 @@ set -eu
 # The ref that marks the commit a separate copy was made at.
 COPY_START=refs/journal/start
 
+# Git writes who made a branch. Without a name it looks up that of the machine, and waits seconds where there is no network.
+export GIT_COMMITTER_NAME=Journal GIT_COMMITTER_EMAIL=journal@localhost
+
 # Where a worktree's repository is seen, the same in every container that sees the worktree.
 COMMON=${COMMON:-/projects/common/.git}
 

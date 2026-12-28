@@ -159,7 +159,8 @@ services:
             journal.role: Machine connections
         image: ${COMPOSE_PROJECT_NAME}-web
         restart: unless-stopped
-        # The folder and not the one file: an update puts a new file in its place, which a mounted file never shows.
+        # The folder and not the one file: a checkout puts a new file in its place, which a mounted file never shows.
+        # update.sh puts a new folder in its place, so the round on the host then makes the door anew.
         command: [caddy, run, --config, /etc/caddy/ConnectCaddyfile, --adapter, caddyfile, --watch]
         ports:
             - "${MACHINE_CONNECT_IPV4:-127.0.0.1}:54719:54719"

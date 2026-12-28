@@ -1,8 +1,10 @@
 # Makes or restores a bundle for one branch. The source and destination keep their checked-out branches.
 
+# Git with nothing of this script's environment. It gets a name for what it writes down, as it would look up that of the
+# machine, and wait seconds where there is no network.
 bundle_git() {
     env -i PATH="$PATH" HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
-        GIT_ALLOW_PROTOCOL=file git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c gc.auto=0 \
+        GIT_COMMITTER_NAME=Journal GIT_COMMITTER_EMAIL=journal@localhost GIT_ALLOW_PROTOCOL=file git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c gc.auto=0 \
         -c credential.helper= -c safe.directory='*' "$@"
 }
 

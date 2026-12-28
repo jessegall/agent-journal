@@ -10,6 +10,7 @@ main() {
     cd "$folder"
     load_libraries
     is_installation "$folder" || exit 1
+    take_update_lock "$folder"
     project=$(read_setting COMPOSE_PROJECT_NAME)
     if runs_in_cluster "$folder"; then
         load_cluster_libraries
@@ -28,6 +29,8 @@ load_libraries() {
     # shellcheck disable=SC1091
     . scripts/lib/settings.sh
     # shellcheck disable=SC1091
+    . scripts/lib/lock.sh
+    # shellcheck disable=SC1091
     . scripts/lib/docker-removal.sh
     # shellcheck disable=SC1091
     . scripts/lib/updater-removal.sh
@@ -40,6 +43,14 @@ load_libraries() {
 # Only a folder the installer made is removed: it holds the commit it installed and the services it runs.
 is_installation() {
     [ -f "$1/.installed-commit" ] && [ -f "$1/compose.yaml" ]
+}
+
+# Holds the lock of update.sh until this ends, as an update beside it could start the services again; ends here while
+# an update holds it. The lock goes with the folder.
+take_update_lock() {
+    mkdir -p "$1/.update"
+    acquire_lock "$1/.update/lock" || exit 3
+    drop_lock_at_exit "$1/.update/lock"
 }
 
 # What the services wrote in the folder is root's, which a user who is not root could not remove.

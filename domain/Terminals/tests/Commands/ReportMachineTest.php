@@ -4,12 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
+use Domain\Projects\Commands\RecordProjectBundle\RecordProjectBundleCommand;
 use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
 use Domain\Terminals\Data\MachineReadingData;
 use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Enums\MachineStatus;
 use Domain\Terminals\Models\Machine;
 use Domain\Terminals\Models\MachineAgent;
+use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Resources\MachineResource;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -76,6 +86,46 @@ final class ReportMachineTest extends EngineTestCase
         $this->travel(2)->minutes();
 
         $this->assertSame(MachineStatus::Online, $this->dispatch($original)->status);
+    }
+
+    public function test_a_refused_copy_ends_the_run_and_frees_the_machine(): void
+    {
+        $parent = $this->startedChat();
+        $machine = $this->onlineMachine();
+        $start = $this->startOnMachine($machine, $parent);
+        $started = $this->asActor($parent->actorId, fn () => $this->dispatch($start));
+        $agents = $this->domain(AgentsApi::class);
+        $parentAgent = $agents->findFirst(AgentFilters::forActors($parent->actorId))->get();
+        $childAgent = $agents->findFirst(AgentFilters::forActors($started->agentActorId))->get();
+        $digest = hash('sha256', 'Read the project');
+        $receipt = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
+        $this->asActor($parent->actorId, fn () => $agents->assign(
+            $parentAgent->id,
+            $childAgent->id,
+            $started->inbox->id,
+            'Read the project',
+            $receipt,
+        ));
+        $work = MachineAgent::query()->sole();
+        $bundleId = $work->outbound_bundle_id->get();
+        $this->dispatch(new RecordProjectBundleCommand($work->project_id, $bundleId));
+
+        $reply = $this->dispatch($this->poll($machine));
+        $run = $this->app->make(DriverRunStore::class)->findById($work->run_id)->get();
+        $chat = TerminalChat::findById($work->terminal_chat_id)->get();
+
+        $this->assertTrue($run->isEnded);
+        $this->assertFalse($chat->is_connected);
+        $this->assertSame(0, $reply->room->agents);
+        $this->assertSame(MachineAgentState::Refused, $work->refresh()->state);
+        $this->assertTrue($work->ended_at->isDefined());
+
+        $this->assertSame(0, $this->dispatch($this->poll($machine))->room->agents);
+        $messages = $this->domain(InboxesApi::class)->findMessages(
+            MessageFilters::inInbox($started->inbox->id),
+            new MessageHeaders(),
+        );
+        $this->assertCount(1, $messages->where('actorId', $started->agentActorId));
     }
 
     #[WritesRecords('Completion of file preparation for a reserved machine run')]

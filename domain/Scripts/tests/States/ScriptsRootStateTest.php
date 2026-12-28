@@ -30,8 +30,11 @@ use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\States\ScriptsRootState;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use PDOException;
+use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -257,6 +260,46 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertNotContains(self::TODO_BODY, $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
         $this->assertContains(self::TASK_TITLE, $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
         $this->assertContains(self::TODO_BODY, $this->bodiesWrittenBy($inbox->id, $colleague->actorId()));
+    }
+
+    public function test_a_database_failure_in_a_guard_reaches_the_command_bus(): void
+    {
+        $writer = $this->actor();
+        $inbox = $this->openInbox('Team', [$writer]);
+        $this->createStoreGuard();
+
+        $reads = 0;
+        DB::listen(static function (QueryExecuted $query) use (&$reads): void {
+            if (str_contains($query->sql, 'script_store_values') && ++$reads === 1) {
+                throw new PDOException('Serialization failure', 40001);
+            }
+        });
+
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->assertThrows(fn () => $inboxes->send($inbox->id, self::TASK_TITLE), PDOException::class);
+        $inboxes->send($inbox->id, self::TASK_TITLE);
+
+        $this->assertSame(2, $reads);
+        $this->assertSame([self::TASK_TITLE], $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
+    }
+
+    public function test_a_non_database_failure_in_a_guard_refuses_the_command(): void
+    {
+        $writer = $this->actor();
+        $inbox = $this->openInbox('Team', [$writer]);
+        $this->createStoreGuard();
+
+        DB::listen(static function (QueryExecuted $query): void {
+            if (str_contains($query->sql, 'script_store_values')) {
+                throw new RuntimeException('Guard failed');
+            }
+        });
+
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->assertThrows(fn () => $inboxes->send($inbox->id, self::TASK_TITLE), CommandRefusedByState::class);
+        $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
     }
 
     public function test_a_user_gets_the_scripts_root_alone_while_an_agent_keeps_its_roots(): void
@@ -650,6 +693,26 @@ final class ScriptsRootStateTest extends EngineTestCase
         $states = ActorFrame::query()->forActor($actorId)->forTypes(['scripts.hooks', 'scripts.stop'])->count();
 
         $this->assertSame(2, $states);
+    }
+
+    /**
+     * Saves a message guard that reads a store.
+     */
+    private function createStoreGuard(): void
+    {
+        $source = <<<'SCRIPT'
+            USE Journal.Inboxes.Hooks
+
+            GLOBAL SCOPE Journal.Actors.Scope.Me
+
+            LOCAL STORE runs = 0
+
+            ON CreateMessageRequested AS hook
+              REQUIRE runs IS 0
+            END
+            SCRIPT;
+
+        $this->dispatch(new CreateScriptCommand(new None(), CreateScriptData::new(name: 'Guard', source: $source)));
     }
 
     /**

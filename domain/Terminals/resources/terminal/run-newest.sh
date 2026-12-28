@@ -6,7 +6,7 @@ set -eu
 
 # It runs around every hook, so the shell does all of it itself and starts no program.
 main() {
-    local script=$1 clients=${0%/*} newest='' origin='' rest folder
+    local script=$1 clients=${0%/*} newest='' origin='' rest folder reader
     shift
     [ ! -f "${JOURNAL_ORIGIN_FILE:-}" ] || read -r origin < "$JOURNAL_ORIGIN_FILE" || :
     # The clients an address sent lie under it, with a dash for each character that is no letter or number.
@@ -20,10 +20,20 @@ main() {
         rest=${rest#?}
     done
     ! is_always_taken "$folder" "$origin" || clients=$folder
-    [ ! -f "$clients/current" ] || read -r newest < "$clients/current" || :
+    [ ! -f "$clients/current" ] || is_sent_without_yes "$clients" "$origin" || read -r newest < "$clients/current" || :
     newest=$clients/$newest
     # Without the newest one the terminal goes on with the client it was started with.
     [ -f "$newest/$script" ] || newest=${JOURNAL_BUNDLE:?}
+    # A running driver retains the reader it started with. Move client-owned readers with the hook; leave other paths alone.
+    case "${JOURNAL_CONTEXT_USAGE_READER:-}" in
+        "${JOURNAL_BUNDLE:-}"/claude-context-usage.jq | "${JOURNAL_BUNDLE:-}"/codex-context-usage.jq)
+            reader=$newest/${JOURNAL_CONTEXT_USAGE_READER##*/}
+            if [ -f "$reader" ]; then
+                JOURNAL_CONTEXT_USAGE_READER=$reader
+                export JOURNAL_CONTEXT_USAGE_READER
+            fi
+            ;;
+    esac
     JOURNAL_BUNDLE=$newest
     export JOURNAL_BUNDLE
     exec sh "$newest/$script" "$@"
@@ -36,6 +46,12 @@ is_always_taken() {
     [ -n "$2" ] && [ -f "$1/current" ] && [ -f "$1/always" ] || return 1
     read -r always < "$1/always" || :
     [ "$always" = "$2" ]
+}
+
+# Whether the folder holds the clients a journal sent, while this terminal may not take newer ones from it:
+# is_sent_without_yes <folder> <origin>
+is_sent_without_yes() {
+    case "$1" in */journals/*) ! is_always_taken "$1" "$2" ;; *) return 1 ;; esac
 }
 
 main "$@"

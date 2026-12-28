@@ -17,6 +17,7 @@ use Domain\Terminals\Support\MachineAddress;
 use Domain\Terminals\Support\MachineAgentList;
 use Domain\Terminals\Support\MachineProjectFiles;
 use Domain\Terminals\Support\MachineRunReceipts;
+use Domain\Terminals\Support\TerminalRunEnder;
 use Generator;
 
 /**
@@ -32,6 +33,7 @@ final readonly class ReportMachineHandler extends CommandHandler
         private MachineRunReceipts $receipts,
         private MachineWorkerFile $worker,
         private MachineAddress $address,
+        private TerminalRunEnder $ender,
     ) {}
 
     /**
@@ -53,7 +55,9 @@ final readonly class ReportMachineHandler extends CommandHandler
         $snapshotRuns = [];
 
         if ($status->is(MachineStatus::Online)) {
-            $this->files->refresh($resource);
+            foreach ($this->files->refresh($resource) as $run) {
+                $this->ender->end($run->startData()->token, __('terminals.machines.copy_refused'));
+            }
 
             $stopped = $this->receipts->confirmStops($resource, $command->reading);
 

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Tags\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Records\RecordReference;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
 use Domain\Tags\Data\TagRecordsData;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Resources\TagResource;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Fixtures\DockCards\Bookmark;
 use Tests\Support\Attributes\WritesRecords;
@@ -68,6 +70,35 @@ trait SeedsTags
         $this->dispatch(new TagRecordsCommand(TagRecordsData::new(array_values($records), [$name], isNew: true)));
 
         return Tag::query()->named($name)->sole()->asResource();
+    }
+
+    /**
+     * Adds more tags to a record than a single query can return.
+     */
+    #[WritesRecords('More tags than a test has time to create through commands.')]
+    private function manyTags(string $record, int $count): void
+    {
+        [$type, $recordId] = explode(':', $record);
+        $actorId = $this->app->make(CurrentActor::class)->actor()->actorId();
+        $tags = [];
+        $links = [];
+
+        foreach (range(1, $count) as $number) {
+            $id = (string) Str::ulid();
+            $name = "subject {$number}";
+            $tags[] = ['id' => $id, 'actor_id' => $actorId, 'name' => $name, 'key' => $name];
+            $links[] = [
+                'id' => (string) Str::ulid(),
+                'tag_id' => $id,
+                'actor_id' => $actorId,
+                'record_type' => $type,
+                'record_id' => $recordId,
+                'created_at' => now(),
+            ];
+        }
+
+        DB::table('tags')->insert($tags);
+        DB::table('tagged_records')->insert($links);
     }
 
     /**

@@ -169,7 +169,9 @@ final class Memory extends RootModel implements
      */
     public static function deleteAllFor(string $actorId): void
     {
-        self::query()->forActorId($actorId)->delete();
+        foreach (self::query()->forActorId($actorId)->inPartsById() as $memory) {
+            $memory->delete();
+        }
     }
 
     /**

@@ -19,4 +19,12 @@ interface TaskStartGuard
      * @return Option<TaskHold>
      */
     public function holdOf(string $taskId): Option;
+
+    /**
+     * The ids held back among the given tasks.
+     *
+     * @param  list<string>  $taskIds
+     * @return list<string>
+     */
+    public function heldIds(array $taskIds): array;
 }

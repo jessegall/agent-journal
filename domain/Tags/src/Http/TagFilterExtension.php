@@ -91,7 +91,7 @@ final readonly class TagFilterExtension implements ListFilterExtension
     {
         $recordIds = $records->clone()->reorder()->select($records->getModel()->getQualifiedKeyName());
 
-        return Tag::query()->usedIn($taggable, $recordIds, $chosenId)->get()->values()->all();
+        return Tag::query()->usedIn($taggable, $recordIds, $chosenId)->inParts()->collect()->values()->all();
     }
 
     /**

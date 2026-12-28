@@ -86,6 +86,17 @@ final class JournalUpdatesScriptTest extends EngineTestCase
         $this->assertSame([], $this->calls());
     }
 
+    public function test_files_fetched_before_the_yes_was_taken_back_are_not_placed(): void
+    {
+        $first = str_repeat('a', 64);
+        $second = str_repeat('b', 64);
+
+        $this->assertSame(
+            "{$this->folder()}/{$first}\n{$this->folder()}/{$second}\n",
+            $this->runStep('taken_back_after_fetch'),
+        );
+    }
+
     public function test_files_with_another_digest_are_not_used_and_asked_for_only_once(): void
     {
         $this->runStep('refused', ['DIGEST' => str_repeat('a', 64)]);

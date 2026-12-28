@@ -27,9 +27,17 @@ final readonly class ExchangeWithHost implements BusMessage, ShouldQueue
     /**
      * After how many seconds the link is free again when a worker was lost.
      */
-    private const int LOCK_SECONDS = 90;
+    private const int LOCK_SECONDS = 180;
 
-    public function __construct(public string $linkId) {}
+    public string $connection;
+
+    public int $timeout;
+
+    public function __construct(public string $linkId)
+    {
+        $this->connection = 'long';
+        $this->timeout = 150;
+    }
 
     /**
      * Exchanges, unless another worker does so now.

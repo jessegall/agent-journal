@@ -37,6 +37,11 @@ final readonly class MachineShares
     public const string AGENTS_AT_ONCE = 'engine.agents_at_once';
 
     /**
+     * The chosen number at once that stands for no limit: only the memory of the machine holds an agent back then.
+     */
+    public const int NO_LIMIT = 0;
+
+    /**
      * The bytes in a megabyte, the unit the memory settings count in.
      */
     public const int MEGABYTE = 1024 ** 2;
