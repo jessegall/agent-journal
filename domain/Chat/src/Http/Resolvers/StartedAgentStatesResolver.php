@@ -7,9 +7,7 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\StartedAgentStateData;
-use Domain\Chat\Entries\StartedAgentStateReader;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Chat\Support\ChildStatesReader;
 use Override;
 
 /**
@@ -19,16 +17,7 @@ use Override;
  */
 final readonly class StartedAgentStatesResolver implements PageResolver
 {
-    /**
-     * The most child agents that are read.
-     */
-    private const int CHILDREN_LIMIT = 40;
-
-    public function __construct(
-        private ConversationChat $chat,
-        private AgentsApi $agents,
-        private StartedAgentStateReader $states,
-    ) {}
+    public function __construct(private ConversationChat $chat, private ChildStatesReader $states) {}
 
     /**
      * {@inheritDoc}
@@ -38,9 +27,6 @@ final readonly class StartedAgentStatesResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $filters = AgentFilters::startedIn($this->chat->runSubject())->recentlyChanged();
-        $started = $this->agents->findMany($filters->limit(self::CHILDREN_LIMIT));
-
-        return array_values($this->states->statesOf($started->values()));
+        return $this->states->statesIn($this->chat->recordId());
     }
 }

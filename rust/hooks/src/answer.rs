@@ -18,7 +18,8 @@ use crate::digest::hash_of;
 use crate::given::without_given;
 use crate::hook::{Event, Hook, Program};
 use crate::reply::Reply;
-use crate::shell_line::{LineAnswer, RULES, Running, RunningLine, answer_to, learned_shapes};
+use crate::shell_line::{LineAnswer, RULES, Running, RunningLine, answer_to, fault_of_process, learned_shapes};
+use crate::tool::ToolType;
 use crate::waiting::{MOST_ATTEMPTS, until_handled};
 use crate::whole_line::WholeLine;
 
@@ -162,13 +163,19 @@ async fn ready_answer(request: &Request, provider: &str, body: &[u8]) -> laravel
 
 /// What becomes of the shell line in the hook; none without one, or when PHP has to look at it.
 async fn line_of(hook: &Hook) -> laravel::Result<Option<LineAnswer>> {
+    if hook.event == Event::ToolRequested && hook.tool.sort == ToolType::Journal {
+        let fault = hook.tool.input.get("command").and_then(Value::as_str).and_then(fault_of_process);
+
+        return Ok(Some(LineAnswer { fault, ..LineAnswer::default() }));
+    }
+
     let Some(command) = hook.command() else {
         return Ok(None);
     };
 
     // A line that is done was answered before it ran.
     if hook.event == Event::ToolFinished {
-        return Ok(Some(LineAnswer::Runs(RunningLine::default())));
+        return Ok(Some(LineAnswer::default()));
     }
 
     let running = Running {
@@ -224,10 +231,7 @@ impl Sending<'_> {
         }
 
         let refused_paths = self.refused_paths(run, &hook, &card).await?;
-        let findings = Findings {
-            is_line_refused: self.line.as_ref().map(|line| matches!(line, LineAnswer::Refused)),
-            refused_paths: refused_paths.as_deref(),
-        };
+        let findings = Findings { line: self.line.as_ref(), refused_paths: refused_paths.as_deref() };
         let Some(response) = card.response_to(&hook.tool, hook.event, findings) else {
             return Ok(Err(LeftToPhp::ForStates));
         };
@@ -270,12 +274,9 @@ impl Sending<'_> {
         Ok(Some(if reach.refuses(&outside) { outside.named } else { Vec::new() }))
     }
 
-    /// The line as it runs; none for a refused one, or a tool without a line.
+    /// The line as it runs; none for a tool without a line.
     fn running_line(&self) -> Option<&RunningLine> {
-        match &self.line {
-            Some(LineAnswer::Runs(line)) => Some(line),
-            _ => None,
-        }
+        self.line.as_ref().map(|line| &line.running)
     }
 
     /// What this sending got before; none when it is new.

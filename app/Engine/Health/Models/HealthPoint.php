@@ -11,6 +11,7 @@ use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Enums\HealthStatus;
 use App\Engine\Health\Resources\HealthPointResource;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
@@ -100,25 +101,30 @@ final class HealthPoint extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Keeps the reading in the point of these five minutes, which it makes when it is the first of them.
+     * The point of these five minutes with the reading in it: the newest one of its measure, or a new one after it. It
+     * is not written yet.
+     *
+     * @param  HealthReading  $reading
+     * @param  Option<self>  $newest
+     * @return self
      */
-    public static function record(HealthReading $reading): self
+    public static function of(HealthReading $reading, Option $newest = new None()): self
     {
         $startsAt = self::startOfNow();
-        $previous = self::query()->forMeasure($reading->measure)->newestFirst()->limit(1)->option();
-        $near = $previous->flatMap(static fn (self $last): Option => $last->near_since);
+        $near = $newest->flatMap(static fn (self $last): Option => $last->near_since);
 
-        $point = $previous->filter(static fn (self $last): bool => $last->starts_at->equalTo($startsAt))
+        $point = $newest->filter(static fn (self $last): bool => $last->starts_at->equalTo($startsAt))
             ->getOrCall(static fn (): self => new self());
 
         $point->fillFromData($reading);
 
+        $peakBefore = Option::fromValue($point->peak)->getOrElse($point->value);
+
+        $point->id ??= $point->newUniqueId();
         $point->starts_at = Carbon::instance($startsAt);
-        $point->peak = max($point->value, $point->peak ?? 0);
+        $point->peak = max($point->value, $peakBefore);
         $point->measured_at = now();
         $point->near_since = Option::when($point->isNearLimit(), $near->getOrElse(now()->toIso8601String()));
-
-        $point->save();
 
         return $point;
     }
@@ -141,6 +147,22 @@ final class HealthPoint extends RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * Writes the points in one query, however many there are.
+     *
+     * @param  list<self>  $points
+     */
+    public static function keepAll(array $points): void
+    {
+        $rows = array_map(static fn (self $point): array => $point->getAttributes(), $points);
+        $columns = array_fill_keys(array_keys(array_merge(...$rows)), null);
+
+        self::query()->upsert(
+            array_map(array_replace($columns, ?), $rows),
+            ['measure', 'starts_at'],
+        );
+    }
+
+    /**
      * Deletes the points that are older than they are kept.
      */
     public static function deleteOld(): void
@@ -151,11 +173,11 @@ final class HealthPoint extends RootModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether no measure was kept yet in this minute.
+     * Whether the measure was taken in this minute.
      */
-    public static function isFirstOfMinute(): bool
+    public function isOfThisMinute(): bool
     {
-        return ! self::query()->where('measured_at', '>=', now()->startOfMinute())->exists();
+        return $this->measured_at->greaterThanOrEqualTo(now()->startOfMinute());
     }
 
     /**
@@ -175,6 +197,21 @@ final class HealthPoint extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The newest point of each measure that is still read, by the name of the measure.
+     *
+     * @return array<string, self>
+     */
+    public static function newestByMeasure(): array
+    {
+        return self::query()
+            ->startedSince(self::startOfNow()->subMinutes(self::MINUTES))
+            ->inOrder()
+            ->get()
+            ->keyBy(static fn (self $point): string => $point->measure->value)
+            ->all();
+    }
 
     /**
      * How the measure stands while it has no alert.

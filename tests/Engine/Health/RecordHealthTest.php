@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Health;
 
 use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
+use App\Engine\Health\Dto\HealthReading;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Events\HealthAlertReturned;
 use App\Engine\Health\Events\HealthAlertShown;
@@ -12,6 +13,7 @@ use App\Engine\Health\Events\HealthAlertSolved;
 use App\Engine\Health\Events\HealthMeasured;
 use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Health\Models\HealthPoint;
+use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -49,6 +51,27 @@ final class RecordHealthTest extends EngineTestCase
         $this->measure(HealthMeasure::Queue, 5);
 
         $this->assertSame([20.0, 5.0], HealthPoint::query()->inOrder()->pluck('value')->all());
+    }
+
+    public function test_a_round_costs_the_same_few_queries_however_many_measures_there_are(): void
+    {
+        $readings = array_map(
+            static fn (HealthMeasure $measure): HealthReading => new HealthReading($measure, value: 10, limit: 100),
+            array_slice(HealthMeasure::cases(), 0, 10),
+        );
+
+        $this->dispatch(new RecordHealthCommand($readings));
+
+        $this->travel(10)->seconds();
+
+        DB::enableQueryLog();
+
+        $this->dispatch(new RecordHealthCommand($readings));
+
+        $ofHealth = preg_grep('/"health_/', array_column(DB::getQueryLog(), 'query'));
+
+        $this->assertCount(3, $ofHealth);
+        $this->assertDatabaseCount('health_points', 10);
     }
 
     public function test_points_are_kept_for_six_hours(): void

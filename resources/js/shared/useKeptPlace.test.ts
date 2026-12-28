@@ -188,4 +188,14 @@ describe("useKeptPlace", () => {
 
         expect(element.scrollTop).toBe(260);
     });
+
+    it("measures only the rows near the view, however long the list is", async () => {
+        const { scrollTo } = await mountRows(Array.from({ length: 200 }, (_, index) => `${index}`));
+        const measured = vi.spyOn(HTMLParagraphElement.prototype, "getBoundingClientRect");
+
+        scrollTo(100 * ROW_HEIGHT);
+
+        expect(measured.mock.calls.length).toBeLessThan(60);
+        measured.mockRestore();
+    });
 });

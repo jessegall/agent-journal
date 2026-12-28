@@ -10,7 +10,10 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Drivers\Accounts\Events\AccountEvent;
+use App\Engine\Drivers\Accounts\Events\AccountCreated;
+use App\Engine\Drivers\Accounts\Events\AccountDeleted;
+use App\Engine\Drivers\Accounts\Events\AccountRenewed;
+use App\Engine\Drivers\Accounts\Events\AccountUpdated;
 use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use App\Engine\Drivers\Contracts\StartPreparationEvent;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
@@ -321,7 +324,10 @@ final readonly class AgentsDomain implements Domain
     public function listeners(): array
     {
         return [
-            AccountEvent::class => [MoveAgentsWithoutAccount::class],
+            AccountCreated::class => [MoveAgentsWithoutAccount::class],
+            AccountUpdated::class => [MoveAgentsWithoutAccount::class],
+            AccountRenewed::class => [MoveAgentsWithoutAccount::class],
+            AccountDeleted::class => [MoveAgentsWithoutAccount::class],
             ActorRetired::class => [ForgetRetiredAgent::class],
             BackgroundProcessEnded::class => [ReplyAfterCommandsEnded::class],
             ProcessLineMeasured::class => [NoticeProcessLine::class],

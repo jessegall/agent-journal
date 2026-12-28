@@ -48,6 +48,34 @@ final class RestartOnChangeScriptTest extends EngineTestCase
         File::deleteDirectory($folder);
     }
 
+    public function test_a_look_that_finds_nothing_starts_no_program_but_the_pause(): void
+    {
+        $folder = $this->makeCheckout();
+
+        File::ensureDirectoryExists("{$folder}/bin");
+
+        foreach (['cat', 'sed', 'tail', 'find', 'grep', 'sleep'] as $program) {
+            $script = "#!/bin/sh\necho {$program} >> '{$folder}/programs'\nexec /bin/sleep 0.05\n";
+
+            File::put("{$folder}/bin/{$program}", $script);
+
+            File::chmod("{$folder}/bin/{$program}", 0755);
+        }
+
+        File::put("{$folder}/storage/installation/updates/hot-reload", "off\n");
+
+        Process::path($folder)
+            ->env(['PATH' => "{$folder}/bin:".getenv('PATH')])
+            ->run(['timeout', '1', 'sh', base_path('.docker/dev/restart-on-change.sh'), 'php', '-r', 'usleep(3000000);']);
+
+        $started = file("{$folder}/programs", FILE_IGNORE_NEW_LINES);
+
+        $this->assertGreaterThan(5, count($started));
+        $this->assertSame(['sleep'], array_values(array_unique(array_slice($started, 3))));
+
+        File::deleteDirectory($folder);
+    }
+
     /**
      * A new folder with the folders the watcher looks in, a lock file and the updates folder.
      */
@@ -60,6 +88,7 @@ final class RestartOnChangeScriptTest extends EngineTestCase
         }
 
         File::ensureDirectoryExists("{$folder}/storage/installation/updates");
+
         File::put("{$folder}/composer.lock", '{}');
 
         return $folder;

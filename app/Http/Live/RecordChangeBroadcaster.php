@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Live;
 
+use App\Engine\Actors\UserReader;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Models\User;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -23,6 +23,7 @@ final readonly class RecordChangeBroadcaster
         private Dispatcher $events,
         private LiveGroupCollector $pending,
         private RaisedGroupCollector $raised,
+        private UserReader $users,
     ) {}
 
     /**
@@ -49,11 +50,9 @@ final readonly class RecordChangeBroadcaster
             return;
         }
 
-        foreach (User::query()->pluck('id')->chunk(self::MOST_CHANNELS) as $userIds) {
+        foreach (array_chunk($this->users->ids(), self::MOST_CHANNELS) as $userIds) {
             foreach ($groups as $group) {
-                $receivers = $userIds->map(strval(...))->values()->all();
-
-                $this->events->dispatch(new RecordsChanged($receivers, $group, $this->raised->actionId));
+                $this->events->dispatch(new RecordsChanged($userIds, $group, $this->raised->actionId));
             }
         }
     }

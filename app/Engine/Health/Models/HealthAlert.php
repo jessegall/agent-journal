@@ -206,6 +206,16 @@ final class HealthAlert extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The alerts that stand open, by the name of their measure.
+     *
+     * @return array<string, self>
+     */
+    public static function openByMeasure(): array
+    {
+        return self::query()->open()->get()->keyBy(static fn (self $alert): string => $alert->measure->value)->all();
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

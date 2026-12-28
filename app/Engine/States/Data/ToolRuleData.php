@@ -46,6 +46,7 @@ final class ToolRuleData extends JournalData
      * @param  Option<string>  $text  why the tool is refused, or what the agent reads with it; none for a rule that says nothing
      * @param  Option<string>  $key  the name by which the state knows a text again once the agent has it
      * @param  Option<FolderReachData>  $reach  where the agent may go, for a rule that keeps it in its folder
+     * @param  Option<LineRefusalsData>  $lineRefusals  why a shell line is refused, for a rule about one
      */
     public function __construct(
         public readonly ToolRuleType $type,
@@ -54,6 +55,8 @@ final class ToolRuleData extends JournalData
         public readonly Option $key = new None(),
         #[WithCast(OptionCast::class, FolderReachData::class)]
         public readonly Option $reach = new None(),
+        #[WithCast(OptionCast::class, LineRefusalsData::class)]
+        public readonly Option $lineRefusals = new None(),
     ) {}
 
     // ----------[ Constructors ]----------
@@ -107,12 +110,31 @@ final class ToolRuleData extends JournalData
     }
 
     /**
-     * The rule for the shell tool: its line has to be read, runs in the wrapper, and is refused with the text when it
-     * belongs in a process.
+     * The rule for the shell tool: its line has to be read, runs in the wrapper, and is refused for each reason with a text.
      */
-    public static function shellLine(string $refusal): self
+    public static function shellLine(LineRefusalsData $refusals): self
     {
-        return new self(ToolRuleType::ShellLine, ToolConditionData::ofTypes(ToolType::Shell), new Some($refusal));
+        return self::ofLine(ToolConditionData::ofTypes(ToolType::Shell), $refusals);
+    }
+
+    /**
+     * The rule for the tools of the journal with these names, which start a command as a process.
+     *
+     * @param  non-empty-list<string>  $names
+     * @param  LineRefusalsData  $refusals
+     * @return self
+     */
+    public static function processLine(array $names, LineRefusalsData $refusals): self
+    {
+        return self::ofLine(ToolConditionData::ofJournalTools($names), $refusals);
+    }
+
+    /**
+     * The rule for a line of the shell, under the condition.
+     */
+    private static function ofLine(ToolConditionData $condition, LineRefusalsData $refusals): self
+    {
+        return new self(ToolRuleType::ShellLine, $condition, lineRefusals: new Some($refusals));
     }
 
     /**

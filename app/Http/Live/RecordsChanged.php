@@ -7,7 +7,7 @@ namespace App\Http\Live;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
@@ -15,8 +15,10 @@ use Override;
  * The broadcast that records of one event group changed, such as NoteEvent, sent to the channels of its users. A
  * broadcast that cannot be sent is reported and stops no work.
  */
-final readonly class RecordsChanged implements ShouldBroadcastNow, ShouldRescue
+final readonly class RecordsChanged implements ShouldBroadcast, ShouldRescue
 {
+    use BroadcastsAfterAnswer;
+
     /**
      * @param  list<string>  $userIds
      * @param  string  $group

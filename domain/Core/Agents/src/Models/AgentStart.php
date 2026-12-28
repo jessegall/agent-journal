@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\ClearableOption;
@@ -25,6 +26,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -47,6 +49,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> exceptCauseUnlessStatus(\Domain\Core\Agents\Enums\StartCause $cause, \Domain\Core\Agents\Enums\AgentStartStatus $status)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAgents(\App\Engine\Domains\ModelQuery<covariant \Illuminate\Database\Eloquent\Model> $agents)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -216,6 +219,18 @@ final class AgentStart extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the starts to those of the agents the query finds.
+     *
+     * @param  Builder<self>  $query
+     * @param  ModelQuery<covariant Model>  $agents
+     */
+    #[Scope]
+    protected function forAgents(Builder $query, ModelQuery $agents): void
+    {
+        $query->whereIn('actor_id', $agents->select('actor_id'));
+    }
 
     /**
      * Limits the starts to those for the inbox.

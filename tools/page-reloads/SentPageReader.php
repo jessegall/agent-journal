@@ -43,23 +43,49 @@ final readonly class SentPageReader
      */
     public function eventsOf(string $shown, string $path, Actor $viewer): Option
     {
-        return $this->addressOf($path, $viewer)->flatMap(fn (string $address): Option => $this->read($shown, $address, $viewer));
+        $recorder = new ListenerRecorder($shown);
+
+        $this->show($recorder, $path, $viewer);
+
+        return $recorder->events;
     }
 
     /**
-     * Opens the address and reads the events there; none when the journal shows no page.
+     * The live pieces with their sizes; none for an address that needs a record the journal does not have.
      *
      * @param  class-string<JournalData>  $shown
-     * @param  string  $address
+     * @param  string  $path
      * @param  Actor  $viewer
-     * @return Option<array<string, list<string>>>
+     * @return Option<list<LivePiece>>
      */
-    private function read(string $shown, string $address, Actor $viewer): Option
+    public function piecesOf(string $shown, string $path, Actor $viewer): Option
     {
-        $recorder = new ListenerRecorder($shown);
+        $recorder = new ListenerRecorder($shown, measures: true);
+
+        $this->show($recorder, $path, $viewer);
+
+        return $recorder->measured;
+    }
+
+    /**
+     * Opens the page at the path for the recorder; nothing when the path needs a record the journal does not have.
+     */
+    private function show(ListenerRecorder $recorder, string $path, Actor $viewer): void
+    {
+        foreach ($this->addressOf($path, $viewer) as $address) {
+            $this->visit($recorder, $address, $viewer);
+        }
+    }
+
+    /**
+     * Opens the address with the recorder in the place of Inertia.
+     */
+    private function visit(ListenerRecorder $recorder, string $address, Actor $viewer): void
+    {
         $inertia = $this->app->make(ResponseFactory::class);
 
         $this->app->instance(ResponseFactory::class, $recorder);
+
         $this->guards->guard()->setUser($viewer);
 
         $request = Request::create($address);
@@ -72,11 +98,11 @@ final readonly class SentPageReader
             $this->app->make(Kernel::class)->handle($request);
         } finally {
             $this->database->rollBack();
+
             $this->forgetController();
+
             $this->app->instance(ResponseFactory::class, $inertia);
         }
-
-        return $recorder->events;
     }
 
     /**

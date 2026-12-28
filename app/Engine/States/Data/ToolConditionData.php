@@ -27,7 +27,6 @@ final class ToolConditionData extends JournalData
      * @param  bool  $isToolSearchLeftOut  whether a tool that only finds other tools is left out
      * @param  list<string>  $exceptToolsGiven  tools of the journal that are left out when they are given the value
      * @param  Option<string>  $givenValue  such as the inbox a message goes to
-     * @param  bool  $isOfEnding  whether it holds only when the command of the tool may end programs
      */
     public function __construct(
         public readonly ToolOrigin $origin = ToolOrigin::Anywhere,
@@ -38,7 +37,6 @@ final class ToolConditionData extends JournalData
         public readonly bool $isToolSearchLeftOut = false,
         public readonly array $exceptToolsGiven = [],
         public readonly Option $givenValue = new None(),
-        public readonly bool $isOfEnding = false,
     ) {}
 
     // ----------[ Constructors ]----------
@@ -134,15 +132,6 @@ final class ToolConditionData extends JournalData
     public function changingOutside(array $folders): self
     {
         return clone ($this, ['folders' => $folders]);
-    }
-
-    /**
-     * The condition for a tool whose command may end programs. It holds here for every command; the program in Rust looks
-     * for the word in it.
-     */
-    public function endingPrograms(): self
-    {
-        return clone ($this, ['isOfEnding' => true]);
     }
 
     // ----------[ Predicates ]----------

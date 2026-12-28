@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\UserReader;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -33,6 +34,28 @@ final class UserReaderTest extends EngineTestCase
         $this->assertContains('Grace Hopper', self::namesOf($users->all()));
         $this->assertSame(['Grace Hopper'], self::namesOf($users->among([$agent->actorId(), $owner->actorId()])));
         $this->assertSame([], $users->among([$agent->actorId(), 'nobody']));
+    }
+
+    public function test_the_ids_are_read_once_until_a_user_comes_or_goes(): void
+    {
+        $first = $this->newActor();
+        $users = $this->app->make(UserReader::class);
+
+        $this->assertSame([$first->actorId()], $users->ids());
+
+        DB::enableQueryLog();
+
+        $users->ids();
+
+        $this->assertSame([], DB::getQueryLog());
+
+        $second = $this->newActor();
+
+        $this->assertEqualsCanonicalizing([$first->actorId(), $second->actorId()], $users->ids());
+
+        $second->delete();
+
+        $this->assertSame([$first->actorId()], $users->ids());
     }
 
     /**

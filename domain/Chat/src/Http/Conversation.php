@@ -14,10 +14,13 @@ use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Live\LiveValueShown;
 use App\Http\Pages\Contracts\PageResolver;
 use Closure;
+use Domain\Chat\Broadcasts\ChatAgentTextShown;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Broadcasts\ChatAgentUsageShown;
+use Domain\Chat\Broadcasts\ChildStatesShown;
 use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatAgentTurnData;
@@ -162,7 +165,10 @@ final class Conversation
      */
     public function childStates(): LiveProp
     {
-        return $this->liveRead(StartedAgentStatesResolver::class, StartedAgentWorkEvent::class);
+        return DataResolver::liveReadWithLateEvents(
+            $this->valueOf(StartedAgentStatesResolver::class),
+            fn (): array => $this->eventsFor(ChildStatesShown::class, StartedAgentWorkEvent::class),
+        );
     }
 
     /**
@@ -178,7 +184,10 @@ final class Conversation
      */
     public function agentText(): LiveProp
     {
-        return $this->liveRead(ChatAgentTextResolver::class, DriverRunShownEvent::class);
+        return DataResolver::liveReadWithLateEvents(
+            $this->valueOf(ChatAgentTextResolver::class),
+            fn (): array => $this->eventsFor(ChatAgentTextShown::class, DriverRunShownEvent::class),
+        );
     }
 
     /**
@@ -366,19 +375,30 @@ final class Conversation
     }
 
     /**
-     * The broadcast that brings the turn to a member of the chat; whoever reads along gets none, so the turn is read again.
+     * The events after which the turn is another one.
      *
      * @return list<string>
      */
     private function agentTurnEvents(): array
     {
+        return $this->eventsFor(ChatAgentTurnShown::class, DriverRunShownEvent::class, AgentStartEvent::class);
+    }
+
+    /**
+     * The broadcast that brings a member of the chat the new value itself; for whoever reads along, who gets none of those,
+     * the event groups after which the value is read again.
+     *
+     * @param  class-string<LiveValueShown>  $broadcast
+     * @param  class-string  ...$groups
+     * @return list<string>
+     */
+    private function eventsFor(string $broadcast, string ...$groups): array
+    {
         if ($this->isViewerMember()) {
-            return ['.'.ChatAgentTurnShown::nameAt($this->chat->runSubject())];
+            return ['.'.$broadcast::nameAt($this->chat->runSubject())];
         }
 
-        $groups = [DriverRunShownEvent::class, AgentStartEvent::class];
-
-        return DataResolver::broadcastNamesAt($groups, [$this->chat->place()]);
+        return DataResolver::broadcastNamesAt(array_values($groups), [$this->chat->place()]);
     }
 
     /**

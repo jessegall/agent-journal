@@ -73,7 +73,7 @@ final class HttpServiceProvider extends ServiceProvider
         $this->app->scoped(LiveGroupCollector::class);
         $this->app->scoped(RaisedGroupCollector::class);
 
-        $this->app->scoped(ToolIndex::class);
+        $this->app->singleton(ToolIndex::class);
 
         $this->app->bind(Drivers\Contracts\ToolIndex::class, ToolIndex::class);
 

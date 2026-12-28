@@ -63,7 +63,23 @@ final readonly class ProcessGuard
             self::endsManyProcesses(?, $line),
         ) || self::endsProcessesInBlock($line);
 
-        if ($endsProcesses && $this->isOnUserMachine($actorId)) {
+        if (! $endsProcesses) {
+            return new None();
+        }
+
+        return $this->refusalFor($actorId);
+    }
+
+    /**
+     * What the agent reads for a line that ends programs nobody named; none for one in a container, where only its own
+     * programs run.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public function refusalFor(string $actorId): Option
+    {
+        if ($this->isOnUserMachine($actorId)) {
             return new Some(__('agents.prompts.ends_programs_by_name'));
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\PageReloads;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\Contracts\Journal;
@@ -22,7 +23,8 @@ final class PageReloadTree extends Command
     /**
      * {@inheritDoc}
      */
-    protected $signature = 'pages:reloads {page? : A part of the name of the pages to print}';
+    protected $signature = 'pages:reloads {page? : A part of the name of the pages to print}
+        {--values : Print of each live piece whether its value travels in a broadcast, could, or is too big}';
 
     /**
      * {@inheritDoc}
@@ -58,6 +60,10 @@ final class PageReloadTree extends Command
             return self::FAILURE;
         }
 
+        if ($this->option('values')) {
+            return $this->printValues($this->addressesOf($journal, $routes), $reader, $owner->get());
+        }
+
         $trees = [];
         $unread = [];
 
@@ -73,6 +79,25 @@ final class PageReloadTree extends Command
 
         $this->printTrees($trees);
         $this->printTree(self::UNREAD_TITLE, $unread);
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * Prints of each page how its live pieces get their new value.
+     *
+     * @param  array<string, array{class-string<JournalData>, string}>  $addresses
+     * @param  SentPageReader  $reader
+     * @param  Actor  $viewer
+     * @return int
+     */
+    private function printValues(array $addresses, SentPageReader $reader, Actor $viewer): int
+    {
+        foreach ($addresses as $name => [$shown, $path]) {
+            $pieces = $reader->piecesOf($shown, $path, $viewer)->getOrElse([]);
+
+            $this->printTree($name, array_map(static fn (LivePiece $piece): string => $piece->line(), $pieces));
+        }
 
         return self::SUCCESS;
     }
@@ -124,6 +149,7 @@ final class PageReloadTree extends Command
 
         foreach (array_keys($shared) as $piece) {
             $having = array_keys(array_filter($trees, static fn (array $pieces): bool => in_array($piece, $pieces, true)));
+
             $together[implode(', ', $having)][] = $piece;
         }
 
@@ -177,6 +203,6 @@ final class PageReloadTree extends Command
             }
         }
 
-        $this->line('');
+        $this->newLine();
     }
 }

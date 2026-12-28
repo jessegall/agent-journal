@@ -6,7 +6,7 @@ namespace App\Http\Live;
 
 use App\Http\Data\Health\HealthSummaryData;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
@@ -14,8 +14,10 @@ use Override;
  * The broadcast of the journal's health to its owners, whole, so an open page shows an alert without asking the web app,
  * which may be what hangs.
  */
-final readonly class HealthSummaryShown implements ShouldBroadcastNow, ShouldRescue
+final readonly class HealthSummaryShown implements ShouldBroadcast, ShouldRescue
 {
+    use BroadcastsAfterAnswer;
+
     /**
      * @param  list<string>  $userIds
      * @param  HealthSummaryData  $summary

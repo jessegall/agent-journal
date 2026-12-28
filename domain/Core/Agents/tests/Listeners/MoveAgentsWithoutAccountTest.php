@@ -8,9 +8,11 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
+use App\Engine\Drivers\Accounts\Events\AccountUsageRecorded;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
@@ -67,5 +69,18 @@ final class MoveAgentsWithoutAccountTest extends EngineTestCase
             'id' => $agent->id,
             'account_id' => $nextId,
         ]);
+    }
+
+    public function test_the_usage_of_an_account_looks_for_no_agents(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        DB::enableQueryLog();
+
+        event(new AccountUsageRecorded($accountId, new CodexAccountProvider(), usedTokens: 100));
+
+        $this->assertSame([], preg_grep('/from "agents"/', array_column(DB::getQueryLog(), 'query')));
     }
 }

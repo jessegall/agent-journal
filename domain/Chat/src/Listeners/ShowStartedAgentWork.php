@@ -9,7 +9,10 @@ use App\Engine\Bus\Contracts\ChoosesItsGroups;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
+use Domain\Chat\Broadcasts\ChildStatesShown;
 use Domain\Chat\Events\StartedAgentWorkChanged;
+use Domain\Chat\Support\ChatMemberCache;
+use Domain\Chat\Support\ChildStatesReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -27,7 +30,12 @@ use Illuminate\Contracts\Events\Dispatcher;
 #[DisplayOnly]
 final readonly class ShowStartedAgentWork
 {
-    public function __construct(private AgentsApi $agents, private Dispatcher $events) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private Dispatcher $events,
+        private ChatMemberCache $members,
+        private ChildStatesReader $states,
+    ) {}
 
     /**
      * Signals the chats of the child agent and its ancestors when something they show of it changes.
@@ -120,6 +128,10 @@ final readonly class ShowStartedAgentWork
         foreach (array_unique($subjects) as $subject) {
             foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
                 $this->events->dispatch(new StartedAgentWorkChanged($inboxId));
+
+                $this->events->dispatch(
+                    new ChildStatesShown($this->members->idsOf($inboxId), $subject, $this->states->statesIn($inboxId)),
+                );
             }
         }
     }

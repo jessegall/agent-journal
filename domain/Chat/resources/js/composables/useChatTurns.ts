@@ -2,7 +2,7 @@ import { computed, nextTick, provide, shallowRef, watch } from "vue";
 import type { ChatShowPage } from "@generated/types/chat";
 import { isMessage, standsInChat, type ChatEntry } from "../chatEntries";
 import { timeLineOf } from "../components/conversation/chatTimes";
-import { turnsOf, type ChatTurnGroup } from "../components/conversation/chatTurns";
+import { keepSameSet, keepSameTurns, turnsOf, type ChatTurnGroup } from "../components/conversation/chatTurns";
 import { newReplies } from "../newReplies";
 import type { useAgentText } from "./useAgentText";
 import type { useChatEntries } from "./useChatEntries";
@@ -65,7 +65,9 @@ export function useChatTurns({ props, list, text, writing }: ChatTurnsOptions) {
         list: messageLog,
     });
 
-    const turns = computed(() => turnsOf(shownEntries.value, new Date()));
+    const turns = computed<ChatTurnGroup[]>((before) =>
+        keepSameTurns(turnsOf(shownEntries.value, new Date()), before ?? []),
+    );
 
     const firstUntakenId = computed(() => {
         if (props.agentBar.change === null) return undefined;
@@ -86,14 +88,14 @@ export function useChatTurns({ props, list, text, writing }: ChatTurnsOptions) {
         turns.value.map((turn) => turn.marks.filter(standsInChat)).filter((group) => group.length > 0),
     );
 
-    const newestChildIds = computed(() => {
-        if (!isAtEnd.value) return new Set<string>();
+    const newestChildIds = computed<ReadonlySet<string>>((before) => {
+        if (!isAtEnd.value) return keepSameSet(new Set(), before);
 
         const newest = shownEntries.value.flatMap((entry): [string, string][] =>
             entry.type === "work-message" ? [[entry.message.agentId, entry.id]] : [],
         );
 
-        return new Set(new Map(newest).values());
+        return keepSameSet(new Set(new Map(newest).values()), before);
     });
 
     const pendingTimeLine = computed(() => {

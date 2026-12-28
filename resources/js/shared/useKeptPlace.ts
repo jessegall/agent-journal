@@ -9,10 +9,9 @@ interface SeenPart {
 }
 
 /**
- * Keeps what the reader looks at where it stands, whatever changes around it: rows that load above, a card that fills
- * up, a picture that arrives late, or a list that gets narrower or is pushed down. Of what is in view the first part
- * that is still there is held; when none is, the distance to the bottom is. A list that follows its bottom is left
- * alone.
+ * Keeps what the reader looks at where it stands, whatever changes around it, such as rows that load above. Of what is in
+ * view the first part that is still there is held; when none is, the distance to the bottom is. A list that follows its
+ * bottom is left alone.
  */
 export function useKeptPlace(list: Ref<HTMLElement | null>, { rows, content, isFollowing }: KeptPlaceOptions): void {
     let seen: SeenPart[] = [];
@@ -120,17 +119,28 @@ function shownAgain(element: HTMLElement): HTMLElement | null {
 function partsInView(list: HTMLElement, rows: string): HTMLElement[] {
     const view = list.getBoundingClientRect();
 
-    const inView = [...list.querySelectorAll<HTMLElement>(rows)].filter((row) => {
-        const box = row.getBoundingClientRect();
-
-        return box.bottom > view.top && box.top < view.bottom;
-    });
-
+    const inView = rowsInView([...list.querySelectorAll<HTMLElement>(rows)], view);
     const [first] = inView;
     const isCutOff = first !== undefined && first.getBoundingClientRect().top < view.top;
     const start = isCutOff ? partStartingIn(first, view) : null;
 
     return start === null ? inView : [start, ...inView];
+}
+
+/** The rows in view. They stand in order, so only those near the view are measured, however long the list is. */
+function rowsInView(rows: HTMLElement[], view: DOMRect): HTMLElement[] {
+    let [start, end] = [0, rows.length];
+
+    while (start < end) {
+        const middle = (start + end) >> 1;
+
+        if (rows[middle].getBoundingClientRect().bottom > view.top) end = middle;
+        else start = middle + 1;
+    }
+
+    const below = rows.findIndex((row, index) => index >= start && row.getBoundingClientRect().top >= view.bottom);
+
+    return rows.slice(start, below === -1 ? undefined : below);
 }
 
 /** The first part inside this one that starts in view; none when a single part fills it. */

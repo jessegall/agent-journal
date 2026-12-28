@@ -43,6 +43,36 @@ export function turnsOf(entries: readonly ChatEntry[], now: Date): ChatTurnGroup
     return turns;
 }
 
+/** The turns, with the object of before for each one that stayed the same, so only a changed turn is drawn again. */
+export function keepSameTurns(turns: ChatTurnGroup[], before: readonly ChatTurnGroup[]): ChatTurnGroup[] {
+    const known = new Map(before.map((turn) => [turn.entry.id, turn]));
+
+    return turns.map((turn) => {
+        const earlier = known.get(turn.entry.id);
+
+        return earlier !== undefined && isSameTurn(turn, earlier) ? earlier : turn;
+    });
+}
+
+/** The set of before when it holds the same, so nothing that takes it is drawn again. */
+export function keepSameSet(ids: ReadonlySet<string>, before: ReadonlySet<string> | undefined): ReadonlySet<string> {
+    if (before === undefined || ids.size !== before.size) return ids;
+
+    return [...ids].every((id) => before.has(id)) ? before : ids;
+}
+
+function isSameTurn(turn: ChatTurnGroup, earlier: ChatTurnGroup): boolean {
+    return (
+        turn.marks.length === earlier.marks.length &&
+        turn.marks.every((mark, index) => mark === earlier.marks[index]) &&
+        turn.entry === earlier.entry &&
+        turn.continuesRun === earlier.continuesRun &&
+        turn.isNewest === earlier.isNewest &&
+        turn.showsName === earlier.showsName &&
+        turn.timeLine === earlier.timeLine
+    );
+}
+
 /** The class of the space under the turn, which is smallest between messages of one run. */
 export function spaceBelowTurn(turns: readonly ChatTurnGroup[], index: number): string {
     const turn = turns[index];

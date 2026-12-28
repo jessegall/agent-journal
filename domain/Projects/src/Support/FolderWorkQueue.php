@@ -6,13 +6,12 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Utils\VersionedCache;
 use Closure;
 use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Dto\FolderWorkCollection;
 use Domain\Projects\Exceptions\ProjectRefused;
-use Domain\Projects\Models\ProjectLink;
 use Illuminate\Cache\CacheManager;
-use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 
@@ -28,11 +27,6 @@ final readonly class FolderWorkQueue
     private const int KEPT_SECONDS_LIMIT = 86400;
 
     /**
-     * How long one change waits for the lock, in seconds.
-     */
-    private const int LOCK_SECONDS_LIMIT = 5;
-
-    /**
      * After how many seconds without a request a machine is offline.
      */
     private const int SILENT_SECONDS_LIMIT = 15;
@@ -42,7 +36,7 @@ final readonly class FolderWorkQueue
      */
     private const int LOOK_MILLISECONDS = 250;
 
-    public function __construct(private CacheManager $cache) {}
+    public function __construct(private CacheManager $cache, private VersionedCache $works) {}
 
     /**
      * Adds a command for the machine, refused at once while it is offline; gives the command's id.
@@ -163,7 +157,7 @@ final readonly class FolderWorkQueue
         for ($look = 0; $look < $looks; $look++) {
             $work = $this->find($keyDigest, $workId);
 
-            if ($work->filter(static fn (FolderWorkData $found): bool => ! $found->isOver())->isEmpty()) {
+            if ($work->filterNot(static fn (FolderWorkData $found): bool => $found->isOver())->isEmpty()) {
                 return $work;
             }
 
@@ -193,11 +187,14 @@ final readonly class FolderWorkQueue
     }
 
     /**
-     * Whether the machine of the link, where agents may work, is online.
+     * Whether the machine where agents may work is online, by the digest of its key; not when it has none.
+     *
+     * @param  Option<string>  $keyDigest
+     * @return bool
      */
-    public function isMachineOnline(ProjectLink $link): bool
+    public function isMachineOnline(Option $keyDigest = new None()): bool
     {
-        return $link->agents_key_digest->filter($this->isOnline(...))->isDefined();
+        return $keyDigest->filter($this->isOnline(...))->isDefined();
     }
 
     /**
@@ -212,7 +209,7 @@ final readonly class FolderWorkQueue
     }
 
     /**
-     * Writes the commands of the key as the change makes them of the ones before, under their lock; gives them back.
+     * Writes the commands of the key as the change makes them of those that stand there; gives them back.
      *
      * @param  string  $keyDigest
      * @param  Closure(FolderWorkCollection): FolderWorkCollection  $change
@@ -220,36 +217,13 @@ final readonly class FolderWorkQueue
      */
     private function change(string $keyDigest, Closure $change): FolderWorkCollection
     {
-        return $this->lockOf($keyDigest)->block(
-            self::LOCK_SECONDS_LIMIT,
-            fn (): FolderWorkCollection => $this->rewrite($keyDigest, $change),
+        $works = $this->works->change(
+            self::worksKey($keyDigest),
+            self::KEPT_SECONDS_LIMIT,
+            fn (array $works): array => self::storedFormOf($change($this->shownNow($keyDigest, $works))),
         );
-    }
 
-    /**
-     * The lock under which the commands of the key are written.
-     */
-    private function lockOf(string $keyDigest): Lock
-    {
-        return $this->cache->lock(self::worksKey($keyDigest).':lock', self::LOCK_SECONDS_LIMIT);
-    }
-
-    /**
-     * Writes the commands of the key as the change makes them; gives them back.
-     *
-     * @param  string  $keyDigest
-     * @param  Closure(FolderWorkCollection): FolderWorkCollection  $change
-     * @return FolderWorkCollection
-     */
-    private function rewrite(string $keyDigest, Closure $change): FolderWorkCollection
-    {
-        $list = $change($this->listOf($keyDigest));
-
-        $works = array_map(static fn (FolderWorkData $work): array => $work->toArray(), $list->works);
-
-        $this->cache->put(self::worksKey($keyDigest), $works, self::KEPT_SECONDS_LIMIT);
-
-        return $list;
+        return self::collectionOf($works);
     }
 
     /**
@@ -272,8 +246,19 @@ final readonly class FolderWorkQueue
      */
     private function listOf(string $keyDigest): FolderWorkCollection
     {
-        $works = $this->cache->get(self::worksKey($keyDigest), []);
-        $list = new FolderWorkCollection(array_values(FolderWorkData::collect($works, 'array')));
+        return $this->shownNow($keyDigest, $this->works->read(self::worksKey($keyDigest)));
+    }
+
+    /**
+     * The stored commands as they count now: those a silent machine left have their last status.
+     *
+     * @param  string  $keyDigest
+     * @param  array<array-key, mixed>  $works
+     * @return FolderWorkCollection
+     */
+    private function shownNow(string $keyDigest, array $works): FolderWorkCollection
+    {
+        $list = self::collectionOf($works);
 
         if ($this->isOnline($keyDigest)) {
             return $list;
@@ -283,8 +268,30 @@ final readonly class FolderWorkQueue
     }
 
     /**
-     * Notes that the machine is there. What it left while it was silent keeps the status agents already got, so nothing of
-     * it runs later.
+     * The commands of their stored form.
+     *
+     * @param  array<array-key, mixed>  $works
+     * @return FolderWorkCollection
+     */
+    private static function collectionOf(array $works): FolderWorkCollection
+    {
+        return new FolderWorkCollection(array_values(FolderWorkData::collect($works, 'array')));
+    }
+
+    /**
+     * The commands as they are stored.
+     *
+     * @param  FolderWorkCollection  $list
+     * @return list<array<string, mixed>>
+     */
+    private static function storedFormOf(FolderWorkCollection $list): array
+    {
+        return array_map(static fn (FolderWorkData $work): array => $work->toArray(), $list->works);
+    }
+
+    /**
+     * Notes that the machine is there. What it left while it was silent keeps the status agents already got, so
+     * nothing of it runs later.
      */
     private function settleAfterSilence(string $keyDigest): void
     {

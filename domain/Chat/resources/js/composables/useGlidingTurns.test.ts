@@ -81,3 +81,18 @@ test("nothing glides while the reader stands higher up", async () => {
 
     expect(glides).not.toHaveBeenCalled();
 });
+
+test("the look of a turn is asked for only while it moves, and never while the reader stands higher up", async () => {
+    const styles = vi.spyOn(globalThis, "getComputedStyle");
+
+    turns.value = Array.from({ length: 100 }, (_, index) => `turn-${index}`);
+    await showChat();
+    turns.value = [...turns.value, "next"];
+    await nextTick();
+    isFollowing.value = false;
+    turns.value = [...turns.value, "last"];
+    await nextTick();
+
+    expect(styles).not.toHaveBeenCalled();
+    styles.mockRestore();
+});

@@ -12,6 +12,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -56,6 +57,21 @@ final class ShownTextWriterTest extends EngineTestCase
     use SeedsOutsiders;
 
     private const string LINE = 'I look at the folder.';
+
+    public function test_only_a_tool_that_writes_messages_is_looked_up_for_a_reply(): void
+    {
+        $writer = $this->app->make(ShownTextWriter::class);
+
+        DB::enableQueryLog();
+
+        foreach (['Read', 'Bash', JournalTool::hookNameOf('tasks_index')] as $tool) {
+            $payload = ['tool_use_id' => 'one'];
+
+            $writer->dropReplaced(new HookCall('PostToolUse', $payload, ToolType::Read, toolName: new Some($tool)));
+        }
+
+        $this->assertSame([], DB::getQueryLog());
+    }
 
     public function test_a_line_of_a_turn_the_journal_runs_stands_above_the_next_tool_once(): void
     {

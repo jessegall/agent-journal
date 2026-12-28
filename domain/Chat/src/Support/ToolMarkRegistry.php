@@ -15,7 +15,6 @@ use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Exceptions\ToolMarkConflict;
 use Domain\Chat\Marks\ChatMarkFactory;
 use Illuminate\Container\Attributes\Scoped;
-use Laravel\Mcp\Server\Attributes\Name;
 
 /**
  * The one mark of every tool of the journal: the mark that names the tool, or the plain request of its domain.
@@ -44,7 +43,7 @@ final class ToolMarkRegistry
      */
     private array $marksByTool = [];
 
-    public function __construct(private ToolIndex $index, Journal $journal)
+    public function __construct(private readonly ToolIndex $index, private readonly Journal $journal)
     {
         $this->keep(JournalClass::ENGINE, ChatMarkFactory::ofProcess());
 
@@ -55,8 +54,6 @@ final class ToolMarkRegistry
         foreach ($journal->extensions()->implementing(ToolMark::class)->all() as $mark) {
             $this->keep($mark->owner, $mark->make());
         }
-
-        $this->keepRequests($journal);
     }
 
     /**
@@ -80,7 +77,7 @@ final class ToolMarkRegistry
      */
     public function markNamed(string $name): Option
     {
-        return $this->index->classNamed($name)->map(fn (string $class): ToolMark => $this->marksByTool[$class]);
+        return $this->index->classNamed($name)->map($this->markOfClass(?, $name));
     }
 
     /**
@@ -143,22 +140,34 @@ final class ToolMarkRegistry
     }
 
     /**
-     * Gives every tool without a mark its plain request, with the icon its domain has in the navigation.
+     * The mark of the tool class: the one a domain gave it, or else its plain request, made when it is first asked for.
+     *
+     * @param  class-string  $class
+     * @param  string  $name
+     * @return ToolMark
      */
-    private function keepRequests(Journal $journal): void
+    private function markOfClass(string $class, string $name): ToolMark
     {
-        $icons = [JournalClass::ENGINE => Icon::Journal];
+        return $this->marksByTool[$class] ??= ChatMarkFactory::ofRequest(
+            JournalToolWords::of($class, $name),
+            $this->iconOf($class),
+        );
+    }
 
-        foreach ($journal->domains()->make() as $domain) {
-            $navigation = $domain->navigation();
+    /**
+     * The icon the domain of the tool has in the navigation; that of the journal for a tool of the engine.
+     */
+    private function iconOf(string $class): Icon
+    {
+        $tools = $this->journal->tools()->all();
+        $tool = array_find($tools, static fn (JournalClass $found): bool => $found->name === $class);
 
-            $icons[$domain::class] = $navigation->icon()->getOrElse(Icon::Journal);
+        foreach ($this->journal->domains()->all() as $domain) {
+            if ($domain->name === $tool?->owner) {
+                return $domain->make()->navigation()->icon()->getOrElse(Icon::Journal);
+            }
         }
 
-        foreach ($journal->tools()->all() as $tool) {
-            $words = JournalToolWords::of($tool->name, $tool->attribute(Name::class)->value);
-
-            $this->marksByTool[$tool->name] ??= ChatMarkFactory::ofRequest($words, $icons[$tool->owner]);
-        }
+        return Icon::Journal;
     }
 }

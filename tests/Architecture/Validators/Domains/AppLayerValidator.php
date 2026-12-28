@@ -160,7 +160,6 @@ final readonly class AppLayerValidator extends CodeValidator
 
                 return [
                     new FixtureCase('the engine uses no driver, no tool and no page', [
-                        $folder,
                         "{$folder}/Engine/Shelf.php",
                     ], [
                         "7\tuses App\\Drivers\\Claude\\StreamJsonDriver",
@@ -168,7 +167,6 @@ final readonly class AppLayerValidator extends CodeValidator
                         "10\tuses App\\Mcp\\JournalTool",
                     ]),
                     new FixtureCase('a tool uses a driver and the engine', [
-                        $folder,
                         "{$folder}/Mcp/ReadsShelf.php",
                     ], []),
                 ];

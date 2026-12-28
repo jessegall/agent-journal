@@ -9,7 +9,9 @@ dev_scripts=$(dirname "$0")
 . "$dev_scripts/../../scripts/lib/settings.sh"
 
 main() {
-    local stamp quiet child
+    local stamp quiet child pause
+    pause=${POLL_SECONDS:-$(pause_for "$@")}
+    hot_reload_at_start=$(read_setting JOURNAL_HOT_RELOAD 2>/dev/null || true)
     stamp=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
     quiet=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
     start_command "$@"
@@ -17,7 +19,7 @@ main() {
     trap 'stop_command "$child"; rm -f "$stamp" "$quiet"; exit 0' TERM INT
 
     while true; do
-        sleep "${POLL_SECONDS:-0.5}"
+        sleep "$pause"
 
         if ! is_running "$child"; then
             start_command "$@"
@@ -30,6 +32,14 @@ main() {
             child=$!
         fi
     done
+}
+
+# How long to wait between two looks, which start no other program. An update waits for the web server alone.
+pause_for() {
+    case "$*" in
+        *serve.sh*) echo 0.5 ;;
+        *) echo 2 ;;
+    esac
 }
 
 # The command runs in the background as a child of this shell, never of a subshell, so stop_command can wait for it.
@@ -53,15 +63,17 @@ has_code_changes() {
     [ -n "$changed" ] || [ composer.lock -nt "$1" ]
 }
 
-# Whether hot reload is on: as the Developer settings last wrote it, else as JOURNAL_HOT_RELOAD in .env says.
+# Whether hot reload is on: as the Developer settings last wrote it, else as JOURNAL_HOT_RELOAD in .env was at the start.
 is_hot_reload() {
-    local written
-    written=$(cat "${JOURNAL_UPDATES_FOLDER:-storage/installation/updates}/hot-reload" 2>/dev/null || true)
+    local switch written
+    switch="${JOURNAL_UPDATES_FOLDER:-storage/installation/updates}/hot-reload"
+    written=
+    [ ! -r "$switch" ] || read -r written < "$switch" || :
     if [ -n "$written" ]; then
         [ "$written" = on ]
         return
     fi
-    [ "$(read_setting JOURNAL_HOT_RELOAD 2>/dev/null)" = yes ]
+    [ "$hot_reload_at_start" = yes ]
 }
 
 is_running() {

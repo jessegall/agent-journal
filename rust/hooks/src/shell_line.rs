@@ -1,4 +1,4 @@
-//! A shell line an agent wants to run: it belongs in a process, or it runs inside the wrapper.
+//! A shell line an agent wants to run: what speaks against it, and how it runs inside the wrapper.
 //!
 //! Only a line that is wholly understood is answered here. PHP looks at every other one.
 
@@ -7,11 +7,14 @@ use std::time::{Duration, Instant};
 
 use laravel::{db, str};
 use shell::{
-    Action, Actions, Dialect, LearnedShapes, LineClassification, Outcome, Rules, Segment, SegmentClassification,
-    ShellLine, WrappedSegment, Wrapping,
+    Action, Actions, Dialect, LearnedShapes, LineClassification, Outcome, Rules, ShellLine, WrappedSegment, Wrapping,
 };
 
 use crate::databases::SHELL;
+use crate::endings::ends_unnamed_programs;
+use crate::lint::is_file_lint;
+use crate::pauses::waits_too_long;
+use crate::run_text::run_text_of;
 
 /// The rules the journal ships for the programs it knows, which PHP reads from the same file.
 pub static RULES: LazyLock<Option<Rules>> =
@@ -20,45 +23,30 @@ pub static RULES: LazyLock<Option<Rules>> =
 /// The sort of token whose value the wrapper fills in as a command runs.
 pub const TOKEN_TYPES: [&str; 1] = ["secret"];
 
-/// Words of a line that waits or ends programs, which PHP looks at more closely.
-const WATCHED_WORDS: [&str; 2] = ["sleep", "kill"];
-
-/// Programs that check single files within a second when they are given some, so those need no process
-/// (Domain\Core\Agents\Support\FileLintReader).
-const LINTERS: [&str; 18] = [
-    "php",
-    "sh",
-    "bash",
-    "dash",
-    "zsh",
-    "node",
-    "ruby",
-    "perl",
-    "pint",
-    "php-cs-fixer",
-    "phpcs",
-    "prettier",
-    "eslint",
-    "oxlint",
-    "biome",
-    "stylelint",
-    "shellcheck",
-    "hadolint",
-];
-
 /// How long what agents taught about commands is used before it is read again.
 const KEPT: Duration = Duration::from_secs(5);
 
 /// What agents taught, with when it was read.
 static LEARNED: RwLock<Option<(Instant, Arc<LearnedShapes>)>> = RwLock::new(None);
 
-/// What becomes of a line.
-#[derive(Debug)]
-pub enum LineAnswer {
-    /// It belongs in a process.
-    Refused,
-    /// It runs.
-    Runs(RunningLine),
+/// What is known of a line before it runs.
+#[derive(Debug, Default)]
+pub struct LineAnswer {
+    /// What speaks against it; none when nothing does.
+    pub fault: Option<LineFault>,
+    /// How it runs when no rule refuses it.
+    pub running: RunningLine,
+}
+
+/// What can speak against a line, the first that holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LineFault {
+    /// It waits longer than a line may.
+    Waits,
+    /// It runs a test, a check or a build, which belongs in a process.
+    BelongsInProcess,
+    /// It ends programs nobody named one by one.
+    EndsPrograms,
 }
 
 /// A line that runs.
@@ -83,27 +71,16 @@ pub struct Running {
 
 /// What becomes of the line; none when PHP has to look at it.
 pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running) -> Option<LineAnswer> {
-    if WATCHED_WORDS.iter().any(|word| command.contains(word)) {
-        return None;
-    }
-
+    let rules = RULES.as_ref()?;
     let line = ShellLine::read(command, Dialect::Bash);
     let wrapping = Wrapping { token_types: &TOKEN_TYPES, fills_tokens: true, marks_line: running.is_unrestricted };
 
-    // A line that cannot be split, such as one with a loop, runs as a whole: what it waits for or ends has a watched word.
     if wrapping.has_tokens(&line) {
         return None;
     }
 
-    let does = learned.complete(&line, RULES.as_ref()?.classify(&line));
-
-    if does.segments.iter().any(is_unknown) {
-        return None;
-    }
-
-    if let Some(verdict) = verdict_on(&line, &does) {
-        return verdict;
-    }
+    // A command nobody knows yet runs; its agent is asked afterwards what it does.
+    let does = learned.complete(&line, rules.classify(&line));
 
     // Nothing is proven about a line that cannot be split.
     let is_read_only = line.outcome == Outcome::Complete && does.is_read_only();
@@ -118,38 +95,37 @@ pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running) -> Op
         }
     }
 
-    Some(LineAnswer::Runs(answer))
+    Some(LineAnswer { fault: fault_of(rules, &line, &does), running: answer })
 }
 
-/// Whether no rule covers the part, so its agent has to say what it does.
-fn is_unknown(does: &SegmentClassification<'_>) -> bool {
-    !does.is_known() && does.unresolved.iter().all(|reason| reason.is_unknown_to_rules())
+/// What speaks against the command of a process, which may wait and may run a test.
+pub fn fault_of_process(command: &str) -> Option<LineFault> {
+    let line = ShellLine::read(command, Dialect::Bash);
+
+    ends_unnamed_programs(RULES.as_ref()?, &line).then_some(LineFault::EndsPrograms)
 }
 
-/// The answer to a line with a test or a build in it: none when it has none, and nothing in it when PHP has to tell
-/// whether it only checks single files.
-fn verdict_on(line: &ShellLine<'_>, does: &LineClassification<'_>) -> Option<Option<LineAnswer>> {
-    let mut slow = line.segments.iter().zip(&does.segments).filter(|(_, does)| is_test_or_build(does.actions));
-    let first = slow.next()?;
-    let may_be_lint = std::iter::once(first).chain(slow).any(|(segment, _)| names_a_linter(segment));
+/// The first thing that speaks against the line.
+fn fault_of(rules: &Rules, line: &ShellLine<'_>, does: &LineClassification<'_>) -> Option<LineFault> {
+    if waits_too_long(&run_text_of(line.source)) {
+        return Some(LineFault::Waits);
+    }
 
-    Some((!may_be_lint).then_some(LineAnswer::Refused))
+    let belongs_in_process = line
+        .segments
+        .iter()
+        .zip(&does.segments)
+        .any(|(segment, does)| is_test_or_build(does.actions) && !is_file_lint(segment));
+
+    if belongs_in_process {
+        return Some(LineFault::BelongsInProcess);
+    }
+
+    ends_unnamed_programs(rules, line).then_some(LineFault::EndsPrograms)
 }
 
 fn is_test_or_build(actions: Actions) -> bool {
     !actions.has(Action::Edit) && (actions.has(Action::Verification) || actions.has(Action::Build))
-}
-
-/// Whether one of the words of the part is the name of a program that can check single files.
-fn names_a_linter(segment: &Segment<'_>) -> bool {
-    let words = segment.program.iter().chain(&segment.arguments);
-
-    words.filter_map(|word| word.literal()).any(|word| {
-        let text = String::from_utf8_lossy(&word);
-        let name = text.trim_end_matches('/').rsplit('/').next().unwrap_or_default();
-
-        LINTERS.contains(&name)
-    })
 }
 
 /// What agents taught about the commands the rules do not know, at most some seconds old.

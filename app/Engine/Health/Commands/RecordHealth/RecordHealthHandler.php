@@ -10,6 +10,8 @@ use App\Engine\Health\Dto\HealthReading;
 use App\Engine\Health\Events\HealthMeasured;
 use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Health\Models\HealthPoint;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Generator;
 
 #[Handles(RecordHealthCommand::class)]
@@ -20,10 +22,30 @@ final readonly class RecordHealthHandler extends CommandHandler
      */
     public function handle(RecordHealthCommand $command): Generator
     {
-        $isFirstOfMinute = HealthPoint::isFirstOfMinute();
-        $points = array_map(self::keep(...), $command->readings);
+        if ($command->readings === []) {
+            return;
+        }
 
-        if (array_any($points, static fn (HealthPoint $point): bool => $point->wasRecentlyCreated)) {
+        $newest = HealthPoint::newestByMeasure();
+        $isFirstOfMinute = ! array_any($newest, static fn (HealthPoint $point): bool => $point->isOfThisMinute());
+
+        $points = array_map(
+            static fn (HealthReading $reading): HealthPoint => HealthPoint::of(
+                $reading,
+                Option::fromArraysValue($newest, $reading->measure->value),
+            ),
+            $command->readings,
+        );
+
+        HealthPoint::keepAll($points);
+
+        $alerts = HealthAlert::openByMeasure();
+
+        foreach ($command->readings as $reading) {
+            self::followAlert($reading, Option::fromArraysValue($alerts, $reading->measure->value));
+        }
+
+        if (array_any($points, static fn (HealthPoint $point): bool => ! $point->exists)) {
             HealthPoint::deleteOld();
             HealthAlert::deleteOld();
         }
@@ -34,24 +56,13 @@ final readonly class RecordHealthHandler extends CommandHandler
     }
 
     /**
-     * Keeps the reading in its point, and has its alert follow it.
-     */
-    private static function keep(HealthReading $reading): HealthPoint
-    {
-        $point = HealthPoint::record($reading);
-
-        self::followAlert($reading);
-
-        return $point;
-    }
-
-    /**
      * Opens, shows or ends the alert of the measure, as its reading says.
+     *
+     * @param  HealthReading  $reading
+     * @param  Option<HealthAlert>  $open
      */
-    private static function followAlert(HealthReading $reading): void
+    private static function followAlert(HealthReading $reading, Option $open = new None()): void
     {
-        $open = HealthAlert::query()->forMeasure($reading->measure)->open()->option();
-
         if ($open->isEmpty() && $reading->isOverLimit()) {
             HealthAlert::openFor($reading->measure);
 

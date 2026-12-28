@@ -29,6 +29,13 @@ final class ListenerRecorder extends ResponseFactory
     public private(set) Option $events;
 
     /**
+     * The live pieces with their sizes; none before a page was shown, or when they are not measured.
+     *
+     * @var Option<list<LivePiece>>
+     */
+    public private(set) Option $measured;
+
+    /**
      * The name of the component that draws the page shown last; none before a page was shown.
      *
      * @var Option<string>
@@ -37,10 +44,12 @@ final class ListenerRecorder extends ResponseFactory
 
     /**
      * @param  class-string<JournalData>  $shown  the page, a card over it or what is around every page
+     * @param  bool  $measures  whether the pieces are read, to know how big they are
      */
-    public function __construct(private readonly string $shown)
+    public function __construct(private readonly string $shown, private readonly bool $measures = false)
     {
         $this->events = new None();
+        $this->measured = new None();
         $this->component = new None();
     }
 
@@ -53,6 +62,7 @@ final class ListenerRecorder extends ResponseFactory
         $pieces = array_filter($this->shown::from()->toArray(), self::isLive(...));
 
         $this->events = new Some(array_map(self::eventsOf(...), $pieces));
+        $this->measured = Option::when($this->measures, fn (): array => self::measured($pieces));
         $this->component = new Some(strval(enum_value($component)));
 
         $this->flushShared();
@@ -66,6 +76,25 @@ final class ListenerRecorder extends ResponseFactory
     private static function isLive(mixed $value): bool
     {
         return $value instanceof LiveProp && $value->isLive();
+    }
+
+    /**
+     * The pieces as they are sent, each with its size.
+     *
+     * @param  array<string, LiveProp>  $pieces
+     * @return list<LivePiece>
+     */
+    private static function measured(array $pieces): array
+    {
+        $measured = [];
+
+        foreach ($pieces as $name => $piece) {
+            $sent = json_encode($piece(), JSON_THROW_ON_ERROR);
+
+            $measured[] = new LivePiece($name, self::eventsOf($piece), strlen($sent));
+        }
+
+        return $measured;
     }
 
     /**

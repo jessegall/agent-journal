@@ -11,15 +11,13 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentStartsReader;
-use Illuminate\Support\Collection;
 use Override;
 
 /**
  * Gives the ids of the actors that start for one inbox and do not read its message yet.
  *
- * @implements ResultFormat<Collection<int, string>>
+ * @implements ResultFormat<list<string>>
  */
 final readonly class StartingAgents implements ResultFormat
 {
@@ -41,19 +39,8 @@ final readonly class StartingAgents implements ResultFormat
      * {@inheritDoc}
      */
     #[Override]
-    public function read(ResourceFilters $filters, ModelQuery $query, Closure $recordOf): Collection
+    public function read(ResourceFilters $filters, ModelQuery $query, Closure $recordOf): array
     {
-        return $filters->recordsOf($query)
-            ->filter($this->isStarting(...))
-            ->map(static fn (Agent $agent): string => $agent->actorId())
-            ->values();
-    }
-
-    /**
-     * Whether the agent has a start for the inbox that runs.
-     */
-    private function isStarting(Agent $agent): bool
-    {
-        return $this->starts->runningStartOf($agent->actorId(), $this->inboxId->get())->isDefined();
+        return $this->starts->startingAmong($filters->applyTo($query), $this->inboxId->get());
     }
 }

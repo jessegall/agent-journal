@@ -9,6 +9,7 @@ use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Enums\FolderWorkStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Support\FolderWorkQueue;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Sleep;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -65,8 +66,22 @@ final class FolderWorkQueueTest extends EngineTestCase
             $taken->command,
             base64_decode($taken->input->get()),
         ]);
+
         $this->assertSame($second, $this->queue->take(self::KEY)->get()->id);
         $this->assertTrue($this->queue->take(self::KEY)->isEmpty());
+    }
+
+    public function test_a_machine_that_only_asks_writes_nothing(): void
+    {
+        $this->queue->take(self::KEY);
+
+        $this->queue->end(self::KEY, $this->queue->add(self::KEY, self::ACTOR, 'ls'), 0);
+
+        $versions = 'folder-work:'.self::KEY.':newest';
+        $before = Cache::get($versions);
+
+        $this->assertTrue($this->queue->take(self::KEY)->isEmpty());
+        $this->assertSame($before, Cache::get($versions));
     }
 
     public function test_a_command_is_followed_until_it_is_over(): void
@@ -75,6 +90,7 @@ final class FolderWorkQueueTest extends EngineTestCase
         $work = $this->runningWork();
 
         Sleep::fake();
+
         Sleep::whenFakingSleep(function () use (&$looks, $work): void {
             if (++$looks === 3) {
                 $this->queue->end(self::KEY, $work, 0);

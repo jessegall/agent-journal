@@ -79,14 +79,24 @@ final class ToolCard extends RootModel
      */
     public function rewrite(ToolCardData $card): void
     {
-        if ($this->exists && ! $this->is_stale && $this->says($card)) {
+        if (! $this->exists) {
+            $this->card = $card;
+            $this->is_stale = false;
+
+            $this->save();
+
             return;
         }
 
-        $this->card = $card;
-        $this->is_stale = false;
+        if (! $this->is_stale && $this->says($card)) {
+            return;
+        }
 
-        $this->save();
+        // Written as text: saving the model would make both cards anew to compare them once more.
+        self::query()->whereKey($this->id)->update([
+            'card' => $card->toJson(),
+            'is_stale' => false,
+        ]);
     }
 
     /**

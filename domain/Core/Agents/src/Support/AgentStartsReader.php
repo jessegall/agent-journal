@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -12,6 +13,7 @@ use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Resources\AgentStartResource;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Reads the current start of an agent in an inbox.
@@ -34,6 +36,27 @@ final readonly class AgentStartsReader
             ->option()
             ->map(static fn (AgentStart $start): AgentStartResource => $start->asResource())
             ->filterNot(static fn (AgentStartResource $start): bool => $start->isReadingPrompt());
+    }
+
+    /**
+     * The actors of the agents that start for the inbox now and do not read its message yet, found in one query.
+     *
+     * @param  ModelQuery<covariant Model>  $agents
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    public function startingAmong(ModelQuery $agents, string $inboxId): array
+    {
+        return AgentStart::query()
+            ->forAgents($agents)
+            ->inInbox($inboxId)
+            ->withStatus(AgentStartStatus::Running)
+            ->get()
+            ->map(static fn (AgentStart $start): AgentStartResource => $start->asResource())
+            ->reject(static fn (AgentStartResource $start): bool => $start->isReadingPrompt())
+            ->map(static fn (AgentStartResource $start): string => $start->actorId)
+            ->values()
+            ->all();
     }
 
     /**

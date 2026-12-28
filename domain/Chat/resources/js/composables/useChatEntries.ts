@@ -38,12 +38,9 @@ const STEP_SHOWN = ".ChatStepShown";
 type StepShown = { inboxId: string; entry?: ChatEntry };
 
 /**
- * The entries of one chat: the pages the reader scrolled to, joined with what changed among the newest ones, which
- * every event reads again once the reader is at the end, as reading an entry opens it. Each read of them sends how far
- * the page holds the chat, so only the entries changed since come back. A step of an agent comes with its line in its
- * broadcast, so nothing is asked for. The generation goes up when a page replaced the others; the arrived ids are the
- * entries others added since the chat was opened. A change of the viewer shows at once through changeMessage, until the
- * entry is read again; the shown entries leave out what the viewer is deleting.
+ * The entries of one chat: the pages the reader scrolled to, joined with what changed since among the newest ones. The
+ * generation goes up when a page replaced the others, the arrived ids are what others added since the chat was opened,
+ * and changeMessage shows a change of the viewer until the entry is read again.
  */
 export function useChatEntries(props: ChatEntryProps): {
     shownEntries: ComputedRef<ChatEntry[]>;
@@ -117,7 +114,10 @@ export function useChatEntries(props: ChatEntryProps): {
     }
 
     function showWithArrivals(joined: ChatEntry[]): void {
-        arrivedIds.value = new Set([...arrivedIds.value, ...arrivalsIn(joined)]);
+        const arrivals = arrivalsIn(joined);
+
+        if (arrivals.length > 0) arrivedIds.value = new Set([...arrivedIds.value, ...arrivals]);
+
         entries.value = joined;
     }
 

@@ -6,6 +6,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::hook::Event;
 use crate::reach::Reach;
+use crate::shell_line::{LineAnswer, LineFault};
 use crate::tool::{ToolType, ToolUse};
 
 /// Where the name of the tool comes in a text.
@@ -57,6 +58,30 @@ struct Rule {
     /// Where the agent may go, for a rule that keeps it in its folder.
     #[serde(default)]
     reach: Option<Reach>,
+    /// What the agent reads when its line is refused, for a rule about shell lines.
+    #[serde(default, rename = "lineRefusals")]
+    line_refusals: Option<LineRefusals>,
+}
+
+/// What the agent reads for each fault of a line; a fault without a text refuses nothing.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct LineRefusals {
+    waits: Option<String>,
+    belongs_in_process: Option<String>,
+    ends_programs: Option<String>,
+}
+
+impl LineRefusals {
+    fn text_of(&self, fault: LineFault) -> Option<&str> {
+        let text = match fault {
+            LineFault::Waits => &self.waits,
+            LineFault::BelongsInProcess => &self.belongs_in_process,
+            LineFault::EndsPrograms => &self.ends_programs,
+        };
+
+        text.as_deref()
+    }
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
@@ -83,9 +108,6 @@ struct Condition {
     is_tool_search_left_out: bool,
     except_tools_given: Vec<String>,
     given_value: Option<String>,
-    /// Whether the rule is about a tool whose command may end programs.
-    #[serde(default)]
-    is_of_ending: bool,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
@@ -136,8 +158,8 @@ struct Gathered {
 /// What was found out about a tool before the rules decide.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Findings<'found> {
-    /// Whether its shell line is refused; none for a line PHP has to look at.
-    pub is_line_refused: Option<bool>,
+    /// What is known of its shell line; none for a line PHP has to look at.
+    pub line: Option<&'found LineAnswer>,
     /// The paths outside its folder for which it is refused; none when that could not be told.
     pub refused_paths: Option<&'found [String]>,
 }
@@ -252,7 +274,14 @@ impl Rule {
         gathered: &mut Gathered,
     ) -> Option<()> {
         match self.effect {
-            Effect::ShellLine if !findings.is_line_refused? => {}
+            Effect::ShellLine => {
+                let refusal = findings.line?.fault.and_then(|fault| self.line_refusals.as_ref()?.text_of(fault));
+
+                if let Some(text) = refusal {
+                    answer.decision = Decision::Deny;
+                    answer.refusals.push(text.to_owned());
+                }
+            }
             // Once it is done, where it went was decided before.
             Effect::StaysInFolder if event == Event::ToolFinished => {}
             Effect::StaysInFolder => {
@@ -271,7 +300,7 @@ impl Rule {
                 gathered.text_keys.extend(self.key.clone());
             }
             Effect::Allow => answer.decision = answer.decision.max(Decision::Allow),
-            Effect::Deny | Effect::ShellLine => {
+            Effect::Deny => {
                 answer.decision = Decision::Deny;
                 answer.refusals.push(self.text_for(tool)?);
             }
@@ -310,7 +339,6 @@ impl Condition {
             && (self.journal_tools.is_empty() || is_named_in(tool, &self.journal_tools))
             && !self.leaves_out(tool)
             && (self.folders.is_empty() || self.is_unsure_of(tool) || self.file_outside(tool).is_some())
-            && (!self.is_of_ending || tool.may_end_programs())
     }
 
     /// Whether the rule looks at the files of the tool, and only PHP can tell which those are.

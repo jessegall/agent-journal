@@ -72,7 +72,7 @@ final readonly class ProjectPlaceReader
      * @param  Option<ProjectStorage>  $storage
      * @return ProjectFilesData
      */
-    private function placedFilesOf(Project $project, Option $storage): ProjectFilesData
+    private function placedFilesOf(Project $project, Option $storage = new None()): ProjectFilesData
     {
         $link = Option::fromValue($project->link)->filter(static fn (ProjectLink $link): bool => $link->isLinked());
 
@@ -180,7 +180,7 @@ final readonly class ProjectPlaceReader
      */
     private function presenceOf(ProjectLink $link): ReaderStateData
     {
-        if ($this->queue->isMachineOnline($link)) {
+        if ($this->queue->isMachineOnline($link->agents_key_digest)) {
             return ReaderStateData::of(__('projects.page.places.connected'), StateTone::Good);
         }
 
@@ -219,7 +219,7 @@ final readonly class ProjectPlaceReader
     {
         $isUsed = $storage->is($project->readySources->first());
         $isFolder = $storage->type->is(StorageType::Folder);
-        $agentsNote = __('projects.page.places.agents_work_here');
+        $agentsNote = $isUsed ? __('projects.page.places.agents_work_here') : Optional::create();
         $actions = [];
 
         if ($isUsed && $isFolder) {
@@ -232,7 +232,7 @@ final readonly class ProjectPlaceReader
             'name' => __('projects.page.places.server'),
             'state' => self::storageStateOf($storage),
             'location' => $isFolder ? $storage->location : Optional::create(),
-            'note' => $storage->note->getOrElse($isUsed ? $agentsNote : Optional::create()),
+            'note' => $storage->note->getOrElse($agentsNote),
             'space' => self::spaceOf($storage)
                 ->filter(static fn (): bool => $storage->status->is(ProjectStorageStatus::Ready))
                 ->getOrCall(Optional::create(...)),

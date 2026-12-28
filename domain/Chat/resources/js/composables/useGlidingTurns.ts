@@ -4,6 +4,9 @@ import { prefersReducedMotion } from "@shared/reducedMotion";
 const GLIDE_MILLISECONDS = 320;
 const GLIDE_EASING = "cubic-bezier(0.22, 0.7, 0.3, 1)";
 
+/** How many of the newest turns are looked at: more than fit on a screen, as nobody sees one above it glide. */
+const MOST_TURNS = 30;
+
 /**
  * Has each turn of the chat glide from where it stood to where a change puts it, such as the line the agent thinks about
  * when a step comes in above it. A turn that comes or goes moves by itself, and older turns that load above move nothing.
@@ -18,18 +21,20 @@ export function useGlidingTurns(
     let first: Element | undefined;
 
     function recordPositions(): void {
-        const turns = turnsOf(list.value);
+        const turns = isFollowing.value ? turnsOf(list.value) : [];
 
-        positions = new Map(turns.map((turn) => [turn, shownTop(turn)]));
+        positions = new Map(turns.slice(-MOST_TURNS).map((turn) => [turn, shownTop(turn)]));
         first = turns[0];
     }
 
     function glide(): void {
+        if (!isFollowing.value || prefersReducedMotion()) return;
+
         const turns = turnsOf(list.value);
 
-        if (!isFollowing.value || turns[0] !== first || prefersReducedMotion()) return;
+        if (turns[0] !== first) return;
 
-        for (const turn of turns) glideFrom(turn, positions.get(turn));
+        for (const turn of turns.slice(-MOST_TURNS)) glideFrom(turn, positions.get(turn));
     }
 
     function positionBefore(turn: HTMLElement): number {
@@ -48,6 +53,8 @@ function turnsOf(list: HTMLElement | null): HTMLElement[] {
 
 /** Where the turn shows now, also halfway through a glide. */
 function shownTop(turn: HTMLElement): number {
+    if ((turn.getAnimations?.() ?? []).length === 0) return turn.offsetTop;
+
     return turn.offsetTop + new DOMMatrix(getComputedStyle(turn).transform).m42;
 }
 

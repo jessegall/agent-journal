@@ -250,31 +250,71 @@ async fn a_test_or_a_build_belongs_in_a_process_in_every_language(app: Applicati
 
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
-async fn php_looks_at_a_line_that_is_not_wholly_clear(app: Application) -> laravel::Result<()> {
+async fn php_looks_at_a_line_with_a_secret(app: Application) -> laravel::Result<()> {
     let php = php_answers();
+    let agent = Agent::open().await;
     let secret = format!("curl -H [[{}:{}]] example.com", "secret", str::ulid().to_string().to_lowercase());
-    let lines = ["sleep 30", "pkill node", "frobnicate --all", secret.as_str(), "eslint src/a.ts"];
 
-    for command in lines {
+    agent.prepare(shell_rule(), false).await;
+
+    assert_eq!(agent.run(&app, "one", &secret).await["stdout"], "PHP");
+    assert!(agent.waiting().await.is_empty());
+
+    php.assert_sent_count(1);
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_line_that_waits_or_ends_programs_is_refused_with_its_own_words(app: Application) -> laravel::Result<()> {
+    let lines = [
+        ("sleep 30", "Do not wait."),
+        ("until curl -s example.com; do sleep 1; done", "Do not wait."),
+        ("pkill node", "Name each program."),
+        ("kill $(pgrep node)", "Name each program."),
+        ("for name in a b; do pkill $name; done", "Name each program."),
+    ];
+
+    for (command, refusal) in lines {
         let agent = Agent::open().await;
 
         agent.prepare(shell_rule(), false).await;
 
-        assert_eq!(agent.run(&app, "one", command).await["stdout"], "PHP", "{command}");
-        assert!(agent.waiting().await.is_empty(), "{command}");
+        assert_eq!(agent.run(&app, "one", command).await, json!({ "stderr": refusal, "exitCode": 2 }), "{command}");
     }
 
-    php.assert_sent_count(lines.len());
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_short_pause_a_lint_of_one_file_and_an_unknown_command_run(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+
+    for command in ["sleep 2 && ls", "kill 4711", "eslint src/a.ts", "frobnicate --all"] {
+        let agent = Agent::open().await;
+
+        agent.prepare(shell_rule(), false).await;
+
+        assert_eq!(agent.run(&app, "one", command).await["exitCode"], 0, "{command}");
+    }
+
+    php.assert_nothing_sent();
 
     Ok(())
 }
 
 /// The rule for the shell of an agent that may go where it wants.
 fn shell_rule() -> Value {
-    let mut rules = rule("shell_line", Some("Start it as a process."));
+    let mut rules = rule("shell_line", None);
 
     rules[0]["condition"]["types"] = json!(["shell"]);
-    rules[0]["key"] = Value::Null;
+    rules[0]["lineRefusals"] = json!({
+        "waits": "Do not wait.",
+        "belongsInProcess": "Start it as a process.",
+        "endsPrograms": "Name each program.",
+    });
 
     rules
 }
@@ -382,14 +422,14 @@ fn folder_rules() -> Value {
 
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
-async fn a_process_that_ends_no_programs_starts_without_php(app: Application) -> laravel::Result<()> {
+async fn a_process_starts_unless_it_ends_programs_and_never_asks_php(app: Application) -> laravel::Result<()> {
     let php = php_answers();
     let agent = Agent::open().await;
-    let mut rules = rule("leave_to_states", None);
+    let mut rules = rule("shell_line", None);
 
     rules[0]["condition"]["origin"] = json!("journal");
     rules[0]["condition"]["journalTools"] = json!(["processes_start"]);
-    rules[0]["condition"]["isOfEnding"] = json!(true);
+    rules[0]["lineRefusals"] = json!({ "waits": null, "belongsInProcess": null, "endsPrograms": "Name each program." });
 
     agent.prepare(rules, false).await;
 
@@ -403,9 +443,11 @@ async fn a_process_that_ends_no_programs_starts_without_php(app: Application) ->
 
     agent.handle().await;
 
-    assert_eq!(start("two", "pkill node").await.assert_ok().json()["stdout"], "PHP");
+    let refused = start("two", "pkill node").await.assert_ok().json();
 
-    php.assert_sent_count(1);
+    assert_eq!(refused, json!({ "stderr": "Name each program.", "exitCode": 2 }));
+
+    php.assert_nothing_sent();
 
     Ok(())
 }

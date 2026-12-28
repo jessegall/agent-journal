@@ -18,9 +18,23 @@ use Override;
  * The journal's tools, each by the name its Name attribute gives, in the engine's order and then each enabled domain's,
  * with the owner that declares it.
  */
-final readonly class ToolIndex implements Contracts\ToolIndex
+final class ToolIndex implements Contracts\ToolIndex
 {
-    public function __construct(private Journal $journal) {}
+    /**
+     * Each tool by its name, worked out once, as the domains stay the same while a program runs.
+     *
+     * @var array<string, JournalClass<Tool>>
+     */
+    private array $named;
+
+    /**
+     * The names of the tools marked with an attribute, by that attribute.
+     *
+     * @var array<class-string, list<string>>
+     */
+    private array $namesWith = [];
+
+    public function __construct(private readonly Journal $journal) {}
 
     /**
      * {@inheritDoc}
@@ -67,6 +81,17 @@ final readonly class ToolIndex implements Contracts\ToolIndex
     #[Override]
     public function namesWith(string $attribute): array
     {
+        return $this->namesWith[$attribute] ??= $this->findNamesWith($attribute);
+    }
+
+    /**
+     * The names of the tools marked with the attribute, looked up among all of them.
+     *
+     * @param  class-string  $attribute
+     * @return list<string>
+     */
+    private function findNamesWith(string $attribute): array
+    {
         $tools = $this->journal->tools()->withAttribute($attribute);
 
         return array_keys($tools->keyedBy(Name::class, 'value', ToolNameConflict::twoTools(...)));
@@ -89,6 +114,6 @@ final readonly class ToolIndex implements Contracts\ToolIndex
      */
     private function named(): array
     {
-        return $this->journal->tools()->keyedBy(Name::class, 'value', ToolNameConflict::twoTools(...));
+        return $this->named ??= $this->journal->tools()->keyedBy(Name::class, 'value', ToolNameConflict::twoTools(...));
     }
 }

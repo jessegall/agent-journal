@@ -37,11 +37,18 @@ use Illuminate\Container\Attributes\Config;
 final class SettingDeclarationRegistry
 {
     /**
-     * The declarations by key, gathered once per request; their labels follow the request's language.
+     * The declarations of the engine by key, gathered once per request; their labels follow the request's language.
      *
      * @var array<string, SettingDeclaration>
      */
-    private array $byKey;
+    private array $ofEngine;
+
+    /**
+     * Those of each domain that was looked in, by key.
+     *
+     * @var array<class-string<Domain>, array<string, SettingDeclaration>>
+     */
+    private array $byDomain = [];
 
     public function __construct(
         private readonly DomainRegistry $domains,
@@ -63,9 +70,17 @@ final class SettingDeclarationRegistry
      */
     public function find(string $key): Option
     {
-        $this->byKey ??= array_column($this->all(), null, 'key');
+        foreach ($this->domains->domains() as $domain) {
+            $this->byDomain[$domain::class] ??= array_column(self::settingsOf($domain), null, 'key');
 
-        return Option::fromArraysValue($this->byKey, $key);
+            foreach (Option::fromArraysValue($this->byDomain[$domain::class], $key) as $declaration) {
+                return new Some($declaration);
+            }
+        }
+
+        $this->ofEngine ??= array_column($this->engineSettings(), null, 'key');
+
+        return Option::fromArraysValue($this->ofEngine, $key);
     }
 
     /**
@@ -76,7 +91,7 @@ final class SettingDeclarationRegistry
     {
         $this->chosen->forget();
 
-        unset($this->byKey);
+        unset($this->ofEngine);
     }
 
     /**

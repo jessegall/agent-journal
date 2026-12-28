@@ -9,7 +9,9 @@ use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Hours\HookTimer;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Contracts\ShellLineReader;
@@ -22,6 +24,7 @@ use App\Engine\States\Attributes\StaleAfter;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\LineRefusalsData;
 use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
@@ -74,8 +77,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     ) {}
 
     /**
-     * Has the states see a shell command, a process that may end programs, and the files an agent names that has to stay
-     * in its folder, as what may run depends on those.
+     * What an agent may run in its shell and as a process, and which files it reaches when it has to stay in its folder.
      *
      * @param  ToolCaller  $caller
      * @return list<ToolRuleData>
@@ -83,11 +85,12 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     #[Override]
     public function toolRules(ToolCaller $caller): array
     {
-        $rules = $this->shellRules();
+        $endsPrograms = $this->processGuard->refusalFor($this->actorId);
+        $rules = $this->shellRules($endsPrograms);
         $starters = $this->tools->namesWith(RunsShellCommand::class);
 
-        if ($starters !== []) {
-            $rules[] = ToolRuleData::leaveToStates(ToolConditionData::ofJournalTools($starters)->endingPrograms());
+        if ($starters !== [] && $endsPrograms->isDefined()) {
+            $rules[] = ToolRuleData::processLine($starters, new LineRefusalsData(endsPrograms: $endsPrograms));
         }
 
         return $rules;
@@ -135,6 +138,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     {
         if ($call->hasResponse()) {
             yield from $this->keepGivenSegments($call);
+            yield from $this->learnGivenLine($call);
 
             return;
         }
@@ -171,13 +175,16 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     // ----------[ Internals ]----------
 
     /**
-     * The rule for the shell. For an agent that has to stay in its folder the states also see a tool that may leave it.
+     * The rule for the shell, with one for what lies outside its folder for an agent that has to stay in it.
      *
+     * @param  Option<string>  $endsPrograms  what it reads for a line that ends programs nobody named
      * @return list<ToolRuleData>
      */
-    private function shellRules(): array
+    private function shellRules(Option $endsPrograms = new None()): array
     {
-        $line = ToolRuleData::shellLine(__('agents.prompts.start_as_process'));
+        $waits = new Some(__('agents.prompts.no_waiting'));
+        $belongsInProcess = new Some(__('agents.prompts.start_as_process'));
+        $line = ToolRuleData::shellLine(new LineRefusalsData($waits, $belongsInProcess, $endsPrograms));
 
         if (! $this->folderGuard->holdsInFolder($this->actorId)) {
             return [$line];
@@ -218,6 +225,23 @@ final class ShellLineState extends ActorState implements ToolRuleSource
 
         foreach ($call->shellCall->flatMap(static fn (ShellCall $shell): Option => $shell->toolCallId) as $toolCallId) {
             yield new RecordShellSegmentsCommand($this->actorId, $toolCallId, $segments);
+        }
+    }
+
+    /**
+     * Has the agent say what the unknown commands of a line do that ran already; a refused line taught nothing.
+     *
+     * @param  HookCall  $call
+     * @return Generator
+     */
+    private function learnGivenLine(HookCall $call): Generator
+    {
+        foreach ($call->shellCall as $shell) {
+            $line = $this->reader->read($shell->command);
+
+            if ($this->refusalOf($call, $line)->isEmpty()) {
+                yield from $this->unknownCommandsOf($line);
+            }
         }
     }
 

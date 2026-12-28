@@ -42,6 +42,11 @@ final class AgentCrowd
     private const string ADDRESS = 'http://web:54700/hooks/claude';
 
     /**
+     * Where the shell reports the steps of a line.
+     */
+    private const string STEPS_ADDRESS = 'http://web:54700/shell-segments/line';
+
+    /**
      * Where the web server of this container gives its counts.
      */
     private const string COUNTS = 'http://127.0.0.1:2019/metrics';
@@ -429,7 +434,9 @@ final class AgentCrowd
                 $status = $response instanceof Response ? $response->status() : 0;
 
                 if (! in_array($status, self::ABSENCES, true)) {
-                    return Create::promiseFor($this->note($sort, $response));
+                    $this->note($sort, $response);
+
+                    return $this->reportSteps($agent, $response);
                 }
 
                 if ($repeats >= self::MOST_REPEATS) {
@@ -444,12 +451,65 @@ final class AgentCrowd
             });
     }
 
+    /**
+     * Reports the steps of the shell line the answer wrapped, as the shell does: while they run, and once they ended.
+     */
+    private function reportSteps(PlayedAgent $agent, Response $response): PromiseInterface
+    {
+        preg_match_all('/journal-command-executor ([0-9a-z]{26})/', (string) $response->json('stdout'), $found);
+
+        $startedAt = microtime(true);
+        $running = [];
+        $ended = [];
+
+        foreach (array_unique($found[1]) as $segmentId) {
+            $run = [
+                'segment' => $segmentId,
+                'startedAt' => $startedAt,
+            ];
+
+            $running[] = $run;
+
+            $ended[] = [
+                ...$run,
+                'stoppedAt' => $startedAt + 0.1,
+                'exitCode' => 0,
+            ];
+        }
+
+        if ($running === []) {
+            return Create::promiseFor(null);
+        }
+
+        return $this->sendSteps($agent, $running)->then(fn (): PromiseInterface => $this->sendSteps($agent, $ended));
+    }
+
+    /**
+     * @param  PlayedAgent  $agent
+     * @param  list<array<string, mixed>>  $runs
+     * @return PromiseInterface
+     */
+    private function sendSteps(PlayedAgent $agent, array $runs): PromiseInterface
+    {
+        return $this->http->setHandler($this->transfer)->async()
+            ->withToken($agent->token)
+            ->post(self::STEPS_ADDRESS, ['runs' => $runs])
+            ->buildPromise()
+            ->then(fn (mixed $response): null => $this->note('steps of a line', $response));
+    }
+
     private function note(string $sort, mixed $response): null
     {
-        if (! $response instanceof Response || ! $response->ok()) {
+        if (! $response instanceof Response || ! $response->successful()) {
             $status = $response instanceof Response ? $response->status() : 0;
 
             $this->refusals[$status] = ($this->refusals[$status] ?? 0) + 1;
+
+            return null;
+        }
+
+        if ($response->noContent()) {
+            $this->waits[$sort][] = $response->transferStats->getTransferTime() * 1000;
 
             return null;
         }

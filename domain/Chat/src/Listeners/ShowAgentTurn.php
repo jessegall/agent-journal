@@ -12,7 +12,9 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Sessions\Events\HookCalled;
+use Domain\Chat\Broadcasts\ChatAgentTextShown;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
+use Domain\Chat\Support\ChatAgentTextReader;
 use Domain\Chat\Support\ChatAgentTurnReader;
 use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Support\ChatViewerReader;
@@ -30,13 +32,14 @@ final readonly class ShowAgentTurn implements NewestDisplay
 {
     public function __construct(
         private ChatAgentTurnReader $turns,
+        private ChatAgentTextReader $texts,
         private ChatViewerReader $viewers,
         private ChatMemberCache $members,
         private Dispatcher $events,
     ) {}
 
     /**
-     * Sends the turn as the chat reads it on a visit. The end of the run lets go of the members kept while it worked.
+     * Sends the turn and its text as the chat reads them on a visit. The end of the run lets go of the members kept while it worked.
      */
     public function handle(DriverRunShownEvent|AgentStartEvent $event): void
     {
@@ -107,8 +110,9 @@ final readonly class ShowAgentTurn implements NewestDisplay
             return;
         }
 
-        $turn = $this->turns->turnIn($inboxId);
+        $subject = InboxSubject::of($inboxId);
 
-        $this->events->dispatch(new ChatAgentTurnShown($viewerIds, InboxSubject::of($inboxId), $turn));
+        $this->events->dispatch(new ChatAgentTurnShown($viewerIds, $subject, $this->turns->turnIn($inboxId)));
+        $this->events->dispatch(new ChatAgentTextShown($viewerIds, $subject, $this->texts->textIn($inboxId)));
     }
 }

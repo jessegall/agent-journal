@@ -23,4 +23,11 @@ interface UserReader
      * @return list<Actor>
      */
     public function among(array $actorIds): array;
+
+    /**
+     * The ids of every user.
+     *
+     * @return list<string>
+     */
+    public function ids(): array;
 }

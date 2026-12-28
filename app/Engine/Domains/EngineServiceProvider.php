@@ -96,6 +96,7 @@ use App\Engine\Updates\Listeners\DivideMemory;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use App\Events\ActorLeft;
 use App\Events\ActorRetired;
+use App\Models\User;
 use Closure;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
@@ -304,6 +305,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->listenForPublishedChanges($events);
 
         self::renewStackMemory($events);
+        self::renewUserIds();
 
         $this->callAfterResolving(Schedule::class, $this->scheduleEngineJobs(...));
 
@@ -335,6 +337,19 @@ final class EngineServiceProvider extends ServiceProvider
         ActorFrame::created($renew);
 
         ActorFrame::deleted($renew);
+    }
+
+    /**
+     * Has the ids of the users read again once a user came or went.
+     */
+    private static function renewUserIds(): void
+    {
+        $forget = static fn () => Container::getInstance()->make(UserReader::class)->forgetIds();
+        $renew = static fn (User $user) => $user->getConnection()->afterCommit($forget);
+
+        User::created($renew);
+
+        User::deleted($renew);
     }
 
     /**

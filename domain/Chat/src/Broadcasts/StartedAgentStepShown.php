@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Broadcasts;
 
+use App\Http\Live\BroadcastsAfterAnswer;
 use App\Http\Live\ViewerChannel;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
@@ -14,8 +15,10 @@ use Override;
  * The broadcast of what a child agent does now, in the words its line shows, so an open list puts them in place without
  * asking. The step is an id that only grows, by which a late broadcast is told from the newest.
  */
-final readonly class StartedAgentStepShown implements ShouldBroadcastNow, ShouldRescue
+final readonly class StartedAgentStepShown implements ShouldBroadcast, ShouldRescue
 {
+    use BroadcastsAfterAnswer;
+
     public function __construct(
         public string $userId,
         public string $agentId,

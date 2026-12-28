@@ -70,6 +70,6 @@ final readonly class ChatAgentTurnReader
     {
         $starting = $this->agents->findMany(AgentFilters::forActors($actorId), $this->starting->forInbox($inboxId));
 
-        return $starting->isNotEmpty();
+        return $starting !== [];
     }
 }

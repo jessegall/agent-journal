@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -304,16 +305,20 @@ final class DriverRunHookCall extends ChildModel implements Prunable
 
     /**
      * The calls of more than a day ago that nothing reads back. A run that goes on still reads those of its newest
-     * turn, its refusals, and what started or came from a native agent.
+     * turn, its refusals, and what started or came from a native agent. The ids follow the time, so the newer calls,
+     * which are nearly all of them, are not read.
      *
      * @return ModelQuery<self>
      */
     #[Override]
     public function prunable(): ModelQuery
     {
+        $keptSince = now()->subHours(self::KEPT_HOURS);
+
         return self::queryUnder(DriverRun::query())
             ->unused()
-            ->where('created_at', '<=', now()->subHours(self::KEPT_HOURS))
+            ->where('id', '<=', strtolower((string) Str::ulid($keptSince)))
+            ->where('created_at', '<=', $keptSince)
             ->newestFirst();
     }
 

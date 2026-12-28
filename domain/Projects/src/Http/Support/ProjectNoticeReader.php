@@ -65,7 +65,7 @@ final readonly class ProjectNoticeReader
     {
         return Option::fromValue($project->link)
             ->filter(static fn (ProjectLink $link): bool => $link->allowsAgents())
-            ->filterNot($this->queue->isMachineOnline(...));
+            ->filterNot(fn (ProjectLink $link): bool => $this->queue->isMachineOnline($link->agents_key_digest));
     }
 
     /**

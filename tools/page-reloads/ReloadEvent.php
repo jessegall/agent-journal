@@ -17,11 +17,19 @@ final readonly class ReloadEvent
     public function __construct(private string $name) {}
 
     /**
+     * The group of the event, without where it counts.
+     */
+    public function group(): string
+    {
+        return ltrim(Str::before($this->name, self::RECORD_SEPARATOR), '.');
+    }
+
+    /**
      * The group of the event with where it counts: in one record, by its type, or everywhere.
      */
     public function line(): string
     {
-        $group = ltrim(Str::before($this->name, self::RECORD_SEPARATOR), '.');
+        $group = $this->group();
 
         if (! str_contains($this->name, self::RECORD_SEPARATOR)) {
             return "{$group}  everywhere";

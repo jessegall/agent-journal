@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
 
-use hooks::shell_line::{LineAnswer, Running, answer_to};
+use hooks::shell_line::{LineFault, Running, answer_to};
 use serde_json::Value;
 use shell::LearnedShapes;
 
@@ -21,15 +21,21 @@ fn a_kept_command_that_is_answered_here_gets_the_verdict_of_php() {
     let mut counts = BTreeMap::new();
     let mut differences = Vec::new();
 
-    for case in fs::read_to_string(COMMANDS).unwrap().lines() {
-        let case: Value = serde_json::from_str(case).unwrap();
-        let command = case["source"].as_str().unwrap();
-        let wanted = verdicts[case["id"].as_str().unwrap()].as_str();
+    let kept = fs::read_to_string(COMMANDS).unwrap();
+    let kept: HashMap<String, String> = kept
+        .lines()
+        .map(|case| serde_json::from_str::<Value>(case).unwrap())
+        .map(|case| (case["id"].as_str().unwrap().to_owned(), case["source"].as_str().unwrap().to_owned()))
+        .collect();
+
+    for (name, wanted) in &verdicts {
+        // A line that was written for this stands under itself.
+        let command = kept.get(name).unwrap_or(name);
         let found = verdict_on(command);
 
         *counts.entry((wanted.to_owned(), found.unwrap_or("left to PHP"))).or_insert(0) += 1;
 
-        if found.is_some_and(|found| found != wanted) {
+        if found.is_some_and(|found| found != wanted.as_str()) {
             differences.push(format!("{wanted}, not {}: {command}", found.unwrap_or_default()));
         }
     }
@@ -40,9 +46,13 @@ fn a_kept_command_that_is_answered_here_gets_the_verdict_of_php() {
 }
 
 fn verdict_on(command: &str) -> Option<&'static str> {
-    Some(match answer_to(command, &LearnedShapes::default(), RUNNING)? {
-        LineAnswer::Refused => "refused",
-        LineAnswer::Runs(line) if line.is_read_only => "reads",
-        LineAnswer::Runs(_) => "runs",
+    let answer = answer_to(command, &LearnedShapes::default(), RUNNING)?;
+
+    Some(match answer.fault {
+        Some(LineFault::Waits) => "waits",
+        Some(LineFault::BelongsInProcess) => "belongs_in_process",
+        Some(LineFault::EndsPrograms) => "ends_programs",
+        None if answer.running.is_read_only => "reads",
+        None => "runs",
     })
 }

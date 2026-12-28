@@ -6,7 +6,9 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Domains\ActorIds;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -20,6 +22,7 @@ use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\Attributes\WritesMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\TaggedReply;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -42,6 +45,7 @@ final readonly class ShownTextWriter
         private RunDeliveries $deliveries,
         private OutsiderReader $outsiders,
         private DatabaseManager $database,
+        private ToolIndex $tools,
     ) {}
 
     /**
@@ -111,6 +115,10 @@ final readonly class ShownTextWriter
      */
     public function dropReplaced(HookCall $call): void
     {
+        if (! $this->writesMessage($call)) {
+            return;
+        }
+
         $origins = $this->run->origin()->filter($this->deliveries->deliveredBy(?, $call));
 
         foreach ($origins as $origin) {
@@ -120,6 +128,18 @@ final readonly class ShownTextWriter
                 $this->texts->noteReply($origin, $call->writtenTexts(), $call->cameAt);
             }
         }
+    }
+
+    /**
+     * Whether the call is of a tool that writes messages, as no other tool can send a reply.
+     */
+    private function writesMessage(HookCall $call): bool
+    {
+        return $call->toolName
+            ->filter(JournalTool::isNamed(...))
+            ->map(JournalTool::nameOf(...))
+            ->filter(fn (string $name): bool => in_array($name, $this->tools->namesWith(WritesMessage::class), true))
+            ->isDefined();
     }
 
     /**

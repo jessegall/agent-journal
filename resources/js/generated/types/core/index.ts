@@ -1558,6 +1558,11 @@ to: number | null,
 };
 export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type LineOutcome = 'complete' | 'unsupported' | 'invalid' | 'limit_exceeded';
+export type LineRefusalsData = {
+readonly waits: string | null,
+readonly belongsInProcess: string | null,
+readonly endsPrograms: string | null,
+};
 export type LinkResource = {
 readonly id: string,
 readonly actorId: string,
@@ -3686,7 +3691,6 @@ readonly folders: string[],
 readonly isToolSearchLeftOut: boolean,
 readonly exceptToolsGiven: string[],
 readonly givenValue: string | null,
-readonly isOfEnding: boolean,
 };
 export type ToolDescriptionData = {
 readonly purpose: string,
@@ -3729,6 +3733,7 @@ readonly condition: ToolConditionData,
 readonly text: string | null,
 readonly key: string | null,
 readonly reach: FolderReachData | null,
+readonly lineRefusals: LineRefusalsData | null,
 };
 export type ToolRuleType = 'allow' | 'deny' | 'stop' | 'text' | 'shell_line' | 'stays_in_folder' | 'leave_to_states';
 export type ToolSnapshotData = {
