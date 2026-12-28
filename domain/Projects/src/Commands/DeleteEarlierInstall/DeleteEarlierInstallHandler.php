@@ -24,6 +24,6 @@ final readonly class DeleteEarlierInstallHandler extends CommandHandler
      */
     public function handle(UnusedVolume $volume): Generator
     {
-        yield from $this->deleter->delete(UnusedVolume::query()->forSameInstall($volume)->get());
+        yield from $this->deleter->delete(UnusedVolume::query()->forSameInstall($volume)->inPartsById());
     }
 }

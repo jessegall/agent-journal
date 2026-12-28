@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Entries\ChatChangeCursor;
@@ -48,6 +50,7 @@ final class NewestChatEntriesDataResolver implements PageResolver
         private readonly ShownMessageOpener $opener,
         private readonly RecordCardRegistry $cards,
         private readonly RecordMomentRegistry $moments,
+        private readonly CurrentActor $current,
     ) {}
 
     /**
@@ -84,7 +87,8 @@ final class NewestChatEntriesDataResolver implements PageResolver
 
     /**
      * The broadcasts after which the entries are read again: what happens in the chat itself, in the other chats it shows
-     * a box of, and in each record one of its entries shows as a card.
+     * a box of, and in each record one of its entries shows as a card. A step comes in a broadcast of its own to the
+     * members; who only reads along reads again for it.
      *
      * @return list<string>
      */
@@ -93,6 +97,11 @@ final class NewestChatEntriesDataResolver implements PageResolver
         $place = $this->chat->place();
         $marks = $this->newestPage()->marks();
         $ofChat = [...ChatPageLayout::CONVERSATION_EVENTS, MessageReactionEvent::class, StartedAgentGoneEvent::class];
+
+        if (! $this->isViewerMember()) {
+            $ofChat[] = ChatStepEvent::class;
+        }
+
         $events = DataResolver::broadcastNamesAt($ofChat, [$place]);
 
         $boxed = $marks->filter(static fn (ChatMark $mark): bool => $mark->isMessageBox())
@@ -107,6 +116,14 @@ final class NewestChatEntriesDataResolver implements PageResolver
         $all = [...$events, ...$this->cards->eventsOf($records), ...$this->moments->eventsOf($records)];
 
         return array_values(array_unique($all));
+    }
+
+    /**
+     * Whether the viewer is in the chat, rather than reading along.
+     */
+    private function isViewerMember(): bool
+    {
+        return in_array($this->current->actor()->actorId(), $this->chat->record()->memberActorIds(), true);
     }
 
     /**

@@ -57,7 +57,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
 
         $this->assertTrue($isHeard(new ProjectUpdated($projectId, 1)));
         $this->assertFalse($isHeard(new ProjectCheckoutCreated($projectId, 1, 'checkout', 'actor')));
-        $this->assertFalse($isHeard(new StorageLockCreated('lock', 'storage', 'actor')));
+        $this->assertFalse($isHeard(new StorageLockCreated($projectId, 'lock', 'storage', 'actor')));
     }
 
     public function test_the_list_reads_the_database_as_often_for_one_project_as_for_three(): void

@@ -19,6 +19,7 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -180,6 +181,33 @@ final class WorkReportsStateTest extends EngineTestCase
         $this->assertSame('told=5 Words 5.', $this->toolRequestOf($parent)->context->getOrElse(''));
         $this->assertSame('', $this->toolRequestOf($parent)->context->getOrElse(''));
         $this->assertDatabaseCount('message_readers', 5);
+    }
+
+    public function test_a_question_of_a_child_reaches_its_parent_whole_whatever_it_writes_after_it(): void
+    {
+        $this->replaceTranslations('agents', [
+            'prompts.started_agent_question' => 'asks=:body',
+            'prompts.started_agent_answer' => 'answer=:body',
+        ]);
+
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRun($parent, self::INBOX_ID, DriverRunType::Turn);
+
+        $asking = new Some(new MessageCopy(requestsAnswer: true));
+
+        $this->asActor($child, function () use ($inboxId, $briefId, $asking): void {
+            $this->write($inboxId, 'Words 1.');
+            $this->domain(InboxesApi::class)->send($inboxId, 'May I delete the old table?', copy: $asking);
+            $this->write($inboxId, 'Words 2.');
+            $this->answer($inboxId, $briefId, self::REPLY);
+        });
+
+        $told = $this->toolRequestOf($parent)->context->getOrElse('');
+
+        $this->assertStringContainsString('asks=May I delete the old table?', $told);
+        $this->assertStringContainsString('answer='.self::REPLY, $told);
+        $this->assertSame('', $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
     public function test_an_answer_takes_the_place_of_the_words_before_it(): void

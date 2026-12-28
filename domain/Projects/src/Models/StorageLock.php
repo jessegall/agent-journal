@@ -91,7 +91,7 @@ final class StorageLock extends ChildModel
 
         $lock->save();
 
-        $lock->raise(new StorageLockCreated($lock->id, $lock->storage_id, $lock->actor_id));
+        $lock->raise(new StorageLockCreated($project->id, $lock->id, $lock->storage_id, $lock->actor_id));
 
         return $lock;
     }
@@ -106,7 +106,7 @@ final class StorageLock extends ChildModel
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new StorageLockDeleted($this->id, $this->storage_id, $this->actor_id));
+        $this->raise(new StorageLockDeleted($this->project_id, $this->id, $this->storage_id, $this->actor_id));
 
         return $deleted;
     }

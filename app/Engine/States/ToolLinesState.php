@@ -24,7 +24,7 @@ use Override;
 final class ToolLinesState extends ActorState implements ToolTextSource
 {
     /**
-     * The lines, by the id of the hook they came from.
+     * The lines, by the id of the hook they came from and their place in its answer.
      *
      * @var array<string, string>
      */
@@ -77,8 +77,8 @@ final class ToolLinesState extends ActorState implements ToolTextSource
     }
 
     /**
-     * Keeps the agent at work until it has the lines of its last tool, and lets go of them only when that refusal is the
-     * answer the agent is shown.
+     * Keeps the agent at work until it has the lines of its last tool, as many as fit at a time, and lets go of them only
+     * when that refusal is the answer the agent is shown.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse|OnDelivery>
@@ -87,15 +87,16 @@ final class ToolLinesState extends ActorState implements ToolTextSource
     public function onStopRequested(HookCall $call): Generator
     {
         if ($call->canHoldStop && ! $this->isFinished()) {
-            $reason = StateResponse::refuseStop(implode("\n\n", $this->lines));
+            $lines = new HookRoom()->fitting($this->lines);
+            $reason = StateResponse::refuseStop(implode("\n\n", $lines));
 
             yield $reason;
-            yield new OnDelivery(fn (): array => $this->releaseTexts(array_keys($this->lines)), new Some($reason));
+            yield new OnDelivery(fn (): array => $this->releaseTexts(array_keys($lines)), new Some($reason));
         }
     }
 
     /**
-     * Gives the lines with the prompt, when the turn ended before the agent used another tool.
+     * Gives the lines that fit with the prompt, when the turn ended before the agent used another tool.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>
@@ -103,10 +104,12 @@ final class ToolLinesState extends ActorState implements ToolTextSource
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
     {
-        foreach ($this->lines as $line) {
+        $lines = new HookRoom()->fitting($this->lines);
+
+        foreach ($lines as $line) {
             yield new ContextLine($line);
         }
 
-        $this->lines = [];
+        $this->releaseTexts(array_keys($lines));
     }
 }

@@ -572,7 +572,7 @@ final class JournalLink extends RootModel
      */
     public function changedMessageIds(): array
     {
-        return $this->linkChanges()->ofWrittenMessages()->pluck('message_id')->unique()->values()->all();
+        return array_values(array_unique($this->linkChanges()->ofWrittenMessages()->textsOf('message_id')));
     }
 
     /**

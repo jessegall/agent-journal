@@ -43,6 +43,8 @@ main() {
     # Every list is in the order of its bytes, which is what comm and join compare.
     export LC_ALL=C
     unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+    # Where the look waits, as the script that waited for its turn gives it.
+    PLACE=${PLACE:-}
     umask 077
     # Reports go with the key of the run that made them, so each run has an outbox of its own. A step that has its turn
     # gets the name from the script that waited for it.
@@ -51,9 +53,18 @@ main() {
     OUTBOX="$ROOT/outbox-$SENDER"
     [ -d "$OUTBOX" ] || mkdir -p "$OUTBOX"
     case "$1" in
-        before | edited) in_turn look looking "$@" ;;
-        after)
+        before)
+            claim_look "$1" "$2" || return 0
             in_turn look looking "$@"
+            free_place "$2"
+            ;;
+        edited) in_turn look looking "$@" ;;
+        after)
+            claim_look "$1" "$2" || return 0
+            in_turn look looking "$@"
+            free_place "$2"
+            # Also when no turn came in time: nobody takes the command for one that still runs.
+            forget_call "$2"
             send_reports
             ;;
         renew)
@@ -65,6 +76,7 @@ main() {
         send) send_reports ;;
         # What a scan does while it has its turn.
         looking)
+            leave_place
             FACTS=$(print_facts_option)
             LOOK=$(count_look)
             MARK=$(find_mark_for "$2" "$3") || MARK=''
@@ -87,7 +99,7 @@ look_for() {
         after)
             if [ -n "$MARK" ]; then
                 follow_each report_changes < "$MARK"
-                rm -f "${MARK:?}" "${ROOT:?}/ended-$2"
+                forget_call "$2"
             else
                 jq -n --arg cwd "$3" '{cwd: $cwd}' | follow_each report_changes
             fi
@@ -100,7 +112,6 @@ look_for() {
             ;;
         # Keeps the texts as they are now, and reports nothing.
         renew)
-            leave_renewal "$2"
             clear_old_states
             jq -n --arg cwd "$2" '{cwd: $cwd}' | follow_each renew_texts
             ;;
@@ -156,20 +167,54 @@ in_turn() {
 # Takes the one place to wait for a new look at the folder, and fails when somebody waits there: the look of that one is
 # still to come, so it sees all this one would.
 claim_renewal() {
-    local place
-    place=$(name_renewal "$1")
-    mkdir "$place" 2> /dev/null && return 0
-    find "$place" -maxdepth 0 -mmin "+$RENEW_MINUTES" -exec rmdir {} + 2> /dev/null || :
-    mkdir "$place" 2> /dev/null
+    PLACE="$ROOT/renew-$(print_name_of "$1")"
+    export PLACE
+    take_place
+}
+
+# Takes the one place to wait for such a look of this agent at the folders of its call, and fails when an earlier one
+# waits there. That one then takes what changed since the first of both tools began: claim_look before|after <mark>
+claim_look() {
+    local call waiting=''
+    call=$(find_mark "call-$2") || return 0
+    PLACE="$ROOT/wait-$1-$(print_name_of "$SENDER $(list_folders < "$call")")"
+    export PLACE
+    if take_place; then
+        printf '%s\n' "$call" > "$PLACE/call"
+        return 0
+    fi
+    [ "$1" = after ] || return 1
+    [ ! -f "$PLACE/call" ] || IFS= read -r waiting < "$PLACE/call" || :
+    [ ! -f "$waiting" ] || [ ! "$call" -ot "$waiting" ] || touch -r "$call" "$waiting"
+    forget_call "$2"
+    return 1
+}
+
+# Forgets the call and its end: forget_call <mark>
+forget_call() {
+    local call
+    call=$(find_mark "call-$1") || return 0
+    rm -f "${call:?}" "${ROOT:?}/ended-$1"
+}
+
+# Frees the place of a look that got no turn in time, while no later one has it: free_place <mark>
+free_place() {
+    local waiting=''
+    [ -f "$PLACE/call" ] || return 0
+    IFS= read -r waiting < "$PLACE/call" || :
+    [ "$waiting" != "$ROOT/call-$1" ] || leave_place
+}
+
+# Takes the place, also from one that waited so long that it is gone.
+take_place() {
+    mkdir "$PLACE" 2> /dev/null && return 0
+    find "$PLACE" -maxdepth 0 -mmin "+$RENEW_MINUTES" -exec rm -rf {} + 2> /dev/null || :
+    mkdir "$PLACE" 2> /dev/null
 }
 
 # Frees that place as the look begins, as what changes from here on needs a look of its own.
-leave_renewal() {
-    rmdir "$(name_renewal "$1")" 2> /dev/null || :
-}
-
-name_renewal() {
-    printf '%s/renew-%s\n' "$ROOT" "$(print_name_of "$1")"
+leave_place() {
+    case "$PLACE" in "${ROOT:?}"/renew-?* | "${ROOT:?}"/wait-?*) rm -rf "${PLACE:?}" ;; esac
 }
 
 # A short name for a text, the same each time, that can stand in the name of a file: print_name_of <text>
@@ -359,9 +404,18 @@ print_waiting_edits() {
     done
 }
 
-# Whether another tool runs that may still change files.
+# Whether another tool runs that may still change files. One in a copy its agent has alone changes none elsewhere, and is
+# named after that: call-copy-<session>.
 runs_tool() {
-    [ -n "$(find "$ROOT" -mindepth 1 -maxdepth 1 -name 'call-*' ! -path "${MARK:-$ROOT/none}")" ]
+    local mark=${MARK##*/}
+    case "$mark" in
+        call-copy-* | edit-copy-*)
+            mark=${mark%%.*}
+            set -- -name "call-${mark#*-}.*"
+            ;;
+        *) set -- -name 'call-*' ! -name 'call-copy-*' ;;
+    esac
+    [ -n "$(find "$ROOT" -mindepth 1 -maxdepth 1 "$@" ! -path "${MARK:-$ROOT/none}")" ]
 }
 
 # ----------[ Finding ]----------

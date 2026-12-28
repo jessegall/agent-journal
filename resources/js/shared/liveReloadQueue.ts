@@ -1,4 +1,4 @@
-import { router } from "@inertiajs/vue3";
+import { router, usePage } from "@inertiajs/vue3";
 import type { RouterHandlers, RouterMiddleware } from "@/framework/routerMiddleware";
 import { pathOf } from "@shared/pathOf";
 import { forgetStaleNames, reloadAutomatically } from "./automaticRequests";
@@ -15,7 +15,7 @@ const SETTLED_LIMIT = 20;
 
 /**
  * Keeps one reload per prop on its way and at most one waiting, however many updates came meanwhile. Updates that bring
- * no values are read together in one reload, at most once a second.
+ * no values are read together in one reload, at most once a second, and one that asks for a longer pause no sooner.
  */
 export class LiveReloadQueue implements RouterMiddleware {
     /** The props a reload is reading now, each with how many reloads read it. */
@@ -30,7 +30,12 @@ export class LiveReloadQueue implements RouterMiddleware {
     /** The last actions that ended, each with the props its response brought. */
     private readonly settled = new Map<string, readonly string[]>();
 
+    /** When each prop was asked for last, for those that ask for a pause of their own. */
+    private readonly readAt = new Map<string, number>();
+
     private gatherTimer: ReturnType<typeof setTimeout> | undefined;
+
+    private timerEndsAt = 0;
 
     private lastGatheredAt = 0;
 
@@ -67,11 +72,14 @@ export class LiveReloadQueue implements RouterMiddleware {
      * Notes the props a reload is reading now.
      */
     noteLoading(props: string[]): void {
-        props.forEach((prop) => this.loading.set(prop, (this.loading.get(prop) ?? 0) + 1));
+        props.forEach((prop) => {
+            this.loading.set(prop, (this.loading.get(prop) ?? 0) + 1);
+            this.readAt.set(prop, Date.now());
+        });
     }
 
     /**
-     * Reads once more the props that went stale while a reload was on its way, once nothing reads them any more.
+     * Plans a read of the props that went stale while a reload was on its way, once nothing reads them any more.
      */
     readWaitingAfter(finished: string[]): void {
         finished.forEach((prop) => {
@@ -81,7 +89,7 @@ export class LiveReloadQueue implements RouterMiddleware {
             else this.loading.delete(prop);
         });
 
-        if (this.gatherTimer === undefined) this.readGathered();
+        this.scheduleRead();
     }
 
     /**
@@ -123,7 +131,7 @@ export class LiveReloadQueue implements RouterMiddleware {
         forgetStaleNames(brought);
         this.gather(stale.filter((name) => !brought.includes(name)));
 
-        if (this.gathered.size > 0) this.readGathered();
+        if (this.gathered.size > 0) this.readGathered(stale);
     }
 
     /**
@@ -148,9 +156,10 @@ export class LiveReloadQueue implements RouterMiddleware {
     }
 
     /**
-     * Reads the gathered props in one reload; one still loading waits for the reload on its way.
+     * Reads the gathered props in one reload; one still loading waits for the reload on its way, and one that asked for a
+     * pause waits until that is over, but for the urgent ones.
      */
-    readGathered(): void {
+    readGathered(urgent: string[] = []): void {
         this.stopTimer();
 
         if (document.hidden) return;
@@ -160,7 +169,8 @@ export class LiveReloadQueue implements RouterMiddleware {
         if (this.isCatchingUp && this.hasReloadInFlight(pending)) return;
 
         this.isCatchingUp = false;
-        const ready = pending.filter((prop) => !this.loading.has(prop));
+        const isDue = (prop: string): boolean => urgent.includes(prop) || this.waitOf(prop) === 0;
+        const ready = pending.filter((prop) => !this.loading.has(prop) && isDue(prop));
         ready.forEach((prop) => this.gathered.delete(prop));
 
         if (ready.length > 0) {
@@ -170,6 +180,8 @@ export class LiveReloadQueue implements RouterMiddleware {
                 .filter((names) => names.length > 0)
                 .forEach((names) => reloadAutomatically({ only: names }));
         }
+
+        this.scheduleRead();
     }
 
     /**
@@ -182,6 +194,7 @@ export class LiveReloadQueue implements RouterMiddleware {
         [...this.gathered].filter((name) => !belongsToTab(name)).forEach((name) => this.gathered.delete(name));
         this.stopTimer();
         this.lastGatheredAt = 0;
+        this.readAt.clear();
         this.isCatchingUp = false;
         this.scheduleRead();
     }
@@ -213,12 +226,28 @@ export class LiveReloadQueue implements RouterMiddleware {
     }
 
     private scheduleRead(): void {
-        if (document.hidden || ![...this.gathered].some((prop) => !this.loading.has(prop))) return;
+        const waiting = [...this.gathered].filter((prop) => !this.loading.has(prop));
 
-        this.gatherTimer ??= setTimeout(
-            () => this.readGathered(),
-            Math.max(GATHER_MS, this.lastGatheredAt + SPACING_MS - Date.now()),
-        );
+        if (document.hidden || waiting.length === 0) return;
+
+        const pause = Math.min(...waiting.map((prop) => this.waitOf(prop)));
+        const wait = Math.max(GATHER_MS, this.lastGatheredAt + SPACING_MS - Date.now(), pause);
+        const endsAt = Date.now() + wait;
+
+        if (this.gatherTimer !== undefined && this.timerEndsAt <= endsAt) return;
+
+        this.stopTimer();
+        this.timerEndsAt = endsAt;
+        this.gatherTimer = setTimeout(() => this.readGathered(), wait);
+    }
+
+    /**
+     * How long the prop still waits, as the server gave it a pause between two reads.
+     */
+    private waitOf(prop: string): number {
+        const pause = usePage().liveProps?.[prop]?.throttle ?? 0;
+
+        return Math.max(0, (this.readAt.get(prop) ?? -Infinity) + pause - Date.now());
     }
 
     private stopTimer(): void {

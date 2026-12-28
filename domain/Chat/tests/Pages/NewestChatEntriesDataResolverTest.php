@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\MarkWorkMessage\MarkWorkMessageCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
+use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Entries\ChatEntryPager;
@@ -24,15 +27,18 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Str;
 use Inertia\Support\Header;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ReadsLiveEvents;
 
 #[TestSubject(NewestChatEntriesDataResolver::class)]
 final class NewestChatEntriesDataResolverTest extends EngineTestCase
 {
+    use ReadsLiveEvents;
     use SeedsInbox;
 
     public function test_a_read_without_a_cursor_brings_the_whole_newest_page_and_a_cursor(): void
@@ -193,6 +199,38 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
         $this->dispatch(new AddInboxMemberCommand($chatId, $this->newActor()->actorId()));
 
         $this->assertWholePage($this->newestOf($chatId, $lastCursor));
+    }
+
+    public function test_only_who_reads_along_reads_again_for_a_step(): void
+    {
+        // The owner of the journal may read along in every chat.
+        $owner = $this->actingOwner();
+        $own = $this->openInbox('Talk', [$owner])->id;
+        $ofOthers = $this->openInbox('Talk', [$this->newActor(), $this->newActor()])->id;
+
+        $this->assertNotContains($this->stepEventAt($own), $this->newestEventsOf($own));
+        $this->assertContains($this->stepEventAt($ofOthers), $this->newestEventsOf($ofOthers));
+    }
+
+    /**
+     * The broadcast of a step in the chat.
+     */
+    private function stepEventAt(string $chatId): string
+    {
+        $place = RecordReference::to(Inbox::class, $chatId);
+
+        return ltrim(DataResolver::broadcastNameAt(ChatStepEvent::class, $place), '.');
+    }
+
+    /**
+     * The broadcasts after which the page reads the newest entries again.
+     *
+     * @param  string  $chatId
+     * @return list<string>
+     */
+    private function newestEventsOf(string $chatId): array
+    {
+        return $this->liveEventsOf(route('chats.show', $chatId), 'newestEntries');
     }
 
     /**

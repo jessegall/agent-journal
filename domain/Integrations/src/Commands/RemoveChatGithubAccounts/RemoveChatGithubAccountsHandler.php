@@ -16,7 +16,7 @@ final readonly class RemoveChatGithubAccountsHandler extends CommandHandler
      */
     public function handle(RemoveChatGithubAccountsCommand $command): void
     {
-        foreach (ChatAccount::query()->forAccountOwner($command->ownerActorId)->get() as $chosen) {
+        foreach (ChatAccount::query()->forAccountOwner($command->ownerActorId)->inPartsById() as $chosen) {
             $chosen->delete();
         }
     }

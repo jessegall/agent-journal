@@ -8,13 +8,16 @@ use crate::classifying::{
     Action, Actions, LineClassification, ReadOnlyProof, Rules, SegmentClassification, Unresolved, assignment, find,
     git, sed, shell_call, wrapper,
 };
-use crate::{Argument, Dialect, Join, Limit, Outcome, Segment, ShellLine};
+use crate::{Argument, Dialect, Join, Limit, Outcome, Segment, ShellLine, ValueType};
 
 /// The folders of the programs of the machine itself; one of the same name elsewhere can be any program.
 const MACHINE_FOLDERS: [&str; 2] = ["/bin", "/usr/bin"];
 
 /// The expansions in which a line can hold a command that is not read out of it.
-const HIDING_EXPANSIONS: [&str; 3] = ["${", "$((", "$["];
+const HIDING_EXPANSIONS: [&str; 2] = ["$((", "$["];
+
+/// What can stand in a parameter such as `${FOLDER:-/tmp}` that starts a command, or has the shell read its value as one.
+const HIDING_IN_PARAMETER: [char; 7] = ['$', '`', '(', '@', '!', '[', '='];
 
 /// What the line does, run by so many others.
 pub(super) fn classify_line<'r>(rules: &'r Rules, line: &ShellLine<'_>, depth: usize) -> LineClassification<'r> {
@@ -23,11 +26,50 @@ pub(super) fn classify_line<'r>(rules: &'r Rules, line: &ShellLine<'_>, depth: u
         syntax_actions: syntax_actions_of(line),
     };
 
-    if HIDING_EXPANSIONS.iter().any(|expansion| line.source.contains(expansion)) {
+    if HIDING_EXPANSIONS.iter().any(|expansion| line.source.contains(expansion)) || has_hiding_parameter(line.source) {
         return classification.without_proof();
     }
 
     classification
+}
+
+/// Whether a parameter of the line can hold a command: any that is more than a name with a plain text for when it is
+/// empty, or with a plain part to cut off or replace.
+fn has_hiding_parameter(source: &str) -> bool {
+    source.split("${").skip(1).any(|after| {
+        let Some((inside, _)) = after.split_once('}') else {
+            return true;
+        };
+        let rest = inside.trim_start_matches(|letter: char| letter.is_ascii_alphanumeric() || letter == '_');
+        let is_plain = rest.is_empty() || rest.starts_with([':', '-', '+', '#', '%', '/']);
+        let is_part = rest.starts_with(':') && !rest.starts_with(":-") && !rest.starts_with(":+");
+
+        rest.len() == inside.len() || !is_plain || is_part || rest.contains(HIDING_IN_PARAMETER)
+    })
+}
+
+/// The text of an argument; none for one that is only known when the line runs, as `{a,b}` is two of them.
+fn word_of<'a>(argument: &Argument<'a>) -> Word<'a> {
+    argument.literal().filter(|_| !has_choice_in_braces(argument))
+}
+
+/// Whether an unquoted part between braces holds a list or a range, of which the shell makes several arguments.
+fn has_choice_in_braces(argument: &Argument<'_>) -> bool {
+    let plain: Vec<u8> = argument
+        .values
+        .iter()
+        .flat_map(|value| match value.value_type {
+            ValueType::Literal => value.text.as_deref().unwrap_or_default(),
+            _ => b"-",
+        })
+        .copied()
+        .collect();
+
+    plain.split(|byte| *byte == b'{').skip(1).any(|after| {
+        let inside = after.split(|byte| *byte == b'}').next().unwrap_or_default();
+
+        inside.contains(&b',') || inside.windows(2).any(|two| two == b"..")
+    })
 }
 
 /// What the redirects of the line do, and what it leaves running.
@@ -47,7 +89,7 @@ fn syntax_actions_of(line: &ShellLine<'_>) -> Actions {
 fn classify_segment<'r>(rules: &'r Rules, segment: &Segment<'_>, depth: usize) -> SegmentClassification<'r> {
     let mut classification = match &segment.program {
         Some(program) => {
-            let words: Vec<_> = std::iter::once(program).chain(&segment.arguments).map(Argument::literal).collect();
+            let words: Vec<_> = std::iter::once(program).chain(&segment.arguments).map(word_of).collect();
 
             classify_command(rules, &words, depth)
         }

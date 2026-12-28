@@ -31,9 +31,9 @@ final class RemakeableVolumeCleanup implements BusMessage, ShouldQueue
         }
 
         $seenBefore = now()->subDays($settings->numberOf(self::WAITING_DAYS));
-        $volumes = UnusedVolume::query()->withFaults([VolumeFault::LeftAfterWork])->seenBefore($seenBefore)->get();
+        $volumes = UnusedVolume::query()->withFaults([VolumeFault::LeftAfterWork])->seenBefore($seenBefore);
 
-        foreach ($volumes as $volume) {
+        foreach ($volumes->inPartsById() as $volume) {
             foreach ($volume->inspection as $inspection) {
                 $remover->remove(new VolumeRemoval($inspection));
             }

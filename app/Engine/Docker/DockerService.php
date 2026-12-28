@@ -158,7 +158,8 @@ final readonly class DockerService implements Contracts\DockerService
     #[Override]
     public function imageMachine(): ImageMachine
     {
-        return $this->client->imageMachine();
+        // Docker stays on its machine as long as this service lives, which is one request or job.
+        return once(fn (): ImageMachine => $this->client->imageMachine());
     }
 
     /**

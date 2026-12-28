@@ -122,7 +122,14 @@ trait DrivesEditingAgent
     {
         $this->choiceWithSettings[$path] = $nativeKey;
 
-        $event = new FileChangesRecorded('run', $this->agent->actorId(), 'inbox:chat', $this->agent->actorId());
+        $event = new FileChangesRecorded(
+            'run',
+            $this->agent->actorId(),
+            'inbox:chat',
+            $this->agent->actorId(),
+            paths: [$path],
+            isByNativeAgent: $nativeKey->isDefined(),
+        );
 
         $this->tellAgent($event);
     }

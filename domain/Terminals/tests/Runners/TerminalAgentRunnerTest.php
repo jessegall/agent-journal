@@ -305,6 +305,30 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->assertStringNotContainsString(self::WORDS, $context);
     }
 
+    public function test_a_long_message_reaches_a_terminal_agent_as_its_start_with_how_to_read_the_rest(): void
+    {
+        $run = $this->startedChat();
+        $inboxId = TerminalChat::query()->forAgent($run->actorId)->firstOrFail()->inbox_id;
+        $message = $this->domain(InboxesApi::class)->send($inboxId, str_repeat('word ', 3_000));
+
+        $this->app->call([new ReplyToMessage($run->actorId, $inboxId, $message->id), 'handle']);
+
+        $held = ActorFrame::query()
+            ->where('actor_id', $run->actorId)
+            ->where('type', 'agents.held_notices')
+            ->firstOrFail();
+
+        $text = array_first($held->data['heldNotices'])['text'];
+
+        $goesOn = __('agents.messages.text.goes_on', [
+            'inbox' => $inboxId,
+            'message' => $message->id,
+        ]);
+
+        $this->assertLessThan(8_000, mb_strlen($text));
+        $this->assertStringContainsString($goesOn, $text);
+    }
+
     public function test_notices_for_a_terminal_agent_start_no_program_and_reach_it_in_their_order(): void
     {
         $run = $this->startedChat();

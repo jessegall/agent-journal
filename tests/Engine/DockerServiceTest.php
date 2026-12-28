@@ -83,7 +83,12 @@ final class DockerServiceTest extends EngineTestCase
     {
         Http::fake(['docker/info' => Http::response($this->recording('info.json'))]);
 
-        $this->assertSame('linux/arm64', $this->docker()->imageMachine()->platform());
+        $docker = $this->docker();
+
+        $this->assertSame('linux/arm64', $docker->imageMachine()->platform());
+        $this->assertSame('linux/arm64', $docker->imageMachine()->platform());
+
+        Http::assertSentCount(1);
     }
 
     public function test_a_build_hands_on_what_it_printed_and_ends_with_its_image(): void

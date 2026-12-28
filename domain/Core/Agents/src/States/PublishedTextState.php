@@ -92,8 +92,9 @@ final class PublishedTextState extends ActorState implements ToolTextSource
         }
 
         foreach ($this->newerText() as $text) {
-            foreach ($this->newerLines() as $line) {
-                yield ToolRuleData::text(self::digestOf($text), $line);
+            // One text, as all of it is given or nothing is.
+            foreach (Option::fromValue($this->newerLines()) as $lines) {
+                yield ToolRuleData::text(self::digestOf($text), implode("\n", $lines));
             }
         }
     }

@@ -7,6 +7,8 @@ namespace Domain\Core\Agents\Messages;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\States\HookRoom;
+use Domain\Core\Agents\Dto\FileText;
 use Domain\Core\Agents\Dto\MessageBatch;
 use Domain\Core\Agents\Dto\MessageWriter;
 use Domain\Core\Agents\Models\Agent;
@@ -60,7 +62,7 @@ final readonly class MessageTextWriter
      * @param  string  $inboxId
      * @param  list<string>  $messageIds
      * @param  Actor  $reader
-     * @param  Option<HookRoom>  $room  for the answer of a hook, which holds the first that fit; none for all of them, whole
+     * @param  Option<MessageRoom>  $room  for the answer of a hook, which holds the first that fit; none for all of them, whole
      * @return MessageBatch
      */
     public function textsOf(
@@ -78,8 +80,8 @@ final readonly class MessageTextWriter
 
         $texts = $messages->map(self::textOf(?, $writers, $files, $subject, $room));
 
-        foreach ($room as $hook) {
-            $texts = new Collection($hook->fitting($texts->all()));
+        if ($room->isDefined()) {
+            $texts = new Collection(new HookRoom()->fitting($texts->all()));
             $messages = $messages->intersectByKeys($texts);
         }
 
@@ -115,9 +117,9 @@ final readonly class MessageTextWriter
      *
      * @param  MessageContract  $message
      * @param  array<string, MessageWriter>  $writers
-     * @param  array<string, string>  $files  each file as the agent reads it, by the upload's id
+     * @param  array<string, FileText>  $files  each file as the agent reads it, by the upload's id
      * @param  Option<string>  $subject
-     * @param  Option<HookRoom>  $room
+     * @param  Option<MessageRoom>  $room
      * @return string
      */
     private static function textOf(
@@ -128,6 +130,7 @@ final readonly class MessageTextWriter
         Option $room = new None(),
     ): string {
         $writer = $writers[$message->actorId];
+
         $details = [...$subject->map(
             static fn (string $records): string => __('agents.messages.text.about', ['records' => $records]),
         )];
@@ -144,8 +147,13 @@ final readonly class MessageTextWriter
         ]);
 
         $uploadIds = $message->attachedUploads()->pluck('id')->flip()->all();
+        $attached = array_values(array_intersect_key($files, $uploadIds));
 
-        $words = $room->map(static fn (HookRoom $hook): string => $hook->wordsOf($message))->getOrElse($message->body);
+        $words = $room->map(static fn (MessageRoom $limits): string => $limits->wordsOf($message))
+            ->getOrElse($message->body);
+
+        $fileTexts = $room->map(static fn (MessageRoom $limits): array => $limits->filesOf($attached))
+            ->getOrElse(array_column($attached, 'whole'));
 
         $texts = array_filter([
             $origin,
@@ -157,7 +165,7 @@ final readonly class MessageTextWriter
                 static fn (MessageContract $quoted): string => self::quoteOf($quoted, $writers[$quoted->actorId]),
             ),
             $writer->wordsOf($words),
-            ...array_values(array_intersect_key($files, $uploadIds)),
+            ...$fileTexts,
         ], static fn (string $text): bool => Option::fromValue($text)->isDefined());
 
         return implode("\n\n", $texts);
@@ -169,7 +177,7 @@ final readonly class MessageTextWriter
      * @param  Collection<string, covariant MessageContract>  $messages
      * @param  array<string, MessageWriter>  $writers
      * @param  Actor  $reader
-     * @return array<string, string>
+     * @return array<string, FileText>
      */
     private function filesOf(Collection $messages, array $writers, Actor $reader): array
     {
@@ -200,28 +208,34 @@ final readonly class MessageTextWriter
     /**
      * A file from outside: its name and the tool that reads it, never what it holds.
      */
-    private static function unopenedFileOf(UploadContract $upload): string
+    private static function unopenedFileOf(UploadContract $upload): FileText
     {
-        return __('agents.messages.attachment.outside', [
+        $named = __('agents.messages.attachment.outside', [
             'upload' => OutsideText::nameOf($upload->name),
             'inbox' => $upload->inboxId,
             'id' => $upload->id,
         ]);
+
+        return new FileText($named, $named);
     }
 
     /**
      * A file as the agent reads it: a text file whole in a Markdown code block, any other by where the agent opens it.
      */
-    private static function attachmentOf(UploadContract $upload, string $heading): string
+    private static function attachmentOf(UploadContract $upload, string $heading): FileText
     {
         $mark = '```';
 
-        return $upload->readableText()
-            ->map(static fn (string $whole): string => "{$heading}:\n{$mark}\n{$whole}\n{$mark}")
-            ->getOrElse(__('agents.messages.attachment.typed', [
-                'heading' => $heading,
-                'mime_type' => $upload->mimeType,
-            ]));
+        $named = __('agents.messages.attachment.typed', [
+            'heading' => $heading,
+            'mime_type' => $upload->mimeType,
+        ]);
+
+        $whole = $upload->readableText()
+            ->map(static fn (string $text): string => "{$heading}:\n{$mark}\n{$text}\n{$mark}")
+            ->getOrElse($named);
+
+        return new FileText($named, $whole);
     }
 
     /**

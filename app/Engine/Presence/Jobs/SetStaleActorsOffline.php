@@ -40,10 +40,11 @@ final readonly class SetStaleActorsOffline
         $offlineAfterMinutes = $this->settings->numberOf(self::OFFLINE_AFTER_MINUTES);
 
         $since = Carbon::now()->subMinutes($offlineAfterMinutes);
+
         $staleActorIds = ActorPresence::query()->onlineWithoutSignSince($since)
             ->textsOf('actor_id');
 
-        $inContainers = DriverRun::query()->newestOfActors($staleActorIds)->get()
+        $inContainers = DriverRun::query()->newestOfActors($staleActorIds)->inPartsById()
             ->filter(static fn (DriverRun $run): bool => $run->worksInAgentContainer())
             ->map(static fn (DriverRun $run): string => $run->actor_id)
             ->values()->all();

@@ -44,9 +44,13 @@ final class EmptyAgentFolderCleanup implements BusMessage, ShouldQueue
         Repository $cache,
     ): void {
         $seenBefore = now()->subDays($settings->numberOf(RemakeableVolumeCleanup::WAITING_DAYS));
-        $volumes = UnusedVolume::query()->withFaults([VolumeFault::AgentDeleted])->seenBefore($seenBefore)->get();
 
-        foreach ($volumes->load('scratchVolume') as $volume) {
+        $volumes = UnusedVolume::query()
+            ->withFaults([VolumeFault::AgentDeleted])
+            ->seenBefore($seenBefore)
+            ->with('scratchVolume');
+
+        foreach ($volumes->inPartsById() as $volume) {
             $isNewLook = $cache->add(self::LOOKED_IN.$volume->id, true, now()->addDay());
 
             foreach (Option::fromValue($volume->scratchVolume) as $scratch) {

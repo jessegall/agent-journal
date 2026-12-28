@@ -314,8 +314,10 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             return;
         }
 
+        $recorded = new Collection();
+
         foreach ($data->changes as $change) {
-            $this->createFileChange(CreateDriverRunFileChangeData::of($change, $nativeKey));
+            $recorded->push($this->createFileChange(CreateDriverRunFileChangeData::of($change, $nativeKey)));
         }
 
         $paths = array_column($data->changes, 'path');
@@ -326,6 +328,8 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             $this->subject,
             $this->machineRun()->actor_id,
             array_any($paths, FileChangesRecorded::isInstruction(...)),
+            array_column(RunFiles::of($this)->inProject($recorded), 'path'),
+            $nativeKey->isDefined(),
         ));
     }
 

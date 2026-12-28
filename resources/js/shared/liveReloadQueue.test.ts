@@ -3,6 +3,12 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 
 const reload = vi.fn();
+const liveProps: Record<string, { throttle: number }> = { accounts: { throttle: 10_000 } };
+
+vi.mock("@inertiajs/vue3", async (original) => ({
+    ...(await original<typeof import("@inertiajs/vue3")>()),
+    usePage: () => ({ liveProps }),
+}));
 
 vi.mock("./automaticRequests", () => ({
     forgetStaleNames: vi.fn(),
@@ -27,13 +33,15 @@ describe("liveReloadQueue", () => {
     beforeAll(() => liveReloads.start());
 
     beforeEach(() => {
-        reload.mockClear();
+        reload.mockReset();
         vi.useFakeTimers();
-        time += 2000;
+        time += 60_000;
         vi.setSystemTime(time);
     });
 
     afterEach(() => {
+        // Nothing waits on in the queue all tests share.
+        vi.runAllTimers();
         vi.restoreAllMocks();
         vi.useRealTimers();
     });
@@ -45,9 +53,44 @@ describe("liveReloadQueue", () => {
         liveReloads.takesOver(["entries"], {});
 
         liveReloads.readWaitingAfter(["entries"]);
+        vi.runOnlyPendingTimers();
 
         expect(reload).toHaveBeenCalledTimes(1);
         expect(reload).toHaveBeenCalledWith({ only: ["entries"] });
+    });
+
+    it("reads a prop at most once a second, however soon its reloads return", () => {
+        for (let second = 0; second < 5; second += 1) {
+            liveReloads.takesOver(["entries"], {});
+            vi.advanceTimersByTime(500);
+            liveReloads.noteLoading(["entries"]);
+            liveReloads.takesOver(["entries"], {});
+            liveReloads.readWaitingAfter(["entries"]);
+            vi.advanceTimersByTime(500);
+        }
+
+        expect(reload.mock.calls.length).toBeLessThanOrEqual(6);
+    });
+
+    it("waits as long as a prop asks for between two reads, and reads the others meanwhile", () => {
+        const readsOf = (name: string): number => reload.mock.calls.filter(([{ only }]) => only.includes(name)).length;
+
+        reload.mockImplementation(({ only }: { only: string[] }) => {
+            liveReloads.noteLoading(only);
+            liveReloads.readWaitingAfter(only);
+        });
+
+        for (let second = 0; second < 9; second += 1) {
+            liveReloads.takesOver(["accounts", "dock"], {});
+            vi.advanceTimersByTime(1000);
+        }
+
+        expect(readsOf("accounts")).toBe(1);
+        expect(readsOf("dock")).toBeGreaterThan(6);
+
+        vi.advanceTimersByTime(2000);
+
+        expect(readsOf("accounts")).toBe(2);
     });
 
     it("follows the reloads of the router until its middleware is taken off", () => {
@@ -59,6 +102,7 @@ describe("liveReloadQueue", () => {
         expect(reload).not.toHaveBeenCalled();
 
         tellOfReload("finish", ["entries"]);
+        vi.runOnlyPendingTimers();
         expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["entries"] });
 
         remove();
@@ -114,6 +158,7 @@ describe("liveReloadQueue", () => {
         expect(reload).not.toHaveBeenCalled();
 
         liveReloads.readWaitingAfter(["pins"]);
+        vi.runOnlyPendingTimers();
 
         expect(reload).toHaveBeenCalledWith({ only: ["pins"] });
     });

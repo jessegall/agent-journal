@@ -76,6 +76,28 @@ final class HeldNoticesStateTest extends EngineTestCase
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
     }
 
+    public function test_a_prompt_gives_the_notices_that_fit_and_the_others_stay_held(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+        $texts = [
+            'notice:1' => str_repeat('a', 3_900),
+            'notice:2' => str_repeat('b', 3_900),
+            'notice:3' => str_repeat('c', 3_900),
+        ];
+
+        foreach ($texts as $source => $text) {
+            $this->dispatch(new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new($source, $text)));
+        }
+
+        $first = $this->promptOf($actorId, 'Go on.');
+        $second = $this->promptOf($actorId, 'Go on.');
+
+        $this->assertStringContainsString($texts['notice:2'], $first);
+        $this->assertStringNotContainsString($texts['notice:3'], $first);
+        $this->assertStringContainsString($texts['notice:3'], $second);
+        $this->assertStringNotContainsString($texts['notice:2'], $second);
+    }
+
     public function test_a_wake_for_other_news_than_a_message_says_so(): void
     {
         $actorId = $this->agentActor()->actorId();

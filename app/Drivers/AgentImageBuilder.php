@@ -14,9 +14,10 @@ use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Drivers\Dto\DriverLock;
 use App\Engine\Files\Contracts\TemporaryFolderSource;
 use App\Engine\Files\Dto\TemporaryFolder;
+use App\Engine\Files\JournalFilesystem;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Arr;
 use Override;
 
 /**
@@ -25,6 +26,11 @@ use Override;
  */
 final readonly class AgentImageBuilder implements ProviderImageDescriber, TemporaryFolderSource
 {
+    /**
+     * The recipe, written after the other files of its folder: a folder with one is whole.
+     */
+    private const string RECIPE_FILE = 'Dockerfile';
+
     private const string PROVIDER_STEPS_MARKER = '# driver';
 
     private const string BASE_MARKER = '{{ base }}';
@@ -58,7 +64,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
     ];
 
     public function __construct(
-        private Filesystem $files,
+        private JournalFilesystem $files,
         private DockerService $docker,
         private AgentImageLockReader $locks,
         private LockedFileSource $lockedFiles,
@@ -82,14 +88,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
      */
     public function imageFor(AccountProvider $provider): Contracts\DockerImage
     {
-        $platform = $this->docker->imageMachine()->platform();
-        $contents = $this->contentsFor($provider, $platform);
-        $key = $provider->key();
-        $folder = $this->imagesFolder("{$key}/".self::digestOf($contents));
-
-        $this->writeFolder($folder, $contents);
-
-        return new DockerImage(self::IMAGE_PREFIX.$key, "{$folder}/Dockerfile");
+        return $this->imageOf($provider, $this->contentsFor($provider, $this->docker->imageMachine()->platform()));
     }
 
     /**
@@ -100,7 +99,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
     {
         $platform = $this->docker->imageMachine()->platform();
         $contents = $this->contentsFor($provider, $platform);
-        $recipe = $this->imageFor($provider);
+        $recipe = $this->imageOf($provider, $contents);
 
         $inputs = [
             'platform' => $platform,
@@ -149,10 +148,27 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
         foreach ($this->providers->all() as $provider) {
             $folders[] = TemporaryFolder::in($this->imagesFolder($provider->key()))
                 ->keptFor(self::BUILD_KEPT_SECONDS)
-                ->sinceWritten('Dockerfile');
+                ->sinceWritten(self::RECIPE_FILE);
         }
 
         return $folders;
+    }
+
+    /**
+     * The provider's image with these files, in a build folder of its own.
+     *
+     * @param  AccountProvider  $provider
+     * @param  array<string, string>  $contents
+     * @return Contracts\DockerImage
+     */
+    private function imageOf(AccountProvider $provider, array $contents): Contracts\DockerImage
+    {
+        $key = $provider->key();
+        $folder = $this->imagesFolder("{$key}/".self::digestOf($contents));
+
+        $this->writeFolder($folder, $contents);
+
+        return new DockerImage(self::IMAGE_PREFIX.$key, "{$folder}/".self::RECIPE_FILE);
     }
 
     /**
@@ -192,7 +208,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
 
         $dockerfile = $this->dockerfileFor($base, $providerFolder);
 
-        $contents['Dockerfile'] = str_replace(self::BASE_MARKER, $this->locks->base($platform), $dockerfile);
+        $contents[self::RECIPE_FILE] = str_replace(self::BASE_MARKER, $this->locks->base($platform), $dockerfile);
 
         return $contents;
     }
@@ -212,22 +228,30 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
     }
 
     /**
-     * Writes the files into the build folder.
+     * Writes the files into the build folder, each at once, or notes the use of one that is whole already.
      *
      * @param  string  $folder
      * @param  array<string, string>  $contents
      */
     private function writeFolder(string $folder, array $contents): void
     {
-        $this->files->ensureDirectoryExists($folder);
+        $recipe = "{$folder}/".self::RECIPE_FILE;
 
-        foreach ($contents as $name => $text) {
+        if ($this->files->exists($recipe)) {
+            $this->files->touch($recipe);
+
+            return;
+        }
+
+        foreach (Arr::except($contents, [self::RECIPE_FILE]) as $name => $text) {
             $path = "{$folder}/{$name}";
 
             $this->files->ensureDirectoryExists(dirname($path));
 
-            $this->files->put($path, $text);
+            $this->files->replace($path, $text);
         }
+
+        $this->files->replace($recipe, $contents[self::RECIPE_FILE]);
     }
 
     /**

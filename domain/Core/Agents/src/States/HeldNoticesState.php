@@ -24,6 +24,7 @@ use App\Engine\States\Contracts\ToolTextSource;
 use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\HookRoom;
 use App\Engine\States\OnDelivery;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
@@ -271,7 +272,8 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
-     * The notices as lines, let go once the agent is shown them: a refused tool shows only its refusal.
+     * The notices that fit as lines, let go once the agent is shown them: a refused tool shows only its refusal. The
+     * others stay held.
      *
      * @param  array<string, HeldNoticeData>  $notices
      * @return Generator<mixed, ContextLine|OnDelivery>
@@ -282,11 +284,14 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
             return;
         }
 
-        foreach ($notices as $notice) {
-            yield new ContextLine($notice->text);
+        $texts = array_map(static fn (HeldNoticeData $notice): string => $notice->text, $notices);
+        $fitting = new HookRoom()->fitting($texts);
+
+        foreach ($fitting as $text) {
+            yield new ContextLine($text);
         }
 
-        yield new OnDelivery(fn (): Generator => $this->release($notices));
+        yield new OnDelivery(fn (): Generator => $this->release(array_intersect_key($notices, $fitting)));
     }
 
     /**

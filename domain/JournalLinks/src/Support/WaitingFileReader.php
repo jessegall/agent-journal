@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Support;
 
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\UploadContract;
@@ -29,17 +31,17 @@ final readonly class WaitingFileReader
      */
     public function find(JournalLink $link, string $fileId): Option
     {
-        $messageIds = $link->changedMessageIds();
+        foreach (array_chunk($link->changedMessageIds(), QueryLimit::MOST_RECORDS) as $messageIds) {
+            $filters = MessageFilters::inInbox($link->inbox_id->get())->only($messageIds)->withQuoteAndFiles();
 
-        if ($messageIds === []) {
-            return None::create();
+            $files = $this->inboxes->findMessages($filters)
+                ->flatMap(static fn (MessageContract $message): array => $message->attachedUploads()->all());
+
+            foreach (Option::fromValue($files->firstWhere('id', $fileId)) as $found) {
+                return new Some($found);
+            }
         }
 
-        $filters = MessageFilters::inInbox($link->inbox_id->get())->only($messageIds)->withQuoteAndFiles();
-
-        $files = $this->inboxes->findMessages($filters)
-            ->flatMap(static fn (MessageContract $message): array => $message->attachedUploads()->all());
-
-        return Option::fromValue($files->first(static fn (UploadContract $file): bool => $file->id === $fileId));
+        return new None();
     }
 }

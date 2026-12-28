@@ -329,6 +329,36 @@ final class JournalFileScanScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$this->home}/slept");
     }
 
+    public function test_an_agent_has_one_look_after_its_commands_waiting_which_finds_what_each_of_them_changed(): void
+    {
+        $this->startCommand('call-1');
+        File::append("{$this->project}/kept.txt", "three\n");
+        $this->keepCall('call-2');
+        $this->keepCall('call-3');
+
+        $looks = "{$this->home}/server/file-scan/looks";
+        $before = (int) File::get($looks);
+        $holder = $this->holdTurn();
+        $scan = 'sh "$@" & until cat "$JOURNAL_SERVER_FOLDER"/file-scan/wait-after-*/call; do :; done 2> /dev/null; wait';
+        $arguments = ['-c', $scan, 'sh', self::script(), 'after', 'call-2', $this->project];
+        $waiting = $this->startShell($this->terminal(), $arguments);
+
+        $waiting->waitUntil(static fn (string $type, string $output): bool => str_contains($output, 'call-2'));
+
+        // These two come back at once, as a look is still to come.
+        $this->scan('after', 'call-1', $this->project);
+        $this->scan('after', 'call-3', $this->project);
+
+        $this->assertSame($before, (int) File::get($looks));
+
+        $holder->signal(SIGTERM);
+
+        $this->assertSame(0, $waiting->wait()->exitCode());
+        $this->assertSame($before + 1, (int) File::get($looks));
+        $this->assertSame(['kept.txt'], $this->sentPaths());
+        $this->assertSame([], File::glob("{$this->home}/server/file-scan/{call,wait}-*", GLOB_BRACE));
+    }
+
     public function test_the_turn_of_a_scan_that_was_ended_is_free(): void
     {
         $this->holdTurn()->signal(SIGKILL);

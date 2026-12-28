@@ -14,11 +14,13 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\PanelListEntry;
 use App\Http\Support\PanelListReader;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Events\StartedAgentAddedEvent;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Documents\Data\DocumentPanelItemData;
 use Domain\Documents\Enums\DocumentType;
 use Domain\Documents\Events\DocumentWriterEvent;
@@ -63,7 +65,7 @@ final readonly class ChatReportsResolver implements PageResolver
     }
 
     /**
-     * The broadcasts of what these agents write and change.
+     * The broadcasts of what these agents write and change, and of another one that is started in the chat.
      *
      * @return list<string>
      */
@@ -71,7 +73,12 @@ final readonly class ChatReportsResolver implements PageResolver
     {
         $actors = array_map(RecordReference::toActor(...), $this->writerIds());
 
-        return DataResolver::broadcastNamesAt([DocumentWriterEvent::class], $actors);
+        $chat = RecordReference::to(Inbox::class, $this->chat->recordId());
+
+        return [
+            ...DataResolver::broadcastNamesAt([StartedAgentAddedEvent::class], [$chat]),
+            ...DataResolver::broadcastNamesAt([DocumentWriterEvent::class], $actors),
+        ];
     }
 
     /**

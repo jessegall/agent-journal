@@ -50,7 +50,7 @@ final readonly class ListenHooksHandler extends StateStackHandler
     }
 
     /**
-     * The lines the states gave, by the id of the hook.
+     * The lines the states gave, by the id of the hook and their place in its answer.
      *
      * @param  list<HookCall>  $calls
      * @param  list<WalkResult>  $results
@@ -61,8 +61,10 @@ final readonly class ListenHooksHandler extends StateStackHandler
         $lines = [];
 
         foreach ($calls as $index => $call) {
-            foreach ($results[$index]->response()->context as $text) {
-                $lines[$call->hookId->getOrElse((string) $index)] = $text;
+            $hookId = $call->hookId->getOrElse((string) $index);
+
+            foreach ($results[$index]->context as $place => $text) {
+                $lines["{$hookId}:{$place}"] = $text;
             }
         }
 

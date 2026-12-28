@@ -5,7 +5,7 @@ use shell::{Dialect, Outcome, Rules, ShellLine};
 const RULES: &str = include_str!("../../../resources/shell/classification-rules.json");
 
 /// What agents that only read write all day.
-const READING: [&str; 26] = [
+const READING: [&str; 36] = [
     "git grep -n \"class Chat\" -- app domain",
     "git grep -lE 'implements (A|B)' -- app | head -5",
     "git grep -n -A8 -B 2 \"function read\" -- domain",
@@ -32,10 +32,20 @@ const READING: [&str; 26] = [
     "LC_ALL=C grep -a words lines.txt | sort -u",
     "docker ps --format '{{.Names}}'",
     "uptime | cut -c10-",
+    "git log 2>&1 | head -5",
+    "ls >&2",
+    "git log --format=%h -U3 -p",
+    "find . -name a.txt -exec cat {} +",
+    "git show HEAD@{1} --stat",
+    "git diff stash@{0}..HEAD",
+    "ls | xargs cat",
+    "ls ${TMPDIR:-/tmp}/notes",
+    "echo ${file%.php} ${file##*/} ${file/a/b}",
+    "docker ps --format '{{.Names}},{{.Status}}'",
 ];
 
 /// What looks the same and writes a file, starts a program or cannot be told.
-const UNPROVEN: [&str; 21] = [
+const UNPROVEN: [&str; 43] = [
     "git diff --output=changes.txt",
     "git log --ext-diff -p",
     "git grep -O less words",
@@ -57,6 +67,28 @@ const UNPROVEN: [&str; 21] = [
     "PATH=$(pwd) git log",
     "f=$(rm lines.txt); echo $f",
     "docker exec app ls",
+    "git diff >& out.txt",
+    "git log >& $FILE",
+    "echo rm a.txt | xargs command",
+    "echo a | xargs time",
+    "echo rm a.txt | xargs env time",
+    "git log --format --output=out.txt",
+    "git diff -U --output=out.txt",
+    "git blame --reverse --output=out.txt",
+    "git rev-list --filter --output=out.txt HEAD",
+    "git log -n --output=out.txt",
+    "git diff {--output=out.txt,HEAD}",
+    "git diff {--output=\"out.txt\",HEAD}",
+    "path=/tmp/x; ls",
+    "S=--output=out.txt; git show ${S}",
+    "echo ${a:-$(rm a.txt)}",
+    "echo ${a:-`rm a.txt`}",
+    "echo ${a@P}",
+    "echo ${!a}",
+    "echo ${a:b}",
+    "echo ${a[b]}",
+    "echo ${a:=b}",
+    "echo ${a",
 ];
 
 #[test]

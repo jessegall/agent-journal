@@ -12,7 +12,7 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Dto\MessageBatch;
-use Domain\Core\Agents\Messages\HookRoom;
+use Domain\Core\Agents\Messages\MessageRoom;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
@@ -142,7 +142,7 @@ abstract class NewMessagesState extends ActorState
     {
         $reader = $this->actors->actorOf($this->actorId);
 
-        return $this->writer->textsOf($this->inboxId, $messageIds, $reader, new Some(new HookRoom()));
+        return $this->writer->textsOf($this->inboxId, $messageIds, $reader, new Some(new MessageRoom()));
     }
 
     /**

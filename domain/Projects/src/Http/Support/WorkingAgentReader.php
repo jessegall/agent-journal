@@ -99,13 +99,13 @@ final class WorkingAgentReader
     }
 
     /**
-     * The event groups that change which agents work in a project or what they do.
+     * The event groups of other domains that change which agents work in a project or what they do.
      *
      * @return list<class-string<BusMessage>>
      */
     public function reloadSignals(): array
     {
-        $groups = [ProjectEvent::class, StorageLockEvent::class];
+        $groups = [];
 
         foreach ($this->sources() as $source) {
             array_push($groups, ...$source->reloadSignals());
@@ -115,7 +115,7 @@ final class WorkingAgentReader
     }
 
     /**
-     * The broadcasts of the turns of the agents that work in the project.
+     * The broadcasts of the project and the locks on its folders, and of the turns of the agents that work in it.
      *
      * @param  Project  $project
      * @return list<string>
@@ -127,7 +127,12 @@ final class WorkingAgentReader
             $this->agentsOf($project),
         );
 
-        return DataResolver::broadcastNamesAt([DriverRunShownEvent::class], $actors);
+        $place = RecordReference::to(Project::class, $project->id);
+
+        return [
+            ...DataResolver::broadcastNamesAt([ProjectEvent::class, StorageLockEvent::class], [$place]),
+            ...DataResolver::broadcastNamesAt([DriverRunShownEvent::class], $actors),
+        ];
     }
 
     /**

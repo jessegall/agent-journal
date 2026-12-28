@@ -18,6 +18,8 @@ final readonly class FileChangesRecorded implements DriverRunEvent, FileChangeEv
      * @param  string  $responsibleActorId  the actor whose stop waits for the checks of the changes: that of the run,
      *                                      or, for a native agent, that of the run it works in
      * @param  bool  $touchesInstructions  whether one of the files can be of the instructions or the skills of an agent
+     * @param  list<string>  $paths  the files in the folder the run works in, by their path from there
+     * @param  bool  $isByNativeAgent  whether a native agent of the run made the changes, in the folder it shares with it
      */
     public function __construct(
         public string $runId,
@@ -25,6 +27,8 @@ final readonly class FileChangesRecorded implements DriverRunEvent, FileChangeEv
         public string $subject,
         public string $responsibleActorId,
         public bool $touchesInstructions = false,
+        public array $paths = [],
+        public bool $isByNativeAgent = false,
     ) {}
 
     /**

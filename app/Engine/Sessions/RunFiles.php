@@ -63,7 +63,18 @@ final readonly class RunFiles
         $runningIds = RunSubagents::of($this->run)->runningIds();
         $current = $this->run->getNewestFileChangesByAgent($limit)->reject($this->isInLeftWorktree(?, $runningIds));
 
-        return $this->namedChanges($current, $this->pathInProject(...));
+        return $this->inProject($current);
+    }
+
+    /**
+     * Those of the changes that are of files in the run's working folder, each named by its path from there.
+     *
+     * @param  Collection<int, DriverRunFileChange>  $fileChanges
+     * @return list<DriverRunFileChangeResource>
+     */
+    public function inProject(Collection $fileChanges): array
+    {
+        return $this->namedChanges($fileChanges, $this->pathInProject(...));
     }
 
     /**

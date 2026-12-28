@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\States;
 
 use App\Engine\Options\None;
-use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
@@ -126,15 +125,17 @@ final class PluginRootStateTest extends EngineTestCase
         $this->assertSame(CheckRuns::Manual, $other->checkRuns);
     }
 
-    public function test_an_edit_reads_no_changes_while_no_plugin_checks_after_edits(): void
+    public function test_an_edit_of_a_file_no_check_reads_starts_no_run_and_leaves_the_result_that_waits(): void
     {
-        $this->changeSettings([], CheckRuns::Manual);
+        $this->edit('src/Task.php');
 
-        $runs = $this->createMock(DriverRunStore::class);
-        $runs->expects($this->never())->method('fileChangesOf');
-        $this->app->instance(DriverRunStore::class, $runs);
+        $run = $this->scheduledRuns($this->release->pluginId)->sole();
 
-        $this->edit('src/One.php');
+        $this->endRun($run, CheckRunState::Passed, 0);
+        $this->edit('README.md');
+
+        $this->assertStringContainsString($run->id, $this->afterTool()->context->getOrElse(''));
+        $this->assertCount(1, $this->scheduledRuns($this->release->pluginId));
     }
 
     /**

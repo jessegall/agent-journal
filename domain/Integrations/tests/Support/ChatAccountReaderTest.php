@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Dto\ActorOrigin;
+use App\Engine\Domains\QueryLimit;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Enums\ChatAccountAccess;
@@ -14,7 +15,10 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccountReader;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ChatAccountReader::class)]
@@ -119,6 +123,51 @@ final class ChatAccountReaderTest extends EngineTestCase
             fn () => $this->set($chatId, ChatAccountAccess::AtOnce),
             IntegrationAccountRefused::class,
         );
+    }
+
+    public function test_a_user_with_more_chats_than_one_query_gives_still_has_each_of_them_counted(): void
+    {
+        $this->setUpSeedsServices();
+        $this->fillWithChats(QueryLimit::MOST_RECORDS + 1);
+
+        $weather = $this->weatherAccount($this->ada);
+        $reader = $this->app->make(ChatAccountReader::class);
+
+        foreach ([$this->account, $weather] as $account) {
+            $followingIds = $reader->followingIds($account);
+
+            $this->assertCount(QueryLimit::MOST_RECORDS + 1, $followingIds);
+
+            $this->seedAsCommand(static fn () => ChatAccount::create($account, $followingIds[0], ChatAccountAccess::Off));
+
+            $this->assertCount(QueryLimit::MOST_RECORDS, $reader->followingIds($account));
+            $this->assertEmpty($reader->olderAccesses($account->id));
+        }
+    }
+
+    /**
+     * Gives Ada so many chats with nobody else in them.
+     */
+    #[WritesRecords('more chats than a command makes in the time of a test')]
+    private function fillWithChats(int $count): void
+    {
+        $chats = array_map(fn (int $number): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'label' => "Talk {$number}",
+            'owner_actor_id' => $this->ada->actorId(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], range(1, $count));
+
+        $members = array_map(fn (array $chat): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'inbox_id' => $chat['id'],
+            'actor_id' => $this->ada->actorId(),
+            'created_at' => now(),
+        ], $chats);
+
+        DB::table('inboxes')->insert($chats);
+        DB::table('inbox_members')->insert($members);
     }
 
     /**

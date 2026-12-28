@@ -7,6 +7,8 @@ namespace Domain\Integrations\Support;
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\Ids;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -62,7 +64,7 @@ final readonly class ChatAccountReader
             return [];
         }
 
-        $setIds = ChatAccount::query()->forAccount($account->id)->pluck('inbox_id')->all();
+        $setIds = ChatAccount::query()->forAccount($account->id)->textsOf('inbox_id');
         $ids = array_diff($this->idsOnByThemselves($account), $setIds);
 
         return array_values($ids);
@@ -76,11 +78,21 @@ final readonly class ChatAccountReader
      */
     public function olderAccesses(string $accountId): Collection
     {
-        $kept = ChatAccount::query()->forAccount($accountId)->unchosen()->turnedOn()->pluck('access', 'inbox_id');
+        $kept = ChatAccount::query()
+            ->forAccount($accountId)
+            ->unchosen()
+            ->turnedOn()
+            ->inPartsById()
+            ->mapWithKeys(static fn (ChatAccount $set): array => [$set->inbox_id => $set->access])
+            ->collect();
+
+        if ($kept->isEmpty()) {
+            return $kept;
+        }
 
         $account = IntegrationAccount::query()->findOrFail($accountId);
 
-        return $kept->only($this->idsOnByThemselves($account))->toBase();
+        return $kept->only($this->idsOnByThemselves($account));
     }
 
     /**
@@ -107,16 +119,22 @@ final readonly class ChatAccountReader
     private function idsOnByThemselves(IntegrationAccount $account): array
     {
         $user = $this->actors->actorOf($account->owner_actor_id);
-        $alone = InboxFilters::forActor($user)->withNobodyBut($this->users->idsUnder($account->owner_actor_id));
-        $ids = self::idsOf($this->inboxes->findMany($alone));
+        $filters = InboxFilters::forActor($user)->withNobodyBut($this->users->idsUnder($account->owner_actor_id));
+        $ids = $this->inboxes->findMany($filters, new Ids());
 
         if ($account->keepsRepositories()) {
             return $ids;
         }
 
-        $owned = $this->inboxes->findMany(InboxFilters::ownedBy([$account->owner_actor_id])->withMembers());
+        $ownedIds = $this->inboxes->findMany(InboxFilters::ownedBy([$account->owner_actor_id]), new Ids());
 
-        return array_values(array_unique([...$ids, ...$this->idsWithoutOutsiders($owned)]));
+        foreach (array_chunk($ownedIds, QueryLimit::MOST_RECORDS) as $part) {
+            $owned = $this->inboxes->findMany(InboxFilters::all()->only($part)->withMembers());
+
+            $ids = [...$ids, ...$this->idsWithoutOutsiders($owned)];
+        }
+
+        return array_values(array_unique($ids));
     }
 
     /**

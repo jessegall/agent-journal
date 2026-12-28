@@ -394,6 +394,10 @@ readonly type: AgentStartType,
 readonly originSubject: string,
 readonly nativeKey: string | null,
 };
+export type FileText = {
+readonly named: string,
+readonly whole: string,
+};
 export type HeldNoticeData = {
 readonly text: string,
 readonly inboxId: string | null,

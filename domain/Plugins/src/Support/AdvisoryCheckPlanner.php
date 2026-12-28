@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\FileChangesRecorded;
-use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Domain\Plugins\Dto\PlannedCheck;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\WorkingFolder;
@@ -24,10 +21,10 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class AdvisoryCheckPlanner
 {
-    public function __construct(private WorkingFolderReader $workingFolders, private DriverRunStore $runs) {}
+    public function __construct(private WorkingFolderReader $workingFolders) {}
 
     /**
-     * The checks the run's changes make due; none while the agent works in no folder of a project.
+     * The checks these changes make due; none while the agent works in no folder of a project.
      *
      * @param  FileChangesRecorded  $event
      * @return list<PlannedCheck>
@@ -37,13 +34,7 @@ final readonly class AdvisoryCheckPlanner
         $planned = [];
 
         foreach ($this->workingFolders->workingFolderOf($event->actorId) as $workingFolder) {
-            $choices = self::choicesIn($workingFolder);
-
-            if ($choices->isNotEmpty()) {
-                $changes = $this->runs->fileChangesOf(DriverRunFilters::all()->only($event->runId));
-
-                $planned = [...$planned, ...self::dueAmong($choices, $changes)];
-            }
+            $planned = [...$planned, ...self::dueAmong(self::choicesIn($workingFolder), $event)];
         }
 
         return $planned;
@@ -70,16 +61,13 @@ final readonly class AdvisoryCheckPlanner
      * one.
      *
      * @param  Collection<int, ProjectPlugin>  $choices
-     * @param  list<DriverRunFileChangeResource>  $changes
+     * @param  FileChangesRecorded  $event
      * @return list<PlannedCheck>
      */
-    private static function dueAmong(Collection $choices, array $changes): array
+    private static function dueAmong(Collection $choices, FileChangesRecorded $event): array
     {
-        $changed = array_map(static fn (DriverRunFileChangeResource $change): string => $change->path, $changes);
-        $paths = ChangedFileReader::pathsIn($changed);
-        $isShared = array_filter($changes, self::isByNativeAgent(...)) !== [];
-        $scope = $isShared ? CheckoutScope::Shared : CheckoutScope::Own;
-
+        $paths = ChangedFileReader::pathsIn($event->paths);
+        $scope = $event->isByNativeAgent ? CheckoutScope::Shared : CheckoutScope::Own;
         $planned = [];
 
         foreach ($choices as $choice) {
@@ -119,13 +107,5 @@ final readonly class AdvisoryCheckPlanner
         }
 
         return $planned;
-    }
-
-    /**
-     * Whether a native agent of the run made the change, in the checkout it shares with its agent.
-     */
-    private static function isByNativeAgent(DriverRunFileChangeResource $change): bool
-    {
-        return $change->nativeKey->isDefined();
     }
 }

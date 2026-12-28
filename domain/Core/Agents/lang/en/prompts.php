@@ -234,6 +234,10 @@ return [
 
     'started_agent_copy_behind' => '{1} The copy of :name misses 1 commit of :base, and both changed :files. Have it merge :base.|[2,*] The copy of :name misses :count commits of :base, and both changed :files. Have it merge :base.',
 
+    // ----------[ Started Agent Question ]----------
+
+    'started_agent_question' => "Your subagent :name asks you this and waits for your answer. Give it with messages_create, repliesToMessage :message [inbox=:inbox, message=:message]:\n\n:body",
+
     // ----------[ Started Agent Silent ]----------
 
     'started_agent_silent' => ':name has done nothing for :minutes minutes on its work in inbox :inbox. Read its chat, then send it on or stop it.',
@@ -265,6 +269,10 @@ return [
     // ----------[ Unnamed Started Agent Answer ]----------
 
     'unnamed_started_agent_answer' => "This is the answer of your subagent; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
+
+    // ----------[ Unnamed Started Agent Question ]----------
+
+    'unnamed_started_agent_question' => "Your subagent asks you this and waits for your answer. Give it with messages_create, repliesToMessage :message [inbox=:inbox, message=:message]:\n\n:body",
 
     // ----------[ Unnamed Started Agent Words ]----------
 

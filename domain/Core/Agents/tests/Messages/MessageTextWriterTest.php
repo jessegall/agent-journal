@@ -13,6 +13,7 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Messages\MessageRoom;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -216,6 +217,37 @@ final class MessageTextWriterTest extends EngineTestCase
         $this->assertStringContainsString("> In answer to message:{$question->id}: Which port?", $text);
         $this->assertStringContainsString("```\nIt is 8080.\n```", $text);
         $this->assertSame($readsForOne, $readsForThree);
+    }
+
+    public function test_the_answer_of_a_hook_gives_the_start_of_a_long_message_and_names_a_long_file(): void
+    {
+        Storage::fake('uploads');
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $reader = $this->newActor();
+        $inbox = $this->openInbox('Team', [$this->actor(), $reader]);
+        $long = str_repeat('0123456789', 3_000);
+
+        $message = $inboxes->send($inbox->id, str_repeat('word ', 3_000), files: [
+            UploadedFile::fake()->createWithContent('port.txt', 'It is 8080.'),
+            UploadedFile::fake()->createWithContent('long.log', $long),
+        ]);
+
+        $writer = $this->app->make(MessageTextWriter::class);
+        $text = $writer->textsOf($inbox->id, [$message->id], $reader, new Some(new MessageRoom()))->text;
+        $whole = $writer->textsOf($inbox->id, [$message->id], $reader)->text;
+
+        $goesOn = __('agents.messages.text.goes_on', [
+            'inbox' => $inbox->id,
+            'message' => $message->id,
+        ]);
+
+        $this->assertLessThan(8_000, mb_strlen($text));
+        $this->assertStringContainsString($goesOn, $text);
+        $this->assertStringContainsString('It is 8080.', $text);
+        $this->assertStringContainsString('long.log', $text);
+        $this->assertStringNotContainsString($long, $text);
+        $this->assertStringContainsString($long, $whole);
     }
 
     /**

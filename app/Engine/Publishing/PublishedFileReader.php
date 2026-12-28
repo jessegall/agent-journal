@@ -32,7 +32,7 @@ final readonly class PublishedFileReader implements Contracts\PublishedFileReade
     #[Override]
     public function actorIdsWithVersionInUse(): array
     {
-        return AgentPublication::query()->inUse()->pluck('actor_id')->map(strval(...))->values()->all();
+        return AgentPublication::query()->inUse()->textsOf('actor_id');
     }
 
     /**

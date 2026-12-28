@@ -451,14 +451,18 @@ keep_session() {
 # and no tool waits for it. In a terminal the driver itself reports what its edit tools wrote, so there the script only
 # follows shell commands: follow_files <moment> <payload file>
 follow_files() {
-    local FILE_SCAN
+    local FILE_SCAN OWN_COPY=''
     [ "$REPLY_CODE" = 0 ] || return 0
     FILE_SCAN=/usr/local/bin/journal-file-scan
     [ -z "${JOURNAL_SERVER_FOLDER:-}" ] || FILE_SCAN=${JOURNAL_BUNDLE:-}/journal-file-scan.sh
     [ -f "$FILE_SCAN" ] || return 0
+    ! works_in_own_copy || OWN_COPY=copy-
     case "$1:$HOOK_TOOL" in
         SessionStart:*) [ -n "$HOOK_AGENT" ] || scan_beside renew "$HOOK_FOLDER" ;;
-        PreToolUse:Bash) [ "$REPLY_IS_READ_ONLY" = true ] || ! keep_call call "$2" || scan_beside before "$(name_mark)" ;;
+        PreToolUse:Bash)
+            [ "$REPLY_IS_READ_ONLY" = true ] || ! keep_call call "$2" || [ -n "$OWN_COPY" ] ||
+                scan_beside before "$(name_mark)"
+            ;;
         PostToolUse*:Bash) ! end_call || scan_beside after "$(name_mark)" "$HOOK_FOLDER" ;;
         PostToolUse*:Edit | PostToolUse*:Write | PostToolUse*:NotebookEdit | PostToolUse*:apply_patch)
             if [ -n "${JOURNAL_SERVER_FOLDER:-}" ]; then
@@ -482,6 +486,16 @@ follow_files() {
     esac
 }
 
+# Whether the agent works in a copy the journal made for it, where nobody else changes files: what a command changed there
+# is found by the look after it alone.
+works_in_own_copy() {
+    local COPIES
+    [ -n "${JOURNAL_SERVER_FOLDER:-}" ] && [ -f "${JOURNAL_BUNDLE:-}/lib/copies-folder.sh" ] || return 1
+    . "$JOURNAL_BUNDLE/lib/copies-folder.sh"
+    case "${JOURNAL_PROJECT_ROOT:-}" in "$COPIES"/?*) return 0 ;; esac
+    return 1
+}
+
 # A tool the user refused or interrupted never ends, so what is left of the calls of this agent goes with its turn. That
 # of a tool that did end stays until the script has looked what it changed.
 forget_calls() {
@@ -493,11 +507,17 @@ forget_calls() {
     done
 }
 
-# Whether a shell command of any agent on this machine still has to be looked at.
+# Whether a shell command still has to be looked at that can change the files this agent works on: its own in a copy it
+# has alone, and any outside such copies.
 has_open_call() {
     local call
     for call in "$JOURNAL_SERVER_FOLDER"/file-scan/call-*; do
-        [ ! -f "$call" ] || return 0
+        [ -f "$call" ] || continue
+        case "${call##*/}" in
+            "call-copy-$HOOK_SESSION".*) return 0 ;;
+            call-copy-*) ;;
+            *) [ -n "$OWN_COPY" ] || return 0 ;;
+        esac
     done
     return 1
 }
@@ -527,7 +547,7 @@ name_call() {
 
 # An agent the driver runs by itself has the session of the agent that started it, so its own id stands in the mark too.
 name_mark() {
-    printf '%s.%s.%s\n' "$HOOK_SESSION" "${HOOK_AGENT:-main}" "$HOOK_CALL"
+    printf '%s%s.%s.%s\n' "$OWN_COPY" "$HOOK_SESSION" "${HOOK_AGENT:-main}" "$HOOK_CALL"
 }
 
 # In the background goes the command alone: a whole line there would keep the hook's output open until it ends, and a

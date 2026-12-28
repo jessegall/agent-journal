@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use Domain\Chat\Broadcasts\ChildStateShown;
 use Domain\Chat\Entries\StartedAgentStateReader;
+use Domain\Chat\Events\StartedAgentAdded;
 use Domain\Chat\Events\StartedAgentGone;
 use Domain\Chat\Events\StartedAgentWorkChanged;
 use Domain\Chat\Events\StartedAgentWorkEvent;
@@ -19,6 +20,7 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
+use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
@@ -65,10 +67,10 @@ final readonly class ShowStartedAgentWork
 
             $subjects = self::originsOf([$child, ...$parents->values()]);
 
-            $this->signal(
-                $subjects,
-                static fn (string $inboxId): StartedAgentWorkChanged => new StartedAgentWorkChanged($inboxId),
-            );
+            $this->signal($subjects, static fn (string $inboxId): StartedAgentWorkEvent => match (true) {
+                $event instanceof AgentCreated => new StartedAgentAdded($inboxId),
+                default => new StartedAgentWorkChanged($inboxId),
+            });
 
             $this->showStateOf($child, $subjects);
         }

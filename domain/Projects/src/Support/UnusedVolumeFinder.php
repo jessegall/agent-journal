@@ -218,7 +218,7 @@ final readonly class UnusedVolumeFinder
     {
         $volumes = [];
 
-        foreach (ScratchVolume::query()->get() as $scratch) {
+        foreach (ScratchVolume::query()->inPartsById() as $scratch) {
             $volumes[$this->scratchVolumes->reservationOf($scratch->asResource())->name()] = $scratch;
         }
 
@@ -234,7 +234,7 @@ final readonly class UnusedVolumeFinder
     {
         $storages = [];
 
-        foreach (Project::query()->get()->load('storages') as $project) {
+        foreach (Project::query()->with('storages')->inPartsById() as $project) {
             foreach ($project->storages as $storage) {
                 $storages[$storage->location] = $storage;
             }

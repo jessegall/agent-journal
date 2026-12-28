@@ -19,9 +19,10 @@ use App\Engine\States\Contracts\ToolTextSource;
 use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\HookRoom;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
-use Domain\Core\Agents\Messages\HookRoom;
+use Domain\Core\Agents\Messages\MessageRoom;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
@@ -209,7 +210,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
 
     /**
      * The messages of one inbox in groups that are told as one: those up to an answer, and the words after the last
-     * answer.
+     * answer. A question stands alone, as its writer waits for the answer to it.
      *
      * @param  Collection<int, covariant MessageContract>  $messages  oldest first
      * @return list<non-empty-list<MessageContract>>
@@ -220,6 +221,12 @@ final class WorkReportsState extends ActorState implements ToolTextSource
         $open = [];
 
         foreach ($messages as $message) {
+            if (self::isQuestion($message)) {
+                $groups[] = [$message];
+
+                continue;
+            }
+
             $open[] = $message;
 
             if (self::isAnswer($message)) {
@@ -242,6 +249,14 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     private static function isAnswer(MessageContract $message): bool
     {
         return $message->repliesToMessageId->isDefined();
+    }
+
+    /**
+     * Whether the child agent asks something with the message and waits for the answer.
+     */
+    private static function isQuestion(MessageContract $message): bool
+    {
+        return $message->requestsAnswer && ! self::isAnswer($message);
     }
 
     /**
@@ -355,12 +370,20 @@ final class WorkReportsState extends ActorState implements ToolTextSource
             'inbox' => $last->inboxId,
             'message' => $last->id,
             'count' => count($told),
-            'body' => new HookRoom()->wordsOf($last),
+            'body' => new MessageRoom()->wordsOf($last),
         ];
 
-        $isAnswer = self::isAnswer($last);
-        $text = $isAnswer ? 'agents.prompts.started_agent_answer' : 'agents.prompts.started_agent_words';
-        $unnamedText = $isAnswer ? 'agents.prompts.unnamed_started_agent_answer' : 'agents.prompts.unnamed_started_agent_words';
+        [$text, $unnamedText] = match (true) {
+            self::isAnswer($last) => [
+                'agents.prompts.started_agent_answer',
+                'agents.prompts.unnamed_started_agent_answer',
+            ],
+            self::isQuestion($last) => [
+                'agents.prompts.started_agent_question',
+                'agents.prompts.unnamed_started_agent_question',
+            ],
+            default => ['agents.prompts.started_agent_words', 'agents.prompts.unnamed_started_agent_words'],
+        };
 
         foreach ($writer as $agent) {
             return trans_choice($text, $values['count'], [

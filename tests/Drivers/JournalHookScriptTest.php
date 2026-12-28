@@ -1073,6 +1073,71 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertJsonStringEqualsJsonFile("{$this->checkout}/file-scan/edit-session-1.main.toolu_1", $payload);
     }
 
+    public function test_a_command_in_a_copy_of_the_agent_alone_has_one_look_at_the_files_after_it(): void
+    {
+        $copy = "{$this->checkout}/.local/share/journal/worktrees/ada/shop";
+
+        $payload = json_encode([
+            'session_id' => 'session-1',
+            'cwd' => $copy,
+            'tool_name' => 'Bash',
+            'tool_use_id' => 'toolu_1',
+            'tool_input' => ['command' => 'make'],
+        ], JSON_THROW_ON_ERROR);
+
+        posix_mkfifo("{$this->checkout}/steps", 0600);
+
+        File::ensureDirectoryExists($copy);
+        File::copyDirectory(resource_path('terminal/lib'), "{$this->checkout}/lib");
+        File::put("{$this->checkout}/journal-file-scan.sh", "echo \"$*\" > \"{$this->checkout}/steps\"\n");
+        File::put("{$this->checkout}/router.php", self::ROUTER);
+        File::put("{$this->checkout}/payload", $payload);
+
+        $journal = MockServer::start(
+            "{$this->checkout}/router.php",
+            ['REPLY' => json_encode(['exitCode' => 0], JSON_THROW_ON_ERROR)],
+        );
+
+        File::put("{$this->checkout}/origin", $journal->address()."\n");
+
+        $run = 'for moment in PreToolUse PostToolUse; do sh "$HOOK" claude "$moment" < "$FOLDER/payload"; done; '
+            .'cat "$FOLDER/steps"';
+
+        $result = Process::env([
+            'HOME' => $this->checkout,
+            'HOOK' => base_path('app/Drivers/resources/journal-hook.sh'),
+            'FOLDER' => $this->checkout,
+            'JOURNAL_PROJECT_ROOT' => $copy,
+            'JOURNAL_ORIGIN_FILE' => "{$this->checkout}/origin",
+            'JOURNAL_TOKEN' => 'token',
+            'JOURNAL_BUNDLE' => $this->checkout,
+            'JOURNAL_SERVER_FOLDER' => $this->checkout,
+        ])->run(['sh', '-c', $run]);
+
+        $journal->stop();
+
+        $this->assertSame("after copy-session-1.main.toolu_1 {$copy}\n", $result->output());
+    }
+
+    public function test_an_edit_while_a_command_runs_in_the_copy_of_another_agent_needs_no_scan(): void
+    {
+        $payload = json_encode([
+            'session_id' => 'session-1',
+            'tool_name' => 'Edit',
+            'tool_use_id' => 'toolu_1',
+            'tool_input' => ['file_path' => "{$this->checkout}/notes.md"],
+        ], JSON_THROW_ON_ERROR);
+
+        File::ensureDirectoryExists("{$this->checkout}/file-scan");
+        File::put("{$this->checkout}/file-scan/call-copy-session-2.main.toolu_9", '{}');
+
+        $this->relay(['exitCode' => 0], 'PostToolUse', $payload, checkout: $this->checkout, environment: [
+            'JOURNAL_SERVER_FOLDER' => $this->checkout,
+        ]);
+
+        $this->assertFileDoesNotExist("{$this->checkout}/file-scan/edit-session-1.main.toolu_1");
+    }
+
     public function test_an_edit_while_no_command_runs_needs_no_scan(): void
     {
         $payload = json_encode([

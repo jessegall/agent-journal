@@ -72,6 +72,26 @@ final class ToolLinesStateTest extends EngineTestCase
         $this->assertTrue($state->isFinished());
     }
 
+    public function test_a_stop_and_a_prompt_give_only_the_lines_that_fit_and_the_others_wait(): void
+    {
+        $lines = [
+            'one:0' => str_repeat('a', 4_000),
+            'one:1' => str_repeat('b', 4_000),
+            'two:0' => str_repeat('c', 4_000),
+        ];
+
+        foreach ([HookType::StopRequested, HookType::PromptSubmitted] as $hook) {
+            $state = self::stateWith($lines);
+
+            $response = $this->walk($state, HookCall::ofHookType($hook))->response();
+            $given = $response->reason->getOrElse('').$response->context->getOrElse('');
+
+            $this->assertStringContainsString($lines['one:1'], $given);
+            $this->assertStringNotContainsString($lines['two:0'], $given);
+            $this->assertSame(['two:0' => $lines['two:0']], $state->lines);
+        }
+    }
+
     public function test_an_agent_that_cannot_be_kept_at_work_gets_the_lines_with_its_next_prompt(): void
     {
         $state = self::stateWith(['one' => 'Two tasks wait.']);

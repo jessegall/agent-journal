@@ -57,6 +57,7 @@ trait MakesPageEvents
             'RecordShareEvent' => $this->recordShareEvents($event),
             'RepositoryRequestEvent' => $this->repositoryRequestEvents($event),
             'SettingEvent' => $this->settingEvents(),
+            'StartedAgentAddedEvent' => $this->addedAgentEvents($event),
             'StartedAgentGoneEvent' => $this->goneAgentEvents($event),
             'StartedAgentWorkEvent' => $this->startedAgentEvents($event),
             'StorageLockEvent' => $this->storageLockEvents($event),

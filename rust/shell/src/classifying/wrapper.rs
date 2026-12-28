@@ -69,6 +69,10 @@ fn with_command<'r>(
         return call.unknown(Unresolved::InterpretedSource);
     }
 
+    if adds_arguments && names_no_program(call, command) {
+        return call.unknown(Unresolved::DynamicArgument);
+    }
+
     let mut ran = call.classify_command(command);
 
     // Nobody sees the arguments that `xargs` adds, so its program has to only read whatever options it gets.
@@ -77,4 +81,26 @@ fn with_command<'r>(
     }
 
     own.with_children([ran])
+}
+
+/// Whether the command is a program that runs another one and names none, so the first argument that is added names it.
+fn names_no_program(call: &Call<'_, '_, '_>, command: &[Word<'_>]) -> bool {
+    let Some((Some(written), arguments)) = command.split_first() else {
+        return false;
+    };
+    let name = written.rsplit(|byte| *byte == b'/').next().unwrap_or_default();
+    let Some(rule) = call.rules.wrapper_of(&String::from_utf8_lossy(name), arguments) else {
+        return false;
+    };
+
+    let mut words = Words::new(arguments);
+    words.advance(rule.subcommands.len());
+
+    if read_own_arguments(rule, &mut words).is_none() {
+        return false;
+    }
+
+    words.advance(rule.leading_operands);
+
+    words.is_at_end() || names_no_program(call, words.rest())
 }

@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Messages;
+
+use Domain\Core\Agents\Dto\FileText;
+use Domain\Core\Inboxes\Contracts\MessageContract;
+use Illuminate\Support\Str;
+
+/**
+ * The room for one message in the answer of a hook, so its words and its files together stay below what a driver passes
+ * on. The agent opens the rest itself.
+ */
+final readonly class MessageRoom
+{
+    /**
+     * The most characters of the words of one message.
+     */
+    private const int WORDS_LENGTH = 4_000;
+
+    /**
+     * The most characters of what the files of one message hold.
+     */
+    private const int FILES_LENGTH = 3_000;
+
+    /**
+     * The words of the message, or their start with how to read the rest.
+     */
+    public function wordsOf(MessageContract $message): string
+    {
+        if (Str::length($message->body) <= self::WORDS_LENGTH) {
+            return $message->body;
+        }
+
+        $start = Str::substr($message->body, 0, self::WORDS_LENGTH);
+
+        return "{$start}…\n\n".__('agents.messages.text.goes_on', [
+            'inbox' => $message->inboxId,
+            'message' => $message->id,
+        ]);
+    }
+
+    /**
+     * The files as the agent reads them: whole while they fit, and otherwise only named.
+     *
+     * @param  list<FileText>  $files
+     * @return list<string>
+     */
+    public function filesOf(array $files): array
+    {
+        $texts = [];
+        $left = self::FILES_LENGTH;
+
+        foreach ($files as $file) {
+            $length = Str::length($file->whole);
+
+            if ($length > $left) {
+                $texts[] = $file->named;
+
+                continue;
+            }
+
+            $texts[] = $file->whole;
+
+            $left -= $length;
+        }
+
+        return $texts;
+    }
+}

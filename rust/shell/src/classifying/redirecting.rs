@@ -27,7 +27,7 @@ enum Target {
 /// What the redirect does.
 pub(super) fn redirect_actions(redirect: &Redirect<'_>) -> Actions {
     match target_of(redirect) {
-        Target::File => file_actions_of(redirect.redirect_type),
+        Target::File => file_actions_of(redirect),
         Target::NetworkDevice => Actions::of(&[Action::Network]),
         Target::HereText | Target::Dynamic | Target::Harmless | Target::UnknownDevice => Actions::NONE,
     }
@@ -35,7 +35,7 @@ pub(super) fn redirect_actions(redirect: &Redirect<'_>) -> Actions {
 
 /// Why it is not known what the redirect does.
 pub(super) fn redirect_doubts(redirect: &Redirect<'_>) -> Option<Unresolved> {
-    let touches_files = !file_actions_of(redirect.redirect_type).is_empty();
+    let touches_files = !file_actions_of(redirect).is_empty();
 
     match target_of(redirect) {
         Target::Dynamic if touches_files => Some(Unresolved::DynamicArgument),
@@ -71,9 +71,20 @@ fn is_descriptor(place: &[u8]) -> bool {
     place.strip_prefix(b"/dev/fd/").is_some_and(|number| !number.is_empty() && number.iter().all(u8::is_ascii_digit))
 }
 
+/// Whether the redirect sends output to an output that is open already, such as `2>&1`. With a name behind it the shell
+/// writes a file of that name.
+fn is_to_open_output(redirect: &Redirect<'_>) -> bool {
+    redirect.target.literal().is_some_and(|place| {
+        let number = place.strip_suffix(b"-").unwrap_or(&place);
+
+        number.iter().all(u8::is_ascii_digit)
+    })
+}
+
 /// What a redirect of this sort does to a file.
-fn file_actions_of(redirect_type: RedirectType) -> Actions {
-    match redirect_type {
+fn file_actions_of(redirect: &Redirect<'_>) -> Actions {
+    match redirect.redirect_type {
+        RedirectType::DuplicateOutput if !is_to_open_output(redirect) => Actions::of(&[Action::Write]),
         RedirectType::Input => Actions::of(&[Action::Read]),
         RedirectType::Output
         | RedirectType::Append

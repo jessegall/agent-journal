@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Drivers\Data\HookResponseData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -110,14 +111,18 @@ final readonly class HookEventLog
     }
 
     /**
-     * The actors of the share whose hooks wait, the one that waits longest first.
+     * The actors of the share whose hooks wait, the one that waits longest first, among those that wait longest of all.
      *
      * @param  WorkerShare  $share
      * @return list<string>
      */
     public function waitingActorIds(WorkerShare $share = new WorkerShare()): array
     {
-        $actorIds = $this->waiting()->groupBy('actor_id')->orderByRaw('min(id)')->pluck('actor_id');
+        $actorIds = $this->waiting()
+            ->groupBy('actor_id')
+            ->orderByRaw('min(id)')
+            ->limit(QueryLimit::MOST_RECORDS)
+            ->pluck('actor_id');
 
         return $actorIds->filter($share->has(...))->values()->all();
     }

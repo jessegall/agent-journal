@@ -74,7 +74,14 @@ final class AgentImageBuilderTest extends EngineTestCase
 
         $folder = $builder->imageFor($provider)->contextFolder();
 
-        $this->assertSame($folder, $builder->imageFor($provider)->contextFolder());
+        // Nothing is written in it again: what somebody put in a file stands there still.
+        File::put("{$folder}/texts.tsv", 'As it was.');
+        touch("{$folder}/Dockerfile", 1);
+        clearstatcache();
+
+        $this->assertSame($folder, $builder->definition($provider)->recipe->contextFolder());
+        $this->assertSame('As it was.', File::get("{$folder}/texts.tsv"));
+        $this->assertGreaterThan(1, File::lastModified("{$folder}/Dockerfile"));
         $this->assertNotSame($folder, $builder->imageFor($different)->contextFolder());
     }
 

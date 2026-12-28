@@ -9,7 +9,6 @@ use Domain\Projects\Events\UnusedVolumesDeleted;
 use Domain\Projects\Jobs\RemoveUnusedVolume;
 use Domain\Projects\Models\UnusedVolume;
 use Generator;
-use Illuminate\Support\Collection;
 
 /**
  * Deletes unused volumes: each is forgotten at once, and removed from Docker after that.
@@ -19,10 +18,10 @@ final readonly class UnusedVolumeDeleter
     /**
      * Forgets the volumes, and yields the removal of each from Docker.
      *
-     * @param  Collection<int, UnusedVolume>  $volumes
+     * @param  iterable<int, UnusedVolume>  $volumes
      * @return Generator<int, BusMessage>
      */
-    public function delete(Collection $volumes): Generator
+    public function delete(iterable $volumes): Generator
     {
         foreach ($volumes as $volume) {
             $volume->delete();

@@ -104,7 +104,8 @@ impl Rule {
             return None;
         }
 
-        if let Some(option) = self.option_with_letter(*first).filter(|option| option.takes_value) {
+        if let Some(option) = self.option_with_letter(*first).filter(|option| option.takes_value || option.holds_value)
+        {
             return Some(vec![option]);
         }
 
@@ -139,9 +140,12 @@ pub(super) enum GivenOption<'r> {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct KnownOption {
     names: Vec<String>,
-    /// Whether a value goes with it.
+    /// Whether a value goes with it, glued to it or as the next argument.
     #[serde(default)]
     takes_value: bool,
+    /// Whether a value goes with it only when that is glued to it, so the next argument is one of its own.
+    #[serde(default)]
+    holds_value: bool,
     /// Whether the rule only holds with it.
     #[serde(default)]
     pub is_required: bool,
@@ -156,7 +160,9 @@ pub(super) struct KnownOption {
 impl KnownOption {
     /// Whether the argument is this option, alone or with its value.
     pub fn matches(&self, text: &[u8]) -> bool {
-        self.is_named(text) || self.takes_value && self.names.iter().any(|name| carries_value(name.as_bytes(), text))
+        let can_have_value = self.takes_value || self.holds_value;
+
+        self.is_named(text) || can_have_value && self.names.iter().any(|name| carries_value(name.as_bytes(), text))
     }
 
     /// How many arguments it takes up: its value is the next one when the argument is only its name.

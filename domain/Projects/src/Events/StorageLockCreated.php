@@ -9,5 +9,10 @@ namespace Domain\Projects\Events;
  */
 final readonly class StorageLockCreated implements StorageLockEvent
 {
-    public function __construct(public string $lockId, public string $storageId, public string $actorId) {}
+    public function __construct(
+        public string $projectId,
+        public string $lockId,
+        public string $storageId,
+        public string $actorId,
+    ) {}
 }

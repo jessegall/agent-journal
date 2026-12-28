@@ -28,7 +28,7 @@ final readonly class BehindAgentReader
     public function agents(Option $among = new None()): array
     {
         $internalIds = $this->internalAgents->actorIds();
-        $publications = AgentPublication::query()->behind()->amongActors($among)->get();
+        $publications = AgentPublication::query()->behind()->amongActors($among)->inParts()->collect();
         $startedIds = $this->startedAmong($publications->pluck('actor_id')->map(strval(...))->values()->all());
 
         return $publications->map(static fn (AgentPublication $publication): BehindAgent => BehindAgent::of(

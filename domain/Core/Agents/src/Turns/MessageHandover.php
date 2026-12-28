@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Turns;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentRunner;
 use Domain\Core\Agents\Dto\InboxMessageNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Messages\MessageRoom;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
@@ -47,12 +49,13 @@ final readonly class MessageHandover
     }
 
     /**
-     * Gives the words of the message to the place the agent runs in.
+     * Gives the words of the message to the place the agent runs in, as much of them as the answer of a hook holds.
      */
     private function deliver(ReplyToMessage $reply, AgentRunner $runner): void
     {
         $actor = $this->actors->actorOf($reply->actorId);
-        $written = $this->writer->textsOf($reply->inboxId, [$reply->messageId], $actor);
+        $room = new Some(new MessageRoom());
+        $written = $this->writer->textsOf($reply->inboxId, [$reply->messageId], $actor, $room);
 
         foreach ($written->versions as $messageId => $version) {
             $runner->deliver(

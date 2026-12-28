@@ -23,6 +23,6 @@ final readonly class DeleteUnusedVolumesHandler extends CommandHandler
      */
     public function handle(): Generator
     {
-        yield from $this->deleter->delete(UnusedVolume::query()->deletableTogether()->get());
+        yield from $this->deleter->delete(UnusedVolume::query()->deletableTogether()->inPartsById());
     }
 }

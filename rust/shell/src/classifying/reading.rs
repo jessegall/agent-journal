@@ -51,7 +51,15 @@ impl<'r> Reading<'r> {
                 takes_options = false;
                 words.advance(1);
             } else if let Some(text) = words.text().filter(|_| takes_options && words.is_at_option()) {
-                words.advance(reading.read_option(text)?);
+                let width = reading.read_option(text)?;
+                words.advance(1);
+
+                // A value that is written as an option may be one after all.
+                if width > 1 && words.is_at_option() {
+                    reading.has_only_listed_options = false;
+                }
+
+                words.advance(width - 1);
             } else if rule.operands.fits_another_after(operands) {
                 operands += 1;
                 words.advance(1);

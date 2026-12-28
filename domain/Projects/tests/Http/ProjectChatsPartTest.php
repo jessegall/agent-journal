@@ -68,7 +68,10 @@ final class ProjectChatsPartTest extends EngineTestCase
 
         $this->assertNotContains(".InboxEvent@inbox:{$other->id}", $events);
         $this->assertNotContains('.InboxEvent', $events);
-        $this->assertContains('.ProjectEvent', $events);
+        $this->assertContains(".ProjectEvent@project:{$project->id}", $events);
+        $this->assertContains(".StorageLockEvent@project:{$project->id}", $events);
+        $this->assertNotContains('.ProjectEvent', $events);
+        $this->assertNotContains('.StorageLockEvent', $events);
     }
 
     /**

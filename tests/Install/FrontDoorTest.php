@@ -22,6 +22,8 @@ final class FrontDoorTest extends EngineTestCase
 
     private const string HOME_NETWORK = '.docker/web/NetworkCaddyfile';
 
+    private const string MACHINES = '.docker/web/ConnectCaddyfile';
+
     /**
      * What programs and agents call with a key of their own, which no page needs.
      *
@@ -103,6 +105,20 @@ final class FrontDoorTest extends EngineTestCase
         $this->assertStringNotContainsString('/login', str_replace('/terminal/sessions/login', '', $tunnel));
         $this->assertStringNotContainsString('/settings/*', $tunnel);
         $this->assertMatchesRegularExpression('/handle \{\n\s*respond 404\n\s*\}/', $tunnel);
+    }
+
+    #[TestWith([self::CUSTOM_SERVER, ':54707'])]
+    #[TestWith([self::CLUSTER, ':54707'])]
+    #[TestWith([self::MACHINES, 'https://:54719'])]
+    public function test_a_connected_machine_reports_what_its_agents_changed_and_left_running(
+        string $file,
+        string $port,
+    ): void {
+        $door = self::blockOf($port, File::get(base_path($file)));
+
+        $this->assertMatchesRegularExpression('/method POST\s+path [^\n]* \/file-edits /', $door);
+        $this->assertMatchesRegularExpression('/method POST\s+path [^\n]* \/hooks\/journal\/terminal-commands /', $door);
+        $this->assertMatchesRegularExpression('/method GET\s+path [^\n]* \/hooks\/journal\/terminal-work\/\* /', $door);
     }
 
     #[TestWith([self::CUSTOM_SERVER])]

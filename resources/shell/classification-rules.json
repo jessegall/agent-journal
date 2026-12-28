@@ -12491,12 +12491,6 @@
                         },
                         {
                             "names": [
-                                "--format"
-                            ],
-                            "takesValue": true
-                        },
-                        {
-                            "names": [
                                 "--pretty"
                             ],
                             "takesValue": true
@@ -12694,8 +12688,6 @@
                                 "--before",
                                 "--committer",
                                 "--grep-reflog",
-                                "--min-parents",
-                                "--max-parents",
                                 "--branches",
                                 "--tags",
                                 "--remotes",
@@ -12708,8 +12700,6 @@
                                 "-L",
                                 "--diff-merges",
                                 "--notes",
-                                "-U",
-                                "--unified",
                                 "--inter-hunk-context",
                                 "--stat",
                                 "--dirstat",
@@ -12738,6 +12728,16 @@
                                 "--ignore-submodules"
                             ],
                             "takesValue": true
+                        },
+                        {
+                            "names": [
+                                "--format",
+                                "--min-parents",
+                                "--max-parents",
+                                "-U",
+                                "--unified"
+                            ],
+                            "holdsValue": true
                         }
                     ],
                     "operands": {
@@ -12798,12 +12798,6 @@
                             "names": [
                                 "--quiet"
                             ]
-                        },
-                        {
-                            "names": [
-                                "--format"
-                            ],
-                            "takesValue": true
                         },
                         {
                             "names": [
@@ -12983,8 +12977,6 @@
                                 "--committer",
                                 "--grep",
                                 "--grep-reflog",
-                                "--min-parents",
-                                "--max-parents",
                                 "--branches",
                                 "--tags",
                                 "--remotes",
@@ -12998,8 +12990,6 @@
                                 "-L",
                                 "--diff-merges",
                                 "--notes",
-                                "-U",
-                                "--unified",
                                 "--inter-hunk-context",
                                 "--stat",
                                 "--dirstat",
@@ -13028,6 +13018,16 @@
                                 "--ignore-submodules"
                             ],
                             "takesValue": true
+                        },
+                        {
+                            "names": [
+                                "--format",
+                                "--min-parents",
+                                "--max-parents",
+                                "-U",
+                                "--unified"
+                            ],
+                            "holdsValue": true
                         }
                     ],
                     "operands": {
@@ -13118,18 +13118,6 @@
                             "names": [
                                 "--check"
                             ]
-                        },
-                        {
-                            "names": [
-                                "-U"
-                            ],
-                            "takesValue": true
-                        },
-                        {
-                            "names": [
-                                "--unified"
-                            ],
-                            "takesValue": true
                         },
                         {
                             "names": [
@@ -13227,7 +13215,6 @@
                             "names": [
                                 "--color",
                                 "--abbrev",
-                                "--format",
                                 "--encoding",
                                 "--inter-hunk-context",
                                 "--stat",
@@ -13256,6 +13243,14 @@
                                 "--ignore-submodules"
                             ],
                             "takesValue": true
+                        },
+                        {
+                            "names": [
+                                "-U",
+                                "--unified",
+                                "--format"
+                            ],
+                            "holdsValue": true
                         }
                     ],
                     "operands": {
@@ -13358,14 +13353,19 @@
                                 "-M",
                                 "-C",
                                 "--since",
-                                "--abbrev",
                                 "--ignore-rev",
                                 "--ignore-revs-file",
-                                "--encoding",
+                                "--encoding"
+                            ],
+                            "takesValue": true
+                        },
+                        {
+                            "names": [
+                                "--abbrev",
                                 "--reverse",
                                 "--first-parent"
                             ],
-                            "takesValue": true
+                            "holdsValue": true
                         }
                     ],
                     "operands": {
@@ -14208,10 +14208,7 @@
                             "names": [
                                 "--color",
                                 "--abbrev",
-                                "--format",
                                 "--encoding",
-                                "-U",
-                                "--unified",
                                 "--inter-hunk-context",
                                 "--stat",
                                 "--dirstat",
@@ -14240,6 +14237,14 @@
                                 "--ignore-submodules"
                             ],
                             "takesValue": true
+                        },
+                        {
+                            "names": [
+                                "--format",
+                                "-U",
+                                "--unified"
+                            ],
+                            "holdsValue": true
                         }
                     ],
                     "operands": {
@@ -17493,7 +17498,6 @@
                             "names": [
                                 "--color",
                                 "--abbrev",
-                                "--format",
                                 "--encoding",
                                 "-n",
                                 "--max-count",
@@ -17507,8 +17511,6 @@
                                 "--committer",
                                 "--grep",
                                 "--grep-reflog",
-                                "--min-parents",
-                                "--max-parents",
                                 "--branches",
                                 "--tags",
                                 "--remotes",
@@ -17517,11 +17519,19 @@
                                 "--no-walk",
                                 "--date",
                                 "--pretty",
-                                "--disk-usage",
+                                "--disk-usage"
+                            ],
+                            "takesValue": true
+                        },
+                        {
+                            "names": [
+                                "--format",
+                                "--min-parents",
+                                "--max-parents",
                                 "--missing",
                                 "--filter"
                             ],
-                            "takesValue": true
+                            "holdsValue": true
                         }
                     ],
                     "operands": {
@@ -17967,7 +17977,6 @@
                         {
                             "names": [
                                 "--group",
-                                "--format",
                                 "-n",
                                 "--max-count",
                                 "--skip",
@@ -17980,8 +17989,6 @@
                                 "--committer",
                                 "--grep",
                                 "--grep-reflog",
-                                "--min-parents",
-                                "--max-parents",
                                 "--branches",
                                 "--tags",
                                 "--remotes",
@@ -17992,6 +17999,14 @@
                                 "--pretty"
                             ],
                             "takesValue": true
+                        },
+                        {
+                            "names": [
+                                "--format",
+                                "--min-parents",
+                                "--max-parents"
+                            ],
+                            "holdsValue": true
                         }
                     ],
                     "operands": {

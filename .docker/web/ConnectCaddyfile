@@ -26,12 +26,12 @@ https://:54719 {
 	@worker {
 		remote_ip private_ranges
 		method POST
-		path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/wake /agent/mcp/v1 /hooks/journal/processes /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/*/parts/* /projects/bundles/*/*/finish /projects/bundles/*/*/published
+		path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/wake /agent/mcp/v1 /hooks/journal/processes /hooks/journal/terminal-commands /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /file-edits /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/*/parts/* /projects/bundles/*/*/finish /projects/bundles/*/*/published
 	}
 	@client {
 		remote_ip private_ranges
 		method GET
-		path /up /hooks/journal/client-files /projects/bundles/work /projects/bundles/*/*/parts/*
+		path /up /hooks/journal/client-files /hooks/journal/terminal-work/* /projects/bundles/work /projects/bundles/*/*/parts/*
 	}
 	handle @bootstrap {
 		import machine_routes
