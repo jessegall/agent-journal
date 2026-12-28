@@ -11,6 +11,7 @@ use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\DriverReleaseLog;
 use App\Engine\Machine\MachineShares;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
@@ -29,6 +30,7 @@ use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Engine\Updates\NetworkAddress;
 use App\Engine\Updates\UpdateFolder;
+use Closure;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -37,11 +39,12 @@ use Illuminate\Container\Attributes\Config;
 final class SettingDeclarationRegistry
 {
     /**
-     * The declarations of the engine by key, gathered once per request; their labels follow the request's language.
+     * The declarations of the engine by key, in the parts that were looked in, gathered once per request; their labels
+     * follow the request's language.
      *
-     * @var array<string, SettingDeclaration>
+     * @var array<int, array<string, SettingDeclaration>>
      */
-    private array $ofEngine;
+    private array $ofEngine = [];
 
     /**
      * Those of each domain that was looked in, by key.
@@ -70,6 +73,12 @@ final class SettingDeclarationRegistry
      */
     public function find(string $key): Option
     {
+        $plain = $this->findOfEngine($key, [$this->plainSettings(...)]);
+
+        if ($plain->isDefined()) {
+            return $plain;
+        }
+
         foreach ($this->domains->domains() as $domain) {
             $this->byDomain[$domain::class] ??= array_column(self::settingsOf($domain), null, 'key');
 
@@ -78,9 +87,30 @@ final class SettingDeclarationRegistry
             }
         }
 
-        $this->ofEngine ??= array_column($this->engineSettings(), null, 'key');
+        return $this->findOfEngine($key, [
+            1 => $this->network->declarations(...),
+            2 => $this->resourceSettings(...),
+        ]);
+    }
 
-        return Option::fromArraysValue($this->ofEngine, $key);
+    /**
+     * The declaration of the engine in the first of the parts that has it; a part is gathered only when it is looked in.
+     *
+     * @param  string  $key
+     * @param  array<int, Closure(): list<SettingDeclaration>>  $parts
+     * @return Option<SettingDeclaration>
+     */
+    private function findOfEngine(string $key, array $parts): Option
+    {
+        foreach ($parts as $place => $settings) {
+            $this->ofEngine[$place] ??= array_column($settings(), null, 'key');
+
+            foreach (Option::fromArraysValue($this->ofEngine[$place], $key) as $declaration) {
+                return new Some($declaration);
+            }
+        }
+
+        return new None();
     }
 
     /**
@@ -91,7 +121,7 @@ final class SettingDeclarationRegistry
     {
         $this->chosen->forget();
 
-        unset($this->ofEngine);
+        $this->ofEngine = [];
     }
 
     /**
@@ -147,18 +177,38 @@ final class SettingDeclarationRegistry
     }
 
     /**
-     * The settings the engine's own parts read.
+     * The settings the engine's own parts read, in the order the pages show them.
      *
      * @return list<SettingDeclaration>
      */
     private function engineSettings(): array
     {
-        $default = $this->shares->commandsAtOnce()->getOrElse(ProcessQueue::DEFAULT_LIMIT);
+        return [
+            ...$this->installationSettings(),
+            ...$this->network->declarations(),
+            ...self::keptSettings(),
+            ...$this->resourceSettings(),
+            ...$this->processSettings(),
+        ];
+    }
 
-        $long = $this->chosen->find(ProcessQueue::LIMIT)
-            ->map(static fn (SettingValue $chosen): int => (int) $chosen->value)
-            ->getOrElse($default);
+    /**
+     * Those that say themselves what holds when nobody chose a value, so gathering them reads nothing.
+     *
+     * @return list<SettingDeclaration>
+     */
+    private function plainSettings(): array
+    {
+        return [...$this->installationSettings(), ...self::keptSettings(), ...$this->processSettings()];
+    }
 
+    /**
+     * How the journal itself is called, updates and publishes.
+     *
+     * @return list<SettingDeclaration>
+     */
+    private function installationSettings(): array
+    {
         return [
             SettingDeclaration::text(
                 InstallationName::SETTING,
@@ -185,7 +235,17 @@ final class SettingDeclarationRegistry
                 __('core.engine.settings.declaration_registry.engine_settings.publish_automatically_description'),
                 SettingGroup::System,
             ),
-            ...$this->network->declarations(),
+        ];
+    }
+
+    /**
+     * How many rows are kept of what grows by itself, and when an agent counts as offline.
+     *
+     * @return list<SettingDeclaration>
+     */
+    private static function keptSettings(): array
+    {
+        return [
             new SettingDeclaration(
                 DriverRunHookCall::KEPT,
                 __('core.engine.settings.declaration_registry.engine_settings.hook_calls_kept'),
@@ -256,6 +316,23 @@ final class SettingDeclarationRegistry
                 default: SetStaleActorsOffline::OFFLINE_AFTER_MINUTES_DEFAULT,
                 unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.minutes')),
             ),
+        ];
+    }
+
+    /**
+     * What agents and their commands may use; their defaults follow from the memory and the processors of the machine.
+     *
+     * @return list<SettingDeclaration>
+     */
+    private function resourceSettings(): array
+    {
+        $default = $this->shares->commandsAtOnce()->getOrElse(ProcessQueue::DEFAULT_LIMIT);
+
+        $long = $this->chosen->find(ProcessQueue::LIMIT)
+            ->map(static fn (SettingValue $chosen): int => (int) $chosen->value)
+            ->getOrElse($default);
+
+        return [
             ...$this->memorySettings(),
             new SettingDeclaration(
                 DriverLauncher::OPEN_MINUTES,
@@ -299,6 +376,17 @@ final class SettingDeclarationRegistry
                 SettingGroup::Resources,
                 isOnByDefault: true,
             ),
+        ];
+    }
+
+    /**
+     * When a process is looked at or stopped, and what holds in development.
+     *
+     * @return list<SettingDeclaration>
+     */
+    private function processSettings(): array
+    {
+        return [
             new SettingDeclaration(
                 ProcessQueue::WARN_AFTER_MINUTES,
                 __('core.engine.settings.declaration_registry.engine_settings.process_line_warning'),

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Bus\RootRegistry;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
+use App\Engine\Bus\RootRegistry;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Tests\Engine\Fixtures\Book;
@@ -15,10 +15,13 @@ use Tests\Engine\Fixtures\NameReadersCommand;
 use Tests\Engine\Fixtures\ShelveBookCommand;
 use Tests\Engine\Fixtures\StockBoxCommand;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 
 #[TestSubject(ResolveBindingsMiddleware::class)]
 final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
 {
+    use CountsDatabaseQueries;
+
     public function test_a_root_target_is_loaded_and_a_child_found_through_it(): void
     {
         $actor = $this->actor()->actorId();
@@ -50,6 +53,20 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
         $ids = $this->dispatch(new NameReadersCommand($readerIds));
 
         $this->assertSame($readerIds, $ids);
+    }
+
+    public function test_what_a_worker_does_next_binds_its_actors_anew(): void
+    {
+        $command = new NameReadersCommand([$this->newActor()->actorId()]);
+        $bind = fn (): array => $this->dispatch($command);
+
+        foreach (['first batch', 'second batch'] as $batch) {
+            // As the worker does before each batch of hooks.
+            $this->app->forgetScopedInstances();
+
+            $this->assertCount(1, $this->queriesOn('actors', $bind), $batch);
+            $this->assertCount(0, $this->queriesOn('actors', $bind), $batch);
+        }
     }
 
     public function test_the_roots_of_a_command_are_locked_once_in_the_order_of_their_ids(): void

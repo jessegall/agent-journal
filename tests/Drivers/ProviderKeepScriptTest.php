@@ -109,6 +109,48 @@ final class ProviderKeepScriptTest extends EngineTestCase
         $second->close();
     }
 
+    public function test_a_driver_without_a_turn_ends_after_its_time_and_costs_hardly_a_program_until_then(): void
+    {
+        $root = $this->keep("#!/bin/sh\nexec cat\n", seconds: 1);
+
+        $this->assertDirectoryDoesNotExist("{$root}/kept");
+        $this->assertLessThanOrEqual(8, count(File::lines("{$root}/started")));
+    }
+
+    public function test_a_driver_that_ends_by_itself_takes_its_folder_along_at_once(): void
+    {
+        $root = $this->keep("#!/bin/sh\nexit 3\n", seconds: 900);
+
+        $this->assertDirectoryDoesNotExist("{$root}/kept");
+    }
+
+    /**
+     * Holds the driver open for that many seconds without a turn, until it is over, and writes down each program that the
+     * scripts start meanwhile; gives back the folder it all stands in.
+     */
+    private function keep(string $driver, int $seconds): string
+    {
+        $root = config('journal.accounts.driver_stdio_root');
+
+        File::ensureDirectoryExists("{$root}/kept");
+        File::put("{$root}/bin/journal-provider", $driver);
+        File::put("{$root}/bin/socat", "#!/bin/sh\nexec cat > /dev/null\n");
+
+        foreach (['date', 'sleep', 'flock'] as $program) {
+            $count = "echo {$program} >> '{$root}/started'";
+
+            File::put("{$root}/bin/{$program}", "#!/bin/sh\n{$count}\nPATH=\${PATH#*:}\nexec {$program} \"\$@\"\n");
+            File::chmod("{$root}/bin/{$program}", 0755);
+        }
+
+        Process::env($this->environmentIn($root))
+            ->timeout(10)
+            ->run(["{$root}/bin/journal-provider-keep", "{$root}/kept", (string) $seconds])
+            ->throw();
+
+        return $root;
+    }
+
     public function test_nothing_stays_open_when_the_setting_says_no_minutes(): void
     {
         $this->dispatch(new UpdateSettingCommand(DriverLauncher::OPEN_MINUTES, 0));

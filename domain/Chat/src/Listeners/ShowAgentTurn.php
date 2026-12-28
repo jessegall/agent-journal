@@ -12,9 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Sessions\Events\HookCalled;
-use Domain\Chat\Broadcasts\ChatAgentTextShown;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
-use Domain\Chat\Support\ChatAgentTextReader;
 use Domain\Chat\Support\ChatAgentTurnReader;
 use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Support\ChatViewerReader;
@@ -32,14 +30,13 @@ final readonly class ShowAgentTurn implements NewestDisplay
 {
     public function __construct(
         private ChatAgentTurnReader $turns,
-        private ChatAgentTextReader $texts,
         private ChatViewerReader $viewers,
         private ChatMemberCache $members,
         private Dispatcher $events,
     ) {}
 
     /**
-     * Sends the turn and its text as the chat reads them on a visit. The end of the run lets go of the members kept while it worked.
+     * Sends the turn as the chat reads it on a visit. The end of the run lets go of the members kept while it worked.
      */
     public function handle(DriverRunShownEvent|AgentStartEvent $event): void
     {
@@ -48,7 +45,7 @@ final readonly class ShowAgentTurn implements NewestDisplay
         }
 
         foreach (self::inboxIdOf($event) as $inboxId) {
-            $this->showIn($inboxId, $event->actorId);
+            $this->showIn($inboxId, $event);
 
             if ($event instanceof DriverRunEnded) {
                 $this->members->forget($inboxId);
@@ -79,9 +76,15 @@ final readonly class ShowAgentTurn implements NewestDisplay
      */
     private static function changesTurn(HookCalled $call): bool
     {
-        $isToolUse = $call->isToolRequest() || $call->isToolFinish();
+        return $call->changesWhatShows || self::isOwnToolUse($call);
+    }
 
-        return $call->changesWhatShows || ($isToolUse && ! $call->isNativeTool);
+    /**
+     * Whether the agent itself begins or finishes a tool.
+     */
+    private static function isOwnToolUse(HookCalled $call): bool
+    {
+        return ! $call->isNativeTool && ($call->isToolRequest() || $call->isToolFinish());
     }
 
     /**
@@ -102,21 +105,20 @@ final readonly class ShowAgentTurn implements NewestDisplay
     /**
      * Sends the turn to the viewers of the chat; nothing when it has none.
      */
-    private function showIn(string $inboxId, string $actorId): void
+    private function showIn(string $inboxId, DriverRunShownEvent|AgentStartEvent $event): void
     {
-        $viewerIds = $this->viewers->idsOf($inboxId, $actorId);
+        $viewerIds = $this->viewers->idsOf($inboxId, $event->actorId);
 
         if ($viewerIds === []) {
             return;
         }
 
-        $subject = InboxSubject::of($inboxId);
+        if ($event instanceof HookCalled && self::isOwnToolUse($event)) {
+            $turn = $this->turns->turnUsingToolsIn($inboxId);
+        } else {
+            $turn = $this->turns->turnIn($inboxId);
+        }
 
-        $run = $this->turns->runIn($inboxId);
-        $turn = $this->turns->turnWith($inboxId, $run);
-        $text = $this->texts->textWith($run);
-
-        $this->events->dispatch(new ChatAgentTurnShown($viewerIds, $subject, $turn));
-        $this->events->dispatch(new ChatAgentTextShown($viewerIds, $subject, $text));
+        $this->events->dispatch(new ChatAgentTurnShown($viewerIds, InboxSubject::of($inboxId), $turn));
     }
 }

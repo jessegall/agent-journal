@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Settings;
 
+use App\Engine\Machine\MachineReader;
 use App\Engine\Publishing\AutomaticPublishing;
+use App\Engine\RequestLog\Queries\QueryRecorder;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\SettingDeclarationRegistry;
 use App\Engine\Settings\Settings;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\States\ShellLineState;
 use Domain\Instructions\InstructionsDomain;
+use Illuminate\Filesystem\Filesystem;
+use Mockery;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -37,6 +42,19 @@ final class SettingDeclarationRegistryTest extends EngineTestCase
 
         $this->assertSame(40, $settings->numberOf($key));
         $this->assertNotContains($key, array_column($this->app->make(AgentsDomain::class)->settings(), 'key'));
+    }
+
+    public function test_a_setting_is_found_without_measuring_the_machine(): void
+    {
+        // It answers nothing, so any look at the machine fails.
+        $files = Mockery::mock(Filesystem::class);
+
+        $this->app->instance(MachineReader::class, new MachineReader($files, '/machine'));
+
+        $declarations = $this->app->make(SettingDeclarationRegistry::class);
+
+        $this->assertTrue($declarations->find(QueryRecorder::SWITCH)->isDefined());
+        $this->assertTrue($declarations->find(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING)->isDefined());
     }
 
     public function test_the_choice_to_publish_automatically_holds_while_instructions_are_off(): void

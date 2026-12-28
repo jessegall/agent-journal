@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
+use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Container\Container;
@@ -32,6 +33,11 @@ final class QueryRecorder
     public const string SWITCH = 'engine.records_queries';
 
     /**
+     * For how many seconds a worker goes by what it last saw of the switch, as every request and job looks at it.
+     */
+    private const int SEEN_SECONDS = 5;
+
+    /**
      * The record of each request or job that runs now, the innermost last; none for one that began with the switch off.
      *
      * @var list<Option<QueryRecord>>
@@ -43,10 +49,24 @@ final class QueryRecorder
      */
     private bool $isListening = false;
 
+    /**
+     * Whether the switch was on when it was last looked at.
+     */
+    private bool $isSwitchedOn = false;
+
+    /**
+     * Until when that counts; none before the first look.
+     *
+     * @var Option<CarbonImmutable>
+     */
+    private Option $seenUntil;
+
     public function __construct(
         private readonly Dispatcher $events,
         private readonly LogManager $logs,
-    ) {}
+    ) {
+        $this->seenUntil = new None();
+    }
 
     /**
      * Records each queued job from its start to its end.
@@ -63,7 +83,7 @@ final class QueryRecorder
      */
     public function start(): void
     {
-        if (! Container::getInstance()->make(Settings::class)->isOn(self::SWITCH)) {
+        if (! $this->isOn()) {
             $this->open[] = new None();
 
             return;
@@ -72,6 +92,21 @@ final class QueryRecorder
         $this->listen();
 
         $this->open[] = new Some(new QueryRecord());
+    }
+
+    /**
+     * Whether the switch is on, as it was seen a few seconds ago at most.
+     */
+    private function isOn(): bool
+    {
+        $now = CarbonImmutable::now();
+
+        if ($this->seenUntil->filter($now->isBefore(...))->isEmpty()) {
+            $this->isSwitchedOn = Container::getInstance()->make(Settings::class)->isOn(self::SWITCH);
+            $this->seenUntil = new Some($now->addSeconds(self::SEEN_SECONDS));
+        }
+
+        return $this->isSwitchedOn;
     }
 
     /**

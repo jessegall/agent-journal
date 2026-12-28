@@ -123,6 +123,7 @@ use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Listeners\PinMessageLinks;
 use Domain\Chat\Listeners\ShowAgentChange;
+use Domain\Chat\Listeners\ShowAgentText;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Listeners\ShowAgentUsage;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
@@ -319,7 +320,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             ],
             DriverRunStarted::class => [ClearAgentActivity::class],
             DriverRunEnded::class => [ShowAgentUsage::class],
-            DriverRunShownEvent::class => [ShowAgentTurn::class, ShowStartedAgentWork::class],
+            DriverRunShownEvent::class => [ShowAgentText::class, ShowAgentTurn::class, ShowStartedAgentWork::class],
             ShellSegmentStarted::class => [LogAgentShellSegment::class],
             AgentEvent::class => [ShowStartedAgentWork::class],
             AgentStartEvent::class => [ShowAgentTurn::class, ShowStartedAgentWork::class],

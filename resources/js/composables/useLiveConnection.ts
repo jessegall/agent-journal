@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import type { ConnectionStatus } from "laravel-echo";
-import { channelsWaiting, journalEcho } from "@shared/echo";
+import { channelsWaiting, journalEcho, reconnect } from "@shared/echo";
 
 /**
  * Whether the tab's live connection, the one Inertia's live props listen through, is lost, and a way to ask it to
@@ -20,10 +20,6 @@ export function useLiveConnection() {
         }
 
         socketLost.value = status === "failed" || (status !== "connected" && hasConnected);
-    }
-
-    function retry(): void {
-        journalEcho().connect();
     }
 
     // The browser knows at once that its network is gone; the socket only finds out when nothing comes back.
@@ -47,5 +43,5 @@ export function useLiveConnection() {
         stopFollowing?.();
     });
 
-    return { isLost, retry };
+    return { isLost, retry: reconnect };
 }

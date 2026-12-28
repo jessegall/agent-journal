@@ -125,9 +125,27 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     #[Override]
     public function actorOf(string $segmentId): Option
     {
-        $record = $this->cache->get($this->segmentKey($segmentId));
+        return Option::fromArraysValue($this->actorsOf([$segmentId]), $segmentId);
+    }
 
-        return Option::fromValue($record['actorId'] ?? null);
+    /**
+     * Who runs each of the segments, by its id, read from the cache at once; one that is not known is left out.
+     *
+     * @param  list<string>  $segmentIds
+     * @return array<string, string>
+     */
+    public function actorsOf(array $segmentIds): array
+    {
+        $kept = $this->cache->many(array_map($this->segmentKey(...), $segmentIds));
+        $actorIds = [];
+
+        foreach ($segmentIds as $segmentId) {
+            foreach (Option::fromValue($kept[$this->segmentKey($segmentId)]) as $record) {
+                $actorIds[$segmentId] = $record['actorId'];
+            }
+        }
+
+        return $actorIds;
     }
 
     /**

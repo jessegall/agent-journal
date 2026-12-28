@@ -13,8 +13,8 @@ const channelsWaiting = ref(0);
 
 vi.mock("@shared/echo", () => ({
     channelsWaiting,
+    reconnect: connect,
     journalEcho: () => ({
-        connect,
         connector: {
             connectionStatus: () => status,
             onConnectionChange: (callback: (status: ConnectionStatus) => void) => {

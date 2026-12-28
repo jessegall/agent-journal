@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ConnectionStatus } from "laravel-echo";
 import { HttpResponseError } from "@inertiajs/core";
 
 const reload = vi.fn();
@@ -13,7 +12,47 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ liveProps }),
 }));
 
-const { channelsWaiting, reconnectEverySecond, signInToChannelWithRetries } = await import("@shared/echo");
+/** A Pusher client that opens no connection and keeps what was asked of it. */
+class FakePusher {
+    readonly calls: string[] = [];
+    readonly subscribed: string[] = [];
+    readonly connection = {
+        state: "connecting",
+        socket_id: "1.1",
+        bind: (_name: string, listener: () => void) => void this.listeners.add(listener),
+        unbind: (_name: string, listener: () => void) => void this.listeners.delete(listener),
+    };
+    private readonly listeners = new Set<() => void>();
+
+    constructor() {
+        clients.push(this);
+    }
+
+    become(state: string): void {
+        this.connection.state = state;
+        this.listeners.forEach((listener) => listener());
+    }
+
+    connect(): void {
+        this.calls.push("connect");
+    }
+
+    disconnect(): void {
+        this.calls.push("disconnect");
+    }
+
+    subscribe(name: string): { bind: () => void; bind_global: () => void } {
+        this.subscribed.push(name);
+
+        return { bind: () => {}, bind_global: () => {} };
+    }
+}
+
+const clients: FakePusher[] = [];
+
+vi.mock("pusher-js", () => ({ default: FakePusher }));
+
+const { channelsWaiting, journalEcho, reconnect, signInToChannelWithRetries } = await import("@shared/echo");
 
 beforeEach(() => {
     request.mockReset();
@@ -24,26 +63,23 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-it("asks a lost connection to open again every second until it holds, and then says once that it is back", () => {
-    vi.useFakeTimers();
-    let follow: (status: ConnectionStatus) => void = () => {};
-    const connect = vi.fn();
-    const onBack = vi.fn();
-    reconnectEverySecond({ connector: { onConnectionChange: (listener) => (follow = listener) }, connect }, onBack);
+it("keeps the tab's one client through a loss and a press on Try again", () => {
+    const { connector } = journalEcho();
+    const statuses: string[] = [];
 
-    follow("connecting");
-    follow("connected");
-    expect(onBack).not.toHaveBeenCalled();
+    journalEcho().private("inbox.1");
+    connector.onConnectionChange((status) => statuses.push(status));
 
-    follow("disconnected");
-    vi.advanceTimersByTime(3000);
-    expect(connect).toHaveBeenCalledTimes(3);
+    clients[0].become("unavailable");
+    reconnect();
+    clients[0].become("connected");
 
-    follow("connecting");
-    follow("connected");
-    vi.advanceTimersByTime(3000);
-    expect(connect).toHaveBeenCalledTimes(3);
-    expect(onBack).toHaveBeenCalledOnce();
+    expect(clients).toHaveLength(1);
+    expect(clients[0].calls).toEqual(["disconnect", "connect"]);
+    expect(clients[0].subscribed).toEqual(["private-inbox.1"]);
+    expect(journalEcho().connector).toBe(connector);
+    expect(statuses).toEqual(["failed", "connected"]);
+    expect(reload).not.toHaveBeenCalled();
 });
 
 const signedIn = { status: 200, data: JSON.stringify({ auth: "key" }), headers: {} };

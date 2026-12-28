@@ -40,22 +40,16 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
      */
     public function acceptsAll(array $segmentIds, #[SensitiveParameter] string $token): bool
     {
-        $actorIds = [];
-
-        foreach ($segmentIds as $segmentId) {
-            foreach ($this->segments->actorOf($segmentId) as $actorId) {
-                $actorIds[$segmentId] = $actorId;
-            }
-        }
+        $actorIds = $this->segments->actorsOf($segmentIds);
 
         if ($actorIds === [] || array_diff($segmentIds, array_keys($actorIds)) !== []) {
             return false;
         }
 
-        $callerIds = array_unique($actorIds);
+        $callerIds = array_values(array_unique($actorIds));
 
         return $this->runs->findFirst(DriverRunFilters::byToken($token))
-            ->filter(static fn (DriverRunContract $run): bool => array_all($callerIds, self::bringsCallsOf($run, ?)))
+            ->filter(self::bringsCallsOf(?, $callerIds))
             ->isDefined();
     }
 
@@ -69,7 +63,7 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
      */
     public function isTooEarly(array $segmentIds, #[SensitiveParameter] string $token): bool
     {
-        $hasUnknown = array_any($segmentIds, fn (string $id): bool => $this->segments->actorOf($id)->isEmpty());
+        $hasUnknown = array_diff($segmentIds, array_keys($this->segments->actorsOf($segmentIds))) !== [];
 
         return $hasUnknown && $this->runs->exists(DriverRunFilters::byToken($token)->open());
     }
@@ -90,10 +84,16 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
     }
 
     /**
-     * Whether the calls of the actor come in with the token of the run: its own agent, or a native agent.
+     * Whether the calls of all the actors come in with the token of the run: its own agent, or a native agent.
+     *
+     * @param  DriverRunContract  $run
+     * @param  list<string>  $actorIds
+     * @return bool
      */
-    private static function bringsCallsOf(DriverRunContract $run, string $actorId): bool
+    private static function bringsCallsOf(DriverRunContract $run, array $actorIds): bool
     {
-        return DriverRun::query()->inHostRun($run->id)->forActorId($actorId)->exists();
+        $known = DriverRun::query()->inHostRun($run->id)->forActors($actorIds);
+
+        return $known->distinct()->count('actor_id') === count($actorIds);
     }
 }

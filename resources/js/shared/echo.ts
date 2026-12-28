@@ -2,7 +2,6 @@ import Echo from "laravel-echo";
 import { reloadAutomatically } from "@shared/automaticRequests";
 import Pusher from "pusher-js";
 import type { AuthorizerCallback } from "pusher-js";
-import type { ConnectionStatus } from "laravel-echo";
 import { HttpResponseError } from "@inertiajs/core";
 import { http, usePage } from "@inertiajs/vue3";
 import { ref } from "vue";
@@ -30,7 +29,7 @@ function newEcho(): Echo<"reverb"> {
     const isSecure = window.location.protocol === "https:";
     const port = Number(window.location.port) || (isSecure ? 443 : 80);
 
-    const echo = new Echo({
+    return new Echo({
         broadcaster: "reverb",
         Pusher,
         key: import.meta.env.VITE_REVERB_APP_KEY,
@@ -49,43 +48,17 @@ function newEcho(): Echo<"reverb"> {
             },
         }),
     });
-    reconnectEverySecond(echo, reloadLiveProps);
-
-    return echo;
 }
 
 /**
- * The part of an Echo connection that reconnecting needs: its status changes and a way to open it again.
+ * Opens the tab's connection again at once, on the client that holds its channels. Pusher tries by itself as well, and
+ * Inertia reads the live props again once it is back.
  */
-export interface ReconnectingConnection {
-    connector: { onConnectionChange: (follow: (status: ConnectionStatus) => void) => unknown };
-    connect: () => void;
-}
+export function reconnect(): void {
+    const { pusher } = journalEcho().connector;
 
-/**
- * Asks a lost connection to open again every second until it holds, instead of waiting out Pusher's longer pauses, so
- * the page is live again as soon as the server is back, and says so then: what was sent meanwhile is lost.
- */
-export function reconnectEverySecond(echo: ReconnectingConnection, onBack: () => void): void {
-    let retry: ReturnType<typeof setInterval> | null = null;
-    let wasLost = false;
-
-    echo.connector.onConnectionChange((status) => {
-        if (status === "connected" || status === "connecting") {
-            if (retry !== null) clearInterval(retry);
-            retry = null;
-
-            if (status === "connected" && wasLost) {
-                wasLost = false;
-                onBack();
-            }
-
-            return;
-        }
-
-        wasLost = true;
-        retry ??= setInterval(() => echo.connect(), 1000);
-    });
+    pusher.disconnect();
+    pusher.connect();
 }
 
 /**

@@ -12,11 +12,14 @@ use Illuminate\Support\Facades\DB;
 use Monolog\Handler\TestHandler;
 use Monolog\LogRecord;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(QueryRecorder::class)]
 final class QueryRecorderTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -46,6 +49,30 @@ final class QueryRecorderTest extends EngineTestCase
         $this->get(route('setup.accounts'))->assertOk();
 
         $this->assertSame([], $this->written());
+    }
+
+    public function test_the_switch_is_looked_up_once_for_what_a_worker_does_within_a_few_seconds(): void
+    {
+        $this->actor();
+        $this->freezeTime();
+
+        $recorder = $this->app->make(QueryRecorder::class);
+
+        $workThrough = function (int $jobs) use ($recorder): void {
+            foreach (range(1, $jobs) as $job) {
+                // Each request and each job begins with settings nobody read yet.
+                $this->app->forgetScopedInstances();
+
+                $recorder->start();
+                $recorder->finish("job {$job}");
+            }
+        };
+
+        $this->assertCount(1, $this->queriesOn('setting_values', static fn () => $workThrough(10)));
+
+        $this->travel(6)->seconds();
+
+        $this->assertCount(1, $this->queriesOn('setting_values', static fn () => $workThrough(10)));
     }
 
     public function test_the_same_query_is_counted_and_its_values_are_left_out(): void

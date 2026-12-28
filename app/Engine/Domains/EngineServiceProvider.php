@@ -528,7 +528,7 @@ final class EngineServiceProvider extends ServiceProvider
         UniqueJobDispatcher::bindIn($this->app);
 
         $this->app->singleton(HandlerRegistry::class);
-        $this->app->singleton(ResolveBindingsMiddleware::class);
+        $this->app->scoped(ResolveBindingsMiddleware::class);
 
         $this->app->when(CommandBus::class)->needs('$middleware')->give(static fn (): array => self::MIDDLEWARE);
 

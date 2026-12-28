@@ -4,13 +4,10 @@
 # It ends the provider once no turn came for that long, and removes the folder once the provider ended.
 set -eu
 
-LOOK_SECONDS=2
-# How often the provider itself is looked at, so its folder goes soon after it ended and the next one can start.
-PAUSE_SECONDS=0.2
-
 main() {
-    local folder=$1 idle_seconds=$2 provider listener
+    local folder=$1 idle_seconds=$2 provider listener guard
     mkfifo "$folder/in" "$folder/out"
+    : > "$folder/turn.lock"
     # The provider gets a session of its own, so stopping its turn stops all it started and not this script.
     setsid journal-provider "$folder" < "$folder/in" > "$folder/out" 2> /dev/null &
     provider=$!
@@ -20,31 +17,38 @@ main() {
     socat -t 1 "UNIX-LISTEN:$folder/stdio.sock,fork,max-children=1,mode=0666" \
         "EXEC:journal-provider-attach $folder" 3>&- 4<&- 2> /dev/null &
     listener=$!
-    wait_until_unused "$folder" "$provider" "$idle_seconds"
-    kill -s TERM -- "-$provider" 2> /dev/null || :
-    kill "$listener" 2> /dev/null || :
+    end_unused "$folder" "$provider" "$idle_seconds" 3>&- 4<&- &
+    guard=$!
+    # The system says when the provider ended, so nothing has to look for it.
+    wait "$provider" || :
+    kill "$guard" "$listener" 2> /dev/null || :
     rm -rf -- "$folder"
 }
 
-# Waits until the provider ended, or no turn came for that many seconds.
-wait_until_unused() {
-    local folder=$1 provider=$2 idle_seconds=$3 last_used next_look now
-    last_used=$(date +%s)
-    next_look=$last_used
-    while kill -0 "$provider" 2> /dev/null; do
-        now=$(date +%s)
-        if [ "$now" -ge "$next_look" ]; then
-            ! has_turn "$folder" || last_used=$now
-            [ "$((now - last_used))" -lt "$idle_seconds" ] || return 0
-            next_look=$((now + LOOK_SECONDS))
-        fi
-        sleep "$PAUSE_SECONDS"
+# Ends the provider once no turn came for that many seconds. It sleeps for what is left of that time, and longer while a
+# turn is connected.
+end_unused() {
+    local folder=$1 provider=$2 left=$3 idle_seconds=$3 used sleeper=
+    trap 'kill "$sleeper" 2> /dev/null; exit 0' TERM
+    while [ "$left" -gt 0 ]; do
+        sleep "$left" &
+        sleeper=$!
+        wait "$sleeper" || :
+        used=$(print_last_use "$folder")
+        left=$((used + idle_seconds - $(date +%s)))
     done
+    kill -s TERM -- "-$provider" 2> /dev/null || :
 }
 
-# Whether a turn is connected now: it holds the lock for as long as it is.
-has_turn() {
-    ! flock -n "$1/turn.lock" true
+# When a turn was connected last, in seconds: now, after waiting for it, when one still is. A turn holds the lock for as
+# long as it is there, and renews its time when it comes and when it goes.
+print_last_use() {
+    if flock -n "$1/turn.lock" true; then
+        date -r "$1/turn.lock" +%s
+    else
+        flock "$1/turn.lock" true
+        date +%s
+    fi
 }
 
 main "$@"

@@ -54,17 +54,31 @@ final readonly class ChatAgentTurnReader
      * @param  Option<DriverRunContract>  $run
      * @return ChatAgentTurnData
      */
-    public function turnWith(string $inboxId, Option $run = new None()): ChatAgentTurnData
+    private function turnWith(string $inboxId, Option $run = new None()): ChatAgentTurnData
     {
-        return $run->map($this->turnOf(?, $inboxId))->getOrCall(ChatAgentTurnData::none(...));
+        return $run
+            ->map(fn (DriverRunContract $run): ChatAgentTurnData => $this->turnOf(
+                $run,
+                isWorking: ! $this->isStarting($run->actorId, $inboxId),
+            ))
+            ->getOrCall(ChatAgentTurnData::none(...));
+    }
+
+    /**
+     * The turn that runs for the chat as its agent uses a tool, by which its start is over.
+     */
+    public function turnUsingToolsIn(string $inboxId): ChatAgentTurnData
+    {
+        return $this->runIn($inboxId)
+            ->map($this->turnOf(?, isWorking: true))
+            ->getOrCall(ChatAgentTurnData::none(...));
     }
 
     /**
      * The turn the run works on for the chat.
      */
-    private function turnOf(DriverRunContract $run, string $inboxId): ChatAgentTurnData
+    private function turnOf(DriverRunContract $run, bool $isWorking): ChatAgentTurnData
     {
-        $isWorking = ! $this->isStarting($run->actorId, $inboxId);
         $stop = ChatStopData::ofRun($run);
 
         return new ChatAgentTurnData($isWorking, $isWorking && $this->isThinking($run), new Some($stop));

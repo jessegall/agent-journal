@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
+use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\States\Enums\HookType;
+use Domain\Chat\Broadcasts\ChatAgentTextShown;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
+use Domain\Chat\Listeners\ShowAgentText;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\StartCause;
-use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
@@ -53,17 +58,39 @@ final class ShowAgentTurnTest extends EngineTestCase
         $this->assertCount(1, $this->queriesOn('inbox_members', static fn () => $members->idsOf($chatId)));
     }
 
-    public function test_the_run_of_the_chat_is_read_once_for_its_turn_and_its_text(): void
+    public function test_a_tool_sends_the_turn_without_its_text_and_asks_not_whether_the_agent_starts(): void
     {
         $agent = $this->newActor();
         $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
         $runId = $this->startChatRun($agent, $chatId);
-        $listener = $this->app->make(ShowAgentTurn::class);
-        $changed = new DriverRunStopRequested($runId, $agent->actorId(), InboxSubject::of($chatId));
 
-        $runs = $this->queriesOn('driver_runs', static fn () => $listener->handle($changed));
+        Event::fake([ChatAgentTurnShown::class, ChatAgentTextShown::class]);
 
-        $this->assertCount(1, preg_grep('/"subject" in/', $runs));
+        $starts = $this->queriesOn('agent_starts', function () use ($runId, $agent, $chatId): void {
+            $request = new HookCalled(
+                $runId,
+                $agent->actorId(),
+                InboxSubject::of($chatId),
+                HookType::ToolRequested->value,
+                'hook-1',
+                HookDecision::Neutral,
+                wasStopped: false,
+                changesContext: false,
+            );
+
+            $this->app->make(ShowAgentTurn::class)->handle($request);
+            $this->app->make(ShowAgentText::class)->handle($request);
+        });
+
+        $this->assertSame([], $starts);
+
+        Event::assertDispatchedTimes(ChatAgentTurnShown::class, 1);
+        Event::assertNotDispatched(ChatAgentTextShown::class);
+
+        $this->app->make(ShowAgentText::class)
+            ->handle(new DriverRunStopRequested($runId, $agent->actorId(), InboxSubject::of($chatId)));
+
+        Event::assertDispatchedTimes(ChatAgentTextShown::class, 1);
     }
 
     public function test_the_stop_button_works_in_the_browser_when_the_agent_reaches_the_journal_by_another_name(): void

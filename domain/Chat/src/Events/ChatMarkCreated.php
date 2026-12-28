@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Events;
 
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\ChoosesItsGroups;
 use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Events\Concerns\SeparatesSteps;
 
 /**
- * A chat mark was drawn.
+ * A chat mark was drawn. Only the pages that are open show it, so nothing is lost when it is not sent.
  */
+#[DisplayOnly]
 final readonly class ChatMarkCreated implements ChatEvent, ChatStepEvent, ChoosesItsGroups
 {
     use SeparatesSteps;
