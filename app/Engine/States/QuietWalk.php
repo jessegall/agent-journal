@@ -45,17 +45,23 @@ final readonly class QuietWalk
             }
         }
 
-        return Option::when($this->leftNothing($states, $results), $results);
+        if (! $this->leftNothing($results, $states)) {
+            return new None();
+        }
+
+        $states->map($this->saveCounts(...));
+
+        return new Some($results);
     }
 
     /**
      * Whether the calls that gave the results yielded nothing and left the states as they were.
      *
-     * @param  Option<ReadStack>  $states
      * @param  list<WalkResult>  $results
+     * @param  Option<ReadStack>  $states
      * @return bool
      */
-    private function leftNothing(Option $states, array $results): bool
+    private function leftNothing(array $results, Option $states = new None()): bool
     {
         return $states->filter($this->isUnchanged(...))->isDefined()
             && ! array_any($results, static fn (WalkResult $result): bool => $result->hasYields());
@@ -66,11 +72,19 @@ final readonly class QuietWalk
      */
     public function isQuietAt(Actor $actor, string $method, object $event): bool
     {
-        foreach ($this->statesOf($actor) as $read) {
-            return ! $this->walk->requestStates($read->states, $method, $event)->hasYields() && $this->isUnchanged($read);
-        }
+        $quiet = $this->statesOf($actor)->filter($this->staysQuietAt(?, $method, $event));
 
-        return false;
+        $quiet->map($this->saveCounts(...));
+
+        return $quiet->isDefined();
+    }
+
+    /**
+     * Whether the states that were read yield nothing at the event and stay as they are.
+     */
+    private function staysQuietAt(ReadStack $read, string $method, object $event): bool
+    {
+        return ! $this->walk->requestStates($read->states, $method, $event)->hasYields() && $this->isUnchanged($read);
     }
 
     /**
@@ -102,7 +116,7 @@ final readonly class QuietWalk
     }
 
     /**
-     * Whether no state is finished and each holds what its frame saved.
+     * Whether no state is finished and each holds what its frame saved, its counts aside.
      */
     private function isUnchanged(ReadStack $read): bool
     {
@@ -115,8 +129,27 @@ final readonly class QuietWalk
      */
     private function holdsSaved(ActorState $state, ActorFrame $frame): bool
     {
+        $counts = array_flip($this->builder->countsOf($state));
         $values = json_encode($this->builder->valuesOf($state), JSON_THROW_ON_ERROR);
+        $held = json_decode($values, true, flags: JSON_THROW_ON_ERROR);
 
-        return json_decode($values, true, flags: JSON_THROW_ON_ERROR) == $frame->data;
+        return array_diff_key($held, $counts) == array_diff_key($frame->data, $counts);
+    }
+
+    /**
+     * Saves how much each count of the states went up, one small update for each.
+     */
+    private function saveCounts(ReadStack $read): void
+    {
+        foreach ($read->states as $index => $state) {
+            $values = $this->builder->valuesOf($state);
+            $frame = $read->stack->frames[$index];
+
+            foreach ($this->builder->countsOf($state) as $name) {
+                $before = Option::fromArraysValue($frame->data, $name)->getOrElse(0);
+
+                $frame->countUp($name, $values[$name] - $before);
+            }
+        }
     }
 }

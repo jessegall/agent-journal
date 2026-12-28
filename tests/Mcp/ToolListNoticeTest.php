@@ -43,6 +43,16 @@ final class ToolListNoticeTest extends EngineTestCase
         $this->assertStringNotContainsString(self::NOTICE, $this->callTool());
     }
 
+    public function test_an_agent_gets_all_its_tools_in_one_request(): void
+    {
+        $this->startRun();
+
+        $list = json_decode($this->ask('tools/list'), true, flags: JSON_THROW_ON_ERROR)['result'];
+
+        $this->assertArrayNotHasKey('nextCursor', $list);
+        $this->assertGreaterThan(100, count($list['tools']));
+    }
+
     public function test_a_call_builds_no_tool_a_second_time_for_the_notice(): void
     {
         $this->startRun();

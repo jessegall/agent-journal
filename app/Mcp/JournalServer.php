@@ -17,7 +17,16 @@ use Override;
  */
 final class JournalServer extends Server
 {
+    /**
+     * More tools than the journal ever has, so an agent gets all of them in one request as it starts.
+     */
+    private const int TOOLS_LIMIT = 1_000;
+
     protected string $version = '6.0.0';
+
+    public int $maxPaginationLength = self::TOOLS_LIMIT;
+
+    public int $defaultPaginationLength = self::TOOLS_LIMIT;
 
     /**
      * Gives the server its name and the line an agent reads about it.

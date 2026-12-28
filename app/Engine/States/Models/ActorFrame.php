@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Override;
 
 /**
@@ -128,6 +129,20 @@ final class ActorFrame extends RootModel
         $this->data = $data;
 
         $this->save();
+    }
+
+    /**
+     * Adds to a number in the frame's data as it stands in the database, so two that count at once both count.
+     */
+    public function countUp(string $name, int $by): void
+    {
+        if ($by === 0) {
+            return;
+        }
+
+        $sum = DB::raw("to_jsonb((data->>'{$name}')::int + {$by})");
+
+        self::query()->whereKey($this->id)->update(["data->{$name}" => $sum]);
     }
 
     // ----------[ Relations ]----------

@@ -17,12 +17,15 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
+use App\Engine\States\Models\ToolCard;
 use Domain\Chat\Models\ChatMark;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Hooks\AgentCrowd;
 use Tests\Hooks\PlayedAgent;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(HandleHookEventsCommand::class)]
@@ -108,6 +111,44 @@ final class HandleHookEventsTest extends EngineTestCase
         $this->assertDatabaseEmpty('hook_events');
     }
 
+    public function test_the_tools_of_an_agent_at_work_never_lock_its_stack_and_are_counted_all_the_same(): void
+    {
+        [$run] = $this->openRuns();
+        $agent = new PlayedAgent($run->id, 7);
+
+        foreach ($agent->opening() as $payload) {
+            $this->receive($run, $payload);
+        }
+
+        $this->endOpening($run);
+        $this->receive($run, $agent->nextHook());
+
+        $finished = 0;
+        $before = $this->toolUsesOf($run);
+        $locks = [];
+
+        DB::listen(static function (QueryExecuted $query) use (&$locks): void {
+            if (str_contains($query->sql, 'advisory')) {
+                $locks[] = $query->bindings[0];
+            }
+        });
+
+        $hooks = array_map(static fn (): array => $agent->nextHook(), range(1, self::WORK_HOOKS));
+
+        // The first use of a tool of the journal is noted, which is a change.
+        $ofOwnTools = array_filter($hooks, static fn (array $hook): bool => ! str_starts_with($hook['tool_name'], 'mcp__'));
+
+        foreach ($ofOwnTools as $payload) {
+            $finished += (int) ($payload['hook_event_name'] === HookType::ToolFinished->value);
+
+            $this->add($run, $payload, HookResponse::neutral());
+            $this->dispatch(new HandleHookEventsCommand($run->actor_id));
+        }
+
+        $this->assertNotContains("actor-stack:{$run->actor_id}", $locks);
+        $this->assertSame($before + $finished, $this->toolUsesOf($run));
+    }
+
     public function test_a_hook_of_a_run_that_is_gone_is_let_go_of(): void
     {
         [$run] = $this->openRuns();
@@ -118,6 +159,24 @@ final class HandleHookEventsTest extends EngineTestCase
         $this->assertSame(1, $this->dispatch(new HandleHookEventsCommand($run->actor_id)));
         $this->assertDatabaseEmpty('hook_events');
         $this->assertSame([], $this->callsOf($run));
+    }
+
+    /**
+     * Takes what an agent has to do first off its stack, as it did all of that.
+     */
+    #[WritesRecords('A stack of an agent that read all it has to, without the tools that do so.')]
+    private function endOpening(DriverRun $run): void
+    {
+        ActorFrame::query()->forActor($run->actor_id)->forTypes(['agents.read_overview', 'skills.read'])->delete();
+        ToolCard::markStale(new Some($run->actor_id));
+    }
+
+    /**
+     * How many tools the agent used by the count of its memory.
+     */
+    private function toolUsesOf(DriverRun $run): int
+    {
+        return ActorFrame::query()->forActor($run->actor_id)->forTypes(['memory.work'])->firstOrFail()->data['toolUses'];
     }
 
     /**

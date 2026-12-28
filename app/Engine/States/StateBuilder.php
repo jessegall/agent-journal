@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
+use App\Engine\States\Attributes\Counted;
 use App\Engine\States\Exceptions\StateRefused;
 use Illuminate\Contracts\Container\Container;
 use Override;
@@ -127,6 +128,22 @@ final class StateBuilder implements Contracts\StateBuilder
         }
 
         return $values;
+    }
+
+    /**
+     * The names of the numbers the state only counts.
+     *
+     * @param  ActorState  $state
+     * @return list<string>
+     */
+    public function countsOf(ActorState $state): array
+    {
+        $counts = array_filter(
+            $this->valuePropertiesOf($state),
+            static fn (ReflectedProperty $property): bool => $property->hasAttribute(Counted::class),
+        );
+
+        return array_values(array_map(static fn (ReflectedProperty $property): string => $property->name(), $counts));
     }
 
     /**
