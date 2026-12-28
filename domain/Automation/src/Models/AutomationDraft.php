@@ -233,11 +233,11 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The hidden automation the draft was tried with, locked for the running command; none before its first run.
+     * The hidden automation the draft was tried with; none before its first run.
      *
      * @return Option<Automation>
      */
-    public function lockedTrial(): Option
+    public function trial(): Option
     {
         return $this->automation_id->flatMap(
             static fn (string $id): Option => Automation::query()->whereKey($id)->option(),

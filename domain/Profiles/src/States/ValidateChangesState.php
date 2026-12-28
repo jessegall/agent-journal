@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
+use App\Engine\Shell\Events\LineSegmentsStopped;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\States\ActorState;
@@ -108,7 +109,7 @@ final class ValidateChangesState extends ActorState
     // ----------[ Events ]----------
 
     /**
-     * Keeps a command the agent itself ran that ended well, and ends the checks once every requirement passed.
+     * Keeps a background command of the agent that ended well.
      *
      * @param  ShellSegmentStopped  $event
      * @return iterable<never>
@@ -116,13 +117,26 @@ final class ValidateChangesState extends ActorState
     #[ForActor('actorId')]
     public function onShellSegmentStopped(ShellSegmentStopped $event): iterable
     {
-        $isOfActor = $this->segments->actorOf($event->segmentId)->isSameAs(Option::fromValue($this->actorId));
-        $hasPassed = $isOfActor && $event->exitCode === 0;
+        if ($event->actorId->isSameAs(Option::fromValue($this->actorId))) {
+            $this->keepWhenPassed($event->segmentId, $event->exitCode);
+        }
 
-        if ($hasPassed) {
-            $this->segments->segment($event->segmentId)
-                ->filterNot(static fn (ShellSegmentTime $segment): bool => $segment->isOfNative)
-                ->forAll($this->keepPassed(...));
+        return [];
+    }
+
+    /**
+     * Keeps the commands of the agent's shell line that ended well.
+     *
+     * @param  LineSegmentsStopped  $event
+     * @return iterable<never>
+     */
+    #[ForActor('actorId')]
+    public function onLineSegmentsStopped(LineSegmentsStopped $event): iterable
+    {
+        if ($event->actorId === $this->actorId) {
+            foreach ($event->exitCodes as $segmentId => $exitCode) {
+                $this->keepWhenPassed($segmentId, $exitCode);
+            }
         }
 
         return [];
@@ -221,6 +235,18 @@ final class ValidateChangesState extends ActorState
             'profile' => $profile->name,
             'requirements' => $requirements,
         ]);
+    }
+
+    /**
+     * Keeps the command when it ended well and the agent ran it itself, not a native child of it.
+     */
+    private function keepWhenPassed(string $segmentId, int $exitCode): void
+    {
+        if ($exitCode === 0) {
+            $this->segments->segment($segmentId)
+                ->filterNot(static fn (ShellSegmentTime $segment): bool => $segment->isOfNative)
+                ->forAll($this->keepPassed(...));
+        }
     }
 
     /**

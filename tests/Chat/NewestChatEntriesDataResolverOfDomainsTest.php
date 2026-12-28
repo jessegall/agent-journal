@@ -5,13 +5,22 @@ declare(strict_types=1);
 namespace Tests\Chat;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Chat\Broadcasts\ChatStepShown;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
+use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Chat\Dto\MarkWrite;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Resources\ChatMarkResource;
+use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -20,6 +29,8 @@ use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Models\Question;
+use Domain\Questions\QuestionsDomain;
+use Illuminate\Support\Facades\Event;
 use Inertia\Support\Header;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -28,6 +39,7 @@ use Tests\Support\EngineTestCase;
 final class NewestChatEntriesDataResolverOfDomainsTest extends EngineTestCase
 {
     use SeedsInbox;
+    use SeedsToolCalls;
 
     public function test_a_card_of_a_record_comes_only_when_what_it_shows_changed(): void
     {
@@ -49,6 +61,54 @@ final class NewestChatEntriesDataResolverOfDomainsTest extends EngineTestCase
 
         $this->assertSame([$card->id], array_column($newest['items'], 'id'));
         $this->assertSame([], $this->changedIdsOf($chatId, $newest['changeCursor']));
+    }
+
+    public function test_a_line_that_opens_a_record_travels_by_itself_and_has_the_chat_read_no_change_of_that_record(): void
+    {
+        $agent = $this->newActor();
+        $chatId = $this->chat($agent);
+        $question = $this->dispatch(new CreateQuestionCommand(CreateQuestionData::new('Which database?', 'It matters.')));
+        $record = RecordReference::to(Question::class, $question->id);
+        $origin = new RunOrigin($this->startChatRun($agent, $chatId), $agent->actorId(), InboxSubject::of($chatId));
+
+        $write = new MarkWrite(
+            $origin,
+            QuestionsDomain::class,
+            'questions.created',
+            1,
+            MarkStep::Lifecycle,
+            $question->id,
+            CreateChatMarkData::new(ChatMarkType::Activity, 'Asked'),
+            openedRecord: new Some($record),
+        );
+
+        Event::fake([ChatStepShown::class]);
+
+        $this->app->make(CommandBus::class)->dispatch(new WriteChatMarkCommand($agent->actorId(), $write, new Some($chatId)));
+
+        $sent = Event::dispatched(ChatStepShown::class)->sole()[0]->broadcastWith()['entry'];
+
+        $this->assertStringContainsString($question->id, $sent['href']);
+        $this->assertSame([], $this->eventsOfRecord($chatId, $question->id));
+
+        $this->markChat($chatId, CreateChatMarkData::new(ChatMarkType::Record, $record->toText()));
+
+        $this->assertNotSame([], $this->eventsOfRecord($chatId, $question->id));
+    }
+
+    /**
+     * The events about the record after which the page reads its newest entries again.
+     *
+     * @param  string  $chatId
+     * @param  string  $recordId
+     * @return list<string>
+     */
+    private function eventsOfRecord(string $chatId, string $recordId): array
+    {
+        $listeners = $this->get(route('chats.show', $chatId))->viewData('page')['liveProps']['newestEntries']['listeners'];
+        $events = array_merge(...array_column($listeners, 'events'));
+
+        return array_values(array_filter($events, static fn (string $event): bool => str_contains($event, $recordId)));
     }
 
     /**

@@ -215,9 +215,7 @@ readonly updatedAt: string,
 readonly version: number,
 readonly requestsAnswer: boolean,
 readonly repliesByOthersCount: number | null,
-readonly awaitedReadersCount: number | null,
-readonly inboxMembers: InboxMemberResource[] | null,
-readonly pendingReaders: AwaitedReaderResource[] | null,
+readonly awaitedReaders: AwaitedReaderResource[] | null,
 readonly reactions: MessageReactionResource[] | null,
 readonly readers: MessageReaderResource[] | null,
 readonly receipts: MessageReceiptResource[] | null,
@@ -225,6 +223,7 @@ readonly replies: MessageResource[] | null,
 readonly repliesToMessage?: MessageResource | null,
 readonly root: InboxResource | null,
 readonly uploads: UploadResource[] | null,
+readonly awaitedReadersCount: number | null,
 };
 export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
 export type RenameInboxData = {

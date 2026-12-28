@@ -11,7 +11,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
-use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\Events\LineSegmentsStopped;
 use App\Engine\Shell\Jobs\RecordEarlyLineReport;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Http\Controllers\Hooks\ShellLineReportController;
@@ -42,8 +42,8 @@ final class ShellLineReportControllerTest extends EngineTestCase
         $this->report('line-token', self::SEGMENT_ID)->assertNoContent();
 
         $this->assertRaised(
-            ShellSegmentStopped::class,
-            static fn (ShellSegmentStopped $event): bool => $event->exitCode === 3,
+            LineSegmentsStopped::class,
+            static fn (LineSegmentsStopped $event): bool => in_array(3, $event->exitCodes, true),
         );
     }
 
@@ -56,7 +56,7 @@ final class ShellLineReportControllerTest extends EngineTestCase
         $this->report('wrong', self::SEGMENT_ID)->assertUnauthorized();
         $this->report('line-token', self::SEGMENT_ID, self::OUTSIDE_SEGMENT_ID)->assertUnauthorized();
 
-        $this->assertNotRaised(ShellSegmentStopped::class);
+        $this->assertNotRaised(LineSegmentsStopped::class);
     }
 
     public function test_a_report_that_comes_before_the_hook_of_its_tool_is_recorded_once_the_line_is_known(): void
@@ -71,14 +71,14 @@ final class ShellLineReportControllerTest extends EngineTestCase
         $this->report('line-token', self::OUTSIDE_SEGMENT_ID)->assertNoContent();
         $this->report('wrong', self::OUTSIDE_SEGMENT_ID)->assertUnauthorized();
 
-        $this->assertNotRaised(ShellSegmentStopped::class);
+        $this->assertNotRaised(LineSegmentsStopped::class);
 
         $this->runWithSegment($actor, self::OUTSIDE_SEGMENT_ID, 'next-token');
         $this->app->call([Queue::pushed(RecordEarlyLineReport::class)->sole(), 'handle']);
 
         $this->assertRaised(
-            ShellSegmentStopped::class,
-            static fn (ShellSegmentStopped $event): bool => $event->segmentId === self::OUTSIDE_SEGMENT_ID,
+            LineSegmentsStopped::class,
+            static fn (LineSegmentsStopped $event): bool => isset($event->exitCodes[self::OUTSIDE_SEGMENT_ID]),
         );
     }
 
@@ -97,8 +97,8 @@ final class ShellLineReportControllerTest extends EngineTestCase
         $this->report('line-token', self::SEGMENT_ID, self::OUTSIDE_SEGMENT_ID)->assertNoContent();
 
         $this->assertRaised(
-            ShellSegmentStopped::class,
-            static fn (ShellSegmentStopped $event): bool => $event->segmentId === self::OUTSIDE_SEGMENT_ID,
+            LineSegmentsStopped::class,
+            static fn (LineSegmentsStopped $event): bool => isset($event->exitCodes[self::OUTSIDE_SEGMENT_ID]),
         );
     }
 

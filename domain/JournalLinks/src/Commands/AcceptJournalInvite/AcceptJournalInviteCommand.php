@@ -13,8 +13,8 @@ use Domain\JournalLinks\Data\Contract\AcceptResponseData;
 use Domain\JournalLinks\Models\JournalInvite;
 
 /**
- * Uses an invite up for the journal that has its code: makes the chat, the link and the members from there. The invite
- * is locked, so of two journals at once one gets it.
+ * Uses an invite up for the journal that has its code: makes the chat, the link and the members from there. Of two
+ * journals at once one gets it: the command of the other is done again and finds the invite used.
  *
  * @extends JournalInviteCommand<AcceptResponseData>
  */

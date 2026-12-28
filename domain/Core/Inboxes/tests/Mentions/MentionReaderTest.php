@@ -130,7 +130,7 @@ final class MentionReaderTest extends EngineTestCase
 
         $bookmark = $this->bookmark('Harbour opening notes');
         $short = $this->bookmark('Map');
-        $accented = $this->bookmark('Café plan 1.5');
+        $accented = $this->bookmark('Café  plan 1.5');
 
         $this->bookmark('Rules for the ferry');
         $this->bookmark('Harbour closing notes');
@@ -145,7 +145,7 @@ final class MentionReaderTest extends EngineTestCase
         $plain = 'read the harbour opening notes the map and the cafe plan 1.5';
         $kept = Bookmark::query()->standingInText('title', $plain, 9)->pluck('title')->all();
 
-        $this->assertEqualsCanonicalizing(['Harbour opening notes', 'Map', 'Café plan 1.5'], $kept);
+        $this->assertEqualsCanonicalizing(['Harbour opening notes', 'Map', 'Café  plan 1.5'], $kept);
     }
 
     public function test_the_names_of_every_kind_of_record_are_asked_for_in_one_query(): void

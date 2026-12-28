@@ -58,7 +58,7 @@ trait MakesPageEvents
             'SettingEvent' => $this->settingEvents(),
             'StartedAgentWorkEvent' => $this->startedAgentEvents($event),
             'TagEvent' => $this->tagEvents($event),
-            'TaskEvent' => $this->taskEvents($event),
+            'TaskEvent', 'TaskRecordEvent' => $this->taskEvents($event),
             'TerminalSettingsEvent' => $this->terminalSettingsEvents($event),
             'TerminalWaitEvent' => $this->terminalWaitEvents($event),
             'UploadEvent' => $this->uploadEvents($event),

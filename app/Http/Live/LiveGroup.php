@@ -82,6 +82,8 @@ final readonly class LiveGroup
      */
     public static function listenedNameOf(string $group): string
     {
+        self::assertGroup($group);
+
         if (self::isRecordScoped($group)) {
             throw RecordScopedGroup::listenedToAsAWhole(self::nameOf($group));
         }
@@ -99,6 +101,8 @@ final readonly class LiveGroup
      */
     public static function listenedNameAt(string $group, RecordReference $place): string
     {
+        self::assertGroup($group);
+
         if (self::isPlacedIn($group, $place)) {
             return self::nameAt($group, $place);
         }
@@ -119,6 +123,8 @@ final readonly class LiveGroup
         $names = [];
 
         foreach ($groups as $group) {
+            self::assertGroup($group);
+
             if (! self::isPlaced($group)) {
                 $names[] = self::nameOf($group);
 
@@ -133,6 +139,18 @@ final readonly class LiveGroup
         }
 
         return array_values(array_unique($names));
+    }
+
+    /**
+     * Refuses to listen for a class that is no group, such as an event itself: only the interfaces of an event are sent.
+     *
+     * @param  class-string  $group
+     */
+    private static function assertGroup(string $group): void
+    {
+        if (! interface_exists($group) || ! is_subclass_of($group, BusMessage::class)) {
+            throw UnsentGroup::listenedTo(self::nameOf($group));
+        }
     }
 
     /**

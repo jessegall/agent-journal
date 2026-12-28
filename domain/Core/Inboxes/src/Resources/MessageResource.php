@@ -14,7 +14,6 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageReactionContract;
 use Domain\Core\Inboxes\Models\AwaitedReader;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Models\InboxMember;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\MessageReaction;
 use Domain\Core\Inboxes\Models\MessageReader;
@@ -46,9 +45,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
      * @param  int  $version
      * @param  bool  $requestsAnswer
      * @param  Option<int>  $repliesByOthersCount
-     * @param  Option<int>  $awaitedReadersCount
-     * @param  Option<Collection<int, InboxMemberResource>>  $inboxMembers
-     * @param  Option<Collection<int, AwaitedReaderResource>>  $pendingReaders
+     * @param  Option<Collection<int, AwaitedReaderResource>>  $awaitedReaders
      * @param  Option<Collection<int, MessageReactionResource>>  $reactions
      * @param  Option<Collection<int, MessageReaderResource>>  $readers
      * @param  Option<Collection<int, MessageReceiptResource>>  $receipts
@@ -56,6 +53,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
      * @param  Option<MessageResource>|Optional  $repliesToMessage
      * @param  Option<InboxResource>  $root
      * @param  Option<Collection<int, UploadResource>>  $uploads
+     * @param  Option<int>  $awaitedReadersCount
      */
     public function __construct(
         public readonly string $id,
@@ -69,11 +67,8 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
         public readonly int $version,
         public readonly bool $requestsAnswer,
         public readonly Option $repliesByOthersCount,
-        public readonly Option $awaitedReadersCount,
-        #[RelatedResourceOf(InboxMember::class)]
-        public readonly Option $inboxMembers,
         #[RelatedResourceOf(AwaitedReader::class)]
-        public readonly Option $pendingReaders,
+        public readonly Option $awaitedReaders,
         #[RelatedResourceOf(MessageReaction::class)]
         public readonly Option $reactions,
         #[RelatedResourceOf(MessageReader::class)]
@@ -88,6 +83,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
         public readonly Option $root,
         #[RelatedResourceOf(Upload::class)]
         public readonly Option $uploads,
+        public readonly Option $awaitedReadersCount,
     ) {}
 
     /**

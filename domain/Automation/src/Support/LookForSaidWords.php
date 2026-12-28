@@ -9,12 +9,14 @@ use App\Engine\Bus\Contracts\EventJobSource;
 use App\Engine\Bus\EventSourceRegistry;
 use App\Engine\Options\Option;
 use Domain\Automation\Jobs\StartSaidAutomations;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * Has a worker look for the automations that wait for the words of an event, so nobody who writes waits for that; no
  * worker looks while none waits for any words.
  */
+#[Scoped]
 final readonly class LookForSaidWords implements EventJobSource
 {
     public function __construct(

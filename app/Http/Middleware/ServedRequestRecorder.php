@@ -105,7 +105,7 @@ final readonly class ServedRequestRecorder
     }
 
     /**
-     * Counts the request for the terminal that made it, and how long it took unless it waits for work by itself.
+     * Counts the request for the terminal that made it, and how long it took.
      */
     private function countForTerminal(Request $request, int $durationMs): void
     {
@@ -117,9 +117,7 @@ final readonly class ServedRequestRecorder
             $this->terminals->count($run->actor_id);
         }
 
-        if (! PolledRoute::waitsForWork($request)) {
-            $this->terminals->countTime($durationMs);
-        }
+        $this->terminals->countTime($durationMs);
     }
 
     /**

@@ -10,17 +10,19 @@ use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsComma
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use App\Engine\Shell\Data\ShellSegmentRunData;
+use App\Engine\Shell\Events\LineSegmentsStopped;
 use App\Engine\Shell\Events\ShellSegmentStarted;
-use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FindsShellSegments;
 
 #[TestSubject(RecordShellSegmentRunsCommand::class)]
 final class RecordShellSegmentRunsTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use FindsShellSegments;
 
     private const string FIRST_ID = '01M9MCQ7XKAE84GJKJ86Z3DTC1';
@@ -57,11 +59,23 @@ final class RecordShellSegmentRunsTest extends EngineTestCase
         $this->assertTrue($this->runningSegmentOf($this->actorId, 'make')->isEmpty());
         $this->assertNotRaised(ShellSegmentStarted::class);
         $this->assertRaised(
-            ShellSegmentStopped::class,
-            fn (ShellSegmentStopped $event): bool => $event->segmentId === self::SECOND_ID
-                && $event->exitCode === 3
-                && $event->actorId->get() === $this->actorId,
+            LineSegmentsStopped::class,
+            fn (LineSegmentsStopped $event): bool => $event->actorId === $this->actorId
+                && $event->exitCodes === [self::FIRST_ID => 0, self::SECOND_ID => 3]
+                && $event->endingCallIds === [],
         );
+    }
+
+    public function test_a_report_asks_once_whether_its_line_was_asked_to_end_however_many_segments_it_has(): void
+    {
+        $runs = [
+            new ShellSegmentRunData(self::FIRST_ID, 100.001, new Some(100.002), 0),
+            new ShellSegmentRunData(self::SECOND_ID, 100.003, new Some(100.004), 0),
+            new ShellSegmentRunData(self::FIRST_ID, 100.005, new Some(100.006), 0),
+        ];
+
+        $this->assertCount(1, $this->queriesOn('processes', fn () => $this->record(...$runs)));
+        $this->assertRaisedTimes(LineSegmentsStopped::class, 1);
     }
 
     public function test_a_segment_that_still_runs_starts_and_the_last_report_stops_it(): void
@@ -72,12 +86,15 @@ final class RecordShellSegmentRunsTest extends EngineTestCase
 
         $this->assertSame([self::FIRST_ID, 100.001], [$running->id, $running->startedAt->get()]);
         $this->assertRaised(ShellSegmentStarted::class);
-        $this->assertNotRaised(ShellSegmentStopped::class);
+        $this->assertNotRaised(LineSegmentsStopped::class);
 
         $this->record(new ShellSegmentRunData(self::FIRST_ID, 100.001, new Some(104.5), 143));
 
         $this->assertTrue($this->runningSegmentOf($this->actorId, 'make')->isEmpty());
-        $this->assertRaised(ShellSegmentStopped::class, static fn (ShellSegmentStopped $event): bool => $event->exitCode === 143);
+        $this->assertRaised(
+            LineSegmentsStopped::class,
+            static fn (LineSegmentsStopped $event): bool => $event->exitCodes === [self::FIRST_ID => 143],
+        );
     }
 
     public function test_a_report_that_comes_again_changes_nothing(): void
@@ -90,7 +107,7 @@ final class RecordShellSegmentRunsTest extends EngineTestCase
         $this->record(new ShellSegmentRunData(self::FIRST_ID, 100.001, new None()));
 
         $this->assertNotRaised(ShellSegmentStarted::class);
-        $this->assertNotRaised(ShellSegmentStopped::class);
+        $this->assertNotRaised(LineSegmentsStopped::class);
         $this->assertTrue($this->runningSegmentOf($this->actorId, 'make')->isEmpty());
     }
 

@@ -23,7 +23,7 @@ use Domain\Terminals\Commands\RefuseTerminalChatContinuation\RefuseTerminalChatC
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\RefuseTerminalChatContinuationData;
 use Domain\Terminals\Enums\UpdateFailure;
-use Domain\Terminals\Events\MachineRunChanged;
+use Domain\Terminals\Events\MachineRunEvent;
 use Domain\Terminals\Events\TerminalWaitEvent;
 use Domain\Terminals\Http\Extensions\TerminalChatNotice;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
@@ -157,7 +157,7 @@ final class TerminalChatNoticeTest extends EngineTestCase
 
         $events = [
             DataResolver::broadcastNameAt(TerminalWaitEvent::class, $place),
-            DataResolver::broadcastNameAt(MachineRunChanged::class, $place),
+            DataResolver::broadcastNameAt(MachineRunEvent::class, $place),
         ];
 
         $this->assertSame([$chat->inbox_id], $notices->waitingAmong([$chat->inbox_id, $talk->id]));

@@ -19,7 +19,7 @@ use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCom
 use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Dto\MachineChatStatus;
 use Domain\Terminals\Enums\UpdateFailure;
-use Domain\Terminals\Events\MachineRunChanged;
+use Domain\Terminals\Events\MachineRunEvent;
 use Domain\Terminals\Events\TerminalWaitEvent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\ContinuationApproval;
@@ -141,7 +141,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             ->values()
             ->all();
 
-        return DataResolver::broadcastNamesAt([TerminalWaitEvent::class, MachineRunChanged::class], $terminals);
+        return DataResolver::broadcastNamesAt([TerminalWaitEvent::class, MachineRunEvent::class], $terminals);
     }
 
     /**

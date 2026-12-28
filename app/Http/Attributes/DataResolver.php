@@ -62,13 +62,13 @@ final readonly class DataResolver implements InjectsPropertyValue
      * @param  class-string<PageResolver<mixed>>  $resolver
      * @param  list<class-string>  $reloadSignals  the event groups whose changes reload a LiveProp
      * @param  array<string, mixed>  $parameters  the values the resolver's constructor takes by name beside its services
-     * @param  int|null  $reloadPauseMilliseconds  the least time between two reloads of a LiveProp; none waits for none
+     * @param  Option<int>  $reloadPauseMilliseconds  the least time between two reloads of a LiveProp
      */
     public function __construct(
         public string $resolver,
         public array $reloadSignals = [],
         public array $parameters = [],
-        public int|null $reloadPauseMilliseconds = null,
+        public Option $reloadPauseMilliseconds = new None(),
     ) {}
 
     /**
@@ -116,11 +116,14 @@ final readonly class DataResolver implements InjectsPropertyValue
      *
      * @param  Closure  $read
      * @param  list<class-string>  $reloadSignals
-     * @param  int|null  $pauseMilliseconds  the least time between two reloads; none waits for none
+     * @param  Option<int>  $pauseMilliseconds  the least time between two reloads
      * @return LiveProp
      */
-    public static function liveReadOf(Closure $read, array $reloadSignals, int|null $pauseMilliseconds = null): LiveProp
-    {
+    public static function liveReadOf(
+        Closure $read,
+        array $reloadSignals,
+        Option $pauseMilliseconds = new None(),
+    ): LiveProp {
         $events = array_map(self::broadcastNameOf(...), $reloadSignals);
 
         return self::liveReadOfEvents($read, $events, $pauseMilliseconds);
@@ -147,11 +150,17 @@ final readonly class DataResolver implements InjectsPropertyValue
      *
      * @param  Closure  $read
      * @param  Closure(): list<string>  $events
+     * @param  Option<int>  $pauseMilliseconds  the least time between two reloads
      * @return LiveProp
      */
-    public static function liveReadWithLateEvents(Closure $read, Closure $events): LiveProp
-    {
-        return new LateLiveValue(static fn (): mixed => Option::plainValueOf($read()), $events, self::viewerChannel());
+    public static function liveReadWithLateEvents(
+        Closure $read,
+        Closure $events,
+        Option $pauseMilliseconds = new None(),
+    ): LiveProp {
+        $value = static fn (): mixed => Option::plainValueOf($read());
+
+        return new LateLiveValue($value, $events, self::viewerChannel(), $pauseMilliseconds);
     }
 
     /**
@@ -161,21 +170,16 @@ final readonly class DataResolver implements InjectsPropertyValue
      * @param  Closure  $read
      * @param  list<class-string>  $reloadSignals
      * @param  RecordReference  $place
-     * @param  int|null  $pauseMilliseconds  the least time between two reloads; none waits for none
-     * @param  list<class-string>  $globalSignals  groups that also affect this prop when they happen elsewhere
      * @return LiveProp
      */
     public static function liveReadInRecord(
         Closure $read,
         array $reloadSignals,
         RecordReference $place,
-        int|null $pauseMilliseconds = null,
-        array $globalSignals = [],
     ): LiveProp {
         $events = array_map(self::broadcastNameAt(?, $place), $reloadSignals);
-        $globalEvents = array_map(self::broadcastNameOf(...), $globalSignals);
 
-        return self::liveReadOfEvents($read, [...$events, ...$globalEvents], $pauseMilliseconds);
+        return self::liveReadOfEvents($read, $events);
     }
 
     /**
@@ -204,7 +208,7 @@ final readonly class DataResolver implements InjectsPropertyValue
 
     /**
      * A prop reloaded whenever one of its event groups changes, received on the viewer's channel; one whose resolver is
-     * about one record gets the groups placed in records only as they change in that record.
+     * about one record gets the groups placed in records only as they change in that record, found when it is sent.
      */
     private function liveProperty(Closure $read): LiveProp
     {
@@ -214,9 +218,9 @@ final readonly class DataResolver implements InjectsPropertyValue
             return self::liveReadOf($read, $this->reloadSignals, $this->reloadPauseMilliseconds);
         }
 
-        $place = $resolver->place();
+        $events = fn (): array => array_map(self::broadcastNameAt(?, $resolver->place()), $this->reloadSignals);
 
-        return self::liveReadInRecord($read, $this->reloadSignals, $place, $this->reloadPauseMilliseconds);
+        return self::liveReadWithLateEvents($read, $events, $this->reloadPauseMilliseconds);
     }
 
     /**
@@ -224,11 +228,14 @@ final readonly class DataResolver implements InjectsPropertyValue
      *
      * @param  Closure  $read
      * @param  list<string>  $events
-     * @param  int|null  $pauseMilliseconds
+     * @param  Option<int>  $pauseMilliseconds  the least time between two reloads
      * @return LiveProp
      */
-    private static function liveReadOfEvents(Closure $read, array $events, int|null $pauseMilliseconds): LiveProp
-    {
+    private static function liveReadOfEvents(
+        Closure $read,
+        array $events,
+        Option $pauseMilliseconds = new None(),
+    ): LiveProp {
         // The events can all be of domains that are switched off, and then the page alone reads it.
         if ($events === []) {
             return self::liveReadWithLateEvents($read, static fn (): array => []);
@@ -238,7 +245,7 @@ final readonly class DataResolver implements InjectsPropertyValue
             static fn (): mixed => Option::plainValueOf($read()),
             $events,
             self::viewerChannel(),
-            $pauseMilliseconds,
+            $pauseMilliseconds->getOrElse(null),
         );
     }
 

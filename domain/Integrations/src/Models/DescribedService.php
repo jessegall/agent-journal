@@ -159,7 +159,7 @@ final class DescribedService extends RootModel implements ConnectedService
 
         $this->createVersion($actor, $sealed->service);
 
-        $account = $this->lockedAccount();
+        $account = $this->account()->firstOrFail();
 
         $account->seekIconAgain();
 
@@ -436,14 +436,6 @@ final class DescribedService extends RootModel implements ConnectedService
         );
 
         return Option::fromValue($action);
-    }
-
-    /**
-     * The account as it is now, held until the running command ends, so no renewed sign-in is lost.
-     */
-    private function lockedAccount(): IntegrationAccount
-    {
-        return $this->account()->firstOrFail();
     }
 
     /**

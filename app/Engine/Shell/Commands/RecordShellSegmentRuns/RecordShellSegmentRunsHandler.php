@@ -8,8 +8,8 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use App\Engine\Shell\Data\ShellSegmentRunData;
+use App\Engine\Shell\Events\LineSegmentsStopped;
 use App\Engine\Shell\Events\ShellSegmentStarted;
-use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\ExitCodeReader;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\Shell\Segments\ShellSegmentCache;
@@ -22,45 +22,56 @@ final readonly class RecordShellSegmentRunsHandler extends CommandHandler
 
     /**
      * Records what the report says that was not known yet, as a later report repeats an earlier one: the start of each
-     * segment that still runs, and every stop.
+     * segment that still runs, and every stop. The stops of one actor go out together.
      *
      * @param  RecordShellSegmentRunsData  $data
-     * @return Generator<mixed, ShellSegmentStarted|ShellSegmentStopped>
+     * @return Generator<mixed, ShellSegmentStarted|LineSegmentsStopped>
      */
     public function handle(RecordShellSegmentRunsData $data): Generator
     {
+        $actorIds = $this->segments->actorsOf($data->segmentIds());
+        $exitCodes = [];
+        $isEnding = [];
+
         foreach ($data->runs as $run) {
             foreach ($this->segments->segment($run->segment) as $known) {
-                yield from $this->recordRun($run, $known);
+                yield from $this->recordStart($run, $known);
+
+                foreach ($run->stoppedAt->filterNot($known->isStoppedSince(...)) as $stoppedAt) {
+                    // The segments of a line are of one tool call, so this asks once for a report.
+                    $isEnding[$known->callId] ??= $this->exitCodes->isStopRequested($known->callId);
+
+                    $exitCode = ExitCodeReader::codeIn($isEnding[$known->callId], $run->exitCode);
+
+                    $this->segments->stop($run->segment, $stoppedAt, $exitCode);
+
+                    $exitCodes[$actorIds[$run->segment]][$run->segment] = $exitCode;
+                }
             }
+        }
+
+        foreach ($exitCodes as $actorId => $stopped) {
+            yield new LineSegmentsStopped($actorId, $stopped, array_keys(array_filter($isEnding)));
         }
     }
 
     /**
-     * Records the start and the stop of one run that are newer than what is known of its segment.
+     * Records a start that is newer than what is known of the segment.
      *
      * @param  ShellSegmentRunData  $run
      * @param  ShellSegmentTime  $known
-     * @return Generator<mixed, ShellSegmentStarted|ShellSegmentStopped>
+     * @return Generator<mixed, ShellSegmentStarted>
      */
-    private function recordRun(ShellSegmentRunData $run, ShellSegmentTime $known): Generator
+    private function recordStart(ShellSegmentRunData $run, ShellSegmentTime $known): Generator
     {
-        if (! $known->isStartedSince($run)) {
-            $this->segments->start($run->segment, $run->startedAt);
-
-            if ($run->stoppedAt->isEmpty()) {
-                yield new ShellSegmentStarted($run->segment);
-            }
+        if ($known->isStartedSince($run)) {
+            return;
         }
 
-        foreach ($run->stoppedAt->filterNot($known->isStoppedSince(...)) as $stoppedAt) {
-            $exitCode = $this->exitCodes->codeOf($run->segment, $run->exitCode);
+        $this->segments->start($run->segment, $run->startedAt);
 
-            $this->segments->stop($run->segment, $stoppedAt, $exitCode);
-
-            $actorId = $this->segments->actorOf($run->segment);
-
-            yield new ShellSegmentStopped($run->segment, $exitCode, $actorId);
+        if ($run->stoppedAt->isEmpty()) {
+            yield new ShellSegmentStarted($run->segment);
         }
     }
 }

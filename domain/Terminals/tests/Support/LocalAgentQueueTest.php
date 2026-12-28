@@ -36,4 +36,34 @@ final class LocalAgentQueueTest extends EngineTestCase
         $this->assertSame($forOne, $queriesOf());
         $this->assertCount(3, $queue->take($parent->agent_actor_id));
     }
+
+    public function test_agents_that_start_together_take_one_command_of_the_terminal(): void
+    {
+        $parent = $this->startedParent();
+        $queue = $this->app->make(LocalAgentQueue::class);
+
+        $dispatch = fn (string ...$roles) => array_map(
+            fn (string $role) => $this->dispatchedBy($parent, role: $role),
+            $roles,
+        );
+
+        $dispatch('Ada', 'Ben', 'Cas');
+
+        $this->assertDatabaseCount('terminal_process_work', 1);
+        $this->assertCount(3, $queue->take($parent->agent_actor_id));
+        $this->assertSame([], $queue->take($parent->agent_actor_id));
+
+        // The command that took the first ones is gone, so the next one needs another.
+        $dispatch('Dan');
+
+        $this->assertDatabaseCount('terminal_process_work', 2);
+
+        // One whose command never came in time brings nobody along.
+        $this->travel(1)->minutes();
+
+        $dispatch('Eve');
+
+        $this->assertDatabaseCount('terminal_process_work', 3);
+        $this->assertCount(2, $queue->take($parent->agent_actor_id));
+    }
 }

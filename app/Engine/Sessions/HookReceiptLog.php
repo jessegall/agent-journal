@@ -16,8 +16,8 @@ use Illuminate\Database\ConnectionInterface;
 use stdClass;
 
 /**
- * Keeps the answer to each named hook call in the transaction that decided it, so a call sent again gets it. The lock on
- * the actor's stack makes two sendings of one call wait for each other.
+ * Keeps the answer to each named hook call in the transaction that decided it, so a call sent again gets it. The
+ * table holds one receipt for a call, so of two sendings at once only one is decided.
  */
 final readonly class HookReceiptLog
 {

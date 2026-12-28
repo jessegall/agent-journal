@@ -33,7 +33,7 @@ final readonly class TurnOnAutomationDraftHandler extends CommandHandler
         $this->draftAccess->assertMayStart($actor, $draft);
 
         $drafted = $this->assembler->assemble($draft, $actor);
-        $automation = $draft->lockedTrial()->getOrCall(static fn () => Automation::forDraft($drafted->maker));
+        $automation = $draft->trial()->getOrCall(static fn () => Automation::forDraft($drafted->maker));
 
         $automation->takeDraft($drafted, $this->editorAccess);
 

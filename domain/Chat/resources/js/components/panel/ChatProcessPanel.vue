@@ -5,7 +5,6 @@ import PageActionButton from "@components/button/PageActionButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
-import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
 import type { ChatProcessData } from "@generated/types/chat";
 import PrintedCommand from "../display/PrintedCommand.vue";
 import RecordCardValue from "../display/RecordCardValue.vue";
@@ -28,11 +27,7 @@ const READ_AGAIN_MILLISECONDS = 3000;
 
 // ----------[ Composables ]----------
 
-const { start, stop } = usePoll(
-    READ_AGAIN_MILLISECONDS,
-    { only: ["process"], headers: { [CAUSE_HEADER]: AUTOMATIC } },
-    { autoStart: false, mode: "rest" },
-);
+const { start, stop } = usePoll(READ_AGAIN_MILLISECONDS, { only: ["process"] }, { autoStart: false, mode: "rest" });
 
 // ----------[ Computed ]----------
 

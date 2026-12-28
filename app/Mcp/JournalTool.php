@@ -29,6 +29,17 @@ abstract class JournalTool extends Tool
     }
 
     /**
+     * The tool with its schemas, which are made once, as one call looks at them several times.
+     *
+     * @return array<string, mixed>
+     */
+    #[Override]
+    public function toArray(): array
+    {
+        return once(fn (): array => parent::toArray());
+    }
+
+    /**
      * What stands beside the tool in the list of tools, with how long its answer may be when it is given whole.
      *
      * @template T of array<string, mixed>

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Health\Events\HealthEvent;
-use App\Engine\Health\Events\HealthMeasured;
+use App\Engine\Health\Events\HealthMeasureEvent;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
@@ -40,7 +40,7 @@ final class HealthMeasurePage extends HealthPageLayout
     /**
      * The measure the address names.
      */
-    #[DataResolver(HealthMeasurePanelResolver::class, reloadSignals: [HealthMeasured::class, HealthEvent::class])]
+    #[DataResolver(HealthMeasurePanelResolver::class, reloadSignals: [HealthMeasureEvent::class, HealthEvent::class])]
     public LiveProp|HealthMeasurePanelData $healthMeasure;
 
     /**

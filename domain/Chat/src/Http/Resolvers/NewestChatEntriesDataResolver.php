@@ -83,7 +83,7 @@ final class NewestChatEntriesDataResolver implements PageResolver
 
     /**
      * The broadcasts after which the entries are read again: what happens in the chat itself, in the other chats it shows
-     * a box of, and in each record one of its entries shows.
+     * a box of, and in each record one of its entries shows as a card.
      *
      * @return list<string>
      */
@@ -102,7 +102,7 @@ final class NewestChatEntriesDataResolver implements PageResolver
             $events[] = DataResolver::broadcastNameAt(MessageEvent::class, RecordReference::to(Inbox::class, $inboxId));
         }
 
-        $records = $this->newestPage()->shownRecords();
+        $records = $this->newestPage()->cardRecords();
         $all = [...$events, ...$this->cards->eventsOf($records), ...$this->moments->eventsOf($records)];
 
         return array_values(array_unique($all));

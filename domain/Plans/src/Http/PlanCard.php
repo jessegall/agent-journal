@@ -15,7 +15,7 @@ use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\PlanProgressReader;
-use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Events\TaskRecordEvent;
 use Domain\Tasks\Models\Task;
 use Override;
 
@@ -23,7 +23,7 @@ use Override;
  * The card of a plan, with how many of its tasks are done, what goes on and what is next as they are now.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[ReloadSignal(PlanEvent::class, TaskEvent::class)]
+#[ReloadSignal(PlanEvent::class, TaskRecordEvent::class)]
 #[CardOf(Plan::class, PlanCardData::class, isOfferedForDock: true)]
 final readonly class PlanCard extends RecordCard
 {

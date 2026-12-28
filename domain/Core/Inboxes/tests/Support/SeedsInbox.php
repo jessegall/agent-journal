@@ -58,5 +58,20 @@ trait SeedsInbox
         ], range(1, $count));
 
         DB::table('messages')->insert($messages);
+
+        $readerIds = DB::table('inbox_members')
+            ->where('inbox_id', $inboxId)
+            ->whereNot('actor_id', $writer->actorId())
+            ->pluck('actor_id');
+
+        foreach ($readerIds as $readerId) {
+            DB::table('awaited_readers')->insert(array_map(static fn (array $message): array => [
+                'id' => strtolower((string) Str::ulid()),
+                'message_id' => $message['id'],
+                'inbox_id' => $inboxId,
+                'actor_id' => $readerId,
+                'created_at' => $message['created_at'],
+            ], $messages));
+        }
     }
 }

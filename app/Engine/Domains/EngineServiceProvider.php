@@ -76,8 +76,10 @@ use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell\Console\SignalListenerRunner;
 use App\Engine\Shell\Events\JournalWorkEnded;
+use App\Engine\Shell\Events\LineSegmentsStopped;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\EndJournalProcess;
+use App\Engine\Shell\Listeners\EndStoppedLine;
 use App\Engine\Shell\Listeners\FillRaisedProcessLine;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Listeners\RecordShellCall;
@@ -179,6 +181,7 @@ final class EngineServiceProvider extends ServiceProvider
         ActorRetired::class => [DeleteRecordsOfRetiredActor::class],
         Looping::class => [RecordWorkerHeartbeat::class],
         ShellSegmentStopped::class => [FinishBackgroundProcess::class],
+        LineSegmentsStopped::class => [EndStoppedLine::class],
         JournalWorkEnded::class => [EndJournalProcess::class],
         AgentContainerStopped::class => [StopProcessesOfContainer::class],
         ToolRefused::class => [RecordRefusedToolCall::class],

@@ -37,7 +37,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> joinedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> notReadersFor(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withFullAccess()
  *
@@ -195,23 +194,5 @@ final class InboxMember extends ChildModel
     protected function withFullAccess(Builder $query): void
     {
         $query->where('access', InboxAccess::Full);
-    }
-
-    /**
-     * Keeps, in a query about messages, the members who have not read the message, apart from its writer and the viewer.
-     *
-     * @param  Builder<self>  $query
-     * @param  Actor  $viewer
-     */
-    #[Scope]
-    protected function notReadersFor(Builder $query, Actor $viewer): void
-    {
-        $readings = $query->getQuery()->newQuery()->from('message_readers')
-            ->whereColumn('message_readers.message_id', 'messages.id')
-            ->whereColumn('message_readers.actor_id', 'inbox_members.actor_id');
-
-        $query->whereColumn('inbox_members.actor_id', '!=', 'messages.actor_id')
-            ->whereNot('inbox_members.actor_id', $viewer->actorId())
-            ->whereNotExists($readings);
     }
 }

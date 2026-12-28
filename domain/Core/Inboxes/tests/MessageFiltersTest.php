@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\None;
@@ -80,6 +81,30 @@ final class MessageFiltersTest extends EngineTestCase
 
         $this->assertTrue($found->isEmpty());
         $this->assertDatabaseCount('message_receipts', 0);
+    }
+
+    public function test_the_newest_to_an_actor_come_from_all_its_inboxes_without_its_own(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $asker = $this->actor();
+        $reader = $this->newActor();
+        $first = $this->inboxWith($asker, $reader);
+        $second = $this->inboxWith($asker, $reader);
+
+        $write = function (Actor $writer, string $inboxId, string $text) use ($inboxes): void {
+            $this->travel(1)->seconds();
+            $this->asActor($writer, static fn () => $inboxes->send($inboxId, $text));
+        };
+
+        $write($asker, $first->id, 'One');
+        $write($asker, $second->id, 'Two');
+        $write($reader, $second->id, 'My own');
+        $write($asker, $first->id, 'Three');
+        $write($asker, $this->inboxWith($asker)->id, 'To nobody else');
+
+        $newest = $inboxes->findMessages(MessageFilters::newestTo($reader, 2));
+
+        $this->assertSame(['Two', 'Three'], $newest->pluck('body')->values()->all());
     }
 
     public function test_messages_come_once_in_the_order_of_their_ids_and_one_that_is_gone_is_left_out(): void
@@ -251,6 +276,28 @@ final class MessageFiltersTest extends EngineTestCase
         $this->assertTrue(
             $condition,
         );
+    }
+
+    public function test_a_new_member_makes_no_message_that_was_read_wait_again(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $viewer = $this->actor();
+        $reader = $this->newActor();
+        $inbox = $this->inboxWith($viewer, $reader);
+        $message = $inboxes->send($inbox->id, 'Hello');
+
+        $filters = MessageFilters::inInbox($inbox->id)->withDelivery($viewer)->only($message->id);
+        $isAwaited = static fn (): bool => $inboxes->findMessages($filters)->sole()->awaitsOthers();
+
+        $this->assertTrue($isAwaited());
+
+        $this->asActor($reader, static fn () => $inboxes->read($inbox->id, [$message->id => $message->version]));
+        $this->assertFalse($isAwaited());
+
+        $this->travel(1)->minutes();
+        $this->dispatch(new AddInboxMemberCommand($inbox->id, $this->newActor()->actorId()));
+
+        $this->assertFalse($isAwaited());
     }
 
     public function test_a_message_waits_for_a_member_from_when_it_joined_until_it_read_it(): void

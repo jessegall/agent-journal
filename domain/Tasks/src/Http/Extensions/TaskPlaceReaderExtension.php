@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Extensions;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\PlacedReaderExtension;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AwayActorIds;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Projects\Dto\ProjectName;
@@ -64,11 +66,14 @@ final readonly class TaskPlaceReaderExtension implements PlacedReaderExtension
         $events = [];
 
         foreach (Task::findById($record->id) as $task) {
-            $holders = [...$task->holder_actor_id->map(RecordReference::toActor(...))];
+            // A user who has the task has no events of an agent.
+            $holders = $task->holder_actor_id->flatMap($this->agentOf(...))
+                ->map(static fn (AgentContract $agent): RecordReference => RecordReference::toActor($agent->actorId));
+
             $projects = [...$task->project_id->map(RecordReference::to(Project::class, ?))];
 
             $events = [
-                ...DataResolver::broadcastNamesAt([AgentEvent::class], $holders),
+                ...DataResolver::broadcastNamesAt([AgentEvent::class], [...$holders]),
                 ...DataResolver::broadcastNamesAt([ProjectEvent::class], $projects),
             ];
         }
@@ -84,7 +89,7 @@ final readonly class TaskPlaceReaderExtension implements PlacedReaderExtension
         $label = __('tasks.creation_forms.label.holder');
 
         foreach ($task->holder_actor_id as $holderId) {
-            foreach ($this->agents->findMany(AgentFilters::forActors($holderId)) as $agent) {
+            foreach ($this->agentOf($holderId) as $agent) {
                 $linked = $reader->withLinkedField($label, $agent->name, route('agents.show', $agent->id));
 
                 if ($this->isWaitingFor($holderId, $task)) {
@@ -96,6 +101,17 @@ final readonly class TaskPlaceReaderExtension implements PlacedReaderExtension
         }
 
         return $reader->withField($label, $task->holderName());
+    }
+
+    /**
+     * The agent that has the task, looked up once for a page; none for a user.
+     *
+     * @param  string  $holderId
+     * @return Option<AgentContract>
+     */
+    private function agentOf(string $holderId): Option
+    {
+        return once(fn (): Option => $this->agents->findFirst(AgentFilters::forActors($holderId)));
     }
 
     /**

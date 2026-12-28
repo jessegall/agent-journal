@@ -17,10 +17,7 @@ use Domain\Projects\Commands\ChangeProjectCopy\ChangeProjectCopyCommand;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectCopySettingsData;
 use Domain\Projects\Enums\ProjectLinkStatus;
-use Domain\Projects\Events\ProjectCopyChanged;
-use Domain\Projects\Events\ProjectLinkCreated;
-use Domain\Projects\Events\ProjectLinkFolderUnlinked;
-use Domain\Projects\Events\ProjectLinkUpdated;
+use Domain\Projects\Events\ProjectCopyEvent;
 use Domain\Projects\Http\Requests\ProjectRequest;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
@@ -83,12 +80,7 @@ final readonly class ProjectCopySettingsReader
         $project = $this->request->project();
         $record = RecordReference::to(Project::class, $project->id);
 
-        return DataResolver::broadcastNamesAt([
-            ProjectCopyChanged::class,
-            ProjectLinkCreated::class,
-            ProjectLinkUpdated::class,
-            ProjectLinkFolderUnlinked::class,
-        ], [$record]);
+        return [DataResolver::broadcastNameAt(ProjectCopyEvent::class, $record)];
     }
 
     /**

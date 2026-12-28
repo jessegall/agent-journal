@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Commands;
 
+use App\Http\Live\LiveGroup;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
@@ -42,6 +43,7 @@ final class ReadSkillTest extends EngineTestCase
 
         $this->assertSame(self::BODY, $opened->body);
         $this->assertRaised(SkillRead::class, fn (SkillRead $event) => $event->readerId === $reader->actorId());
+        $this->assertSame([], LiveGroup::broadcastNamesOf(new SkillRead($skill->id, $reader->actorId(), 'Messages')));
     }
 
     public function test_a_skill_that_cannot_be_linked_to_its_reader_stays_unread(): void

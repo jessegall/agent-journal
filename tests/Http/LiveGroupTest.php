@@ -7,6 +7,7 @@ namespace Tests\Http;
 use App\Engine\Records\RecordReference;
 use App\Http\Live\LiveGroup;
 use App\Http\Live\RecordScopedGroup;
+use App\Http\Live\UnsentGroup;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Override;
 use Tests\Engine\Fixtures\Box;
@@ -67,5 +68,14 @@ final class LiveGroupTest extends TestDomainTestCase
         $this->expectException(RecordScopedGroup::class);
 
         LiveGroup::listenedNameAt(BoxMoveEvent::class, $actor);
+    }
+
+    public function test_a_page_cannot_listen_for_an_event_itself_as_only_its_groups_are_sent(): void
+    {
+        $box = RecordReference::to(Box::class, 'one');
+
+        $this->assertThrows(static fn () => LiveGroup::listenedNameOf(BoxOpened::class), UnsentGroup::class);
+        $this->assertThrows(static fn () => LiveGroup::listenedNameAt(BoxOpened::class, $box), UnsentGroup::class);
+        $this->assertThrows(static fn () => LiveGroup::listenedNamesAt([BoxOpened::class], [$box]), UnsentGroup::class);
     }
 }

@@ -24,6 +24,7 @@ use Domain\Terminals\Data\TerminalAgentStartData;
 use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Enums\MachineStatus;
 use Domain\Terminals\Events\MachineChanged;
+use Domain\Terminals\Events\MachineEvent;
 use Domain\Terminals\Exceptions\MachineRefused;
 use Domain\Terminals\Resources\MachineResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -68,7 +69,7 @@ use SensitiveParameter;
  * @mixin \Eloquent
  */
 #[Table('machines')]
-#[ReloadSignal(MachineChanged::class)]
+#[ReloadSignal(MachineEvent::class)]
 final class Machine extends RootModel
 {
     use BelongsToOneActor;

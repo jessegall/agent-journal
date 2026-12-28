@@ -11,7 +11,7 @@ use Domain\Automation\Models\Automation;
 use Generator;
 
 /**
- * Reserves the due check under its automation lock.
+ * Reserves the due check of the automation, so it starts once.
  */
 #[Handles(StartDueCheckCommand::class)]
 final readonly class StartDueCheckHandler extends CommandHandler

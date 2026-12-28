@@ -8,7 +8,7 @@ use App\Engine\Health\Commands\IgnoreHealthAlert\IgnoreHealthAlertCommand;
 use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Enums\HealthStatus;
-use App\Engine\Health\Events\HealthMeasured;
+use App\Engine\Health\Events\HealthMeasureEvent;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Live\LiveGroup;
 use App\Http\Pages\Settings\HealthSettingsPage;
@@ -58,7 +58,7 @@ final class HealthSettingsPageTest extends EngineTestCase
 
         $listeners = json_encode($response->viewData('page')['liveProps']['healthMeasures'], JSON_THROW_ON_ERROR);
 
-        $this->assertStringContainsString('.'.LiveGroup::nameOf(HealthMeasured::class), $listeners);
+        $this->assertStringContainsString('.'.LiveGroup::nameOf(HealthMeasureEvent::class), $listeners);
     }
 
     public function test_alerts_that_are_over_stay_in_the_list(): void

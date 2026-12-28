@@ -45,7 +45,7 @@ final readonly class RunAutomationDraftHandler extends CommandHandler
     public function handle(RunAutomationDraftCommand $command, AutomationDraft $draft, Actor $actor): Generator
     {
         $request = $command->data->requestKey;
-        $trial = $draft->lockedTrial();
+        $trial = $draft->trial();
 
         foreach ($trial->flatMap(static fn (Automation $one): Option => $one->runOfRequest($request)) as $run) {
             return DraftRunData::of($run);

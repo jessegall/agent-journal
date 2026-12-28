@@ -20,7 +20,7 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Terminals\Data\ConnectLineData;
 use Domain\Terminals\Data\MachineRowData;
-use Domain\Terminals\Events\MachineChanged;
+use Domain\Terminals\Events\MachineEvent;
 use Domain\Terminals\Http\Requests\MachinesRequest;
 use Domain\Terminals\Http\Resolvers\MachineLineResolver;
 use Domain\Terminals\Http\Resolvers\MachinesResolver;
@@ -57,7 +57,7 @@ final class MachinesPage extends SettingsPageLayout
      * @var LiveProp|list<MachineRowData>
      */
     #[DataCollectionOf(MachineRowData::class)]
-    #[DataResolver(MachinesResolver::class, reloadSignals: [MachineChanged::class])]
+    #[DataResolver(MachinesResolver::class, reloadSignals: [MachineEvent::class])]
     public LiveProp|array $machines;
 
     /**
@@ -65,7 +65,7 @@ final class MachinesPage extends SettingsPageLayout
      *
      * @var LiveProp|Option<ConnectLineData>
      */
-    #[DataResolver(MachineLineResolver::class, reloadSignals: [MachineChanged::class])]
+    #[DataResolver(MachineLineResolver::class, reloadSignals: [MachineEvent::class])]
     public LiveProp|Option $line;
 
     /**

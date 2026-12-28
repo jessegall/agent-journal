@@ -16,11 +16,10 @@ trait MessageRelationApi
     use MessageReactionsFromApi;
     use MessageRootApi;
     use MessageReadersApi;
-    use MessagePendingReadersApi;
+    use MessageAwaitedReadersApi;
     use MessageReadingsByApi;
     use MessageReceiptsApi;
     use MessageRepliesApi;
-    use MessageInboxMembersApi;
     use MessageRepliesByApi;
     use MessageRepliesOfRunApi;
     use MessageReceiptsOfApi;

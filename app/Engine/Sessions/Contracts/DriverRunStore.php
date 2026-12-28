@@ -132,7 +132,7 @@ interface DriverRunStore extends ResourceApi
 
     /**
      * The id of the saved request a tool finish answers: the run's one request of that tool with the driver's id, let
-     * through, and finished once, read under the run's lock; none for a missing, reused or older id.
+     * through, and finished once; none for a missing, reused or older id.
      *
      * @param  HookCalled  $call
      * @return Option<string>

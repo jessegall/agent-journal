@@ -69,10 +69,8 @@ use Override;
  * @property int $send_revision
  * @property ClearableOption<ChainData> $chain
  * @property array<array-key, mixed>|null $work_subjects
- * @property-read Collection<int, InboxMember> $inboxMembers
- * @property-read int|null $inbox_members_count
- * @property-read Collection<int, AwaitedReader> $pendingReaders
- * @property-read int|null $pending_readers_count
+ * @property-read Collection<int, AwaitedReader> $awaitedReaders
+ * @property-read int $awaited_readers_count
  * @property-read Collection<int, MessageReaction> $reactions
  * @property-read int|null $reactions_count
  * @property-read Collection<int, MessageReader> $readers
@@ -86,7 +84,6 @@ use Override;
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
  * @property-read int $replies_by_others_count
- * @property-read int $awaited_readers_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> addressedTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> answering(string $messageId)
@@ -105,6 +102,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestPerInboxTo(\App\Engine\Actors\Contracts\Actor $actor, int $most)
  * @method static \App\Engine\Domains\ModelQuery<static> newestSeenPerInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> notReplying()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
@@ -340,7 +338,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
         $this->createReader($actor);
 
-        $this->pendingReaders()->forActor($actor)->delete();
+        $this->awaitedReaders()->forActor($actor)->delete();
 
         $viewerIds = new PageViewerReader()->idsAmong([$this->actor_id, $actor->actorId()]);
 
@@ -503,7 +501,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
      *
      * @return HasMany<AwaitedReader, $this>
      */
-    public function pendingReaders(): HasMany
+    public function awaitedReaders(): HasMany
     {
         return $this->hasMany(AwaitedReader::class);
     }
@@ -537,16 +535,6 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     public function replies(): HasMany
     {
         return $this->hasMany(self::class, 'replies_to_message_id');
-    }
-
-    /**
-     * The members of the message's inbox, its writer among them.
-     *
-     * @return HasMany<InboxMember, $this>
-     */
-    public function inboxMembers(): HasMany
-    {
-        return $this->hasMany(InboxMember::class, 'inbox_id', 'inbox_id');
     }
 
     /**
@@ -796,15 +784,15 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     }
 
     /**
-     * Keeps the members, apart from the writer and the viewer, who have not read the message.
+     * Keeps those other than the viewer who still have to read the message.
      *
-     * @param  Builder<InboxMember>  $members
+     * @param  Builder<AwaitedReader>  $readers
      * @param  Actor  $viewer
-     * @return Builder<InboxMember>
+     * @return Builder<AwaitedReader>
      */
-    private static function withoutReading(Builder $members, Actor $viewer): Builder
+    private static function apartFrom(Builder $readers, Actor $viewer): Builder
     {
-        return $members->notReadersFor($viewer);
+        return $readers->whereNot('actor_id', $viewer->actorId());
     }
 
     /**
@@ -1064,6 +1052,19 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     }
 
     /**
+     * Limits the messages to the newest that others wrote in each inbox of the actor, at most this many of each.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     * @param  int  $most
+     */
+    #[Scope]
+    protected function newestPerInboxTo(Builder $query, Actor $actor, int $most): void
+    {
+        $query->whereIn($this->qualifyColumn('id'), Inbox::query()->onlyNewestMessagesTo($actor, $most));
+    }
+
+    /**
      * Keeps of each inbox the actor is in the newest message it wrote or has read.
      *
      * @param  Builder<self>  $query
@@ -1107,7 +1108,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
     /**
      * Adds to each message how far it came to the others: how many replies another actor than the viewer wrote, as
-     * replies_by_others_count, and how many members other than its writer and the viewer have not read it, as awaited_readers_count.
+     * replies_by_others_count, and how many members other than the viewer still have to read it, as
+     * awaited_readers_count.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $viewer
@@ -1117,7 +1119,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     {
         $query->withCount([
             'replies as replies_by_others_count' => self::writtenByOthers(?, $viewer),
-            'inboxMembers as awaited_readers_count' => self::withoutReading(?, $viewer),
+            'awaitedReaders' => self::apartFrom(?, $viewer),
         ]);
     }
 

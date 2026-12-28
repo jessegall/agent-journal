@@ -47,14 +47,9 @@ final readonly class TerminalRequestCounter
      */
     public function requestsOf(array $actorIds): array
     {
-        $minute = $this->lastMinute();
-        $counts = [];
+        $names = array_map(static fn (string $actorId): string => 'requests.'.$actorId, $actorIds);
 
-        foreach ($actorIds as $actorId) {
-            $counts[$actorId] = (int) $this->cache->get(self::keyOf('requests.'.$actorId, $minute), 0);
-        }
-
-        return array_filter($counts);
+        return array_filter(array_combine($actorIds, $this->lastMinuteOf($names)));
     }
 
     /**
@@ -62,14 +57,13 @@ final readonly class TerminalRequestCounter
      */
     public function secondsPerReply(): float
     {
-        $minute = $this->lastMinute();
-        $replies = (int) $this->cache->get(self::keyOf('replies', $minute), 0);
+        [$replies, $milliseconds] = $this->lastMinuteOf(['replies', 'milliseconds']);
 
         if ($replies === 0) {
             return 0;
         }
 
-        return (int) $this->cache->get(self::keyOf('milliseconds', $minute), 0) / $replies / 1000;
+        return $milliseconds / $replies / 1000;
     }
 
     /**
@@ -80,16 +74,28 @@ final readonly class TerminalRequestCounter
         $key = self::keyOf($name, CarbonImmutable::now());
 
         if ($this->cache->increment($key, $amount) === $amount) {
-            $this->cache->put($key, $amount, self::KEPT_SECONDS);
+            $this->cache->touch($key, self::KEPT_SECONDS);
         }
     }
 
     /**
-     * The minute before this one, which gets no more requests.
+     * The numbers of the minute before this one, which gets no more requests, in the order of the names; zero for one
+     * that nothing was added to.
+     *
+     * @param  list<string>  $names
+     * @return list<int>
      */
-    private function lastMinute(): CarbonImmutable
+    private function lastMinuteOf(array $names): array
     {
-        return CarbonImmutable::now()->subMinute();
+        $minute = CarbonImmutable::now()->subMinute();
+        $keys = array_map(self::keyOf(?, $minute), $names);
+        $numbers = [];
+
+        foreach ($this->cache->getMultiple($keys, 0) as $number) {
+            $numbers[] = (int) $number;
+        }
+
+        return $numbers;
     }
 
     /**

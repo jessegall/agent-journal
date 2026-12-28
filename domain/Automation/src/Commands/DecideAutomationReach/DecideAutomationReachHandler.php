@@ -12,7 +12,7 @@ use Domain\Automation\Support\ApprovalAccess;
 use Illuminate\Auth\Access\AuthorizationException;
 
 /**
- * Applies a human decision while the automation is locked.
+ * Applies what a user decided on the reach of the automation.
  */
 #[Handles(DecideAutomationReachCommand::class)]
 final readonly class DecideAutomationReachHandler extends CommandHandler

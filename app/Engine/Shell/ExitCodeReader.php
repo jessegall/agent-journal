@@ -26,22 +26,34 @@ final readonly class ExitCodeReader
      */
     public function codeOf(string $segmentId, int $reported): int
     {
-        if ($reported !== 0 || ! $this->isStopRequested($segmentId)) {
+        if ($reported !== 0) {
             return $reported;
         }
 
-        return self::STOPPED;
-    }
-
-    /**
-     * Whether the command the segment belongs to was stopped, or is to stop.
-     */
-    private function isStopRequested(string $segmentId): bool
-    {
         $callId = $this->segments->segment($segmentId)
             ->map(static fn (ShellSegmentTime $segment): string => $segment->callId)
             ->getOrElse($segmentId);
 
+        return self::codeIn($this->isStopRequested($callId), $reported);
+    }
+
+    /**
+     * The code a segment ended with, given whether its command was asked to stop and the code its program reported.
+     */
+    public static function codeIn(bool $isStopRequested, int $reported): int
+    {
+        if ($isStopRequested && $reported === 0) {
+            return self::STOPPED;
+        }
+
+        return $reported;
+    }
+
+    /**
+     * Whether the command of the tool call was stopped, or is to stop.
+     */
+    public function isStopRequested(string $callId): bool
+    {
         return Process::query()->stoppingOrStoppedInCall($callId)->exists();
     }
 }

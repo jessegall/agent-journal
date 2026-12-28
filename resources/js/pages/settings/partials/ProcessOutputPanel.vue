@@ -4,7 +4,6 @@ import { computed, watch } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import ProcessFacts from "@components/feedback/ProcessFacts.vue";
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
-import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
 import { useShownPaths } from "@shared/shownPath";
 import type { ProcessOutputData } from "@/generated/types/core";
 
@@ -31,7 +30,7 @@ const { shown } = useShownPaths();
 
 const { start, stop } = usePoll(
     READ_AGAIN_MILLISECONDS,
-    { only: ["processOutput"], headers: { [CAUSE_HEADER]: AUTOMATIC } },
+    { only: ["processOutput"] },
     { autoStart: false, mode: "rest" },
 );
 

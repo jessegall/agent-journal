@@ -1,6 +1,6 @@
 import type { ActiveVisit, CancelToken, VisitOptions } from "@inertiajs/core";
 import { router } from "@inertiajs/vue3";
-import { isAutomaticVisit, isBackgroundReload, reloadAutomatically } from "@shared/automaticRequests";
+import { isAutomaticVisit, isBackgroundReload, isPoll, reloadAutomatically } from "@shared/automaticRequests";
 import { opensPage } from "@shared/childPage";
 import { readsTab } from "@shared/tabProps";
 import {
@@ -266,9 +266,7 @@ function partsOf({ method = "get", only = [], except = [], reset = [], headers =
  * Whether the journal started the read by itself, for a live update or on a clock.
  */
 function isOwnRead(options: VisitOptions): boolean {
-    const isPoll = "poll" in options && options.poll === true;
-
-    return isPoll || isBackgroundReload(partsOf(options));
+    return isPoll(options) || isBackgroundReload(partsOf(options));
 }
 
 /**

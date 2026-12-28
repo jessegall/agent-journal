@@ -12,7 +12,7 @@ import { OpenDialogMiddleware } from "@/framework/openDialog";
 import { PageReadsMiddleware } from "@/framework/pageReads";
 import { TabValuesMiddleware } from "@/framework/tabValues";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
-import { markLiveReloadsAutomatic } from "@shared/automaticRequests";
+import { markLiveReloadsAutomatic, ownVisitOptions } from "@shared/automaticRequests";
 import { liveReloads } from "@shared/liveReloadQueue";
 import { followWrittenLinks } from "@shared/writtenLinks";
 import { PrivateStorageMiddleware } from "@shared/privateStorage";
@@ -85,6 +85,7 @@ void createInertiaApp({
         color: "var(--loading)",
         delay: 0,
     },
+    defaults: { visitOptions: ownVisitOptions },
     // Live props listen through Inertia's own Echo transport, on the tab's one connection.
     live: echoLive({ echo: journalEcho, echoIsConfigured: () => true }),
 });

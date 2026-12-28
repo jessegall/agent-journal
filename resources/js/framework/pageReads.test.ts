@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { createApp, h, nextTick, type App } from "vue";
 import { createInertiaApp, http, router, usePage } from "@inertiajs/vue3";
 import { HttpCancelledError, type HttpRequestConfig, type HttpResponse } from "@inertiajs/core";
-import { reloadAutomatically, visitAutomatically } from "@shared/automaticRequests";
+import { CAUSE_HEADER, ownVisitOptions, reloadAutomatically, visitAutomatically } from "@shared/automaticRequests";
 import { ChildPageMiddleware } from "./childPage";
 import { PageReadsMiddleware } from "./pageReads";
 import { useRouterMiddleware } from "./routerMiddleware";
@@ -18,6 +18,7 @@ interface Asked {
     method: string;
     path: string;
     only: string;
+    cause: string | undefined;
     isCancelled: boolean;
     answer: (page: Json) => Promise<void>;
     fail: () => Promise<void>;
@@ -50,6 +51,7 @@ beforeEach(async () => {
 
     await createInertiaApp({
         page: shelf() as never,
+        defaults: { visitOptions: ownVisitOptions },
         resolve: () => ({ render: () => h("main") }) as never,
         setup: ({ el, App: Root, props, plugin }) => {
             app = createApp({ render: () => h(Root, props) }).use(plugin);
@@ -74,6 +76,7 @@ function holdRequest(config: HttpRequestConfig): Promise<HttpResponse> {
             method: String(config.method).toLowerCase(),
             path: url.pathname + url.search,
             only: headers["X-Inertia-Partial-Data"] ?? "",
+            cause: headers[CAUSE_HEADER],
             isCancelled: false,
             answer: async (page) => {
                 resolve({ status: 200, data: JSON.stringify(page), headers: { "x-inertia": "true" } });
@@ -180,6 +183,22 @@ describe("opening another page", () => {
         clock.stop();
 
         expect(askedFor().slice(1)).toEqual(["/shelves/1/notes live", "/shelves/1/notes live"]);
+    });
+
+    test("says of a read on a clock that no viewer made it, and not of the same read by hand", async () => {
+        const clock = router.poll(1, { only: ["books"] }, { mode: "rest" });
+
+        await settle();
+        clock.stop();
+        await asked[0].answer(shelf());
+
+        router.reload({ only: ["books"] });
+        await settle();
+
+        expect(asked.map(({ only, cause }) => [only, cause])).toEqual([
+            ["books", "automatic"],
+            ["books", undefined],
+        ]);
     });
 
     test("never cancels what is being saved", async () => {

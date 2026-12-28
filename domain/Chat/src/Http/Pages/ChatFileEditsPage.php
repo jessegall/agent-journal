@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\FileChangeEvent;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
@@ -29,10 +30,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One chat with its File edits panel beside it.
  */
 #[TypeScript]
+#[PageRequest(ChatFileEditsRequest::class)]
 #[PanelComponent('components/display/ChatFileEditPanel')]
 #[ChildScreen('file-edits', 'chats.file-edits', 'chat.pages.file_edits.label', Icon::File, 90)]
 #[EmptyNotice('chat.pages.file_edits.empty_notice.title', 'chat.pages.file_edits.empty_notice.text')]
-#[PageRequest(ChatFileEditsRequest::class)]
 final class ChatFileEditsPage extends ChatPanelPageLayout
 {
     /**
@@ -52,7 +53,7 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
     #[DataResolver(
         ChatFileEditsDataResolver::class,
         reloadSignals: [FileChangeEvent::class],
-        reloadPauseMilliseconds: self::PAUSE_MILLISECONDS,
+        reloadPauseMilliseconds: new Some(self::PAUSE_MILLISECONDS),
     )]
     public LiveProp|array $items;
 

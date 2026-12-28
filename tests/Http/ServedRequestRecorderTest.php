@@ -134,18 +134,17 @@ final class ServedRequestRecorderTest extends EngineTestCase
         $this->assertDatabaseCount('request_log_entries', 2);
     }
 
-    public function test_how_long_a_terminal_waits_is_counted_unless_it_waits_for_work(): void
+    public function test_how_long_a_terminal_waits_is_counted_and_a_page_is_not(): void
     {
         $this->travelTo('2026-12-24 01:00:10');
 
-        foreach ([PolledRoute::BY_TERMINAL => 'a-step', PolledRoute::UNTIL_WORK => 'a-wait'] as $poll => $path) {
-            Route::middleware('web')->post($path, self::slowReply(...))->defaults(PolledRoute::DEFAULT, $poll);
-        }
+        Route::middleware('web')
+            ->post('a-step', self::slowReply(...))
+            ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL);
 
         Route::middleware('web')->post('a-page', self::slowReply(...));
 
         $this->post('a-page');
-        $this->post('a-wait');
 
         $counter = $this->app->make(TerminalRequestCounter::class);
 

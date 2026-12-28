@@ -7,7 +7,7 @@ namespace Domain\Projects\Events;
 /**
  * A project's link waits on a new one-time code.
  */
-final readonly class ProjectLinkCreated implements ProjectEvent
+final readonly class ProjectLinkCreated implements ProjectCopyEvent, ProjectEvent
 {
     public function __construct(public string $projectId, public int $number) {}
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Live;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Closure;
 use Illuminate\Broadcasting\PrivateChannel;
 use Inertia\LiveProp;
@@ -26,11 +28,13 @@ final class LateLiveValue extends LiveProp
      * @param  Closure  $value
      * @param  Closure(): list<string>  $events
      * @param  PrivateChannel  $channel
+     * @param  Option<int>  $pauseMilliseconds  the least time between two reloads
      */
     public function __construct(
         Closure $value,
         private readonly Closure $events,
         private readonly PrivateChannel $channel,
+        private readonly Option $pauseMilliseconds = new None(),
     ) {
         parent::__construct($value);
     }
@@ -52,7 +56,7 @@ final class LateLiveValue extends LiveProp
     {
         $this->liveDeclarations = [];
 
-        $this->live($this->eventNames(), $this->channel);
+        $this->live($this->eventNames(), $this->channel, $this->pauseMilliseconds->getOrElse(null));
 
         return parent::liveListeners();
     }

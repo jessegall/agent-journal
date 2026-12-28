@@ -54,6 +54,11 @@ final class UnpressedActionRegistry
             'terminals.menus.choose', 'terminals.menus.settings-choose', 'terminals.menus.transfer-choose',
             'terminals.processes',
             'terminals.sessions', 'terminals.sign', 'terminals.subagents', 'terminals.wake',
+            'machines.connect', 'machines.next', 'machines.snapshots', 'projects.bundles.parts.store',
+            'projects.bundles.finish', 'projects.bundles.published',
+        ],
+        'It needs a connected machine, with an agent at work on it.' => [
+            'ChangeMachineLimitCommand', 'RemoveMachineCommand', 'StopMachineAgentCommand', 'MoveMachineAgentCommand',
         ],
         'It needs a service, a sign-in at one or a change that waits for it.' => [
             'integrations.git-servers.store',

@@ -125,6 +125,17 @@ final class ChatEntryPage extends JournalDto
     }
 
     /**
+     * The records an entry of the page shows, such as a card, so it changes with them. A line that only opens a record
+     * says what happened to it once, and stays as it is.
+     *
+     * @return list<RecordReference>
+     */
+    public function cardRecords(): array
+    {
+        return $this->marks()->flatMap(static fn (ChatMark $mark): array => [...$mark->record()])->values()->all();
+    }
+
+    /**
      * Where the page begins; none for a page without entries.
      *
      * @return Option<ChronologicalPosition>

@@ -25,6 +25,24 @@ export function markLiveReloadsAutomatic(): void {
 }
 
 /**
+ * Whether Inertia makes the visit on the clock of a poll.
+ */
+export function isPoll(options: VisitOptions): boolean {
+    return "poll" in options && options.poll === true;
+}
+
+/**
+ * What each visit gets beside its own options: a poll counts as no sign that the viewer is there.
+ */
+export function ownVisitOptions(_href: string, options: VisitOptions): VisitOptions {
+    if (!isPoll(options)) {
+        return {};
+    }
+
+    return { headers: { ...options.headers, [CAUSE_HEADER]: AUTOMATIC } };
+}
+
+/**
  * Keeps the props a live update made stale until the reload that reads them.
  */
 export function noteStaleNames(names: string[]): void {

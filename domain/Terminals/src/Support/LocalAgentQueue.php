@@ -70,10 +70,13 @@ final readonly class LocalAgentQueue
     ) {}
 
     /**
-     * Has the parent's terminal start the child agent.
+     * Has the parent's terminal start the child agent. One command there takes every child agent that waits, so one that
+     * joins another needs none of its own.
      */
     public function add(string $parentActorId, string $runId, TerminalAgentStartData $child): void
     {
+        $isAwaited = $this->joinsAnother($parentActorId);
+
         $this->table()->insertOrIgnore([
             'id' => (string) Str::ulid(),
             'run_id' => $runId,
@@ -83,21 +86,43 @@ final readonly class LocalAgentQueue
             'created_at' => CarbonImmutable::now(),
         ]);
 
-        $this->tellTerminal($parentActorId);
+        if (! $isAwaited) {
+            $this->tellTerminal($parentActorId);
+        }
+    }
+
+    /**
+     * Whether another child agent waits for a command the terminal was just told to run. That one is written again as it
+     * stands, so a command that takes it at this very moment makes the transaction of the new one start over.
+     */
+    private function joinsAnother(string $parentActorId): bool
+    {
+        $written = $this->untakenFor($parentActorId)
+            ->where('told_at', '>', $this->lostBefore())
+            ->limit(1)
+            ->update(['is_taken' => false]);
+
+        return $written === 1;
     }
 
     /**
      * Gives the child agents that wait for the parent's terminal, each kept until the terminal says it started it; one
-     * whose run ended meanwhile, as when it was deleted, never starts.
+     * whose run ended meanwhile, as when it was deleted, never starts. It looks until nothing is left, so one that joined
+     * during a look goes along.
      *
      * @param  string  $parentActorId
      * @return list<TerminalAgentStartData>
      */
     public function take(string $parentActorId): array
     {
-        $waiting = $this->waitingFor($parentActorId)->where('is_taken', false)->get();
+        $taken = new Collection();
 
-        return $this->handedOver($this->awaitedAmong($waiting->filter($this->hasTaken(...))));
+        do {
+            $waiting = $this->untakenFor($parentActorId)->get();
+            $taken = $taken->concat($waiting->filter($this->hasTaken(...)));
+        } while ($waiting->isNotEmpty());
+
+        return $this->handedOver($this->awaitedAmong($taken));
     }
 
     /**
@@ -179,7 +204,7 @@ final readonly class LocalAgentQueue
      */
     private function sortLost(string $parentActorId): array
     {
-        $before = CarbonImmutable::now()->subSeconds(self::ANSWER_SECONDS_LIMIT);
+        $before = $this->lostBefore();
         $rows = $this->waitingFor($parentActorId)->get();
 
         $awaited = $this->awaitedAmong($rows);
@@ -287,6 +312,22 @@ final readonly class LocalAgentQueue
             ->getOrElse('');
 
         return $commit.$this->files->get(base_path(self::COMMAND_PATH));
+    }
+
+    /**
+     * A child agent the terminal was told of before this moment, and that did not start, was lost on its way.
+     */
+    private function lostBefore(): CarbonImmutable
+    {
+        return CarbonImmutable::now()->subSeconds(self::ANSWER_SECONDS_LIMIT);
+    }
+
+    /**
+     * The child agents no command took yet, the oldest first.
+     */
+    private function untakenFor(string $parentActorId): Builder
+    {
+        return $this->waitingFor($parentActorId)->where('is_taken', false);
     }
 
     /**

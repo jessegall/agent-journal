@@ -10,7 +10,7 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\HistoryLimit;
 
 /**
- * Applies the history setting while the automation is locked.
+ * Deletes the runs of the automation that the history setting no longer keeps.
  */
 #[Handles(PruneAutomationHistoryCommand::class)]
 final readonly class PruneAutomationHistoryHandler extends CommandHandler

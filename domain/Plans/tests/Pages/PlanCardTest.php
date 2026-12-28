@@ -117,6 +117,11 @@ final class PlanCardTest extends EngineTestCase
             static fn (array $query): bool => str_contains($query['query'], 'from "tasks"'),
         );
         $this->assertCount(1, $taskReads);
+
+        $events = implode(' ', $this->domain(RecordCardRegistry::class)->eventsOf($references));
+
+        $this->assertStringContainsString('TaskRecordEvent@', $events);
+        $this->assertStringNotContainsString('TaskEvent@', $events);
         $this->assertSame(RecordCardStatus::Ended, $cards[$references[0]->toText()]->status);
         $this->assertSame(RecordCardStatus::Open, $cards[$references[1]->toText()]->status);
     }

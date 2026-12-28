@@ -64,7 +64,7 @@ final class TaskLog extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * A new log line, numbered one past the task's last, read under the task's lock.
+     * A new log line, numbered one past the task's last.
      */
     public static function create(Task $task, Actor $actor, CreateTaskLogData $data): self
     {

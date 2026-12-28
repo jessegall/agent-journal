@@ -16,7 +16,7 @@ const PRESENCE_INTERVAL = 10_000;
 
 // ----------[ Lifecycle ]----------
 
-usePoll(PRESENCE_INTERVAL, { only: ["machines", "line"], preserveErrors: true }, { background: "pause" });
+usePoll(PRESENCE_INTERVAL, { only: ["machines", "line"] }, { background: "pause" });
 </script>
 
 <template>

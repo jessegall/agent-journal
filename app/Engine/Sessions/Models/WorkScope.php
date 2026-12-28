@@ -53,8 +53,8 @@ final class WorkScope extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The period the actor works in on the record now: the open one, or else a new one. The caller holds the lock on
-     * the actor's runs.
+     * The period the actor works in on the record now: the open one, or else a new one. Of two
+     * commands that open one at once, the second is done again and finds the first.
      */
     public static function openFor(Actor $actor, string $subject): self
     {

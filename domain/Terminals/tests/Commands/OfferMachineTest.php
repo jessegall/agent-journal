@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
+use App\Http\Live\LiveGroup;
 use Domain\Terminals\Commands\OfferMachine\OfferMachineCommand;
 use Domain\Terminals\Events\MachineChanged;
+use Domain\Terminals\Events\MachineEvent;
 use Domain\Terminals\Models\Machine;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Tests\Support\Attributes\TestSubject;
@@ -28,6 +30,10 @@ final class OfferMachineTest extends EngineTestCase
         $this->assertSame(Machine::digestOf($code), $machine->code_digest->get());
         $this->assertTrue($machine->key_digest->isEmpty());
         $this->assertRaised(MachineChanged::class);
+
+        $sentNames = LiveGroup::broadcastNamesOf(new MachineChanged($machine->id, $owner->actorId()));
+
+        $this->assertContains(LiveGroup::listenedNameOf(MachineEvent::class), $sentNames);
     }
 
     public function test_a_line_is_no_longer_valid_after_five_minutes(): void

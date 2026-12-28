@@ -117,6 +117,16 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * The newest messages others wrote in the inboxes the actor is in, at most this many, the oldest of them first.
+     */
+    public static function newestTo(Actor $actor, int $most): self
+    {
+        return self::all()
+            ->where(static fn (ModelQuery $query): ModelQuery => $query->newestPerInboxTo($actor, $most))
+            ->last($most);
+    }
+
+    /**
      * Keeps of each inbox the actor is in the newest message it wrote or has read.
      */
     public function newestSeenPerInboxOf(Actor $actor): self

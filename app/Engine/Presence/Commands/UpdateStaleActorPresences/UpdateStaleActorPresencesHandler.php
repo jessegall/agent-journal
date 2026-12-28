@@ -13,8 +13,8 @@ use Illuminate\Support\Carbon;
 final readonly class UpdateStaleActorPresencesHandler extends CommandHandler
 {
     /**
-     * Puts offline the actors that are still without a sign, read again under lock, so a sign that came after the look
-     * keeps its actor online; those still at work stay.
+     * Puts offline the actors that are still without a sign, read again here, so a sign that came after the look keeps
+     * its actor online; those still at work stay.
      */
     public function handle(UpdateStaleActorPresencesCommand $command): void
     {

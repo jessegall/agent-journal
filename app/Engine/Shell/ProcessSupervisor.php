@@ -142,9 +142,17 @@ final readonly class ProcessSupervisor
     public function superviseStopOf(string $segmentId): void
     {
         foreach ($this->segments->segment($segmentId) as $segment) {
-            foreach (Process::query()->stoppingInCall($segment->callId)->get() as $process) {
-                $this->supervise($process);
-            }
+            $this->superviseStopIn($segment->callId);
+        }
+    }
+
+    /**
+     * Ends the process of the tool call whose end was requested, once nothing of it runs any more.
+     */
+    public function superviseStopIn(string $callId): void
+    {
+        foreach (Process::query()->stoppingInCall($callId)->get() as $process) {
+            $this->supervise($process);
         }
     }
 

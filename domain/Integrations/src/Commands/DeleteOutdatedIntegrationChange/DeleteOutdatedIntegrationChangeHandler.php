@@ -9,7 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Models\IntegrationChange;
 
 /**
- * Deletes the change when it is still outdated once it is locked; one that was touched meanwhile stays.
+ * Deletes the change when it is still outdated as the command reads it; one that was touched meanwhile stays.
  */
 #[Handles(DeleteOutdatedIntegrationChangeCommand::class)]
 final readonly class DeleteOutdatedIntegrationChangeHandler extends CommandHandler

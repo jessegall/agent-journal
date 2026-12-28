@@ -84,16 +84,18 @@ final class PanelListRequest extends FormRequest
     }
 
     /**
-     * What the header holds, by its keys; nothing for one that is not sent or holds no list.
+     * What the header holds, by its keys, read once in a request; nothing for one that is not sent or holds no list.
      *
      * @param  string  $name
      * @return Collection<array-key, mixed>
      */
     private function jsonHeader(string $name): Collection
     {
-        $header = Option::fromValue($this->header($name));
-        $values = $header->map(json_decode(?, true))->filter(is_array(...));
+        return once(function () use ($name): Collection {
+            $header = Option::fromValue($this->header($name));
+            $values = $header->map(json_decode(?, true))->filter(is_array(...));
 
-        return new Collection($values->getOrElse([]));
+            return new Collection($values->getOrElse([]));
+        });
     }
 }

@@ -54,11 +54,11 @@ final class ModelQuery extends Builder
     }
 
     /**
-     * The records by their id, read in parts and held for a change, also for one that takes them out of the query.
+     * The records by their id, read in parts, also for a change that takes them out of the query.
      *
      * @return LazyCollection<int, TModel>
      */
-    public function inPartsForChange(): LazyCollection
+    public function inPartsById(): LazyCollection
     {
         return $this->lazyById(QueryLimit::MOST_RECORDS);
     }
@@ -118,10 +118,13 @@ final class ModelQuery extends Builder
     {
         $letters = "translate(lower({$column}), ?, ?)";
         $words = "btrim(regexp_replace({$letters}, '[^a-z0-9]+', ' ', 'g'))";
+        // Most names already differ in how they begin, which is cheaper to see than the name in plain words.
+        $beginning = "substring(lower({$column}) from '[a-z0-9]+ ?[a-z0-9]*')";
         // A number such as 1.5 is one word in a plain text and two in the column.
         $given = strtr($text, '.,', '  ');
 
         return $this
+            ->whereRaw("strpos(?, {$beginning}) > 0", [$given])
             ->whereRaw("strpos(?, ' ' || {$words} || ' ') > 0", [" {$given} ", self::ACCENTED, self::UNACCENTED])
             ->orderByRaw("length({$column}) desc")
             ->limit($limit);

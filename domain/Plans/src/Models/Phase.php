@@ -57,7 +57,7 @@ final class Phase extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * A new phase at the plan's end, placed under the plan's lock.
+     * A new phase at the plan's end.
      */
     public static function create(Plan $plan, CreatePhaseData $data): self
     {

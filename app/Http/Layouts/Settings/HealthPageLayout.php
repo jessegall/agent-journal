@@ -6,7 +6,7 @@ namespace App\Http\Layouts\Settings;
 
 use App\Engine\Data\PageComponentData;
 use App\Engine\Health\Events\HealthEvent;
-use App\Engine\Health\Events\HealthMeasured;
+use App\Engine\Health\Events\HealthMeasureEvent;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Enums\SettingGroup;
@@ -31,7 +31,7 @@ abstract class HealthPageLayout extends SettingGroupPageLayout
      * The measures by group, with a mark on the open one, which is why each page reads them anew.
      */
     #[DiffersPerPage]
-    #[DataResolver(HealthDataResolver::class, reloadSignals: [HealthMeasured::class, HealthEvent::class])]
+    #[DataResolver(HealthDataResolver::class, reloadSignals: [HealthMeasureEvent::class, HealthEvent::class])]
     public LiveProp|HealthData $healthMeasures;
 
     /**

@@ -6,7 +6,6 @@ namespace Domain\Tasks\Support;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -63,14 +62,9 @@ final readonly class NamedTaskReader
      */
     private function namesGivenTo(string $actorId): array
     {
-        $agent = $this->actors->actorOf($actorId);
-        $filters = MessageFilters::all()->forActor($agent)->last(self::MESSAGES_READ);
+        $filters = MessageFilters::newestTo($this->actors->actorOf($actorId), self::MESSAGES_READ);
 
-        $received = $this->inboxes->findMessages($filters)
-            ->reject(static fn (MessageContract $message): bool => $message->actorId === $actorId)
-            ->reverse();
-
-        foreach ($received as $message) {
+        foreach ($this->inboxes->findMessages($filters)->reverse() as $message) {
             preg_match_all(self::NAMED_TASK, $message->body, $found);
 
             if ($found['name'] !== []) {

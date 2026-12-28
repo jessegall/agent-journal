@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Gives a record its position among the others beside it, counted from 1. A book is locked while its order changes, so two
- * records never get the same one.
+ * Gives a record its position among the others beside it, counted from 1. A command that met another change of the order
+ * is done again, so two records never get the same one.
  */
 trait StandsInOrder
 {

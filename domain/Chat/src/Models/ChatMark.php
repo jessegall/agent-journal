@@ -494,11 +494,11 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * Whether the mark is a step an agent took, such as a command it ran, and shows no record.
+     * Whether the mark is a step an agent took, such as a command it ran or a task it made.
      */
     public function isStep(): bool
     {
-        return $this->type->isOneOf(...ChatMarkType::steps()) && $this->opened_record->isEmpty();
+        return $this->type->isOneOf(...ChatMarkType::steps());
     }
 
     /**

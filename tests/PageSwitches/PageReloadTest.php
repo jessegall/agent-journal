@@ -8,6 +8,7 @@ use App\Engine\Reflection\Reflector;
 use App\Http\AppContext\AppContextData;
 use App\Http\Live\RecordsChanged;
 use Illuminate\Contracts\Events\Dispatcher;
+use Inertia\Inertia;
 use Inertia\ResponseFactory;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -151,7 +152,7 @@ final class PageReloadTest extends PageTestCase
         foreach ($shown as $class) {
             $recorder = new ListenerRecorder($class);
 
-            $this->app->instance(ResponseFactory::class, $recorder);
+            Inertia::swap($recorder);
             $this->reload(['version' => '', 'component' => ''], 'none', $url);
 
             $listeners = [...$listeners, ...$recorder->events->getOrElse([])];
@@ -159,7 +160,7 @@ final class PageReloadTest extends PageTestCase
         }
 
         $this->flushHeaders();
-        $this->app->instance(ResponseFactory::class, $inertia);
+        Inertia::swap($inertia);
 
         return [
             'component' => $recorder->component->get(),

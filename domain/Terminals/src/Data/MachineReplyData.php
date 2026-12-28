@@ -48,12 +48,4 @@ final class MachineReplyData extends JournalData
         public readonly array $snapshotRuns = [],
         public readonly Option $settings = new None(),
     ) {}
-
-    /**
-     * Whether a connected worker can wait for work.
-     */
-    public function isIdle(): bool
-    {
-        return $this->status->is(MachineStatus::Online) && $this->room->agents === 0 && $this->stops === [];
-    }
 }

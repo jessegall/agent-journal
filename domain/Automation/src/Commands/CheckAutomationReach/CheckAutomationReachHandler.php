@@ -19,7 +19,7 @@ final readonly class CheckAutomationReachHandler extends CommandHandler
     public function __construct(private WorkAccess $access) {}
 
     /**
-     * Rechecks the current reach under the automation lock.
+     * Looks again whether the automation still reaches the records it works on.
      */
     public function handle(Automation $automation): void
     {

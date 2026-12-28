@@ -130,7 +130,7 @@ final class AddressRequest extends RootModel
     {
         $this->assertDecidableBy($actor);
 
-        // The profile is read again under a lock, so a change of its access at the same moment is not lost.
+        // The profile is read again, so a change of its access since the request was read is not lost.
         Profile::findReachable([$this->profile_id])->sole()->openAddresses($this->addresses->items());
 
         $this->end(AddressRequestStatus::Allowed);

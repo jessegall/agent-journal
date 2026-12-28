@@ -35,7 +35,7 @@ final readonly class MoveTasksOfProjectHandler extends CommandHandler
     {
         $destination = $this->projects->besides($command->destination, $command->projectId);
 
-        foreach (Task::query()->ofProject($command->projectId)->inPartsForChange() as $task) {
+        foreach (Task::query()->ofProject($command->projectId)->inPartsById() as $task) {
             $wasInHand = $task->status->isWorkedOn();
 
             if ($task->moveTo($destination)) {

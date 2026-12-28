@@ -72,7 +72,7 @@ abstract class AutomationCommandTool extends CommandTool
     }
 
     /**
-     * Checks the action in the version the tool can observe before admission locks it.
+     * Checks the action in the version the tool sees, before the command looks again.
      */
     private function checkRun(Automation $automation, RunAutomationNowCommand $command): void
     {

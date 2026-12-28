@@ -12,7 +12,7 @@ use App\Engine\Sessions\Models\DriverImage;
 final readonly class RecordDriverImageHandler extends CommandHandler
 {
     /**
-     * Records the change on the image of its tag, beside the image published for its key, both locked first.
+     * Records the change on the image of its tag, beside the image published for its key.
      */
     public function handle(RecordDriverImageCommand $command): DriverImage
     {

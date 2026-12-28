@@ -58,7 +58,7 @@ final readonly class PerformAutomationRunCommand extends AutomationCommand imple
     ) {}
 
     /**
-     * The run and the inboxes it may read or write, locked for the final permission check.
+     * The run and the inboxes it may read or write, for the final permission check.
      *
      * @param  AutomationRun  $run
      * @param  Option<string>  $caller

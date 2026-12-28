@@ -28,11 +28,6 @@ final class PolledRoute
     public const string BY_TERMINAL = 'terminal';
 
     /**
-     * Polled by a terminal and answered only once there is work, so how long it takes says nothing.
-     */
-    public const string UNTIL_WORK = 'until-work';
-
-    /**
      * Whether the request reached a polled route.
      */
     public static function isReached(Request $request): bool
@@ -45,15 +40,7 @@ final class PolledRoute
      */
     public static function isOfTerminal(Request $request): bool
     {
-        return in_array(self::markOf($request), [self::BY_TERMINAL, self::UNTIL_WORK], true);
-    }
-
-    /**
-     * Whether the route the request reached is answered only once there is work.
-     */
-    public static function waitsForWork(Request $request): bool
-    {
-        return self::markOf($request) === self::UNTIL_WORK;
+        return self::markOf($request) === self::BY_TERMINAL;
     }
 
     /**

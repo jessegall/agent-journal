@@ -59,7 +59,7 @@ Route::post('/machines/next', ReportMachineController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
     ->middleware(['throttle:240,1', 'cache.headers:no_store'])
     ->defaults(SensitiveRoute::DEFAULT, true)
-    ->defaults(PolledRoute::DEFAULT, PolledRoute::UNTIL_WORK)
+    ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL)
     ->name('machines.next');
 
 Route::get('/machines/network/check', CheckMachineNetworkController::class)
@@ -137,7 +137,7 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
 // of a run that ended still gets the stops of what the run left there.
 Route::withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])->middleware([ActAsDriverRun::ALSO_ENDED, StopWorkOfEndedRunMiddleware::class])->group(function (): void {
     Route::post('/hooks/journal/wake', WakeTerminalDriverController::class)
-        ->defaults(PolledRoute::DEFAULT, PolledRoute::UNTIL_WORK)
+        ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL)
         ->name('terminals.wake');
 
     Route::post('/hooks/journal/processes', TakeTerminalProcessWorkController::class)

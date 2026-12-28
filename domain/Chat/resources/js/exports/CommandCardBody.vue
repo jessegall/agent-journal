@@ -2,7 +2,6 @@
 import { usePoll } from "@inertiajs/vue3";
 import { computed, inject, ref, watch } from "vue";
 import CardTerminal from "@components/terminal/CardTerminal.vue";
-import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
 import { translate } from "@shared/translate";
 import type { CommandCardData } from "@generated/types/chat";
 import PrintedCommand from "../components/display/PrintedCommand.vue";
@@ -35,7 +34,7 @@ const { nameOf } = useConversationHost();
 
 const { start, stop } = usePoll(
     READ_AGAIN_MILLISECONDS,
-    { only: [nameOf("dock"), nameOf("newestEntries")], headers: { [CAUSE_HEADER]: AUTOMATIC } },
+    { only: [nameOf("dock"), nameOf("newestEntries")] },
     { autoStart: false, mode: "rest" },
 );
 

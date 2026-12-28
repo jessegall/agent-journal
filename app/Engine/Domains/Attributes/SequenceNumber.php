@@ -51,8 +51,8 @@ final readonly class SequenceNumber
     }
 
     /**
-     * The next number of the record: the highest of its root's records plus one for a child, whose root the command has
-     * locked, and the next of the model's own sequence for any other.
+     * The next number of the record: the highest of its root's records plus one for a child, and the next of the model's
+     * own sequence for any other. A command that took the same number as another is done again.
      */
     private function sequenceNumberOf(Model $record): int
     {

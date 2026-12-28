@@ -19,11 +19,13 @@ use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\JournalLinks\Enums\LinkChangeType;
 use Domain\JournalLinks\Jobs\RecordLinkChange;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * Has a worker keep what happened to a message for the other journal, when this journal shares any chat at all.
  */
+#[Scoped]
 final readonly class LinkedMessageListener implements EventJobSource
 {
     public function __construct(private LinkedJournalsCache $links) {}

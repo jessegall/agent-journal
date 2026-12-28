@@ -107,6 +107,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notArchived()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyBetween(\App\Engine\Actors\Contracts\Actor $actor, \App\Engine\Actors\Contracts\Actor $other)
+ * @method static \App\Engine\Domains\ModelQuery<static> onlyNewestMessagesTo(\App\Engine\Actors\Contracts\Actor $actor, int $most)
  * @method static \App\Engine\Domains\ModelQuery<static> onlyNewestSeenMessages(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> prioritizingIds(string $encodedIds)
@@ -1057,6 +1058,25 @@ final class Inbox extends RootModel implements
             ->lastUpTo(1);
 
         $query->withMember($actor)->joinLateral($newestSeen, 'newest_seen')->select('newest_seen.*');
+    }
+
+    /**
+     * Reads of each inbox the actor is in only the ids of the newest messages others wrote, at most this many, looked up
+     * inbox by inbox.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     * @param  int  $most
+     */
+    #[Scope]
+    protected function onlyNewestMessagesTo(Builder $query, Actor $actor, int $most): void
+    {
+        $newest = Relation::noConstraints($this->messages(...))->getQuery()
+            ->whereColumn('messages.inbox_id', 'inboxes.id')
+            ->where('messages.actor_id', '!=', $actor->actorId())
+            ->lastUpTo($most);
+
+        $query->withMember($actor)->joinLateral($newest, 'newest')->select('newest.id');
     }
 
     /**
