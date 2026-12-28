@@ -14,12 +14,14 @@ use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Dto\HookWait;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\HookEventLock;
 use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\Hooks\AgentCrowd;
@@ -44,6 +46,27 @@ final class HookEventRunnerTest extends EngineTestCase
             [HookType::ToolRequested->value, HookType::ToolFinished->value, HookType::PromptSubmitted->value],
             $this->recordedOf($run),
         );
+    }
+
+    public function test_a_request_goes_on_at_once_while_a_worker_handles_the_hooks(): void
+    {
+        $run = $this->openRun();
+        $events = $this->app->make(HookEventRunner::class);
+        $worker = new HookEventLock(DB::connectUsing('worker', DB::connection()->getConfig()));
+
+        $this->addTools($run, 2);
+
+        $this->assertTrue($worker->hasTaken($run->actor_id));
+
+        $events->handleWaiting($run->actor_id);
+
+        $this->assertDatabaseCount('hook_events', 2);
+
+        $worker->release($run->actor_id);
+
+        $events->handleWaiting($run->actor_id);
+
+        $this->assertDatabaseEmpty('hook_events');
     }
 
     public function test_how_long_the_agent_waited_goes_to_the_sums_of_the_hour(): void
@@ -81,7 +104,10 @@ final class HookEventRunnerTest extends EngineTestCase
             $seen[] = [$called->runId, $entered];
         });
 
-        $this->app->make(HookEventRunner::class)->finishAll($first->actor_id);
+        $events = $this->app->make(HookEventRunner::class);
+
+        $events->handleWaiting($first->actor_id);
+        $events->handleWaiting($first->actor_id);
 
         $this->assertSame(
             [[$first->id, $first->id], [$first->id, $first->id], [$second->id, $second->id]],

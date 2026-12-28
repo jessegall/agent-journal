@@ -25,21 +25,15 @@ final readonly class HookEventLock
      */
     public function hasTaken(string $actorId): bool
     {
-        $isTaken = $this->lockOf($actorId)->tryAcquire();
-
-        if ($isTaken) {
-            $this->database->select(self::COMMIT_AT_ONCE);
-        }
-
-        return $isTaken;
+        return $this->lockOf($actorId)->tryAcquire();
     }
 
     /**
-     * Waits until no worker has the actor any more, and locks it.
+     * Has the connection of a worker commit without waiting for the disk from now on.
      */
-    public function acquire(string $actorId): void
+    public function commitAtOnce(): void
     {
-        $this->lockOf($actorId)->acquire();
+        $this->database->select(self::COMMIT_AT_ONCE);
     }
 
     /**

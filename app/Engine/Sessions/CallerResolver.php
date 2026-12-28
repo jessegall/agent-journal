@@ -26,7 +26,16 @@ use App\Engine\States\Enums\HookType;
  */
 final readonly class CallerResolver
 {
-    public function __construct(private Journal $journal, private CommandBus $commands) {}
+    /**
+     * How many waiting hooks are looked at for the one of a call.
+     */
+    private const int MOST_WAITING = 50;
+
+    public function __construct(
+        private Journal $journal,
+        private CommandBus $commands,
+        private HookEventLog $events,
+    ) {}
 
     /**
      * The run the hook call belongs to; none for a tool of a native agent the journal does not know.
@@ -70,9 +79,33 @@ final readonly class CallerResolver
                     ->map(static fn (DriverRunHookCall $call): DriverRun => $call->root)
                     ->filterNot(static fn (DriverRun $run): bool => $run->is_ended);
             }
+
+            foreach ($this->waitingRequestOf($host, $driverCallId) as $call) {
+                return $this->runOfHook($host, $call);
+            }
         }
 
         return Option::when(! $host->hasNativeAtWork(), $host);
+    }
+
+    /**
+     * The hook call that asked for the tool call, when it was answered and still waits to be recorded.
+     *
+     * @param  DriverRun  $host
+     * @param  string  $driverCallId
+     * @return Option<HookCall>
+     */
+    private function waitingRequestOf(DriverRun $host, string $driverCallId): Option
+    {
+        foreach ($this->events->waitingFor($host->actor_id, self::MOST_WAITING) as $event) {
+            $call = $host->hooks()->callOf($event->payload, $host->working_folder);
+
+            if ($call->isOf(HookType::ToolRequested) && $call->toolUseId()->select($driverCallId)->isDefined()) {
+                return new Some($call);
+            }
+        }
+
+        return new None();
     }
 
     /**

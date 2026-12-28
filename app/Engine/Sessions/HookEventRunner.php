@@ -75,14 +75,17 @@ final readonly class HookEventRunner
     }
 
     /**
-     * Returns once no hook of the actor waits any more and each is recorded, for a request that builds on them.
+     * Handles the hooks of the actor that wait, for a request that comes after them. While another handles them it does
+     * nothing, and never waits.
      */
-    public function finishAll(string $actorId): void
+    public function handleWaiting(string $actorId): void
     {
-        $this->lock->acquire($actorId);
+        if (! $this->lock->hasTaken($actorId)) {
+            return;
+        }
 
         try {
-            while ($this->events->isWaitingFor($actorId)) {
+            if ($this->events->isWaitingFor($actorId)) {
                 $this->run($actorId);
             }
         } finally {

@@ -31,14 +31,6 @@ final readonly class ConnectionLock
     }
 
     /**
-     * Waits until no other connection holds the lock, and takes it.
-     */
-    public function acquire(): void
-    {
-        $this->database->select('select pg_advisory_lock(hashtextextended(?, 0))', [$this->name]);
-    }
-
-    /**
      * Lets go of the lock.
      */
     public function release(): void
