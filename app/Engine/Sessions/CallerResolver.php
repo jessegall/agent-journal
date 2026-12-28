@@ -79,11 +79,15 @@ final readonly class CallerResolver
 
             $requests = self::requestsOf($host, $driverCallId);
 
+            // Asked first: a hook that is written down between the two questions is then found by the second one, and
+            // never taken for a call that finished.
+            $isKnown = $requests->clone()->exists();
+
             foreach ($requests->clone()->forJournalTool($tool)->stillRunning()->with('root')->option() as $call) {
                 return new Some($call->root)->filterNot(static fn (DriverRun $run): bool => $run->is_ended);
             }
 
-            if ($requests->exists()) {
+            if ($isKnown) {
                 return new None();
             }
         }

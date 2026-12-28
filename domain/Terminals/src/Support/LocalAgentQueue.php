@@ -97,7 +97,7 @@ final readonly class LocalAgentQueue
     {
         $waiting = $this->waitingFor($parentActorId)->where('is_taken', false)->get();
 
-        return $this->handedOver($waiting->filter($this->hasTaken(...))->filter($this->isAwaited(...)));
+        return $this->handedOver($this->awaitedAmong($waiting->filter($this->hasTaken(...))));
     }
 
     /**
@@ -182,7 +182,8 @@ final readonly class LocalAgentQueue
         $before = CarbonImmutable::now()->subSeconds(self::ANSWER_SECONDS_LIMIT);
         $rows = $this->waitingFor($parentActorId)->get();
 
-        [$awaited, $arrived] = $rows->partition($this->isAwaited(...));
+        $awaited = $this->awaitedAmong($rows);
+        $arrived = $rows->whereNotIn('id', $awaited->pluck('id'));
 
         $lost = $awaited->filter(
             static fn (stdClass $row): bool => CarbonImmutable::parse($row->told_at)->lte($before),
@@ -196,16 +197,27 @@ final readonly class LocalAgentQueue
     }
 
     /**
-     * Whether the child agent still has to start: its run is open and never called the journal. A call that was cut off
-     * proves the start as well.
+     * The child agents that still have to start: their run is open and never called the journal. A call that was cut off
+     * proves the start as well. They are read together, as many often start at once.
+     *
+     * @param  Collection<int, stdClass>  $rows
+     * @return Collection<int, stdClass>
      */
-    private function isAwaited(stdClass $row): bool
+    private function awaitedAmong(Collection $rows): Collection
     {
-        $filters = DriverRunFilters::all()->only($row->run_id)->open()->withActivity();
+        if ($rows->isEmpty()) {
+            return $rows;
+        }
 
-        return $this->runs->findFirst($filters)
-            ->filterNot(fn (DriverRunContract $open): bool => $open->hasCalled() || $this->sightings->hasSeen($open->id))
-            ->isDefined();
+        $filters = DriverRunFilters::all()->only($rows->pluck('run_id')->values()->all())->open()->withActivity();
+
+        $silentIds = $this->runs->findMany($filters)
+            ->reject(static fn (DriverRunContract $open): bool => $open->hasCalled())
+            ->map(static fn (DriverRunContract $open): string => $open->id)
+            ->values()
+            ->all();
+
+        return $rows->whereIn('run_id', array_diff($silentIds, $this->sightings->seenAmong($silentIds)));
     }
 
     /**

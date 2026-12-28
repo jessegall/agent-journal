@@ -58,18 +58,25 @@ remove_chat() {
 # Takes the sign-ins out of the folders of chats whose run broke off, as after a crash, or that an older client left.
 #   release_left_sign_ins <folder of the chats>
 release_left_sign_ins() {
-    local folder
-    list_left_chats "$1" | while IFS= read -r folder; do
-        release_sign_ins "$folder"
+    local chats script folder
+    chats=$(list_left_chats "$1")
+    # Each driver goes through all of them at once, as there can be hundreds of folders.
+    for script in "$JOURNAL_BUNDLE"/lib/sign-ins/*.sh; do
+        [ ! -f "$script" ] || (
+            . "$script"
+            while IFS= read -r folder; do
+                [ -z "$folder" ] || ! has_sign_in "$folder" || release_sign_in "$folder"
+            done << CHATS
+$chats
+CHATS
+        )
     done
 }
 
 # The folders of chats nothing runs in. One that was made a moment ago is left out, as its chat may just be starting.
 list_left_chats() {
     local folder
-    for folder in "$1"/*/; do
-        folder=${folder%/}
-        [ -n "$(find "$folder" -prune -mmin +10 2> /dev/null)" ] || continue
+    find "$1" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -mmin +10 2> /dev/null | while IFS= read -r folder; do
         is_chat_running "$PROCESSES" "$folder" || printf '%s\n' "$folder"
     done
 }

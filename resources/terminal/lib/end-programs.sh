@@ -494,10 +494,12 @@ print_alive() {
 # Whether the journal command of the chat still runs, or the waiter beside its driver.
 #   is_chat_running <processes> <chat folder>
 is_chat_running() {
-    local pid
-    pid=$(jq -r '.pid // empty' "$2/running.json" 2> /dev/null)
+    local pid=''
+    # A chat that ended has neither file, and then this starts no program.
+    [ ! -f "$2/running.json" ] || pid=$(jq -r '.pid // empty' "$2/running.json" 2> /dev/null)
     matches_program "$1" "$pid" "$CHAT_LAUNCHER_PATTERN" && return 0
-    pid=$(cat "$2/wake.lock/pid" 2> /dev/null)
+    pid=''
+    [ ! -f "$2/wake.lock/pid" ] || read -r pid 2> /dev/null < "$2/wake.lock/pid" || :
     matches_program "$1" "$pid" "$CHAT_WAITER_PATTERN"
 }
 

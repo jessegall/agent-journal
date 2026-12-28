@@ -30,8 +30,7 @@ final class RunSightingLogTest extends EngineTestCase
 
         $sightings = $this->app->make(RunSightingLog::class);
 
-        $this->assertTrue($sightings->hasSeen($caller->id));
-        $this->assertFalse($sightings->hasSeen($silent->id));
+        $this->assertSame([$caller->id], $sightings->seenAmong([$silent->id, $caller->id]));
     }
 
     /**

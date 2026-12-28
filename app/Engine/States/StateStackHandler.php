@@ -147,6 +147,7 @@ abstract readonly class StateStackHandler extends CommandHandler
     {
         $states = array_map($this->stateOf(...), $stack->frames);
         $results = [];
+        $hasLeft = false;
 
         $this->walk->begin();
 
@@ -163,13 +164,16 @@ abstract readonly class StateStackHandler extends CommandHandler
 
             yield from $this->applyYields($actor, $stack, $result);
 
+            // A state that ended without a word left the stack, so the rules on the card no longer hold.
+            $hasLeft = true;
+
             $stack = $this->knownFrames->stackOf($actor);
             $states = array_map($this->stateOf(...), $stack->frames);
 
             $this->walk->begin();
         }
 
-        $hasSettled = $this->quiet->hasSettled($actor, new ReadStack($stack, $states), $results);
+        $hasSettled = ! $hasLeft && $this->quiet->hasSettled($actor, new ReadStack($stack, $states), $results);
 
         if (! $hasSettled) {
             $this->saveStates($stack, $states);

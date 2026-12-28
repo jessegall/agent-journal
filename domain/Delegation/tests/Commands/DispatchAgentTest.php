@@ -22,11 +22,13 @@ use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(DispatchAgentCommand::class)]
 final class DispatchAgentTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsNativeHosts;
     use SeedsProfiles;
 
@@ -75,6 +77,27 @@ final class DispatchAgentTest extends EngineTestCase
             $receipt->checkout->get()->projectId,
             $receipt->checkout->get()->branch->getOrElse(null),
         ]);
+    }
+
+    public function test_a_dispatch_looks_up_the_active_run_of_the_parent_once(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $profile = $this->profile(['driver' => 'codex', 'model' => 'gpt-6-luna', 'access' => ['tools' => ['write']]]);
+        $command = new DispatchAgentCommand($profile->id, DispatchAgentData::new('Ada', 'Repair the routes.'));
+
+        $queries = $this->asActor($host, function () use ($runId, $command): array {
+            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
+
+            return $this->queriesOn('driver_runs', fn (): DispatchedAgentData => $this->dispatch($command));
+        });
+
+        $forActiveRun = array_filter(
+            $queries,
+            static fn (string $sql): bool => str_contains($sql, '"is_stop_requested" = '),
+        );
+
+        $this->assertCount(1, $forActiveRun, implode("\n", $queries));
     }
 
     public function test_a_child_reaches_what_its_own_profile_was_given_and_nothing_of_its_parent(): void

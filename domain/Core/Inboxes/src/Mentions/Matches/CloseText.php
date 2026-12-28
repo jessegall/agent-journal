@@ -28,7 +28,7 @@ final readonly class CloseText implements MentionMatch
     private const int NAME_LIMIT = 50;
 
     /**
-     * From how many characters on a text is long.
+     * From how many characters on a text is long: a name counts there only as it is written, without a typing mistake.
      */
     private const int LONG_TEXT_LENGTH = 150;
 
@@ -64,9 +64,8 @@ final readonly class CloseText implements MentionMatch
 
         $plain = $text->plain();
 
-        // Holding a name against a text costs more the longer the text is.
         if (strlen($plain) > self::LONG_TEXT_LENGTH) {
-            return new Some($records->resemblingWordsOfLongText($this->column, $plain, self::NAME_LIMIT));
+            return new Some($records->standingInText($this->column, $plain, self::NAME_LIMIT));
         }
 
         return new Some($records->resemblingWordsOf($this->column, $plain, self::NAME_LIMIT));

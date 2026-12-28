@@ -124,22 +124,28 @@ final class MentionReaderTest extends EngineTestCase
         $this->compareNames([$bookmark], 'Read the bookmark harbour opening notes');
     }
 
-    public function test_a_long_text_still_names_a_record_and_is_held_against_the_names_it_shares_words_with_alone(): void
+    public function test_a_long_text_names_a_record_as_its_name_is_written_and_is_compared_with_no_other(): void
     {
         $this->actor();
 
         $bookmark = $this->bookmark('Harbour opening notes');
         $short = $this->bookmark('Map');
+        $accented = $this->bookmark('Café plan 1.5');
 
         $this->bookmark('Rules for the ferry');
+        $this->bookmark('Harbour closing notes');
 
         $text = str_repeat('We looked at the wall and painted it again. ', 30);
 
-        $this->compareNames([$bookmark, $short], "{$text} Read the harbour opening notes and the bookmark Map.");
+        $this->compareNames(
+            [$bookmark, $short, $accented],
+            "{$text} Read the harbour opening notes, the bookmark Map and the bookmark Cafe plan 1.5.",
+        );
 
-        $kept = Bookmark::query()->resemblingWordsOfLongText('title', 'read the harbour opening notes and the map', 9);
+        $plain = 'read the harbour opening notes the map and the cafe plan 1.5';
+        $kept = Bookmark::query()->standingInText('title', $plain, 9)->pluck('title')->all();
 
-        $this->assertEqualsCanonicalizing(['Harbour opening notes', 'Map'], $kept->pluck('title')->all());
+        $this->assertEqualsCanonicalizing(['Harbour opening notes', 'Map', 'Café plan 1.5'], $kept);
     }
 
     public function test_the_names_of_every_kind_of_record_are_asked_for_in_one_query(): void

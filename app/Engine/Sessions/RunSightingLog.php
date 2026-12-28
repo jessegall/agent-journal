@@ -28,11 +28,19 @@ final readonly class RunSightingLog
     }
 
     /**
-     * Whether a call of the run came in, also when it was never answered.
+     * Of which of the runs a call came in, also when it was never answered.
+     *
+     * @param  list<string>  $runIds
+     * @return list<string>
      */
-    public function hasSeen(string $runId): bool
+    public function seenAmong(array $runIds): array
     {
-        return $this->cache->has(self::keyOf($runId));
+        $seen = array_filter($this->cache->many(array_map(self::keyOf(...), $runIds)));
+
+        return array_values(array_filter(
+            $runIds,
+            static fn (string $runId): bool => array_key_exists(self::keyOf($runId), $seen),
+        ));
     }
 
     /**

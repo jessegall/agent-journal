@@ -86,6 +86,41 @@ final class SweepChatsScriptTest extends EngineTestCase
         $this->assertSame(["{$this->chats}/{$runs[20]}"], File::glob("{$this->chats}/01man2y684293d1728s25ysn*"));
     }
 
+    public function test_chats_that_ended_before_cost_no_programs(): void
+    {
+        foreach (['find', 'jq', 'cat', 'grep', 'rmdir'] as $program) {
+            $count = "echo {$program} >> '{$this->folder}/started'";
+            $script = "#!/bin/sh\n{$count}\nPATH=\${PATH#*:}\nexec {$program} \"\$@\"\n";
+
+            File::put("{$this->folder}/machine/{$program}", $script);
+            File::chmod("{$this->folder}/machine/{$program}", 0755);
+        }
+
+        $programsFor = function (int $count): int {
+            foreach (range(1, $count) as $number) {
+                $chat = sprintf('%s/01man2y684293d1728s25y%04d', $this->chats, $number);
+
+                File::ensureDirectoryExists($chat);
+                touch($chat, time() - 11 * 60);
+            }
+
+            // The first looks go through the sessions of each new chat once, some chats at a time.
+            foreach ([1, 2, 3] as $look) {
+                File::delete(["{$this->folder}/started", "{$this->chats}/.chats-checked"]);
+
+                $this->look([]);
+
+                foreach (File::directories($this->chats) as $chat) {
+                    touch($chat, time() - 11 * 60);
+                }
+            }
+
+            return count(File::lines("{$this->folder}/started"));
+        };
+
+        $this->assertSame($programsFor(2), $programsFor(12));
+    }
+
     public function test_a_sign_in_goes_from_a_chat_whose_run_broke_off(): void
     {
         $broken = "{$this->chats}/01man2y684293d1728s25ysnqt";

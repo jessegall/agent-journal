@@ -7,17 +7,17 @@ namespace Domain\Terminals\Http\Middleware;
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Drivers\Data\TerminalProcessWorkData;
 use App\Engine\Sessions\Contracts\DriverRunContract;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
+use App\Http\Middleware\ActAsDriverRun;
 use Closure;
 use Domain\Terminals\Dto\WaiterReply;
 use Domain\Terminals\Support\LostProcesses;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation;
 
 /**
  * Answers the waiter of a run that ended: it still gets the stops of what the run left at its terminal, and never a
- * start or a turn. With no stop left the request goes on, to be refused.
+ * start or a turn. With no stop left it is refused.
  */
 final readonly class StopWorkOfEndedRunMiddleware
 {
@@ -27,27 +27,29 @@ final readonly class StopWorkOfEndedRunMiddleware
     private const string WORK_ROUTE = 'terminals.processes';
 
     public function __construct(
-        private DriverRunStore $runs,
         private TerminalProcessQueue $queue,
         private LostProcesses $lost,
     ) {}
 
     /**
-     * Gives the ended run's waiter its stops, and lets the waiter of an open run through.
+     * Gives the ended run's waiter its stops or refuses it when there are none, and lets the waiter of an open run
+     * through.
      */
     public function handle(Request $request, Closure $next): HttpFoundation\Response
     {
-        $run = $this->runs->findFirst(DriverRunFilters::byToken((string) $request->bearerToken()));
+        $run = ActAsDriverRun::runOf($request);
 
-        foreach ($run->filter(static fn (DriverRunContract $found): bool => $found->isEnded) as $ended) {
-            $this->queue->dropStarts($ended->id);
-
-            if ($this->queue->hasWork($ended->id)) {
-                return $this->stopsFor($ended, $request);
-            }
+        if (! $run->isEnded) {
+            return $next($request);
         }
 
-        return $next($request);
+        $this->queue->dropStarts($run->id);
+
+        if ($this->queue->hasWork($run->id)) {
+            return $this->stopsFor($run, $request);
+        }
+
+        return new Response(status: Response::HTTP_UNAUTHORIZED);
     }
 
     /**

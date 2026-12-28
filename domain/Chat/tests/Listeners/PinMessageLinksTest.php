@@ -143,7 +143,7 @@ final class PinMessageLinksTest extends EngineTestCase
         $this->asActor($this->user, fn () => $this->dispatch(new DeleteChatPinCommand($this->chatId, $pin->id)));
 
         $queries = $this->queriesOn('messages', fn () => $this->write($this->agent, implode(' ', $links)));
-        $searches = array_filter($queries, static fn (string $query): bool => str_contains($query, 'strpos'));
+        $searches = array_filter($queries, static fn (string $query): bool => str_contains($query, '"body"::text like'));
 
         $this->assertSame(array_slice($links, 1, 3), array_keys($this->pins()));
         $this->assertCount(4, $searches);

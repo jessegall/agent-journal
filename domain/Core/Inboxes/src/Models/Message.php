@@ -866,7 +866,9 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     #[Scope]
     protected function writtenWith(Builder $query, string $actorId, string $text): void
     {
-        $query->where('actor_id', $actorId)->whereRaw('strpos(body, ?) > 0', [$text]);
+        $literal = addcslashes($text, '%_\\');
+
+        $query->where('actor_id', $actorId)->whereLike('body', "%{$literal}%", caseSensitive: true);
     }
 
     /**

@@ -5,12 +5,20 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsToolCaller;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -100,6 +108,33 @@ final class ActAsToolCallerTest extends EngineTestCase
         $this->hook('claude', $this->childHook('SubagentStop'));
 
         $this->assertUnknownCaller($this->useTool('claude', 'call-1'));
+    }
+
+    public function test_a_call_that_is_written_down_while_its_request_is_looked_up_still_counts(): void
+    {
+        $this->actor();
+        $runId = $this->runOf($this->host()->actorId, 'claude');
+
+        $call = new HookCall(
+            HookType::ToolRequested->value,
+            ['tool_use_id' => 'call-1'],
+            ToolType::Journal,
+            toolName: new Some('mcp__journal__messages_index'),
+        );
+
+        $isWritten = false;
+
+        DB::listen(function (QueryExecuted $query) use (&$isWritten, $runId, $call): void {
+            if (! $isWritten && str_contains($query->sql, '"driver_call_id" in')) {
+                $isWritten = true;
+
+                $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+            }
+        });
+
+        $this->useTool('claude', 'call-1')->assertJsonPath('result.isError', false);
+
+        $this->assertTrue($isWritten);
     }
 
     public function test_a_child_that_was_deleted_may_use_no_tool(): void

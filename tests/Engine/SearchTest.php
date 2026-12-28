@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\ModelSearch;
 use App\Engine\Search\Search;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Message;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
@@ -16,6 +19,7 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -90,5 +94,21 @@ final class SearchTest extends EngineTestCase
 
         $this->assertSame("tag:{$tag->id}", $hits[0]->record->toText());
         $this->assertCount(3, $hits);
+    }
+
+    public function test_the_words_in_messages_and_tasks_are_found_by_an_index_and_not_by_reading_every_text(): void
+    {
+        // The tables of a test are so small that the database would rather read them whole.
+        DB::statement('set local enable_seqscan = off');
+
+        $messages = Message::queryUnder(Inbox::query())
+            ->whereLike('body', '%https://example.com/a\_page%', caseSensitive: true);
+
+        $tasks = Task::query()->holdingWordsIn(['title', 'brief', 'outcome', 'logs.text'], 'finding files');
+
+        $planOf = static fn (ModelQuery $query): string => $query->explain()->pluck('QUERY PLAN')->implode("\n");
+
+        $this->assertStringContainsString('messages_body_words_index', $planOf($messages));
+        $this->assertStringContainsString('task_logs_text_words_index', $planOf($tasks));
     }
 }

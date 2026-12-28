@@ -25,9 +25,11 @@ final class ModelQuery extends Builder
     private const float LEAST_SIMILARITY = 0.4;
 
     /**
-     * Which part of the words of a record has to stand in a long text as they are.
+     * The letters with an accent, and behind them the same letters without one, as plain words are written.
      */
-    private const float SHARED_WORDS = 0.5;
+    private const string ACCENTED = 'àáâãäåçèéêëìíîïñòóôõöùúûüýÿ';
+
+    private const string UNACCENTED = 'aaaaaaceeeeiiiinooooouuuuyy';
 
     /**
      * The first record the query finds; none when it finds none.
@@ -104,33 +106,24 @@ final class ModelQuery extends Builder
     }
 
     /**
-     * Does what resemblingWordsOf does for a long text in plain words, at a fraction of the work: only a record of which
-     * enough words stand in the text as they are is held against it. Words of up to three letters stand in every text, so
-     * they count only for a record without a longer one.
+     * Keeps the records of which the column stands in the long text as it is written, the longest first. Comparing every
+     * record with such a text letter by letter, as resemblingWordsOf does, costs more the longer the text is.
      *
      * @param  literal-string  $column
      * @param  string  $text  in small letters, a space between two words
      * @param  int  $limit
      * @return $this
      */
-    public function resemblingWordsOfLongText(string $column, string $text, int $limit): static
+    public function standingInText(string $column, string $text, int $limit): static
     {
-        $words = array_unique(explode(' ', $text));
-        $given = json_encode(array_values($words), JSON_THROW_ON_ERROR);
+        $letters = "translate(lower({$column}), ?, ?)";
+        $words = "btrim(regexp_replace({$letters}, '[^a-z0-9]+', ' ', 'g'))";
+        // A number such as 1.5 is one word in a plain text and two in the column.
+        $given = strtr($text, '.,', '  ');
 
         return $this
-            ->whereRaw(<<<SQL
-                case when (
-                    select coalesce(
-                        avg((word = any(array(select jsonb_array_elements_text(?::jsonb))))::int)
-                            filter (where length(word) > 3),
-                        avg((word = any(array(select jsonb_array_elements_text(?::jsonb))))::int)
-                    )
-                    from regexp_split_to_table(lower({$column}), '[^[:alnum:]]+') as word
-                    where word <> ''
-                ) >= ? then word_similarity({$column}, ?) >= ? else false end
-                SQL, [$given, $given, self::SHARED_WORDS, $text, self::LEAST_SIMILARITY])
-            ->orderByRaw("word_similarity({$column}, ?) desc", [$text])
+            ->whereRaw("strpos(?, ' ' || {$words} || ' ') > 0", [" {$given} ", self::ACCENTED, self::UNACCENTED])
+            ->orderByRaw("length({$column}) desc")
             ->limit($limit);
     }
 

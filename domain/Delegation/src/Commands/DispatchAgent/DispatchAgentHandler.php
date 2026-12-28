@@ -129,14 +129,20 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $data->effortChoice(),
         );
 
-        $place = $this->placeOf($origin);
+        $run = $this->activeRunOf($origin);
+
+        // The run of the driver itself, for an agent that runs in the driver of another: only that one has a machine and
+        // a folder.
+        $host = $run->map(static fn (DriverRunContract $active): DriverRunContract => $active->machineRun());
+        $place = $host->map(static fn (DriverRunContract $active): RunOrigin => $active->origin())->getOrElse($origin);
+
         $machine = $data->machineChoice();
 
         $mode = $machine->isDefined() ? WorkspaceMode::Worktree : $data->modeFor(
-            $profile->writesFiles() && $this->worksInProject($origin),
+            $profile->writesFiles() && self::worksInProject($run),
         );
 
-        $runner = $machine->isDefined() ? new None() : $this->runnerFor($data, $place);
+        $runner = $machine->isDefined() ? new None() : $this->runnerFor($data, $place, $host);
         $options = $choice->startOptions($data->role, $mode->is(WorkspaceMode::Worktree));
 
         $conversation = $machine
@@ -201,25 +207,15 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * Where the child agents of the run start: at the run of the driver itself for an agent that runs in the driver of
-     * another, as only that one has a machine and a folder.
-     */
-    private function placeOf(RunOrigin $origin): RunOrigin
-    {
-        return $this->activeRunOf($origin)
-            ->map(static fn (DriverRunContract $run): RunOrigin => $run->machineRun()->origin())
-            ->getOrElse($origin);
-    }
-
-    /**
      * What runs the child agent outside the journal's containers; none for one with an image, which only a container
      * has. An agent on the user's machine whose terminal is away gets no child agent in a container instead.
      *
      * @param  DispatchAgentData  $data
      * @param  RunOrigin  $place
+     * @param  Option<DriverRunContract>  $host  the active run at that place
      * @return Option<AgentStarter>
      */
-    private function runnerFor(DispatchAgentData $data, RunOrigin $place): Option
+    private function runnerFor(DispatchAgentData $data, RunOrigin $place, Option $host = new None()): Option
     {
         if ($data->imageChoice()->isDefined()) {
             return new None();
@@ -227,7 +223,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $runner = $this->runners->runnerForChildrenOf($place->actorId);
 
-        $isAtTerminal = $this->activeRunOf($place)
+        $isAtTerminal = $host
             ->filter(static fn (DriverRunContract $run): bool => $run->type->is(DriverRunType::Terminal))
             ->isDefined();
 
@@ -331,10 +327,13 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
     /**
      * Whether the parent works in a project, so its child agent has files to change.
+     *
+     * @param  Option<DriverRunContract>  $run  its active run
+     * @return bool
      */
-    private function worksInProject(RunOrigin $origin): bool
+    private static function worksInProject(Option $run = new None()): bool
     {
-        return $this->activeRunOf($origin)
+        return $run
             ->flatMap(static fn (DriverRunContract $run): Option => $run->workingFolder)
             ->reject(WorkingFolderReader::SCRATCH_FOLDER)
             ->isDefined();

@@ -17,12 +17,16 @@ use App\Engine\Shell\Data\LearnShellClassificationData;
 use App\Engine\Shell\Lines\Enums\Action;
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use App\Engine\States\Contracts\StateBuilder;
+use App\Engine\States\Data\ToolCardData;
+use App\Engine\States\Models\ToolCard;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ClassifyCommandsState::class)]
@@ -103,6 +107,30 @@ final class ClassifyCommandsStateTest extends EngineTestCase
         $this->asActor($actorId, fn () => $this->dispatch(new LearnShellClassificationCommand($data)));
 
         $this->assertSame(HookDecision::Neutral, $this->shellRequestOf($actorId, 'toolu_9', 'ls')->decision);
+    }
+
+    #[WritesRecords('A card of a run, without a driver that opens one.')]
+    public function test_the_prepared_rules_do_not_stay_once_the_question_ended_without_a_word(): void
+    {
+        $agent = $this->agentActor();
+
+        $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+
+        $this->shellRequestOf($agent->actorId(), 'toolu_1', 'zork --fast build/out');
+        $this->shellFinishOf($agent->actorId(), 'toolu_1', 'zork --fast build/out');
+
+        ToolCard::create($agent, new ToolCardData('run-1', []));
+
+        $data = LearnShellClassificationData::new('zork --fast build/out', [Action::Read]);
+
+        $this->asActor($agent->actorId(), fn () => $this->dispatch(new LearnShellClassificationCommand($data)));
+
+        $finish = new HookCall('PostToolUse', [], ToolType::Journal, toolName: new Some('mcp__journal__tasks_index'));
+
+        $this->dispatch(new ListenHooksCommand($agent->actorId(), [$finish]));
+
+        // Without a run there is nothing to prepare rules for, so the old ones are gone and not replaced.
+        $this->assertTrue(ToolCard::query()->forActor($agent)->doesntExist());
     }
 
     public function test_a_function_the_line_defines_itself_is_not_requested(): void
