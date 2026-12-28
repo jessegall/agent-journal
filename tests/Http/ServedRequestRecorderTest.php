@@ -116,6 +116,24 @@ final class ServedRequestRecorderTest extends EngineTestCase
         $this->assertSame(['/a-failing-poll', '/a-page'], $paths);
     }
 
+    public function test_what_an_open_page_reads_again_by_itself_is_left_out_unless_it_fails(): void
+    {
+        $this->actor();
+
+        Route::middleware('web')->get('a-failing-page', static fn () => response('', 503));
+
+        $byItself = ['Journal-Request-Cause' => 'automatic'];
+
+        $this->get(route('setup.accounts'), $byItself)->assertOk();
+        $this->assertDatabaseEmpty('request_log_entries');
+
+        $this->get('a-failing-page', $byItself)->assertServiceUnavailable();
+        $this->assertDatabaseCount('request_log_entries', 1);
+
+        $this->get(route('setup.accounts'))->assertOk();
+        $this->assertDatabaseCount('request_log_entries', 2);
+    }
+
     public function test_how_long_a_terminal_waits_is_counted_unless_it_waits_for_work(): void
     {
         $this->travelTo('2026-12-24 01:00:10');

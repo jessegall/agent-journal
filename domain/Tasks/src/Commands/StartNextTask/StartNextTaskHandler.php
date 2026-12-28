@@ -20,15 +20,14 @@ final readonly class StartNextTaskHandler extends CommandHandler
     public function __construct(private NextTaskReader $tasks) {}
 
     /**
-     * Starts the task the agent can start next, read and locked as it is now, and gives it back; none when nothing is left
-     * for the agent where it works.
+     * Starts the task the agent can start next and gives it back; none when nothing is left for the agent where it works.
      *
      * @param  StartNextTaskCommand  $command
      * @return Generator<int, WithdrawTaskNotice, mixed, Option<Task>>
      */
     public function handle(StartNextTaskCommand $command): Generator
     {
-        $next = $this->tasks->lockStartableBy($command->actorId);
+        $next = $this->tasks->startableBy($command->actorId);
 
         foreach ($next as $task) {
             $task->updateWith(UpdateTaskData::fromTaskStatus(TaskStatus::Started));

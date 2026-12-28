@@ -33,7 +33,8 @@ final readonly class LineReportRecorder
         }
 
         if (! $this->tokens->isTooEarly($report->segmentIds(), $token)) {
-            return false;
+            // The hook of the line may have been handled since the first look.
+            return $this->hasRecorded($report, $token);
         }
 
         $this->jobs->dispatch(new RecordEarlyLineReport($report, $token));

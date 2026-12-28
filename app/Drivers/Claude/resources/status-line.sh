@@ -24,21 +24,20 @@ REPORT='(.model.id // "" | sub("\\[.*$"; "")) as $model
 }'
 
 main() {
-    local input session folder settings
-    input=$(cat)
-    session=$(printf '%s' "$input" | jq -r '.session_id // empty')
-    [ -n "$session" ] || return 0
-    folder=$(find_context_folder)
-    mkdir -p "$folder"
-    settings="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+    local folder=${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context} settings=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json
     [ -f "$settings" ] || settings=/dev/null
-    printf '%s' "$input" | jq -c --arg own "${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}" --rawfile settings "$settings" \
-        "$REPORT" > "$folder/$session.json"
+    jq -r --arg own "${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}" --rawfile settings "$settings" \
+        ".session_id // \"\", ($REPORT | tojson)" | keep_report "$folder"
 }
 
-# The folder the hook relay reads a session's window from.
-find_context_folder() {
-    printf '%s\n' "${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context}"
+# Keeps the report in the folder the hook relay reads a session's window from: the session comes first, then its report.
+keep_report() {
+    local session='' report=''
+    read -r session || :
+    [ -n "$session" ] || return 0
+    read -r report || :
+    [ -d "$1" ] || mkdir -p "$1"
+    printf '%s\n' "$report" > "$1/$session.json"
 }
 
 main "$@"

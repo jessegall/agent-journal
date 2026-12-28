@@ -274,6 +274,82 @@ final class JournalHookScriptTest extends EngineTestCase
         File::deleteDirectory($folder);
     }
 
+    public function test_what_the_journal_has_is_not_sent_again_and_costs_a_later_hook_one_program(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-known-'.Str::random(8);
+        $received = "{$folder}/received.json";
+        $lines = [];
+
+        File::ensureDirectoryExists("{$folder}/bin");
+
+        foreach (['jq', 'grep', 'tail', 'cut', 'cat', 'mv'] as $program) {
+            $script = "#!/bin/sh\necho {$program} >> '{$folder}/started'\nPATH=\${PATH#*:}\nexec {$program} \"\$@\"\n";
+
+            File::put("{$folder}/bin/{$program}", $script);
+            File::chmod("{$folder}/bin/{$program}", 0755);
+        }
+
+        foreach (range(1, 10) as $number) {
+            $notice = "<task-notification>\n<tool-use-id>toolu_{$number}</tool-use-id>\n<status>completed</status>\n"
+                ."<summary>ended</summary>\n</task-notification>";
+
+            $lines[] = [
+                'type' => 'assistant',
+                'uuid' => "text-{$number}",
+                'staysIfReplyIsCut' => true,
+                'message' => ['content' => [['type' => 'thinking', 'thinking' => "Words {$number}"]]],
+            ];
+
+            $lines[] = ['type' => 'attachment', 'attachment' => ['type' => 'queued_command', 'prompt' => $notice]];
+
+            $lines[] = ['type' => 'user', 'message' => ['content' => [[
+                'type' => 'tool_result',
+                'tool_use_id' => "refused-{$number}",
+                'is_error' => true,
+                'content' => 'The user said no.',
+            ]]]];
+        }
+
+        $send = function (string $transcript) use ($folder, $received): array {
+            File::delete("{$folder}/started");
+
+            $payload = json_encode([
+                'hook_event_name' => 'PostToolUse',
+                'transcript_path' => $transcript,
+            ], JSON_THROW_ON_ERROR);
+
+            $this->relay(['exitCode' => 0], 'PostToolUse', $payload, $received, environment: [
+                'CLAUDE_CONFIG_DIR' => $folder,
+                'PATH' => "{$folder}/bin:".getenv('PATH'),
+            ]);
+
+            return File::json($received);
+        };
+
+        File::put("{$folder}/empty.jsonl", '');
+        File::put("{$folder}/known.jsonl", implode("\n", array_map(json_encode(...), $lines))."\n");
+
+        $send("{$folder}/empty.jsonl");
+
+        $first = $send("{$folder}/known.jsonl");
+        $again = $send("{$folder}/known.jsonl");
+        $started = File::lines("{$folder}/started")->filter()->count();
+
+        $send("{$folder}/empty.jsonl");
+
+        $leastStarted = File::lines("{$folder}/started")->filter()->count();
+
+        $this->assertCount(10, File::lines("{$received}.texts")->filter());
+
+        File::deleteDirectory($folder);
+
+        $this->assertCount(10, $first['journal_background_ends']);
+        $this->assertCount(10, $first['journal_refused_calls']);
+        $this->assertArrayNotHasKey('journal_background_ends', $again);
+        $this->assertArrayNotHasKey('journal_refused_calls', $again);
+        $this->assertLessThanOrEqual($leastStarted + 1, $started);
+    }
+
     public function test_the_messages_claude_wrote_down_as_given_to_its_agent_are_sent_along(): void
     {
         $words = static fn (string $messageId): string => '[inbox='.str_repeat('a', 26).", message={$messageId}, from=Ada]";
@@ -946,6 +1022,10 @@ final class JournalHookScriptTest extends EngineTestCase
         File::put("{$this->checkout}/router.php", self::ROUTER);
         File::put("{$this->checkout}/payload", $payload);
 
+        // A command of another agent that runs meanwhile.
+        File::ensureDirectoryExists("{$this->checkout}/file-scan");
+        File::put("{$this->checkout}/file-scan/call-session-2.main.toolu_9", '{}');
+
         $reply = json_encode(['exitCode' => 0], JSON_THROW_ON_ERROR);
         $journal = MockServer::start("{$this->checkout}/router.php", ['REPLY' => $reply]);
 
@@ -965,6 +1045,22 @@ final class JournalHookScriptTest extends EngineTestCase
 
         $this->assertSame("edited session-1.main.toolu_1\n", $result->output());
         $this->assertJsonStringEqualsJsonFile("{$this->checkout}/file-scan/edit-session-1.main.toolu_1", $payload);
+    }
+
+    public function test_an_edit_while_no_command_runs_needs_no_scan(): void
+    {
+        $payload = json_encode([
+            'session_id' => 'session-1',
+            'tool_name' => 'Edit',
+            'tool_use_id' => 'toolu_1',
+            'tool_input' => ['file_path' => "{$this->checkout}/notes.md"],
+        ], JSON_THROW_ON_ERROR);
+
+        $this->relay(['exitCode' => 0], 'PostToolUse', $payload, checkout: $this->checkout, environment: [
+            'JOURNAL_SERVER_FOLDER' => $this->checkout,
+        ]);
+
+        $this->assertFileDoesNotExist("{$this->checkout}/file-scan/edit-session-1.main.toolu_1");
     }
 
     public function test_only_the_calls_of_the_agent_itself_that_never_ended_go_with_its_turn(): void

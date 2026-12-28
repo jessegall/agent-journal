@@ -72,16 +72,19 @@ final readonly class CallerResolver
     public function runOfRequest(DriverRun $host, string $tool, array $meta): Option
     {
         foreach ($host->toolCallIdOf($meta) as $driverCallId) {
-            $requests = self::requestsOf($host, $driverCallId);
-
-            if ($requests->clone()->exists()) {
-                return $requests->forJournalTool($tool)->stillRunning()->with('root')->option()
-                    ->map(static fn (DriverRunHookCall $call): DriverRun => $call->root)
-                    ->filterNot(static fn (DriverRun $run): bool => $run->is_ended);
-            }
-
+            // The hook came a moment before the request, so most often it still waits.
             foreach ($this->waitingRequestOf($host, $driverCallId) as $call) {
                 return $this->runOfHook($host, $call);
+            }
+
+            $requests = self::requestsOf($host, $driverCallId);
+
+            foreach ($requests->clone()->forJournalTool($tool)->stillRunning()->with('root')->option() as $call) {
+                return new Some($call->root)->filterNot(static fn (DriverRun $run): bool => $run->is_ended);
+            }
+
+            if ($requests->exists()) {
+                return new None();
             }
         }
 
@@ -97,7 +100,7 @@ final readonly class CallerResolver
      */
     private function waitingRequestOf(DriverRun $host, string $driverCallId): Option
     {
-        foreach ($this->events->waitingFor($host->actor_id, self::MOST_WAITING) as $event) {
+        foreach ($this->events->newestOf($host->actor_id, $host->id, self::MOST_WAITING) as $event) {
             $call = $host->hooks()->callOf($event->payload, $host->working_folder);
 
             if ($call->isOf(HookType::ToolRequested) && $call->toolUseId()->select($driverCallId)->isDefined()) {

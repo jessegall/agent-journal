@@ -89,6 +89,29 @@ final class RunNewestScriptTest extends EngineTestCase
         $this->assertStringStartsWith('old ', $this->outputOf('sh', $this->commandOf('hook.sh'), $environment));
     }
 
+    public function test_it_starts_no_program_to_find_the_newest(): void
+    {
+        $bin = "{$this->clients}/bin";
+        $folder = "{$this->clients}/journals/https---journal-example-54700";
+
+        File::ensureDirectoryExists($bin);
+        File::link('/bin/sh', "{$bin}/sh");
+        File::ensureDirectoryExists("{$folder}/sent");
+        File::put("{$folder}/sent/hook.sh", "echo sent \"\$@\"\n");
+        File::put("{$folder}/current", "sent\n");
+        File::put("{$folder}/always", "https://journal.example:54700\n");
+        File::put("{$this->clients}/origin", "https://journal.example:54700\n");
+
+        $result = Process::env([
+            'PATH' => $bin,
+            'JOURNAL_BUNDLE' => "{$this->clients}/old",
+            'JOURNAL_ORIGIN_FILE' => "{$this->clients}/origin",
+        ])->run(['/bin/sh', "{$this->clients}/run-newest.sh", 'hook.sh', 'one'])->throw();
+
+        $this->assertSame("sent one\n", $result->output());
+        $this->assertSame('', $result->errorOutput());
+    }
+
     /**
      * Puts a client on the machine whose hook prints its name, its folder and what it was given, and makes it the newest.
      */

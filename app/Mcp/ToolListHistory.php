@@ -28,6 +28,11 @@ final class ToolListHistory
      */
     private const int VERSION_DAYS = 365;
 
+    /**
+     * For how many seconds the version a run would read now is not worked out again: the tools of its project come into it.
+     */
+    private const int CURRENT_SECONDS = 60;
+
     public function __construct(
         private readonly Repository $cache,
         private readonly ToolIndex $index,
@@ -40,7 +45,10 @@ final class ToolListHistory
      */
     public function rememberReadBy(string $runId): void
     {
-        $this->cache->put(self::runKey($runId), $this->currentSnapshot()->version, now()->addDays(self::RUN_DAYS));
+        $version = $this->currentSnapshot()->version;
+
+        $this->cache->put(self::runKey($runId), $version, now()->addDays(self::RUN_DAYS));
+        $this->cache->put(self::currentKey($runId), $version, self::CURRENT_SECONDS);
     }
 
     /**
@@ -60,6 +68,16 @@ final class ToolListHistory
     public function isCurrent(string $version): bool
     {
         return $this->currentSnapshot()->version === $version;
+    }
+
+    /**
+     * Whether the version is that of the list the run would read now, or would have read a minute ago.
+     */
+    public function isCurrentFor(string $runId, string $version): bool
+    {
+        $read = fn (): string => $this->currentSnapshot()->version;
+
+        return $this->cache->remember(self::currentKey($runId), self::CURRENT_SECONDS, $read) === $version;
     }
 
     /**
@@ -190,6 +208,14 @@ final class ToolListHistory
     private static function runKey(string $runId): string
     {
         return "mcp-tools-read:{$runId}";
+    }
+
+    /**
+     * Where the version of the list a run would read now is kept.
+     */
+    private static function currentKey(string $runId): string
+    {
+        return "mcp-tools-now:{$runId}";
     }
 
     /**

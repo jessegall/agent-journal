@@ -234,15 +234,20 @@ final class TerminalChat extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Keeps the chat connected for a while longer after a sign from its driver.
+     * Keeps the chat connected for a while longer after a sign from its driver. Only the first sign after a quiet time
+     * raises the event, as the others change nothing anybody sees.
      */
     public function renewConnection(): void
     {
+        $wasOpen = $this->isOpen();
+
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
 
         $this->save();
 
-        $this->raise(new TerminalChatConnectionRenewed($this->id, $this->agent_actor_id));
+        if (! $wasOpen) {
+            $this->raise(new TerminalChatConnectionRenewed($this->id, $this->agent_actor_id));
+        }
     }
 
     /**

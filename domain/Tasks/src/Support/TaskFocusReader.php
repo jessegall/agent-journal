@@ -77,10 +77,8 @@ final readonly class TaskFocusReader
      */
     private function startedIdsOf(Actor $actor): array
     {
-        foreach ($this->frames->statesOf($actor) as $state) {
-            if ($state instanceof TasksRootState) {
-                return $state->startedTaskIds;
-            }
+        foreach ($this->frames->heldBy(TasksRootState::class, [$actor->actorId()]) as $state) {
+            return $state->startedTaskIds;
         }
 
         return [];

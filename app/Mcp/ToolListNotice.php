@@ -35,15 +35,15 @@ final readonly class ToolListNotice
     }
 
     /**
-     * Whether the session of the request read another list than there is now and was not notified yet; it counts as
-     * notified from here on.
+     * Whether the session of the request read another list than there is now, or was a minute ago, and was not notified
+     * yet; it counts as notified from here on.
      */
     public function isDue(): bool
     {
         foreach ($this->runId() as $runId) {
             $readVersion = $this->history->versionReadBy($runId);
 
-            if ($readVersion->filter($this->history->isCurrent(...))->isDefined()) {
+            if ($readVersion->filter($this->history->isCurrentFor($runId, ?))->isDefined()) {
                 return false;
             }
 

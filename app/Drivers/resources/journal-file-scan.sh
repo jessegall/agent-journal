@@ -44,10 +44,12 @@ main() {
     export LC_ALL=C
     unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
     umask 077
-    # Reports go with the key of the run that made them, so each run has an outbox of its own.
-    SENDER=$(printf '%s' "${JOURNAL_TOKEN:-}" | cksum | cut -d ' ' -f 1)
+    # Reports go with the key of the run that made them, so each run has an outbox of its own. A step that has its turn
+    # gets the name from the script that waited for it.
+    [ "$1" = looking ] || [ "$1" = sending ] || SENDER=$(print_name_of "${JOURNAL_TOKEN:-}")
+    export SENDER
     OUTBOX="$ROOT/outbox-$SENDER"
-    mkdir -p "$OUTBOX"
+    [ -d "$OUTBOX" ] || mkdir -p "$OUTBOX"
     case "$1" in
         before | edited) in_turn look looking "$@" ;;
         after)
@@ -129,8 +131,8 @@ follow_each() {
     [ -n "$folders" ] || return 0
     printf '%s\n' "$folders" > "$ROOT/folders"
     while IFS= read -r folder; do
-        state="$ROOT/folder-$(printf '%s' "$folder" | cksum | cut -d ' ' -f 1)"
-        mkdir -p "$state/text"
+        state="$ROOT/folder-$(print_name_of "$folder")"
+        [ -d "$state/text" ] || mkdir -p "$state/text"
         printf '%s\n' "$folder" > "$state/folder"
         "$1" "$folder" "$state" < /dev/null
     done < "$ROOT/folders"
@@ -156,6 +158,7 @@ in_turn() {
 claim_renewal() {
     local place
     place=$(name_renewal "$1")
+    mkdir "$place" 2> /dev/null && return 0
     find "$place" -maxdepth 0 -mmin "+$RENEW_MINUTES" -exec rmdir {} + 2> /dev/null || :
     mkdir "$place" 2> /dev/null
 }
@@ -166,14 +169,22 @@ leave_renewal() {
 }
 
 name_renewal() {
-    printf '%s/renew-%s\n' "$ROOT" "$(printf '%s' "$1" | cksum | cut -d ' ' -f 1)"
+    printf '%s/renew-%s\n' "$ROOT" "$(print_name_of "$1")"
+}
+
+# A short name for a text, the same each time, that can stand in the name of a file: print_name_of <text>
+print_name_of() {
+    local sum
+    sum=$(printf '%s' "$1" | cksum)
+    printf '%s\n' "${sum%% *}"
 }
 
 # Counts the look and prints its number, by which reports go out in the order they were made.
 count_look() {
     local last=0
     [ ! -f "$ROOT/looks" ] || IFS= read -r last < "$ROOT/looks" || :
-    printf '%s\n' "$((last + 1))" | tee "$ROOT/looks"
+    printf '%s\n' "$((last + 1))" > "$ROOT/looks"
+    printf '%s\n' "$((last + 1))"
 }
 
 # ----------[ Folders ]----------
@@ -225,12 +236,15 @@ find_top() {
 # The worktrees of the repository in the folder, as Git writes them down.
 list_worktrees() {
     local git="$1/.git" entry path
-    [ ! -f "$git" ] || git=$(sed -n 's/^gitdir: //p' "$git")
+    [ ! -f "$git" ] || IFS= read -r git < "$git" || :
+    git=${git#gitdir: }
     case "$git" in /*) ;; *) git="$1/$git" ;; esac
     for entry in "${git%/worktrees/*}"/worktrees/*/gitdir; do
         [ -f "$entry" ] && IFS= read -r path < "$entry" || continue
         case "$path" in /*) ;; *) path="${entry%/*}/$path" ;; esac
-        real_folder "${path%/.git}" || :
+        path=${path%/.git}
+        # Git writes the real path of each, so one that lies elsewhere needs no look at the disk.
+        case "$path" in "$1"/*) [ ! -d "$path" ] || printf '%s\n' "$path" ;; esac
     done
 }
 
@@ -352,12 +366,12 @@ runs_tool() {
 
 # ----------[ Finding ]----------
 
-# Compares the files with those of the last look and copies the changed ones into the folder new: look <folder> <state>.
-# It leaves the files now (all), had and has (the changed ones, before and now), changed (their paths) and moved (those
-# that changed while copied). It fails when there are too many files, or when Git cannot say what the project ignores, and
-# when nothing changed since the last look, as nearly always: then nothing is left to do.
+# Copies what changed since the last look into the folder new, and leaves the files now (all), had and has (before and
+# now), changed (paths) and moved (changed while copied). It fails with too many files, or when Git cannot say what the
+# project ignores: look <folder> <state>
 look() {
     list_files "$1" "$2" > "$2/now" || return 1
+    # Nearly always nothing changed, and then nothing is left to do.
     if [ -f "$2/seen" ] && cmp -s "$2/seen" "$2/now"; then
         : > "$2/changed"
         : > "$2/touched"
@@ -385,11 +399,17 @@ look() {
 # How find prints the size of a file, the time the file system gave its last change, which no program sets itself, and
 # its path. Only GNU's own can print them, whatever other programs of GNU a Mac has.
 print_facts_option() {
-    if find / -prune -printf '' > /dev/null 2>&1; then
-        printf '%s\n' '-printf %s\t%C@\t%p\n'
-    else
-        printf '%s\n' '-exec /usr/bin/stat -f %z%t%Fc%t%N {} +'
-    fi
+    # The shell of a Mac says where it runs, so there nothing has to be tried.
+    case "${OSTYPE:-}" in
+        darwin*) ;;
+        *)
+            if find / -prune -printf '' > /dev/null 2>&1; then
+                printf '%s\n' '-printf %s\t%C@\t%p\n'
+                return 0
+            fi
+            ;;
+    esac
+    printf '%s\n' '-exec /usr/bin/stat -f %z%t%Fc%t%N {} +'
 }
 
 # The facts of each file: list_files <folder> <state>. A name with a tab or the end of a line is left out, and so is a
@@ -412,10 +432,14 @@ WORKTREES
     # shellcheck disable=SC2086
     limit find . \( "$@" \) -prune -o \( -name .git -prune -o -type f \) $FACTS > "$state/finding" 2> /dev/null ||
         [ $? -lt 124 ] || return 1
-    sed "s|$TAB\./|$TAB|" "$state/finding" > "$state/found"
-    sed -n "s|^[^$TAB]*$TAB[^$TAB]*$TAB\(.*\)/\.git\$|$TAB\1/|p" "$state/found" > "$state/nested"
-    if [ -s "$state/nested" ]; then grep -vF -f "$state/nested" "$state/found" || :; else cat "$state/found"; fi |
-        grep -v "$TAB\.git\$" | sort
+    # A repository inside the folder is not of it, so where there is one its files go once more.
+    sed -e "s|$TAB\./|$TAB|" -e "/$TAB\.git\$/d" -e "/\/\.git\$/w $state/repositories" "$state/finding" > "$state/found"
+    if [ -s "$state/repositories" ]; then
+        sed "s|^[^$TAB]*$TAB[^$TAB]*$TAB\(.*\)/\.git\$|$TAB\1/|" "$state/repositories" > "$state/nested"
+        grep -vF -f "$state/nested" "$state/found" | sort
+    else
+        sort "$state/found"
+    fi
 )
 
 # Leaves in the file ignores which of the paths that differ the project's own rules leave out, in unsure those that are
@@ -742,7 +766,11 @@ hold_report() {
 }
 
 has_reports() {
-    find_oldest_report > /dev/null || [ -n "$(find "$OUTBOX" -type f -path '*/held/*')" ]
+    local report
+    for report in "$OUTBOX"/* "$OUTBOX"/held/*; do
+        [ ! -f "$report" ] || return 0
+    done
+    return 1
 }
 
 find_oldest_report() {

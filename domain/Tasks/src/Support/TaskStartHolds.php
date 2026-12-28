@@ -25,7 +25,7 @@ final readonly class TaskStartHolds
      */
     public function assertMayStart(Task $task): void
     {
-        foreach ($this->holdOf($task) as $hold) {
+        foreach ($this->holdOf($task->id) as $hold) {
             throw TaskRefused::heldBack($hold);
         }
     }
@@ -33,21 +33,21 @@ final readonly class TaskStartHolds
     /**
      * Whether nothing holds the task back.
      */
-    public function isFree(Task $task): bool
+    public function isFree(string $taskId): bool
     {
-        return $this->holdOf($task)->isEmpty();
+        return $this->holdOf($taskId)->isEmpty();
     }
 
     /**
      * What holds the task back first; none when nothing does.
      *
-     * @param  Task  $task
+     * @param  string  $taskId
      * @return Option<TaskHold>
      */
-    private function holdOf(Task $task): Option
+    private function holdOf(string $taskId): Option
     {
         foreach ($this->journal->extensions()->implementing(TaskStartGuard::class)->make() as $guard) {
-            foreach ($guard->holdOf($task->id) as $hold) {
+            foreach ($guard->holdOf($taskId) as $hold) {
                 return new Some($hold);
             }
         }

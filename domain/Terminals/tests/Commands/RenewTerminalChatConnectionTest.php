@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Commands;
 
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
+use Domain\Terminals\Events\TerminalChatConnectionRenewed;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Tests\Support\Attributes\TestSubject;
@@ -32,5 +33,21 @@ final class RenewTerminalChatConnectionTest extends EngineTestCase
             now()->addMinutes(TerminalChat::QUIET_MINUTES)->getTimestamp(),
             $renewed->connected_until->getTimestamp(),
         );
+    }
+
+    public function test_only_a_sign_after_a_quiet_time_raises_an_event(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+
+        $this->recordEvents();
+
+        $this->dispatch(new RenewTerminalChatConnectionCommand($chat->id));
+        $this->assertNotRaised(TerminalChatConnectionRenewed::class);
+
+        $this->travel(TerminalChat::QUIET_MINUTES + 1)->minutes();
+
+        $this->dispatch(new RenewTerminalChatConnectionCommand($chat->id));
+        $this->assertRaised(TerminalChatConnectionRenewed::class);
     }
 }

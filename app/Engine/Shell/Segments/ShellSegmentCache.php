@@ -51,23 +51,24 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     public function register(string $actorId, string $toolCallId, array $segments, bool $isOfNative = false): void
     {
         $ids = array_map(self::idOf(...), $segments);
+        $actorKey = $this->actorKey($actorId);
+        $recent = array_slice([...$this->cache->get($actorKey, []), ...$ids], -self::ACTOR_SEGMENTS_LIMIT);
+
+        $values = [
+            $actorKey => $recent,
+            $this->callKey($toolCallId) => $ids,
+        ];
 
         foreach ($segments as $segment) {
-            $record = [
+            $values[$this->segmentKey($segment->id)] = [
                 'actorId' => $actorId,
                 'callId' => $toolCallId,
                 'text' => $segment->text,
                 'isOfNative' => $isOfNative,
             ];
-
-            $this->cache->put($this->segmentKey($segment->id), $record, self::KEPT_SECONDS_LIMIT);
         }
 
-        $actorKey = $this->actorKey($actorId);
-        $recent = array_slice([...$this->cache->get($actorKey, []), ...$ids], -self::ACTOR_SEGMENTS_LIMIT);
-
-        $this->cache->put($actorKey, $recent, self::KEPT_SECONDS_LIMIT);
-        $this->cache->put($this->callKey($toolCallId), $ids, self::KEPT_SECONDS_LIMIT);
+        $this->cache->putMany($values, self::KEPT_SECONDS_LIMIT);
     }
 
     /**

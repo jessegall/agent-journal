@@ -156,10 +156,9 @@ read_facts() {
     eval "$(jq -r "$HOOK_FACTS" "$1" 2> /dev/null)"
 }
 
-# Puts all that was found about the hook in one payload in one go: the files beside what was received named with-<what>,
-# what the driver's own reader finds in the end of the transcript, the branch, and what the driver reports elsewhere. A
-# context is full at the size the driver was started with, or at the window that reader found when that is smaller:
-#   merge_facts <what was received> <payload>
+# Puts all that was found about the hook in one payload: the files named with-<what>, what the driver's own reader finds in
+# the end of the transcript, the branch and what the driver reports elsewhere. A context is full at the size the driver was
+# started with, or at the window that reader found when that is smaller: merge_facts <what was received> <payload>
 merge_facts() {
     local received=$1 payload=$2 branch='' reader transcript=/dev/null reported line find_usage=''
     reader=${JOURNAL_CONTEXT_USAGE_READER:-/etc/journal/context-usage.jq}
@@ -438,7 +437,8 @@ follow_files() {
         PostToolUse*:Bash) ! end_call || scan_beside after "$(name_mark)" "$HOOK_FOLDER" ;;
         PostToolUse*:Edit | PostToolUse*:Write | PostToolUse*:NotebookEdit | PostToolUse*:apply_patch)
             if [ -n "${JOURNAL_SERVER_FOLDER:-}" ]; then
-                ! keep_call edit "$2" || scan_beside edited "$(name_mark)"
+                # Only a command that runs meanwhile would report the file as its own; the next one takes it as it is.
+                ! has_open_call || ! keep_call edit "$2" || scan_beside edited "$(name_mark)"
             else
                 scan_beside after "$(name_mark)" "$HOOK_FOLDER"
             fi
@@ -466,6 +466,15 @@ forget_calls() {
         [ -f "$call" ] || continue
         [ -f "${call%/*}/ended-${call##*/call-}" ] || rm -f "$call"
     done
+}
+
+# Whether a shell command of any agent on this machine still has to be looked at.
+has_open_call() {
+    local call
+    for call in "$JOURNAL_SERVER_FOLDER"/file-scan/call-*; do
+        [ ! -f "$call" ] || return 0
+    done
+    return 1
 }
 
 # Notes that the tool of the call ended, and fails for one that left no call as it only reads.

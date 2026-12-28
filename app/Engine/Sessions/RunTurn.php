@@ -234,7 +234,7 @@ final readonly class RunTurn
      */
     public function hasTaskAtWork(): bool
     {
-        return $this->run->hookCalls()->turnBounds()->newestFirst()->option()
+        return $this->run->hookCalls()->turnBounds()->newestNumberFirst()->option()
             ->filter(fn (DriverRunHookCall $call): bool => $this->run->hooks()->runsBesideTurn($call->payload))
             ->isDefined();
     }

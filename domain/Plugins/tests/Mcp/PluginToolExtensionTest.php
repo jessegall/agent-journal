@@ -4,29 +4,36 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Mcp;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Drivers\Contracts\ToolIndex;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Mcp\PluginToolExtension;
 use Domain\Plugins\Support\PluginToolRunner;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Tool;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(PluginToolExtension::class)]
 final class PluginToolExtensionTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsImportedReleases;
 
@@ -138,6 +145,36 @@ final class PluginToolExtensionTest extends EngineTestCase
 
         $this->assertFalse($this->responseOf($tool, $input)->isError());
         $this->assertDatabaseHas('plugin_check_runs', ['reach' => $reach->value]);
+    }
+
+    public function test_only_the_list_of_tools_reads_the_plugins_and_no_call_of_the_journals_own_tools(): void
+    {
+        $this->workInProject(self::PROJECT);
+
+        $this->dispatch(new CreateDriverRunCommand(
+            $this->agent->actorId(),
+            'inbox:chat',
+            DriverRun::hashOf('token'),
+            driver: StreamJsonDriver::class,
+            workingFolder: None::create(),
+        ));
+
+        $ask = fn (string $method, array $params): TestResponse => $this->withToken('token')->postJson('/agent/mcp/v1', [
+            'jsonrpc' => '2.0',
+            'id' => 1,
+            'method' => $method,
+            'params' => $params,
+        ])->assertOk();
+
+        $listed = $this->queriesOn('project_plugins', static fn (): TestResponse => $ask('tools/list', []));
+
+        $called = $this->queriesOn('project_plugins', static fn (): TestResponse => $ask('tools/call', [
+            'name' => 'overview_read',
+            'arguments' => [],
+        ]));
+
+        $this->assertNotSame([], $listed);
+        $this->assertSame([], $called);
     }
 
     /**

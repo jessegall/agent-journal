@@ -42,16 +42,29 @@ final class JournalServer extends Server
     }
 
     /**
-     * Gives the server's context with the engine's tools, those of every domain and those the domains add for the actor.
+     * Gives the server's context with the engine's tools and those of every domain.
      */
     #[Override]
     public function createContext(): ServerContext
     {
-        $index = Container::getInstance()->make(ToolIndex::class);
-
-        $this->tools = [...$index->classes(), ...$index->added()];
+        $this->tools = Container::getInstance()->make(ToolIndex::class)->classes();
 
         return parent::createContext();
+    }
+
+    /**
+     * Whether the request is about more than one of the journal's own tools: the list of all, or a tool a domain adds for
+     * the actor.
+     */
+    private static function needsAddedTools(JsonRpcRequest $request, ToolIndex $index): bool
+    {
+        if ($request->method === 'tools/list') {
+            return true;
+        }
+
+        $name = $request->get('name');
+
+        return $request->method === 'tools/call' && is_string($name) && $index->classNamed($name)->isEmpty();
     }
 
     /**
@@ -62,6 +75,14 @@ final class JournalServer extends Server
     #[Override]
     protected function runMethodHandle(JsonRpcRequest $request, ServerContext $context): iterable|JsonRpcResponse
     {
+        $index = Container::getInstance()->make(ToolIndex::class);
+
+        if (self::needsAddedTools($request, $index)) {
+            $this->tools = [...$index->classes(), ...$index->added()];
+
+            $context = parent::createContext();
+        }
+
         $response = parent::runMethodHandle($request, $context);
         $notice = Container::getInstance()->make(ToolListNotice::class);
 

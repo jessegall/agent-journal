@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Settings\Contracts\InstallationId;
+use Illuminate\Cache\Repository;
 use Override;
 
 /**
@@ -22,10 +23,22 @@ final readonly class VolumeDiskReader implements Contracts\VolumeDiskReader
      */
     private const string PROBE = '00000000000000000000000000';
 
+    /**
+     * Where the last size is kept.
+     */
+    private const string KEPT_KEY = 'docker.volume-disk';
+
+    /**
+     * For how many seconds a size counts as new, and for how many it is still given while a new one is measured after the
+     * work that asked. Measuring starts two containers, and those who ask hold a transaction open.
+     */
+    private const array KEPT_SECONDS = [60, 3600];
+
     public function __construct(
         private DockerService $docker,
         private DiskSpaceReader $disks,
         private InstallationId $installation,
+        private Repository $cache,
     ) {}
 
     /**
@@ -33,6 +46,18 @@ final readonly class VolumeDiskReader implements Contracts\VolumeDiskReader
      */
     #[Override]
     public function space(): DiskSpace
+    {
+        $kept = $this->cache->flexible(self::KEPT_KEY, self::KEPT_SECONDS, $this->measure(...));
+
+        return new DiskSpace($kept['totalBytes'], $kept['freeBytes']);
+    }
+
+    /**
+     * The space as it is now, as the cache keeps it.
+     *
+     * @return array{totalBytes: int, freeBytes: int}
+     */
+    private function measure(): array
     {
         $reservation = VolumeReservation::of(
             $this->installation->value(),
@@ -43,6 +68,11 @@ final readonly class VolumeDiskReader implements Contracts\VolumeDiskReader
 
         $probe = $this->docker->ensureVolume($reservation);
 
-        return $this->disks->read(MountSource::of($probe->name));
+        $space = $this->disks->read(MountSource::of($probe->name));
+
+        return [
+            'totalBytes' => $space->totalBytes,
+            'freeBytes' => $space->freeBytes,
+        ];
     }
 }

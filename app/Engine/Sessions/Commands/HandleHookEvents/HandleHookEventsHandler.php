@@ -9,7 +9,9 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\ShellCall;
 use App\Engine\Drivers\ToolUseReader;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\RecordHookCalls\RecordHookCallsCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\HookEvent;
@@ -17,7 +19,9 @@ use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\Hours\HandledHookTimer;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Lines\HookLineCache;
+use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use Generator;
 
@@ -36,6 +40,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         private ToolUseReader $toolUses,
         private HandledHookTimer $timer,
         private HookLineCache $lines,
+        private ShellSegmentCache $segments,
     ) {}
 
     /**
@@ -81,6 +86,10 @@ final readonly class HandleHookEventsHandler extends CommandHandler
 
         $observed = array_map($this->observedIn($run, ?), $events);
 
+        foreach ($observed as $hook) {
+            $this->keepSegments($run->actor_id, $hook->call);
+        }
+
         $this->commands->dispatch(new ListenHooksCommand($run->actor_id, array_column($observed, 'call')));
 
         return new RecordHookCallsCommand($run->id, $observed);
@@ -97,6 +106,27 @@ final readonly class HandleHookEventsHandler extends CommandHandler
             foreach ($event->line as $line) {
                 $this->lines->add($line);
             }
+        }
+    }
+
+    /**
+     * Keeps the parts of a shell line that runs in the wrapper already, so their times can be recorded.
+     */
+    private function keepSegments(string $actorId, HookCall $call): void
+    {
+        if ($call->givenSegments === []) {
+            return;
+        }
+
+        $folder = $call->workingFolder();
+
+        $segments = array_map(
+            static fn (WrappedSegmentData $segment): WrappedSegmentData => $segment->withoutFolders($folder),
+            $call->givenSegments,
+        );
+
+        foreach ($call->shellCall->flatMap(static fn (ShellCall $shell): Option => $shell->toolCallId) as $toolCallId) {
+            $this->segments->register($actorId, $toolCallId, $segments);
         }
     }
 

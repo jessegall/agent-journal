@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\Contracts\ToolIndex;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
@@ -13,9 +14,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Hours\HookTimer;
-use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Contracts\ShellLineReader;
-use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
@@ -131,13 +130,12 @@ final class ShellLineState extends ActorState implements ToolRuleSource
      * wrapper.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ShellLineRewrite|ShellLineProof|OnDelivery|RecordShellSegmentsCommand|StartWithHook|StateResponse>
+     * @return Generator<mixed, ShellLineRewrite|ShellLineProof|OnDelivery|StartWithHook|StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
     {
         if ($call->hasResponse()) {
-            yield from $this->keepGivenSegments($call);
             yield from $this->learnGivenLine($call);
 
             return;
@@ -207,30 +205,6 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Keeps the parts of a line that runs in the wrapper already, so their times can be recorded.
-     *
-     * @param  HookCall  $call
-     * @return Generator<mixed, RecordShellSegmentsCommand>
-     */
-    private function keepGivenSegments(HookCall $call): Generator
-    {
-        if ($call->givenSegments === []) {
-            return;
-        }
-
-        $folder = $call->workingFolder();
-
-        $segments = array_map(
-            static fn (WrappedSegmentData $segment): WrappedSegmentData => $segment->withoutFolders($folder),
-            $call->givenSegments,
-        );
-
-        foreach ($call->shellCall->flatMap(static fn (ShellCall $shell): Option => $shell->toolCallId) as $toolCallId) {
-            yield new RecordShellSegmentsCommand($this->actorId, $toolCallId, $segments);
-        }
-    }
-
-    /**
      * Has the agent say what the unknown commands of a line do that ran already; a refused line taught nothing.
      *
      * @param  HookCall  $call
@@ -238,12 +212,12 @@ final class ShellLineState extends ActorState implements ToolRuleSource
      */
     private function learnGivenLine(HookCall $call): Generator
     {
-        foreach ($call->shellCall as $shell) {
-            $line = $this->reader->read($shell->command);
+        if ($call->givenDecision->is(HookDecision::Deny)) {
+            return;
+        }
 
-            if ($this->refusalOf($call, $line)->isEmpty()) {
-                yield from $this->unknownCommandsOf($line);
-            }
+        foreach ($call->shellCall as $shell) {
+            yield from $this->unknownCommandsOf($this->reader->read($shell->command));
         }
     }
 

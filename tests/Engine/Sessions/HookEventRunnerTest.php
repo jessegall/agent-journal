@@ -19,6 +19,7 @@ use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -187,7 +188,23 @@ final class HookEventRunnerTest extends EngineTestCase
         $agent = new PlayedAgent($run->id, 7);
 
         for ($number = 1; $number <= $count; $number++) {
-            $event = new HookEvent((string) Str::ulid(), $run->id, $agent->nextHook(), HookResponse::neutral());
+            $payload = $agent->nextHook();
+            $segments = [];
+
+            if ($payload['hook_event_name'] === HookType::ToolRequested->value && $payload['tool_name'] === 'Bash') {
+                $segments[] = WrappedSegmentData::from([
+                    'id' => (string) Str::ulid(),
+                    'text' => $payload['tool_input']['command'],
+                ]);
+            }
+
+            $event = new HookEvent(
+                (string) Str::ulid(),
+                $run->id,
+                $payload,
+                HookResponse::neutral(),
+                segments: $segments,
+            );
 
             $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
         }

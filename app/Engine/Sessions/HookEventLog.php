@@ -16,6 +16,7 @@ use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
 use stdClass;
 
 /**
@@ -78,6 +79,26 @@ final readonly class HookEventLog
         $waiting = $this->waiting()->where('actor_id', $actorId)->orderBy('id')->limit($most)->get();
 
         return self::triedTogether($waiting)->map($this->eventIn(...))->values()->all();
+    }
+
+    /**
+     * The hooks of the actor's run that wait, the last that came on top. Each is decrypted only once it is looked at.
+     *
+     * @param  string  $actorId
+     * @param  string  $runId
+     * @param  int  $most
+     * @return LazyCollection<int, HookEvent>
+     */
+    public function newestOf(string $actorId, string $runId, int $most): LazyCollection
+    {
+        return $this->waiting()
+            ->where('actor_id', $actorId)
+            ->where('run_id', $runId)
+            ->orderByDesc('id')
+            ->limit($most)
+            ->get()
+            ->lazy()
+            ->map($this->eventIn(...));
     }
 
     /**

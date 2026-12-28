@@ -36,9 +36,10 @@ final readonly class ServedRequestRecorder
     private const string LIVE_SIGN_IN_PATHS = 'broadcasting/*';
 
     /**
-     * How long a poll may take. The quick empty answers to polls are left out, so failures and slow ones stand out.
+     * From how long on a request nobody asked for is kept. The quick good ones are left out, so failures and slow ones
+     * stand out.
      */
-    private const int SLOW_POLL_MS = 1000;
+    private const int SLOW_MS = 1000;
 
     /**
      * The most characters of a method and a path the log keeps.
@@ -78,13 +79,17 @@ final readonly class ServedRequestRecorder
             return;
         }
 
-        $data = self::dataOf($request, $response, $startedAt);
+        $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
 
-        $this->countForTerminal($request, $data->durationMs);
+        $this->countForTerminal($request, $durationMs);
 
-        if (self::isHealthyPoll($request, $response, $data)) {
+        $needsNoRecord = self::isGoodPoll($request, $response) || self::isGoodReload($request, $response);
+
+        if ($needsNoRecord && $durationMs < self::SLOW_MS) {
             return;
         }
+
+        $data = self::dataOf($request, $response, $durationMs);
 
         $this->commands->dispatch(
             new RecordServedRequestCommand($data, $request->attributes->get(self::class.'.actor')),
@@ -118,17 +123,19 @@ final readonly class ServedRequestRecorder
     }
 
     /**
-     * Whether the request is a poll that was answered at once with nothing.
+     * Whether the request is a poll that was answered with nothing.
      */
-    private static function isHealthyPoll(
-        Request $request,
-        HttpFoundation\Response $response,
-        RecordServedRequestData $data,
-    ): bool {
-        $isQuickEmptyAnswer = $response->getStatusCode() === HttpFoundation\Response::HTTP_NO_CONTENT
-            && $data->durationMs < self::SLOW_POLL_MS;
+    private static function isGoodPoll(Request $request, HttpFoundation\Response $response): bool
+    {
+        return $response->getStatusCode() === HttpFoundation\Response::HTTP_NO_CONTENT && PolledRoute::isReached($request);
+    }
 
-        return $isQuickEmptyAnswer && PolledRoute::isReached($request);
+    /**
+     * Whether an open page read something again by itself and got it.
+     */
+    private static function isGoodReload(Request $request, HttpFoundation\Response $response): bool
+    {
+        return $request->isMethod('GET') && $response->isSuccessful() && RecordActorSign::isAutomatic($request);
     }
 
     /**
@@ -136,17 +143,16 @@ final readonly class ServedRequestRecorder
      *
      * @param  Request  $request
      * @param  HttpFoundation\Response  $response
-     * @param  float  $startedAt
+     * @param  int  $durationMs
      * @return RecordServedRequestData
      */
     private static function dataOf(
         Request $request,
         HttpFoundation\Response $response,
-        float $startedAt,
+        int $durationMs,
     ): RecordServedRequestData {
         $method = Str::substr($request->method(), 0, self::METHOD_LIMIT);
         $path = Str::substr(self::pathOf($request), 0, self::PATH_LIMIT);
-        $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
 
         return RecordServedRequestData::new(
             method: $method,
