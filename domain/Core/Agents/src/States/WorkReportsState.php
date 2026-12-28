@@ -11,8 +11,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -26,6 +24,7 @@ use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
@@ -62,7 +61,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     public array $replies = [];
 
     public function __construct(
-        private readonly DriverRunStore $runs,
+        private readonly WalkedAgentReader $walked,
         private readonly InboxesApi $inboxes,
         private readonly ActorResolver $actors,
     ) {}
@@ -219,7 +218,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
      */
     private function isTurnOfSubject(): bool
     {
-        return $this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open())
+        return $this->walked->openRunOf($this->actorId)
             ->filter($this->isForSubject(...))
             ->isDefined();
     }

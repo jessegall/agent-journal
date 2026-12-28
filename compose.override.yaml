@@ -97,7 +97,7 @@ services:
                 "php",
                 "artisan",
                 "queue:work",
-                "--sleep=3",
+                "--sleep=0",
                 "--tries=3",
                 "--backoff=5",
             ]
@@ -159,7 +159,7 @@ services:
                 "images",
                 "--tries=1",
                 "--timeout=1830",
-                "--sleep=1",
+                "--sleep=0",
             ]
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
@@ -181,7 +181,7 @@ services:
                 "long",
                 "--tries=1",
                 "--timeout=1830",
-                "--sleep=1",
+                "--sleep=0",
             ]
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
@@ -203,7 +203,7 @@ services:
                 "signins",
                 "--tries=1",
                 "--timeout=1830",
-                "--sleep=1",
+                "--sleep=0",
             ]
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app

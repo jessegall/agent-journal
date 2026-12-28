@@ -26,6 +26,7 @@ const emit = defineEmits<{
 // ----------[ State ]----------
 
 const isOpen = ref(false);
+const wasOpened = ref(false);
 
 // ----------[ Computed ]----------
 
@@ -52,6 +53,13 @@ const searchCount = computed(() => {
         results: translate(words, { count: total }),
     });
 });
+
+// ----------[ Methods ]----------
+
+function toggle(): void {
+    isOpen.value = !isOpen.value;
+    wasOpened.value = true;
+}
 </script>
 
 <template>
@@ -61,7 +69,7 @@ const searchCount = computed(() => {
                 class="flex min-h-6 w-full min-w-0 items-center gap-1.75 rounded-sm text-left text-badge text-text-3 hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:min-h-9"
                 :aria-expanded="isOpen"
                 data-chat-mark-group-toggle
-                @click="isOpen = !isOpen"
+                @click="toggle"
             >
                 <Icon name="search" :size="14" class="shrink-0" />
                 <span class="max-w-24 shrink-0 truncate">{{ marks[0].author.name }}</span>
@@ -76,7 +84,7 @@ const searchCount = computed(() => {
                 :text="count"
                 :aria-expanded="isOpen"
                 data-chat-mark-group-toggle
-                @click="isOpen = !isOpen"
+                @click="toggle"
             />
         </template>
         <FoldRegion :is-open="isOpen">
@@ -84,8 +92,10 @@ const searchCount = computed(() => {
                 class="mt-2 ml-1.5 flex min-w-0 flex-col gap-1.5 border-l border-line pl-3.5"
                 data-chat-mark-group-items
             >
-                <template v-for="mark in marks" :key="mark.id">
-                    <ChatMarkLine :mark="mark" @open="emit('open', mark)" />
+                <template v-if="wasOpened">
+                    <template v-for="mark in marks" :key="mark.id">
+                        <ChatMarkLine :mark="mark" @open="emit('open', mark)" />
+                    </template>
                 </template>
             </div>
         </FoldRegion>

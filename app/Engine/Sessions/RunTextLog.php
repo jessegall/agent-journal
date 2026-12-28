@@ -18,9 +18,6 @@ use App\Engine\Sessions\Dto\TurnTextPiece;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Closure;
-use Generator;
-use Illuminate\Cache\CacheManager;
-use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Str;
 use Override;
 
@@ -30,20 +27,29 @@ use Override;
 final readonly class RunTextLog implements Contracts\RunTextLog
 {
     /**
-     * How long the texts of a run are kept after the last piece, in seconds.
+     * What is known of the texts of a run, each part by its name: the pieces and the texts they make, how much of each
+     * stands in a message, what the driver told of them, when each was written, and what the last turn closed with.
      */
-    private const int KEPT_SECONDS_LIMIT = 86_400;
+    private const string PIECES = 'pieces';
+
+    private const string TEXTS = 'texts';
+
+    private const string LENGTHS = 'lengths';
+
+    private const string TOLD = 'told';
+
+    private const string TIMES = 'times';
+
+    private const string CLOSING = 'closing';
 
     /**
-     * How long a piece waits for another of the same run to be kept, and holds the lock at most.
+     * Which texts stay and which wait, the text of a stopped turn, and the name of the time since they were cleared.
      */
-    private const int STORE_SECONDS_LIMIT = 5;
+    private const string WAITING = 'waiting';
 
-    /**
-     * How long a hook waits to write the texts, in seconds. It holds rows of the database while it waits, which the one
-     * that writes now may need itself.
-     */
-    private const int WRITE_SECONDS_LIMIT = 1;
+    private const string STOPPED = 'stopped';
+
+    private const string PERIOD = 'period';
 
     /**
      * The form of a time that is compared as text.
@@ -51,11 +57,11 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private const string TIME_FORMAT = 'Y-m-d\TH:i:s.v\Z';
 
     /**
-     * What stands for a reported text that was added whole since.
+     * What stands for a reported text that was added whole since: a character no text of a driver holds.
      */
-    private const string AWAITED_NO_LONGER = '';
+    private const string AWAITED_NO_LONGER = "\0";
 
-    public function __construct(private CacheManager $cache, private Journal $journal) {}
+    public function __construct(private RunTextParts $kept, private Journal $journal) {}
 
     /**
      * {@inheritDoc}
@@ -67,21 +73,15 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             return;
         }
 
-        $texts = $this->writtenIn($origin);
-        $text = $texts[$piece->textId];
-        $isInMessage = ($this->lengthsInMessagesOf($origin)[$piece->textId] ?? 0) === strlen($text);
+        $number = $this->kept->look($origin, fn (): Option => $this->shownNumberOf($origin, $piece->textId));
 
-        if ($isInMessage || ! MessageKeyFilter::allows($text)) {
-            return;
-        }
+        foreach ($number as $place) {
+            foreach (Option::fromValue($piece->words) as $words) {
+                $next = new TurnTextPiece(DriverTextType::Reply, $place, $piece->index + 1, $words);
 
-        $number = (int) array_search($piece->textId, array_keys($texts), true) + 1;
-
-        foreach (Option::fromValue($piece->words) as $words) {
-            $next = new TurnTextPiece(DriverTextType::Reply, $number, $piece->index + 1, $words);
-
-            foreach ($this->receivers() as $receiver) {
-                $receiver->receive($origin, $next);
+                foreach ($this->receivers() as $receiver) {
+                    $receiver->receive($origin, $next);
+                }
             }
         }
     }
@@ -101,11 +101,12 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function textsOf(RunOrigin $origin): array
     {
-        // The driver may show the words a turn closed with only after the turn ended.
-        $closingWords = $this->cache->get(self::closingKeyOf($origin), '');
-        $open = array_diff($this->filledTextsOf($origin), [$closingWords]);
+        return $this->kept->look($origin, function () use ($origin): array {
+            // The driver may show the words a turn closed with only after the turn ended.
+            $open = array_diff($this->filledTextsOf($origin), [...$this->closingWordsOf($origin)]);
 
-        return array_values($open);
+            return array_values($open);
+        });
     }
 
     /**
@@ -119,7 +120,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         Option $reportedAt = new None(),
         Option $calledAt = new None(),
     ): void {
-        $this->whileFree($origin, function () use ($origin, $reported, $isWork, $reportedAt, $calledAt): void {
+        $this->kept->change($origin, function () use ($origin, $reported, $isWork, $reportedAt, $calledAt): void {
             $before = $this->waitingIn($origin);
 
             foreach (array_keys(array_diff_key($reported, $before->reported)) as $textId) {
@@ -149,7 +150,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function noteStop(RunOrigin $origin, CarbonImmutable $stoppedAt): void
     {
-        $this->whileFree($origin, function () use ($origin, $stoppedAt): void {
+        $this->kept->change($origin, function () use ($origin, $stoppedAt): void {
             $this->keepWaiting($origin, $this->waitingIn($origin)->withStop(self::timeOf($stoppedAt)));
         });
     }
@@ -160,7 +161,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function noteReply(RunOrigin $origin, array $reported, Option $calledAt = new None()): void
     {
-        $this->whileFree($origin, function () use ($origin, $reported, $calledAt): void {
+        $this->kept->change($origin, function () use ($origin, $reported, $calledAt): void {
             $this->keepWaiting($origin, $this->waitingIn($origin)->withReported($reported));
 
             $waiting = $this->waitingIn($origin);
@@ -181,7 +182,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function noteReport(RunOrigin $origin, array $reported, Option $calledAt = new None()): void
     {
-        $this->whileFree($origin, function () use ($origin, $reported, $calledAt): void {
+        $this->kept->change($origin, function () use ($origin, $reported, $calledAt): void {
             $this->keepWaiting($origin, $this->waitingIn($origin)->withReported($reported));
 
             $this->markWritten($origin, $this->textsOf($origin));
@@ -198,10 +199,10 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function letGo(RunOrigin $origin, string $closingWords): void
     {
-        $this->whileFree($origin, function () use ($origin, $closingWords): void {
+        $this->kept->change($origin, function () use ($origin, $closingWords): void {
             $this->markWritten($origin, $this->textsEqualTo($closingWords, $origin));
 
-            $this->cache->put(self::closingKeyOf($origin), trim($closingWords), self::KEPT_SECONDS_LIMIT);
+            $this->kept->put($origin, self::CLOSING, trim($closingWords));
         });
     }
 
@@ -211,7 +212,9 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function stayingTextsOf(RunOrigin $origin): array
     {
-        return $this->waitingIn($origin)->stayingOf($this->textsOf($origin));
+        return $this->kept->look($origin, function () use ($origin): array {
+            return $this->waitingIn($origin)->stayingOf($this->textsOf($origin));
+        });
     }
 
     /**
@@ -229,19 +232,21 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function writtenAtOf(RunOrigin $origin, string $text): Option
     {
-        $known = array_filter(
-            [...$this->waitingIn($origin)->reported, ...$this->unwrittenIn($origin)],
-            static fn (string $other): bool => self::isSameText(trim($other), $text),
-        );
+        return $this->kept->look($origin, function () use ($origin, $text): Option {
+            $known = array_filter(
+                [...$this->waitingIn($origin)->reported, ...$this->unwrittenIn($origin)],
+                static fn (string $other): bool => self::isSameText(trim($other), $text),
+            );
 
-        $times = array_intersect_key($this->cache->get(self::timesKeyOf($origin), []), $known);
+            $times = array_intersect_key($this->kept->part($origin, self::TIMES, []), $known);
 
-        if ($times === []) {
-            return new None();
-        }
+            if ($times === []) {
+                return new None();
+            }
 
-        // Words the agent wrote more than once belong to the last time it did.
-        return new Some(CarbonImmutable::parse(max($times)));
+            // Words the agent wrote more than once belong to the last time it did.
+            return new Some(CarbonImmutable::parse(max($times)));
+        });
     }
 
     /**
@@ -250,29 +255,25 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function writeUnwritten(RunOrigin $origin, Closure $write): void
     {
-        $lock = $this->cache->lock(self::piecesKeyOf($origin).':lock', self::STORE_SECONDS_LIMIT);
+        $since = $this->waitingIn($origin)->since()->map(CarbonImmutable::parse(...));
 
-        $lock->block(self::STORE_SECONDS_LIMIT, function () use ($origin, $write): void {
-            $since = $this->waitingIn($origin)->since()->map(CarbonImmutable::parse(...));
+        $texts = $this->textsOf($origin);
 
-            $texts = $this->textsOf($origin);
+        foreach ($texts as $text) {
+            $writtenAt = $this->writtenAtOf($origin, $text)->orElse($since);
+            $key = $this->sendKeyOf($origin, [$text]);
 
-            foreach ($texts as $text) {
-                $writtenAt = $this->writtenAtOf($origin, $text)->orElse($since);
-                $key = $this->sendKeyOf($origin, [$text]);
-
-                if (! $write($text, $writtenAt, $key)) {
-                    continue;
-                }
-
-                // The lines that still come in after a stop belong to the last text.
-                if ($text === array_last($texts)) {
-                    $this->noteStoppedMessage($origin, [$text], $key, $writtenAt);
-                }
-
-                $this->markWritten($origin, [$text]);
+            if (! $write($text, $writtenAt, $key)) {
+                continue;
             }
-        });
+
+            // The lines that still come in after a stop belong to the last text.
+            if ($text === array_last($texts)) {
+                $this->noteStoppedMessage($origin, [$text], $key, $writtenAt);
+            }
+
+            $this->markWritten($origin, [$text]);
+        }
     }
 
     /**
@@ -281,43 +282,18 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function sendKeyOf(RunOrigin $origin, array $texts): string
     {
-        $open = $this->unwrittenIn($origin) + $this->newOf($origin);
-        $firstText = array_first($texts);
-        $openId = array_find_key($open, static fn (string $text): bool => $text === $firstText);
-        $textId = Option::fromValue($openId)->getOrElse($firstText);
-        $start = Option::fromArraysValue($this->lengthsInMessagesOf($origin), $textId)->getOrElse(0);
-
         // The driver may give its texts the same ids again after they were cleared.
-        $period = $this->cache->remember(
-            self::periodKeyOf($origin),
-            self::KEPT_SECONDS_LIMIT,
-            static fn (): string => (string) Str::ulid(),
-        );
+        $period = $this->periodOf($origin);
 
-        return hash('sha256', "{$period}:{$textId}:{$start}");
-    }
+        return $this->kept->look($origin, function () use ($origin, $texts, $period): string {
+            $open = $this->unwrittenIn($origin) + $this->newOf($origin);
+            $firstText = array_first($texts);
+            $openId = array_find_key($open, static fn (string $text): bool => $text === $firstText);
+            $textId = Option::fromValue($openId)->getOrElse($firstText);
+            $start = $this->lengthInMessageOf($origin, $textId);
 
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function whileLocked(RunOrigin $origin, Closure $steps): Generator
-    {
-        $lock = $this->cache->lock(self::piecesKeyOf($origin).':lock', self::STORE_SECONDS_LIMIT);
-
-        try {
-            $lock->block(self::WRITE_SECONDS_LIMIT);
-        } catch (LockTimeoutException) {
-            return false;
-        }
-
-        try {
-            yield from $steps();
-        } finally {
-            $lock->release();
-        }
-
-        return true;
+            return hash('sha256', "{$period}:{$textId}:{$start}");
+        });
     }
 
     /**
@@ -326,22 +302,24 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function markWritten(RunOrigin $origin, array $texts): void
     {
-        $waiting = $this->waitingIn($origin);
-        $new = $this->newOf($origin);
-        $awaited = array_intersect($new, $texts);
+        $this->kept->change($origin, function () use ($origin, $texts): void {
+            $waiting = $this->waitingIn($origin);
+            $new = $this->newOf($origin);
+            $awaited = array_intersect($new, $texts);
 
-        $written = array_intersect($this->unwrittenIn($origin), $texts);
-        $wholeTexts = array_intersect_key($this->writtenIn($origin), $written);
-        $lengths = [...$this->lengthsInMessagesOf($origin), ...array_map(strlen(...), $wholeTexts)];
+            $written = array_intersect($this->unwrittenIn($origin), $texts);
+            $wholeTexts = array_intersect_key($this->writtenIn($origin), $written);
+            $lengths = [...$this->lengthsInMessagesOf($origin), ...array_map(strlen(...), $wholeTexts)];
 
-        $shownIds = array_keys(array_diff_key($waiting->reported, $new));
-        $known = array_fill_keys($shownIds, self::AWAITED_NO_LONGER);
-        $reported = [...$known, ...$this->toldOf($origin), ...$awaited];
+            $shownIds = array_keys(array_diff_key($waiting->reported, $new));
+            $known = array_fill_keys($shownIds, self::AWAITED_NO_LONGER);
+            $reported = [...$known, ...$this->toldOf($origin), ...$awaited];
 
-        $this->cache->put(self::lengthsKeyOf($origin), $lengths, self::KEPT_SECONDS_LIMIT);
-        $this->cache->put(self::toldKeyOf($origin), $reported, self::KEPT_SECONDS_LIMIT);
+            $this->kept->put($origin, self::LENGTHS, $lengths);
+            $this->kept->put($origin, self::TOLD, $reported);
 
-        $this->keepWaiting($origin, $waiting->afterWrite($texts));
+            $this->keepWaiting($origin, $waiting->afterWrite($texts));
+        });
 
         $this->forgetShown($origin);
     }
@@ -352,7 +330,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function lengthsInMessagesOf(RunOrigin $origin): array
     {
-        return $this->cache->get(self::lengthsKeyOf($origin), []);
+        return $this->kept->part($origin, self::LENGTHS, []);
     }
 
     /**
@@ -361,23 +339,25 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function unwrittenPartOf(RunOrigin $origin, string $closingWords): string
     {
-        $texts = $this->writtenIn($origin);
+        return $this->kept->look($origin, function () use ($origin, $closingWords): string {
+            $texts = $this->writtenIn($origin);
 
-        if ($texts === []) {
-            return $closingWords;
-        }
+            if ($texts === []) {
+                return $closingWords;
+            }
 
-        $length = $this->lengthsInMessagesOf($origin)[array_key_last($texts)] ?? 0;
-        $start = substr(array_last($texts), 0, $length);
-        $written = trim($start);
+            $length = $this->lengthInMessageOf($origin, array_key_last($texts));
+            $start = substr(array_last($texts), 0, $length);
+            $written = trim($start);
 
-        if (! str_starts_with($closingWords, $written)) {
-            return $closingWords;
-        }
+            if (! str_starts_with($closingWords, $written)) {
+                return $closingWords;
+            }
 
-        $rest = substr($closingWords, strlen($written));
+            $rest = substr($closingWords, strlen($written));
 
-        return trim($rest);
+            return trim($rest);
+        });
     }
 
     /**
@@ -386,14 +366,19 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function clear(RunOrigin $origin): void
     {
-        $this->cache->forget(self::keyOf($origin));
-        $this->cache->forget(self::piecesKeyOf($origin));
-        $this->cache->forget(self::lengthsKeyOf($origin));
-        $this->cache->forget(self::toldKeyOf($origin));
-        $this->cache->forget(self::periodKeyOf($origin));
-        $this->cache->forget(self::timesKeyOf($origin));
+        $this->kept->change($origin, function () use ($origin): void {
+            $this->kept->forget(
+                $origin,
+                self::TEXTS,
+                self::PIECES,
+                self::LENGTHS,
+                self::TOLD,
+                self::PERIOD,
+                self::TIMES,
+            );
 
-        $this->keepWaiting($origin, $this->waitingIn($origin)->afterTurn());
+            $this->keepWaiting($origin, $this->waitingIn($origin)->afterTurn());
+        });
 
         $this->forgetShown($origin);
     }
@@ -406,7 +391,25 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     {
         $this->clear($origin);
 
-        $this->cache->put(self::closingKeyOf($origin), trim($closingWords), self::KEPT_SECONDS_LIMIT);
+        $this->kept->put($origin, self::CLOSING, trim($closingWords));
+    }
+
+    /**
+     * The place of the text among those of the run, from 1; none for one that is not shown, as it stands in a message
+     * whole or holds an access key.
+     *
+     * @param  RunOrigin  $origin
+     * @param  string  $textId
+     * @return Option<int>
+     */
+    private function shownNumberOf(RunOrigin $origin, string $textId): Option
+    {
+        $texts = $this->writtenIn($origin);
+        $length = $this->lengthInMessageOf($origin, $textId);
+
+        return Option::fromArraysValue($texts, $textId)
+            ->filter(static fn (string $text): bool => $length !== strlen($text) && MessageKeyFilter::allows($text))
+            ->map(static fn (): int => (int) array_search($textId, array_keys($texts), true) + 1);
     }
 
     /**
@@ -442,8 +445,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         $added = array_filter($addedTexts, self::isWritten(...));
         $unknown = array_diff_key($reported, $this->toldOf($origin));
         $texts = array_filter(array_map(trim(...), $unknown), self::isWritten(...));
-        $closingWords = $this->cache->get(self::closingKeyOf($origin), '');
-        $open = array_diff($texts, [$closingWords]);
+        $open = array_diff($texts, [...$this->closingWordsOf($origin)]);
 
         $addedAlready = array_filter($open, self::startsWithAny(?, $added));
 
@@ -479,11 +481,10 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      */
     private function unwrittenIn(RunOrigin $origin): array
     {
-        $lengths = $this->lengthsInMessagesOf($origin);
         $unwritten = [];
 
         foreach ($this->writtenIn($origin) as $textId => $text) {
-            $rest = substr($text, $lengths[$textId] ?? 0);
+            $rest = substr($text, $this->lengthInMessageOf($origin, $textId));
 
             $unwritten[$textId] = trim($rest);
         }
@@ -523,20 +524,6 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     }
 
     /**
-     * Goes through the change while no one else writes the texts of the run and no new piece comes in; skips it when that
-     * takes too long, so no tool waits for it.
-     *
-     * @param  RunOrigin  $origin
-     * @param  Closure(): void  $change
-     */
-    private function whileFree(RunOrigin $origin, Closure $change): void
-    {
-        foreach ($this->whileLocked($origin, static fn (): array => [$change]) as $step) {
-            $step();
-        }
-    }
-
-    /**
      * Keeps that the whole text stands in a message.
      */
     private function keepLength(RunOrigin $origin, string $textId, string $text): void
@@ -546,7 +533,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             $textId => strlen($text),
         ];
 
-        $this->cache->put(self::lengthsKeyOf($origin), $lengths, self::KEPT_SECONDS_LIMIT);
+        $this->kept->put($origin, self::LENGTHS, $lengths);
     }
 
     /**
@@ -584,8 +571,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
 
         $id = array_find_key(
             $told,
-            static fn (string $whole): bool => Option::fromValue($whole)->isDefined()
-                && str_starts_with($whole, trim($text)),
+            static fn (string $whole): bool => str_starts_with($whole, trim($text)),
         );
 
         if ($id === null) {
@@ -597,7 +583,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         if ($told[$id] === trim($text)) {
             $told[$id] = self::AWAITED_NO_LONGER;
 
-            $this->cache->put(self::toldKeyOf($origin), $told, self::KEPT_SECONDS_LIMIT);
+            $this->kept->put($origin, self::TOLD, $told);
         }
     }
 
@@ -618,7 +604,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function awaitLastLines(RunOrigin $origin, CarbonImmutable $stoppedAt): void
     {
-        $this->whileFree($origin, function () use ($origin, $stoppedAt): void {
+        $this->kept->change($origin, function () use ($origin, $stoppedAt): void {
             $this->settleStoppedText($origin, isWritten: false);
 
             $this->keepStoppedText($origin, StoppedTextData::from(['stoppedAt' => $stoppedAt->toISOString()]));
@@ -635,27 +621,29 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         string $key,
         Option $writtenAt = new None(),
     ): void {
-        $last = array_last($texts);
-        $textId = array_find_key($this->unwrittenIn($origin), static fn (string $text): bool => $text === $last);
+        $this->kept->change($origin, function () use ($origin, $texts, $key, $writtenAt): void {
+            $last = array_last($texts);
+            $textId = array_find_key($this->unwrittenIn($origin), static fn (string $text): bool => $text === $last);
 
-        if ($textId === null) {
-            return;
-        }
+            if ($textId === null) {
+                return;
+            }
 
-        $textsBefore = array_slice($texts, 0, -1);
-        $start = $this->lengthsInMessagesOf($origin)[$textId] ?? 0;
-        $pieces = $this->cache->get(self::piecesKeyOf($origin), [])[$textId];
+            $textsBefore = array_slice($texts, 0, -1);
+            $start = $this->lengthInMessageOf($origin, $textId);
+            $pieces = $this->kept->part($origin, self::PIECES, [])[$textId];
 
-        $time = $writtenAt->map(self::timeOf(...));
+            $time = $writtenAt->map(self::timeOf(...));
 
-        $awaiting = $this->stoppedTextOf($origin)
-            ->filter(static fn (StoppedTextData $stopped): bool => $stopped->key->isEmpty());
+            $awaiting = $this->stoppedTextOf($origin)
+                ->filter(static fn (StoppedTextData $stopped): bool => $stopped->key->isEmpty());
 
-        foreach ($awaiting as $stopped) {
-            $written = $stopped->inMessage($key, (string) $textId, $textsBefore, $start, $pieces, $time);
+            foreach ($awaiting as $stopped) {
+                $written = $stopped->inMessage($key, (string) $textId, $textsBefore, $start, $pieces, $time);
 
-            $this->keepStoppedText($origin, $written);
-        }
+                $this->keepStoppedText($origin, $written);
+            }
+        });
     }
 
     /**
@@ -664,7 +652,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function stoppedTextOf(RunOrigin $origin): Option
     {
-        return Option::fromValue($this->cache->get(self::stoppedKeyOf($origin)))->map(StoppedTextData::from(...));
+        return Option::fromValue($this->kept->part($origin, self::STOPPED, null))->map(StoppedTextData::from(...));
     }
 
     /**
@@ -673,22 +661,24 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function settleStoppedText(RunOrigin $origin, bool $isWritten): void
     {
-        $open = $this->stoppedTextOf($origin)
-            ->filterNot(static fn (StoppedTextData $stopped): bool => $stopped->isSettled);
+        $this->kept->change($origin, function () use ($origin, $isWritten): void {
+            $open = $this->stoppedTextOf($origin)
+                ->filterNot(static fn (StoppedTextData $stopped): bool => $stopped->isSettled);
 
-        foreach ($open as $stopped) {
-            if ($isWritten) {
-                $stopped = $stopped->writtenWhole();
-            }
+            foreach ($open as $stopped) {
+                if ($isWritten) {
+                    $stopped = $stopped->writtenWhole();
+                }
 
-            $this->keepStoppedText($origin, $stopped->settled());
+                $this->keepStoppedText($origin, $stopped->settled());
 
-            foreach ($stopped->textId as $textId) {
-                if ($this->isGivenBack($origin, $textId, $stopped)) {
-                    $this->giveBack($origin, $textId, $stopped);
+                foreach ($stopped->textId as $textId) {
+                    if ($this->isGivenBack($origin, $textId, $stopped)) {
+                        $this->giveBack($origin, $textId, $stopped);
+                    }
                 }
             }
-        }
+        });
     }
 
     /**
@@ -709,15 +699,15 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      */
     private function giveBack(RunOrigin $origin, string $textId, StoppedTextData $stopped): void
     {
-        $pieces = $this->cache->get(self::piecesKeyOf($origin), []);
+        $pieces = $this->kept->part($origin, self::PIECES, []);
         $texts = $this->writtenIn($origin);
 
         $pieces[$textId] = $stopped->pieces;
 
         $texts[$textId] = $stopped->lastText();
 
-        $this->cache->put(self::piecesKeyOf($origin), $pieces, self::KEPT_SECONDS_LIMIT);
-        $this->cache->put(self::keyOf($origin), $texts, self::KEPT_SECONDS_LIMIT);
+        $this->kept->put($origin, self::PIECES, $pieces);
+        $this->kept->put($origin, self::TEXTS, $texts);
 
         $this->keepLength($origin, $textId, substr($stopped->lastText(), 0, $stopped->writtenLength));
     }
@@ -727,15 +717,19 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      */
     private function keepStoppedText(RunOrigin $origin, StoppedTextData $stopped): void
     {
-        $this->cache->put(self::stoppedKeyOf($origin), $stopped->toArray(), self::KEPT_SECONDS_LIMIT);
+        $this->kept->put($origin, self::STOPPED, $stopped->toArray());
     }
 
     /**
-     * The cache key of the text of the stopped turn, which stays when the texts of the run are cleared.
+     * The name of the time since the texts of the run were cleared, made when it is first asked for.
      */
-    private static function stoppedKeyOf(RunOrigin $origin): string
+    private function periodOf(RunOrigin $origin): string
     {
-        return "run-texts-stopped:{$origin->runId}";
+        if ($this->kept->part($origin, self::PERIOD, null) === null) {
+            $this->kept->put($origin, self::PERIOD, (string) Str::ulid());
+        }
+
+        return $this->kept->part($origin, self::PERIOD, $origin->runId);
     }
 
     /**
@@ -766,18 +760,37 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      */
     private function writtenIn(RunOrigin $origin): array
     {
-        return $this->cache->get(self::keyOf($origin), []);
+        return $this->kept->part($origin, self::TEXTS, []);
     }
 
     /**
-     * The texts the driver reported, by its id of each; empty for one that is awaited no longer.
+     * The words the last turn closed with; none before one did.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<string>
+     */
+    private function closingWordsOf(RunOrigin $origin): Option
+    {
+        return Option::fromValue($this->kept->part($origin, self::CLOSING, []));
+    }
+
+    /**
+     * How much of the text stands in a message; 0 for one that stands in none.
+     */
+    private function lengthInMessageOf(RunOrigin $origin, string $textId): int
+    {
+        return Option::fromArraysValue($this->lengthsInMessagesOf($origin), $textId)->getOrElse(0);
+    }
+
+    /**
+     * The texts the driver reported, by its id of each, with a mark for one that is awaited no longer.
      *
      * @param  RunOrigin  $origin
      * @return array<string, string>
      */
     private function toldOf(RunOrigin $origin): array
     {
-        return $this->cache->get(self::toldKeyOf($origin), []);
+        return $this->kept->part($origin, self::TOLD, []);
     }
 
     /**
@@ -785,7 +798,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      */
     private function waitingIn(RunOrigin $origin): WaitingTextsData
     {
-        return WaitingTextsData::from($this->cache->get(self::waitingKeyOf($origin), []));
+        return WaitingTextsData::from($this->kept->part($origin, self::WAITING, []));
     }
 
     /**
@@ -793,63 +806,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      */
     private function keepWaiting(RunOrigin $origin, WaitingTextsData $waiting): void
     {
-        $this->cache->put(self::waitingKeyOf($origin), $waiting->toArray(), self::KEPT_SECONDS_LIMIT);
-    }
-
-    /**
-     * The cache key of which texts of the run stay and which wait.
-     */
-    private static function waitingKeyOf(RunOrigin $origin): string
-    {
-        return "run-texts-waiting:{$origin->runId}";
-    }
-
-    /**
-     * The cache key of the name of the time since the texts were cleared last.
-     */
-    private static function periodKeyOf(RunOrigin $origin): string
-    {
-        return "run-texts-period:{$origin->runId}";
-    }
-
-    /**
-     * The cache key of what the run's last turn closed with.
-     */
-    private static function closingKeyOf(RunOrigin $origin): string
-    {
-        return "run-texts-closing:{$origin->runId}";
-    }
-
-    /**
-     * The cache key of the texts the driver reported.
-     */
-    private static function toldKeyOf(RunOrigin $origin): string
-    {
-        return "run-texts-told:{$origin->runId}";
-    }
-
-    /**
-     * The cache key of how much of the texts of a run stands in messages.
-     */
-    private static function lengthsKeyOf(RunOrigin $origin): string
-    {
-        return "run-texts-written:{$origin->runId}";
-    }
-
-    /**
-     * The cache key of the texts of a run.
-     */
-    private static function keyOf(RunOrigin $origin): string
-    {
-        return "run-texts:{$origin->runId}";
-    }
-
-    /**
-     * The key of the pieces of the run's texts, by text and by their place in it.
-     */
-    private static function piecesKeyOf(RunOrigin $origin): string
-    {
-        return "run-text-pieces:{$origin->runId}";
+        $this->kept->put($origin, self::WAITING, $waiting->toArray());
     }
 
     /**
@@ -862,46 +819,56 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      */
     private function store(RunOrigin $origin, RunTextPieceData $piece): bool
     {
-        $lock = $this->cache->lock(self::piecesKeyOf($origin).':lock', self::STORE_SECONDS_LIMIT);
+        $isNew = false;
 
-        return $lock->block(self::STORE_SECONDS_LIMIT, function () use ($origin, $piece): bool {
-            foreach ($this->stoppedTextOf($origin) as $stopped) {
-                if ($stopped->takes($piece)) {
-                    $this->keepStoppedText($origin, $stopped->withPiece($piece));
+        $this->kept->change($origin, function () use ($origin, $piece, &$isNew): void {
+            $isNew = $this->storeInPlace($origin, $piece);
+        });
 
-                    return false;
-                }
-            }
+        return $isNew;
+    }
 
-            $pieces = $this->cache->get(self::piecesKeyOf($origin), []);
+    /**
+     * Keeps the piece among what is known of the run, and says whether it is a new one.
+     */
+    private function storeInPlace(RunOrigin $origin, RunTextPieceData $piece): bool
+    {
+        foreach ($this->stoppedTextOf($origin) as $stopped) {
+            if ($stopped->takes($piece)) {
+                $this->keepStoppedText($origin, $stopped->withPiece($piece));
 
-            if (isset($pieces[$piece->textId][$piece->index])) {
                 return false;
             }
+        }
 
-            $pieces[$piece->textId][$piece->index] = $piece->words;
+        $pieces = $this->kept->part($origin, self::PIECES, []);
 
-            ksort($pieces[$piece->textId]);
+        if (isset($pieces[$piece->textId][$piece->index])) {
+            return false;
+        }
 
-            foreach ($piece->writtenMoment() as $moment) {
-                $this->keepWrittenAt($origin, $piece->textId, $moment);
-            }
+        $pieces[$piece->textId][$piece->index] = $piece->words;
 
-            $texts = $this->writtenIn($origin);
+        ksort($pieces[$piece->textId]);
 
-            $texts[$piece->textId] = implode($pieces[$piece->textId]);
+        foreach ($piece->writtenMoment() as $moment) {
+            $this->keepWrittenAt($origin, $piece->textId, $moment);
+        }
 
-            $this->cache->put(self::piecesKeyOf($origin), $pieces, self::KEPT_SECONDS_LIMIT);
-            $this->cache->put(self::keyOf($origin), $texts, self::KEPT_SECONDS_LIMIT);
+        $texts = $this->writtenIn($origin);
 
-            $this->noteTold($origin, $piece->textId, $texts[$piece->textId]);
+        $texts[$piece->textId] = implode($pieces[$piece->textId]);
 
-            foreach ($piece->writtenMoment() as $moment) {
-                $this->sortLate($origin, $piece->textId, $texts[$piece->textId], $moment);
-            }
+        $this->kept->put($origin, self::PIECES, $pieces);
+        $this->kept->put($origin, self::TEXTS, $texts);
 
-            return true;
-        });
+        $this->noteTold($origin, $piece->textId, $texts[$piece->textId]);
+
+        foreach ($piece->writtenMoment() as $moment) {
+            $this->sortLate($origin, $piece->textId, $texts[$piece->textId], $moment);
+        }
+
+        return true;
     }
 
     /**
@@ -912,7 +879,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      * @param  Option<CarbonInterface>  $reportedAt
      * @return Option<string>
      */
-    private function earliestTimeOf(RunOrigin $origin, Option $reportedAt): Option
+    private function earliestTimeOf(RunOrigin $origin, Option $reportedAt = new None()): Option
     {
         $known = array_map(self::timeOf(...), [...$this->firstWrittenAtOf($origin), ...$reportedAt]);
         $times = [...$known, ...$this->waitingIn($origin)->stoppedAt];
@@ -927,11 +894,11 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      */
     private function keepWrittenAt(RunOrigin $origin, string $textId, CarbonInterface $moment): void
     {
-        $times = $this->cache->get(self::timesKeyOf($origin), []);
+        $times = $this->kept->part($origin, self::TIMES, []);
 
         $times[$textId] ??= $moment->toIso8601String();
 
-        $this->cache->put(self::timesKeyOf($origin), $times, self::KEPT_SECONDS_LIMIT);
+        $this->kept->put($origin, self::TIMES, $times);
     }
 
     /**
@@ -942,7 +909,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      */
     private function firstWrittenAtOf(RunOrigin $origin): Option
     {
-        $times = $this->cache->get(self::timesKeyOf($origin), []);
+        $times = $this->kept->part($origin, self::TIMES, []);
         $unwritten = array_filter($this->unwrittenIn($origin), self::isWritten(...));
         $known = array_intersect_key($times, $unwritten);
 
@@ -953,14 +920,6 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         $first = min($known);
 
         return new Some(CarbonImmutable::parse($first));
-    }
-
-    /**
-     * The key of when the driver wrote each of the run's texts, by its id of each.
-     */
-    private static function timesKeyOf(RunOrigin $origin): string
-    {
-        return "run-text-times:{$origin->runId}";
     }
 
     /**

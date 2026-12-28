@@ -9,15 +9,12 @@ use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use Carbon\CarbonImmutable;
-use Domain\Core\Agents\Jobs\WriteStoppedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
 use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Agents\Tests\Support\ShowsTurnTexts;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Sleep;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -149,30 +146,6 @@ final class KeepStoppedTextTest extends EngineTestCase
             ['The train was red. It left at noon.', 'A river starts small. It ends in the sea.'],
             $this->bodies(),
         );
-    }
-
-    public function test_lines_wait_for_another_try_while_another_process_holds_the_texts(): void
-    {
-        $this->showTrainAndStop();
-        $this->prompt();
-        $this->show('train', 1, ' It left at noon.');
-
-        $lock = Cache::lock("run-text-pieces:{$this->runId}:lock", 60);
-
-        // Waiting for the lock moves the clock, which stands still here.
-        Sleep::fake(syncWithCarbon: true);
-
-        $lock->get();
-        $this->writeStoppedText();
-        $lock->release();
-
-        $this->assertSame(['The train was red.'], $this->bodies());
-
-        Queue::assertPushedTimes(WriteStoppedText::class, 2);
-
-        $this->app->call([Queue::pushed(WriteStoppedText::class)->last(), 'handle']);
-
-        $this->assertSame(['The train was red. It left at noon.'], $this->bodies());
     }
 
     public function test_a_run_outside_a_chat_awaits_no_lines_after_the_first_try(): void

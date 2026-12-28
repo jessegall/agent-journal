@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Generator;
+use Illuminate\Container\Container;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Methods\CallTool;
 use Laravel\Mcp\Server\ServerContext;
@@ -32,6 +34,7 @@ final class CallJournalTool extends CallTool
         private readonly UnknownArgumentReader $arguments,
         private readonly ToolRefusalReporter $refusals,
         private readonly LoggerInterface $log,
+        private readonly ToolIndex $index,
     ) {}
 
     /**
@@ -40,7 +43,7 @@ final class CallJournalTool extends CallTool
     #[Override]
     public function handle(JsonRpcRequest $request, ServerContext $context): Generator|JsonRpcResponse
     {
-        foreach (self::toolOf($request, $context) as $tool) {
+        foreach ($this->toolOf($request, $context) as $tool) {
             return $this->responseOf($tool, $request, $context);
         }
 
@@ -93,15 +96,26 @@ final class CallJournalTool extends CallTool
     }
 
     /**
-     * The tool the call names; none for a name no tool has.
+     * The tool the call names; none for a name no tool has. One of the journal itself is made alone, without the others.
      *
      * @param  JsonRpcRequest  $request
      * @param  ServerContext  $context
      * @return Option<Tool>
      */
-    private static function toolOf(JsonRpcRequest $request, ServerContext $context): Option
+    private function toolOf(JsonRpcRequest $request, ServerContext $context): Option
     {
         $name = $request->get('name');
+
+        $own = Option::fromValue($name)
+            ->filter(is_string(...))
+            ->flatMap($this->index->classNamed(...))
+            ->map(Container::getInstance()->make(...))
+            ->filter(static fn (Tool $tool): bool => $tool->eligibleForRegistration());
+
+        if ($own->isDefined()) {
+            return $own;
+        }
+
         $tool = $context->tools()->first(static fn (Tool $tool): bool => $tool->name() === $name);
 
         return Option::fromValue($tool);

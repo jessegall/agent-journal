@@ -15,8 +15,10 @@ use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Resources\TaskResource;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CopiesRecords;
 use Tests\Support\EngineTestCase;
@@ -82,7 +84,14 @@ final class TaskOverviewSectionTest extends EngineTestCase
         $this->copyRecord('tasks', $ofParent->id, 1);
         $this->copyRecord('tasks', $ofChild->id, 1);
 
+        $read = 0;
+
+        Event::listen('eloquent.retrieved: '.Task::class, static function () use (&$read): void {
+            $read++;
+        });
+
         $this->assertContains($leftOut, $section->linesFor($child));
+        $this->assertLessThanOrEqual(ShortList::LIMIT + 10, $read, 'Tasks that are only counted are read whole.');
         $this->assertContains($leftOutOfParent, $section->linesFor($child));
     }
 

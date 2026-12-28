@@ -82,13 +82,13 @@ imagePullSecrets: [{name: {{ . | quote }}}]
 
 {{/* The queue workers of the runtime pod, as a JSON list of each one's name and arguments. */}}
 {{- define "journal.workers" -}}
-{{- $workers := list (dict "name" "queue" "args" (list "php" "artisan" "queue:work" "--tries=3" "--backoff=5")) -}}
+{{- $workers := list (dict "name" "queue" "args" (list "php" "artisan" "queue:work" "--sleep=0" "--tries=3" "--backoff=5")) -}}
 {{- $workers = append $workers (dict "name" "turns" "args" (list "php" "artisan" "journal:dispatch-turns")) -}}
 {{- $workers = append $workers (dict "name" "signal-listener" "args" (list "php" "artisan" "journal:listen-signals")) -}}
 {{- $workers = append $workers (dict "name" "background" "args" (list "php" "artisan" "journal:run-background")) -}}
 {{- range $name := list "images-0" "images-1" "signins" "long" -}}
 {{- $queue := first (splitList "-" $name) -}}
-{{- $workers = append $workers (dict "name" $name "args" (list "php" "artisan" "queue:work" $queue "--tries=1" "--timeout=1830" "--sleep=1")) -}}
+{{- $workers = append $workers (dict "name" $name "args" (list "php" "artisan" "queue:work" $queue "--tries=1" "--timeout=1830" "--sleep=0")) -}}
 {{- end -}}
 {{- $workers | toJson -}}
 {{- end -}}

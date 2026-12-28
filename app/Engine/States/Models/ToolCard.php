@@ -92,11 +92,15 @@ final class ToolCard extends RootModel
             return;
         }
 
-        // Written as text: saving the model would make both cards anew to compare them once more.
-        self::query()->whereKey($this->id)->update([
+        $written = [
             'card' => $card->toJson(),
             'is_stale' => false,
-        ]);
+        ];
+
+        // Written as text: saving the model would make both cards anew to compare them once more.
+        self::query()->whereKey($this->id)->update($written);
+
+        $this->setRawAttributes([...$this->getAttributes(), ...$written], sync: true);
     }
 
     /**

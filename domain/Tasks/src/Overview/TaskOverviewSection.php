@@ -15,7 +15,6 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskFocusReader;
 use Domain\Tasks\Support\TaskHolderReader;
 use Domain\Tasks\Support\TaskLineWriter;
-use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -66,11 +65,7 @@ final readonly class TaskOverviewSection implements OverviewSection
     public function linesFor(Actor $actor): array
     {
         $projectId = $this->projects->projectOf($actor->actorId());
-        $tasks = new Collection();
-
-        foreach (self::LISTED as $status) {
-            $tasks = $tasks->concat($this->focus->tasksBeside($actor, $status, $projectId));
-        }
+        $tasks = $this->focus->tasksBeside($actor, self::LISTED, $projectId);
 
         return [
             ...$this->lines->shortLinesOf($tasks),

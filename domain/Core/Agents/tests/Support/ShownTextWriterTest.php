@@ -42,10 +42,10 @@ use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Log\Context\Repository;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
+use Tests\Support\ArraySharedValues;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -293,12 +293,8 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame(['It is there.'], $this->bodies());
     }
 
-    public function test_a_tool_goes_on_while_another_writes_the_texts_and_the_next_one_writes_the_line(): void
+    public function test_a_line_that_two_write_at_the_same_moment_stands_in_the_chat_once_and_neither_waits(): void
     {
-        Sleep::fake(syncWithCarbon: true);
-
-        $this->beforeApplicationDestroyed(static fn () => Sleep::fake(false));
-
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->actor());
 
@@ -307,14 +303,28 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->app->make(RunTextLog::class)->writeUnwritten($origin, function () use ($agent): bool {
             $this->toolRequestOf($agent);
 
-            return false;
+            return true;
         });
-
-        $this->assertSame([], $this->bodies());
 
         $this->toolRequestOf($agent);
 
         $this->assertSame([self::LINE], $this->bodies());
+    }
+
+    public function test_a_tool_reads_the_texts_a_few_times_and_writes_none_when_the_agent_wrote_nothing(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+        $values = $this->app->make(ArraySharedValues::class);
+
+        $this->show($origin, 1, self::LINE);
+        $this->toolRequestOf($agent);
+
+        $before = $values->requests;
+
+        $this->toolRequestOf($agent);
+
+        $this->assertLessThanOrEqual(5, $values->requests - $before);
     }
 
     public function test_a_line_waits_for_the_end_of_the_turn_where_another_agent_would_read_it(): void
@@ -341,6 +351,7 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
 
+        $this->travel(1)->seconds();
         $this->show($origin, 3, 'One thing more.');
 
         $this->assertSame(['One thing more.'], $this->app->make(RunTextLog::class)->textsOf($origin));

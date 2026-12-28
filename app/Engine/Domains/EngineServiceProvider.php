@@ -8,6 +8,7 @@ use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\UserReader;
 use App\Engine\Background\Console\BackgroundRunner;
 use App\Engine\Bus;
@@ -306,6 +307,7 @@ final class EngineServiceProvider extends ServiceProvider
 
         self::renewStackMemory($events);
         self::renewUserIds();
+        self::renewOwners();
 
         $this->callAfterResolving(Schedule::class, $this->scheduleEngineJobs(...));
 
@@ -350,6 +352,18 @@ final class EngineServiceProvider extends ServiceProvider
         User::created($renew);
 
         User::deleted($renew);
+    }
+
+    /**
+     * Has it looked up again who owns the journal once a user was changed or deleted.
+     */
+    private static function renewOwners(): void
+    {
+        $forget = static fn () => Container::getInstance()->make(JournalOwners::class)->forget();
+
+        User::updated($forget);
+
+        User::deleted($forget);
     }
 
     /**

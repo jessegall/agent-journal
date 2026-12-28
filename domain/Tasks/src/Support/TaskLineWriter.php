@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Overview\ShortList;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Collection;
@@ -25,14 +26,14 @@ final readonly class TaskLineWriter
     }
 
     /**
-     * A line for each of the first tasks, in their order, and one that counts the others.
+     * A line for each of the first tasks the query finds, in its order, and one that counts the others.
      *
-     * @param  Collection<int, covariant Task>  $tasks
+     * @param  ModelQuery<Task>  $tasks
      * @return list<string>
      */
-    public function shortLinesOf(Collection $tasks): array
+    public function shortLinesOf(ModelQuery $tasks): array
     {
-        return ShortList::ofRecords($tasks, self::lineOf(...), 'tasks.overview.left_out');
+        return ShortList::ofQuery($tasks, self::lineOf(...), 'tasks.overview.left_out');
     }
 
     /**

@@ -13,6 +13,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Sleep;
 use LogicException;
 use RuntimeException;
 use Tests\Engine\Fixtures\Box;
@@ -65,8 +66,10 @@ final class CommandBusTest extends TestDomainTestCase
         $this->assertRaised(BoxStocked::class);
     }
 
-    public function test_a_command_whose_record_another_changed_meanwhile_is_done_again_and_locks_nothing_before(): void
+    public function test_a_command_whose_record_others_keep_changing_rests_and_is_done_again_and_locks_nothing_before(): void
     {
+        Sleep::fake();
+
         $queries = [];
         $tries = 0;
 
@@ -77,8 +80,8 @@ final class CommandBusTest extends TestDomainTestCase
             Box::updating(static function (Box $updated) use (&$tries, $other): void {
                 $tries++;
 
-                if ($tries === 1) {
-                    $other->table('engine_boxes')->where('id', $updated->id)->update(['label' => 'Changed by another']);
+                if ($tries < 4) {
+                    $other->table('engine_boxes')->where('id', $updated->id)->update(['label' => "Changed {$tries} times"]);
                 }
             });
 
@@ -93,7 +96,10 @@ final class CommandBusTest extends TestDomainTestCase
             $other->disconnect();
         });
 
-        $this->assertSame(2, $tries);
+        $this->assertSame(4, $tries);
+
+        Sleep::assertSleptTimes(3);
+
         $this->assertSame([], preg_grep('/advisory|for (no key )?update|for share/i', $queries));
     }
 

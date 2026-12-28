@@ -14,6 +14,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Dto\KnownStack;
+use App\Engine\States\Dto\ReadStack;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\Models\ActorFrame;
@@ -65,6 +66,21 @@ abstract readonly class StateStackHandler extends CommandHandler
     }
 
     /**
+     * Writes down the rules of the stack after a walk, unless the walk changed nothing and the card still holds.
+     *
+     * @param  Actor  $actor
+     * @param  WalkResult  $last  what the last walk gave
+     */
+    protected function keepCardAfter(Actor $actor, WalkResult $last): void
+    {
+        if ($last->isQuiet() && ToolCard::query()->forActor($actor)->notStale()->exists()) {
+            return;
+        }
+
+        $this->keepCard($actor, $last->statesLeft());
+    }
+
+    /**
      * Walks the actor's stack with the input and gives back what its states yield, with the context line a batch of
      * commands answers.
      *
@@ -97,9 +113,13 @@ abstract readonly class StateStackHandler extends CommandHandler
         $states = array_map($this->stateOf(...), $stack->frames);
         $result = $this->walk->requestStates($states, $handler, $input);
 
-        $this->saveStates($stack, $states);
+        if ($this->quiet->hasSettled($actor, new ReadStack($stack, $states), [$result])) {
+            $result->noteQuiet();
+        } else {
+            $this->saveStates($stack, $states);
 
-        yield from $this->applyYields($actor, $stack, $result);
+            yield from $this->applyYields($actor, $stack, $result);
+        }
 
         if (! $result->hasYields() && ! self::hasFinishedState($states)) {
             $result->keepStates($states);
@@ -145,10 +165,18 @@ abstract readonly class StateStackHandler extends CommandHandler
             $states = array_map($this->stateOf(...), $stack->frames);
         }
 
-        $this->saveStates($stack, $states);
+        $hasSettled = $this->quiet->hasSettled($actor, new ReadStack($stack, $states), $results);
+
+        if (! $hasSettled) {
+            $this->saveStates($stack, $states);
+        }
 
         foreach (array_slice($results, -1) as $last) {
             $last->keepStates($states);
+
+            if ($hasSettled) {
+                $last->noteQuiet();
+            }
         }
 
         return $results;

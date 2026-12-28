@@ -7,20 +7,29 @@ namespace App\Engine\Actors;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Models\User;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The actors that own the journal: they read along everywhere and manage what belongs to the whole journal.
  */
-final readonly class JournalOwners
+#[Scoped]
+final class JournalOwners
 {
-    public function __construct(private ActorUserReader $users) {}
+    /**
+     * Whether each actor that was asked about is an owner, by its id.
+     *
+     * @var array<string, bool>
+     */
+    private array $known = [];
+
+    public function __construct(private readonly ActorUserReader $users) {}
 
     /**
      * Whether the actor is an owner of the journal.
      */
     public function includes(Actor $actor): bool
     {
-        return User::ownsJournal($actor->actorId());
+        return $this->owns($actor->actorId());
     }
 
     /**
@@ -28,7 +37,15 @@ final readonly class JournalOwners
      */
     public function standBehind(Actor $actor): bool
     {
-        return User::ownsJournal($this->users->userIdOf($actor->actorId()));
+        return $this->owns($this->users->userIdOf($actor->actorId()));
+    }
+
+    /**
+     * Has every answer looked up again, after the role of a user changed.
+     */
+    public function forget(): void
+    {
+        $this->known = [];
     }
 
     /**
@@ -48,8 +65,16 @@ final readonly class JournalOwners
      */
     public function first(): Option
     {
-        $owner = User::query()->firstOwner()->first();
+        $owners = User::query()->firstOwner()->get();
 
-        return Option::fromValue($owner);
+        return Option::fromValue($owners->first());
+    }
+
+    /**
+     * Whether the actor with the id is an owner, looked up once in a request.
+     */
+    private function owns(string $actorId): bool
+    {
+        return $this->known[$actorId] ??= User::ownsJournal($actorId);
     }
 }

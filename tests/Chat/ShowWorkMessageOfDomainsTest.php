@@ -12,6 +12,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 use App\Http\Live\RecordsChanged;
+use Domain\Chat\Broadcasts\ChildStateShown;
 use Domain\Chat\Http\Cards\StartedAgentsCard;
 use Domain\Chat\Listeners\ShowWorkMessage;
 use Domain\Chat\Tests\Support\OpensCards;
@@ -93,16 +94,21 @@ final class ShowWorkMessageOfDomainsTest extends EngineTestCase
     {
         $page = $this->get(route('chats.show', $this->chatId))->viewData('page');
 
-        Event::fake([RecordsChanged::class]);
+        Event::fake([RecordsChanged::class, ChildStateShown::class]);
 
         $this->sendChildQuestion();
 
         $signal = 'StartedAgentWorkEvent@'.InboxSubject::of($this->chatId);
         $viewerId = $this->current()->actor()->actorId();
 
-        foreach (['childStates', 'cardBadges'] as $name) {
-            $this->assertContains('.'.$signal, $page['liveProps'][$name]['listeners'][0]['events']);
-        }
+        $this->assertContains('.'.$signal, $page['liveProps']['cardBadges']['listeners'][0]['events']);
+
+        Event::assertDispatched(
+            ChildStateShown::class,
+            fn (ChildStateShown $sent): bool => $sent->state->agentId === $this->child->id
+                && $sent->state->status->is(WorkStatus::Waiting)
+                && in_array($viewerId, $sent->viewerIds, true),
+        );
 
         Event::assertDispatched(
             RecordsChanged::class,

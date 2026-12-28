@@ -6,7 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Utils\VersionedCache;
+use App\Engine\Utils\Contracts\SharedValues;
 use Closure;
 use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Dto\FolderWorkCollection;
@@ -36,7 +36,7 @@ final readonly class FolderWorkQueue
      */
     private const int LOOK_MILLISECONDS = 250;
 
-    public function __construct(private CacheManager $cache, private VersionedCache $works) {}
+    public function __construct(private CacheManager $cache, private SharedValues $works) {}
 
     /**
      * Adds a command for the machine, refused at once while it is offline; gives the command's id.

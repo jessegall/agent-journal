@@ -15,6 +15,7 @@ use App\Engine\Setups\SetupRegistry;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
+use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -56,10 +57,10 @@ final readonly class ResumeUnfinishedSetup
      */
     private function stoppedPageOf(Actor $actor): Option
     {
-        foreach ($this->setups->inOrder() as $setup) {
-            $run = SetupRun::query()->forActorAndSetup($actor->actorId(), $setup->key)->option();
+        $runs = SetupRun::query()->forActor($actor->actorId())->get()->keyBy('setup')->all();
 
-            foreach ($run as $found) {
+        foreach ($this->setups->inOrder() as $setup) {
+            foreach (Option::fromArraysValue($runs, $setup->key) as $found) {
                 if ($this->hasStoppedHalfway($found, $setup)) {
                     return new Some($setup->hrefOf($found->stage));
                 }
@@ -78,14 +79,16 @@ final readonly class ResumeUnfinishedSetup
     }
 
     /**
-     * Whether the request is for a page of the journal: a page visit that is no setup page and no signing out.
+     * Whether the request opens a page of the journal: no setup page, no signing out, and no page that reads some of its
+     * values again.
      */
     private function isAppPage(Request $request): bool
     {
         $matched = $request->route();
         $route = (string) $matched?->getName();
         $isSetup = str_starts_with($route, 'setup') || $route === 'logout';
+        $isReload = $request->hasHeader(Header::PARTIAL_ONLY) || RecordActorSign::isAutomatic($request);
 
-        return $request->isMethod('GET') && $request->expectsJson() === false && $isSetup === false;
+        return $request->isMethod('GET') && ! $request->expectsJson() && ! $isSetup && ! $isReload;
     }
 }

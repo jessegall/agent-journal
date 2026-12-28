@@ -10,8 +10,6 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\States\Attributes\Hook;
@@ -23,6 +21,7 @@ use Domain\Core\Agents\Contracts\TurnQuestionReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\TaggedReply;
@@ -48,7 +47,7 @@ final class ReplyToMessageState extends OwedReplyState
     public bool $isGivenAgain = false;
 
     public function __construct(
-        private readonly DriverRunStore $runs,
+        private readonly WalkedAgentReader $walked,
         private readonly TaggedReply $replies,
         private readonly TurnQuestionReader $questions,
         InboxesApi $inboxes,
@@ -67,8 +66,8 @@ final class ReplyToMessageState extends OwedReplyState
      * @param  HookCall  $call
      * @return list<never>
      */
-    #[Hook(HookType::PromptSubmitted)]
     #[Override]
+    #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): array
     {
         $this->isDone = $this->isTaken
@@ -130,7 +129,7 @@ final class ReplyToMessageState extends OwedReplyState
      */
     private function isRepliedToWith(HookCall $call): bool
     {
-        return $this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open())
+        return $this->walked->openRunOf($this->actorId)
             ->filter(static fn (DriverRunContract $open): bool => $open->type->is(DriverRunType::Terminal))
             ->map(static fn (DriverRunContract $open): RunOrigin => $open->origin())
             ->flatMap($this->questions->questionAnsweredBy($call, ?))
@@ -144,7 +143,7 @@ final class ReplyToMessageState extends OwedReplyState
     private function worksElsewhere(): bool
     {
         $subject = InboxSubject::of($this->inboxId);
-        $run = $this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open());
+        $run = $this->walked->openRunOf($this->actorId);
 
         return $run->filter(static fn (DriverRunContract $open): bool => $open->subject !== $subject)->isDefined();
     }

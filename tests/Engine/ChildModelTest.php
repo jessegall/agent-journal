@@ -29,6 +29,8 @@ final class ChildModelTest extends TestDomainTestCase
 
         $this->assertTrue(Book::findUnder($book->root, $book->id)->is($book));
         $this->assertSame([$book->id], Book::queryUnder(Box::query())->pluck('id')->all());
+        $this->assertStringNotContainsString('where', Book::queryUnder(Box::query())->toSql());
+        $this->assertSame([], Book::queryUnder(Box::query()->whereKey('none'))->pluck('id')->all());
         $this->assertThrows(static fn () => Book::findUnder($book, $book->id), ChildModelReadRefused::class);
         $this->assertThrows(static fn () => Book::queryUnder(Link::query()), ChildModelReadRefused::class);
     }

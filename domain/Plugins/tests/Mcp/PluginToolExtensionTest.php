@@ -148,6 +148,7 @@ final class PluginToolExtensionTest extends EngineTestCase
     private function toolsIn(string $projectId): array
     {
         $this->workInProject($projectId);
+        $this->app->forgetScopedInstances();
 
         $tools = $this->asActor($this->agent, fn (): array => $this->app->make(ToolIndex::class)->added());
 

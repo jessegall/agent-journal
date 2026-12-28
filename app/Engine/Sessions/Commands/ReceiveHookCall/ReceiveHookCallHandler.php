@@ -13,7 +13,6 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Dto\HookReceipt;
 use App\Engine\Sessions\Dto\HookRequest;
@@ -22,8 +21,6 @@ use App\Engine\Sessions\HookReceiptLog;
 use App\Engine\Sessions\Hours\HookTimer;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\States\Enums\HookType;
-use App\Engine\States\QuietWalk;
 use Generator;
 
 #[Handles(ReceiveHookCallCommand::class)]
@@ -34,7 +31,6 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
         private HookReceiptLog $receipts,
         private ActorResolver $actors,
         private HookTimer $timer,
-        private QuietWalk $quiet,
     ) {}
 
     /**
@@ -74,47 +70,9 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
     {
         $actor = $this->actors->actorOf($run->actor_id);
 
-        foreach ($request->flatMap($this->receipts->receiptOf($run->id, ?)) as $kept) {
-            return $kept;
-        }
-
-        foreach ($this->quietReceiptFor($run, $actor, $call, $request) as $quiet) {
-            return $quiet;
-        }
-
         $kept = $request->flatMap($this->receipts->receiptOf($run->id, ?));
 
         return $kept->getOrCall(fn (): HookReceipt => $this->decide($run, $actor, $call, $request));
-    }
-
-    /**
-     * The response to a call that changes nothing in the states of the actor but their counts; none for another.
-     *
-     * @param  DriverRun  $run
-     * @param  Actor  $actor
-     * @param  HookCall  $call
-     * @param  Option<HookRequest>  $request
-     * @return Option<HookReceipt>
-     */
-    private function quietReceiptFor(DriverRun $run, Actor $actor, HookCall $call, Option $request): Option
-    {
-        if (HookType::tryFrom($call->event) === null) {
-            return new None();
-        }
-
-        $hookId = $call->hookId->getOrCall(HookId::next(...));
-
-        foreach ($this->quiet->resultsOf($actor, [$call->withHookId($hookId)]) as $results) {
-            $receipt = new HookReceipt($hookId, $results[0]->response());
-
-            foreach ($request as $named) {
-                $this->receipts->keep($run->id, $named, $receipt);
-            }
-
-            return new Some($receipt);
-        }
-
-        return new None();
     }
 
     /**

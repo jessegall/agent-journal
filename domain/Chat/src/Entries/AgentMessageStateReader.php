@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Entries;
 
-use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
@@ -25,7 +25,7 @@ final readonly class AgentMessageStateReader
 {
     public function __construct(
         private DriverRunStore $runs,
-        private ActorResolver $actors,
+        private ActorNameReader $names,
         private AgentsApi $agents,
         private WorkProgresses $progress,
         private InboxesApi $inboxes,
@@ -50,11 +50,13 @@ final readonly class AgentMessageStateReader
      */
     public function statesOf(array $inboxIds): array
     {
-        $subjects = array_map(static fn (string $inboxId): string => InboxSubject::of($inboxId), $inboxIds);
+        $subjects = array_map(InboxSubject::of(...), $inboxIds);
+
         $working = $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->working())
             ->pluck('actorId', 'subject')
             ->all();
 
+        $names = $this->names->namesOf(array_values($working));
         $states = [];
         $idle = [];
 
@@ -67,12 +69,12 @@ final readonly class AgentMessageStateReader
                 continue;
             }
 
-            $name = $this->actors->actorOf($working[$subject])->name();
+            $actorId = $working[$subject];
 
             $states[] = AgentMessageStateData::from([
                 'inboxId' => $inboxId,
                 'isWorking' => true,
-                'label' => __('chat.agent_message.working', ['name' => $name]),
+                'label' => __('chat.agent_message.working', ['name' => $names[$actorId] ?? $actorId]),
             ]);
         }
 

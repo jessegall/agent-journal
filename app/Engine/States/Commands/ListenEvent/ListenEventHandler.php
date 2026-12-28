@@ -26,12 +26,8 @@ final readonly class ListenEventHandler extends StateStackHandler
     {
         $method = 'on'.Reflector::of($command->event)->shortName();
 
-        if ($this->quiet->isQuietAt($actor, $method, $command->event)) {
-            return;
-        }
-
         $result = yield from $this->walkStack($actor, $method, $command->event);
 
-        $this->keepCard($actor, $result->statesLeft());
+        $this->keepCardAfter($actor, $result);
     }
 }

@@ -86,11 +86,17 @@ describe("ChatMarkGroup", () => {
         expect(toggle.text()).toBe(translate("chat.frontend.list.mark_group.steps", { count: 3 }));
         expect(toggle.attributes("aria-expanded")).toBe("false");
         expect(listOf(view).hasAttribute("inert")).toBe(true);
+        expect(view.findAll("[data-chat-mark]")).toHaveLength(0);
 
         await toggle.trigger("click");
 
         expect(toggle.attributes("aria-expanded")).toBe("true");
         expect(listOf(view).hasAttribute("inert")).toBe(false);
+        expect(view.findAll("[data-chat-mark]")).toHaveLength(3);
+
+        await toggle.trigger("click");
+
+        expect(listOf(view).hasAttribute("inert")).toBe(true);
         expect(view.findAll("[data-chat-mark]")).toHaveLength(3);
     });
 

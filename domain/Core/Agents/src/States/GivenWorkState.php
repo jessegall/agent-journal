@@ -23,6 +23,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Generator;
 use Override;
@@ -67,7 +68,7 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
      */
     public bool $isDone = false;
 
-    public function __construct(private readonly DriverRunStore $runs) {}
+    public function __construct(private readonly DriverRunStore $runs, private readonly WalkedAgentReader $walked) {}
 
     /**
      * {@inheritDoc}
@@ -185,10 +186,9 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
      */
     private function hasWorkingChild(): bool
     {
-        return Agent::query()
-            ->below($this->actorId)
-            ->pluck('actor_id')
-            ->contains(fn (string $actorId): bool => $this->runs->exists(DriverRunFilters::byActors($actorId)->open()));
+        $childIds = Agent::query()->below($this->actorId)->pluck('actor_id')->values()->all();
+
+        return $this->runs->exists(DriverRunFilters::byActors($childIds)->open());
     }
 
     /**
@@ -222,9 +222,7 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
      */
     private function openRunInInbox(): Option
     {
-        $filters = DriverRunFilters::byActors($this->actorId)->open();
-
-        return $this->runs->findFirst($filters)->filter($this->isInInbox(...));
+        return $this->walked->openRunOf($this->actorId)->filter($this->isInInbox(...));
     }
 
     /**

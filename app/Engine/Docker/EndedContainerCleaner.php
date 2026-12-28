@@ -61,8 +61,9 @@ final readonly class EndedContainerCleaner
     private function isLeftBehind(ContainerSummary $container, CarbonImmutable $time): bool
     {
         $isCandidate = $container->isOfOneRun() && $container->isMadeBefore($time);
+        $isAtWork = $container->isRunning() && ! $container->isProbe();
 
-        if (! $isCandidate) {
+        if (! $isCandidate || $isAtWork) {
             return false;
         }
 

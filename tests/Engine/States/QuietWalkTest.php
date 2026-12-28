@@ -21,7 +21,7 @@ use Tests\Support\Attributes\WritesRecords;
 #[TestSubject(QuietWalk::class)]
 final class QuietWalkTest extends TestDomainTestCase
 {
-    public function test_hooks_that_change_nothing_take_no_lock_and_write_nothing(): void
+    public function test_hooks_that_change_nothing_write_nothing(): void
     {
         $actor = $this->actorWithCard();
         $calls = array_fill(0, 30, HookCall::ofHookType(HookType::ToolFinished));
@@ -37,17 +37,16 @@ final class QuietWalkTest extends TestDomainTestCase
         $this->assertSame([], preg_grep('/advisory|for (no key )?update|^(insert|update|delete)/i', $queries));
     }
 
-    public function test_a_card_that_has_to_be_written_again_is_written_under_the_lock(): void
+    public function test_a_card_that_no_longer_holds_is_written_again_also_when_nothing_changed(): void
     {
         $actor = $this->actorWithCard();
         $calls = [HookCall::ofHookType(HookType::ToolFinished)];
-        $walk = $this->app->make(QuietWalk::class);
-
-        $this->assertTrue($walk->resultsOf($actor, $calls)->isDefined());
 
         ToolCard::markStale();
 
-        $this->assertTrue($walk->resultsOf($actor, $calls)->isEmpty());
+        $this->dispatch(new ListenHooksCommand($actor->actorId(), $calls));
+
+        $this->assertFalse(ToolCard::query()->forActor($actor)->where('is_stale', true)->exists());
     }
 
     /**

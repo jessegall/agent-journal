@@ -60,7 +60,8 @@ return [
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => env('REDIS_QUEUE', 'default'),
             'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 90),
-            'block_for' => null,
+            // A worker without work waits inside Redis, at most so many seconds, so a job starts the moment it comes in.
+            'block_for' => 3,
             // A job or broadcast queued inside a transaction is pushed only once it commits, never for rolled-back
             // work.
             'after_commit' => true,
@@ -85,7 +86,7 @@ return [
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => 'images',
             'retry_after' => 3720,
-            'block_for' => null,
+            'block_for' => 3,
             'after_commit' => true,
         ],
 
@@ -96,7 +97,7 @@ return [
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => 'long',
             'retry_after' => 10920,
-            'block_for' => null,
+            'block_for' => 3,
             'after_commit' => true,
         ],
 
@@ -106,7 +107,7 @@ return [
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => 'signins',
             'retry_after' => 1920,
-            'block_for' => null,
+            'block_for' => 3,
             'after_commit' => true,
         ],
 

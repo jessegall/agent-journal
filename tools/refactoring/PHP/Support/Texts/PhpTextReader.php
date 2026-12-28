@@ -298,6 +298,7 @@ final readonly class PhpTextReader
             $call instanceof Attribute && ! self::isTextAttribute($call) => new Some('a name in an attribute'),
             self::isOneOf(self::LOG_CALLS, $callName) => new Some('a line of a log'),
             preg_match('/^(select|insert|create|update|delete|drop|alter|with|set|case when)\s|\{ .+ \}$|, \?\)$/', $words) === 1 => new Some('a query'),
+            str_contains($words, 'redis.call(') => new Some('a script Redis runs'),
             preg_match('/^([\/~#]).*\1[a-zA-Z]*$/s', $words) === 1 => new Some('a pattern'),
             preg_match('/^[A-Z][a-z]+ realm=/', $words) === 1 => new Some('a header of a response'),
             $name->select('rel')->isDefined() => new Some('an attribute of a link'),

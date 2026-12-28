@@ -31,6 +31,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\AgentSessionResource;
 use App\Engine\Shell\Lines\HookProgram;
 use App\Engine\States\StateTypeRegistry;
+use App\Engine\Utils\Contracts\SharedValues;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\OpenDialogReader;
 use App\Http\Requests\DialogRequest;
@@ -134,7 +135,7 @@ abstract class EngineTestCase extends TestCase
         $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 
         $app->afterBootstrapping(LoadConfiguration::class, $this->setBootedDomains(...));
-        $app->afterBootstrapping(RegisterProviders::class, self::keepNumbersAsText(...));
+        $app->afterBootstrapping(RegisterProviders::class, self::playRedis(...));
 
         $app->make(Kernel::class)->bootstrap();
 
@@ -142,10 +143,12 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * Has the cache of the tests give a number back as text, as Redis does.
+     * Has the cache of the tests give a number back as text, as Redis does, and keeps shared values in memory.
      */
-    private static function keepNumbersAsText(Application $app): void
+    private static function playRedis(Application $app): void
     {
+        $app->bind(SharedValues::class, ArraySharedValues::class);
+
         $cache = $app->make(CacheManager::class);
 
         $cache->extend('array', static fn (): Cache\Repository => $cache->repository(new NumbersAsTextStore()));

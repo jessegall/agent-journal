@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Http\Middleware\ResumeUnfinishedSetup;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -48,5 +49,32 @@ final class ResumeUnfinishedSetupTest extends EngineTestCase
         $this->get(route('setup.security'));
 
         $this->get(route('setup.security'))->assertOk();
+    }
+
+    public function test_a_visit_asks_once_for_the_setups_and_a_reload_of_some_values_never(): void
+    {
+        $this->actor();
+
+        DB::enableQueryLog();
+
+        $this->get(route('tasks.index'))->assertOk();
+
+        $this->assertCount(1, $this->questionsOnSetups());
+
+        DB::flushQueryLog();
+
+        $this->withHeader('X-Inertia-Partial-Data', 'items')->get(route('tasks.index'));
+
+        $this->assertCount(0, $this->questionsOnSetups());
+    }
+
+    /**
+     * The queries sent about setups.
+     *
+     * @return array<int, string>
+     */
+    private function questionsOnSetups(): array
+    {
+        return preg_grep('/from "setup_runs"/', array_column(DB::getQueryLog(), 'query'));
     }
 }

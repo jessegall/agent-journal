@@ -17,6 +17,7 @@ use Override;
  */
 abstract class ChildModel extends DomainModel
 {
+
     // ----------[ Constructors ]----------
 
     /**
@@ -72,7 +73,8 @@ abstract class ChildModel extends DomainModel
     }
 
     /**
-     * The children of every root the query holds, in one query, such as the files of all inboxes of an actor.
+     * The children of every root the query holds, in one query, such as the files of all inboxes of an actor. A query
+     * for every root adds no condition, as no child stands without one.
      *
      * @param  ModelQuery<covariant DomainModel>  $roots
      * @return ModelQuery<static>
@@ -80,9 +82,29 @@ abstract class ChildModel extends DomainModel
     public static function queryUnder(ModelQuery $roots): ModelQuery
     {
         $link = self::linkTo($roots->getModel());
+
+        if (self::holdsEveryRoot($roots)) {
+            return new static()->newQuery();
+        }
+
         $rootKeys = $roots->select($link->getQualifiedOwnerKeyName());
 
         return new static()->newQuery()->whereIn($link->getForeignKeyName(), $rootKeys);
+    }
+
+    /**
+     * Whether the query leaves out no root.
+     *
+     * @param  ModelQuery<covariant DomainModel>  $roots
+     * @return bool
+     */
+    private static function holdsEveryRoot(ModelQuery $roots): bool
+    {
+        $query = $roots->toBase();
+
+        $limits = [$query->wheres, $query->joins, $query->havings, $query->unions, $query->limit, $query->offset];
+
+        return array_filter($limits) === [];
     }
 
     /**

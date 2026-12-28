@@ -9,10 +9,10 @@ use App\Engine\Bus\Contracts\ChoosesItsGroups;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
-use Domain\Chat\Broadcasts\ChildStatesShown;
+use Domain\Chat\Broadcasts\ChildStateShown;
+use Domain\Chat\Entries\StartedAgentStateReader;
 use Domain\Chat\Events\StartedAgentWorkChanged;
 use Domain\Chat\Support\ChatMemberCache;
-use Domain\Chat\Support\ChildStatesReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -22,6 +22,7 @@ use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\InboxSubject;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Collection;
 
 /**
  * Refreshes the progress and badges in the chats that show a child agent: as it starts, works, waits, writes or is
@@ -34,7 +35,7 @@ final readonly class ShowStartedAgentWork
         private AgentsApi $agents,
         private Dispatcher $events,
         private ChatMemberCache $members,
-        private ChildStatesReader $states,
+        private StartedAgentStateReader $states,
     ) {}
 
     /**
@@ -51,7 +52,10 @@ final readonly class ShowStartedAgentWork
         foreach ($this->childOf($event) as $child) {
             $parents = $this->agents->findMany(AgentFilters::above($child->actorId));
 
-            $this->showIn(self::originsOf([$child, ...$parents->values()]));
+            $subjects = self::originsOf([$child, ...$parents->values()]);
+
+            $this->showIn($subjects);
+            $this->showStateOf($child, $subjects);
         }
     }
 
@@ -128,11 +132,28 @@ final readonly class ShowStartedAgentWork
         foreach (array_unique($subjects) as $subject) {
             foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
                 $this->events->dispatch(new StartedAgentWorkChanged($inboxId));
-
-                $this->events->dispatch(
-                    new ChildStatesShown($this->members->idsOf($inboxId), $subject, $this->states->statesIn($inboxId)),
-                );
             }
+        }
+    }
+
+    /**
+     * Sends how the child agent does now to everyone who reads one of the chats, once.
+     *
+     * @param  AgentContract  $child
+     * @param  list<string>  $subjects
+     */
+    private function showStateOf(AgentContract $child, array $subjects): void
+    {
+        $viewerIds = [];
+
+        foreach (array_unique($subjects) as $subject) {
+            foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
+                array_push($viewerIds, ...$this->members->idsOf($inboxId));
+            }
+        }
+
+        foreach ($this->states->statesOf(new Collection([$child])) as $state) {
+            $this->events->dispatch(new ChildStateShown(array_values(array_unique($viewerIds)), $state));
         }
     }
 }

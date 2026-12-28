@@ -20,7 +20,6 @@ use Closure;
 use Domain\Chat\Broadcasts\ChatAgentTextShown;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Broadcasts\ChatAgentUsageShown;
-use Domain\Chat\Broadcasts\ChildStatesShown;
 use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatAgentTurnData;
@@ -28,7 +27,6 @@ use Domain\Chat\Data\ChatAgentUsageData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Events\DockItemEvent;
-use Domain\Chat\Events\StartedAgentWorkEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Resolvers\AgentMessageStatesResolver;
@@ -160,14 +158,14 @@ final class Conversation
     }
 
     /**
-     * How the child agents are doing that the agent of the chat wrote with last, read again as they start, write and
-     * stop.
+     * How the child agents are doing that the agent of the chat wrote with last. What changes after that comes in a
+     * broadcast of its own for each of them.
      */
     public function childStates(): LiveProp
     {
         return DataResolver::liveReadWithLateEvents(
             $this->valueOf(StartedAgentStatesResolver::class),
-            fn (): array => $this->eventsFor(ChildStatesShown::class, StartedAgentWorkEvent::class),
+            static fn (): array => [],
         );
     }
 

@@ -100,13 +100,11 @@ final readonly class ShownTextWriter
     }
 
     /**
-     * The write of the last lines into the message in the inbox, while no one else writes the texts of the run.
+     * The write of the last lines into the message in the inbox.
      */
     private function lastLinesIn(string $inboxId, RunOrigin $origin): AtomicCommandBatch
     {
-        $steps = $this->texts->whileLocked($origin, fn (): Generator => $this->writeLastLines($inboxId, $origin));
-
-        return new AtomicCommandBatch($steps);
+        return new AtomicCommandBatch($this->writeLastLines($inboxId, $origin));
     }
 
     /**
@@ -313,8 +311,8 @@ final readonly class ShownTextWriter
     }
 
     /**
-     * Goes through the steps of the write while no one else writes the texts of the run. The texts count as written once
-     * their message is kept for good, so one whose write is undone comes with the next.
+     * Goes through the steps of the write. The texts count as written once their message is kept for good, so one whose
+     * write is undone comes with the next. A text that is written twice changes the one message its key names.
      *
      * @param  RunOrigin  $origin
      * @param  Generator<int, WriteShownTextCommand, mixed, list<string>>  $steps
@@ -322,28 +320,9 @@ final readonly class ShownTextWriter
      */
     private function writeThenMark(RunOrigin $origin, Generator $steps): Generator
     {
-        $isFree = yield from $this->texts->whileLocked($origin, static function () use ($steps): Generator {
-            yield from $steps;
-        });
+        $written = yield from $steps;
 
-        if ($isFree) {
-            $written = $steps->getReturn();
-
-            $this->database->connection()->afterCommit(fn () => $this->markWritten($origin, $written));
-        }
-    }
-
-    /**
-     * Keeps that the texts stand in a message, while no one else writes the texts of the run.
-     *
-     * @param  RunOrigin  $origin
-     * @param  list<string>  $written
-     */
-    private function markWritten(RunOrigin $origin, array $written): void
-    {
-        foreach ($this->texts->whileLocked($origin, static fn (): array => [$written]) as $texts) {
-            $this->texts->markWritten($origin, $texts);
-        }
+        $this->database->connection()->afterCommit(fn () => $this->texts->markWritten($origin, $written));
     }
 
     /**

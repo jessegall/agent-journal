@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use Domain\Chat\Broadcasts\ChildStateShown;
 use Domain\Chat\Events\StartedAgentWorkChanged;
 use Domain\Chat\Listeners\ShowStartedAgentWork;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -14,6 +15,7 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -41,6 +43,25 @@ final class ShowStartedAgentWorkTest extends EngineTestCase
         [$parent] = $this->assignedFamily();
 
         $this->assertSame([], $this->chatsReadAgainFor(fn () => $this->rename($parent)));
+    }
+
+    public function test_the_state_of_the_one_child_that_changed_is_sent_and_no_other_is_read(): void
+    {
+        [, $child] = $this->assignedFamily();
+
+        Event::fake([ChildStateShown::class]);
+        DB::enableQueryLog();
+
+        $this->rename($child);
+
+        $states = Event::dispatched(ChildStateShown::class)
+            ->map(static fn (array $sent): string => $sent[0]->state->agentId)
+            ->all();
+
+        $readsAllMessages = preg_grep('/MAX\("messages"."id"\).*group by/s', array_column(DB::getQueryLog(), 'query'));
+
+        $this->assertSame([$child->id], $states);
+        $this->assertLessThanOrEqual(1, count($readsAllMessages));
     }
 
     /**

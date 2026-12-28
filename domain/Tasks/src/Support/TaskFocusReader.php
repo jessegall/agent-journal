@@ -31,7 +31,7 @@ final readonly class TaskFocusReader
      */
     public function focusOf(Actor $actor, Option $projectId = new None()): Option
     {
-        $next = self::tasksOf($actor, TaskStatus::Open, $projectId)->nextFirst();
+        $next = self::tasksOf($actor, [TaskStatus::Open], $projectId)->nextFirst();
 
         return Option::fromValue($this->startedBy($actor)->first())->orElse($next->option());
     }
@@ -51,18 +51,22 @@ final readonly class TaskFocusReader
     }
 
     /**
-     * The tasks of the agent with the status beside the one in focus, the next to do first.
+     * The tasks of the agent with one of the statuses beside the one in focus: those of the first status first, and of
+     * each the next to do first.
      *
      * @param  Actor  $actor
-     * @param  TaskStatus  $status
+     * @param  non-empty-list<TaskStatus>  $statuses
      * @param  Option<string>  $projectId  the project the agent works in
-     * @return Collection<int, covariant Task>
+     * @return ModelQuery<Task>
      */
-    public function tasksBeside(Actor $actor, TaskStatus $status, Option $projectId = new None()): Collection
+    public function tasksBeside(Actor $actor, array $statuses, Option $projectId = new None()): ModelQuery
     {
         $focusIds = $this->focusOf($actor, $projectId)->map(static fn (Task $task): string => $task->id);
 
-        return self::tasksOf($actor, $status, $projectId)->whereKeyNot([...$focusIds])->nextFirst()->get()->toBase();
+        return self::tasksOf($actor, $statuses, $projectId)
+            ->whereKeyNot([...$focusIds])
+            ->inOrderOf('status', $statuses)
+            ->nextFirst();
     }
 
     /**
@@ -83,15 +87,15 @@ final readonly class TaskFocusReader
     }
 
     /**
-     * The tasks of the agent with the status, in its project or in none.
+     * The tasks of the agent with one of the statuses, in its project or in none.
      *
      * @param  Actor  $actor
-     * @param  TaskStatus  $status
+     * @param  non-empty-list<TaskStatus>  $statuses
      * @param  Option<string>  $projectId
      * @return ModelQuery<Task>
      */
-    private static function tasksOf(Actor $actor, TaskStatus $status, Option $projectId = new None()): ModelQuery
+    private static function tasksOf(Actor $actor, array $statuses, Option $projectId = new None()): ModelQuery
     {
-        return Task::query()->heldBy($actor->actorId())->notOfOtherProjects($projectId)->withStatuses($status);
+        return Task::query()->heldBy($actor->actorId())->notOfOtherProjects($projectId)->withStatuses(...$statuses);
     }
 }

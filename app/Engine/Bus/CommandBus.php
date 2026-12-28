@@ -41,6 +41,11 @@ final class CommandBus implements Contracts\CommandBus
     private const int ATTEMPTS = 10;
 
     /**
+     * The longest rest before a command is done again, as a power of two in milliseconds.
+     */
+    private const int LONGEST_PAUSE_POWER = 6;
+
+    /**
      * The code of a failure after which Laravel does a transaction again.
      */
     private const int DONE_AGAIN_CODE = 40001;
@@ -201,7 +206,12 @@ final class CommandBus implements Contracts\CommandBus
         $this->running = new Some($command);
 
         try {
-            return $this->database->transaction(fn (): array => $this->attempt($command), self::ATTEMPTS);
+            return retry(
+                self::ATTEMPTS,
+                fn (): array => $this->database->transaction(fn (): array => $this->attempt($command)),
+                self::pauseAfter(...),
+                $this->isDoneAgain(...),
+            );
         } catch (Throwable $failure) {
             $this->messages->clear();
 
@@ -255,6 +265,25 @@ final class CommandBus implements Contracts\CommandBus
         }
 
         return self::AGAINST_ROWS_READ;
+    }
+
+    /**
+     * Whether the command is done again: it met another, and no transaction around it is lost with it.
+     */
+    private function isDoneAgain(Throwable $failure): bool
+    {
+        return $failure instanceof PDOException
+            && self::isMetByAnother($failure)
+            && $this->database->transactionLevel() === 0;
+    }
+
+    /**
+     * For how many milliseconds the command rests before it is done again, a little longer each time and never as long as
+     * another one, so those that met do not meet again.
+     */
+    private static function pauseAfter(int $attempt): int
+    {
+        return random_int(1, 2 ** min($attempt, self::LONGEST_PAUSE_POWER));
     }
 
     /**

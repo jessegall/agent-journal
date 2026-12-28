@@ -27,7 +27,7 @@ final readonly class RawTextValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'raw-text:9';
+        return 'raw-text:10';
     }
 
     #[Override]
@@ -120,7 +120,7 @@ final readonly class RawTextValidator extends CodeValidator
                         [],
                     ),
                     new FixtureCase(
-                        'a piece of SQL or GraphQL is left',
+                        'a piece of SQL or GraphQL and a script of Redis are left',
                         ['tests/Fixtures/RawTexts/QueryTexts.php'],
                         [],
                     ),

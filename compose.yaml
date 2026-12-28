@@ -11,11 +11,12 @@ x-worker-environment: &worker-environment
     JOURNAL_WORKER_HEARTBEAT: /tmp/journal-worker/heartbeat
 
 x-worker-health: &worker-health
-    test: ["CMD", "php", ".docker/app/worker-health.php", "120"]
-    interval: 10s
+    test: ["CMD-SHELL", "find /tmp/journal-worker/heartbeat -mmin -2 | grep -q ."]
+    interval: 30s
     timeout: 5s
     retries: 3
     start_period: 60s
+    start_interval: 10s
 
 # When the processor is full, what answers people and agents goes before all other containers on the computer; those that
 # build, copy or run agents keep the ordinary weight of 1024.
@@ -57,10 +58,11 @@ services:
         # only then.
         healthcheck:
             test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:54706/up"]
-            interval: 3s
+            interval: 30s
             timeout: 5s
             retries: 3
             start_period: 60s
+            start_interval: 3s
         volumes:
             # The installed release (storage/installation/installed-version), which no image holds.
             - ./storage/installation:/app/storage/installation:ro
@@ -109,10 +111,11 @@ services:
             dockerfile: .docker/web/Dockerfile
         healthcheck:
             test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:54700/up"]
-            interval: 10s
+            interval: 30s
             timeout: 5s
             retries: 3
             start_period: 60s
+            start_interval: 10s
         ports:
             - "${APP_BIND:-127.0.0.1}:${APP_PORT:-54700}:54700"
         # The domain the journal serves itself, or an unused port inside the container (.docker/web/Caddyfile).
@@ -192,10 +195,11 @@ services:
                 condition: service_healthy
         healthcheck:
             test: ["CMD", "hooks", "up"]
-            interval: 5s
+            interval: 30s
             timeout: 5s
             retries: 3
             start_period: 10s
+            start_interval: 5s
 
     # Works out which lines of a file an agent changed (rust/file-edits), one report at a time for all agents. The front
     # door reaches it at file-edits:54712, and it hands each result to the app. It has no key and no database.
@@ -218,10 +222,11 @@ services:
             SERVER_PORT: "54712"
         healthcheck:
             test: ["CMD", "file-edits", "up"]
-            interval: 5s
+            interval: 30s
             timeout: 5s
             retries: 3
             start_period: 10s
+            start_interval: 5s
 
     # The websocket server; the app and the queue worker publish to it at reverb:54705 (REVERB_HOST, REVERB_PORT).
     reverb:
@@ -237,10 +242,12 @@ services:
         pull_policy: never
         command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=54705"]
         healthcheck:
-            test: ["CMD", "php", "-r", 'exit(@fsockopen("127.0.0.1", 54705) ? 0 : 1);']
-            interval: 5s
+            test: ["CMD", "curl", "-s", "-o", "/dev/null", "http://127.0.0.1:54705"]
+            interval: 30s
             timeout: 5s
             retries: 10
+            start_period: 60s
+            start_interval: 5s
         depends_on:
             redis:
                 condition: service_healthy
@@ -267,9 +274,11 @@ services:
             - driver-stdio-data:/srv/journal/driver-stdio:ro
         healthcheck:
             test: ["CMD", "grep", "-q", "schedule:work", "/proc/1/cmdline"]
-            interval: 10s
+            interval: 30s
             timeout: 5s
             retries: 3
+            start_period: 60s
+            start_interval: 10s
         depends_on:
             postgres:
                 condition: service_healthy
@@ -289,7 +298,7 @@ services:
         image: ${COMPOSE_PROJECT_NAME}-app
         networks: *with-hooks
         pull_policy: never
-        command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
+        command: ["php", "artisan", "queue:work", "--sleep=0", "--tries=3", "--backoff=5"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
             # The folders of the machine the owner approved (domain/Projects/config/projects.php).
@@ -326,10 +335,12 @@ services:
         command: ["php", "artisan", "journal:dispatch-turns"]
         stop_grace_period: 60s
         healthcheck:
-            test: ["CMD", "php", ".docker/app/worker-health.php", "120"]
-            interval: 10s
+            test: ["CMD-SHELL", "find /tmp/journal-worker/heartbeat -mmin -2 | grep -q ."]
+            interval: 30s
             timeout: 5s
             retries: 3
+            start_period: 60s
+            start_interval: 10s
 
     # Waits for the signals agents' commands send and records each, with one connection that sleeps in between.
     signal-listener:
@@ -365,16 +376,18 @@ services:
         cpu_shares: 1024
         labels:
             journal.role: Image worker
-        command: ["php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=1"]
+        command: ["php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=0"]
         deploy:
             replicas: 2
         stop_grace_period: 1890s
         # A worker in a build writes no heartbeat, so being there is what counts.
         healthcheck:
             test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
-            interval: 10s
+            interval: 30s
             timeout: 5s
             retries: 3
+            start_period: 60s
+            start_interval: 10s
 
     # Copies and backs up projects and sends changes to other services, so the short jobs never wait behind them.
     long:
@@ -382,13 +395,15 @@ services:
         cpu_shares: 1024
         labels:
             journal.role: Long jobs
-        command: ["php", "artisan", "queue:work", "long", "--tries=1", "--timeout=1830", "--sleep=1"]
+        command: ["php", "artisan", "queue:work", "long", "--tries=1", "--timeout=1830", "--sleep=0"]
         stop_grace_period: 1890s
         healthcheck:
             test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
-            interval: 10s
+            interval: 30s
             timeout: 5s
             retries: 3
+            start_period: 60s
+            start_interval: 10s
 
     # Signs agents' drivers in to their accounts, so a sign-in never waits for an image build.
     signins:
@@ -397,13 +412,15 @@ services:
         cpu_shares: *goes-first
         labels:
             journal.role: Sign-in worker
-        command: ["php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=1"]
+        command: ["php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=0"]
         stop_grace_period: 1890s
         healthcheck:
             test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
-            interval: 10s
+            interval: 30s
             timeout: 5s
             retries: 3
+            start_period: 60s
+            start_interval: 10s
 
     # Where GitHub credentials are kept: only it gets the credentials key (.credentials.env) and the sealed
     # credentials' volume. The app and the workers reach it on its Unix socket, and get a token only to use it at once; they
@@ -433,10 +450,11 @@ services:
             - credentials-socket:/run/journal-credentials
         healthcheck:
             test: ["CMD", "test", "-S", "/run/journal-credentials/credentials.sock"]
-            interval: 5s
+            interval: 30s
             timeout: 3s
             retries: 3
             start_period: 30s
+            start_interval: 5s
         depends_on:
             postgres:
                 condition: service_healthy
@@ -472,9 +490,11 @@ services:
             - postgres-data:/var/lib/postgresql
         healthcheck:
             test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
-            interval: 5s
+            interval: 30s
             timeout: 5s
             retries: 10
+            start_period: 60s
+            start_interval: 5s
 
     redis:
         cpu_shares: *goes-first
@@ -489,9 +509,11 @@ services:
             - redis-data:/data
         healthcheck:
             test: ["CMD", "redis-cli", "ping"]
-            interval: 5s
+            interval: 30s
             timeout: 5s
             retries: 10
+            start_period: 60s
+            start_interval: 5s
 
     # The Redis that holds only the signals of agents' commands, in memory (.docker/signals/start.sh). It shares the front
     # door's network, so agents reach it at the one address they know; that port is never published. When the front door
@@ -579,10 +601,12 @@ services:
         networks:
             - agent-egress
         healthcheck:
-            test: ["CMD", "docker", "--host=unix:///run/agent-docker/docker.sock", "info"]
-            interval: 5s
+            test: ["CMD", "docker", "--host=unix:///run/agent-docker/docker.sock", "version"]
+            interval: 30s
             timeout: 5s
             retries: 30
+            start_period: 60s
+            start_interval: 5s
 
 secrets:
     # The GitHub key for private packages, there only while the images are built; empty without a connected account.

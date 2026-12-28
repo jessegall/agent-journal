@@ -9,9 +9,9 @@ use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Enums\FolderWorkStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Support\FolderWorkQueue;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Sleep;
 use Override;
+use Tests\Support\ArraySharedValues;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -77,11 +77,13 @@ final class FolderWorkQueueTest extends EngineTestCase
 
         $this->queue->end(self::KEY, $this->queue->add(self::KEY, self::ACTOR, 'ls'), 0);
 
-        $versions = 'folder-work:'.self::KEY.':newest';
-        $before = Cache::get($versions);
+        $this->queue->take(self::KEY);
+
+        $values = $this->app->make(ArraySharedValues::class);
+        $before = $values->requests;
 
         $this->assertTrue($this->queue->take(self::KEY)->isEmpty());
-        $this->assertSame($before, Cache::get($versions));
+        $this->assertSame($before + 1, $values->requests);
     }
 
     public function test_a_command_is_followed_until_it_is_over(): void

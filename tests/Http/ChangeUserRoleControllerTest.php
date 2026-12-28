@@ -37,6 +37,7 @@ final class ChangeUserRoleControllerTest extends EngineTestCase
     {
         $other = $this->newActor();
 
+        $this->assertFalse($this->app->make(JournalOwners::class)->includes($other));
         $this->post(route('users.role', $other->id), ['owner' => true])->assertRedirect();
         $this->assertTrue($this->app->make(JournalOwners::class)->includes($other));
 

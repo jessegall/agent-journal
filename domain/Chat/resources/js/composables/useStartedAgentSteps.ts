@@ -16,16 +16,31 @@ export function useStartedAgentSteps(items: () => PanelItemData[]): ComputedRef<
     watch(items, () => (steps.value = {}));
 
     useViewerEvent<StepShown>(STEP_SHOWN, (shown) => {
+        const item = items().find(({ key }) => key === shown.agentId);
         const latest = steps.value[shown.agentId];
+        const isNews = latest === undefined || (shown.step > latest.step && shown.line !== latest.line);
 
-        if (latest === undefined || shown.step > latest.step) steps.value = { ...steps.value, [shown.agentId]: shown };
+        if (item !== undefined && isNews) steps.value = { ...steps.value, [shown.agentId]: shown };
     });
 
-    return computed(() =>
-        items().map((item) => {
-            const step = steps.value[item.key];
+    const drawn = new WeakMap<PanelItemData, PanelItemData>();
 
-            return step === undefined || item.iconStatus !== "working" ? item : { ...item, line: step.line };
-        }),
-    );
+    /** The item with the words of its step, the same object for as long as both stay the same. */
+    function withStep(item: PanelItemData): PanelItemData {
+        const step = steps.value[item.key];
+
+        if (step === undefined || item.iconStatus !== "working") return item;
+
+        const before = drawn.get(item);
+
+        if (before?.line === step.line) return before;
+
+        const changed = { ...item, line: step.line };
+
+        drawn.set(item, changed);
+
+        return changed;
+    }
+
+    return computed(() => items().map(withStep));
 }

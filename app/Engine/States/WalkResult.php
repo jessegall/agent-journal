@@ -107,6 +107,11 @@ final class WalkResult
     private Option $statesLeft;
 
     /**
+     * Whether the walk changed nothing in the states but their counts.
+     */
+    private bool $isQuiet = false;
+
+    /**
      * @param  HookDecision  $given  what the call was answered with before; neutral for one that waits for its answer
      */
     public function __construct(HookDecision $given = HookDecision::Neutral)
@@ -189,6 +194,22 @@ final class WalkResult
     }
 
     /**
+     * Notes that the walk changed nothing in the states but their counts.
+     */
+    public function noteQuiet(): void
+    {
+        $this->isQuiet = true;
+    }
+
+    /**
+     * Whether the walk changed nothing in the states but their counts, so the card of the stack still holds.
+     */
+    public function isQuiet(): bool
+    {
+        return $this->isQuiet;
+    }
+
+    /**
      * Ends the frame in hand, whose responses go with those of the frames above it.
      */
     public function finishFrame(): void
@@ -214,7 +235,7 @@ final class WalkResult
     {
         $decision = $this->combined->decision();
         $reason = $this->combined->reason();
-        $shellCommand = $this->shellCommand->filter(static fn (): bool => ! $decision->isRefusal());
+        $shellCommand = $this->shellCommand->filterNot(static fn (): bool => $decision->isRefusal());
         $context = Option::fromValue($this->context)->map(self::joinedLines(...));
 
         return new HookResponse($decision, $reason, $shellCommand, $context, isReadOnly: $this->isReadOnly);

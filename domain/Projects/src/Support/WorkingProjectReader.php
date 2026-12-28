@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
@@ -29,10 +31,18 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
     #[Override]
     public function projectOf(string $actorId): Option
     {
-        return $this->elsewhere(static fn (WorkingProjectSource $source): Option => $source->projectIdOf($actorId))
-            ->orElse($this->projectOfRunOf($actorId))
-            ->orElse($this->linkedProjectOf($actorId))
-            ->flatMap(self::holdingIdOf(...));
+        $found = $this->elsewhere(static fn (WorkingProjectSource $source): Option => $source->projectIdOf($actorId));
+
+        // Each next place is looked in only when the one before it knew nothing, as every tool of an agent asks this.
+        if ($found->isEmpty()) {
+            $found = $this->projectOfRunOf($actorId);
+        }
+
+        if ($found->isEmpty()) {
+            $found = $this->linkedProjectOf($actorId);
+        }
+
+        return $found->flatMap(self::holdingIdOf(...));
     }
 
     /**
@@ -100,9 +110,14 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
     private function elsewhere(Closure $asked): Option
     {
         $sources = $this->journal->extensions()->implementing(WorkingProjectSource::class)->make();
-        $ids = array_map(static fn (WorkingProjectSource $source): array => [...$asked($source)], $sources);
 
-        return Option::fromArraysValue(array_merge(...$ids), 0);
+        foreach ($sources as $source) {
+            foreach ($asked($source) as $projectId) {
+                return new Some($projectId);
+            }
+        }
+
+        return new None();
     }
 
     /**

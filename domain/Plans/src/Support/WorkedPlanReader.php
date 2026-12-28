@@ -33,12 +33,14 @@ final readonly class WorkedPlanReader
     public function planOf(Actor $actor): Option
     {
         $started = Plan::query()->withStatuses(PlanStatus::Started)->latest('updated_at')->get();
-        $focusedPlan = $started->whereIn('id', [...$this->focusedIdOf($actor)])->first();
-        $ownPlan = Option::fromValue($started->firstWhere('actor_id', $actor->actorId()));
+        $worked = Option::fromValue($started->whereIn('id', [...$this->focusedIdOf($actor)])->first());
 
-        return Option::fromValue($focusedPlan)
-            ->orElse($this->planWithTaskOf($actor, $started))
-            ->orElse($ownPlan);
+        // The tasks of every plan are read only for an agent that has none in focus.
+        if ($worked->isEmpty()) {
+            $worked = $this->planWithTaskOf($actor, $started);
+        }
+
+        return $worked->orElse(Option::fromValue($started->firstWhere('actor_id', $actor->actorId())));
     }
 
     /**

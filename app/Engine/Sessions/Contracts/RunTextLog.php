@@ -13,7 +13,6 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Closure;
-use Generator;
 use Illuminate\Container\Attributes\Bind;
 
 /**
@@ -138,19 +137,6 @@ interface RunTextLog
      * @return string
      */
     public function sendKeyOf(RunOrigin $origin, array $texts): string;
-
-    /**
-     * Goes through the steps while no one else writes the texts of the run and no new piece comes in, so what the steps
-     * read as unwritten still is when they write it. While another writes them it goes through no step: the texts stay
-     * unwritten, for the next one that writes them. Gives back whether it went through the steps.
-     *
-     * @template TStep
-     *
-     * @param  RunOrigin  $origin
-     * @param  Closure(): iterable<int, TStep>  $steps
-     * @return Generator<int, TStep, mixed, bool>
-     */
-    public function whileLocked(RunOrigin $origin, Closure $steps): Generator;
 
     /**
      * Keeps that the texts stand in a message. One the driver only reported is not shown again when it is added later.

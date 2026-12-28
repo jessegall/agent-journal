@@ -8,8 +8,8 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Options\Option;
-use App\Mcp\Contracts\ToolExtension;
 use App\Mcp\Exceptions\ToolNameConflict;
+use Illuminate\Container\Container;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tool;
 use Override;
@@ -51,15 +51,7 @@ final class ToolIndex implements Contracts\ToolIndex
     #[Override]
     public function added(): array
     {
-        $tools = [];
-
-        foreach ($this->journal->extensions()->implementing(ToolExtension::class)->make() as $extension) {
-            foreach ($extension->tools() as $tool) {
-                $tools[$tool->name()] ??= $tool;
-            }
-        }
-
-        return array_values(array_diff_key($tools, $this->named()));
+        return array_values(array_diff_key(Container::getInstance()->make(AddedTools::class)->byName(), $this->named()));
     }
 
     /**
