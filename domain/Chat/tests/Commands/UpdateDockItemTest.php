@@ -68,12 +68,12 @@ final class UpdateDockItemTest extends EngineTestCase
         $chatId = $this->dockChat();
         $item = $this->dockBookmark($chatId);
 
-        $pin = DockItemData::ofActions($this->storedDockItem($item->id))->pin;
+        $pin = DockItemData::ofActions($this->storedDockItem($item->id), true)->pin->get();
 
         $this->from('/')->post($pin->href->get())->assertRedirect('/');
 
         $pinned = $this->storedDockItem($item->id);
-        $unpin = DockItemData::ofActions($pinned)->pin;
+        $unpin = DockItemData::ofActions($pinned, true)->pin->get();
 
         $this->from('/')->post($unpin->href->get())->assertRedirect('/');
 

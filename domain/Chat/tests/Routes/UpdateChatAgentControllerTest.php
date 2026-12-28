@@ -73,4 +73,20 @@ final class UpdateChatAgentControllerTest extends EngineTestCase
             'account' => 'missing',
         ])->assertNotFound();
     }
+
+    public function test_a_missing_choice_is_refused(): void
+    {
+        $user = $this->actor();
+        $accountId = $this->codexAccount('First');
+        $agent = $this->agentOn($accountId);
+        $chat = $this->openInbox('Talk', [$user, $agent]);
+
+        $this->withExceptionHandling()
+            ->from("/chats/{$chat->id}")
+            ->post(route('chats.agent.update', $chat->id), [
+                'account' => $accountId,
+                'model' => Codex\Model::Sol->key(),
+            ])
+            ->assertSessionHasErrors('effort');
+    }
 }

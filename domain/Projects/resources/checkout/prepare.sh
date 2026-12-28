@@ -57,11 +57,12 @@ main() {
             folder=$COPY
             ;;
         settings)
-            lay_out_git_settings
+            in_turn lay_out_git_settings
             return 0
             ;;
         worktree)
             add_worktree
+            in_turn lay_out_git_settings
             folder=$SOURCE
             ;;
         verify)
@@ -80,6 +81,13 @@ main() {
         *) folder=$SOURCE ;;
     esac
     print_state "$folder"
+}
+
+# Does the work while no other start changes the settings of the repository, or after ten seconds all the same.
+in_turn() {
+    local repository
+    repository=$(find_shared_repository) || return 0
+    (flock -w 10 9 || :; "$@") 9> "$repository/journal.lock"
 }
 
 # The repositories are written by agents and their settings can name programs, so Git only works here as the agents' own

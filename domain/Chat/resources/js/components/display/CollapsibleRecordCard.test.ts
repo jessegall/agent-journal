@@ -8,6 +8,7 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { shell } }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
+vi.mock("@layouts/pageComponents", () => ({ pageComponent: () => "div" }));
 
 const { default: CollapsibleRecordCard } = await import("./CollapsibleRecordCard.vue");
 
@@ -23,11 +24,25 @@ const card: RecordCardData = {
     action: null,
     isActionForWriters: false,
 };
+const folding: RecordCardData = { ...card, body: { owner: null, path: "exports/CommandCardBody" } };
 
 describe("CollapsibleRecordCard", () => {
+    it("has no toggle and no arrow when it has no body, and its title still opens the record", () => {
+        const shown = mount(CollapsibleRecordCard, { props: { card, open: false } });
+
+        expect(shown.find("[data-record-card-toggle]").exists()).toBe(false);
+        expect(shown.find(".invisible").exists()).toBe(true);
+        expect(shown.get("[data-record-card-line-title]").attributes("href")).toBe(card.href);
+        expect(shown.get("[data-record-card-line-title]").attributes("data-record-card-line")).toBeDefined();
+    });
+
     it("folds to its line and opens again by its line, naming its state for a screen reader", async () => {
         const shown = mount(CollapsibleRecordCard, {
-            props: { card, open: true, "onUpdate:open": (isOpen: boolean) => shown.setProps({ open: isOpen }) },
+            props: {
+                card: folding,
+                open: true,
+                "onUpdate:open": (isOpen: boolean) => shown.setProps({ open: isOpen }),
+            },
         });
         const toggle = shown.get("[data-record-card-toggle]");
 
@@ -40,7 +55,7 @@ describe("CollapsibleRecordCard", () => {
     });
 
     it("opens the record by its title without folding", async () => {
-        const shown = mount(CollapsibleRecordCard, { props: { card, open: true } });
+        const shown = mount(CollapsibleRecordCard, { props: { card: folding, open: true } });
         const title = shown.get("[data-record-card-line-title]");
 
         await title.trigger("click");
@@ -52,7 +67,7 @@ describe("CollapsibleRecordCard", () => {
 
     it("opens the record by its title where it stands in the chat itself too", () => {
         const shown = mount(CollapsibleRecordCard, {
-            props: { card: { ...card, standsInChat: true, iconStatus: "cancelled" }, open: false },
+            props: { card: { ...folding, standsInChat: true, iconStatus: "cancelled" }, open: false },
         });
 
         expect(shown.get("[data-record-card-line-title]").text()).toBe(card.title);

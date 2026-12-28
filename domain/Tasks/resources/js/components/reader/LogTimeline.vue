@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { computed } from "vue";
-import GhostButton from "@components/button/GhostButton.vue";
+import LoadMoreButton from "@components/button/LoadMoreButton.vue";
 import Checkbox from "@components/form/Checkbox.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import LogTimelineEntry from "./LogTimelineEntry.vue";
@@ -63,11 +63,7 @@ function show(view: { important?: string; lines?: number }): void {
             </ol>
         </template>
         <template v-if="timeline.nextLineCount">
-            <div class="px-6 pt-2">
-                <GhostButton size="small" data-more-lines @click="showMore">
-                    {{ timeline.moreLabel }}
-                </GhostButton>
-            </div>
+            <LoadMoreButton data-more-lines @click="showMore" />
         </template>
     </TitledSection>
 </template>

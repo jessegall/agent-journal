@@ -2,7 +2,7 @@ import { nextTick } from "vue";
 import { prefersReducedMotion } from "@shared/reducedMotion";
 import type { DockItemData } from "@generated/types/chat";
 
-const LINES = "[data-record-card-toggle], [data-done-cards-toggle]";
+const LINES = "[data-record-card-toggle], [data-record-card-line], [data-done-cards-toggle]";
 
 /** Whether the record of the card waits for the viewer. */
 export function waitsForViewer(item: DockItemData): boolean {

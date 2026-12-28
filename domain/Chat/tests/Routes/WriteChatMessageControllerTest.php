@@ -191,6 +191,20 @@ final class WriteChatMessageControllerTest extends EngineTestCase
             ->where('entries.items.1.replyTo.isByViewer', true));
     }
 
+    public function test_a_26_character_reply_id_that_is_not_a_ulid_is_refused(): void
+    {
+        $chat = $this->chat();
+        $messageId = str_repeat('x', 26);
+
+        $this->withExceptionHandling()
+            ->postJson("/chats/{$chat->id}/messages", [
+                'body' => 'Hello',
+                'repliesToMessageId' => $messageId,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('repliesToMessageId');
+    }
+
     private function chat(): InboxContract
     {
         $actor = $this->actor();

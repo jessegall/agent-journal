@@ -302,6 +302,7 @@ clear_old_states() {
     find "${ROOT:?}" -mindepth 1 -maxdepth 1 \( -name 'call-*' -o -name 'ended-*' -o -name 'edit-*' \) \
         -mmin "+$LEFT_MINUTES" -exec rm -f {} +
     find "${ROOT:?}" -mindepth 2 -maxdepth 3 -type f -path "$ROOT/outbox-*" -mmin "+$OUTBOX_MINUTES" -exec rm -f {} +
+    remove_empty_outboxes
     find "${ROOT:?}" -mindepth 2 -maxdepth 2 -path "$ROOT/folder-*/folder" -mmin "+$UNUSED_MINUTES" -exec rm -f {} +
     for state in "$ROOT"/folder-*; do
         [ -d "$state" ] || continue
@@ -309,6 +310,17 @@ clear_old_states() {
             remove_state "$state"
         fi
     done
+}
+
+# Removes the outboxes that hold no report and were not changed for a day, each with the turn of its sender:
+# remove_empty_outboxes
+remove_empty_outboxes() {
+    local outbox
+    find "${ROOT:?}" -mindepth 1 -maxdepth 1 -type d -name 'outbox-*' -empty -mmin "+$OUTBOX_MINUTES" 2> /dev/null |
+        while IFS= read -r outbox; do
+            rmdir "$outbox" 2> /dev/null || continue
+            rm -f "$ROOT/send-${outbox##*/outbox-}.turn"
+        done
 }
 
 # Removes a folder of the script's own, also one whose copied folders may not be written in; never one outside its root.
@@ -778,6 +790,8 @@ write_report() {
         --arg shown "$(print_shown_folder "$1")" --slurpfile files "$2/files" \
         '{id: $id, folder: $folder, files: [$files[] | .path = $shown + .path]}
             + if $call == "" then {} else {call: $call} end' > "$2/report"
+    # The outbox of this run may have been removed while it was idle, so it is made again for each report.
+    mkdir -p "$OUTBOX"
     mv "$2/report" "$OUTBOX/$(printf '%09d-%s-%03d' "$LOOK" "${2##*-}" "$3")"
     : > "$2/files"
 }

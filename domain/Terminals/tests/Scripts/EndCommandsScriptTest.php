@@ -130,6 +130,34 @@ final class EndCommandsScriptTest extends EngineTestCase
         $launcher->signal(SIGKILL);
     }
 
+    public function test_subagent_marks_and_context_reports_older_than_days_are_removed_and_new_ones_stay(): void
+    {
+        $server = "{$this->folder}/server";
+        $context = "{$this->folder}/context";
+        $old = time() - 4 * 86_400;
+        File::ensureDirectoryExists("{$this->folder}/chats");
+
+        File::ensureDirectoryExists("{$server}/subagents-started/old");
+        File::put("{$server}/subagents-started/old/confirmed", '');
+        touch("{$server}/subagents-started/old", $old);
+        File::ensureDirectoryExists("{$server}/subagents-started/new");
+        File::put("{$server}/subagents-started/new/confirmed", '');
+
+        File::ensureDirectoryExists($context);
+        File::put("{$context}/old.json", '{}');
+        touch("{$context}/old.json", $old);
+        File::put("{$context}/new.json", '{}');
+
+        Process::env([...$this->environment, 'JOURNAL_SERVER_FOLDER' => $server, 'JOURNAL_CONTEXT_FOLDER' => $context])
+            ->run(['sh', "{$this->folder}/bundle/end-commands.sh", '--check', "{$this->folder}/chats"])
+            ->throw();
+
+        $this->assertDirectoryDoesNotExist("{$server}/subagents-started/old");
+        $this->assertDirectoryExists("{$server}/subagents-started/new");
+        $this->assertFileDoesNotExist("{$context}/old.json");
+        $this->assertFileExists("{$context}/new.json");
+    }
+
     public function test_a_command_that_goes_on_after_its_tool_call_ends_once_the_journal_says_it_is_over(): void
     {
         $launcher = $this->openChat();

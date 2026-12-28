@@ -13,9 +13,9 @@ import { dockedCard } from "../../menuActions";
 import { waitsForViewer } from "./dockCards";
 
 /**
- * A card docked above the message box: its record's card, collapsed until the viewer opens it, with its menu and Close,
- * and a pin while it is kept there. On a phone it closes from its menu. It folds once its record waited for the viewer and that is over; a card that starts
- * folded is folded each time it is shown.
+ * A card docked above the message box, collapsed until the viewer opens it, with its menu, Close and a pin while it is
+ * kept there; someone who only reads along has neither. On a phone it closes from its menu. It folds once its record no
+ * longer waits for the viewer, and one that starts folded is folded each time it is shown.
  */
 
 // ----------[ Setup ]----------
@@ -67,7 +67,7 @@ function tellOpened(isOpened: boolean): void {
     <div :data-context-menu="cardTarget.mark" data-dock-card-frame>
         <CollapsibleRecordCard v-model:open="IS_OPEN" :card="item.card" :data-dock-key="item.key" data-docked-card>
             <template #controls>
-                <template v-if="isPinned">
+                <template v-if="isPinned && item.pin">
                     <PageActionIconButton
                         class="text-text! @max-[480px]:size-10"
                         :action="item.pin"
@@ -82,7 +82,13 @@ function tellOpened(isOpened: boolean): void {
                     square
                     data-dock-card-menu
                 />
-                <PageActionIconButton class="@max-[480px]:hidden" :action="item.close" icon="close" data-dock-close />
+                <PageActionIconButton
+                    v-if="item.close"
+                    class="@max-[480px]:hidden"
+                    :action="item.close"
+                    icon="close"
+                    data-dock-close
+                />
             </template>
         </CollapsibleRecordCard>
     </div>

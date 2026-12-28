@@ -70,6 +70,14 @@ final class StartObservation extends JournalDto
     }
 
     /**
+     * The turn ended without the agent answering, and no worker is left to say how the start went.
+     */
+    public static function abandoned(): self
+    {
+        return new self(AgentStartStatus::Abandoned, []);
+    }
+
+    /**
      * The start stopped at the steps that ran.
      *
      * @param  StartFailureData  $failure

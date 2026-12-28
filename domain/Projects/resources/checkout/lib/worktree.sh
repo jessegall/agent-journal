@@ -11,7 +11,7 @@ add_worktree() {
         [ -z "$contents" ] || exit 5
         git --git-dir="$COMMON" worktree add --quiet \
             --lock --reason "$LOCK_REASON" -b "$BRANCH" "$SOURCE" "$BASE" || exit 5
-        remember_base
+        in_turn remember_base
     fi
     copy_checkout_guides "$(dirname "$COMMON")" "$SOURCE"
     verify_worktree

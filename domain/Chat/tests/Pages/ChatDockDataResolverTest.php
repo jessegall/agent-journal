@@ -13,6 +13,8 @@ use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -83,6 +85,30 @@ final class ChatDockDataResolverTest extends EngineTestCase
         $this->pinnedCardsIn($chatId, [$goneCommand->toText()]);
 
         $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page->count('dock.items', 6));
+    }
+
+    public function test_someone_who_only_reads_along_sees_the_cards_without_pin_close_or_close_finished(): void
+    {
+        $viewer = $this->actor();
+        $chatId = $this->inboxWith($viewer, $this->newActor())->id;
+
+        $this->dockBookmark($chatId, 'Done: stock list');
+        $this->dockBookmark($chatId);
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->whereNot('dock.items.1.pin', null)
+            ->whereNot('dock.items.0.close', null)
+            ->whereNot('dock.closeFinished', null));
+
+        $this->dispatch(new ChangeInboxAccessCommand($chatId, $viewer->actorId(), InboxAccess::Read));
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('dock.items.0.isFinished', true)
+            ->where('dock.items.0.pin', null)
+            ->where('dock.items.0.close', null)
+            ->where('dock.items.1.pin', null)
+            ->where('dock.items.1.close', null)
+            ->where('dock.closeFinished', null));
     }
 
     /**

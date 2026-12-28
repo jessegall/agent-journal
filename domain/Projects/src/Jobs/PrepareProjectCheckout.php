@@ -13,8 +13,8 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Dto\CheckoutSettings;
 use Domain\Projects\Dto\CheckoutStart;
-use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\StorageType;
@@ -24,6 +24,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\CheckoutGitRunner;
 use Domain\Projects\Support\FolderSourceResolver;
+use Domain\Projects\Support\NewestCommitReader;
 use Illuminate\Support\Str;
 use Override;
 
@@ -34,6 +35,11 @@ use Override;
 final class PrepareProjectCheckout extends StorageJob
 {
     private const string BRANCH_PREFIX = 'journal';
+
+    /**
+     * Agents that start together have their copies made side by side, and none waits behind a backup.
+     */
+    public string $connection = 'copies';
 
     /**
      * Whether the remote of the repository could not be read while the copy was made.
@@ -50,7 +56,7 @@ final class PrepareProjectCheckout extends StorageJob
     }
 
     /**
-     * Clones the source into the volume of a separate copy, or adds a worktree of it there. The project folder the journal
+     * Clones the source into the volume of a separate copy, or makes the volume of a worktree. The project folder the journal
      * keeps itself moves to its newest commit; a folder of the user stays as it is.
      */
     private function makeCopy(
@@ -79,13 +85,6 @@ final class PrepareProjectCheckout extends StorageJob
             $storage = $project->getStorage($checkout->storage_id);
 
             $docker->ensureVolume($storage->reservation(Installation::of($installationId)));
-
-            $start = self::startOf($checkout, $folders, $git);
-            $base = $start->commit->getOrThrow(ProjectRefused::emptyRepository());
-
-            $this->isRemoteUnread = $start->isRemoteUnread;
-
-            $git->addWorktree($folders->gitFolderOf($storage->asResource()), $base);
         }
 
         if ($checkout->mode->is(FolderMode::SeparateCopy)) {
@@ -100,9 +99,9 @@ final class PrepareProjectCheckout extends StorageJob
     }
 
     /**
-     * Gives the checkout Git settings of its own, so nothing another agent sets starts a program at its agent.
+     * The Git settings of its own the checkout gets, so nothing another agent sets starts a program at its agent.
      */
-    private static function layOutSettings(ProjectCheckout $checkout, GitFolder $folder, CheckoutGitRunner $git): bool
+    private static function settingsOf(ProjectCheckout $checkout): CheckoutSettings
     {
         $others = ProjectCheckout::query()->inRepositoryOf($checkout->repositoryStorage())->notEnded()->inPartsById();
 
@@ -113,11 +112,12 @@ final class PrepareProjectCheckout extends StorageJob
 
         $isNew = $checkout->settingsId() === $checkout->id && $checkout->settings_generation->isEmpty();
 
-        return $git->layOutSettings($folder, $checkout->settingsId(), $isNew, array_values($settingsIds));
+        return new CheckoutSettings($checkout->settingsId(), $isNew, array_values($settingsIds));
     }
 
     /**
-     * Reads where the checkout starts and gives it its Git settings; a separate copy also gives the facts of its volume.
+     * Adds a worktree in its volume, reads where the checkout starts and gives it its Git settings; a copy in a volume also
+     * gives the facts of that volume.
      */
     private function readCheckout(
         Project $project,
@@ -125,17 +125,31 @@ final class PrepareProjectCheckout extends StorageJob
         FolderSourceResolver $folders,
         CheckoutGitRunner $git,
         DockerService $docker,
+        NewestCommitReader $newest,
     ): StorageStepResultData {
         $checkout = self::checkoutOf($operation);
         $storage = $project->getStorage($checkout->storage_id);
         $folder = $folders->gitFolderOf($storage->asResource());
-        $start = $git->read($folder);
+        $settings = self::settingsOf($checkout);
+
+        if ($checkout->mode->is(FolderMode::Worktree)) {
+            $base = self::startOf($checkout, $folders, $git, $newest);
+            $commit = $base->commit->getOrThrow(ProjectRefused::emptyRepository());
+
+            $this->isRemoteUnread = $base->isRemoteUnread;
+
+            $start = $git->addWorktree($folder, $commit, $settings);
+            $hasSettings = $start->hasSettings;
+        } else {
+            $start = $git->read($folder);
+            $hasSettings = $git->layOutSettings($folder, $settings);
+        }
 
         $prepared = PreparedCheckoutData::from([
             'commit' => $start->commit,
             'branch' => $start->branch,
             'isRemoteUnread' => $this->isRemoteUnread,
-            'hasGitSettings' => self::layOutSettings($checkout, $folder, $git),
+            'hasGitSettings' => $hasSettings,
         ]);
 
         if ($checkout->mode->is(FolderMode::ProjectFolder)) {
@@ -165,6 +179,7 @@ final class PrepareProjectCheckout extends StorageJob
         ProjectCheckout $checkout,
         FolderSourceResolver $folders,
         CheckoutGitRunner $git,
+        NewestCommitReader $newest,
     ): CheckoutStart {
         foreach ($checkout->start_commit as $commit) {
             return CheckoutStart::atCommit($commit);
@@ -174,7 +189,7 @@ final class PrepareProjectCheckout extends StorageJob
         $repository = $folders->gitFolderOf($storage->asResource());
 
         if ($storage->type->is(StorageType::Volume)) {
-            return $git->newestOf($repository, $checkout->actor_id, $checkout->project->keptRemote());
+            return $newest->newestOf($repository, $storage->id, $checkout->actor_id, $checkout->project->keptRemote());
         }
 
         return $git->read($repository);

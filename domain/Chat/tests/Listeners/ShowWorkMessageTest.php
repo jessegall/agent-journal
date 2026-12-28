@@ -121,6 +121,18 @@ final class ShowWorkMessageTest extends EngineTestCase
         $this->assertFalse(ChatMark::query()->messageBoxes()->exists());
     }
 
+    public function test_a_message_is_listed_in_plain_words_and_names_no_record_by_its_id(): void
+    {
+        $this->write($this->parent, "Read **agent:{$this->child->id}** first.");
+
+        $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('entries.items.1.text', static fn (string $text): bool => (
+                str_starts_with($text, 'Read ')
+                && ! str_contains($text, '*')
+                && ! str_contains($text, 'agent:')
+            )));
+    }
+
     public function test_a_child_that_ran_and_wrote_nothing_is_no_longer_about_to_start(): void
     {
         $status = fn (): string => $this->get("/chats/{$this->chatId}")->inertiaProps('childStates.0.status');

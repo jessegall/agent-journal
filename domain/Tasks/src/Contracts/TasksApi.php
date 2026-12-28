@@ -35,4 +35,9 @@ interface TasksApi extends ResourceApi
      * Chooses whether the journal starts an open task by itself or leaves that to somebody.
      */
     public function chooseStart(string $taskId, TaskStart $start): void;
+
+    /**
+     * Gives a task to the named actor or to anyone.
+     */
+    public function assign(string $taskId, string $holderActorId): void;
 }

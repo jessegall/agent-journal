@@ -56,7 +56,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
 
         $filters = AgentStartFilters::inInbox($inboxId)
             ->exceptCauseUnlessStatus(StartCause::Again, AgentStartStatus::Failed)
-            ->overlappingStatuses(AgentStartStatus::Running, AgentStartStatus::Failed);
+            ->overlappingStatuses(AgentStartStatus::Running, AgentStartStatus::Failed, AgentStartStatus::Abandoned);
 
         $starts = $this->agents->findAgentStarts($filters);
 

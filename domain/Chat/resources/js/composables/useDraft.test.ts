@@ -1,20 +1,36 @@
 // @vitest-environment happy-dom
 import { effectScope, ref, shallowRef } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChatReplyData } from "@generated/types/chat";
-import { offerDraft, useDraft } from "./useDraft";
+import type { ChatMessageEntryData, ChatReplyData } from "@generated/types/chat";
+import { offerDraft, useDraft, type ParkedEdit } from "./useDraft";
+
+const sentEntry = { id: "9", text: "A message that was sent", isEdited: false } as ChatMessageEntryData;
 
 function draftOf(key: string) {
     const chat = ref(key);
+    const body = ref("");
+    const isEditing = ref(false);
+
+    // Like useMessageEdits: the change of a sent message ends with its chat and comes back with its words there.
+    const parkEdit = vi.fn((): ParkedEdit | null => {
+        if (!isEditing.value) return null;
+
+        isEditing.value = false;
+
+        return { entry: sentEntry, draft: "", words: body.value };
+    });
+    const resumeEdit = vi.fn(({ words }: ParkedEdit) => {
+        isEditing.value = true;
+        body.value = words;
+    });
 
     const box = {
-        body: ref(""),
+        body,
         files: shallowRef<File[]>([]),
         replyingTo: ref<ChatReplyData | null>(null),
-        isEditing: ref(false),
-        dropEdit: () => {
-            box.isEditing.value = false;
-        },
+        isEditing,
+        parkEdit,
+        resumeEdit,
         addToKeptDraft: vi.fn(),
     };
 
@@ -71,8 +87,8 @@ describe("useDraft", () => {
         expect(replyingTo.value).toEqual(answered);
     });
 
-    it("ends the change of a sent message with its chat, and never keeps its words as a draft", () => {
-        const { chat, body, isEditing } = draftOf("a");
+    it("leaves the change of a sent message with its chat, with its words, and never keeps them as the draft", () => {
+        const { chat, body, isEditing, resumeEdit } = draftOf("a");
 
         body.value = "Half a thought";
         isEditing.value = true;
@@ -82,9 +98,30 @@ describe("useDraft", () => {
         expect(isEditing.value).toBe(false);
         expect(body.value).toBe("");
 
+        expect(draftOf("a").body.value).toBe("Half a thought");
+
         chat.value = "a";
 
-        expect(body.value).toBe("Half a thought");
+        expect(isEditing.value).toBe(true);
+        expect(body.value).toBe("A message that was sent");
+        expect(resumeEdit).toHaveBeenCalledTimes(1);
+    });
+
+    it("says whether another chat holds a change of a sent message", () => {
+        const { chat, body, isEditing, holdsElsewhere } = draftOf("a");
+
+        isEditing.value = true;
+        body.value = "Words of an edit";
+
+        expect(holdsElsewhere.value).toBe(false);
+
+        chat.value = "b";
+
+        expect(holdsElsewhere.value).toBe(true);
+
+        chat.value = "a";
+
+        expect(holdsElsewhere.value).toBe(false);
     });
 
     it("says whether another chat holds a file or an answered message", () => {

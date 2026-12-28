@@ -11,6 +11,12 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Publishing\PublicationReviewDialog;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DraftSkill\DraftSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
@@ -25,6 +31,8 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(SkillsIndexPage::class)]
 final class SkillsIndexPageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_skills_show_newest_number_first(): void
     {
         $this->skill('Messages');
@@ -70,6 +78,35 @@ final class SkillsIndexPageTest extends EngineTestCase
         File::deleteDirectory($root);
     }
 
+    public function test_the_publish_label_counts_main_and_started_agents_together(): void
+    {
+        $user = $this->actor();
+        $accountId = $this->accountId();
+        $main = $this->newAgent($accountId);
+        $child = $this->newAgent($accountId);
+        $inbox = $this->openInbox('Work', [$user, $main]);
+        $requestDigest = hash('sha256', 'request');
+        $inputDigest = hash('sha256', 'work');
+        $receipt = AssignmentReceiptData::new('task:publication-review', $requestDigest, $inputDigest);
+
+        $this->dispatch(new AssignAgentCommand(
+            $main->id,
+            $child->id,
+            $inbox->id,
+            'Read the skill.',
+            $receipt,
+        ));
+
+        $installer = $this->app->make(AgentFileInstaller::class);
+        $installer->install($main, 0);
+        $installer->install($child, 0);
+        $this->skill('Deploy');
+        $expectedLabel = self::publishLabelFor(trans_choice('core.publishing.review.agents', 2));
+
+        $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('pendingAction.label', $expectedLabel));
+    }
+
     private function skill(string $name): SkillResource
     {
         $this->actor();
@@ -79,6 +116,17 @@ final class SkillsIndexPageTest extends EngineTestCase
                 CreateSkillData::new(name: $name, description: 'Read before answering messages.', body: '# Messages'),
             ),
         );
+    }
+
+    /**
+     * Makes an agent on the account.
+     */
+    private function newAgent(string $accountId): AgentResource
+    {
+        return $this->dispatch(new CreateAgentCommand(
+            $accountId,
+            CreateAgentData::new(driver: AppServerDriver::class, model: 'gpt-6-luna', effort: 'low'),
+        ));
     }
 
     public function test_the_page_and_its_empty_state_offer_its_new_action(): void

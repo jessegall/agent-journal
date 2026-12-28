@@ -47,7 +47,6 @@ final readonly class TaskTimelineResolver implements PageResolver, PlacedResolve
             ->hasImportant($task->hasImportantLogs())
             ->isImportantOnly($view->isImportantOnly)
             ->nextLineCount($view->nextLineCount($logs->count()))
-            ->moreLabel(__('tasks.reader.more_log'))
             ->importantLabel(__('tasks.reader.important'))
             ->importantOnlyLabel(__('tasks.reader.important_only'))
             ->emptyText(__('tasks.reader.empty_log'))

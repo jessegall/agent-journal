@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useNow } from "@vueuse/core";
 import { ref, watch } from "vue";
 import StepMark from "@components/feedback/StepMark.vue";
 import { translate } from "@shared/translate";
+import { useNow } from "@shared/useNow";
 import type { StartStepStatus } from "@generated/types/agents";
 import type { AgentStartStepData } from "@generated/types/chat";
 
@@ -29,7 +29,7 @@ const readAt = ref(Date.now());
 
 // ----------[ Composables ]----------
 
-const now = useNow({ interval: 1000 });
+const now = useNow(1000);
 
 // ----------[ Watchers ]----------
 

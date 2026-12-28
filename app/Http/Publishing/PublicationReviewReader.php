@@ -259,16 +259,11 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
      */
     private static function namesOf(array $behind): string
     {
-        [$children, $agents] = new Collection($behind)
-            ->reject(static fn (BehindAgent $agent): bool => $agent->isInternal)
-            ->partition(static fn (BehindAgent $agent): bool => $agent->isStartedByAgent);
+        $agents = new Collection($behind)
+            ->reject(static fn (BehindAgent $agent): bool => $agent->isInternal);
 
-        $names = array_filter([
-            trans_choice('core.publishing.review.agents', $agents->count()),
-            trans_choice('core.publishing.review.started_agents', $children->count()),
-        ]);
-
-        return implode(__('core.publishing.review.and'), $names) ?: __('core.publishing.review.journal_agents');
+        return trans_choice('core.publishing.review.agents', $agents->count())
+            ?: __('core.publishing.review.journal_agents');
     }
 
     /**

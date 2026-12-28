@@ -9,6 +9,7 @@ use Domain\Projects\Http\Controllers\EndFolderWorkController;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Support\FolderWorkQueue;
 use Domain\Projects\Tests\Support\PostsWithFolderKey;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -39,8 +40,18 @@ final class EndFolderWorkControllerTest extends EngineTestCase
         $project = $this->projectWithFolderAgents($this->actor());
         $folderKey = $this->linkOf($project)->key()->get();
 
-        $address = '/folder-work/01JCOMMANDAAAAAAAAAAAAAAAA/end';
+        $address = '/folder-work/'.Str::ulid().'/end';
 
         $this->postWith($folderKey, $address, '{"exitCode":0}')->assertUnauthorized();
+    }
+
+    public function test_an_address_whose_work_is_no_ulid_ends_nothing(): void
+    {
+        $project = $this->projectWithFolderAgents($this->actor());
+        $folderKey = $this->agentsKeyOf($project);
+
+        $address = '/folder-work/01JCOMMANDAAAAAAAAAAAAAAAA/end';
+
+        $this->postWith($folderKey, $address, '{"exitCode":0}')->assertMethodNotAllowed();
     }
 }

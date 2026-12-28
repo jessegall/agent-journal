@@ -12,7 +12,8 @@ use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Events\StartedAgentWorkEvent;
+use Domain\Chat\Events\StartedAgentAddedEvent;
+use Domain\Chat\Events\StartedAgentGoneEvent;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -99,8 +100,8 @@ final class CurrentTaskResolver implements PageResolver
     }
 
     /**
-     * The broadcasts after which the task is read again: a task of one of the agents changes, or the chat gets another
-     * agent.
+     * The broadcasts after which the task is read again: a task of one of the agents changes, or the chat gets or loses
+     * an agent.
      *
      * @return list<string>
      */
@@ -110,7 +111,7 @@ final class CurrentTaskResolver implements PageResolver
 
         return [
             ...DataResolver::broadcastNamesAt(
-                [InboxEvent::class, StartedAgentWorkEvent::class],
+                [InboxEvent::class, StartedAgentAddedEvent::class, StartedAgentGoneEvent::class],
                 [$this->request->place()],
             ),
             ...DataResolver::broadcastNamesAt([TaskEvent::class], $agents),

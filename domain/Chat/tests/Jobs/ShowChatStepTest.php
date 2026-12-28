@@ -17,6 +17,7 @@ use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Jobs\ShowChatStep;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
@@ -99,6 +100,49 @@ final class ShowChatStepTest extends EngineTestCase
         $sent = Event::dispatched(ChatStepShown::class)->last()[0];
 
         $this->assertSame(['inboxId' => $chatId], $sent->broadcastWith());
+    }
+
+    public function test_each_viewer_gets_only_the_hits_of_a_search_they_may_open(): void
+    {
+        $other = $this->actor();
+        $secretId = $this->openInbox('Secret', [$other])->id;
+        $viewer = $this->actor();
+        $agent = $this->hostOn('claude');
+        $chatId = $this->openInbox('Talk', [$viewer, $other, $agent])->id;
+        $runId = $this->startChatRun($agent, $chatId);
+
+        Event::fake([ChatStepShown::class]);
+
+        $step = CreateChatMarkData::new(ChatMarkType::Using, 'mcp__journal__search');
+        $create = new CreateChatMarkCommand($chatId, $step, new Some($runId));
+        $mark = $this->asActor($agent, fn (): mixed => $this->dispatch($create));
+
+        $hit = [
+            'title' => 'Secret',
+            'href' => null,
+            'record' => InboxSubject::of($secretId),
+        ];
+
+        $search = ChatSearchData::from([
+            'words' => 'plan',
+            'place' => 'in chats',
+            'count' => 1,
+            'hits' => [$hit],
+        ]);
+
+        $update = new UpdateChatMarkCommand($mark->id, UpdateChatMarkData::new('Result', 'Found 1', $search));
+
+        $this->asActor($agent, fn (): mixed => $this->dispatch($update));
+
+        $titles = [];
+
+        foreach (Event::dispatched(ChatStepShown::class)->slice(-2) as [$sent]) {
+            $line = json_encode($sent->broadcastWith());
+
+            $titles[$sent->viewerIds[0]] = str_contains((string) $line, 'Secret');
+        }
+
+        $this->assertEquals([$viewer->actorId() => false, $other->actorId() => true], $titles);
     }
 
     /**

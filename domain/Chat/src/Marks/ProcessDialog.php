@@ -22,6 +22,7 @@ use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Data\ProcessMarkData;
 use Domain\Chat\Enums\ProcessOutcome;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Resources\ChatMarkResource;
 use Override;
 
@@ -34,7 +35,7 @@ final readonly class ProcessDialog implements MarkDialog
 {
     private const string COMPONENT = 'exports/ProcessMark';
 
-    public function __construct(private ProcessReader $processes) {}
+    public function __construct(private ProcessReader $processes, private ChatPolicy $policy) {}
 
     /**
      * {@inheritDoc}
@@ -82,22 +83,26 @@ final readonly class ProcessDialog implements MarkDialog
         $content = ProcessMarkData::fromObservation($seen, CarbonImmutable::now());
         $component = PageComponentData::ofPage(self::class, self::COMPONENT);
 
-        $dock = self::dockActionOf($mark, $seen->process->id);
+        $dock = $this->dockActionOf($mark, $seen->process->id);
         $dialog = MarkDialogData::content($mark, $component, $content, $dock);
 
         return $dialog->withStatus($outcome->isBusy(), $outcome->label());
     }
 
     /**
-     * The action that docks the command in the mark's chat; none while its card is there.
+     * The action that docks the command in the mark's chat; none while its card is there or the viewer only reads along.
      *
      * @param  ChatMarkResource  $mark
      * @param  string  $processId
      * @return Option<PageActionData>
      */
-    private static function dockActionOf(ChatMarkResource $mark, string $processId): Option
+    private function dockActionOf(ChatMarkResource $mark, string $processId): Option
     {
         $record = RecordReference::to(Process::class, $processId);
+
+        if (! $this->policy->write($mark->inboxId)) {
+            return None::create();
+        }
 
         if (DockItem::query()->openIn($mark->inboxId)->openOfRecord($record)->exists()) {
             return None::create();

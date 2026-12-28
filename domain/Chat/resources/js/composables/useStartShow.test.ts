@@ -26,6 +26,12 @@ function startsWith(...statuses: string[]): AgentStartsData {
     } as unknown as AgentStartsData;
 }
 
+function abandonedWith(...statuses: string[]): AgentStartsData {
+    const { starts, ...rest } = startsWith(...statuses);
+
+    return { ...rest, starts: starts.map((start) => ({ ...start, status: "abandoned" })) };
+}
+
 function stepsOf(starts: AgentStartsData | null): string[] {
     return starts?.starts[0].steps.map((step) => step.status) ?? [];
 }
@@ -74,6 +80,26 @@ it("leaves a failed start to the chat, which shows what can be done about it", a
     given.value = startsWith("done", "failed");
     await nextTick();
 
+    expect(show.isShowing.value).toBe(false);
+});
+
+it("leaves a start that ended without an answer to the chat at once, drawing no step as done", async () => {
+    const given = shallowRef<AgentStartsData | null>(startsWith("done", "running", "waiting"));
+    const show = scope.run(() =>
+        useStartShow(
+            () => given.value,
+            () => "chat",
+        ),
+    )!;
+
+    given.value = abandonedWith("done", "running", "waiting");
+    await nextTick();
+
+    expect(show.isShowing.value).toBe(false);
+
+    vi.advanceTimersByTime(600 * 3 + 2500 + 600);
+
+    expect(show.shown.value).toBeNull();
     expect(show.isShowing.value).toBe(false);
 });
 

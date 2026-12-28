@@ -314,7 +314,7 @@ readonly failure: StartFailureData | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
-export type AgentStartStatus = 'running' | 'finished' | 'failed';
+export type AgentStartStatus = 'running' | 'finished' | 'failed' | 'abandoned';
 export type AgentStartType = 'journal' | 'native';
 export type AgentStatus = {
 readonly actorId: string,

@@ -8,7 +8,6 @@ use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ImageStatus;
-use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
@@ -152,16 +151,5 @@ final class BuildToolkitImageTest extends EngineTestCase
         $this->buildImage($second);
 
         $this->assertTrue($this->storedImage($second)->status->is(ImageStatus::Ready));
-    }
-
-    /**
-     * Claims the build and ends it with every check of the Search toolkit passed.
-     */
-    private function passBuild(ToolkitBuild $build): void
-    {
-        $this->claim($build, 'secret-1');
-        $this->probe($build, 1, 'secret-1', 'rg', ProbeStatus::Passed);
-        $this->probe($build, 1, 'secret-1', 'fd', ProbeStatus::Passed);
-        $this->finish($build, 1, 'secret-1');
     }
 }

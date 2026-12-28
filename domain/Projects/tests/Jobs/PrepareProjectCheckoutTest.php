@@ -72,7 +72,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->runJob($project, $checkout);
 
-        [$read, $added, $verified] = $docker->startedContainers;
+        [$read, $added] = $docker->startedContainers;
         $folder = WorktreeLayout::folderOf($storage->id);
 
         $this->assertSame('read', $read->environment->valueOf('MODE')->get());
@@ -98,7 +98,8 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
             $added->mounts,
         );
 
-        $this->assertSame('verify', $verified->environment->valueOf('MODE')->get());
+        $this->assertCount(2, $docker->startedContainers);
+        $this->assertSame($checkout->fresh()->settingsId(), $added->environment->valueOf('CHECKOUT')->get());
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
         $this->assertSame($branch, $checkout->fresh()->branch->get());
     }

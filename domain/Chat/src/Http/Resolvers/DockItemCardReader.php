@@ -11,6 +11,7 @@ use Domain\Chat\Data\DockItemPositionData;
 use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\RecordCardAuthorReader;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordPanelRegistry;
@@ -30,11 +31,12 @@ final readonly class DockItemCardReader
         private RecordPanelRegistry $panels,
         private InboxesApi $inboxes,
         private RecordCardAuthorReader $cardAuthors,
+        private ChatPolicy $policy,
     ) {}
 
     /**
      * The items in a chat that is there whose record shows a card, in their order, each with its card, its
-     * chat and its actions.
+     * chat and its actions; the actions are left out in a chat the viewer only reads along in.
      *
      * @param  array<int, DockItem>  $items
      * @return list<DockItemData>
@@ -48,8 +50,9 @@ final readonly class DockItemCardReader
         $references = array_map(self::referenceOf(...), $chatItems);
         $cards = $this->cards->cardsOf($references);
         $cardsByInbox = $this->cardAuthors->inInboxes($cards, $chats);
+        $writable = $this->policy->writableAmong(array_values($inboxIds));
 
-        return self::withPositions($chatItems, $this->shownItemsOf($chatItems, $chats, $cardsByInbox));
+        return self::withPositions($chatItems, $this->shownItemsOf($chatItems, $chats, $cardsByInbox, $writable));
     }
 
     /**
@@ -108,9 +111,10 @@ final readonly class DockItemCardReader
      * @param  list<DockItem>  $items
      * @param  array<string, InboxContract>  $chats
      * @param  array<string, array<string, RecordCardData>>  $cards
+     * @param  list<string>  $writable  the chats the viewer may write in
      * @return list<DockItemData>
      */
-    private function shownItemsOf(array $items, array $chats, array $cards): array
+    private function shownItemsOf(array $items, array $chats, array $cards, array $writable): array
     {
         $shown = [];
 
@@ -124,7 +128,9 @@ final readonly class DockItemCardReader
                     ->map($framedCard->withHref(...))
                     ->getOrElse($framedCard);
 
-                $shown[] = DockItemData::ofItem($item, $chats[$item->inbox_id], $panelCard);
+                $mayWrite = in_array($item->inbox_id, $writable, true);
+
+                $shown[] = DockItemData::ofItem($item, $chats[$item->inbox_id], $panelCard, $mayWrite);
             }
         }
 

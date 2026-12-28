@@ -77,7 +77,7 @@ final class BookCardData extends RecordCardData
         ]);
 
         $written = trans_choice('books.card.pages', $book->pages_count, ['written' => $book->written_pages_count]);
-        $pages = array_map(self::pageOf(...), array_slice($livePages, 0, self::SHOWN_PAGES));
+        $pages = array_map(self::pageOf(...), self::inReadingOrder(array_slice($livePages, 0, self::SHOWN_PAGES)));
 
         return new self(
             __('books.card.line', ['pages' => $written]),
@@ -88,6 +88,23 @@ final class BookCardData extends RecordCardData
             $book->summary,
             $pages,
         );
+    }
+
+    /**
+     * The pages in the order the book reads them: by chapter, then by page. The pages must have their chapter loaded.
+     *
+     * @param  list<BookPage>  $pages
+     * @return list<BookPage>
+     */
+    private static function inReadingOrder(array $pages): array
+    {
+        usort(
+            $pages,
+            static fn (BookPage $first, BookPage $second): int => [$first->chapter->position, $first->position]
+                <=> [$second->chapter->position, $second->position],
+        );
+
+        return $pages;
     }
 
     /**

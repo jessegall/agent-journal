@@ -12,7 +12,8 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use Domain\Chat\Attributes\EmptyNotice;
-use Domain\Chat\Events\StartedAgentWorkEvent;
+use Domain\Chat\Events\StartedAgentAddedEvent;
+use Domain\Chat\Events\StartedAgentGoneEvent;
 use Domain\Chat\Http\Layouts\ChatCard;
 use Domain\Chat\Http\Requests\StartedAgentsRequest;
 use Domain\Chat\Http\Resolvers\StartedAgentsBadgeResolver;
@@ -68,6 +69,6 @@ final class StartedAgentsCard extends ChatCard
     #[Override]
     public static function badgeSignals(): array
     {
-        return [StartedAgentWorkEvent::class];
+        return [StartedAgentAddedEvent::class, StartedAgentGoneEvent::class];
     }
 }

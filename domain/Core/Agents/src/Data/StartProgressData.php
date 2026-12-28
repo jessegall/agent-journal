@@ -90,6 +90,10 @@ final class StartProgressData extends JournalData
             return __('agents.starts.ready');
         }
 
+        if ($status->is(AgentStartStatus::Abandoned)) {
+            return __('agents.starts.abandoned');
+        }
+
         $step = self::stepOf($status, $steps);
 
         if ($status->is(AgentStartStatus::Failed)) {

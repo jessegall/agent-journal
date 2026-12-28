@@ -6,6 +6,8 @@ namespace App\Drivers;
 
 use App\Drivers\Contracts\DriverSocket;
 use App\Drivers\Exceptions\DriverUnreachable;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Sleep;
 use Override;
 
 /**
@@ -78,16 +80,16 @@ final class UnixSocket implements DriverSocket
      */
     private function connect()
     {
-        $deadline = time() + self::CONNECT_SECONDS;
+        $deadline = CarbonImmutable::now()->addSeconds(self::CONNECT_SECONDS);
 
-        while (time() < $deadline) {
+        while ($deadline->isFuture()) {
             $stream = $this->tryToConnect();
 
             if (is_resource($stream)) {
                 return $stream;
             }
 
-            usleep(100_000);
+            Sleep::for(100)->milliseconds();
         }
 
         throw DriverUnreachable::at($this->socketPath);

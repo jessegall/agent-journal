@@ -18,7 +18,7 @@ final readonly class ShortList
     /**
      * The most records a list of the overview names, unless the list says another number.
      */
-    public const int LIMIT = 30;
+    public const int LIMIT = 20;
 
     /**
      * The lines of the records of the query, in its order.

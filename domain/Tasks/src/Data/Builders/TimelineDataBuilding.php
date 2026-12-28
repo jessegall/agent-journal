@@ -19,7 +19,7 @@ final class TimelineDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['title', 'count', 'moreLabel', 'importantLabel', 'importantOnlyLabel', 'emptyText'];
+    private const array REQUIRED = ['title', 'count', 'importantLabel', 'importantOnlyLabel', 'emptyText'];
 
     /**
      * The builder with the title set.
@@ -85,17 +85,6 @@ final class TimelineDataBuilding extends ValueBuilding
     public function nextLineCount(mixed $nextLineCount): self
     {
         return $this->with('nextLineCount', $nextLineCount);
-    }
-
-    /**
-     * The builder with the more label set.
-     *
-     * @param  string  $moreLabel
-     * @return self
-     */
-    public function moreLabel(string $moreLabel): self
-    {
-        return $this->with('moreLabel', $moreLabel);
     }
 
     /**

@@ -30,6 +30,7 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
@@ -72,6 +73,7 @@ use Domain\Core\Agents\Enums\RestingStatus;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
@@ -290,6 +292,21 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentStarts', null)
             ->where('agentBar.isStarting', false)
             ->where('agentBar.startLine', null));
+    }
+
+    public function test_a_start_whose_turn_ends_without_an_answer_is_sent_as_abandoned(): void
+    {
+        $agent = $this->agentStartingAt(StartStep::MakeContainer, $this->actor());
+        $chatId = $this->startOf($agent)->inbox_id;
+
+        $this->app->make(FinishAbandonedStart::class)->handle(
+            new DriverRunEnded('run', $agent->actorId(), "inbox:{$chatId}"),
+        );
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentStarts.starts.0.status', 'abandoned')
+            ->where('agentStarts.starts.0.line', __('agents.starts.abandoned'))
+            ->where('agentBar.isStarting', false));
     }
 
     public function test_the_bar_says_nothing_beside_starting_while_only_the_program_starts(): void

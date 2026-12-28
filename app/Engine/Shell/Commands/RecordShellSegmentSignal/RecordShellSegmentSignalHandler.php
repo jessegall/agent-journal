@@ -11,6 +11,7 @@ use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\ExitCodeReader;
+use App\Engine\Shell\Jobs\FinishBackgroundProcess;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Generator;
@@ -21,11 +22,12 @@ final readonly class RecordShellSegmentSignalHandler extends CommandHandler
     public function __construct(private ShellSegmentCache $segments, private ExitCodeReader $exitCodes) {}
 
     /**
-     * Records the segment's start, or its stop and exit code, and raises the matching event.
+     * Records the segment's start, or its stop and exit code, and raises the matching event. A stop also yields the job
+     * that finishes the segment when it is a background process.
      *
      * @param  RecordShellSegmentSignalCommand  $command
      * @param  RecordShellSegmentSignalData  $data
-     * @return Generator<mixed, ShellSegmentStarted|ShellSegmentStopped>
+     * @return Generator<mixed, ShellSegmentStarted|ShellSegmentStopped|FinishBackgroundProcess>
      */
     public function handle(RecordShellSegmentSignalCommand $command, RecordShellSegmentSignalData $data): Generator
     {
@@ -49,5 +51,7 @@ final readonly class RecordShellSegmentSignalHandler extends CommandHandler
         $actorId = $this->segments->actorOf($command->segmentId);
 
         yield new ShellSegmentStopped($command->segmentId, $exitCode, $actorId);
+
+        yield new FinishBackgroundProcess($command->segmentId, $exitCode);
     }
 }

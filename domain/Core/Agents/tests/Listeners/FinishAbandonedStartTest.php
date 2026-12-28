@@ -25,7 +25,7 @@ final class FinishAbandonedStartTest extends EngineTestCase
 
         $this->app->make(FinishAbandonedStart::class)->handle(new DriverRunEnded('run', $agent->actorId(), 'inbox:x'));
 
-        $this->assertSame(AgentStartStatus::Finished, $this->startOf($agent)->status);
+        $this->assertSame(AgentStartStatus::Abandoned, $this->startOf($agent)->status);
     }
 
     public function test_a_worker_that_still_runs_the_turn_says_itself_how_its_start_went(): void

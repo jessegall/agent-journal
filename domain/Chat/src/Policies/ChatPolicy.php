@@ -94,11 +94,38 @@ final readonly class ChatPolicy
      */
     public function write(string $chatId): bool
     {
+        return $this->isWritableTo($this->current->actor(), $chatId);
+    }
+
+    /**
+     * Whether the viewer takes part in the chat and does not only read along in it.
+     */
+    public function isWritableTo(Actor $viewer, string $chatId): bool
+    {
         if (! self::hasId($chatId)) {
             return false;
         }
 
-        return $this->inboxes->exists(InboxFilters::writableBy($this->current->actor())->only($chatId));
+        return $this->inboxes->exists(InboxFilters::writableBy($viewer)->only($chatId));
+    }
+
+    /**
+     * The existing chats among the ids that the acting user may write in, in the requested order.
+     *
+     * @param  list<string>  $chatIds
+     * @return list<string>
+     */
+    public function writableAmong(array $chatIds): array
+    {
+        $chatIds = array_values(array_filter($chatIds, self::hasId(...)));
+
+        if ($chatIds === []) {
+            return [];
+        }
+
+        $writable = $this->inboxes->findMany(InboxFilters::writableBy($this->current->actor())->only($chatIds));
+
+        return array_keys($writable->all());
     }
 
     /**

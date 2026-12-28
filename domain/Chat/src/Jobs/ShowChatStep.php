@@ -41,8 +41,8 @@ final readonly class ShowChatStep implements Job
         }
 
         foreach ($inboxes->findById($this->inboxId) as $inbox) {
-            foreach ($entries->stepOf($inbox, $this->markId, $viewerIds[0]) as $entry) {
-                $events->dispatch(new ChatStepShown($viewerIds, $this->inboxId, $entry));
+            foreach ($entries->stepsFor($inbox, $this->markId, $viewerIds) as $step) {
+                $events->dispatch(new ChatStepShown($step->viewerIds, $this->inboxId, $step->entry));
             }
         }
     }

@@ -47,7 +47,7 @@ export function useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox }
 
     /** Closes the docked card of a record whose end the reader has seen in the chat. */
     function closeSeen({ close }: DockItemData): void {
-        if (!props.conversation.mayWrite || close.href === null) return;
+        if (!close || !props.conversation.mayWrite || close.href === null) return;
 
         router.visit(close.href, {
             method: close.method,

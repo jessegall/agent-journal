@@ -113,9 +113,15 @@ final readonly class StartRecorder
      */
     public function finishAll(string $actorId): void
     {
-        foreach ($this->runningOf($actorId) as $start) {
-            $this->record($actorId, $start->inbox_id, StartObservation::finished());
-        }
+        $this->endAll($actorId, StartObservation::finished());
+    }
+
+    /**
+     * Each start of the agent that runs ends without an answer, as its turn ended with no worker left to answer.
+     */
+    public function abandonAll(string $actorId): void
+    {
+        $this->endAll($actorId, StartObservation::abandoned());
     }
 
     /**
@@ -168,6 +174,16 @@ final readonly class StartRecorder
     private function runningOf(string $actorId): array
     {
         return AgentStart::query()->forActorId($actorId)->withStatus(AgentStartStatus::Running)->get()->values()->all();
+    }
+
+    /**
+     * Records the end that was seen for each start of the agent that runs.
+     */
+    private function endAll(string $actorId, StartObservation $observation): void
+    {
+        foreach ($this->runningOf($actorId) as $start) {
+            $this->record($actorId, $start->inbox_id, $observation);
+        }
     }
 
     /**

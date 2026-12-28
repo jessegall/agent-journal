@@ -8,6 +8,7 @@ use App\Drivers\Claude\HookProtocol;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Skills\Events\SkillRead;
@@ -59,6 +60,19 @@ final class ReadLoadedSkillTest extends EngineTestCase
         $this->receive('Skill', ['skill' => 'releases']);
 
         $this->assertSame([[$skill->id, $this->agent->actorId()]], $this->reads);
+    }
+
+    public function test_a_skill_of_a_call_that_was_stopped_does_not_count_as_read(): void
+    {
+        $this->skill();
+
+        $runId = $this->startChatRun($this->agent, $this->chatId);
+
+        DriverRun::findById($runId)->get()->requestStop();
+
+        $this->receive('Skill', ['skill' => 'releases']);
+
+        $this->assertSame([], $this->reads);
     }
 
     /**

@@ -35,7 +35,7 @@ return [
 
     // ----------[ Account Refused ]----------
 
-    'account_refused.already_exists' => 'A :provider account is already connected. Delete it first.',
+    'account_refused.already_exists' => 'A :provider account is already connected. Disconnect it first.',
     'account_refused.approval_changed' => 'What this account may read changed since this page opened. Open it again.',
     'account_refused.cannot_push' => 'The account :account cannot push to :repository: it may not write there, or its token expired. Go on with other work, or ask your user to look at that account.',
     'account_refused.cannot_read' => 'The account :account cannot read :repository: it has no access to it, or its token expired. Go on with other work, or ask your user to look at that account.',

@@ -6,6 +6,8 @@ namespace Domain\Integrations\Tests\Pages;
 
 use App\Engine\Options\Some;
 use App\Http\Live\LiveGroup;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
 use Domain\Integrations\Data\CreateIntegrationCallData;
 use Domain\Integrations\Enums\CallOutcome;
@@ -60,6 +62,20 @@ final class IntegrationCallsPageTest extends EngineTestCase
         $sentNames = LiveGroup::broadcastNamesOf(new IntegrationCallCreated('call', 'actor', $this->account->id));
 
         $this->assertContains($place, $sentNames);
+    }
+
+    public function test_the_caller_uses_the_chat_label_from_the_inboxes_api(): void
+    {
+        $this->startCalls();
+
+        $inbox = $this->mock(InboxContract::class);
+        $inbox->shouldReceive('__get')->with('label')->andReturn('Label from Inboxes API');
+
+        $inboxes = $this->mock(InboxesApi::class);
+        $inboxes->shouldReceive('findMany')->once()->andReturn(collect([$this->chatId => $inbox]));
+
+        $this->get(route('integrations.calls', $this->account->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('callList.calls.0.caller', "{$this->agent->name()} · Label from Inboxes API"));
     }
 
     public function test_only_who_may_read_the_integration_sees_its_calls(): void

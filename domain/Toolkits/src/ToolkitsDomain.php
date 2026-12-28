@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Sessions\Events\DriverImagePublished;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -50,6 +51,7 @@ use Domain\Toolkits\Images\ToolkitImageBuilder;
 use Domain\Toolkits\Images\ToolkitImageSource;
 use Domain\Toolkits\Jobs\ToolkitBuildRecovery;
 use Domain\Toolkits\Jobs\ToolkitCatalogueRefresh;
+use Domain\Toolkits\Listeners\BuildLiveImages;
 use Domain\Toolkits\Mcp\Tools\ArchiveToolkitTool;
 use Domain\Toolkits\Mcp\Tools\BuildToolkitImageTool;
 use Domain\Toolkits\Mcp\Tools\CopyToolkitTool;
@@ -167,7 +169,7 @@ final readonly class ToolkitsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [DriverImagePublished::class => [BuildLiveImages::class]];
     }
 
     /**

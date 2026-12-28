@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Some;
 use App\Http\Data\PanelItemData;
 use App\Http\Data\PanelListData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\PanelListEntry;
 use App\Http\Support\PanelListReader;
-use Domain\Chat\Data\StartedAgentPanelItemData;
+use Domain\Chat\Entries\StartedAgentRowWriter;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Dto\WorkStanding;
 use Domain\Core\Agents\WorkProgresses;
 use Domain\Core\Agents\WorkStandings;
@@ -35,7 +32,7 @@ final readonly class StartedAgentsDataResolver implements PageResolver
         private AgentsApi $agents,
         private WorkStandings $standings,
         private WorkProgresses $progress,
-        private DriverRegistry $drivers,
+        private StartedAgentRowWriter $rows,
         private PanelListReader $lists,
     ) {}
 
@@ -84,25 +81,10 @@ final readonly class StartedAgentsDataResolver implements PageResolver
 
         foreach ($this->agents->findManyById($agentIds) as $agent) {
             if (array_key_exists($agent->id, $progress)) {
-                $items[] = $this->itemOf($agent, $progress[$agent->id]);
+                $items[] = $this->rows->rowOf($agent, $progress[$agent->id], $this->request->recordId());
             }
         }
 
         return $items;
-    }
-
-    /**
-     * The child agent as an item that opens it in the panel.
-     */
-    private function itemOf(AgentContract $agent, WorkProgress $progress): PanelItemData
-    {
-        $address = route('chats.subagents.show', [
-            'inbox' => $this->request->recordId(),
-            'record' => $agent->id,
-        ]);
-
-        $driver = $this->drivers->markOf($agent->driver);
-
-        return StartedAgentPanelItemData::ofChild($agent, $progress, $driver, $address);
     }
 }

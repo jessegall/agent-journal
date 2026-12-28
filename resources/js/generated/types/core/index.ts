@@ -197,7 +197,6 @@ export type BehindAgent = {
 readonly actorId: string,
 readonly failure: string | null,
 readonly isInternal: boolean,
-readonly isStartedByAgent: boolean,
 };
 export type BindOptionData = {
 readonly NonRecursive: boolean,

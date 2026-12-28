@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\IconStatus;
@@ -21,28 +23,44 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A card docked above a chat's message box: its record's card, whether the user keeps it there, whether it is done, and
  * its pin and close actions, with its position in the chat where it has one. A failed card and a kept one are never done.
+ * A viewer who only reads along in the chat has no pin and no close.
  */
 #[TypeScript]
 final class DockItemData extends JournalData
 {
+    /**
+     * @param  string  $key
+     * @param  RecordCardData  $card
+     * @param  bool  $isPinned
+     * @param  bool  $isFinished
+     * @param  Option<PageActionData>  $pin  none for someone who only reads along in the chat
+     * @param  Option<PageActionData>  $close  none for someone who only reads along in the chat
+     * @param  string  $fromLabel
+     * @param  DockItemPositionData|Optional  $position
+     */
     public function __construct(
         public readonly string $key,
         public readonly RecordCardData $card,
         public readonly bool $isPinned,
         public readonly bool $isFinished,
-        public readonly PageActionData $pin,
-        public readonly PageActionData $close,
+        public readonly Option $pin,
+        public readonly Option $close,
         public readonly string $fromLabel,
         #[MapOutputName('place')]
         public readonly DockItemPositionData|Optional $position = new Optional(),
     ) {}
 
     /**
-     * The docked item with its card, the chat it is docked in and its actions, each sending the version the page shows.
+     * The docked item with its card, the chat it is docked in and its actions, each sending the version the page shows;
+     * the actions are offered only when the viewer may write in the chat.
      */
-    public static function ofItem(DockItem $item, InboxContract $chat, RecordCardData $card): self
-    {
-        $actions = self::ofActions($item);
+    public static function ofItem(
+        DockItem $item,
+        InboxContract $chat,
+        RecordCardData $card,
+        bool $mayWrite,
+    ): self {
+        $actions = self::ofActions($item, $mayWrite);
 
         return new self(
             $item->id,
@@ -64,10 +82,15 @@ final class DockItemData extends JournalData
     }
 
     /**
-     * The pin and close actions of the docked item, each sending the version the page shows.
+     * The pin and close actions of the docked item, each sending the version the page shows; none of them for a viewer
+     * who may not write in the chat.
      */
-    public static function ofActions(DockItem $item): DockItemActionPair
+    public static function ofActions(DockItem $item, bool $mayWrite): DockItemActionPair
     {
+        if (! $mayWrite) {
+            return new DockItemActionPair(None::create(), None::create());
+        }
+
         $values = [
             'inbox' => $item->inbox_id,
             'dockItem' => $item->id,
@@ -93,7 +116,7 @@ final class DockItemData extends JournalData
             $values,
         );
 
-        return new DockItemActionPair($pin, $close);
+        return new DockItemActionPair(new Some($pin), new Some($close));
     }
 
     /**

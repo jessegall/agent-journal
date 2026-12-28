@@ -29,7 +29,7 @@ use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
 /**
- * Adds Dock in chat to the menu of a record whose card offers it, offering the viewer's chats.
+ * Adds Dock in chat to the menu of a record whose card offers it, offering the chats the viewer writes in.
  */
 #[ExtendsMenu(RecordMenu::KEY)]
 final readonly class DockMenuExtension implements MenuExtension
@@ -53,7 +53,7 @@ final readonly class DockMenuExtension implements MenuExtension
             return $menu;
         }
 
-        $filters = InboxFilters::forActor($request->actor)->matching(ArchiveFilter::Active);
+        $filters = InboxFilters::writableBy($request->actor)->matching(ArchiveFilter::Active);
         $chats = $this->inboxes->findMany($filters)->map(self::optionOf(...))->values()->all();
 
         if ($chats === []) {

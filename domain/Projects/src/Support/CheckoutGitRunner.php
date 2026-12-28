@@ -14,6 +14,7 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\StorageContentsData;
+use Domain\Projects\Dto\CheckoutSettings;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Dto\WorktreeState;
@@ -81,8 +82,6 @@ final readonly class CheckoutGitRunner
     private const string UNMERGED = 'unmerged ';
 
     private const string SIZE = 'size ';
-
-    private const string SETTINGS_READY = 'settings-ready';
 
     public function __construct(
         private ShortLivedContainerRunner $containers,
@@ -241,18 +240,19 @@ final readonly class CheckoutGitRunner
     }
 
     /**
-     * Adds the worktree in its empty volume, on its branch at the base commit, and gives where it starts; one added before
-     * is only checked.
+     * Adds the worktree in its empty volume, on its branch at the base commit, with Git settings of its own, and gives where
+     * it starts; one added before is only checked.
      *
      * @param  GitFolder  $worktree
      * @param  string  $base
+     * @param  CheckoutSettings  $settings
      * @return CheckoutStart
      *
      * @throws ProjectRefused when the base commit is not in the repository or the worktree is not the one asked for
      */
-    public function addWorktree(GitFolder $worktree, string $base): CheckoutStart
+    public function addWorktree(GitFolder $worktree, string $base, CheckoutSettings $settings): CheckoutStart
     {
-        $environment = new EnvironmentVariableBag()->with('BASE', $base);
+        $environment = $settings->environment()->with('BASE', $base);
         $result = $this->run('worktree', $worktree->writable(), [], $environment);
 
         return self::reportOf($result);
@@ -278,29 +278,17 @@ final readonly class CheckoutGitRunner
 
     /**
      * Whether the checkout has Git settings of its own now in the repository of the folder; false for a folder without one.
-     *
-     * @param  GitFolder  $folder
-     * @param  string  $checkoutId
-     * @param  bool  $isNew  whether what stands there under its name was not written by the journal
-     * @param  list<string>  $checkoutIds  every checkout that has settings in the repository; those of others go after a day
-     * @return bool
      */
-    public function layOutSettings(GitFolder $folder, string $checkoutId, bool $isNew, array $checkoutIds): bool
+    public function layOutSettings(GitFolder $folder, CheckoutSettings $settings): bool
     {
-        $newness = $isNew ? 'yes' : 'no';
-
-        $environment = new EnvironmentVariableBag()
-            ->with('CHECKOUT', $checkoutId)
-            ->with('CHECKOUTS', implode("\n", $checkoutIds))
-            ->with('IS_NEW', $newness);
-
+        $environment = $settings->environment();
         $result = $this->run('settings', $folder->writable(), [], $environment, self::READ_SECONDS_LIMIT);
 
         if (! $result->hasExitedWith(0)) {
             throw ProjectRefused::checkoutNotPrepared();
         }
 
-        return str_contains($result->output, self::SETTINGS_READY);
+        return CheckoutStart::fromReport($result->output)->hasSettings;
     }
 
     /**

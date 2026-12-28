@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
-import BaseButton from "@components/button/BaseButton.vue";
+import LoadMoreButton from "@components/button/LoadMoreButton.vue";
 import ListGroup from "@components/list/ListGroup.vue";
 import PanelListItem from "@components/list/PanelListItem.vue";
 import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
 import { isBeingDeleted } from "@shared/askedActions";
 import { keepListPosition, takeListPosition, type ListPosition } from "@shared/listPositions";
-import { translate } from "@shared/translate";
 import { showPanelViewOptions } from "@shared/panelViewOptions";
 import { usePanelListPlace } from "@shared/panelListPlace";
 import { useGroupFolds, type FoldingGroup } from "@shared/useGroupFolds";
@@ -178,14 +177,7 @@ function scroller(): HTMLElement | null {
                     />
                 </template>
                 <template v-if="shown.hasOlder">
-                    <BaseButton
-                        key="older"
-                        class="block w-full px-4 py-2.5 text-left text-small text-text-3 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-                        data-panel-list-older
-                        @click="showOlder(shown.key)"
-                    >
-                        {{ translate("core.frontend.list.panel_list.show_older") }}
-                    </BaseButton>
+                    <LoadMoreButton key="older" data-panel-list-older @click="showOlder(shown.key)" />
                 </template>
             </template>
         </TransitionGroup>

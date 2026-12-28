@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { shallowMount } from "@vue/test-utils";
+import { mount, shallowMount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { AgentStartData, AgentStartsData } from "@generated/types/chat";
 import StartFailure from "./StartFailure.vue";
@@ -51,6 +51,22 @@ it("shows the steps at once after a reload halfway, and says aloud what happens"
 
     expect(areDetailsHidden(view)).toBe(false);
     expect(view.get("[role=status]").text()).toContain("Making its container");
+    view.unmount();
+});
+
+it("updates the minutes of a running step", async () => {
+    const step = {
+        key: "container",
+        label: "Making its container",
+        status: "running" as const,
+        secondsRunning: 0,
+        duration: null,
+    };
+    const view = mount(StartSteps, { props: { steps: [step] } });
+
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(view.text()).toContain("1 min");
     view.unmount();
 });
 

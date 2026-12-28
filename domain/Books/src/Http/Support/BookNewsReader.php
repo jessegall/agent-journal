@@ -60,8 +60,8 @@ final class BookNewsReader
      */
     public function livePagesOf(Book $book): array
     {
-        $writing = $book->pages()->withBodyStart()->beingWritten()->get();
-        $written = $book->pages()->withBodyStart()->finished()->latest('updated_at')->get();
+        $writing = $book->pages()->withBodyStart()->beingWritten()->with('chapter:id,position')->get();
+        $written = $book->pages()->withBodyStart()->finished()->with('chapter:id,position')->latest('updated_at')->get();
         $news = $this->newsIn($book);
 
         if ($this->lastReadIn($book)->isDefined()) {

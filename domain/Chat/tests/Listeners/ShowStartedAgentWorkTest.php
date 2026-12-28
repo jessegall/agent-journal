@@ -6,7 +6,9 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Records\RecordReference;
 use App\Http\Live\LiveGroup;
+use Domain\Chat\Broadcasts\CardBadgeShown;
 use Domain\Chat\Broadcasts\ChildStateShown;
+use Domain\Chat\Broadcasts\StartedAgentRowShown;
 use Domain\Chat\Events\StartedAgentGone;
 use Domain\Chat\Events\StartedAgentGoneEvent;
 use Domain\Chat\Events\StartedAgentWorkChanged;
@@ -21,6 +23,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\TestSubject;
@@ -97,6 +100,25 @@ final class ShowStartedAgentWorkTest extends EngineTestCase
         $this->assertLessThanOrEqual(1, count($readsAllMessages));
     }
 
+    public function test_its_row_travels_at_each_change_and_the_badge_only_when_it_began_to_do_something_else(): void
+    {
+        [, $child] = $this->assignedFamily();
+
+        Event::fake([StartedAgentRowShown::class, CardBadgeShown::class]);
+        Cache::flush();
+
+        $this->rename($child);
+        $this->rename($child, 'Edith');
+
+        $rows = Event::dispatched(StartedAgentRowShown::class)
+            ->map(static fn (array $sent): array => [$sent[0]->item->key, $sent[0]->item->label])
+            ->all();
+
+        $this->assertSame([[$child->id, 'Grace'], [$child->id, 'Edith']], $rows);
+
+        Event::assertDispatchedTimes(CardBadgeShown::class, 1);
+    }
+
     /**
      * The name under which a page listens to the group in the chat.
      *
@@ -112,9 +134,9 @@ final class ShowStartedAgentWorkTest extends EngineTestCase
     /**
      * Gives the agent another name.
      */
-    private function rename(AgentResource $agent): void
+    private function rename(AgentResource $agent, string $name = 'Grace'): void
     {
-        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(name: 'Grace')));
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(name: $name)));
     }
 
     /**

@@ -87,20 +87,20 @@ final class AgentStart extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Records what was seen of the agent's start for the inbox: the one that is not finished goes on with it, or a new
-     * one begins in the place of the last. A finish without a start changes nothing.
+     * Records what was seen of the agent's start for the inbox: the one that has not ended goes on with it, or a new one
+     * begins in the place of the last. An end without a start changes nothing.
      */
     public static function record(Actor $actor, InboxContract $inbox, StartObservation $observation): void
     {
         $last = self::query()->forActor($actor)->inInbox($inbox->id)->option();
 
-        foreach ($last->filterNot(self::isFinished(...)) as $start) {
+        foreach ($last->filterNot(self::hasEnded(...)) as $start) {
             $start->moveTo($observation);
 
             return;
         }
 
-        if ($observation->status->is(AgentStartStatus::Finished)) {
+        if ($observation->status->isOneOf(AgentStartStatus::Finished, AgentStartStatus::Abandoned)) {
             return;
         }
 
@@ -207,11 +207,11 @@ final class AgentStart extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether the agent began to answer.
+     * Whether the start is over: the agent answered, or its turn ended without an answer.
      */
-    private static function isFinished(self $start): bool
+    private static function hasEnded(self $start): bool
     {
-        return $start->status->is(AgentStartStatus::Finished);
+        return $start->status->isOneOf(AgentStartStatus::Finished, AgentStartStatus::Abandoned);
     }
 
     /**

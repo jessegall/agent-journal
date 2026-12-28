@@ -3,11 +3,12 @@ import { computed, nextTick, shallowRef, type Ref } from "vue";
 import type { ChatMessageEntryData } from "@generated/types/chat";
 import { isViewerMessage, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
-import { under } from "./useDraft";
+import { under, type ParkedEdit } from "./useDraft";
 import type { useSendQueue } from "./useSendQueue";
 
 type EditedMessage = {
     key: string | null;
+    entry: ChatMessageEntryData | null;
     draft: string;
     save: (body: string) => void;
 };
@@ -34,15 +35,15 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
 
         if (message !== undefined) return startChange(message);
 
-        fillBox(entry.text, null, (body) => saveEdit(entry, body));
+        fillBox(entry.text, { key: null, entry }, (body) => saveEdit(entry, body));
     }
 
     function startChange({ key, body }: { key: string; body: string }): void {
-        fillBox(body, key, (changed) => changeUnsent(key, changed));
+        fillBox(body, { key, entry: null }, (changed) => changeUnsent(key, changed));
     }
 
-    function fillBox(text: string, key: string | null, save: (body: string) => void): void {
-        editing.value = { key, save, draft: editing.value?.draft ?? body.value };
+    function fillBox(text: string, target: Pick<EditedMessage, "key" | "entry">, save: (body: string) => void): void {
+        editing.value = { ...target, save, draft: editing.value?.draft ?? body.value };
         body.value = text;
         void nextTick(() => focus());
     }
@@ -73,13 +74,30 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
         resume();
     }
 
-    /** Ends the edit without its words and without the draft it stood in for, as the reader goes to another chat. */
-    function dropEdit(): void {
-        if (editing.value === null) return;
+    /**
+     * Ends the change of a sent message as the reader goes to another chat, and returns it with its words so that it
+     * can be given back there. The draft it stood in for stays out of it. A queued message is not kept.
+     */
+    function parkEdit(): ParkedEdit | null {
+        const current = editing.value;
+
+        if (current === null) return null;
+
+        const parked = current.entry ? { entry: current.entry, draft: current.draft, words: body.value } : null;
 
         editing.value = null;
 
         resume();
+
+        return parked;
+    }
+
+    /** Gives back a change of a sent message that was parked in this chat, with its words. */
+    function resumeEdit({ entry, draft, words }: ParkedEdit): void {
+        editing.value = { key: null, entry, draft, save: (changed) => saveEdit(entry, changed) };
+        body.value = words;
+
+        void nextTick(() => focus());
     }
 
     /** Puts words under the draft that comes back once the edit ends. */
@@ -104,5 +122,5 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
         });
     }
 
-    return { editingKey, isEditing, startEdit, editLast, saveChange, endEdit, dropEdit, addToKeptDraft };
+    return { editingKey, isEditing, startEdit, editLast, saveChange, endEdit, parkEdit, resumeEdit, addToKeptDraft };
 }

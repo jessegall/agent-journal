@@ -10,6 +10,7 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Illuminate\Support\Str;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -87,18 +88,6 @@ final class ChatAuthorData extends JournalData
      */
     private static function initialsOf(string $name): string
     {
-        $words = preg_split('/\s+/', trim($name)) ?: [];
-        $firstTwo = array_slice($words, 0, 2);
-        $letters = array_map(self::firstLetterOf(...), $firstTwo);
-
-        return strtoupper(implode($letters));
-    }
-
-    /**
-     * The first letter of a word.
-     */
-    private static function firstLetterOf(string $word): string
-    {
-        return mb_substr($word, 0, 1);
+        return Str::of($name)->initials()->substr(0, 2)->upper()->toString();
     }
 }

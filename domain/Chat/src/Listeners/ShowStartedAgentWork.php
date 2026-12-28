@@ -16,15 +16,18 @@ use Domain\Chat\Events\StartedAgentGone;
 use Domain\Chat\Events\StartedAgentWorkChanged;
 use Domain\Chat\Events\StartedAgentWorkEvent;
 use Domain\Chat\Support\ChatMemberCache;
+use Domain\Chat\Support\StartedAgentRowSender;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
+use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\WorkProgresses;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
@@ -40,6 +43,8 @@ final readonly class ShowStartedAgentWork
         private Dispatcher $events,
         private ChatMemberCache $members,
         private StartedAgentStateReader $states,
+        private StartedAgentRowSender $rows,
+        private WorkProgresses $progress,
     ) {}
 
     /**
@@ -72,7 +77,13 @@ final readonly class ShowStartedAgentWork
                 default => new StartedAgentWorkChanged($inboxId),
             });
 
-            $this->showStateOf($child, $subjects);
+            $progresses = $this->agents->findMany(AgentFilters::all()->only([$child->id]), $this->progress)->all();
+
+            $this->showStateOf($child, $progresses, $subjects);
+
+            foreach ($progresses as $progress) {
+                $this->rows->send($child, $progress, array_values(array_unique($subjects)));
+            }
         }
     }
 
@@ -158,9 +169,10 @@ final readonly class ShowStartedAgentWork
      * Sends how the child agent does now to everyone who reads one of the chats, once.
      *
      * @param  AgentContract  $child
+     * @param  array<string, WorkProgress>  $progresses
      * @param  list<string>  $subjects
      */
-    private function showStateOf(AgentContract $child, array $subjects): void
+    private function showStateOf(AgentContract $child, array $progresses, array $subjects): void
     {
         $viewerIds = [];
 
@@ -170,7 +182,7 @@ final readonly class ShowStartedAgentWork
             }
         }
 
-        foreach ($this->states->statesOf(new Collection([$child])) as $state) {
+        foreach ($this->states->statesFrom(new Collection([$child]), $progresses) as $state) {
             $this->events->dispatch(new ChildStateShown(array_values(array_unique($viewerIds)), $state));
         }
     }

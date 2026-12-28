@@ -9,6 +9,7 @@ use Domain\Projects\Http\Controllers\KeepFolderWorkOutputController;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Support\FolderWorkQueue;
 use Domain\Projects\Tests\Support\PostsWithFolderKey;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -43,6 +44,8 @@ final class KeepFolderWorkOutputControllerTest extends EngineTestCase
         $project = $this->projectWithFolderAgents($this->actor());
         $folderKey = $this->linkOf($project)->key()->get();
 
-        $this->postWith($folderKey, '/folder-work/01JCOMMANDAAAAAAAAAAAAAAAA/output', 'printed')->assertUnauthorized();
+        $address = '/folder-work/'.Str::ulid().'/output';
+
+        $this->postWith($folderKey, $address, 'printed')->assertUnauthorized();
     }
 }

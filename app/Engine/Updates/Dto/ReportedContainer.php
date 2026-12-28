@@ -44,6 +44,7 @@ final class ReportedContainer extends JournalDto
         'turns' => 'core.pages.settings.services.roles.turns',
         'images' => 'core.pages.settings.services.roles.images',
         'checks' => 'core.pages.settings.services.roles.checks',
+        'copies' => 'core.pages.settings.services.roles.copies',
         'machine-connect' => 'core.pages.settings.services.roles.machine_connect',
         'network-door' => 'core.pages.settings.services.roles.network_door',
         'signins' => 'core.pages.settings.services.roles.signins',

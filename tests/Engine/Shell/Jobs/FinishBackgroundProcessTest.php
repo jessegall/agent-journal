@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tests\Engine\Shell;
+namespace Tests\Engine\Shell\Jobs;
 
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
-use App\Engine\Shell\Listeners\FinishBackgroundProcess;
+use App\Engine\Shell\Jobs\FinishBackgroundProcess;
 use App\Engine\Shell\Models\Process;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\TestSubject;

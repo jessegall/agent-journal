@@ -21,6 +21,7 @@ const LOOKS: Record<AgentStartStatus, string> = {
     running: "text-text-2",
     finished: "text-tone-good",
     failed: "text-danger",
+    abandoned: "text-text-3",
 };
 
 // ----------[ Computed ]----------

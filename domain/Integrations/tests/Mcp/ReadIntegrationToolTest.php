@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
@@ -48,7 +49,7 @@ final class ReadIntegrationToolTest extends EngineTestCase
         Http::assertNothingSent();
     }
 
-    public function test_an_undeclared_read_or_an_extra_argument_is_refused_and_another_actors_account_is_not_used(): void
+    public function test_an_unknown_read_or_an_extra_argument_is_refused_and_another_actors_account_is_not_used(): void
     {
         $this->fakeSecrets();
         $this->fakeGithub();
@@ -56,7 +57,21 @@ final class ReadIntegrationToolTest extends EngineTestCase
         $this->connectedAccount($this->newActor());
         $this->actor();
 
+        $argumentRefusal = __('integrations.prompts.read.argument', [
+            'operations' => implode(', ', app(IntegrationRegistry::class)->github()->operations()),
+            'limit' => 100,
+        ]);
+
         JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.delete'])
+            ->assertHasErrors([$argumentRefusal]);
+
+        JournalServer::tool(ReadIntegrationTool::class, [
+            'operation' => 'github.repositories',
+            'words' => str_repeat('a', 101),
+        ])
+            ->assertHasErrors([$argumentRefusal]);
+
+        JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'unknown.repositories'])
             ->assertHasErrors([__('integrations.account_refused.unavailable')]);
 
         JournalServer::tool(ReadIntegrationTool::class, [
@@ -67,5 +82,7 @@ final class ReadIntegrationToolTest extends EngineTestCase
 
         JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.repositories'])
             ->assertHasErrors([__('integrations.not_ready.missing', ['provider' => 'GitHub'])]);
+
+        Http::assertNothingSent();
     }
 }

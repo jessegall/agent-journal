@@ -26,7 +26,6 @@ const timeline: TimelineData = {
     hasImportant: true,
     isImportantOnly: false,
     nextLineCount: null,
-    moreLabel: "Show older lines",
     importantLabel: "Important",
     importantOnlyLabel: "Important only",
     emptyText: "No log entries yet",

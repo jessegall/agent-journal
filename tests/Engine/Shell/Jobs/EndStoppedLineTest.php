@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Engine\Shell;
+namespace Tests\Engine\Shell\Jobs;
 
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Options\None;
@@ -17,7 +17,7 @@ use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use App\Engine\Shell\Data\ShellSegmentRunData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
-use App\Engine\Shell\Listeners\EndStoppedLine;
+use App\Engine\Shell\Jobs\EndStoppedLine;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Support\Str;
 use Tests\Drivers\AgentContainerTestCase;

@@ -21,6 +21,8 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
+vi.mock("@layouts/pageComponents", () => ({ pageComponent: () => "div" }));
+
 const { default: ChatDock } = await import("./ChatDock.vue");
 
 function action(label: string): DockItemData["pin"] {
@@ -55,6 +57,7 @@ function item(key: string, isPinned = false): DockItemData {
             badge: { label: "Open", tone: "busy" },
             status: "open",
             href: `/tasks/${key}`,
+            body: { owner: null, path: "exports/TaskCardBody" },
             contextMenu: null,
             iconStatus: null,
             action: null,

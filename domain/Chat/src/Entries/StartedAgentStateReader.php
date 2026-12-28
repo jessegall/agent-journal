@@ -38,9 +38,22 @@ final readonly class StartedAgentStateReader
      */
     public function statesOf(Collection $children): array
     {
-        $agentsById = $children->keyBy('id');
         $agentIds = $children->map(static fn (AgentContract $agent): string => $agent->id)->values()->all();
         $progresses = $this->agents->findMany(AgentFilters::all()->only($agentIds), $this->progress)->all();
+
+        return $this->statesFrom($children, $progresses);
+    }
+
+    /**
+     * The state of each of the child agents whose progress was read already, by its id.
+     *
+     * @param  Collection<int, AgentContract>  $children
+     * @param  array<string, WorkProgress>  $progresses  by the id of the agent
+     * @return array<string, StartedAgentStateData>
+     */
+    public function statesFrom(Collection $children, array $progresses): array
+    {
+        $agentsById = $children->keyBy('id');
         $accounts = $this->accounts->labelsOf($agentsById->only(array_keys($progresses)));
         $states = [];
 

@@ -1072,16 +1072,16 @@ readonly record: string,
 readonly state: DockItemWaitingData,
 };
 export type DockItemActionPair = {
-readonly pin: PageActionData,
-readonly close: PageActionData,
+readonly pin: PageActionData | null,
+readonly close: PageActionData | null,
 };
 export type DockItemData = {
 readonly key: string,
 readonly card: RecordCardData,
 readonly isPinned: boolean,
 readonly isFinished: boolean,
-readonly pin: PageActionData,
-readonly close: PageActionData,
+readonly pin: PageActionData | null,
+readonly close: PageActionData | null,
 readonly fromLabel: string,
 readonly place?: DockItemPositionData,
 };
@@ -1438,6 +1438,10 @@ export type ShownDestination = {
 readonly source: string,
 readonly icon: Icon,
 readonly href: string,
+};
+export type ShownStep = {
+readonly viewerIds: string[],
+readonly entry: ChatEntryData,
 };
 export type StartChatData = {
 readonly title: string,

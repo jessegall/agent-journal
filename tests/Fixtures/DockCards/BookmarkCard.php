@@ -18,7 +18,7 @@ use Override;
  */
 #[ReloadSignal(BookmarkEvent::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[CardOf(Bookmark::class, BookmarkCardData::class)]
+#[CardOf(Bookmark::class, BookmarkCardData::class, isOfferedForDock: true)]
 final readonly class BookmarkCard extends RecordCard
 {
     #[Override]

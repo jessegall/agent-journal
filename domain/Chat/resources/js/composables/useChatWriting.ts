@@ -64,7 +64,8 @@ export function useChatWriting({ props, entries, changeMessage, hasReply, focus,
         files,
         replyingTo: draft.replyingTo,
         isEditing: edits.isEditing,
-        dropEdit: edits.dropEdit,
+        parkEdit: edits.parkEdit,
+        resumeEdit: edits.resumeEdit,
         addToKeptDraft: edits.addToKeptDraft,
     });
 

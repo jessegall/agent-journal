@@ -11,7 +11,7 @@ use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
-use App\Http\Live\RecordsChanged;
+use Domain\Chat\Broadcasts\CardBadgeShown;
 use Domain\Chat\Broadcasts\ChildStateShown;
 use Domain\Chat\Http\Cards\StartedAgentsCard;
 use Domain\Chat\Listeners\ShowWorkMessage;
@@ -90,18 +90,18 @@ final class ShowWorkMessageOfDomainsTest extends EngineTestCase
             ->where('cardBadges.subagents.needsViewer', true));
     }
 
-    public function test_the_chat_reads_the_state_again_once_the_child_waits(): void
+    public function test_the_state_and_the_badge_come_along_once_the_child_waits(): void
     {
         $page = $this->get(route('chats.show', $this->chatId))->viewData('page');
 
-        Event::fake([RecordsChanged::class, ChildStateShown::class]);
+        Event::fake([ChildStateShown::class, CardBadgeShown::class]);
 
         $this->sendChildQuestion();
 
         $signal = 'StartedAgentWorkEvent@'.InboxSubject::of($this->chatId);
         $viewerId = $this->current()->actor()->actorId();
 
-        $this->assertContains('.'.$signal, $page['liveProps']['cardBadges']['listeners'][0]['events']);
+        $this->assertNotContains('.'.$signal, $page['liveProps']['cardBadges']['listeners'][0]['events']);
         $this->assertNotContains('.'.$signal, $page['liveProps']['newestEntries']['listeners'][0]['events']);
 
         Event::assertDispatched(
@@ -112,10 +112,12 @@ final class ShowWorkMessageOfDomainsTest extends EngineTestCase
         );
 
         Event::assertDispatched(
-            RecordsChanged::class,
-            static fn (RecordsChanged $change): bool => $change->group === $signal
-                && in_array($viewerId, $change->userIds, true),
+            CardBadgeShown::class,
+            fn (CardBadgeShown $sent): bool => $sent->inboxId === $this->chatId
+                && $sent->badge->needsViewer
+                && in_array($viewerId, $sent->viewerIds, true),
         );
+
     }
 
     public function test_the_card_shows_that_the_child_is_waiting_for_its_viewer(): void

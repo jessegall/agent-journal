@@ -6,6 +6,7 @@ namespace Domain\Plugins\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Plugins\Dto\PluginVersion;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -131,6 +132,6 @@ final readonly class ReleaseStanding
      */
     private static function newestFirst(PluginRelease $one, PluginRelease $other): int
     {
-        return version_compare($other->version, $one->version) ?: strcmp($other->id, $one->id);
+        return PluginVersion::compareTexts($other->version, $one->version) ?: strcmp($other->id, $one->id);
     }
 }

@@ -11,6 +11,7 @@ use App\Engine\Shell\Data\ShellSegmentRunData;
 use App\Engine\Shell\Events\LineSegmentsStopped;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\ExitCodeReader;
+use App\Engine\Shell\Jobs\EndStoppedLine;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Generator;
@@ -22,10 +23,11 @@ final readonly class RecordShellSegmentRunsHandler extends CommandHandler
 
     /**
      * Records what the report says that was not known yet, as a later report repeats an earlier one: the start of each
-     * segment that still runs, and every stop. The stops of one actor go out together.
+     * segment that still runs, and every stop. The stops of one actor go out together, each with the job that ends the
+     * lines that were asked to end.
      *
      * @param  RecordShellSegmentRunsData  $data
-     * @return Generator<mixed, ShellSegmentStarted|LineSegmentsStopped>
+     * @return Generator<mixed, ShellSegmentStarted|LineSegmentsStopped|EndStoppedLine>
      */
     public function handle(RecordShellSegmentRunsData $data): Generator
     {
@@ -50,8 +52,11 @@ final readonly class RecordShellSegmentRunsHandler extends CommandHandler
             }
         }
 
+        $endingCallIds = array_keys(array_filter($isEnding));
+
         foreach ($exitCodes as $actorId => $stopped) {
-            yield new LineSegmentsStopped($actorId, $stopped, array_keys(array_filter($isEnding)));
+            yield new LineSegmentsStopped($actorId, $stopped, $endingCallIds);
+            yield new EndStoppedLine($endingCallIds);
         }
     }
 

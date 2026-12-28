@@ -29,7 +29,7 @@ final class WriteChatMessageRequest extends ChatRequest
     {
         return [
             'body' => ['required_without:files', 'nullable', 'string'],
-            'repliesToMessageId' => ['nullable', 'string', 'size:26'],
+            'repliesToMessageId' => ['nullable', 'ulid'],
             'key' => ['nullable', 'string', 'max:64'],
             'revision' => ['nullable', 'integer', 'min:0'],
             'files' => ['array', 'max:10'],

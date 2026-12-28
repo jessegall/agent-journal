@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Dom\HTMLDocument;
+use GuzzleHttp\Psr7\Exception\MalformedUriException;
+use GuzzleHttp\Psr7\UriResolver;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Support\Str;
 
 /**
@@ -35,7 +41,7 @@ final readonly class IconLinkReader
 
         foreach (self::SELECTORS as $selector) {
             foreach ($document->querySelectorAll($selector) as $link) {
-                $addresses[] = self::absolute((string) $link->getAttribute('href'), $page);
+                $addresses = [...$addresses, ...self::absolute((string) $link->getAttribute('href'), $page)];
             }
         }
 
@@ -43,17 +49,20 @@ final readonly class IconLinkReader
     }
 
     /**
-     * The address a page means with a link: a whole one, or one on the site or beside the page.
+     * The address a page means with a link; none for a link that is no address.
+     *
+     * @param  string  $link
+     * @param  string  $page  the address of the page
+     * @return Option<string>
      */
-    public static function absolute(string $link, string $page): string
+    public static function absolute(string $link, string $page): Option
     {
-        $site = 'https://'.parse_url($page, PHP_URL_HOST);
+        try {
+            $address = UriResolver::resolve(Utils::uriFor($page), Utils::uriFor($link));
+        } catch (MalformedUriException) {
+            return new None();
+        }
 
-        return match (true) {
-            str_starts_with($link, '//') => "https:{$link}",
-            str_contains($link, '://') => $link,
-            str_starts_with($link, '/') => $site.$link,
-            default => "{$site}/{$link}",
-        };
+        return new Some((string) $address);
     }
 }

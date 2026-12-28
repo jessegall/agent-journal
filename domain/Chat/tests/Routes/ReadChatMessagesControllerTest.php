@@ -47,4 +47,16 @@ final class ReadChatMessagesControllerTest extends EngineTestCase
         $filters = MessageFilters::inInbox($other->id)->unreadBy($viewer);
         $this->assertCount(1, $inboxes->findMessages($filters, new MessageHeaders()));
     }
+
+    public function test_a_26_character_message_id_that_is_not_a_ulid_is_refused(): void
+    {
+        $viewer = $this->actor();
+        $chat = $this->openInbox('Talk', [$viewer]);
+        $messageId = str_repeat('x', 26);
+
+        $this->withExceptionHandling()
+            ->postJson("/chats/{$chat->id}/read", ['messages' => [$messageId]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('messages.0');
+    }
 }

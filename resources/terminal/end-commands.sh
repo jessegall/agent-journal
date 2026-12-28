@@ -11,6 +11,8 @@ set -u
 JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 NEWLINE='
 '
+# The marks of started subagents and the context reports of sessions are removed once they are this old, in minutes.
+SESSION_FILES_MINUTES=4320
 
 . "$JOURNAL_BUNDLE/lib/end-programs.sh"
 . "$JOURNAL_BUNDLE/lib/container-programs.sh"
@@ -56,10 +58,21 @@ main() {
                     send_folder_sizes "$2" "$3"
                 fi
             fi
+            sweep_session_files
             rmdir "$2/.commands-check"
             return "$left"
             ;;
     esac
+}
+
+# Removes the marks of started agents on this machine and the context reports of sessions that are old: an agent
+# started that long ago is not started again, and a session that is back gets its report again.
+sweep_session_files() {
+    local started="${JOURNAL_SERVER_FOLDER:-}" context="${JOURNAL_CONTEXT_FOLDER:-${HOME:-}/.journal-context}"
+    [ -n "$started" ] && find "$started/subagents-started" -mindepth 1 -maxdepth 1 -mmin "+$SESSION_FILES_MINUTES" \
+        -exec rm -rf {} + 2> /dev/null || :
+    [ -n "$context" ] && find "$context" -mindepth 1 -maxdepth 1 -name '*.json' -mmin "+$SESSION_FILES_MINUTES" \
+        -exec rm -f {} + 2> /dev/null || :
 }
 
 # What only a user's machine has to look after; the image of an agent holds none of these files.

@@ -16,6 +16,8 @@ use App\Http\Menus\RecordMenu;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -32,6 +34,22 @@ final class DockMenuExtensionTest extends EngineTestCase
         $record = RecordReference::to(Process::class, $processId)->toText();
 
         $this->assertSame([], $this->dockFormsOf($this->menuOf($record)));
+    }
+
+    public function test_the_form_offers_only_the_chats_the_viewer_writes_in(): void
+    {
+        $writable = $this->dockChat();
+        $viewer = $this->current()->actor();
+        $reading = $this->inboxWith($viewer, $this->newActor())->id;
+
+        $this->dispatch(new ChangeInboxAccessCommand($reading, $viewer->actorId(), InboxAccess::Read));
+
+        $forms = $this->dockFormsOf($this->menuOf($this->bookmarkRecord()));
+
+        $this->assertCount(1, $forms);
+        $offered = array_map(static fn ($chat): string => $chat->value, $forms[0]->fields[0]->options);
+
+        $this->assertSame([$writable], $offered);
     }
 
     public function test_the_form_docks_the_record_in_the_chosen_chat_and_names_it(): void

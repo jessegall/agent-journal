@@ -318,6 +318,9 @@ final class CheckoutScriptTest extends EngineTestCase
             'LOCK_REASON' => $lockReason,
             'AGENT_OWNER' => "{$userId}:0",
             'PROJECT_GUIDES' => implode("\n", $guides),
+            'CHECKOUT' => 's1',
+            'CHECKOUTS' => 's1',
+            'IS_NEW' => 'yes',
         ])->run(['setpriv', "--reuid={$userId}", '--clear-groups', 'sh', base_path(self::SCRIPT)]);
     }
 

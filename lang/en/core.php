@@ -645,7 +645,6 @@ return [
     'frontend.list.pager.pages' => 'Pages',
     'frontend.list.pager.previous' => 'Previous',
     'frontend.list.panel_item_setting.label_of' => ':setting of :subject: :value',
-    'frontend.list.panel_list.show_older' => 'Show older',
     'frontend.menu.context.menus_and_lists' => 'Menus and lists',
     'frontend.menu.context.open' => 'Open context menu',
     'frontend.menu.view_popover.view' => 'View',
@@ -848,6 +847,7 @@ return [
     'frontend.words.copy' => 'Copy',
     'frontend.words.delete' => 'Delete',
     'frontend.words.edit' => 'Edit',
+    'frontend.words.load_more' => 'Load more',
     'frontend.words.needs_you' => 'Needs you',
     'frontend.words.open' => 'Open',
     'frontend.words.remove' => 'Remove',
@@ -1187,6 +1187,7 @@ return [
     'pages.settings.services.roles.app' => 'Web app',
     'pages.settings.services.roles.background' => 'Background work',
     'pages.settings.services.roles.checks' => 'Check worker',
+    'pages.settings.services.roles.copies' => 'Copy worker',
     'pages.settings.services.roles.credentials' => 'Credential service',
     'pages.settings.services.roles.file_edits' => 'File edits',
     'pages.settings.services.roles.hooks' => 'Hooks of agents',
@@ -1368,7 +1369,6 @@ return [
     'publishing.review.journal_agents' => 'the journal\'s agents',
     'publishing.review.publish' => 'Publish to :who',
     'publishing.review.removed' => 'Removed',
-    'publishing.review.started_agents' => '{0}|{1} :count subagent|[2,*] :count subagents',
     'publishing.review.up_to_date' => 'Every agent has the newest instructions and skills.',
 
     // ----------[ Receivers ]----------

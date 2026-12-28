@@ -46,6 +46,21 @@ final readonly class PluginVersion
     }
 
     /**
+     * The precedence of two versions as they were written; one that is no semantic version comes before all that are.
+     */
+    public static function compareTexts(string $left, string $right): int
+    {
+        $leftVersion = self::read($left);
+        $rightVersion = self::read($right);
+
+        if ($leftVersion->isDefined() && $rightVersion->isDefined()) {
+            return $leftVersion->get()->compare($rightVersion->get());
+        }
+
+        return ($leftVersion->isDefined() <=> $rightVersion->isDefined()) ?: version_compare($left, $right);
+    }
+
+    /**
      * Whether this version is a pre-release.
      */
     public function isPreRelease(): bool

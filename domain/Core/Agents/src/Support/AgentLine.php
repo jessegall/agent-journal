@@ -34,17 +34,4 @@ final readonly class AgentLine implements StartedAgentSource
     {
         return $this->agents->findMany(AgentFilters::above($actorId), new ActorIds());
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function startedAmong(array $actorIds): array
-    {
-        $filters = AgentFilters::forActors($actorIds);
-        $agentIds = $this->agents->findMany($filters, new ActorIds());
-        $mainIds = $this->agents->findMany($filters->withoutStarted(), new ActorIds());
-
-        return array_values(array_diff($agentIds, $mainIds));
-    }
 }

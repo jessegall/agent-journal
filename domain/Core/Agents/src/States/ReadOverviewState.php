@@ -17,6 +17,7 @@ use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Enums\OverviewPart;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Overview\OverviewLineWriter;
 use Override;
@@ -68,7 +69,7 @@ final class ReadOverviewState extends ActorState implements ToolRuleSource
     // ----------[ Hooks ]----------
 
     /**
-     * Lets the agent go on once it read the overview; a call that failed gave it none.
+     * Lets the agent go on once it read the overview; a call that failed or asked for another part gave it none.
      *
      * @param  HookCall  $call
      * @return list<never>
@@ -76,7 +77,10 @@ final class ReadOverviewState extends ActorState implements ToolRuleSource
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): array
     {
-        $this->isRead = ! $call->isFailedTool && $call->toolName->filter(self::showsOverview(...))->isDefined();
+        $isOverview = $call->toolName->filter(self::showsOverview(...))->isDefined();
+        $isOtherPart = $call->isJournalToolWith(OverviewPart::Journal->value);
+
+        $this->isRead = $isOverview && ! $isOtherPart && ! $call->isFailedTool;
 
         return [];
     }

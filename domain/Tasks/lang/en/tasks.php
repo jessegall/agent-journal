@@ -258,7 +258,6 @@ return [
     'reader.important' => 'Important',
     'reader.important_only' => 'Important only',
     'reader.messages' => 'Related messages',
-    'reader.more_log' => 'Show older lines',
     'reader.priority' => 'Priority',
 
     // ----------[ Reader Cancel Reason ]----------

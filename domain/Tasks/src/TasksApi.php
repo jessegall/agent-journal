@@ -7,9 +7,11 @@ namespace Domain\Tasks;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\ChooseTaskStart\ChooseTaskStartCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Contracts\TaskContract;
+use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Models\Task;
@@ -46,6 +48,17 @@ final readonly class TasksApi implements Contracts\TasksApi
     public function chooseStart(string $taskId, TaskStart $start): void
     {
         $this->commands->dispatch(new ChooseTaskStartCommand($taskId, $start));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function assign(string $taskId, string $holderActorId): void
+    {
+        $data = AssignTaskData::new($holderActorId);
+
+        $this->commands->dispatch(new AssignTaskCommand($taskId, $data));
     }
 
     /**

@@ -35,7 +35,8 @@ final class LiveValueShownTest extends EngineTestCase
             'pins' => ['ChatPinEvent', 'MessageContentEvent'],
             'layout' => ['InboxEvent', 'DockItemEvent', 'DriverRunStateEvent', 'ChatPreferenceEvent'],
             'cardBadges' => [
-                'StartedAgentWorkEvent',
+                'StartedAgentAddedEvent',
+                'StartedAgentGoneEvent',
                 'AutomationEvent',
                 'IntegrationAccountEvent',
                 'RepositoryRequestEvent',

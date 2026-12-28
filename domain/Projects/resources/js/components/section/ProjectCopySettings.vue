@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
+import { watch } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import TerminalCommand from "@components/display/TerminalCommand.vue";
@@ -19,6 +20,21 @@ const form = useForm({
     prepareCommand: props.settings.prepareCommand ?? "",
     alsoSend: props.settings.alsoSend.join("\n"),
 });
+
+// ----------[ Watchers ]----------
+
+watch(
+    () => [props.settings.prepareCommand ?? "", props.settings.alsoSend.join("\n")] as const,
+    ([prepareCommand, alsoSend], [previousPrepareCommand, previousAlsoSend]) => {
+        const nextPrepareCommand =
+            form.prepareCommand === previousPrepareCommand ? prepareCommand : form.prepareCommand;
+        const nextAlsoSend = form.alsoSend === previousAlsoSend ? alsoSend : form.alsoSend;
+
+        form.defaults({ prepareCommand, alsoSend });
+        form.prepareCommand = nextPrepareCommand;
+        form.alsoSend = nextAlsoSend;
+    },
+);
 
 // ----------[ Methods ]----------
 

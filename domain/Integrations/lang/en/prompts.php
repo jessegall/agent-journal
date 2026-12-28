@@ -15,6 +15,10 @@ return [
 
     'proposal_waits' => 'Nothing works yet. Tell the user it waits for them. You read the outcome in the chat.',
 
+    // ----------[ Read ]----------
+
+    'read.argument' => 'Use one of these reads: :operations. Keep words to :limit characters or fewer.',
+
     // ----------[ Action Refused ]----------
 
     'action_refused.argument' => 'Read what the action takes with integration_actions_read.',

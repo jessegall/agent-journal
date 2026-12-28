@@ -158,7 +158,7 @@ final class StartSessionTest extends EngineTestCase
         session()->flush();
 
         $this->from(self::PAGE)
-            ->post(route('settings.resources.apply'), ['agents' => 0])
+            ->post(route('settings.resources.apply'), ['agents' => -1])
             ->assertRedirect(self::PAGE);
 
         return $this->stored();

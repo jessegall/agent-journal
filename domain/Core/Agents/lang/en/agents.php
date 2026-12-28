@@ -400,6 +400,7 @@ return [
 
     // ----------[ Starts ]----------
 
+    'starts.abandoned' => 'Stopped before it answered',
     'starts.description.first' => 'Only the first time in this chat',
     'starts.description.others_go_on' => 'The others go on',
     'starts.description.several' => 'Only the first time in this chat · Each answers when ready',

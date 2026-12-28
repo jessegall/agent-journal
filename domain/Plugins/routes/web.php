@@ -32,7 +32,7 @@ Route::post('/plugins/{plugin}/checks/{run}/findings', GiveFindingsController::c
 // A machine that is to send the files of a linked folder sends them with the key of the process that does, and has
 // no session.
 Route::post('/plugins/{plugin}/checks/{run}/files', ReceiveFolderFilesController::class)
-    ->where('run', '[0-9A-Za-z]{26}')
+    ->whereUlid('run')
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:60,1,plugins-checks-files')
     ->defaults(SensitiveRoute::DEFAULT, true)

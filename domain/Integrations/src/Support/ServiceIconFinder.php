@@ -107,9 +107,8 @@ final readonly class ServiceIconFinder
         }
 
         if ($response->redirect() && $redirects < self::REDIRECT_LIMIT) {
-            $next = IconLinkReader::absolute($response->header('Location'), $address);
-
-            return $this->read($next, $redirects + 1);
+            return IconLinkReader::absolute($response->header('Location'), $address)
+                ->flatMap(fn (string $next): Option => $this->read($next, $redirects + 1));
         }
 
         return Option::when($response->ok(), $response);

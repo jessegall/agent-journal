@@ -6,7 +6,6 @@ namespace Domain\Chat\Http\Requests;
 
 use Domain\Chat\Http\Requests\Concerns\ChecksChatInput;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Contracts\Validation\Factory;
 use Override;
 
 /**
@@ -16,25 +15,15 @@ use Override;
 final class UpdateChatAgentRequest extends ChatRequest implements ChecksChatInput
 {
     /**
-     * Checks agent choices after the chat and its input have passed validation.
-     */
-    #[Override]
-    protected function passedValidation(): void
-    {
-        $factory = $this->makeApi(Factory::class);
-        $validator = $factory->make($this->all(), $this->choiceRules());
-
-        $validator->validate();
-    }
-
-    /**
-     * The rules of the choices.
+     * The rules of the choices the agent goes on with.
      *
      * @return array<string, list<string>>
      */
-    private function choiceRules(): array
+    #[Override]
+    public function rules(): array
     {
         return [
+            ...parent::rules(),
             'account' => ['required', 'string'],
             'model' => ['required', 'string', 'max:64'],
             'effort' => ['required', 'string', 'max:16'],

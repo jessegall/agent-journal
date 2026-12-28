@@ -2,11 +2,10 @@
 import { usePage } from "@inertiajs/vue3";
 import { vAutoAnimate } from "@formkit/auto-animate/vue";
 import { computed } from "vue";
-import BaseButton from "@components/button/BaseButton.vue";
+import LoadMoreButton from "@components/button/LoadMoreButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import ProcessListItem from "@components/list/ProcessListItem.vue";
 import { LIST_MOTION } from "@shared/listMotion";
-import { translate } from "@shared/translate";
 import { usePanelListPages } from "@shared/usePanelListPages";
 import { addressOf } from "@shared/usePageVisit";
 import type { ProcessListData } from "@/generated/types/core";
@@ -52,13 +51,7 @@ const openAddress = computed(() => page.url.split(/[?#]/, 1)[0]);
             <EmptyState density="panel" icon="command" :title="processes.emptyText" />
         </template>
         <template v-if="processes.hasOlder">
-            <BaseButton
-                class="block w-full px-4 py-2.5 text-left text-small text-text-3 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-                data-process-list-older
-                @click="showOlder(ENDED)"
-            >
-                {{ translate("core.frontend.list.panel_list.show_older") }}
-            </BaseButton>
+            <LoadMoreButton data-process-list-older @click="showOlder(ENDED)" />
         </template>
     </section>
 </template>

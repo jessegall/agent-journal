@@ -12,6 +12,8 @@ vi.mock("@inertiajs/vue3", () => ({
     router: { on: () => () => undefined, reload: () => undefined },
 }));
 
+vi.mock("@layouts/pageComponents", () => ({ pageComponent: () => "div" }));
+
 const { default: ChatCardBars } = await import("./ChatCardBars.vue");
 
 function entryOf(id: string, status: RecordCardData["status"] = "open"): ChatCardEntryData {
@@ -27,6 +29,7 @@ function entryOf(id: string, status: RecordCardData["status"] = "open"): ChatCar
         action: null,
         isActionForWriters: false,
         standsInChat: true,
+        body: { owner: null, path: "exports/CommandCardBody" },
     };
 
     return { id, type: "card", card } as ChatCardEntryData;

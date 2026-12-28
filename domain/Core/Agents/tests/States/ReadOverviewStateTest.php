@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\States\ReadOverviewState;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -44,6 +45,19 @@ final class ReadOverviewStateTest extends EngineTestCase
         );
 
         $this->assertFalse($state->isFinished());
+    }
+
+    #[TestWith(['overview', true])]
+    #[TestWith(['journal', false])]
+    public function test_reading_how_the_journal_works_does_not_count_as_the_overview(string $part, bool $isFinished): void
+    {
+        $state = $this->app->make(ReadOverviewState::class);
+        $toolName = new Some('mcp__journal__'.ReadOverviewTool::NAME);
+        $payload = ['tool_input' => ['part' => $part]];
+
+        $state->onToolFinished(new HookCall('PostToolUse', $payload, ToolType::Journal, toolName: $toolName));
+
+        $this->assertSame($isFinished, $state->isFinished());
     }
 
     /**

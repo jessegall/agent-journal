@@ -101,6 +101,7 @@ function wash(): void {
                 class="relative flex min-h-9 min-w-0 flex-1 items-center gap-2 py-1.5 pr-2 pl-3 text-small text-text-3 @max-[480px]:min-h-11"
             >
                 <BaseButton
+                    v-if="card.body"
                     class="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                     :aria-expanded="isOpen"
                     :aria-controls="bodyId"
@@ -113,7 +114,7 @@ function wash(): void {
                     name="chevron"
                     :size="12"
                     class="pointer-events-none shrink-0 transition-transform duration-(--duration-pop) ease-journal motion-reduce:transition-none"
-                    :class="isOpen && 'rotate-90'"
+                    :class="[!card.body && 'invisible', isOpen && 'rotate-90']"
                 />
                 <CardLineIcon class="pointer-events-none" :card="card" />
                 <span
@@ -134,6 +135,7 @@ function wash(): void {
                         preserve-state
                         data-parent-menu
                         data-record-card-line-title
+                        :data-record-card-line="card.body ? undefined : ''"
                     >
                         {{ shown(card.title) }}
                     </Link>

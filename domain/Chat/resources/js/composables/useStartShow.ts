@@ -40,7 +40,7 @@ export function useStartShow(
     const isFading = computed(() => phase.value === "fading");
 
     function follow(starts: AgentStartsData | null): void {
-        if (starts !== null && hasFailed(starts)) {
+        if (starts !== null && isNoShow(starts)) {
             window.clearTimeout(timer);
             phase.value = "none";
 
@@ -63,7 +63,7 @@ export function useStartShow(
     function finish(): void {
         const starts = held.value;
 
-        if (starts === null || hasFailed(starts)) {
+        if (starts === null || isNoShow(starts)) {
             phase.value = "none";
 
             return;
@@ -109,9 +109,13 @@ export function useStartShow(
     return { shown, isShowing, isAlone, isFading };
 }
 
-function hasFailed(starts: AgentStartsData): boolean {
+/** Whether the start is no show: it failed, or its turn ended without the agent answering. */
+function isNoShow(starts: AgentStartsData): boolean {
     return starts.starts.some(
-        (start) => start.status === "failed" || start.steps.some((step) => step.status === "failed"),
+        (start) =>
+            start.status === "failed" ||
+            start.status === "abandoned" ||
+            start.steps.some((step) => step.status === "failed"),
     );
 }
 

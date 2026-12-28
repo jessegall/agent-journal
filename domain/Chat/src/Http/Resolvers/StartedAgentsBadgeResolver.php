@@ -7,10 +7,7 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\AgentsAtWork;
-use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Dto\WorkProgress;
+use Domain\Chat\Support\StartedAgentsBadgeReader;
 use Override;
 
 /**
@@ -20,11 +17,7 @@ use Override;
  */
 final readonly class StartedAgentsBadgeResolver implements PageResolver
 {
-    public function __construct(
-        private ChatRequest $request,
-        private AgentsApi $agents,
-        private AgentsAtWork $atWork,
-    ) {}
+    public function __construct(private ChatRequest $request, private StartedAgentsBadgeReader $badges) {}
 
     /**
      * {@inheritDoc}
@@ -32,19 +25,6 @@ final readonly class StartedAgentsBadgeResolver implements PageResolver
     #[Override]
     public function resolve(): ChildCardBadgeData
     {
-        $filters = AgentFilters::startedUnder($this->request->runSubject())->undismissed();
-        $atWork = $this->agents->findMany($filters, $this->atWork);
-
-        if ($atWork->isEmpty()) {
-            // One that finished still shows, so the card stays.
-            return ChildCardBadgeData::from(['isHidden' => ! $this->agents->exists($filters)]);
-        }
-
-        $needsViewer = $atWork->contains(static fn (WorkProgress $progress): bool => $progress->waitsForUser());
-
-        return ChildCardBadgeData::from([
-            'count' => $atWork->count(),
-            'needsViewer' => $needsViewer,
-        ]);
+        return $this->badges->badgeOf($this->request->runSubject());
     }
 }

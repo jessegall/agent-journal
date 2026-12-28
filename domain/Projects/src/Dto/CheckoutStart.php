@@ -24,14 +24,21 @@ final class CheckoutStart extends JournalDto
     private const string UNREAD = 'unread-remote';
 
     /**
+     * The line of a repository in which the checkout has Git settings of its own.
+     */
+    private const string SETTINGS = 'settings-ready';
+
+    /**
      * @param  Option<string>  $commit  none for a folder without a commit yet
      * @param  Option<string>  $branch  none for a checkout that is on no branch
      * @param  bool  $isRemoteUnread  whether its remote could not be read, so it starts from the commits that were here
+     * @param  bool  $hasSettings  whether the checkout has Git settings of its own in its repository
      */
     public function __construct(
         public readonly Option $commit = new None(),
         public readonly Option $branch = new None(),
         public readonly bool $isRemoteUnread = false,
+        public readonly bool $hasSettings = false,
     ) {}
 
     /**
@@ -43,7 +50,8 @@ final class CheckoutStart extends JournalDto
     }
 
     /**
-     * The start the checkout script printed, one "commit" and one "branch" line, and one for a remote it could not read.
+     * The start the checkout script printed, one "commit" and one "branch" line, one for a remote it
+     * could not read and one for settings it laid out.
      */
     public static function fromReport(string $report): self
     {
@@ -53,6 +61,7 @@ final class CheckoutStart extends JournalDto
             self::valueAfter($lines, self::COMMIT),
             self::valueAfter($lines, self::BRANCH),
             in_array(self::UNREAD, $lines, true),
+            in_array(self::SETTINGS, $lines, true),
         );
     }
 

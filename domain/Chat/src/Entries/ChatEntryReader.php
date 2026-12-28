@@ -15,6 +15,7 @@ use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
+use Domain\Chat\Entries\Dto\ShownStep;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -90,16 +91,29 @@ final readonly class ChatEntryReader
     }
 
     /**
-     * The line of a step an agent took, as each member of the chat but the agent itself sees it.
+     * The line of a step an agent took for the viewers, who are members of the chat but not the agent itself. They see
+     * the same line, but for what a search found: of that each sees only the records it may open.
      *
      * @param  InboxContract  $inbox
      * @param  string  $markId
-     * @param  string  $viewerId  one of those members
-     * @return Option<ChatEntryData>
+     * @param  non-empty-list<string>  $viewerIds
+     * @return list<ShownStep>
      */
-    public function stepOf(InboxContract $inbox, string $markId, string $viewerId): Option
+    public function stepsFor(InboxContract $inbox, string $markId, array $viewerIds): array
     {
-        return ChatMark::findById($markId)->flatMap($this->entryOf($inbox, ?, $viewerId));
+        $steps = [];
+
+        foreach (ChatMark::findById($markId) as $mark) {
+            $groups = $mark->foundSearch()->isDefined() ? array_chunk($viewerIds, 1) : [$viewerIds];
+
+            foreach ($groups as $groupIds) {
+                foreach ($this->entryOf($inbox, $mark, $groupIds[0]) as $entry) {
+                    $steps[] = new ShownStep($groupIds, $entry);
+                }
+            }
+        }
+
+        return $steps;
     }
 
     /**

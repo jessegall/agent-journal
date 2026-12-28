@@ -22,7 +22,7 @@ final class ReadChatMessagesRequest extends ChatRequest implements ChecksChatInp
     {
         return [
             'messages' => ['required', 'array', 'list', 'max:100'],
-            'messages.*' => ['string', 'size:26'],
+            'messages.*' => ['ulid'],
         ];
     }
 

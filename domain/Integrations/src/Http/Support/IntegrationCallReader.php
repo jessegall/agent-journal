@@ -7,7 +7,9 @@ namespace Domain\Integrations\Http\Support;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Data\IntegrationCallLineData;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
@@ -18,7 +20,10 @@ use Illuminate\Support\Collection;
  */
 final readonly class IntegrationCallReader
 {
-    public function __construct(private ActorNameReader $names) {}
+    public function __construct(
+        private ActorNameReader $names,
+        private InboxesApi $inboxes,
+    ) {}
 
     /**
      * The calls of the integration.
@@ -28,7 +33,7 @@ final readonly class IntegrationCallReader
      */
     public function callsOf(IntegrationAccount $account): ModelQuery
     {
-        return IntegrationCall::query()->forAccount($account->id)->newestFirst()->with('inbox');
+        return IntegrationCall::query()->forAccount($account->id)->newestFirst();
     }
 
     /**
@@ -40,9 +45,16 @@ final readonly class IntegrationCallReader
     public function linesOf(Collection $calls): array
     {
         $names = $this->names->namesOfOwners($calls);
+        $inboxIds = [];
+
+        foreach ($calls as $call) {
+            $inboxIds = [...$inboxIds, ...$call->inbox_id];
+        }
+
+        $inboxes = $this->inboxes->findMany(InboxFilters::all()->only(...array_values(array_unique($inboxIds))));
 
         return $calls
-            ->map(self::lineOf(?, $names))
+            ->map(self::lineOf(?, $names, $inboxes))
             ->values()
             ->all();
     }
@@ -52,11 +64,18 @@ final readonly class IntegrationCallReader
      *
      * @param  IntegrationCall  $call
      * @param  array<string, string>  $names
+     * @param  Collection<string, covariant InboxContract>  $inboxes
      * @return IntegrationCallLineData
      */
-    private static function lineOf(IntegrationCall $call, array $names): IntegrationCallLineData
-    {
-        $chat = Option::fromValue($call->inbox)->map(static fn (Inbox $inbox): string => $inbox->label);
+    private static function lineOf(
+        IntegrationCall $call,
+        array $names,
+        Collection $inboxes,
+    ): IntegrationCallLineData {
+        $chat = $call->inbox_id
+            ->flatMap(static fn (string $id): Option => Option::fromValue($inboxes->get($id)))
+            ->map(static fn (InboxContract $inbox): string => $inbox->label);
+
         $caller = [$names[$call->actor_id], ...$chat];
 
         return IntegrationCallLineData::from([

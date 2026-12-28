@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Listeners;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\Records\RecordReference;
 use Domain\Plans\Models\Plan;
-use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
-use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\TaskFilters;
 
 /**
@@ -18,7 +15,7 @@ use Domain\Tasks\TaskFilters;
  */
 final readonly class HandTasksOfPlanOver
 {
-    public function __construct(private CommandBus $commands, private TasksApi $tasks) {}
+    public function __construct(private TasksApi $tasks) {}
 
     /**
      * Assigns each of those tasks to the receiver.
@@ -30,9 +27,7 @@ final readonly class HandTasksOfPlanOver
         foreach (Plan::query()->whereKey($record->id)->get() as $plan) {
             foreach ($this->tasks->findMany(TaskFilters::all()->only($plan->taskIds())->notEnded()) as $task) {
                 if ($task->holderActorId->getOrElse('') === $event->giverId) {
-                    $data = AssignTaskData::new($event->receiverId);
-
-                    $this->commands->dispatch(new AssignTaskCommand($task->id, $data));
+                    $this->tasks->assign($task->id, $event->receiverId);
                 }
             }
         }

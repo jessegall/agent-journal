@@ -1,9 +1,16 @@
 import { computed, onScopeDispose, shallowReactive, watch, type ComputedRef, type Ref } from "vue";
 import { forgetStored, keepStored, readStored } from "@shared/browserStorage";
 import { PRIVATE } from "@shared/privateStorage";
-import type { ChatReplyData } from "@generated/types/chat";
+import type { ChatMessageEntryData, ChatReplyData } from "@generated/types/chat";
 
 const KEY = `${PRIVATE}chat-draft:`;
+
+/** The change of a sent message that was open when the reader left its chat, with the draft it stood in for. */
+export type ParkedEdit = {
+    entry: ChatMessageEntryData;
+    draft: string;
+    words: string;
+};
 
 /** What stands in the message box, and the change of a sent message that can take its place there. */
 type Box = {
@@ -11,7 +18,8 @@ type Box = {
     files: Ref<File[]>;
     replyingTo: Ref<ChatReplyData | null>;
     isEditing: Ref<boolean>;
-    dropEdit: () => void;
+    parkEdit: () => ParkedEdit | null;
+    resumeEdit: (edit: ParkedEdit) => void;
     addToKeptDraft: (words: string) => void;
 };
 
@@ -20,14 +28,16 @@ const openBoxes = new Map<string, (words: string) => void>();
 
 /**
  * Keeps what is written but not sent in each chat apart. The words stand in the box again after a reload, and once the
- * reader comes back from another chat. A file and the message that is answered are kept only while the page is open, so
- * it says whether another chat holds any.
+ * reader comes back from another chat. A file, the message that is answered and a change of a sent message are kept
+ * only while the page is open, so it says whether another chat holds any.
  */
 export function useDraft(
     chatKey: () => string,
-    { body, files, replyingTo, isEditing, dropEdit, addToKeptDraft }: Box,
+    { body, files, replyingTo, isEditing, parkEdit, resumeEdit, addToKeptDraft }: Box,
 ): { holdsElsewhere: ComputedRef<boolean> } {
-    const besideWords = shallowReactive(new Map<string, { files: File[]; replyingTo: ChatReplyData | null }>());
+    const besideWords = shallowReactive(
+        new Map<string, { files: File[]; replyingTo: ChatReplyData | null; edit: ParkedEdit | null }>(),
+    );
     const holdsElsewhere = computed(() => besideWords.size > 0);
 
     body.value ||= read(chatKey());
@@ -46,7 +56,8 @@ export function useDraft(
     );
 
     function changeChat(left: string, opened: string): void {
-        dropEdit();
+        const edit = parkEdit();
+
         leaveBox(left);
         openBoxes.set(opened, takeWords);
 
@@ -54,13 +65,15 @@ export function useDraft(
 
         besideWords.delete(opened);
 
-        if (files.value.length > 0 || replyingTo.value !== null) {
-            besideWords.set(left, { files: files.value, replyingTo: replyingTo.value });
+        if (files.value.length > 0 || replyingTo.value !== null || edit !== null) {
+            besideWords.set(left, { files: files.value, replyingTo: replyingTo.value, edit });
         }
 
         files.value = kept?.files ?? [];
         replyingTo.value = kept?.replyingTo ?? null;
         body.value = read(opened);
+
+        if (kept?.edit) resumeEdit(kept.edit);
     }
 
     /** Puts offered words under what stands in the box, or under the draft a change of a sent message stands in for. */

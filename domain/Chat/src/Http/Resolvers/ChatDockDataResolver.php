@@ -71,7 +71,8 @@ final readonly class ChatDockDataResolver implements PageResolver
     }
 
     /**
-     * The action that closes the cards that are done, each by the version the page shows; none while none is done.
+     * The action that closes the cards that are done and may be closed, each by the version the page shows; none while
+     * there is none.
      *
      * @param  list<DockItem>  $items
      * @param  list<DockItemData>  $shownItems
@@ -79,7 +80,11 @@ final readonly class ChatDockDataResolver implements PageResolver
      */
     private function closeFinishedOf(array $items, array $shownItems): Option
     {
-        $finished = array_filter($shownItems, static fn (DockItemData $shown): bool => $shown->isFinished);
+        $finished = array_filter(
+            $shownItems,
+            static fn (DockItemData $shown): bool => $shown->isFinished && $shown->close->isDefined(),
+        );
+
         $versions = Arr::only(array_column($items, 'version', 'id'), array_column($finished, 'key'));
 
         return Option::when($versions !== [], fn (): PageActionData => PageActionData::ofCommand(

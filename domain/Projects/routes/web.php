@@ -72,25 +72,25 @@ Route::post('/projects/transfers', CreateProjectTransferController::class)
     ->name('projects.transfers.store');
 
 Route::get('/projects/transfers/{transfer}', ShowProjectTransferController::class)
-    ->where('transfer', '[0-9A-Za-z]{26}')
+    ->whereUlid('transfer')
     ->withoutMiddleware(['auth'])
     ->middleware('throttle:120,1,projects-transfers-show')
     ->name('projects.transfers.show');
 
 Route::post('/projects/transfers/{transfer}/files', ApplyProjectTransferController::class)
-    ->where('transfer', '[0-9A-Za-z]{26}')
+    ->whereUlid('transfer')
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:20,1,projects-transfers-files')
     ->name('projects.transfers.files');
 
 Route::get('/projects/transfers/{transfer}/files', ShowProjectTransferFilesController::class)
-    ->where('transfer', '[0-9A-Za-z]{26}')
+    ->whereUlid('transfer')
     ->withoutMiddleware(['auth'])
     ->middleware('throttle:20,1,projects-transfers-download')
     ->name('projects.transfers.download');
 
 Route::post('/projects/transfers/{transfer}/done', CompleteProjectTransferController::class)
-    ->where('transfer', '[0-9A-Za-z]{26}')
+    ->whereUlid('transfer')
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:20,1,projects-transfers-done')
     ->name('projects.transfers.done');
@@ -115,14 +115,14 @@ Route::post('/folder-work/next', TakeFolderWorkController::class)
     ->name('folder-work.next');
 
 Route::post('/folder-work/{work}/output', KeepFolderWorkOutputController::class)
-    ->where('work', '[0-9A-Za-z]{26}')
+    ->whereUlid('work')
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:1200,1,folder-work-output')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('folder-work.output');
 
 Route::post('/folder-work/{work}/end', EndFolderWorkController::class)
-    ->where('work', '[0-9A-Za-z]{26}')
+    ->whereUlid('work')
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:1200,1,folder-work-end')
     ->name('folder-work.end');

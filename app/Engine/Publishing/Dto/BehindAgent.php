@@ -18,21 +18,19 @@ final class BehindAgent extends JournalDto
      * @param  string  $actorId
      * @param  Option<string>  $failure  why the last delivery failed; none when it did not
      * @param  bool  $isInternal  whether the journal uses the agent for itself
-     * @param  bool  $isStartedByAgent  whether another agent started it
      */
     private function __construct(
         #[Ulid]
         public readonly string $actorId,
         public readonly Option $failure,
         public readonly bool $isInternal,
-        public readonly bool $isStartedByAgent,
     ) {}
 
     /**
      * The agent of the publication.
      */
-    public static function of(AgentPublication $publication, bool $isInternal, bool $isStartedByAgent): self
+    public static function of(AgentPublication $publication, bool $isInternal): self
     {
-        return new self($publication->actor_id, $publication->delivery_failure, $isInternal, $isStartedByAgent);
+        return new self($publication->actor_id, $publication->delivery_failure, $isInternal);
     }
 }

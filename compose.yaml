@@ -460,6 +460,27 @@ services:
             start_period: 60s
             start_interval: 10s
 
+    # Makes the copies of projects for agents, three at a time, so agents that start together do not wait in one line.
+    copies:
+        <<: *queue
+        cpu_shares: 1024
+        oom_score_adj: *goes-soon
+        mem_limit: 0
+        memswap_limit: 0
+        labels:
+            journal.role: Copy worker
+        command: ["php", "artisan", "queue:work", "copies", "--tries=1", "--timeout=1830", "--sleep=0"]
+        deploy:
+            replicas: 3
+        stop_grace_period: 1890s
+        healthcheck:
+            test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
+            interval: 180s
+            timeout: 5s
+            retries: 3
+            start_period: 60s
+            start_interval: 10s
+
     # Runs the checks and dashboards of plugins, two at a time, so those of many agents hold up no backup and no copy.
     checks:
         <<: *queue

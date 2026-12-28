@@ -89,6 +89,17 @@ trait WorksToolkitAttempts
     }
 
     /**
+     * Claims the build and ends it with every check of the Search toolkit passed.
+     */
+    protected function passBuild(ToolkitBuild $build): void
+    {
+        $this->claim($build, 'secret-1');
+        $this->probe($build, 1, 'secret-1', 'rg', ProbeStatus::Passed);
+        $this->probe($build, 1, 'secret-1', 'fd', ProbeStatus::Passed);
+        $this->finish($build, 1, 'secret-1');
+    }
+
+    /**
      * Retries the build at its version now.
      */
     protected function retryBuild(ToolkitBuild $build): void

@@ -101,6 +101,17 @@ return [
             'after_commit' => true,
         ],
 
+        // Copies of projects for agents, on three workers of their own, so agents that start together do not wait in one
+        // line and none waits behind a backup.
+        'copies' => [
+            'driver' => env('COPY_QUEUE_DRIVER', 'redis'),
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'copies',
+            'retry_after' => 10920,
+            'block_for' => 3,
+            'after_commit' => true,
+        ],
+
         // Checks and dashboards of plugins, on two workers of their own: an edit of each agent can start one, and neither a
         // backup nor a copy of a project waits behind them. A lost one is sent again once its claim ran out.
         'checks' => [

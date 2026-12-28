@@ -14,7 +14,10 @@ use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Listeners\HandTasksOfPlanOver;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -33,12 +36,18 @@ final class HandTasksOfPlanOverTest extends EngineTestCase
             $build = CreatePhaseData::new(title: 'Build', goal: 'It runs.');
             $phase = $this->dispatch(new CreatePhaseCommand($plan->id, $build));
             $own = $this->taskIn($plan->id, $phase->id, $giver->actorId());
+            $ended = $this->taskIn($plan->id, $phase->id, $giver->actorId());
             $ofHelper = $this->taskIn($plan->id, $phase->id, $helper->actorId());
+            $this->dispatch(
+                new UpdateTaskCommand($ended, UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'Done.')),
+            );
 
             $this->dispatch(new TransferRecordCommand("plan:{$plan->id}", $receiver->actorId()));
 
             $this->assertSame($receiver->actorId(), Plan::query()->whereKey($plan->id)->sole()->actor_id);
             $this->assertSame($receiver->actorId(), $this->holderOf($own));
+            $this->assertSame($giver->actorId(), $this->holderOf($ended));
+            $this->assertSame(TaskStatus::Completed, Task::query()->whereKey($ended)->sole()->status);
             $this->assertSame($helper->actorId(), $this->holderOf($ofHelper));
         });
     }

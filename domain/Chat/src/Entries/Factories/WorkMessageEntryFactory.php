@@ -21,6 +21,7 @@ use Domain\Core\Agents\Dto\WorkMessageContent;
 use Domain\Core\Agents\Enums\AgentLocation;
 use Domain\Core\Agents\Enums\WorkMessageType;
 use Domain\Core\Agents\Models\Agent;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -29,6 +30,11 @@ use Override;
  */
 final readonly class WorkMessageEntryFactory implements MarkEntryFactory
 {
+    /**
+     * The most characters of the plain words, which a list shows in a line or two.
+     */
+    private const int TEXT_LIMIT = 300;
+
     /**
      * @param  EntryAuthorList  $authors
      * @param  array<string, StartedAgentTalk>  $talks  by the id of their mark
@@ -64,7 +70,7 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
             ...$this->authors->valuesOf($mark),
             'actorId' => $writerId,
             'author' => $writer,
-            'text' => $content->text->getOrElse(''),
+            'text' => Str::limit(SafeMarkdown::plainTextOf($shownText), self::TEXT_LIMIT, '…'),
             'html' => SafeMarkdown::htmlOf($shownText, LineBreakStyle::Kept),
             'textBlocks' => TextBlockData::listOf($shownText, $mark->id, LineBreakStyle::Kept),
             'message' => $this->shownOf($mark, $talk),

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Actors\Contracts;
 
 /**
- * Tells which agents work below an actor, and which were started by another agent.
+ * Tells which agents work below or above an actor.
  */
 interface StartedAgentSource
 {
@@ -24,12 +24,4 @@ interface StartedAgentSource
      * @return list<string>
      */
     public function actorIdsAbove(string $actorId): array;
-
-    /**
-     * Which of the actors are agents another agent started.
-     *
-     * @param  list<string>  $actorIds
-     * @return list<string>
-     */
-    public function startedAmong(array $actorIds): array;
 }

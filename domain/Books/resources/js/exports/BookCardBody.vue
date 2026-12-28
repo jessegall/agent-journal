@@ -14,12 +14,12 @@ defineProps<{
 </script>
 
 <template>
-    <div data-book-card-body>
+    <div class="flex flex-col gap-2.5 px-3 pt-0.5 pb-3" data-book-card-body>
         <template v-if="card.summary">
             <p class="m-0 truncate text-field text-text-3">{{ card.summary }}</p>
         </template>
         <template v-if="card.pages.length > 0">
-            <ul class="m-0 mt-2.5 list-none border-t border-line p-0 pt-1.5">
+            <ul class="m-0 list-none border-t border-line p-0 pt-1.5">
                 <template v-for="page in card.pages" :key="page.href">
                     <li>
                         <Link

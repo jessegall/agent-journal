@@ -659,6 +659,34 @@ final class JournalFileScanScriptTest extends EngineTestCase
         $this->assertSame(['seen.txt'], $this->sentPaths());
     }
 
+    public function test_an_old_empty_outbox_with_its_turn_is_removed_and_a_new_or_full_one_stays(): void
+    {
+        $server = "{$this->home}/server/file-scan";
+        $old = time() - 2 * 86_400;
+
+        File::ensureDirectoryExists("{$server}/outbox-old");
+        File::put("{$server}/send-old.turn", '');
+        touch("{$server}/send-old.turn", $old);
+        touch("{$server}/outbox-old", $old);
+
+        File::ensureDirectoryExists("{$server}/outbox-new");
+        File::put("{$server}/send-new.turn", '');
+
+        File::ensureDirectoryExists("{$server}/outbox-full");
+        File::put("{$server}/send-full.turn", '');
+        File::put("{$server}/outbox-full/report", '{}');
+        touch("{$server}/outbox-full", $old);
+
+        $this->scan('renew', $this->project);
+
+        $this->assertDirectoryDoesNotExist("{$server}/outbox-old");
+        $this->assertFileDoesNotExist("{$server}/send-old.turn");
+        $this->assertDirectoryExists("{$server}/outbox-new");
+        $this->assertFileExists("{$server}/send-new.turn");
+        $this->assertDirectoryExists("{$server}/outbox-full");
+        $this->assertFileExists("{$server}/send-full.turn");
+    }
+
     /**
      * Leaves the call as the hook does, and has the script keep what it needs before the command runs.
      */

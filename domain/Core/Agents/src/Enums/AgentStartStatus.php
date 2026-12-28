@@ -18,4 +18,5 @@ enum AgentStartStatus: string
     case Running = 'running';
     case Finished = 'finished';
     case Failed = 'failed';
+    case Abandoned = 'abandoned';
 }

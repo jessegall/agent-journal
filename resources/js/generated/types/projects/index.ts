@@ -53,10 +53,16 @@ readonly occurrence: string | null,
 readonly assignmentInboxId: string | null,
 };
 export type CheckoutRole = 'ordinary' | 'reader' | 'native';
+export type CheckoutSettings = {
+readonly checkoutId: string,
+readonly isNew: boolean,
+readonly checkoutIds: string[],
+};
 export type CheckoutStart = {
 readonly commit: string | null,
 readonly branch: string | null,
 readonly isRemoteUnread: boolean,
+readonly hasSettings: boolean,
 };
 export type ChooseProjectTransferData = {
 readonly path: string,

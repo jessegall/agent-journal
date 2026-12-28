@@ -8,6 +8,7 @@ import ChatPins from "../../components/pin/ChatPins.vue";
 import ChatConversation from "../../exports/ChatConversation.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import { useArrivalPanel } from "../../composables/useArrivalPanel";
+import { useCardBadges } from "../../composables/useCardBadges";
 import { pageComponent } from "@layouts/pageComponents";
 import { moveCard } from "@shared/useCardPlace";
 import type { ChatShowPage } from "@generated/types/chat";
@@ -67,6 +68,8 @@ const { openArrival, allowOpening } = useArrivalPanel(
     () => props.panel,
 );
 
+const shownBadges = useCardBadges(() => props.cardBadges);
+
 // ----------[ Computed ]----------
 
 const tabCard = computed(() => props.cards.find(({ key, place }) => place === "tabs" && key === props.panel.openKey));
@@ -84,7 +87,7 @@ function followStartShow(isAlone: boolean): void {
             <template v-if="connection"><ChatConnectionLine :connection="connection" /></template>
             <ChildCards
                 :cards="cards"
-                :badges="cardBadges"
+                :badges="shownBadges"
                 :contents="cardContents"
                 :page-href="panel.closeHref ?? ''"
                 :open-tab="tabCard?.key"

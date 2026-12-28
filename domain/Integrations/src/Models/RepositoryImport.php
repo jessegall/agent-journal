@@ -27,15 +27,14 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * One repository being cloned into a folder of the journal's machine: waiting, cloned or failed, and the project it
- * became once cloned. The second root of the Integrations domain.
+ * One repository being cloned into a folder of the journal's machine, and the project it became once cloned. How far
+ * the clone came stands with that project. The second root of the Integrations domain.
  *
  * @property string $id
  * @property string $actor_id
  * @property int $number
  * @property string $account_id
  * @property string $repository
- * @property string $status
  * @property ClearableOption<string> $project_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -43,7 +42,6 @@ use Override;
  * @property string $commit
  * @property int $attempt
  * @property ClearableOption<string> $token_digest
- * @property string|null $note
  * @property ClearableOption<string> $fill_operation_id
  * @property list<string> $work_subjects
  * @property-read IntegrationAccount $account
@@ -84,12 +82,11 @@ final class RepositoryImport extends RootModel
     ];
 
     /**
-     * What the import works for is internal to the domain. How far it came stands with the work of its project; these
-     * two columns stay one release for the version that still runs during an update.
+     * What the import works for is internal to the domain.
      *
      * @var list<string>
      */
-    protected $hidden = ['work_subjects', 'status', 'note'];
+    protected $hidden = ['work_subjects'];
 
     /**
      * @column work_subjects list<string>
