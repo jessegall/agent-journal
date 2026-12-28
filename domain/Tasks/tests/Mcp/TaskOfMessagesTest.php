@@ -36,7 +36,7 @@ final class TaskOfMessagesTest extends EngineTestCase
         ])->assertHasNoErrors();
 
         $task = Task::query()->sole();
-        $address = route('chats.tasks.show', ['inbox' => $chat->id, 'record' => $task->id]);
+        $address = route('chats.tasks.show', ['inbox' => $chat->id, 'record' => $task->id], absolute: false);
         $entry = $this->get("/chats/{$chat->id}")->inertiaProps('entries')['items'][0];
 
         $this->assertSame([$address], array_column($entry['records'], 'href'));

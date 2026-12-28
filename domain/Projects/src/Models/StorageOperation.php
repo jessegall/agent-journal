@@ -17,6 +17,7 @@ use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Events\StorageOperationAgreed;
 use Domain\Projects\Events\StorageOperationBrokeOff;
 use Domain\Projects\Events\StorageOperationCreated;
+use Domain\Projects\Events\StorageOperationEnded;
 use Domain\Projects\Events\StorageOperationSourceChosen;
 use Domain\Projects\Events\StorageOperationUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -175,13 +176,18 @@ final class StorageOperation extends ChildModel
 
         $this->failed_tries++;
 
-        $this->status = StorageOperationStatus::Failed;
-        $this->outcome = __('projects.storage_job.gave_up', ['error' => $data->error]);
+        if ($this->failed_tries >= self::FAILED_TRY_LIMIT) {
+            $this->status = StorageOperationStatus::Failed;
+            $this->outcome = __('projects.storage_job.gave_up', ['error' => $data->error]);
 
-        if ($this->failed_tries < self::FAILED_TRY_LIMIT) {
-            $this->status = StorageOperationStatus::Running;
-            $this->outcome = __('projects.storage_job.trying_again');
+            $this->save();
+
+            $this->raise(new StorageOperationEnded($project->id, $project->number));
+
+            return;
         }
+
+        $this->outcome = __('projects.storage_job.trying_again');
 
         $this->save();
 
@@ -203,7 +209,9 @@ final class StorageOperation extends ChildModel
 
         $this->save();
 
-        $this->raise(new StorageOperationUpdated($project->id, $project->number));
+        $event = $this->progressEvent($project);
+
+        $this->raise($event);
 
         return true;
     }
@@ -419,6 +427,18 @@ final class StorageOperation extends ChildModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * What is told of the work as it stands now: how far it came, or that it is over.
+     */
+    private function progressEvent(Project $project): StorageOperationUpdated
+    {
+        if ($this->isRunning()) {
+            return new StorageOperationUpdated($project->id, $project->number);
+        }
+
+        return new StorageOperationEnded($project->id, $project->number);
+    }
 
     /**
      * The transfers whose files the work sends; none for work of another type.

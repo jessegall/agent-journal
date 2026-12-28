@@ -36,7 +36,7 @@ final class HandInReportTest extends EngineTestCase
         $filters = MessageFilters::inInbox($inboxId)->writtenBy($child);
         $line = $this->domain(InboxesApi::class)->findMessages($filters)->sole();
 
-        $this->assertStringContainsString($report->id, $line->body);
+        $this->assertStringContainsString("document:{$report->id}", $line->body);
         $this->assertStringContainsString('Two queries can go.', $line->body);
         $this->assertStringNotContainsString('A long finding.', $line->body);
         $this->assertDatabaseHas('messages', ['id' => $line->id, 'replies_to_message_id' => $briefId]);

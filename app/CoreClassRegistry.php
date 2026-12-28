@@ -129,6 +129,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use App\Engine\States\Commands\MarkToolCardsStale\MarkToolCardsStaleCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
+use App\Engine\States\Commands\RenewToolCard\RenewToolCardCommand;
 use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
 use App\Engine\States\ToolLinesState;
 use App\Engine\SystemLog\Commands\RecordSystemLogEntry\RecordSystemLogEntryCommand;
@@ -402,6 +403,7 @@ final class CoreClassRegistry
         ListenHookCommand::class,
         ListenHooksCommand::class,
         MarkToolCardsStaleCommand::class,
+        RenewToolCardCommand::class,
         ListenEventCommand::class,
         PushRootStatesCommand::class,
         RestoreRootStatesCommand::class,

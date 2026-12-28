@@ -133,7 +133,11 @@ final class FrontDoorTest extends EngineTestCase
     {
         $settings = File::get(base_path($file));
 
-        $events = '/@tool_hooks \{\s+path \/hooks\/\*\s+header (\S+) PreToolUse\s+header \1 PostToolUse\s+\}/';
+        $events = collect(['PreToolUse', 'PostToolUse', 'PostToolUseFailure'])
+            ->map(static fn (string $event): string => 'header Journal-Hook-Event '.$event.'\s+')
+            ->join('');
+
+        $events = '/@tool_hooks \{\s+path \/hooks\/\*\s+'.$events.'\}/';
         $program = '/reverse_proxy (@tool_hooks )?hooks:54711 \{[^{}]*health_uri \/up\s[^{}]*health_status 200\s/';
 
         $this->assertMatchesRegularExpression($events, $settings);

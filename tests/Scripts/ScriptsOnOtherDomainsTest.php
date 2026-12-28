@@ -74,7 +74,7 @@ final class ScriptsOnOtherDomainsTest extends EngineTestCase
             fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE),
         );
 
-        $address = route('chats.show', $inbox->id);
+        $address = route('chats.show', $inbox->id, absolute: false);
 
         Event::assertDispatched(ScriptPageOpened::class, fn (
             ScriptPageOpened $opened,
@@ -209,7 +209,7 @@ final class ScriptsOnOtherDomainsTest extends EngineTestCase
             ),
         );
 
-        $address = route('chats.show', $inbox->id);
+        $address = route('chats.show', $inbox->id, absolute: false);
 
         $this->assertContains(self::QUESTION_TITLE, $this->notificationTextsFor($user->actorId()));
 

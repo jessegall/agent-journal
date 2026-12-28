@@ -13,6 +13,7 @@ use App\Engine\Publishing\Events\AgentPublicationVersionSelected;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\StaleAfter;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\StateBuilder;
@@ -33,6 +34,7 @@ use Override;
  * Keeps which text of the journal an agent that runs in a place of its own read, and gives it what changed in a newer
  * pinned one at its next tool.
  */
+#[StaleAfter(AgentPublicationVersionSelected::class)]
 #[State(AgentActorType::class, 'agents.published_text', uniqueBy: new Some([]))]
 final class PublishedTextState extends ActorState implements ToolTextSource
 {

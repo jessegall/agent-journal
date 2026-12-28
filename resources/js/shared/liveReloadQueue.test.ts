@@ -97,6 +97,15 @@ describe("liveReloadQueue", () => {
         expect(reload).not.toHaveBeenCalled();
     });
 
+    it("gives a window over the page the value too, under the name it has there", () => {
+        const agentTurn = { isWorking: true, isThinking: false, stop: null };
+        const inWindow = "openConversations.c1.agentTurn";
+        const payload = { __inertia: { props: { agentTurn } } };
+
+        expect(liveReloads.takesOver([inWindow], payload)).toBe(false);
+        expect(payload.__inertia.props).toEqual({ agentTurn, [inWindow]: agentTurn });
+    });
+
     it("lets a gathered prop that is still loading wait for the reload on its way", () => {
         liveReloads.noteLoading(["pins"]);
         liveReloads.takesOver(["pins"], {});

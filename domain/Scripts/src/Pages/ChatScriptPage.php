@@ -32,7 +32,7 @@ final readonly class ChatScriptPage implements ScriptPage
     public function addressFor(object $values): Option
     {
         return $this->inboxes->findById($values->inboxId)->map(
-            static fn (InboxContract $inbox): string => route('chats.show', $inbox->id),
+            static fn (InboxContract $inbox): string => route('chats.show', $inbox->id, absolute: false),
         );
     }
 }

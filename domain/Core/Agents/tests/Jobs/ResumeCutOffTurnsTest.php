@@ -69,6 +69,20 @@ final class ResumeCutOffTurnsTest extends EngineTestCase
         $this->assertSame([$run->id], $this->resumedRunIds());
     }
 
+    public function test_a_turn_that_waits_for_a_place_stands_in_the_line_once(): void
+    {
+        $this->cutOff($this->workInRun($this->agentActor(), 'first'));
+        $this->cutOff($this->workInRun($this->agentActor(), 'second'));
+
+        Queue::fake([ResumeCutOffTurn::class]);
+
+        foreach (range(1, 3) as $look) {
+            $this->app->call([new ResumeCutOffTurns(), 'handle']);
+        }
+
+        Queue::assertPushed(ResumeCutOffTurn::class, 2);
+    }
+
     public function test_a_look_stops_once_it_found_twelve_free_agents(): void
     {
         foreach (range(1, 14) as $number) {

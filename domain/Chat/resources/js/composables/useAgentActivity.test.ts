@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { nextTick, reactive } from "vue";
 import { beforeEach, expect, test, vi } from "vitest";
+import { conversationHost } from "../conversationHost";
 import { useAgentActivity } from "./useAgentActivity";
 import type { ChatAgentActivityData } from "@generated/types/chat";
 
@@ -20,17 +21,19 @@ function activityOf(key: string): ChatAgentActivityData {
     return { key, actorId: "01AGENT0000000000000000000", title: `Runs ${key}`, subject: null };
 }
 
-function shown(read: ChatAgentActivityData[] = []) {
+function shown(read: ChatAgentActivityData[] = [], provide = {}) {
     const props = reactive({ conversation: { key: "chat" }, agentActivity: read });
     let activity!: ReturnType<typeof useAgentActivity>;
 
-    mount({
+    const component = {
         setup() {
             activity = useAgentActivity(props as unknown as Parameters<typeof useAgentActivity>[0]);
 
             return () => null;
         },
-    });
+    };
+
+    mount(component, { global: { provide } });
 
     return { props, activity };
 }
@@ -50,6 +53,15 @@ test("reads the activities again when a broadcast brings none", () => {
     channel.take({ inboxId: "chat" });
 
     expect(channel.gather).toHaveBeenCalledWith(["agentActivity"]);
+});
+
+test("reads the activities of its own chat again in a window over another page", () => {
+    const host = { isWindow: true, nameOf: (value: string) => `openConversations.chat.${value}`, holds: () => true };
+
+    shown([], { [conversationHost as symbol]: host });
+    channel.take({ inboxId: "chat" });
+
+    expect(channel.gather).toHaveBeenCalledWith(["openConversations.chat.agentActivity"]);
 });
 
 test("leaves a broadcast of another chat alone", () => {

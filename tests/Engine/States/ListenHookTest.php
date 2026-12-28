@@ -11,7 +11,9 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Models\ActorFrame;
+use App\Engine\States\Models\ToolCard;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\Fixtures\StockBoxCommand;
 use Tests\Engine\TestDomainTestCase;
@@ -61,6 +63,20 @@ final class ListenHookTest extends TestDomainTestCase
 
         $this->assertCount(1, $queries);
         $this->assertStringStartsWith('select', $queries[0]);
+    }
+
+    public function test_a_card_of_an_earlier_run_is_written_anew_also_when_the_hook_changes_nothing(): void
+    {
+        $actor = $this->actor();
+        $run = $this->workInRun($actor, 'chat');
+
+        $this->listen($actor->actorId(), 'SessionStart');
+
+        ToolCard::query()->forActor($actor)->sole()->rewrite(new ToolCardData('earlier', []));
+
+        $this->listen($actor->actorId(), 'SubagentStop');
+
+        $this->assertTrue(ToolCard::query()->forActor($actor)->sole()->holdsFor($run->id));
     }
 
     public function test_a_hook_the_journal_does_not_know_gets_a_neutral_response(): void

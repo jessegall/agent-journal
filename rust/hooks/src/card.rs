@@ -24,7 +24,7 @@ const PATHS: &str = "<<paths>>";
 /// The rules for the next tool of a run, those of the top state first.
 ///
 /// A value this program does not know makes the whole card unreadable, so PHP answers then.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Card {
     /// The run the rules hold for.

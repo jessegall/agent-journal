@@ -22,6 +22,7 @@ use Tests\Support\SwitchesPages;
  */
 abstract class PageTestCase extends EngineTestCase
 {
+    use ChecksPageComponents;
     use SwitchesPages;
 
     #[Override]
@@ -67,7 +68,7 @@ abstract class PageTestCase extends EngineTestCase
             $previous->flushController();
         }
 
-        return parent::call(
+        $response = parent::call(
             $method,
             $uri,
             $parameters,
@@ -76,6 +77,10 @@ abstract class PageTestCase extends EngineTestCase
             $server,
             $content,
         );
+
+        $this->assertComponentsExist($response);
+
+        return $response;
     }
 
     /**

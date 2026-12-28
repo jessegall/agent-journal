@@ -11,7 +11,9 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use Domain\Chat\Broadcasts\ChildStateShown;
 use Domain\Chat\Entries\StartedAgentStateReader;
+use Domain\Chat\Events\StartedAgentGone;
 use Domain\Chat\Events\StartedAgentWorkChanged;
+use Domain\Chat\Events\StartedAgentWorkEvent;
 use Domain\Chat\Support\ChatMemberCache;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -44,7 +46,16 @@ final readonly class ShowStartedAgentWork
     public function handle(DriverRunShownEvent|AgentEvent|AgentStartEvent|AgentWaitChangeEvent $event): void
     {
         if ($event instanceof AgentDeleted) {
-            $this->showIn([...$event->originSubject, ...$this->subjectsAbove($event->parentActorId)]);
+            // The agents it had started lose their parent, so the chats they came from show them no more.
+            $children = $this->agents->findMany(AgentFilters::forActors($event->childActorIds));
+
+            $subjects = [
+                ...$event->originSubject,
+                ...$this->subjectsAbove($event->parentActorId),
+                ...self::originsOf($children->values()->all()),
+            ];
+
+            $this->signal($subjects, static fn (string $inboxId): StartedAgentGone => new StartedAgentGone($inboxId));
 
             return;
         }
@@ -54,7 +65,11 @@ final readonly class ShowStartedAgentWork
 
             $subjects = self::originsOf([$child, ...$parents->values()]);
 
-            $this->showIn($subjects);
+            $this->signal(
+                $subjects,
+                static fn (string $inboxId): StartedAgentWorkChanged => new StartedAgentWorkChanged($inboxId),
+            );
+
             $this->showStateOf($child, $subjects);
         }
     }
@@ -126,12 +141,13 @@ final readonly class ShowStartedAgentWork
      * Signals each originating chat once, including those that show indirect descendants.
      *
      * @param  list<string>  $subjects
+     * @param  callable(string): StartedAgentWorkEvent  $eventFor
      */
-    private function showIn(array $subjects): void
+    private function signal(array $subjects, callable $eventFor): void
     {
         foreach (array_unique($subjects) as $subject) {
             foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
-                $this->events->dispatch(new StartedAgentWorkChanged($inboxId));
+                $this->events->dispatch($eventFor($inboxId));
             }
         }
     }

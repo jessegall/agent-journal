@@ -438,7 +438,7 @@ final class SettingDeclarationRegistry
                 __('core.engine.settings.declaration_registry.engine_settings.limit_query_records_description'),
                 SettingGroup::Developer,
                 SettingType::Switch,
-                default: $this->environment->isDevelopment(),
+                default: $this->environment->refusesMistakes(),
                 isForUsers: true,
             ),
             SettingDeclaration::switch(

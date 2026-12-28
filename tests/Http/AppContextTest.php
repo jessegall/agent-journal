@@ -127,7 +127,7 @@ final class AppContextTest extends TestDomainTestCase
         $this->actingAs($user->fresh())->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('health.alerts', 1)
             ->where('health.alerts.0.title', HealthMeasure::Queue->alertTitle())
-            ->where('health.href', route('settings.health'))
+            ->where('health.href', route('settings.health', absolute: false))
             ->etc());
     }
 

@@ -37,7 +37,9 @@ final class RecordPanelRegistryTest extends EngineTestCase
     {
         $address = $this->domain(RecordPanelRegistry::class)->addressOf('chat', RecordReference::to($model, 'one'));
 
-        $this->assertSame(route('chats.show', 'chat').route($route, 'one', absolute: false), $address->get());
+        $chat = route('chats.show', 'chat', absolute: false);
+
+        $this->assertSame($chat.route($route, 'one', absolute: false), $address->get());
     }
 
     public function test_a_chat_names_both_addresses_of_the_records_of_each_tab_the_viewer_has(): void

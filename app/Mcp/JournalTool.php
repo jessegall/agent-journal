@@ -7,6 +7,7 @@ namespace App\Mcp;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Reflection\Reflector;
+use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\Attributes\WholeOutput;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -40,7 +41,8 @@ abstract class JournalTool extends Tool
     }
 
     /**
-     * What stands beside the tool in the list of tools, with how long its answer may be when it is given whole.
+     * What stands beside the tool in the list of tools: how long its answer may be when it is given whole, and whether an
+     * agent has it from the start.
      *
      * @template T of array<string, mixed>
      *
@@ -52,6 +54,10 @@ abstract class JournalTool extends Tool
     {
         if ($this->resolveAttribute(WholeOutput::class) !== null) {
             $this->setMeta(WholeOutput::META);
+        }
+
+        if ($this->resolveAttribute(AlwaysLoaded::class) !== null) {
+            $this->setMeta(AlwaysLoaded::META);
         }
 
         return parent::mergeMeta($baseArray);

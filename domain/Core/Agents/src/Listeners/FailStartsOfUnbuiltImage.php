@@ -41,12 +41,15 @@ final readonly class FailStartsOfUnbuiltImage
     }
 
     /**
-     * Whether the start waits for the image of the provider.
+     * Whether the start waits for the image of the provider; not that of an agent deleted meanwhile.
      */
     private function waitsFor(string $providerKey, AgentStart $start): bool
     {
-        $agent = Agent::query()->forActorId($start->actor_id)->firstOrFail();
-        $isOfProvider = $this->providers->ofDriver($agent->driver)->key() === $providerKey;
+        $isOfProvider = Agent::query()
+            ->forActorId($start->actor_id)
+            ->option()
+            ->filter(fn (Agent $agent): bool => $this->providers->ofDriver($agent->driver)->key() === $providerKey)
+            ->isDefined();
 
         return $isOfProvider && in_array(StartStep::BuildImage, $start->stepsThatAre(StartStepStatus::Running), true);
     }

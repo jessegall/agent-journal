@@ -10,8 +10,7 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\TurnLock;
-use App\Engine\Sessions\TurnQueue;
-use Illuminate\Contracts\Queue\Factory;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Delay;
 
@@ -33,12 +32,11 @@ final class ResumeCutOffTurns implements BusMessage, ShouldQueue
     private const int MOST_AGENTS = 12;
 
     /**
-     * Puts the turn of each agent that works on nothing else in line, the one cut off first at the front.
+     * Puts the turn of each agent that works on nothing else in line, the one cut off first at the front. One that stands
+     * there already keeps its place.
      */
-    public function handle(TurnLock $lock, Factory $queues, DriverRunStore $runs): void
+    public function handle(TurnLock $lock, Dispatcher $jobs, DriverRunStore $runs): void
     {
-        $line = $queues->connection(TurnQueue::CONNECTION);
-
         // Looked at one by one, so it stops once enough free agents are found.
         $runIds = $runs->findMany(DriverRunFilters::toGoOn())
             ->lazy()
@@ -48,7 +46,9 @@ final class ResumeCutOffTurns implements BusMessage, ShouldQueue
             ->all();
 
         foreach ($runIds as $place => $runId) {
-            $line->later($place * self::SECONDS_BETWEEN, new ResumeCutOffTurn($runId));
+            $resume = new ResumeCutOffTurn($runId);
+
+            $jobs->dispatch($resume->delay($place * self::SECONDS_BETWEEN));
         }
     }
 }

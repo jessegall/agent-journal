@@ -6,6 +6,7 @@ namespace Tests\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\ShortList;
+use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
@@ -87,7 +88,9 @@ final class OverviewOfAllDomainsTest extends EngineTestCase
         $this->assertSame(ShortList::LIMIT, substr_count($text, ', '.TaskStatus::Testing->label()));
         $this->assertStringContainsString(trans_choice('tasks.overview.left_out', 147 - ShortList::LIMIT), $text);
         $this->assertStringEndsWith(__('agents.overview.next'), $text);
-        $this->assertSame(WholeOutput::META, $this->app->make(ReadOverviewTool::class)->toArray()['_meta']);
+        $meta = $this->app->make(ReadOverviewTool::class)->toArray()['_meta'];
+
+        $this->assertSame([...WholeOutput::META, ...AlwaysLoaded::META], $meta);
     }
 
     public function test_what_the_agent_works_on_and_keeps_stands_above_the_rest(): void
@@ -116,13 +119,17 @@ final class OverviewOfAllDomainsTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->terminalAgent();
         $inbox = $this->openInbox('Talk', [$user, $agent]);
-        $message = $this->domain(InboxesApi::class)->send($inbox->id, 'Look at this');
+        $inboxes = $this->domain(InboxesApi::class);
         $leftOut = trans_choice('agents.overview.messages_left_out', 1);
 
-        $this->copyRecord('messages', $message->id, 19);
+        foreach (range(1, 20) as $number) {
+            $inboxes->send($inbox->id, "Message {$number}");
+        }
+
         $this->assertStringNotContainsString($leftOut, $this->asActor($agent, $this->overviewText(...)));
 
-        $this->copyRecord('messages', $message->id, 1);
+        $inboxes->send($inbox->id, 'One more');
+
         $this->assertStringContainsString($leftOut, $this->asActor($agent, $this->overviewText(...)));
     }
 

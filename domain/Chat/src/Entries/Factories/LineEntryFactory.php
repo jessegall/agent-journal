@@ -77,7 +77,7 @@ final readonly class LineEntryFactory implements MarkEntryFactory
     private function addressOf(ChatMark $mark): Option
     {
         foreach ($mark->openedRecord()->filter(self::isChat(...)) as $chat) {
-            return new Some(route('chats.show', $chat->id));
+            return new Some(route('chats.show', $chat->id, absolute: false));
         }
 
         return $mark->openedRecord()

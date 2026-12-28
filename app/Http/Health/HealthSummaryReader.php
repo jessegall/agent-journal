@@ -37,7 +37,7 @@ final readonly class HealthSummaryReader
             'alerts' => self::itemsIn(HealthStatus::Over, $states),
             'near' => self::itemsIn(HealthStatus::Near, $states),
             'solved' => self::solvedLately(),
-            'href' => route('settings.health'),
+            'href' => route('settings.health', absolute: false),
         ]);
     }
 

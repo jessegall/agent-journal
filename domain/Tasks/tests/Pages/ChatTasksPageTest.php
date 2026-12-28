@@ -61,7 +61,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $panelAddress = route('chats.tasks.show', [
             'inbox' => $chatId,
             'record' => $recordId,
-        ]);
+        ], absolute: false);
 
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatTasksPage::class)->key)
@@ -107,11 +107,13 @@ final class ChatTasksPageTest extends EngineTestCase
             new CreateTaskLogCommand($written, CreateTaskLogData::new(text: 'Half way')),
         ));
 
+        $taskHref = route('chats.tasks.show', ['inbox' => $chatId, 'record' => $written]);
+
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('currentTask.key', $written)
             ->missing('currentTask.logText')
             ->has('currentTask.startedAt')
-            ->where('currentTask.href', route('chats.tasks.show', ['inbox' => $chatId, 'record' => $written]))
+            ->where('currentTask.href', $taskHref)
             ->has('currentTask.others', 0));
     }
 
@@ -143,7 +145,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $uri = route('chats.tasks.show', [
             'inbox' => $chatId,
             'record' => $recordId,
-        ]);
+        ], absolute: false);
 
         $record = $this->get($uri)->viewData('page');
 

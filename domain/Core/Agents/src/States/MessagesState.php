@@ -26,6 +26,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Agents\Turns\ExpectedStartReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -48,6 +49,7 @@ use Generator;
 final class MessagesState extends ActorState
 {
     public function __construct(
+        private readonly AgentRunnerResolver $runners,
         private readonly StateBuilder $states,
         private readonly WalkedAgentReader $walkedAgents,
         private readonly InboxesApi $inboxes,
@@ -81,15 +83,17 @@ final class MessagesState extends ActorState
             yield $this->turnMessageOf($event);
         }
 
+        $isTrigger = $this->triggers->isTrigger($event->messageId, $this->actors->actorOf($this->actorId));
+
         foreach ($this->assignmentWithWriterOf($event) as $assignment) {
-            if ($assignment->isGivenBy($this->actorId)) {
-                yield $this->reportsOf($event, $assignment);
-            } else {
+            if (! $assignment->isGivenBy($this->actorId)) {
                 yield $this->assignmentWith($event, $assignment);
+            } elseif (! $isTrigger || ! $this->isHandedMessages()) {
+                yield $this->reportsOf($event, $assignment);
             }
         }
 
-        if ($this->triggers->isTrigger($event->messageId, $this->actors->actorOf($this->actorId))) {
+        if ($isTrigger) {
             yield $this->replyOwedFor($event, $isWorking);
 
             if ($this->isWrittenElsewhere($event)) {
@@ -310,6 +314,15 @@ final class MessagesState extends ActorState
         $unread = MessageFilters::inInbox($event->inboxId)->unreadBy($this->actors->actorOf($this->actorId));
 
         return $this->inboxes->messageExists($unread->only($event->messageId));
+    }
+
+    /**
+     * Whether the agent runs in a place of its own, such as a terminal, to which each message that needs an answer is
+     * handed over.
+     */
+    private function isHandedMessages(): bool
+    {
+        return $this->runners->claimingRunnerOf($this->actorId)->isDefined();
     }
 
     /**

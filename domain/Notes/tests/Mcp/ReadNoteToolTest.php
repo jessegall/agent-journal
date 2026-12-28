@@ -46,6 +46,6 @@ final class ReadNoteToolTest extends EngineTestCase
             ->where('entries.items.0.href', route('chats.notes.show', [
                 'inbox' => $chatId,
                 'record' => $note->id,
-            ])));
+            ], absolute: false)));
     }
 }

@@ -7,6 +7,7 @@ namespace Domain\Memory\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
@@ -19,6 +20,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[AlwaysLoaded]
 #[SafeWithOutsiders]
 #[Name('memory_weigh')]
 #[Policy(Memory::class, Authorize::Update)]

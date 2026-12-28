@@ -27,6 +27,8 @@ use Domain\Chat\Data\ChatAgentUsageData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Events\DockItemEvent;
+use Domain\Chat\Events\StartedAgentGoneEvent;
+use Domain\Chat\Events\StartedAgentWorkEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Resolvers\AgentMessageStatesResolver;
@@ -158,14 +160,13 @@ final class Conversation
     }
 
     /**
-     * How the child agents are doing that the agent of the chat wrote with last. What changes after that comes in a
-     * broadcast of its own for each of them.
+     * How the child agents are doing that the agent of the chat wrote with last.
      */
     public function childStates(): LiveProp
     {
         return DataResolver::liveReadWithLateEvents(
             $this->valueOf(StartedAgentStatesResolver::class),
-            static fn (): array => [],
+            $this->childStateEvents(...),
         );
     }
 
@@ -397,6 +398,19 @@ final class Conversation
         }
 
         return DataResolver::broadcastNamesAt(array_values($groups), [$this->chat->place()]);
+    }
+
+    /**
+     * A member of the chat gets how a child agent does in a broadcast, and reads again only when one is gone; whoever
+     * reads along gets none of those, and reads again after each change.
+     *
+     * @return list<string>
+     */
+    private function childStateEvents(): array
+    {
+        $group = $this->isViewerMember() ? StartedAgentGoneEvent::class : StartedAgentWorkEvent::class;
+
+        return DataResolver::broadcastNamesAt([$group], [$this->chat->place()]);
     }
 
     /**

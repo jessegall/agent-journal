@@ -176,18 +176,22 @@ async fn php_answers_without_a_card_that_holds(app: Application) -> laravel::Res
 #[laravel::test(app = common::at_postgres)]
 async fn a_tool_that_is_done_or_failed_is_always_answered_here(app: Application) -> laravel::Result<()> {
     let php = php_answers();
-    let agent = Agent::open().await;
+    let (without, stale, left) = (Agent::open().await, Agent::open().await, Agent::open().await);
 
-    agent.prepare(rule("leave_to_states", None), false).await;
+    stale.prepare(json!([]), true).await;
+    left.prepare(rule("leave_to_states", None), false).await;
 
-    for (event, key) in [("PostToolUse", "one"), ("PostToolUseFailure", "two")] {
-        agent.send(&app, event, key).await.assert_ok();
+    for agent in [&without, &stale, &left] {
+        for (event, key) in [("PostToolUse", "one"), ("PostToolUseFailure", "two")] {
+            agent.send(&app, event, key).await.assert_ok();
+        }
+
+        let waiting = agent.waiting().await;
+
+        assert_eq!(waiting.len(), 2);
+        assert_eq!(waiting[1]["call"]["hook_event_name"], "PostToolUseFailure");
     }
 
-    let waiting = agent.waiting().await;
-
-    assert_eq!(waiting.len(), 2);
-    assert_eq!(waiting[1]["call"]["hook_event_name"], "PostToolUseFailure");
     php.assert_nothing_sent();
 
     Ok(())
@@ -417,6 +421,61 @@ async fn tools_of_one_moment_wait_for_no_lock_and_bring_a_text_once(app: Applica
 
     assert_eq!(texts, 1);
     php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_text_comes_once_when_the_card_changes_and_again_with_other_words(app: Application) -> laravel::Result<()> {
+    let agent = Agent::open().await;
+    let text = |key: &str, words: &str| {
+        let mut rule = rule("text", Some(words))[0].take();
+
+        rule["key"] = key.into();
+
+        rule
+    };
+
+    agent.prepare(json!([text("text-1", "The first.")]), false).await;
+
+    let first = agent.send(&app, "PreToolUse", "one").await.json().to_string();
+
+    agent.prepare(json!([text("text-1", "The first."), text("text-2", "The second.")]), false).await;
+
+    let second = agent.send(&app, "PreToolUse", "two").await.json().to_string();
+
+    agent.prepare(json!([text("text-1", "The third.")]), false).await;
+
+    let third = agent.send(&app, "PreToolUse", "three").await.json().to_string();
+
+    assert!(first.contains("The first."));
+    assert!(second.contains("The second.") && !second.contains("The first."));
+    assert!(third.contains("The third."));
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_refused_tool_brings_no_text_and_the_next_one_does(app: Application) -> laravel::Result<()> {
+    let agent = Agent::open().await;
+    let text = rule("text", Some("A message waits."))[0].take();
+    let mut refusal = rule("deny", Some("Not in this folder."))[0].take();
+
+    refusal["key"] = Value::Null;
+
+    agent.prepare(json!([text.clone(), refusal]), false).await;
+
+    let refused = agent.send(&app, "PreToolUse", "one").await.json().to_string();
+
+    agent.handle().await;
+    agent.prepare(json!([text]), false).await;
+
+    let next = agent.send(&app, "PreToolUse", "two").await.json().to_string();
+
+    assert!(refused.contains("Not in this folder.") && !refused.contains("A message waits."));
+    assert!(next.contains("A message waits."));
 
     Ok(())
 }

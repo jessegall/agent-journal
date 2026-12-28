@@ -8,8 +8,10 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -51,6 +53,29 @@ final class LogReminderStateTest extends EngineTestCase
         $task = Task::query()->heldBy($agent->actorId())->sole();
 
         $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::new(text: 'Halfway.')));
+
+        $this->assertNotSame(HookDecision::Deny, $this->requestTool($agent, ToolType::Write)->decision);
+    }
+
+    public function test_an_agent_that_is_held_may_edit_again_once_its_task_went_to_another(): void
+    {
+        $agent = $this->agentWithStartedTask();
+
+        for ($edit = 0; $edit < 30; $edit++) {
+            $this->linesAfter($agent, ToolType::Write);
+        }
+
+        $this->assertSame(HookDecision::Deny, $this->requestTool($agent, ToolType::Write)->decision);
+
+        $task = Task::query()->heldBy($agent->actorId())->sole();
+        $data = AssignTaskData::new(holder: $this->agentActor()->actorId());
+
+        $this->dispatch(new AssignTaskCommand($task->id, $data));
+
+        // Its next task starts with a count of its own.
+        $next = $this->taskOf($agent, 'Fix the plug');
+
+        $this->dispatch(new UpdateTaskCommand($next->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
 
         $this->assertNotSame(HookDecision::Deny, $this->requestTool($agent, ToolType::Write)->decision);
     }

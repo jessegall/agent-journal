@@ -43,7 +43,7 @@ final class MarkNewPlanTest extends EngineTestCase
     {
         $planId = $this->createPlanInChat();
 
-        $address = route('chats.plans.show', [$this->chatId, $planId]);
+        $address = route('chats.plans.show', [$this->chatId, $planId], absolute: false);
 
         $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('entries.items', 1)

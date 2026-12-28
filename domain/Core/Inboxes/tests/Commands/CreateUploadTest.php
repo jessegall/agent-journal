@@ -127,6 +127,22 @@ final class CreateUploadTest extends EngineTestCase
         $this->assertSame([], Storage::disk('uploads')->allFiles(StagedFile::FOLDER));
     }
 
+    public function test_a_command_that_is_done_again_finds_its_file_staged_anew(): void
+    {
+        Storage::fake('uploads');
+
+        $data = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
+        $call = new CommandCall(new CreateUploadCommand('01NOCHATATALL0000000000000', $data), CreateUploadHandler::class);
+        $stage = new StageDataMiddleware();
+        $store = static fn (): string => $data->stagedFile()->moveInto('chat');
+
+        // The first try stored the file, and took it back with its transaction.
+        Storage::disk('uploads')->delete($stage->handle($call, $store));
+
+        Storage::disk('uploads')->assertExists($stage->handle($call, $store));
+        $this->assertSame([], Storage::disk('uploads')->allFiles(StagedFile::FOLDER));
+    }
+
     public function test_an_upload_to_a_chat_that_is_not_there_leaves_no_staged_file(): void
     {
         Storage::fake('uploads');

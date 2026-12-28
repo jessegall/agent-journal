@@ -18,7 +18,7 @@ use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
-use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
+use Domain\Skills\Commands\ReadSkills\ReadSkillsCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Overview\SkillOverviewSection;
 use Domain\Skills\States\SkillsRootState;
@@ -54,7 +54,7 @@ final class SkillsRootStateTest extends EngineTestCase
             ),
         );
 
-        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillsCommand([$skill->id])));
 
         $named = __('skills.overview.required_skill', [
             'number' => $skill->number,
@@ -84,7 +84,7 @@ final class SkillsRootStateTest extends EngineTestCase
 
         $this->beginSession($agent);
 
-        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillsCommand([$skill->id])));
 
         $readInFirst = $this->usesUntilHeld($agent);
 
@@ -92,7 +92,7 @@ final class SkillsRootStateTest extends EngineTestCase
 
         $heldInSecond = $this->usesUntilHeld($agent);
 
-        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillsCommand([$skill->id])));
 
         $readInSecond = $this->usesUntilHeld($agent);
 
@@ -119,7 +119,7 @@ final class SkillsRootStateTest extends EngineTestCase
         );
 
         $this->beginSession($agent);
-        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillsCommand([$skill->id])));
 
         $this->beginSession($agent, HookType::SessionResumed, 'resume');
 

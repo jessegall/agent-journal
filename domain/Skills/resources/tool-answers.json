@@ -104,29 +104,62 @@
             ]
         },
         "skills_read": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string",
-                    "examples": [
-                        "01J…"
+            "anyOf": [
+                {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "body": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "name",
+                            "body"
+                        ]
+                    }
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "number": {
+                            "type": "integer"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "body": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "number",
+                        "name",
+                        "body"
                     ]
-                },
-                "number": {
-                    "type": "integer"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "body": {
-                    "type": "string"
                 }
-            },
-            "required": [
-                "id",
-                "number",
-                "name",
-                "body"
             ]
         },
         "skills_update": {

@@ -244,7 +244,7 @@ return [
 
     // ----------[ Started Agent Words ]----------
 
-    'started_agent_words' => "Your subagent :name wrote this while it works, not as its answer [inbox=:inbox, message=:message]:\n\n:body",
+    'started_agent_words' => "{1} Your subagent :name wrote this while it works, not as its answer [inbox=:inbox, message=:message]:\n\n:body|[2,*] Your subagent :name wrote :count times while it works, not as its answer. The last [inbox=:inbox, message=:message], and the others with messages_index:\n\n:body",
 
     // ----------[ Tools Changed ]----------
 
@@ -268,5 +268,9 @@ return [
 
     // ----------[ Unnamed Started Agent Words ]----------
 
-    'unnamed_started_agent_words' => "Your subagent wrote this while it works, not as its answer [inbox=:inbox, message=:message]:\n\n:body",
+    'unnamed_started_agent_words' => "{1} Your subagent wrote this while it works, not as its answer [inbox=:inbox, message=:message]:\n\n:body|[2,*] Your subagent wrote :count times while it works, not as its answer. The last [inbox=:inbox, message=:message], and the others with messages_index:\n\n:body",
+
+    // ----------[ Work Stopped ]----------
+
+    'work_stopped' => 'Your turn before this one was stopped. Leave that work, and take it up only when you are asked for it again.',
 ];

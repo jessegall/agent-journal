@@ -323,7 +323,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Pushes a stop of the agent's turn when the user requested one.
+     * Pushes a stop of the agent's turn when the user requested one, and what its next turn hears of that.
      *
      * @param  DriverRunStopRequested  $event
      * @return Generator<mixed, ActorState>
@@ -332,6 +332,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     public function onDriverRunStopRequested(DriverRunStopRequested $event): Generator
     {
         if ($event->actorId === $this->actorId) {
+            yield $this->states->build(StoppedWorkState::class, ['subject' => $event->subject], $this->actorId);
             yield $this->states->build(StopTurnState::class, ['runId' => $event->runId], $this->actorId);
         }
     }

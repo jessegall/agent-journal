@@ -9,17 +9,23 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\MarkToolCardsStale\MarkToolCardsStaleCommand;
+use App\Engine\States\Commands\RenewToolCard\RenewToolCardCommand;
 use App\Engine\States\Contracts\OneActorChange;
+use App\Engine\States\Jobs\RenewStaleCards;
+use App\Engine\States\Models\ToolCard;
 use App\Engine\States\StateTypeRegistry;
+use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Marks the cards of all actors as stale after an event a state named for it.
+ * Marks the cards of all actors as stale after an event a state named for it, and has them written anew at once, so no
+ * tool finds a stale one.
  */
 final readonly class StaleCardMarker
 {
     public function __construct(
         private StateTypeRegistry $types,
         private CommandBus $commands,
+        private Dispatcher $jobs,
     ) {}
 
     /**
@@ -34,5 +40,15 @@ final readonly class StaleCardMarker
         $actorId = $event instanceof OneActorChange ? new Some($event->actorId) : new None();
 
         $this->commands->dispatch(new MarkToolCardsStaleCommand($actorId));
+
+        if ($actorId->isEmpty()) {
+            $this->jobs->dispatch(new RenewStaleCards());
+
+            return;
+        }
+
+        foreach (ToolCard::query()->forActorId($actorId->get())->stale()->textsOf('actor_id') as $id) {
+            $this->commands->dispatch(new RenewToolCardCommand($id));
+        }
     }
 }

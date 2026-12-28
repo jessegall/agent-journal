@@ -13,6 +13,7 @@ use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Events\DriverRunFolderFound;
 use App\Engine\Sessions\Hours\HookTimer;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Lines\Dto\ShellLine;
@@ -50,8 +51,8 @@ use Override;
  * journal, and pushes the classification state for the segments without a rule. Keeps a child agent's files in its
  * folder.
  */
-#[StaleAfter(OutsideReachEvent::class)]
 #[State(Actor::class, 'agents.shell_line')]
+#[StaleAfter(OutsideReachEvent::class, DriverRunFolderFound::class)]
 final class ShellLineState extends ActorState implements ToolRuleSource
 {
     public const string TOOL_USES_BEFORE_CLASSIFYING = 'agents.tool_uses_before_classifying';

@@ -16,7 +16,7 @@ use App\Engine\States\Enums\HookType;
 use App\Mcp\Attributes\RequiresSkill;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
+use Domain\Skills\Commands\ReadSkills\ReadSkillsCommand;
 use Domain\Skills\Data\ShippedSkillData;
 use Domain\Skills\Jobs\WriteShippedSkills;
 use Domain\Skills\Models\Skill;
@@ -46,7 +46,7 @@ final class ToolSkillReaderTest extends EngineTestCase
         $this->assertTrue($this->refusalOf($agent, 'documents_read')->isEmpty());
         $this->assertTrue($this->refusalOf($agent, 'tasks_create')->isEmpty());
 
-        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($documents)));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillsCommand([$documents])));
 
         $this->assertTrue($this->refusalOf($agent, 'documents_create')->isEmpty());
         $this->assertTrue($this->refusalOf($agent, 'documents_update')->isEmpty());

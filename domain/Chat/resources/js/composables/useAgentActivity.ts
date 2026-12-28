@@ -1,6 +1,7 @@
 import { ref, watch, type Ref } from "vue";
 import { liveReloads } from "@shared/liveReloadQueue";
 import { useViewerEvent } from "@shared/useViewerEvent";
+import { useConversationHost } from "../conversationHost";
 import type { ChatAgentActivityData, ChatShowPage } from "@generated/types/chat";
 
 const ACTIVITY_SHOWN = ".ChatAgentActivityShown";
@@ -14,6 +15,7 @@ type ActivityShown = { inboxId: string; activities?: ChatAgentActivityData[] };
 export function useAgentActivity(
     props: Pick<ChatShowPage, "conversation" | "agentActivity">,
 ): Ref<ChatAgentActivityData[]> {
+    const { nameOf } = useConversationHost();
     const shown = ref<ChatAgentActivityData[]>(props.agentActivity);
 
     watch(
@@ -30,7 +32,7 @@ export function useAgentActivity(
             return;
         }
 
-        liveReloads.gather(["agentActivity"]);
+        liveReloads.gather([nameOf("agentActivity")]);
     });
 
     return shown;

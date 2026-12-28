@@ -20,6 +20,7 @@ use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Generator;
 use Override;
@@ -49,9 +50,10 @@ final class ReplyDuringTurnState extends OwedReplyState implements ToolUseCounte
         private readonly Settings $settings,
         InboxesApi $inboxes,
         ReplyTriggerResolver $triggers,
+        WalkedAgentReader $walked,
         ActorResolver $actors,
     ) {
-        parent::__construct($inboxes, $triggers, $actors);
+        parent::__construct($inboxes, $triggers, $walked, $actors);
     }
 
     /**

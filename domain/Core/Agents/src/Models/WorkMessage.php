@@ -87,6 +87,7 @@ final class WorkMessage extends RootModel
                 $message->id,
                 $parent->actor_id,
                 $subject,
+                $message->type,
             ));
         }
 

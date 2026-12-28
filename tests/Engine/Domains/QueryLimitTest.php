@@ -80,10 +80,11 @@ final class QueryLimitTest extends EngineTestCase
         $this->assertCount(3, $query->clone()->limit(3)->textsOf('id'));
     }
 
-    public function test_the_switch_is_on_by_default_only_in_a_local_environment(): void
+    public function test_the_switch_is_on_by_default_only_while_developing_and_in_tests(): void
     {
         $this->assertFalse($this->defaultIn('production'));
         $this->assertTrue($this->defaultIn('local'));
+        $this->assertTrue($this->defaultIn('testing'));
     }
 
     /**

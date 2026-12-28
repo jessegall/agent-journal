@@ -12,6 +12,7 @@ use App\Engine\Records\Attributes\PlacedIn;
  * than the journal.
  */
 #[PlacedIn]
+#[PlacedIn(property: 'actorId', type: 'actor')]
 interface DriverRunStateEvent extends BusMessage
 {
     public string $runId { get; }

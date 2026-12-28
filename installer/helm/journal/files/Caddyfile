@@ -149,6 +149,7 @@
 		path /hooks/*
 		header Journal-Hook-Event PreToolUse
 		header Journal-Hook-Event PostToolUse
+		header Journal-Hook-Event PostToolUseFailure
 	}
 	handle @tool_hooks {
 		reverse_proxy hooks:54711 {

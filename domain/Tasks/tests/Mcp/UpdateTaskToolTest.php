@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Mcp;
 
+use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\JournalServer;
 use Domain\Tasks\Mcp\Tools\TaskOverviewTool;
@@ -45,6 +46,6 @@ final class UpdateTaskToolTest extends EngineTestCase
             [UpdateTaskTool::class, TaskOverviewTool::class],
         );
 
-        $this->assertSame([WholeOutput::META, WholeOutput::META], $metadata);
+        $this->assertSame([[...WholeOutput::META, ...AlwaysLoaded::META], WholeOutput::META], $metadata);
     }
 }

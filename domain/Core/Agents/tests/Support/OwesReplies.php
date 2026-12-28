@@ -28,6 +28,7 @@ use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -94,7 +95,7 @@ trait OwesReplies
             new CreateDriverRunCommand(
                 $this->agent->actorId(),
                 $inboxId,
-                DriverRun::hashOf('token'),
+                DriverRun::hashOf(Str::random()),
                 StreamJsonDriver::class,
                 $type,
                 workingFolder: None::create(),

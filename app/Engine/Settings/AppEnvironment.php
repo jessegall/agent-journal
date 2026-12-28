@@ -16,6 +16,11 @@ final readonly class AppEnvironment
      */
     private const string DEVELOPMENT = 'local';
 
+    /**
+     * The environment its tests run in.
+     */
+    private const string TESTS = 'testing';
+
     public function __construct(
         #[Config('app.env')]
         private string $environment,
@@ -27,5 +32,13 @@ final readonly class AppEnvironment
     public function isDevelopment(): bool
     {
         return $this->environment === self::DEVELOPMENT;
+    }
+
+    /**
+     * Whether a mistake in the code is refused rather than only noted: while it is developed, and in its tests.
+     */
+    public function refusesMistakes(): bool
+    {
+        return $this->isDevelopment() || $this->environment === self::TESTS;
     }
 }

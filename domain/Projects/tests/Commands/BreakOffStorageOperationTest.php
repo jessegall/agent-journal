@@ -9,6 +9,7 @@ use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Data\BreakOffStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Events\StorageOperationBrokeOff;
+use Domain\Projects\Events\StorageOperationEnded;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Models\Project;
@@ -41,15 +42,20 @@ final class BreakOffStorageOperationTest extends EngineTestCase
         $this->assertSame(StorageOperationStatus::Running, $operation->status);
         $this->assertSame(__('projects.storage_job.trying_again'), $operation->outcome->get());
         $this->assertRaised(StorageOperationBrokeOff::class);
+        $this->assertNotRaised(StorageOperationEnded::class);
     }
 
     public function test_the_work_ends_failed_with_the_error_once_its_tries_reach_the_limit(): void
     {
         [$project, $operationId] = $this->runningOperation();
 
+        $this->recordEvents();
+
         foreach (range(1, StorageOperation::FAILED_TRY_LIMIT) as $try) {
             $this->breakOff($project, $operationId);
         }
+
+        $this->assertRaised(StorageOperationEnded::class);
 
         $operation = $this->operationOf($project, $operationId);
 

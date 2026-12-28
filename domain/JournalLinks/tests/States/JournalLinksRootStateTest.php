@@ -15,6 +15,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Data\ToolCardData;
+use App\Engine\States\Jobs\RenewStaleCards;
 use App\Engine\States\Models\ToolCard;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -25,6 +26,7 @@ use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\States\JournalLinksRootState;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -59,6 +61,7 @@ final class JournalLinksRootStateTest extends EngineTestCase
 
     public function test_a_message_that_reached_the_other_journal_leaves_the_rules_of_an_agent_as_they_are(): void
     {
+        Queue::fake([RenewStaleCards::class]);
         ToolCard::create($this->agent, new ToolCardData('run-1', []));
 
         $isStale = fn (): bool => ToolCard::query()->forActor($this->agent)->sole()->is_stale;

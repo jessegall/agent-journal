@@ -31,7 +31,7 @@ final class ChatPlansPageTest extends EngineTestCase
         $panelAddress = route('chats.plans.show', [
             'inbox' => $chatId,
             'record' => $recordId,
-        ]);
+        ], absolute: false);
 
         $this->get(route('chats.plans', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatPlansPage::class)->key)

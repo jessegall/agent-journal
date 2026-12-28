@@ -45,7 +45,7 @@ final class MarkNewTaskTest extends EngineTestCase
     {
         $taskId = $this->createTaskInChat();
 
-        $address = route('chats.tasks.show', [$this->chatId, $taskId]);
+        $address = route('chats.tasks.show', [$this->chatId, $taskId], absolute: false);
 
         $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('entries.items', 1)

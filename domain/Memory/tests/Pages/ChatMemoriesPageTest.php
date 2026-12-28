@@ -37,7 +37,7 @@ final class ChatMemoriesPageTest extends EngineTestCase
         $address = route('chats.memories.show', [
             'inbox' => $chatId,
             'record' => $heavy->id,
-        ]);
+        ], absolute: false);
 
         $this->get(route('chats.memories', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatMemoriesPage::class)->key)

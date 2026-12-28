@@ -13,10 +13,10 @@ import {
 import type { HttpRequestConfig } from "@inertiajs/core";
 import { CHANGES } from "@shared/actionChanges";
 import { isBeingDeleted } from "@shared/askedActions";
-import { requestedNames } from "@shared/automaticRequests";
+import { reloadAutomatically, requestedNames } from "@shared/automaticRequests";
 import { liveReloads } from "@shared/liveReloadQueue";
 import { useViewerEvent } from "@shared/useViewerEvent";
-import { joinChanges, joinEntries, joinStep, joinSteps, lacksEntries, type ChatEntry } from "../chatEntries";
+import { joinChanges, joinEntries, joinStep, joinSteps, lackedIds, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
 import type { ChatEntryChangesData, ChatEntryListData, ChatMessageEntryData } from "@generated/types/chat";
 
@@ -64,6 +64,8 @@ export function useChatEntries(props: ChatEntryProps): {
     let changeCursor: string | null = null;
     // The steps that came by themselves since the newest entries were last asked for, which that read may not know.
     let newSteps: ChatEntry[] = [];
+    // One that a whole read did not bring either has nothing to show, so it is never asked for again.
+    const askedIds = new Set<string>();
 
     function startWith(items: readonly ChatEntry[], reachesEnd: boolean, cursor: string): void {
         arrivedIds.value = new Set();
@@ -104,7 +106,7 @@ export function useChatEntries(props: ChatEntryProps): {
             showWithArrivals(joinSteps(joined, newSteps, changes.previousPosition));
             changeCursor = changes.changeCursor;
 
-            if (lacksEntries(entries.value, changes)) readWhole();
+            readLacked(changes);
 
             return;
         }
@@ -135,9 +137,14 @@ export function useChatEntries(props: ChatEntryProps): {
     }
 
     // Without a cursor the server sends the whole newest page.
-    function readWhole(): void {
+    function readLacked(changes: ChatEntryChangesData): void {
+        const ids = lackedIds(entries.value, changes).filter((id) => !askedIds.has(id));
+
+        if (ids.length === 0) return;
+
+        ids.forEach((id) => askedIds.add(id));
         changeCursor = null;
-        router.reload({ only: [newestName], preserveErrors: true });
+        reloadAutomatically({ only: [newestName] });
     }
 
     // The answer to an action holds the newest entries of the page when it changed them.

@@ -137,7 +137,7 @@ return [
 
     // ----------[ Report Line ]----------
 
-    'report_line' => 'Report: :title. :summary Read it with documents_read, document :report.',
+    'report_line' => "Report: :title. :summary\n\ndocument::report",
 
     // ----------[ Reports Panel ]----------
 

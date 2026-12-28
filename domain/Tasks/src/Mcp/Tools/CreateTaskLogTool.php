@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
+use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
@@ -12,6 +13,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[AlwaysLoaded]
 #[Name('task_logs_create')]
 #[UseWords('tasks.mcp.tools.create_log.done')]
 #[Description('tasks.mcp.tools.create_log.description')]

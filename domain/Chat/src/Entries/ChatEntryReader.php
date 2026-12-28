@@ -58,7 +58,7 @@ final readonly class ChatEntryReader
 
     /**
      * The entries of the changed part of the page the viewer does not hold yet, with the ids of all that stand in the
-     * page.
+     * page. A record that made no entry does not stand there, such as a message with a child agent that is gone.
      *
      * @param  InboxContract  $inbox
      * @param  ChatEntryPage  $page
@@ -82,7 +82,11 @@ final readonly class ChatEntryReader
 
         $holding = $cursor->holding($items);
 
-        return ChatEntryChangesData::ofPage($inbox->id, $page, $unseen, $holding->toText());
+        $madeIds = array_map(static fn (ChatEntryData $item): string => $item->id, $items);
+        $emptyIds = array_diff($changed->recordIds(), $madeIds);
+        $shown = $page->keeping(array_values(array_diff($page->recordIds(), $emptyIds)));
+
+        return ChatEntryChangesData::ofPage($inbox->id, $shown, $unseen, $holding->toText());
     }
 
     /**

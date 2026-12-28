@@ -199,7 +199,7 @@ describe("useChatEntries", () => {
         chat.props.newestEntries = changes([entry(3)], ["e1", "e2", "e3"]);
         await nextTick();
 
-        expect(reload).toHaveBeenCalledWith({ only: ["newestEntries"], preserveErrors: true });
+        expect(reload.mock.calls[0][0]).toMatchObject({ only: ["newestEntries"], preserveErrors: true });
         expect(headersOfRead("newestEntries")?.["Journal-Chat-Change-Cursor"]).toBeUndefined();
 
         reload.mockClear();
@@ -208,6 +208,18 @@ describe("useChatEntries", () => {
 
         expect(chat.ids()).toEqual(["e1", "e2", "e3"]);
         expect(reload).not.toHaveBeenCalled();
+    });
+
+    it("asks once for an entry that never comes, however often the server names it", async () => {
+        const chat = used(list([entry(1)]));
+        reload.mockClear();
+
+        chat.props.newestEntries = changes([entry(1)], ["e1", "gone"]);
+        await nextTick();
+        chat.props.newestEntries = changes([entry(1)], ["e1", "gone"]);
+        await nextTick();
+
+        expect(reload).toHaveBeenCalledTimes(1);
     });
 
     it("sends its cursor with a read of the newest entries alone, the newer one once changes are joined", async () => {

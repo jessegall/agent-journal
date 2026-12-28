@@ -45,9 +45,14 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     use ForgetsReadMessages;
 
     /**
-     * The most answers one hook quotes.
+     * How many messages one hook brings at most.
      */
-    private const int QUOTE_LIMIT = 25;
+    private const int MESSAGE_LIMIT = 100;
+
+    /**
+     * What stands between the messages of one text, in its key.
+     */
+    private const string KEY_SEPARATOR = '+';
 
     /**
      * The subject the parent started the child agents in.
@@ -88,7 +93,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     }
 
     /**
-     * Quotes the answers with the next tool of a turn about the subject, each named by its id and version.
+     * Quotes the answers with the next tool of a turn about the subject, each named by the messages in it.
      *
      * @param  ToolCaller  $caller
      * @return Generator<mixed, ToolRuleData>
@@ -100,10 +105,8 @@ final class WorkReportsState extends ActorState implements ToolTextSource
             return;
         }
 
-        $messages = $this->messagesOf($this->page());
-
-        foreach ($this->quotesOf($messages) as $messageId => $quote) {
-            yield ToolRuleData::text("{$messageId}@{$messages[$messageId]->version}", $quote);
+        foreach ($this->quotesOf($this->messagesOf($this->page())) as $key => $quote) {
+            yield ToolRuleData::text($key, $quote);
         }
     }
 
@@ -115,13 +118,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     #[Override]
     public function releaseTexts(array $keys): array
     {
-        $versions = [];
-
-        foreach ($keys as $key) {
-            $versions[Str::before($key, '@')] = (int) Str::after($key, '@');
-        }
-
-        return $this->readingOf($versions);
+        return $this->readingOf(self::versionsIn($keys));
     }
 
     // ----------[ Hooks ]----------
@@ -180,31 +177,103 @@ final class WorkReportsState extends ActorState implements ToolTextSource
 
         $this->forgetGone($page, $messages);
 
-        $versions = array_intersect_key($messages->pluck('version', 'id')->all(), $quotes);
+        $versions = self::versionsIn(array_keys($quotes));
 
         yield new OnDelivery(fn (): array => $this->readingOf($versions));
     }
 
     /**
-     * What the agent reads of each message, by its id.
+     * What the agent reads of the messages, each text by the messages in it: every answer whole, and of what a child
+     * agent wrote on the way only the last. An answer that is there takes the place of the words before it.
      *
      * @param  Collection<string, covariant MessageContract>  $messages
      * @return array<string, string>
      */
     private function quotesOf(Collection $messages): array
     {
-        $writerIds = $messages->pluck('actorId')->values()->all();
+        $writerIds = $messages->pluck('actorId')->unique()->values()->all();
         $writers = Agent::query()->forActorIds($writerIds)->get()->keyBy('actor_id');
 
         $quotes = [];
 
-        foreach ($messages as $messageId => $message) {
-            $writer = Option::fromValue($writers->get($message->actorId));
+        foreach ($messages->groupBy('inboxId') as $ofInbox) {
+            foreach (self::toldTogether($ofInbox) as $told) {
+                $writer = Option::fromValue($writers->get($told[0]->actorId));
 
-            $quotes[$messageId] = self::quoteOf($message, $writer);
+                $quotes[self::keyOf($told)] = self::quoteOf($told, $writer);
+            }
         }
 
         return $quotes;
+    }
+
+    /**
+     * The messages of one inbox in groups that are told as one: those up to an answer, and the words after the last
+     * answer.
+     *
+     * @param  Collection<int, covariant MessageContract>  $messages  oldest first
+     * @return list<non-empty-list<MessageContract>>
+     */
+    private static function toldTogether(Collection $messages): array
+    {
+        $groups = [];
+        $open = [];
+
+        foreach ($messages as $message) {
+            $open[] = $message;
+
+            if (self::isAnswer($message)) {
+                $groups[] = $open;
+
+                $open = [];
+            }
+        }
+
+        if ($open !== []) {
+            $groups[] = $open;
+        }
+
+        return $groups;
+    }
+
+    /**
+     * Whether the message is the answer of a child agent; any other is what it wrote on the way.
+     */
+    private static function isAnswer(MessageContract $message): bool
+    {
+        return $message->repliesToMessageId->isDefined();
+    }
+
+    /**
+     * The name of a text: the id of each message in it, with its version.
+     *
+     * @param  non-empty-list<MessageContract>  $told
+     * @return string
+     */
+    private static function keyOf(array $told): string
+    {
+        $names = array_map(static fn (MessageContract $message): string => "{$message->id}@{$message->version}", $told);
+
+        return implode(self::KEY_SEPARATOR, $names);
+    }
+
+    /**
+     * The version of each message in the texts, by its id.
+     *
+     * @param  list<string>  $keys
+     * @return array<string, int>
+     */
+    private static function versionsIn(array $keys): array
+    {
+        $versions = [];
+
+        foreach ($keys as $key) {
+            foreach (explode(self::KEY_SEPARATOR, $key) as $name) {
+                $versions[Str::before($name, '@')] = (int) Str::after($name, '@');
+            }
+        }
+
+        return $versions;
     }
 
     /**
@@ -214,7 +283,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
      */
     private function page(): array
     {
-        return array_slice($this->replies, 0, self::QUOTE_LIMIT, true);
+        return array_slice($this->replies, 0, self::MESSAGE_LIMIT, true);
     }
 
     /**
@@ -271,33 +340,36 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     }
 
     /**
-     * The message as the parent reads it: which child agent wrote it, when it is still there, where, and what it says.
-     * Only one that answers a message is the child agent's answer; any other is what it wrote on the way.
+     * What the parent reads of the messages: the last one whole, with which child agent wrote it, when that is still there,
+     * and where. Of words on the way it reads how many there are too.
      *
-     * @param  MessageContract  $message
+     * @param  non-empty-list<MessageContract>  $told
      * @param  Option<Agent>  $writer
      * @return string
      */
-    private static function quoteOf(MessageContract $message, Option $writer = new None()): string
+    private static function quoteOf(array $told, Option $writer = new None()): string
     {
+        $last = array_last($told);
+
         $values = [
-            'inbox' => $message->inboxId,
-            'message' => $message->id,
-            'body' => new HookRoom()->wordsOf($message),
+            'inbox' => $last->inboxId,
+            'message' => $last->id,
+            'count' => count($told),
+            'body' => new HookRoom()->wordsOf($last),
         ];
 
-        $isAnswer = $message->repliesToMessageId->isDefined();
+        $isAnswer = self::isAnswer($last);
         $text = $isAnswer ? 'agents.prompts.started_agent_answer' : 'agents.prompts.started_agent_words';
         $unnamedText = $isAnswer ? 'agents.prompts.unnamed_started_agent_answer' : 'agents.prompts.unnamed_started_agent_words';
 
         foreach ($writer as $agent) {
-            return __($text, [
+            return trans_choice($text, $values['count'], [
                 'name' => $agent->familyLabel(),
                 ...$values,
             ]);
         }
 
-        return __($unnamedText, $values);
+        return trans_choice($unnamedText, $values['count'], $values);
     }
 
     /**

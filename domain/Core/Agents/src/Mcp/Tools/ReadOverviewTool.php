@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Overview\OverviewReader;
 use App\Engine\Overview\ShortList;
 use App\Engine\Publishing\Contracts\PublishedTextReader;
+use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\Attributes\WholeOutput;
@@ -31,6 +32,7 @@ use Override;
  * Gives an agent everything it needs to go on: what waits for it, what it holds, and what to do next.
  */
 #[WholeOutput]
+#[AlwaysLoaded]
 #[Name(self::NAME)]
 #[SafeWithOutsiders]
 #[UseWords('agents.mcp.tools.read_overview.done')]

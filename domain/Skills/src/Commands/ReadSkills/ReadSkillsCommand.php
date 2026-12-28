@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Skills\Commands\ReadSkill;
+namespace Domain\Skills\Commands\ReadSkills;
 
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
@@ -13,17 +13,20 @@ use Domain\Skills\Data\SkillReadingData;
 use Domain\Skills\Models\Skill;
 
 /**
- * Opens a skill for the actor and gives it as the actor has it in use.
+ * Opens several skills at once for the actor and gives each as the actor has it in use.
  *
- * @extends SkillCommand<SkillReadingData>
+ * @extends SkillCommand<list<SkillReadingData>>
  */
 #[Atomic]
-final readonly class ReadSkillCommand extends SkillCommand implements AuthenticatedCommand
+final readonly class ReadSkillsCommand extends SkillCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
 
+    /**
+     * @param  list<string>  $skillIds
+     */
     public function __construct(
         #[Target(Skill::class)]
-        public string $skillId,
+        public array $skillIds,
     ) {}
 }

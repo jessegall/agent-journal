@@ -33,11 +33,13 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordWorkMessage\RecordWorkMessageCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
@@ -381,6 +383,25 @@ trait MakesAgentEvents
 
             yield 'a terminal is closed';
         }
+    }
+
+    /**
+     * An agent another one started, which is deleted.
+     *
+     * @return Generator<int, string>
+     */
+    private function goneAgentEvents(PageEvent $event): Generator
+    {
+        $chatId = $this->chatOf($event);
+        $child = $this->newestChildIn($chatId);
+
+        foreach ($this->openRunsIn($chatId, $this->agentIn($chatId)) as $run) {
+            $this->play($run->id, 'claude', 'subagent stop', $this->childKey);
+        }
+
+        $this->dispatch(new DeleteAgentCommand($child->id, DeleteAgentData::new(isForced: true)));
+
+        yield 'a started agent is deleted';
     }
 
     /**

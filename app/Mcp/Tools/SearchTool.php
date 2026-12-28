@@ -20,6 +20,7 @@ use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Exceptions\SearchRefused;
 use App\Engine\Search\Search;
 use App\Engine\Search\SearchHit;
+use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\JournalTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
@@ -29,6 +30,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[AlwaysLoaded]
 #[Name('search')]
 #[Description('core.mcp.tools.search.description')]
 final class SearchTool extends JournalTool

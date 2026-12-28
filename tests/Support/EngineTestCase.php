@@ -6,6 +6,7 @@ namespace Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
@@ -379,6 +380,8 @@ abstract class EngineTestCase extends TestCase
     protected function makeOwner(Actor $user): Actor
     {
         User::query()->whereKey($user->actorId())->update(['is_owner' => true]);
+
+        $this->app->make(JournalOwners::class)->forget();
 
         if ($user instanceof User) {
             $user->refresh();

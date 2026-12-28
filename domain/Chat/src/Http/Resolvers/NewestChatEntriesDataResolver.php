@@ -16,6 +16,7 @@ use Domain\Chat\Entries\ChatChangeCursor;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
+use Domain\Chat\Events\StartedAgentGoneEvent;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\RecordCardRegistry;
@@ -91,7 +92,7 @@ final class NewestChatEntriesDataResolver implements PageResolver
     {
         $place = $this->chat->place();
         $marks = $this->newestPage()->marks();
-        $ofChat = [...ChatPageLayout::CONVERSATION_EVENTS, MessageReactionEvent::class];
+        $ofChat = [...ChatPageLayout::CONVERSATION_EVENTS, MessageReactionEvent::class, StartedAgentGoneEvent::class];
         $events = DataResolver::broadcastNamesAt($ofChat, [$place]);
 
         $boxed = $marks->filter(static fn (ChatMark $mark): bool => $mark->isMessageBox())

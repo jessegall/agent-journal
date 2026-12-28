@@ -53,8 +53,8 @@ return [
     'mcp.tools.delete.description' => 'Deletes a skill.',
     'mcp.tools.delete.skill.description' => 'The id of the skill.',
     'mcp.tools.index.description' => 'Lists the skills a page at a time, newest first, with their id, number, name and description.',
-    'mcp.tools.read.description' => 'Opens a skill and gives back its instructions, which records you as its reader.',
-    'mcp.tools.read.skill.description' => 'The id of the skill.',
+    'mcp.tools.read.description' => 'Opens one or more skills and gives back their instructions, which records you as their reader.',
+    'mcp.tools.read.skill.description' => 'The id of the skill, or a list of ids to read them all with one call.',
     'mcp.tools.update.body.description' => 'The instructions, in Markdown.',
     'mcp.tools.update.description.changes_a_skill' => 'Changes a skill; what is left out stays.',
     'mcp.tools.update.description.when_to_read' => 'When to read it, in one line.',
@@ -67,8 +67,8 @@ return [
 
     // ----------[ Overview ]----------
 
-    'overview.heading' => 'Skills to read first',
-    'overview.required_skill' => '- Skill :number (:skill): read it with skills_read, id :id.',
+    'overview.heading' => 'Skills to read first, all in one call of skills_read',
+    'overview.required_skill' => '- Skill :number (:skill): id :id.',
 
     // ----------[ Shipped ]----------
 

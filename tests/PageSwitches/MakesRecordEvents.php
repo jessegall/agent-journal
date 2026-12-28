@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
+use App\Engine\Docker\Contracts\VolumeDiskReader;
+use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Options\Option;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
@@ -32,11 +34,15 @@ use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\UpdatePlanData;
+use Domain\Projects\Commands\BreakOffStorageOperation\BreakOffStorageOperationCommand;
+use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
+use Domain\Projects\Data\BreakOffStorageOperationData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\StorageOperation;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
@@ -333,6 +339,34 @@ trait MakesRecordEvents
         $this->dispatch(new UpdateProjectCommand($projectId, UpdateProjectData::new(name: 'Another project')));
 
         yield 'a project gets another name';
+    }
+
+    /**
+     * Work on the files of a project, which begins and is given up.
+     *
+     * @return Generator<int, string>
+     */
+    private function storageWorkEvents(PageEvent $event): Generator
+    {
+        $projectId = $event->idOf('project')->getOrCall($this->project(...));
+        $disk = $this->createStub(VolumeDiskReader::class);
+
+        $disk->method('space')->willReturn(new DiskSpace(100_000_000_000, 100_000_000_000));
+
+        $this->app->instance(VolumeDiskReader::class, $disk);
+
+        $this->dispatch(new CreateProjectStorageCommand($projectId));
+
+        yield 'the files of a project are prepared';
+
+        $operation = Project::query()->findOrFail($projectId)->allOperations()->running()->sole();
+        $data = BreakOffStorageOperationData::new('Docker is away');
+
+        foreach (range(1, StorageOperation::FAILED_TRY_LIMIT) as $try) {
+            $this->dispatch(new BreakOffStorageOperationCommand($projectId, $operation->id, $data));
+        }
+
+        yield 'the files of a project could not be prepared';
     }
 
     /**

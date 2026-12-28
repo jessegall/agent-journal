@@ -6,6 +6,7 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -23,6 +24,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[WholeOutput]
+#[AlwaysLoaded]
 #[Name('tasks_update')]
 #[Description('tasks.mcp.tools.update.description')]
 final class UpdateTaskTool extends CommandTool

@@ -9,7 +9,9 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\HandInReport\HandInReportCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\HandInReportData;
+use Domain\Documents\Enums\DocumentType;
 use Domain\Documents\Mcp\Tools\IndexDocumentsTool;
+use Domain\Documents\Models\Document;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -38,5 +40,9 @@ final class IndexDocumentsToolTest extends EngineTestCase
         JournalServer::tool(IndexDocumentsTool::class, ['filter' => 'open'])->assertSee('"total":2');
         JournalServer::tool(IndexDocumentsTool::class, ['filter' => 'reports'])
             ->assertSee(['"title":"What a hook costs"', '"total":1']);
+
+        $number = Document::query()->forType(DocumentType::Report)->sole()->number;
+
+        JournalServer::tool(IndexDocumentsTool::class, ['number' => $number])->assertSee('"title":"What a hook costs"');
     }
 }

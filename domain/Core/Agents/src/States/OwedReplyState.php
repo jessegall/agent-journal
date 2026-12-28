@@ -6,16 +6,22 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
@@ -27,7 +33,7 @@ use Override;
 
 /**
  * The answer an agent owes to one message, until it answers or reacts, or the message or its place in the inbox is gone.
- * What waits for the answer is said by the state that extends this one.
+ * The state that extends this one decides what waits for the answer.
  */
 abstract class OwedReplyState extends ActorState implements ReplyOwingState
 {
@@ -82,6 +88,7 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
     public function __construct(
         protected readonly InboxesApi $inboxes,
         protected readonly ReplyTriggerResolver $triggers,
+        protected readonly WalkedAgentReader $walked,
         private readonly ActorResolver $actors,
     ) {}
 
@@ -155,16 +162,6 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
             'number' => $this->number,
             'message' => $this->messageId,
         ]));
-    }
-
-    /**
-     * What the agent is told after a tool while it owes the answer; nothing unless the state says so.
-     *
-     * @return iterable<ContextLine>
-     */
-    protected function remindAfterTool(): iterable
-    {
-        return [];
     }
 
     // ----------[ Events ]----------
@@ -245,7 +242,55 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
         return [];
     }
 
+    /**
+     * Ends the debt of a message whose turn was stopped. The agent takes it as read, so no other start picks it up.
+     *
+     * @param  DriverRunStopRequested  $event
+     * @return Generator<mixed, ReadShownMessagesCommand>
+     */
+    #[ForActor('actorId')]
+    public function onDriverRunStopRequested(DriverRunStopRequested $event): Generator
+    {
+        if ($event->actorId !== $this->actorId || ! $this->isStoppedWith($event)) {
+            return;
+        }
+
+        $this->isDone = true;
+
+        foreach ($this->inboxes->findMessageById($this->messageId) as $message) {
+            yield new ReadShownMessagesCommand([$this->inboxId], [$message->id => $message->version]);
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * What the agent is told after a tool while it owes the answer; nothing unless the state says so.
+     *
+     * @return iterable<ContextLine>
+     */
+    protected function remindAfterTool(): iterable
+    {
+        return [];
+    }
+
+    /**
+     * Whether the stopped turn was about this message: one in its inbox that the agent took, or that the turn of a driver
+     * without a terminal began with. One written during that turn starts the next.
+     */
+    private function isStoppedWith(DriverRunStopRequested $event): bool
+    {
+        if ($event->subject !== InboxSubject::of($this->inboxId)) {
+            return false;
+        }
+
+        $beganWithIt = $this->walked->openRunOf($this->actorId)
+            ->filter(static fn (DriverRunContract $open): bool => $open->type->is(DriverRunType::Turn))
+            ->filter(fn (DriverRunContract $open): bool => $this->messageId < $open->id)
+            ->isDefined();
+
+        return $beganWithIt || $this->hasTakenMessage();
+    }
 
     /**
      * Whether the prompt gives the agent this message.

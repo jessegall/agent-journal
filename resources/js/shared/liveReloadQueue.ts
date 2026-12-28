@@ -14,10 +14,8 @@ const SPACING_MS = 1000;
 const SETTLED_LIMIT = 20;
 
 /**
- * Keeps one reload per prop on its way and at most one waiting: a live update for a prop that is still loading only
- * marks it to be read again, and that happens once the reload on its way returns, however many updates came meanwhile.
- * Updates that bring no values are gathered and read together in one reload at most once a second, so props that
- * different updates make stale do not each go out on their own.
+ * Keeps one reload per prop on its way and at most one waiting, however many updates came meanwhile. Updates that bring
+ * no values are read together in one reload, at most once a second.
  */
 export class LiveReloadQueue implements RouterMiddleware {
     /** The props a reload is reading now, each with how many reloads read it. */
@@ -91,7 +89,10 @@ export class LiveReloadQueue implements RouterMiddleware {
      * its props is left to Inertia, unless a reload of them is on its way.
      */
     takesOver(props: string[], payload: unknown): boolean {
-        if (bringsValues(payload) && !this.hasReloadInFlight(props)) {
+        const values = valuesOf(payload);
+
+        if (Object.keys(values).length > 0 && !this.hasReloadInFlight(props)) {
+            nameForWindows(props, values);
             props.forEach((prop) => this.gathered.delete(prop));
             return false;
         }
@@ -234,8 +235,21 @@ function causeOf(payload: unknown): string | undefined {
     return (payload as { cause?: string } | null)?.cause;
 }
 
-function bringsValues(payload: unknown): boolean {
+/** The values the update brings, by the name of their prop; empty for one that brings none. */
+function valuesOf(payload: unknown): Record<string, unknown> {
     const values = (payload as { __inertia?: { props?: unknown } } | null)?.__inertia?.props;
 
-    return typeof values === "object" && values !== null && Object.keys(values).length > 0;
+    return typeof values === "object" && values !== null ? (values as Record<string, unknown>) : {};
+}
+
+/**
+ * Gives each value the name under which a window over the page holds it too, such as `openConversations.<chat>.agentTurn`:
+ * Inertia fetches a prop whose name is not among the values.
+ */
+function nameForWindows(props: string[], values: Record<string, unknown>): void {
+    props.forEach((prop) => {
+        const name = prop.split(".").at(-1)!;
+
+        if (!(prop in values) && name in values) values[prop] = values[name];
+    });
 }

@@ -6,11 +6,16 @@ namespace Domain\Core\Agents\Tests\States;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Domains\Ids;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
@@ -27,8 +32,10 @@ use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -38,6 +45,34 @@ final class ReplyToMessageStateTest extends EngineTestCase
 {
     use OwesReplies;
     use SeedsInbox;
+
+    public function test_a_stop_ends_the_debt_its_turn_began_with_and_the_next_turn_hears_of_the_stop(): void
+    {
+        $this->app->instance(DockerService::class, new SeenDocker());
+
+        $stopped = $this->write();
+        $this->startTurn();
+        $later = $this->write();
+
+        $this->dispatch(new StopDriverRunCommand($this->openRunId()));
+
+        $unread = MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent);
+
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+        $this->assertSame([$later], $this->inboxes()->findMessages($unread, new Ids()));
+        $this->assertNotSame($stopped, $later);
+
+        $this->dispatch(new EndDriverRunCommand($this->openRunId()));
+        $this->startTurn();
+
+        $told = $this->listen(HookType::PromptSubmitted, ToolType::Other)->context->getOrElse('');
+
+        $this->assertStringContainsString(__('agents.prompts.work_stopped'), $told);
+        $this->assertStringNotContainsString(
+            __('agents.prompts.work_stopped'),
+            $this->listen(HookType::PromptSubmitted, ToolType::Other)->context->getOrElse(''),
+        );
+    }
 
     public function test_each_message_a_user_writes_is_an_answer_the_agent_owes(): void
     {
@@ -418,5 +453,13 @@ final class ReplyToMessageStateTest extends EngineTestCase
             $writer,
             fn (): string => $this->inboxes()->send($this->inboxId, 'Which one?', copy: $copy)->id,
         );
+    }
+
+    /**
+     * The id of the run the agent has open.
+     */
+    private function openRunId(): string
+    {
+        return DriverRun::query()->forActors([$this->agent->actorId()])->notEnded()->sole()->id;
     }
 }

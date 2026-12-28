@@ -42,9 +42,17 @@ final class LiveValueShownTest extends EngineTestCase
             ],
             'agentBar' => ['InboxEvent', 'MessageListEvent', 'AgentStartEvent'],
             'agentStarts' => ['AgentStartEvent'],
-            'newestEntries' => ['InboxEvent', 'MessageEvent', 'ChatEvent', 'MessageReactionEvent'],
+            'newestEntries' => [
+                'InboxEvent',
+                'MessageEvent',
+                'ChatEvent',
+                'MessageReactionEvent',
+                'StartedAgentGoneEvent',
+            ],
             'missedReplies' => ['MessageEvent'],
             'agentMessageStates' => ['ChatEvent'],
+            // An agent that is gone has no state to send.
+            'childStates' => ['StartedAgentGoneEvent'],
             'dock' => ['DockItemEvent'],
             'agentMenu' => ['InboxEvent'],
             'agentUsage' => ['InboxEvent'],

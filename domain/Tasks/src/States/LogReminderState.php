@@ -27,6 +27,8 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskDeleted;
+use Domain\Tasks\Events\TaskHolderChanged;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Models\Task;
@@ -126,6 +128,34 @@ final class LogReminderState extends ActorState implements ToolRuleSource
      */
     #[ForActor('holderId')]
     public function onTaskUpdated(TaskUpdated $event): array
+    {
+        $this->forgetEditsOf($event->holderId);
+
+        return [];
+    }
+
+    /**
+     * Starts the count of edits again once a task was taken from the agent.
+     *
+     * @param  TaskHolderChanged  $event
+     * @return list<never>
+     */
+    #[ForActor('previousHolderId')]
+    public function onTaskHolderChanged(TaskHolderChanged $event): array
+    {
+        $this->forgetEditsOf($event->previousHolderId);
+
+        return [];
+    }
+
+    /**
+     * Starts the count of edits again once a task of the agent was deleted.
+     *
+     * @param  TaskDeleted  $event
+     * @return list<never>
+     */
+    #[ForActor('holderId')]
+    public function onTaskDeleted(TaskDeleted $event): array
     {
         $this->forgetEditsOf($event->holderId);
 

@@ -22,6 +22,7 @@ use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Events\ProjectRecordEvent;
 use Domain\Projects\Events\StorageLockEvent;
+use Domain\Projects\Events\StorageWorkEvent;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectFolderAgent;
@@ -38,7 +39,7 @@ use Override;
  * Every project, to choose from by its name, with where its files are and the workspaces it offers.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[ReloadSignal(ProjectRecordEvent::class, StorageLockEvent::class)]
+#[ReloadSignal(ProjectRecordEvent::class, StorageLockEvent::class, StorageWorkEvent::class)]
 final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 {
     public function __construct(

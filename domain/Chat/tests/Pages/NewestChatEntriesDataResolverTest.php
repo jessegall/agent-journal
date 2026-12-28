@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Pages;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
+use Domain\Chat\Commands\MarkWorkMessage\MarkWorkMessageCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
@@ -24,6 +25,7 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Str;
 use Inertia\Support\Header;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -143,6 +145,18 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
 
         $this->assertSame([], $newest['items']);
         $this->assertSame([$kept->id], $newest['keptIds']);
+    }
+
+    public function test_a_mark_with_nothing_to_show_is_not_kept_so_no_page_waits_for_it(): void
+    {
+        $chatId = $this->chat();
+        [$message] = $this->writeMessages($chatId, 1);
+        $gone = (string) Str::ulid();
+
+        $this->dispatch(new MarkWorkMessageCommand($chatId, $gone));
+
+        $this->assertSame([$message->id], $this->newestOf($chatId)['keptIds']);
+        $this->assertSame([$message->id], $this->newestOf($chatId, $this->cursorOf($chatId))['keptIds']);
     }
 
     public function test_a_cursor_older_than_the_newest_page_brings_the_whole_page(): void

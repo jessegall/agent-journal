@@ -12,6 +12,7 @@ use Domain\Chat\Commands\MarkWorkMessage\MarkWorkMessageCommand;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AgentUserChat;
+use Domain\Core\Agents\Enums\WorkMessageType;
 use Domain\Core\Agents\Events\WorkMessageCreated;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -31,10 +32,14 @@ final readonly class ShowWorkMessage
     ) {}
 
     /**
-     * Puts it in the chat; nothing for an agent that works for no chat with a user.
+     * Puts it in the chat; nothing for an agent that works for no chat with a user, or for an end without words.
      */
     public function handle(WorkMessageCreated $created): void
     {
+        if ($created->type->is(WorkMessageType::End)) {
+            return;
+        }
+
         foreach ($this->chatOf($created) as $chatId) {
             $this->current->actingAs(
                 $created->parentActorId,

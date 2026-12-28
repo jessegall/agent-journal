@@ -43,7 +43,7 @@ final class MarkNewDocumentTest extends EngineTestCase
     {
         $documentId = $this->createDocumentInChat();
 
-        $address = route('chats.documents.show', [$this->chatId, $documentId]);
+        $address = route('chats.documents.show', [$this->chatId, $documentId], absolute: false);
 
         $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('entries.items', 1)

@@ -113,10 +113,9 @@ trait SeedsAssignments
     /**
      * Opens a run of the actor's driver in the chat of the inbox.
      */
-    private function openRun(Actor $actor, string $inboxId): void
+    private function openRun(Actor $actor, string $inboxId, DriverRunType $type = DriverRunType::Terminal): void
     {
         $tokenHash = DriverRun::hashOf('token-'.$inboxId);
-        $type = DriverRunType::Terminal;
 
         $this->dispatch(
             new CreateDriverRunCommand($actor->actorId(), $inboxId, $tokenHash, AppServerDriver::class, $type),

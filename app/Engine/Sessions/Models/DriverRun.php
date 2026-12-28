@@ -37,6 +37,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\DriverRunFolderFound;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
@@ -248,6 +249,8 @@ final class DriverRun extends RootModel implements ApiRecordProvider
 
         $run->fillFromData($data);
 
+        $run->working_folder = $run->working_folder->orElse($run->folderBefore($actor));
+
         // A headless run is one turn, from its start to its end.
         $run->is_in_turn = $run->type->isNot(DriverRunType::Terminal);
 
@@ -349,7 +352,12 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             if ($nativeKey->isEmpty()) {
                 $this->context_percent = $this->contextPercentAfter($call);
                 $this->context_window = $this->contextWindowAfter($call);
-                $this->working_folder = $this->working_folder->orElse($this->reportedFolderOf($call));
+
+                foreach ($this->foundFolderIn($call) as $folder) {
+                    $this->working_folder = new Some($folder);
+
+                    $this->raise(new DriverRunFolderFound($this->id, $this->actor_id));
+                }
             }
 
             $this->save();
@@ -1180,6 +1188,43 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $finishes = $this->getFinishesOfDriverCall($toolName, $callId)->all();
 
         return new ToolCallMatcher([...$requests, ...$finishes], $this->hooks());
+    }
+
+    /**
+     * The working folder the start of a session gives, where its driver really works; none for one inside the folder the
+     * run has already.
+     *
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    private function foundFolderIn(HookCall $call): Option
+    {
+        return $this->reportedFolderOf($call)->filter(
+            fn (string $folder): bool => $this->working_folder
+                ->filter(static fn (string $own): bool => str_starts_with("{$folder}/", "{$own}/"))
+                ->isEmpty(),
+        );
+    }
+
+    /**
+     * The folder of the actor's run before this one in a terminal: a turn that goes on in the same session starts no
+     * session, so nothing says it again.
+     *
+     * @param  Actor  $actor
+     * @return Option<string>
+     */
+    private function folderBefore(Actor $actor): Option
+    {
+        if ($this->type->isNot(DriverRunType::Terminal)) {
+            return new None();
+        }
+
+        return self::query()
+            ->forActors([$actor->actorId()])
+            ->newestFirst()
+            ->option()
+            ->filter(fn (self $previous): bool => $previous->type->is($this->type))
+            ->flatMap(static fn (self $previous): Option => $previous->working_folder);
     }
 
     /**

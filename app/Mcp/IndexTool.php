@@ -78,7 +78,9 @@ abstract class IndexTool extends JournalTool
 
         $page = max(1, $request->integer('page', 1));
 
-        $this->filterOf($request->string('filter')->toString())->filter($query);
+        if ($request->filled('filter') || $this->numberIn($request)->isEmpty()) {
+            $this->filterOf($request->string('filter')->toString())->filter($query);
+        }
 
         $itemOf = $this->identifiedItemOf(...);
 

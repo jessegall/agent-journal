@@ -66,14 +66,15 @@ abstract readonly class StateStackHandler extends CommandHandler
     }
 
     /**
-     * Writes down the rules of the stack after a walk, unless the walk changed nothing and the card still holds.
+     * Writes down the rules of the stack after a walk, unless the walk changed nothing and the card still holds for the
+     * run of the actor.
      *
      * @param  Actor  $actor
      * @param  WalkResult  $last  what the last walk gave
      */
     protected function keepCardAfter(Actor $actor, WalkResult $last): void
     {
-        if ($last->isQuiet() && ToolCard::query()->forActor($actor)->notStale()->exists()) {
+        if ($last->isQuiet() && $this->cards->isWritten($actor)) {
             return;
         }
 

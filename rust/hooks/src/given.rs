@@ -1,12 +1,13 @@
-//! The texts an agent already got from the card it has now.
+//! The texts an agent already got.
 //!
-//! Tools an agent uses at the same moment are all answered from one card. The first of them brings its texts, so the
-//! agent does not read them once per tool. What is too long to go along with one tool waits for the next one.
+//! A text stands on the card of an agent until PHP handled the tool that brought it. Until then every tool is answered
+//! from that card or from the one after it, so what a run got is kept here and it reads each text once. What is too long
+//! to go along with one tool waits for the next one.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
-use crate::card::Response;
+use crate::card::{Decision, Response};
 
 /// Of how many runs is remembered what they got, before all is let go: the runs of a day are far fewer.
 const MOST_RUNS: usize = 4_096;
@@ -15,19 +16,16 @@ const MOST_RUNS: usize = 4_096;
 /// the same number.
 const ROOM: usize = 8_000;
 
-/// What each run got, by its id.
-static GIVEN: LazyLock<Mutex<HashMap<String, Given>>> = LazyLock::new(Mutex::default);
+/// The texts each run got that still stand on its card, by its id and their keys.
+static GIVEN: LazyLock<Mutex<HashMap<String, HashMap<String, String>>>> = LazyLock::new(Mutex::default);
 
-/// What a run got from one card.
-#[derive(Default)]
-struct Given {
-    card: String,
-    keys: HashSet<String>,
-}
+/// The response with the first texts that fit, of those the run did not get yet. The first one always goes along, and
+/// those after it wait for the next tool. A refusal brings none, as the agent sees only why its tool is refused.
+pub fn without_given(run_id: &str, response: Response) -> Response {
+    if response.decision >= Decision::Deny {
+        return Response { text_keys: Vec::new(), lines: Vec::new(), ..response };
+    }
 
-/// The response with the first texts that fit, of those the run did not get yet from the card, which is known by its
-/// digest. The first one always goes along, and those after it wait for the next tool.
-pub fn without_given(run_id: &str, card: &str, response: Response) -> Response {
     if response.text_keys.len() != response.lines.len() {
         return response;
     }
@@ -40,16 +38,15 @@ pub fn without_given(run_id: &str, card: &str, response: Response) -> Response {
 
     let given = runs.entry(run_id.to_owned()).or_default();
 
-    if given.card != card {
-        *given = Given { card: card.to_owned(), keys: HashSet::new() };
-    }
+    // One that left the card was handled, so its key may bring another text later.
+    given.retain(|key, _| response.text_keys.contains(key));
 
     let mut length = 0;
     let mut text_keys = Vec::new();
     let mut lines = Vec::new();
 
     for (key, line) in response.text_keys.into_iter().zip(response.lines) {
-        if given.keys.contains(&key) {
+        if given.get(&key) == Some(&line) {
             continue;
         }
 
@@ -59,7 +56,7 @@ pub fn without_given(run_id: &str, card: &str, response: Response) -> Response {
             break;
         }
 
-        given.keys.insert(key.clone());
+        given.insert(key.clone(), line.clone());
         text_keys.push(key);
         lines.push(line);
     }

@@ -12,6 +12,7 @@ use App\Engine\Records\Attributes\PlacedIn;
  * or its use of context changes; not each tool it uses.
  */
 #[PlacedIn]
+#[PlacedIn(property: 'actorId', type: 'actor')]
 interface DriverRunShownEvent extends BusMessage
 {
     public string $runId { get; }

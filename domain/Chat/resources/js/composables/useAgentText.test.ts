@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { nextTick, reactive } from "vue";
 import { beforeEach, expect, test, vi } from "vitest";
+import { conversationHost } from "../conversationHost";
 import { useAgentText } from "./useAgentText";
 import type { ChatAgentTextData } from "@generated/types/chat";
 
@@ -32,17 +33,19 @@ function htmlOf(text: ReturnType<typeof useAgentText>): (string | null)[] {
     return text.reply.value.map((block) => block.html);
 }
 
-function shown() {
+function shown(provide = {}) {
     const props = reactive({ conversation: { key: "chat" }, agentText: null, newest: "first" });
     let text!: ReturnType<typeof useAgentText>;
 
-    mount({
+    const component = {
         setup() {
             text = useAgentText(props as never, () => props.newest);
 
             return () => null;
         },
-    });
+    };
+
+    mount(component, { global: { provide } });
 
     return { props, text };
 }
@@ -155,4 +158,13 @@ test("words no message will hold leave the page once the server takes them back"
 
     expect(text.reply.value).toEqual([]);
     expect(text.thought.value).toBe("");
+});
+
+test("a window over another page asks for the words of its own chat when it missed some", () => {
+    const host = { isWindow: true, nameOf: (value: string) => `openConversations.chat.${value}`, holds: () => true };
+
+    shown({ [conversationHost as symbol]: host });
+    write("run", 4, 2, ["<p>Three</p>"]);
+
+    expect(channel.gather).toHaveBeenCalledWith(["openConversations.chat.agentText"]);
 });

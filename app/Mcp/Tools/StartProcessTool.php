@@ -8,6 +8,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Enums\ProcessType;
+use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\Attributes\RunsShellCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -15,6 +16,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[AlwaysLoaded]
 #[RunsShellCommand]
 #[Name('processes_start')]
 #[Description('core.mcp.tools.start_process.description')]

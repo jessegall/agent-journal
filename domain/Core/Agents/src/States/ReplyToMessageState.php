@@ -63,14 +63,14 @@ final class ReplyToMessageState extends OwedReplyState
     public bool $isAnswerNeeded = false;
 
     public function __construct(
-        private readonly WalkedAgentReader $walked,
         private readonly TaggedReply $replies,
         private readonly TurnQuestionReader $questions,
         InboxesApi $inboxes,
         ReplyTriggerResolver $triggers,
+        WalkedAgentReader $walked,
         ActorResolver $actors,
     ) {
-        parent::__construct($inboxes, $triggers, $actors);
+        parent::__construct($inboxes, $triggers, $walked, $actors);
     }
 
     // ----------[ Hooks ]----------

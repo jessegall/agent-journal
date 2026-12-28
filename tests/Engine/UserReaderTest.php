@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\UserReader;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -56,6 +57,18 @@ final class UserReaderTest extends EngineTestCase
         $second->delete();
 
         $this->assertSame([$first->actorId()], $users->ids());
+    }
+
+    public function test_a_program_that_never_ends_hears_of_a_user_another_one_added(): void
+    {
+        $users = $this->app->make(UserReader::class);
+
+        $this->assertSame([], $users->ids());
+
+        // The other program renews the ids in the cache they share, without a word to this one.
+        Cache::put('users:ids', ['added']);
+
+        $this->assertSame(['added'], $users->ids());
     }
 
     /**

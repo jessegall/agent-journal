@@ -59,7 +59,7 @@ final class HealthAlertItemData extends JournalData
             valueOfTotal: $valueOfTotal,
             cause: $cause,
             since: $state->since(),
-            href: route('settings.health.show', $measure),
+            href: route('settings.health.show', $measure, absolute: false),
             ignoreHref: $ignoreHref,
         );
     }

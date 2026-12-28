@@ -72,11 +72,11 @@ export function joinChanges(entries: readonly ChatEntry[], changes: ChatEntryCha
     return [...kept, ...changes.items].sort((one, other) => (one.position < other.position ? -1 : 1));
 }
 
-/** Whether an entry of the newest page is not among the entries: it was committed too late for the read that passed it. */
-export function lacksEntries(entries: readonly ChatEntry[], changes: ChatEntryChangesData): boolean {
+/** The ids of the newest page that are not among the entries: committed too late for the read that passed them. */
+export function lackedIds(entries: readonly ChatEntry[], changes: ChatEntryChangesData): string[] {
     const shownIds = new Set(entries.map((entry) => entry.id));
 
-    return changes.keptIds.some((id) => !shownIds.has(id));
+    return changes.keptIds.filter((id) => !shownIds.has(id));
 }
 
 /** The entries with the step at its place, in the place of how it looked before. */

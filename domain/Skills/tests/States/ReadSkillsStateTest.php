@@ -18,7 +18,7 @@ use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
-use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
+use Domain\Skills\Commands\ReadSkills\ReadSkillsCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\States\ReadSkillsState;
@@ -62,7 +62,7 @@ final class ReadSkillsStateTest extends EngineTestCase
         $held = $this->tool($agent, ToolType::Write);
         $reading = $this->tool($agent, ToolType::Read);
 
-        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillsCommand([$skill->id])));
 
         $afterReading = $this->tool($agent, ToolType::Write);
 
@@ -103,7 +103,7 @@ final class ReadSkillsStateTest extends EngineTestCase
             $lines[$use] = $this->finishedTool($agent);
         }
 
-        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillsCommand([$skill->id])));
 
         $told = static fn (string $prompt, int $left): string => __("skills.prompts.{$prompt}", [
             'skills' => $skill->id,
@@ -159,7 +159,7 @@ final class ReadSkillsStateTest extends EngineTestCase
         );
 
         $this->beginSession($agent);
-        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($first->id)));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillsCommand([$first->id])));
         $this->beginSession($agent);
 
         $readings = ActorFrame::query()->forActor($agent->actorId())->forTypes(['skills.read'])->get();
@@ -205,7 +205,7 @@ final class ReadSkillsStateTest extends EngineTestCase
         $this->dispatch(new CreateSkillCommand($second));
         $this->beginSession($waiting);
         $this->beginSession($other);
-        $this->asActor($other, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
+        $this->asActor($other, fn () => $this->dispatch(new ReadSkillsCommand([$skill->id])));
         $recipients = $this->recordStateEventDelivery(SkillDeleted::class);
 
         $this->dispatch(new DeleteSkillCommand($skill->id));

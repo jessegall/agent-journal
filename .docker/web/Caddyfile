@@ -87,6 +87,7 @@
 		path /hooks/*
 		header Journal-Hook-Event PreToolUse
 		header Journal-Hook-Event PostToolUse
+		header Journal-Hook-Event PostToolUseFailure
 	}
 	reverse_proxy @tool_hooks hooks:54711 {
 		health_uri /up

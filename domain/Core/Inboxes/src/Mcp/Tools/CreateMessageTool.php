@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Sessions\RunDeliveries;
 use App\Mcp\Attributes\AlwaysAvailable;
+use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
@@ -22,6 +23,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[AlwaysLoaded]
 #[WritesMessage]
 #[AlwaysAvailable]
 #[Name('messages_create')]

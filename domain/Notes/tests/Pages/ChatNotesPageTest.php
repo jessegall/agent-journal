@@ -35,7 +35,7 @@ final class ChatNotesPageTest extends EngineTestCase
         $address = route('chats.notes.show', [
             'inbox' => $chatId,
             'record' => $note->id,
-        ]);
+        ], absolute: false);
 
         $this->get(route('chats.notes', $chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.items', 1)

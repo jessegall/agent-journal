@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -31,6 +32,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatActivityPage extends ChatPanelPageLayout
 {
     /**
+     * How long the list waits after a read before the steps that came meanwhile are read.
+     */
+    private const int PAUSE_MILLISECONDS = 3_000;
+
+    /**
      * The tools the chat's agents used, the newest first.
      *
      * @var list<ChatActivityData>
@@ -40,6 +46,7 @@ final class ChatActivityPage extends ChatPanelPageLayout
         ChatToolCallsDataResolver::class,
         reloadSignals: [ChatStepEvent::class],
         parameters: ['types' => [ToolType::Journal, ToolType::Agent]],
+        reloadPauseMilliseconds: new Some(self::PAUSE_MILLISECONDS),
     )]
     public LiveProp|array $items;
 }

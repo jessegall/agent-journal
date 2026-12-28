@@ -44,9 +44,15 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     {
         $actorIds = $this->agentsIn($inboxId, new ActorIds());
         $agentIds = $this->agentsIn($inboxId, new Ids());
-        $linked = $this->links->idsLinkedToAny(Agent::class, $agentIds, Document::class);
         $inbox = RecordReference::to(Inbox::class, $inboxId);
-        $mentioned = $this->links->newestIdsLinkedTo($inbox, Document::class, self::LIMIT);
+
+        $linkedIds = [
+            ...$this->links->idsLinkedToAny(Agent::class, $agentIds, Document::class),
+            ...$this->links->newestIdsLinkedTo($inbox, Document::class, self::LIMIT),
+        ];
+
+        // An agent that read a report is linked to it too, and reports have a tab of their own.
+        $linked = Document::query()->whereKey($linkedIds)->forType(DocumentType::Document)->textsOf('id');
 
         $written = Document::offeredQuery()
             ->forType(DocumentType::Document)
@@ -55,7 +61,7 @@ final readonly class ChatDocumentSource implements ChatRecordSource
             ->limit(self::LIMIT)
             ->pluck('id');
 
-        return $written->concat($linked)->concat($mentioned)->unique()->values()->all();
+        return $written->concat($linked)->unique()->values()->all();
     }
 
     /**

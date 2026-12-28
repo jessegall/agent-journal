@@ -1,5 +1,6 @@
 import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
 import { liveReloads } from "@shared/liveReloadQueue";
+import { useConversationHost } from "../conversationHost";
 import { joinedHtmlBlocks } from "../textBlocks";
 import { useGradualBlocks } from "./useGradualBlocks";
 import { useViewerEvent } from "@shared/useViewerEvent";
@@ -20,6 +21,7 @@ export function useAgentText(
     props: Pick<ChatShowPage, "conversation" | "agentText">,
     newestOthersId: () => string | undefined,
 ): { thought: ComputedRef<string>; reply: ComputedRef<TextBlocks>; writtenIds: Ref<ReadonlySet<string>> } {
+    const { nameOf } = useConversationHost();
     const text = ref<ChatAgentTextData | null>(props.agentText);
     const writtenIds = ref<ReadonlySet<string>>(new Set());
     const missed: ChatAgentTextData[] = [];
@@ -45,7 +47,7 @@ export function useAgentText(
             text.value = { ...next, from: 0, blocks: [...held.blocks.slice(0, next.from), ...next.blocks] };
         } else {
             missed.push(next);
-            liveReloads.gather(["agentText"]);
+            liveReloads.gather([nameOf("agentText")]);
         }
     }
 

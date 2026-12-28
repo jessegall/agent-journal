@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Sessions\Events\HookCalled;
-use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
+use Domain\Skills\Commands\ReadSkills\ReadSkillsCommand;
 use Domain\Skills\Models\Skill;
 
 /**
@@ -31,7 +31,7 @@ final readonly class ReadLoadedSkill
             foreach (Skill::offeredQuery()->inFolders([$folder])->pluck('id') as $skillId) {
                 $this->current->actingAs(
                     $call->actorId,
-                    fn () => $this->commands->dispatch(new ReadSkillCommand($skillId)),
+                    fn () => $this->commands->dispatch(new ReadSkillsCommand([$skillId])),
                 );
             }
         }

@@ -103,7 +103,8 @@ final readonly class RecordPanelRegistry
     }
 
     /**
-     * The address that opens the record in the panel of the chat; none for a record no domain gives a tab.
+     * The address that opens the record in the panel of the chat, without the host, as each reader has the journal open at
+     * an address of its own; none for a record no domain gives a tab.
      *
      * @param  string  $inboxId
      * @param  RecordReference  $record
@@ -118,7 +119,7 @@ final readonly class RecordPanelRegistry
 
         return $this->records->findClassOf($record->type)
             ->flatMap(Option::fromArraysValue($this->recordRoutes, ?))
-            ->map(route(?, $parameters));
+            ->map(route(?, $parameters, absolute: false));
     }
 
     /**

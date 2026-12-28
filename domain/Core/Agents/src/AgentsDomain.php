@@ -148,6 +148,7 @@ use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\States\ScriptPromptState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\States\SilentAgentsState;
+use Domain\Core\Agents\States\StoppedWorkState;
 use Domain\Core\Agents\States\StopTurnState;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
@@ -238,6 +239,7 @@ use Override;
         ScriptPromptState::class,
         SilentAgentsState::class,
         StopTurnState::class,
+        StoppedWorkState::class,
         ShellLineState::class,
         ClassifyCommandsState::class,
         WaitingState::class,

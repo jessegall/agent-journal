@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Actors;
 
 use App\Models\User;
-use Illuminate\Cache\CacheManager;
+use Illuminate\Contracts\Cache\Repository;
 use Override;
 
 /**
@@ -20,7 +20,7 @@ final readonly class UserReader implements Contracts\UserReader
      */
     private const int KEPT_SECONDS = 3600;
 
-    public function __construct(private CacheManager $cache) {}
+    public function __construct(private Repository $cache) {}
 
     /**
      * {@inheritDoc}
@@ -48,7 +48,8 @@ final readonly class UserReader implements Contracts\UserReader
     {
         $read = static fn (): array => User::query()->pluck('id')->values()->all();
 
-        return $this->cache->memo()->remember(self::IDS_KEY, self::KEPT_SECONDS, $read);
+        // Kept in the shared cache alone: a program that never ends would miss a user another program adds.
+        return $this->cache->remember(self::IDS_KEY, self::KEPT_SECONDS, $read);
     }
 
     /**
@@ -56,6 +57,6 @@ final readonly class UserReader implements Contracts\UserReader
      */
     public function forgetIds(): void
     {
-        $this->cache->memo()->forget(self::IDS_KEY);
+        $this->cache->forget(self::IDS_KEY);
     }
 }

@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Records\RecordReference;
+use App\Http\Live\LiveGroup;
 use Domain\Chat\Broadcasts\ChildStateShown;
+use Domain\Chat\Events\StartedAgentGone;
+use Domain\Chat\Events\StartedAgentGoneEvent;
 use Domain\Chat\Events\StartedAgentWorkChanged;
+use Domain\Chat\Events\StartedAgentWorkEvent;
 use Domain\Chat\Listeners\ShowStartedAgentWork;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -15,14 +20,17 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ReadsLiveEvents;
 
 #[TestSubject(ShowStartedAgentWork::class)]
 final class ShowStartedAgentWorkTest extends EngineTestCase
 {
+    use ReadsLiveEvents;
     use SeedsAssignments;
 
     public function test_the_chat_of_a_child_is_read_again_when_it_changes_and_when_it_is_deleted(): void
@@ -36,6 +44,31 @@ final class ShowStartedAgentWorkTest extends EngineTestCase
         $delete = new DeleteAgentCommand($child->id, DeleteAgentData::new());
 
         $this->assertSame([$origin], $this->chatsReadAgainFor(fn () => $this->dispatch($delete)));
+        Event::assertDispatched(StartedAgentGone::class);
+    }
+
+    public function test_a_member_reads_the_states_again_only_for_one_that_is_gone_and_a_reader_for_each_change(): void
+    {
+        $owner = $this->actingOwner();
+        [$parent, , $betweenAgents] = $this->assignedFamily();
+        $own = $this->openInbox('Talk', [$owner, $parent])->id;
+
+        $ofOwn = $this->liveEventsOf(route('chats.show', $own), 'childStates');
+        $ofOthers = $this->liveEventsOf(route('chats.show', $betweenAgents), 'childStates');
+
+        $this->assertSame([$this->nameAt(StartedAgentGoneEvent::class, $own)], $ofOwn);
+        $this->assertSame([$this->nameAt(StartedAgentWorkEvent::class, $betweenAgents)], $ofOthers);
+    }
+
+    public function test_the_chat_of_a_child_is_read_again_when_the_agent_that_started_it_is_deleted(): void
+    {
+        [$parent, $child] = $this->assignedFamily();
+        $given = $this->domain(AgentsApi::class)->findOrFailById($child->id);
+        $origin = InboxSubject::inboxIdOf($given->originSubject->get())->get();
+        $delete = new DeleteAgentCommand($parent->id, DeleteAgentData::new(isForced: true));
+
+        $this->assertSame([$origin], $this->chatsReadAgainFor(fn () => $this->dispatch($delete)));
+        Event::assertDispatched(StartedAgentGone::class);
     }
 
     public function test_no_chat_is_read_again_for_an_agent_nobody_started(): void
@@ -65,6 +98,18 @@ final class ShowStartedAgentWorkTest extends EngineTestCase
     }
 
     /**
+     * The name under which a page listens to the group in the chat.
+     *
+     * @param  class-string<StartedAgentWorkEvent>  $group
+     * @param  string  $chatId
+     * @return string
+     */
+    private function nameAt(string $group, string $chatId): string
+    {
+        return LiveGroup::listenedNameAt($group, RecordReference::to(Inbox::class, $chatId));
+    }
+
+    /**
      * Gives the agent another name.
      */
     private function rename(AgentResource $agent): void
@@ -80,11 +125,12 @@ final class ShowStartedAgentWorkTest extends EngineTestCase
      */
     private function chatsReadAgainFor(callable $work): array
     {
-        Event::fake([StartedAgentWorkChanged::class]);
+        Event::fake([StartedAgentWorkChanged::class, StartedAgentGone::class]);
 
         $work();
 
         return Event::dispatched(StartedAgentWorkChanged::class)
+            ->merge(Event::dispatched(StartedAgentGone::class))
             ->map(static fn (array $sent): string => $sent[0]->inboxId)
             ->unique()
             ->values()

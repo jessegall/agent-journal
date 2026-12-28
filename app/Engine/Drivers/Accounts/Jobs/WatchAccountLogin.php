@@ -49,6 +49,18 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     }
 
     /**
+     * Fails the login when the look at it failed, so its page never waits for it.
+     */
+    public function failed(): void
+    {
+        $failure = __('core.engine.drivers.accounts.jobs.run_login.failed');
+
+        app(CommandBus::class)->dispatch(
+            new FinishAccountLoginCommand($this->loginId, false, Option::fromValue($failure)),
+        );
+    }
+
+    /**
      * Shows the challenge the driver printed, then looks again shortly or finishes the login.
      */
     private function watch(AccountLogin $login, LoginLauncher $launcher, CommandBus $commands, Queue $queue): void

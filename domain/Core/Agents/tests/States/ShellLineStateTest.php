@@ -14,7 +14,11 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Data\ToolRuleData;
@@ -22,6 +26,7 @@ use App\Engine\States\Models\ToolCard;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsFolderChildren;
@@ -209,6 +214,26 @@ final class ShellLineStateTest extends EngineTestCase
         $inboxes->send($inboxId, 'Look in ~/drawings too.');
 
         $this->assertSame(['/Users/ada/plans', '/Users/ada/drawings'], $this->foldersNamedTo($child));
+    }
+
+    public function test_the_card_of_a_child_holds_its_folder_in_a_turn_that_starts_no_session(): void
+    {
+        [$child, $earlier] = $this->childWithRun();
+
+        $this->dispatch(new EndDriverRunCommand($earlier));
+
+        $first = $this->terminalRunOf($child, 'first');
+        $start = new HookCall('SessionStart', ['cwd' => self::FOLDER], ToolType::Other);
+
+        $this->dispatch(new ReceiveHookCallCommand($first, $start));
+        $this->dispatch(new EndDriverRunCommand($first));
+
+        $second = $this->terminalRunOf($child, 'second');
+
+        $this->dispatch(new ReceiveHookCallCommand($second, new HookCall('UserPromptSubmit', [], ToolType::Other)));
+
+        $this->assertTrue(ToolCard::query()->forActor($child)->sole()->holdsFor($second));
+        $this->assertSame(['/Users/ada/plans'], $this->foldersNamedTo($child));
     }
 
     public function test_a_line_with_a_secret_is_refused_for_a_child(): void
@@ -500,5 +525,19 @@ final class ShellLineStateTest extends EngineTestCase
         $stays = array_find($rules, static fn (ToolRuleData $rule): bool => $rule->reach->isDefined());
 
         return $stays->reach->get()->namedFolders;
+    }
+
+    /**
+     * Starts a run of the agent in a terminal that says nothing of its folder, and gives its id.
+     */
+    private function terminalRunOf(AgentResource $agent, string $token): string
+    {
+        return $this->dispatch(new CreateDriverRunCommand(
+            $agent->actorId(),
+            'inbox:7',
+            DriverRun::hashOf($token),
+            $agent->driver,
+            DriverRunType::Terminal,
+        ))->id;
     }
 }

@@ -10,6 +10,7 @@ use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Models\Process;
+use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -19,10 +20,11 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[AlwaysLoaded]
 #[Name('processes_read')]
+#[Policy(Process::class, Authorize::Read)]
 #[UseWords('core.mcp.tools.read_process.done')]
 #[Description('core.mcp.tools.read_process.description')]
-#[Policy(Process::class, Authorize::Read)]
 final class ReadProcessTool extends JournalTool
 {
     private const int DEFAULT_LINES = 60;

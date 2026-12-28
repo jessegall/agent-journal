@@ -17,6 +17,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Records\RecordReference;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -328,6 +329,19 @@ final class Comment extends RootModel implements
     public function receiptsOf(Actor $actor): HasMany
     {
         return $this->receipts()->forActor($actor);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the actor may see the comment: it owns the journal, the comment is its own or of a user or agent beside it,
+     * or it may see the record.
+     */
+    public function isVisibleTo(Actor $actor): bool
+    {
+        return app(JournalOwners::class)->includes($actor)
+            || in_array($this->actor_id, app(ActorUserReader::class)->idsBeside($actor), true)
+            || ! app(HiddenRecordReader::class)->isHidden($actor, RecordReference::fromText($this->record));
     }
 
     // ----------[ Getters ]----------

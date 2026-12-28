@@ -47,7 +47,13 @@ final readonly class ExpectedMemoryReader
      */
     private function measuredMemory(string $repeatKey, int $estimate): ExpectedMemory
     {
-        $runs = Process::query()->measuredRepeatsOf($repeatKey)->latest('id')->limit(self::READ_LIMIT)->get();
+        $runs = Process::query()
+            ->withoutOutput()
+            ->measuredRepeatsOf($repeatKey)
+            ->latest('id')
+            ->limit(self::READ_LIMIT)
+            ->get();
+
         $ended = $runs->filter(static fn (Process $run): bool => $run->isEndedByItself())->take(self::RUNS_LIMIT);
 
         if ($ended->isEmpty()) {

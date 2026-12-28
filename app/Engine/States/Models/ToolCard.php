@@ -34,6 +34,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notStale()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> stale()
  *
  * @mixin \Eloquent
  */
@@ -149,6 +150,29 @@ final class ToolCard extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the cards to that of the actor with the id.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function forActorId(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Limits the cards to those that wait to be written again.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function stale(Builder $query): void
+    {
+        $query->where('is_stale', true);
+    }
 
     /**
      * Limits the cards to those that still hold.

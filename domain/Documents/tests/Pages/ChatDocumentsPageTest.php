@@ -12,7 +12,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\HandInReport\HandInReportCommand;
 use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\Data\HandInReportData;
+use Domain\Documents\Enums\DocumentType;
 use Domain\Documents\Http\ChatDocumentSource;
 use Domain\Documents\Http\Pages\ChatDocumentsPage;
 use Domain\Documents\Mcp\Tools\ReadDocumentTool;
@@ -37,7 +40,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
         $panelAddress = route('chats.documents.show', [
             'inbox' => $chatId,
             'record' => $recordId,
-        ]);
+        ], absolute: false);
 
         $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatDocumentsPage::class)->key)
@@ -90,6 +93,22 @@ final class ChatDocumentsPageTest extends EngineTestCase
         $items = $this->get(route('chats.documents', ['inbox' => $chatId]))->inertiaProps('items.items');
 
         $this->assertEqualsCanonicalizing([$read->id, $mentioned->id, $written->id], array_column($items, 'key'));
+    }
+
+    public function test_a_report_the_agent_read_stays_out_of_the_tab(): void
+    {
+        $agent = $this->agentActor();
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
+        $data = HandInReportData::new('What a hook costs', 'Two queries can go.', 'All of it.');
+
+        $this->dispatch(new HandInReportCommand($data));
+
+        $report = Document::query()->forType(DocumentType::Report)->sole()->asResource();
+
+        $this->asActor($agent, fn () => $this->read($report));
+
+        $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('items.items', []));
     }
 
     public function test_the_links_of_every_agent_in_the_chat_are_read_at_once(): void

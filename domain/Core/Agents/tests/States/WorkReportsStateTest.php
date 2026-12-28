@@ -10,6 +10,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\WorkReportsState;
@@ -75,7 +76,7 @@ final class WorkReportsStateTest extends EngineTestCase
         [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
         $answer = new CreateMessageCommand($inboxId, CreateMessageData::new(self::REPLY), new Some($briefId));
 
-        $this->openRun($parent, self::INBOX_ID);
+        $this->openRun($parent, self::INBOX_ID, DriverRunType::Turn);
         $progressId = $this->asActor($child, fn (): string => $this->write($inboxId, 'I read the routes first.'));
 
         $words = $this->toolRequestOf($parent)->context->getOrElse('');
@@ -147,52 +148,79 @@ final class WorkReportsStateTest extends EngineTestCase
 
     #[TimeLimit(seconds: 10, reason: 'A subagent writes 26 messages, one more than the parent is quoted at once.')]
     #[WritesRecords('messages that went without a word to the state')]
-    public function test_a_page_of_deleted_answers_is_let_go_whole_so_the_next_one_is_reached(): void
+    public function test_words_that_were_deleted_are_let_go_and_what_is_left_is_told(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
         $messageIds = [];
 
-        foreach (range(1, 26) as $number) {
-            $messageIds[] = $this->asActor($child, fn (): string => $this->write($inboxId, "Answer {$number}."));
+        foreach (range(1, 3) as $number) {
+            $messageIds[] = $this->asActor($child, fn (): string => $this->write($inboxId, "Words {$number}."));
         }
 
-        DB::table('messages')->whereIn('id', array_slice($messageIds, 0, 25))->delete();
+        DB::table('messages')->whereIn('id', [$messageIds[0], $messageIds[2]])->delete();
 
         $this->openRun($parent, self::INBOX_ID);
 
-        $this->assertStringNotContainsString('Answer', $this->toolRequestOf($parent)->context->getOrElse(''));
-        $this->assertStringContainsString('Answer 26.', $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringContainsString('Words 2.', $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringNotContainsString('Words', $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
-    #[TimeLimit(seconds: 10, reason: 'A subagent writes 26 messages, one more than the parent is quoted at once.')]
-    public function test_26_answers_come_as_the_oldest_25_in_order_and_then_the_last(): void
+    public function test_what_a_child_writes_on_the_way_comes_as_one_text_with_its_last_words_and_their_number(): void
     {
+        $this->replaceTranslations('agents', ['prompts.started_agent_words' => 'told=:count :body']);
+
         [$parent, $child, $inboxId] = $this->assignedFamily();
 
-        foreach (range(1, 26) as $number) {
-            $this->asActor($child, fn (): string => $this->write($inboxId, "Answer {$number}."));
+        foreach (range(1, 5) as $number) {
+            $this->asActor($child, fn (): string => $this->write($inboxId, "Words {$number}."));
         }
 
-        $this->openRun($parent, '7');
+        $this->openRun($parent, self::INBOX_ID);
 
-        $first = $this->toolRequestOf($parent)->context->getOrElse('');
-        $second = $this->toolRequestOf($parent)->context->getOrElse('');
+        $this->assertSame('told=5 Words 5.', $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertSame('', $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertDatabaseCount('message_readers', 5);
+    }
 
-        $this->assertLessThan(strpos($first, 'Answer 25.'), strpos($first, 'Answer 1.'));
-        $this->assertStringNotContainsString('Answer 26.', $first);
-        $this->assertStringContainsString('Answer 26.', $second);
-        $this->assertStringNotContainsString('Answer 25.', $second);
+    public function test_an_answer_takes_the_place_of_the_words_before_it(): void
+    {
+        $this->replaceTranslations('agents', ['prompts.started_agent_answer' => 'answer=:body']);
+
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRun($parent, self::INBOX_ID, DriverRunType::Turn);
+
+        $this->asActor($child, function () use ($inboxId, $briefId): void {
+            $this->write($inboxId, 'I read the routes first.');
+            $this->answer($inboxId, $briefId, self::REPLY);
+        });
+
+        $this->assertSame('answer='.self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertSame('', $this->toolRequestOf($parent)->context->getOrElse(''));
+    }
+
+    public function test_an_answer_of_a_child_reaches_an_agent_in_a_terminal_once(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRun($parent, self::INBOX_ID);
+
+        $this->asActor($child, fn () => $this->answer($inboxId, $briefId, self::REPLY));
+
+        $given = $this->toolRequestOf($parent)->context->getOrElse('').$this->toolRequestOf($parent)->context->getOrElse('');
+
+        $this->assertSame(1, substr_count($given, self::REPLY));
     }
 
     public function test_long_answers_come_with_their_start_and_as_many_at_once_as_a_driver_passes_on(): void
     {
-        [$parent, $child, $inboxId] = $this->assignedFamily();
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
 
         foreach (['a', 'b', 'c'] as $letter) {
-            $this->asActor($child, fn (): string => $this->write($inboxId, str_repeat($letter, 9_000)));
+            $this->asActor($child, fn () => $this->answer($inboxId, $briefId, str_repeat($letter, 9_000)));
         }
 
-        $this->openRun($parent, '7');
+        $this->openRun($parent, self::INBOX_ID, DriverRunType::Turn);
 
         $answers = [$this->contextOfPrompt($parent), $this->contextOfPrompt($parent), $this->contextOfPrompt($parent)];
 
@@ -203,6 +231,14 @@ final class WorkReportsStateTest extends EngineTestCase
                 static fn (string $answer): bool => str_contains($answer, str_repeat($letter, 4_000)),
             )));
         }
+    }
+
+    /**
+     * Answers the message in the inbox as whoever acts.
+     */
+    private function answer(string $inboxId, string $messageId, string $body): void
+    {
+        $this->dispatch(new CreateMessageCommand($inboxId, CreateMessageData::new($body), new Some($messageId)));
     }
 
     /**

@@ -114,6 +114,7 @@ type Ready = Result<Reply, LeftToPhp>;
 /// One sending of a hook.
 struct Sending<'request> {
     program: Program,
+    event: Event,
     body: &'request [u8],
     line: Option<LineAnswer>,
     /// The shell line as PHP gets it, so PHP never has to read it again.
@@ -152,6 +153,7 @@ async fn ready_answer(request: &Request, provider: &str, body: &[u8]) -> laravel
     };
     let sending = Sending {
         program,
+        event: hook.event,
         body,
         line: line_of(&hook).await?,
         whole_line: whole_line_of(&hook).await?,
@@ -240,8 +242,11 @@ impl Sending<'_> {
         };
         // The card came with the run, and is read again once PHP handled more.
         let prepared = if refusal == Refusal::Unsure { run.card.clone() } else { newest_card_of(run).await? };
-        let Some((card, digest)) = prepared.and_then(|prepared| card_in(prepared, run)) else {
-            return Ok(Err(LeftToPhp::NoCard));
+        let card = match prepared.and_then(|prepared| card_in(prepared, run)) {
+            Some(card) => card,
+            // The end of a tool is never refused and brings no text, so it needs no rules.
+            None if self.event == Event::ToolFinished => Card::default(),
+            None => return Ok(Err(LeftToPhp::NoCard)),
         };
         let root = run.working_folder.as_deref();
         let Some(hook) = Hook::read(self.program, self.body, root, &card.journal_tool_types) else {
@@ -271,7 +276,7 @@ impl Sending<'_> {
             return Ok(earlier.unwrap_or(Err(LeftToPhp::Behind)));
         }
 
-        let response = without_given(&run.id, &digest, response);
+        let response = without_given(&run.id, response);
         let line = self.running_line().filter(|_| response.decision < Decision::Deny);
 
         if !self.is_new(run, &hook, &response, line).await? {
@@ -433,12 +438,9 @@ async fn newest_card_of(run: &Run) -> laravel::Result<Option<Value>> {
     Ok(prepared.map(|prepared| prepared.card))
 }
 
-/// The card with its digest; none for one of another run, or one that cannot be read here.
-fn card_in(prepared: Value, run: &Run) -> Option<(Card, String)> {
-    let digest = hash_of(prepared.to_string().as_bytes());
-    let card = serde_json::from_value::<Card>(prepared).ok()?;
-
-    (card.run_id == run.id).then_some((card, digest))
+/// The card; none for one of another run, or one that cannot be read here.
+fn card_in(prepared: Value, run: &Run) -> Option<Card> {
+    serde_json::from_value::<Card>(prepared).ok().filter(|card| card.run_id == run.id)
 }
 
 /// Whether the run is one of the agent, so what its tools gave is open to it.

@@ -25,7 +25,7 @@ final readonly class CommentPolicy
      */
     public function view(Actor $actor, Comment $comment): bool
     {
-        return Comment::query()->whereKey($comment->id)->visibleTo($actor)->exists();
+        return $comment->isVisibleTo($actor);
     }
 
     /**

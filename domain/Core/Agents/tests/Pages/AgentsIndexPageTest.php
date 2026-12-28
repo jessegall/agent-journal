@@ -10,7 +10,9 @@ use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Options\None;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
+use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Live\LiveGroup;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -83,6 +85,9 @@ final class AgentsIndexPageTest extends EngineTestCase
             RecordReference::toActor($agent->actorId),
         );
 
+        $started = new DriverRunStarted('run', $parent->actorId, 'inbox:7', DriverRunType::Terminal, new None());
+
+        $this->assertContains($runsOf($parent), LiveGroup::broadcastNamesOf($started));
         $this->assertContains($runsOf($parent), $events);
         $this->assertNotContains($runsOf($child), $events);
         $this->assertNotContains(LiveGroup::listenedNameOf(DriverRunShownEvent::class), $events);
